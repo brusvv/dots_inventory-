@@ -555,6 +555,9 @@ test("installer does not write when the script lock is already held", () => {
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 0);
+    assert.equal(h.alerts.length, 2, "confirmation dialog and explicit lock-busy alert must both be shown");
+    assert.equal(h.alerts[1][0], "GitHub · установка заблокирована");
+    assert.match(h.alerts[1][1], /Запись исходников не производилась/);
   } finally {
     for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
   }
