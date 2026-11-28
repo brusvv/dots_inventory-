@@ -37,6 +37,28 @@ CI success is not evidence of Apps Script runtime performance or runtime locking
   prompt. A lock-contention result therefore may create a new verified backup,
   but must not call `projects.updateContent`.
 
+## Important boundary: branch selection is a separate fetch pass
+
+The menu action that selects a branch currently calls
+`di3GetGitHubBranchManifest_(selected)` to validate the commit, Git tree and
+all source blobs before it persists the selected branch/commit. That action
+downloads and verifies the branch sources, but does not persist those source
+bytes for the later preview. The subsequent preview resolves the pinned commit
+again and downloads/verifies its sources once more.
+
+Therefore the current optimization removes the duplicate download **inside one
+preview preparation** (manifest resolution -> preview build), but it does not
+remove the separate fetch pass performed earlier by the branch-selection menu.
+The `release_resolution` timing in preview includes the latter preview-time
+manifest/tree/source fetch. Do not claim that the whole user journey downloads
+the branch only once.
+
+This is intentionally left unchanged for now: branch selection validates the
+complete source snapshot before saving the selection. Any future cross-step
+cache must be keyed by the exact repository, branch and immutable commit SHA,
+must expire safely, and must revalidate source integrity before preview/install.
+Do not add a cache or weaken the validation gates as part of the runtime test.
+
 ## What the optimization changes
 
 1. Branch manifest resolution fetches each source once and verifies its Git blob
