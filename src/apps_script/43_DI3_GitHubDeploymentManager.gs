@@ -443,6 +443,7 @@ function di3ValidateGitHubBranchTreeEntries_(treeEntries) {
 }
 
 function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
+  var operationStartedAt = Date.now(), stageStartedAt = Date.now(), stageTimings = {};
   var config = di3GetGitHubDeploymentConfig_();
   branch = di3ValidateGitHubBranchName_(branch);
   var apiBase = "https://api.github.com/repos/" + config.repository;
@@ -454,20 +455,28 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
       throw new Error("Ветка " + branch + " не найдена в GitHub или недоступна.");
     }
     commit = String(branchResult.data.commit && branchResult.data.commit.sha || "").toLowerCase();
-  }
+    stageTimings.branch_lookup_ms = Date.now() - stageStartedAt;
+  } else { stageTimings.branch_lookup_ms = 0; }
   if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error("GitHub вернул некорректный commit SHA для ветки " + branch + ".");
+  stageStartedAt = Date.now();
   var commitResult = di3FetchGitHubJson_(apiBase + "/git/commits/" + commit);
+  stageTimings.commit_lookup_ms = Date.now() - stageStartedAt;
   if (commitResult.status !== "OK" || !commitResult.data || String(commitResult.data.sha || "").toLowerCase() !== commit) {
     throw new Error("Не удалось проверить commit выбранной ветки.");
   }
   var treeSha = String(commitResult.data.tree && commitResult.data.tree.sha || "");
   if (!/^[0-9a-f]{40}$/i.test(treeSha)) throw new Error("GitHub commit не содержит корректный tree SHA.");
+  stageStartedAt = Date.now();
   var treeResult = di3FetchGitHubJson_(apiBase + "/git/trees/" + treeSha + "?recursive=1");
+  stageTimings.tree_fetch_ms = Date.now() - stageStartedAt;
   if (treeResult.status !== "OK" || !treeResult.data || !Array.isArray(treeResult.data.tree) || treeResult.data.truncated) {
     throw new Error("Git tree выбранной ветки неполон или превышает лимит GitHub API; установка заблокирована.");
   }
+  stageStartedAt = Date.now();
   var entries = di3ValidateGitHubBranchTreeEntries_(treeResult.data.tree);
-  var sourceTexts = {};
+  stageTimings.tree_validation_ms = Date.now() - stageStartedAt;
+  var sourceTexts = {}, sourceBytes = 0;
+  stageStartedAt = Date.now();
   entries.forEach(function (entry) {
     var name = String(entry.path).slice("src/apps_script/".length);
     var rawUrl = "https://raw.githubusercontent.com/" + config.repository + "/" + commit + "/src/apps_script/" + encodeURIComponent(name);
@@ -475,9 +484,17 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
       muteHttpExceptions: true, followRedirects: false });
     if (Number(response.getResponseCode()) !== 200) throw new Error("Загрузка " + name + " из выбранного commit остановлена: HTTP " + response.getResponseCode() + ".");
     sourceTexts[entry.path] = String(response.getContentText() == null ? "" : response.getContentText());
+    sourceBytes += Utilities.newBlob(sourceTexts[entry.path]).getBytes().length;
   });
+  stageTimings.source_download_ms = Date.now() - stageStartedAt;
+  stageTimings.source_file_count = entries.length;
+  stageTimings.source_bytes = sourceBytes;
+  stageStartedAt = Date.now();
   var manifest = di3BuildGitHubBranchManifestFromSources_(branch, commit, entries, sourceTexts);
+  stageTimings.manifest_build_ms = Date.now() - stageStartedAt;
+  stageStartedAt = Date.now();
   var validation = di3ValidateGitHubReleaseManifest_(manifest, manifest.git_tag);
+  stageTimings.manifest_validation_ms = Date.now() - stageStartedAt;
   // Reuse these exact commit-pinned, Git-blob-verified bytes in install preview.
   // This avoids downloading every branch source a second time in module 44.
   var sourceFiles = entries.map(function (entry) {
@@ -486,6 +503,8 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
     return { name: name, source: source, size_bytes: Utilities.newBlob(source).getBytes().length,
       sha256: di3Sha256Hex_(source) };
   });
+  stageTimings.total_ms = Date.now() - operationStartedAt;
+  try { Logger.log("DI3_GITHUB_TIMING " + JSON.stringify({ operation: "branch_manifest", status: "READY", timings_ms: stageTimings })); } catch (ignoreTimingLog) {}
   return { status: "READY", release: { tag_name: manifest.git_tag, name: "Branch " + branch + " @ " + commit.slice(0, 12),
     html_url: "https://github.com/" + config.repository + "/tree/" + branch,
     published_at: "", prerelease: true, channel: "branch", source_branch: branch },
