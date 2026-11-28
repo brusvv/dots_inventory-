@@ -193,11 +193,14 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   var lockAcquired = installLock.tryLock(1000);
   di3MarkInstallStage_("lock_wait", stageStartedAt);
   if (!lockAcquired) {
+    var lockError = "Другой процесс установки уже выполняется. Запись исходников не производилась. Повтори preview после его завершения.";
     timings.total_before_exit = Date.now() - installStartedAt;
     try { Logger.log("DI3_INSTALL_TIMING " + JSON.stringify({ status: "LOCK_NOT_ACQUIRED", write_performed: false, timings_ms: timings })); } catch (ignoreLockTimingLog) {}
+    try {
+      ui.alert("GitHub · установка заблокирована", lockError, ui.ButtonSet.OK);
+    } catch (ignoreLockAlert) {}
     return { status: "LOCK_NOT_ACQUIRED", write_performed: false, backup: verifiedBackup,
-      release_tag: preview.release_tag, timings_ms: timings,
-      error: "Другой процесс установки уже выполняется. Повтори preview после его завершения." };
+      release_tag: preview.release_tag, timings_ms: timings, error: lockError };
   }
   try {
   // Last-moment concurrency guard: do not overwrite edits made while the dialog
