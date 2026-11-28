@@ -242,3 +242,7 @@ GitHub Actions run #69: **success**; Git tree preflight/integrity fixtures: 9 te
 Подробная пошаговая инструкция для проверки блокировки в реальном Apps Script runtime, включая временный lock-holder helper, N11-A (installer), N11-B (rollback), N11-C (проверка освобождения), cleanup и критерии PASS: [GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md](GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md).
 
 Статус остаётся **RUNTIME NOT RUN** до фактического выполнения инструкции в изолированном disposable project и сохранения execution logs/fingerprints.
+
+### Combined installer performance + N11 runtime procedure
+
+Подробный единый сценарий для проверки оптимизации модулей 43–45, runtime-блокировки N11 и сбора `DI3_INSTALL_TIMING`: [GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md](GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md). Он отдельно подчёркивает, что bootstrap-установка не проверяет N11: проверка блокировки выполняется только повторным запуском уже обновлённого установщика.
