@@ -478,9 +478,18 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
   });
   var manifest = di3BuildGitHubBranchManifestFromSources_(branch, commit, entries, sourceTexts);
   var validation = di3ValidateGitHubReleaseManifest_(manifest, manifest.git_tag);
+  // Reuse these exact commit-pinned, Git-blob-verified bytes in install preview.
+  // This avoids downloading every branch source a second time in module 44.
+  var sourceFiles = entries.map(function (entry) {
+    var name = String(entry.path).slice("src/apps_script/".length);
+    var source = sourceTexts[entry.path];
+    return { name: name, source: source, size_bytes: Utilities.newBlob(source).getBytes().length,
+      sha256: di3Sha256Hex_(source) };
+  });
   return { status: "READY", release: { tag_name: manifest.git_tag, name: "Branch " + branch + " @ " + commit.slice(0, 12),
     html_url: "https://github.com/" + config.repository + "/tree/" + branch,
-    published_at: "", prerelease: true, channel: "branch", source_branch: branch }, manifest: manifest, validation: validation };
+    published_at: "", prerelease: true, channel: "branch", source_branch: branch },
+    manifest: manifest, validation: validation, source_files: sourceFiles };
 }
 
 function di3GetGitHubBranchNames_() {
@@ -815,8 +824,14 @@ function di3VerifyAppsScriptSourceBackupEnvelope_(envelope) {
   return { status: "VERIFIED", file_count: payload.files.length, script_id: payload.script_id };
 }
 
-function di3CreateAppsScriptSourceBackup() {
-  var project = di3GetAppsScriptProjectContent_();
+function di3CreateAppsScriptSourceBackup(projectSnapshot) {
+  // Installer may pass its already-read baseline. The snapshot is still bound
+  // to this exact Script ID and is independently verified after being saved.
+  var project = projectSnapshot || di3GetAppsScriptProjectContent_();
+  if (!project || !project.content || !Array.isArray(project.content.files) || !project.content.files.length ||
+      String(project.script_id || "") !== String(ScriptApp.getScriptId() || "")) {
+    throw new Error("Source backup остановлен: переданный snapshot не относится к текущему Apps Script проекту.");
+  }
   var spreadsheetId = "";
   try { spreadsheetId = di3GetSpreadsheet_().getId(); } catch (ignoreSpreadsheet) {}
   var envelope = di3BuildAppsScriptSourceBackupEnvelope_(project, spreadsheetId, new Date().toISOString());
