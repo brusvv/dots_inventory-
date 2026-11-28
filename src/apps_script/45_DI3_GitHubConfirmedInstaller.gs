@@ -196,11 +196,33 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     var lockError = "Другой процесс установки уже выполняется. Запись исходников не производилась. Повтори preview после его завершения.";
     timings.total_before_exit = Date.now() - installStartedAt;
     try { Logger.log("DI3_INSTALL_TIMING " + JSON.stringify({ status: "LOCK_NOT_ACQUIRED", write_performed: false, timings_ms: timings })); } catch (ignoreLockTimingLog) {}
+    var lockAlertShown = false;
+    var lockAlertError = null;
     try {
       ui.alert("GitHub · установка заблокирована", lockError, ui.ButtonSet.OK);
-    } catch (ignoreLockAlert) {}
+      lockAlertShown = true;
+    } catch (lockAlertException) {
+      lockAlertError = lockAlertException && lockAlertException.message
+        ? String(lockAlertException.message) : String(lockAlertException);
+      try {
+        Logger.log("DI3_INSTALL_ALERT_ERROR " + JSON.stringify({
+          alert: "LOCK_NOT_ACQUIRED",
+          message: lockAlertError,
+          write_performed: false
+        }));
+      } catch (ignoreLockAlertLog) {}
+    }
+    try {
+      Logger.log("DI3_INSTALL_ALERT_RESULT " + JSON.stringify({
+        alert: "LOCK_NOT_ACQUIRED",
+        shown: lockAlertShown,
+        error: lockAlertError,
+        write_performed: false
+      }));
+    } catch (ignoreLockAlertResultLog) {}
     return { status: "LOCK_NOT_ACQUIRED", write_performed: false, backup: verifiedBackup,
-      release_tag: preview.release_tag, timings_ms: timings, error: lockError };
+      release_tag: preview.release_tag, timings_ms: timings, error: lockError,
+      alert_shown: lockAlertShown, alert_error: lockAlertError };
   }
   try {
   // Last-moment concurrency guard: do not overwrite edits made while the dialog
