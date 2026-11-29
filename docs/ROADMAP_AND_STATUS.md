@@ -4,16 +4,13 @@
 
 ## D-09 — GitHub Branch Selector / runtime acceptance
 
-- Рабочая ветка: `feature/github-branch-selector`; PR #10 остаётся Draft, открыт и не объединён.
-- QA-ветка `test/d09-runtime-acceptance` создана от текущего HEAD рабочей ветки. На момент обновления обе ветки идентичны: `21c242df6c17c45f1374187646afba1401f7607c`.
-- Выбранный в disposable Apps Script project источник: `feature/github-branch-selector`, pinned SHA `fdcf8b61c9b15f30295bf5e2b63c699e21fb2c90`. В runtime были прочитаны schema v4 и timezone `Europe/Moscow`; branch manifest: около 20.373 s, 48 файлов, около 1.27 MB.
-- Branch selector, immutable SHA pinning, Git tree preflight, source integrity, compatibility gate, Preview/Backup/YES-NO/read-back pipeline и N11 shared ScriptLock реализованы в исходниках.
-- PR #10 CI: branch workflow run #90 PASS, PR validation run #91 PASS; release pipeline run #587 PASS (ссылки и детали приведены в PR #10). Это source/CI evidence, не полная runtime acceptance.
-- Runtime status: **PARTIAL / NOT ACCEPTED**. N11-A имеет неоднозначные наблюдения (получен `LOCK_NOT_ACQUIRED` / `write_performed:false`, но позднее возникло сомнение в неизменности project content); до сверки before/after fingerprint не считать PASS. N11-B не выполнен. N11-C подтверждён только отдельной проверкой helper lock holder (`LOCK_ACQUIRED` / `LOCK_RELEASED`), не завершает N11-A/B.
-- Текущий execution record и следующий порядок проверки внесены в `docs/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md`; пошаговая N11-инструкция — `docs/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md`.
-- Probe `47_DI3_GitHubInstallLifecycleProbe.gs` — read-only после установки; не удалять автоматически. Runtime acceptance должна оставаться в disposable project.
-- Branch hygiene: `perf/github-installer-stage-timing` отсутствует в текущем remote branch inventory; `test/d09-n04-git-tree-fixtures` всё ещё существует и остаётся кандидатом на удаление по согласованному плану.
-- Не публиковать Preview/Stable, не объединять PR #10 и не использовать selector в production до отдельного завершения D-09 runtime acceptance. Production RC8 не затронута.
+- Последний source/test HEAD после добавления безопасной точки запуска и тестов raw-source transport: `16aa96c935b00d1c1ab1cf1b890f4a794badda82` (проверить CI для этого HEAD перед использованием как validated baseline).
+- В `src/apps_script/00_DI3_GitHubStartup.gs` добавлена read-only точка входа `di3GitHubStartup()`; она проверяет привязку к Spreadsheet и наличие Branch Selector/Preview/Installer, не запускает установку и не меняет данные.
+- D-08 browser bootstrap, его инструкция и статические тесты сохранены отдельно в `feature/supply-correction-fifo-replay:legacy/github-browser-bootstrap/`. Не использовать как текущий installer: он закреплён на историческом commit и runtime acceptance не проходил.
+- D-09-N12: добавлены source tests, что raw.githubusercontent.com запросы не содержат Authorization и запрещают redirects; truncated tree, blob SHA-1/size, SHA-256 derivation и file limits уже покрыты существующими fixtures. CI для новых тестов ожидается.
+- Полезные D-08 security controls перенесены не копированием устаревшего кода, а сохранением и расширением тестовых требований D-09.
+- PR #8 пока Draft/open до подтверждения удаления старой ветки пользователем; PR #10 остаётся Draft/open. Никаких merge/release/production действий не выполнялось.
+
 
 ## GitHub / Release Pipeline
 
