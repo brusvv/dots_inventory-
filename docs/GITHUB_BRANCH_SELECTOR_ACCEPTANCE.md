@@ -366,3 +366,26 @@ The supplied runtime measurement remains the baseline; the optimization has not 
 been installed into Apps Script and timed. Expected benefit is limited to the repeated
 hash/byte-count work; network fetch and the Apps Script project read remain separate
 costs. Do not claim a measured end-to-end speedup until a fresh runtime log is captured.
+
+
+## 7O. D-09-N16 — refresh branch HEAD on update check and install
+
+Статус: **SOURCE/REGRESSION TEST ADDED; CI PENDING; APPS SCRIPT RUNTIME NOT RUN**.
+
+Пункты «Проверить обновления» и Preview/Install больше не используют commit SHA,
+сохранённый при первоначальном выборе ветки, как неизменяемый источник следующей
+проверки. При каждом новом действии updater заново получает текущий
+`/branches/{branch}` HEAD, строит полный manifest по этому SHA, проверяет Git tree,
+размеры, Git blob SHA-1 и SHA-256, а затем сохраняет новый проверенный SHA выбора.
+Все raw source URL остаются закреплены за этим конкретным commit.
+
+Дополнительная защита установщика: после резервного копирования и явного YES,
+под ScriptLock, непосредственно перед `projects.updateContent`, он повторно
+сверяет текущий HEAD ветки с commit из Preview. Если ветка продвинулась или
+пользователь сменил выбранную ветку во время диалога, запись блокируется;
+необходимо повторить проверку/установку. Stable/Preview release flow не меняется.
+
+Сохранены immutable SHA-пути загрузки, Git tree preflight, SHA-1/SHA-256,
+совместимость schema/timezone, verified backup, ScriptLock, YES/NO confirmation
+и post-write read-back. Runtime acceptance в disposable Apps Script project
+не выполнялась.
