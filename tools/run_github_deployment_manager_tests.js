@@ -294,6 +294,25 @@ test("refuses install preview without actual appsscript manifest", () => {
   const files = [installFile("Code", "SERVER_JS", "function x() {}\\n")], downloaded = [{ name: "01_Module.gs", source: code }];
   assert.throws(() => vm.runInContext("di3BuildGitHubInstallPreview_(" + JSON.stringify(m) + ", " + JSON.stringify(files) + ", " + JSON.stringify(downloaded) + ")", context), /ровно один фактический appsscript.json/);
 });
+test("verified branch source metadata avoids a second full SHA-256 pass while preserving metadata checks", () => {
+  const m = validManifest();
+  const source = "function alpha() { return 1; }\n";
+  const files = [
+    { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' },
+    { name: "01_Module", type: "SERVER_JS", source: "old" }
+  ];
+  const downloaded = [{ name: "01_Module.gs", source, size_bytes: Buffer.byteLength(source), sha256: m.files[0].sha256 }];
+  const originalHash = context.di3Sha256Hex_;
+  context.di3Sha256Hex_ = () => { throw new Error("unexpected redundant SHA-256"); };
+  try {
+    const preview = vm.runInContext("di3BuildGitHubInstallPreview_(" + JSON.stringify(m) + ", " +
+      JSON.stringify(files) + ", " + JSON.stringify(downloaded) + ", { sourceIntegrityVerified: true })", context);
+    assert.equal(preview.status, "PREVIEW_READY");
+    const tamperedMetadata = [{ ...downloaded[0], sha256: "b".repeat(64) }];
+    assert.throws(() => vm.runInContext("di3BuildGitHubInstallPreview_(" + JSON.stringify(m) + ", " +
+      JSON.stringify(files) + ", " + JSON.stringify(tamperedMetadata) + ", { sourceIntegrityVerified: true })", context), /метаданные ранее проверенного исходника/);
+  } finally { context.di3Sha256Hex_ = originalHash; }
+});
 test("rejects tampered downloaded source during install preview", () => {
   const code = "function alpha() {}\\n", m = installManifest(code);
   const files = [installFile("appsscript", "JSON", '{}')], downloaded = [{ name: "01_Module.gs", source: "function evil() {}\\n" }];
