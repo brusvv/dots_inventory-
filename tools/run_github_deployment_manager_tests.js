@@ -946,21 +946,56 @@ test("selected branch fails closed when its immutable commit SHA is missing", ()
   }
 });
 
-test("selected branch overrides Stable/Preview discovery using the persisted commit SHA", () => {
-  const pinnedCommit = "9".repeat(40);
+test("update checks and install Preview resolve the current branch HEAD instead of the old selection pin", () => {
+  const oldSelectedCommit = "9".repeat(40);
+  const currentHead = "a".repeat(40);
+  const stored = { DI3_GITHUB_SELECTED_BRANCH: "feature/branch-test", DI3_GITHUB_SELECTED_COMMIT: oldSelectedCommit };
+  let resolvedCommit = null;
   context.PropertiesService = { getScriptProperties: () => ({
-    getProperty: key => key === "DI3_GITHUB_SELECTED_BRANCH" ? "feature/branch-test" :
-      (key === "DI3_GITHUB_SELECTED_COMMIT" ? pinnedCommit : null)
+    getProperty: key => stored[key] || null,
+    setProperty: (key, value) => { stored[key] = value; }
   }) };
-  context.di3GetGitHubBranchManifest_ = (branch, commit) => ({ status: "READY", selected: branch, commit });
+  context.di3GetGitHubBranchManifest_ = (branch, commit) => {
+    resolvedCommit = commit;
+    return { status: "READY", manifest: { git_commit: currentHead }, selected: branch };
+  };
   try {
     const result = vm.runInContext("di3GetLatestGitHubReleaseManifest_()", context);
     assert.equal(result.status, "READY");
     assert.equal(result.selected, "feature/branch-test");
-    assert.equal(result.commit, pinnedCommit);
+    assert.equal(resolvedCommit, null, "null pin forces a fresh /branches/{branch} HEAD lookup");
+    assert.equal(stored.DI3_GITHUB_SELECTED_COMMIT, currentHead, "successful validation refreshes the stored commit");
   } finally {
     delete context.PropertiesService;
-    delete context.di3GetGitHubBranchMetadata_;
+    delete context.di3GetGitHubBranchManifest_;
+  }
+});
+
+test("final branch guard rejects a moved HEAD and accepts the exact Preview commit", () => {
+  const branch = "feature/branch-test";
+  const expected = "b".repeat(40);
+  const moved = "c".repeat(40);
+  let head = moved;
+  context.PropertiesService = { getScriptProperties: () => ({
+    getProperty: key => key === "DI3_GITHUB_SELECTED_BRANCH" ? branch :
+      (key === "DI3_GITHUB_SELECTED_COMMIT" ? expected : null)
+  }) };
+  context.di3GetGitHubDeploymentConfig_ = () => ({ repository: "brusvv/dots_inventory-" });
+  context.di3FetchGitHubJson_ = () => ({ status: "OK", data: { name: branch, commit: { sha: head } } });
+  try {
+    assert.throws(() => vm.runInContext(
+      "di3AssertGitHubBranchHeadUnchanged_(" + JSON.stringify(branch) + "," + JSON.stringify(expected) + ")", context
+    ), /обновилась после Preview/);
+    head = expected;
+    const result = vm.runInContext(
+      "di3AssertGitHubBranchHeadUnchanged_(" + JSON.stringify(branch) + "," + JSON.stringify(expected) + ")", context
+    );
+    assert.equal(result.status, "UNCHANGED");
+    assert.equal(result.commit, expected);
+  } finally {
+    delete context.PropertiesService;
+    delete context.di3GetGitHubDeploymentConfig_;
+    delete context.di3FetchGitHubJson_;
   }
 });
 
