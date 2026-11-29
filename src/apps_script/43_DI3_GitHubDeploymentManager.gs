@@ -351,6 +351,41 @@ function di3GetSelectedGitHubBranch_() {
   return selection ? selection.branch : "";
 }
 
+/** Resolve the live branch HEAD and fail closed if it cannot be identified. */
+function di3GetGitHubBranchHeadCommit_(branch) {
+  var config = di3GetGitHubDeploymentConfig_();
+  branch = di3ValidateGitHubBranchName_(branch);
+  var result = di3FetchGitHubJson_("https://api.github.com/repos/" + config.repository +
+    "/branches/" + encodeURIComponent(branch));
+  if (result.status !== "OK" || !result.data || String(result.data.name || "") !== branch) {
+    throw new Error("Не удалось повторно проверить HEAD выбранной ветки " + branch + ".");
+  }
+  var commit = String(result.data.commit && result.data.commit.sha || "").toLowerCase();
+  if (!/^[0-9a-f]{40}$/.test(commit)) {
+    throw new Error("GitHub вернул некорректный HEAD commit для ветки " + branch + ".");
+  }
+  return commit;
+}
+
+/** Last-moment guard: the branch must still point to the exact Preview commit. */
+function di3AssertGitHubBranchHeadUnchanged_(branch, expectedCommit) {
+  branch = di3ValidateGitHubBranchName_(branch);
+  var selection = di3GetSelectedGitHubBranchSelection_();
+  if (!selection || selection.branch !== branch) {
+    throw new Error("Выбранная ветка изменилась после Preview. Повтори проверку и установку.");
+  }
+  var expected = String(expectedCommit || "").toLowerCase();
+  if (!/^[0-9a-f]{40}$/.test(expected)) {
+    throw new Error("Preview не содержит полный commit SHA; установка заблокирована.");
+  }
+  var actual = di3GetGitHubBranchHeadCommit_(branch);
+  if (actual !== expected) {
+    throw new Error("Ветка " + branch + " обновилась после Preview.\nПроверенный commit: " +
+      expected + "\nТекущий HEAD: " + actual + "\nУстановка не выполнялась. Запусти проверку обновлений или установку повторно.");
+  }
+  return { status: "UNCHANGED", branch: branch, commit: actual };
+}
+
 function di3GetGitHubSourceLabel_(channel) {
   return channel === "branch" ? "BRANCH" : (channel === "preview" ? "PREVIEW" : "STABLE");
 }
@@ -685,7 +720,20 @@ function di3GetLatestGitHubReleaseManifest_() {
   var config = di3GetGitHubDeploymentConfig_();
   if (config.repository.split("/").length !== 2 || !/^[A-Za-z0-9_.-]+$/.test(config.repository.split("/")[0]) || !/^[A-Za-z0-9_.-]+$/.test(config.repository.split("/")[1])) throw new Error("Некорректный DI3_APP_CONFIG.GITHUB_RELEASE.REPOSITORY.");
   var selectedBranch = di3GetSelectedGitHubBranchSelection_();
-  if (selectedBranch) return di3GetGitHubBranchManifest_(selectedBranch.branch, selectedBranch.commit);
+  if (selectedBranch) {
+    // Update checks and Preview/Install must inspect the current branch HEAD,
+    // not the commit that happened to be selected in an earlier session.
+    // The manifest builder then pins every source URL to this resolved SHA.
+    var refreshedBranch = di3GetGitHubBranchManifest_(selectedBranch.branch, null);
+    if (!refreshedBranch || refreshedBranch.status !== "READY" || !refreshedBranch.manifest ||
+        !/^[0-9a-f]{40}$/.test(String(refreshedBranch.manifest.git_commit || ""))) {
+      throw new Error("Не удалось полностью проверить текущий commit выбранной ветки; операция заблокирована.");
+    }
+    PropertiesService.getScriptProperties().setProperty(
+      "DI3_GITHUB_SELECTED_COMMIT", refreshedBranch.manifest.git_commit
+    );
+    return refreshedBranch;
+  }
   if (config.release_channel !== "stable" && config.release_channel !== "preview") throw new Error("GITHUB_RELEASE.RELEASE_CHANNEL должен быть stable или preview.");
   var apiBase = "https://api.github.com/repos/" + config.repository;
   var release;
