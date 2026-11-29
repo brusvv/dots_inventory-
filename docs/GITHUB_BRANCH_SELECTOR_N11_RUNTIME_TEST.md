@@ -216,3 +216,30 @@ Classification: **N11-A LOCK CONTENTION / NO-WRITE RESULT — PASS; PROJECT FING
 The controlled holder identity, overlapping execution window and structured installer refusal are now demonstrated. The installer result explicitly reports no source write. To close the remaining no-write acceptance row, capture and compare the Apps Script project inventory/fingerprint immediately before and after this attempt (excluding only the already-recorded temporary helper file), and retain the execution IDs and exact disposable Script ID. The supplied table does not contain those fingerprints or an explicit API-call trace proving `projects.updateContent` was not invoked; do not claim those independent checks are complete.
 
 N11-B remains **NOT RUN**. N11-C remains **PARTIAL** until a post-holder lock-availability probe is recorded. Do not remove the temporary helper until the remaining evidence and cleanup baseline are captured. Production RC8 remains out of scope.
+
+
+## N11-B rollback contention observation — 2026-11-29
+
+User supplied the Apps Script execution log for `di3RollbackAppsScriptCodeFromMenu`:
+
+- Started at **09:02:00**, completed in **20.024 s**.
+- Read current project baseline: **517 ms**.
+- Read and verified selected rollback backup: **1,366 ms**.
+- Built rollback preview: **499 ms**.
+- Created and verified protective backup of the current project: **7,191 ms**.
+- Confirmation dialog wait: **2,188 ms**.
+- Lock wait: **1,059 ms**.
+- At **09:02:16**, structured result: `status: LOCK_NOT_ACQUIRED`, `write_performed: false`.
+- User-facing alert: “Другой процесс установки или отката уже выполняется. Запись исходников не производилась. Повтори операцию после его завершения.”
+
+Classification: **N11-B ROLLBACK REFUSAL / NO-WRITE RESULT OBSERVED — PARTIAL; HOLDER CORRELATION PENDING**.
+
+This confirms that rollback reached the shared ScriptLock guard after validating the selected backup, building the rollback preview, creating/verifying a current-state backup and receiving YES; it then returned without performing a source write.
+
+Still required for controlled N11-B PASS:
+- The controlled `di3N11HoldScriptLockForRuntimeTest` execution log showing `LOCK_ACQUIRED` before the rollback attempt and `LOCK_RELEASED` only after 09:02:16.
+- Correlated execution IDs/timestamps proving the helper held the lock during the rollback's lock attempt.
+- Before/after Apps Script project inventory/fingerprint comparison (excluding the temporary helper file).
+- Retain both selected backup and newly created current-state protective backup IDs.
+
+Do not infer that the controlled helper was the lock owner from the rollback alert alone. N11-B remains **INCONCLUSIVE / PARTIAL** until holder correlation and fingerprint evidence are supplied. N11-C remains pending a post-holder probe. Keep the temporary helper; production RC8 remains out of scope.
