@@ -149,7 +149,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   // The existing D-04 routine writes a source snapshot, reads it back and verifies
   // every source hash. Reopen that exact Drive file and compare it to our baseline.
   stageStartedAt = Date.now();
-  var backup = di3CreateAppsScriptSourceBackup(baseline, { suppressUi: true });
+  var backup = di3CreateAppsScriptSourceBackup(baseline, { suppressUi: true, backupPurpose: "INSTALL_PENDING" });
   di3MarkInstallStage_("backup_create_and_self_verify", stageStartedAt);
   stageStartedAt = Date.now();
   var verifiedBackup = di3ReadAndVerifyInstallBackup_(backup, baseline.script_id, baselineFingerprint);
@@ -321,6 +321,14 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     metadataWarning = metadataError && metadataError.message ? String(metadataError.message) : String(metadataError);
     try { Logger.log("DI3_INSTALL_METADATA_WARNING " + JSON.stringify({ warning: metadataWarning, source_write_verified: true })); } catch (ignoreMetadataLog) {}
   }
+  var retentionReport = null;
+  try {
+    di3MarkSourceBackupInstallSucceeded_(verifiedBackup);
+    retentionReport = di3PruneSuccessfulInstallSourceBackups_();
+  } catch (retentionError) {
+    retentionReport = { status: "FAILED", error: retentionError.message || String(retentionError) };
+    try { Logger.log("DI3_SOURCE_BACKUP_RETENTION_WARNING " + JSON.stringify(retentionReport)); } catch (ignoreRetentionLog) {}
+  }
   var result = {
     status: "INSTALLED_AND_VERIFIED",
     write_performed: true,
@@ -332,6 +340,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     file_count: verification.file_count,
     fingerprint: verification.fingerprint,
     backup: verifiedBackup,
+    backup_retention: retentionReport,
     metadata_persisted: !metadataWarning,
     metadata_warning: metadataWarning,
     api_update_time: updateResult.updateTime || null,
