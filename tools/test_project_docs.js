@@ -31,15 +31,15 @@ try {
   if (previousCommit === undefined) delete process.env.SOURCE_COMMIT;
   else process.env.SOURCE_COMMIT = previousCommit;
 
-  assert.equal(result.documents, 14);
-  assert.equal(result.files.length, 14);
+  assert.equal(result.documents, 18);
+  assert.equal(result.files.length, 18);
   assert.equal(fs.existsSync(path.join(outputDir, "INDEX_RU.md")), true);
   assert.equal(fs.existsSync(path.join(outputDir, "SHA256SUMS.txt")), true);
   assert.equal(fs.existsSync(path.join(outputDir, "ROADMAP_AND_STATUS.md")), false);
   assert.equal(fs.existsSync(path.join(outputDir, "runtime-snapshot.json")), false);
 
   const checksumLines = fs.readFileSync(path.join(outputDir, "SHA256SUMS.txt"), "utf8").trim().split("\n");
-  assert.equal(checksumLines.length, 15);
+  assert.equal(checksumLines.length, 19);
   for (const line of checksumLines) {
     const match = line.match(/^([a-f0-9]{64})  (.+)$/);
     assert.ok(match, "invalid checksum line: " + line);
