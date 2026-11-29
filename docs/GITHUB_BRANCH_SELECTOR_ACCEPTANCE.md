@@ -280,3 +280,16 @@ GitHub Actions run #69: **success**; Git tree preflight/integrity fixtures: 9 te
 4. Отдельно пройти оставшиеся D-09 runtime-сценарии: branch movement/pinning, reset к Stable/Preview, старые/неполные updater ветки, полный Preview → verified backup → NO/YES → exact read-back.
 
 Production RC8, production Apps Script и рабочие данные не использовать. PR #10 остаётся Draft и не объединяется до отдельной приёмки.
+
+## 7K. D-09-N12 — raw source credential and redirect isolation
+
+Статус: **SOURCE/UNIT TEST ADDED; CI PENDING; APPS SCRIPT RUNTIME NOT RUN**.
+
+В `tools/test_github_branch_tree_preflight.js` добавлены две проверки транспортной границы raw source:
+
+- каждый запрос к `raw.githubusercontent.com` использует только `Accept: text/plain` и `followRedirects: false`; заголовок `Authorization` отсутствует;
+- HTTP 3xx от raw source приводит к fail-closed ошибке, без перехода на Location.
+
+Это проверяет, что optional GitHub Contents token, используемый для API, не переносится на raw-content host, а redirect не может увести запрос к другому домену. Git tree truncated, SHA-1/size, SHA-256 derivation, invalid modes, duplicates и source-count limits уже проверяются отдельными fixtures; эта запись не дублирует их.
+
+Проверки работают на mock UrlFetchApp и не обращаются к реальной сети, Apps Script API, Drive или таблице. Даже после CI PASS это останется source-level доказательством, не runtime-проверкой авторизации Apps Script.
