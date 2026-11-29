@@ -243,3 +243,40 @@ Still required for controlled N11-B PASS:
 - Retain both selected backup and newly created current-state protective backup IDs.
 
 Do not infer that the controlled helper was the lock owner from the rollback alert alone. N11-B remains **INCONCLUSIVE / PARTIAL** until holder correlation and fingerprint evidence are supplied. N11-C remains pending a post-holder probe. Keep the temporary helper; production RC8 remains out of scope.
+
+
+## N11-B controlled rollback contention — 2026-11-29
+
+User supplied the controlled holder execution record:
+
+- Holder function: `di3N11HoldScriptLockForRuntimeTest`.
+- Holder started at **09:01:55**; logged `LOCK_ACQUIRED` at **09:01:56**.
+- Rollback execution `di3RollbackAppsScriptCodeFromMenu` attempted the shared lock at approximately **09:02:16** and returned `status: LOCK_NOT_ACQUIRED`, `write_performed: false`.
+- Holder logged `LOCK_HOLDER_FINISHED` and `LOCK_RELEASED` at **09:03:26**.
+- Therefore, the rollback's lock attempt occurred while the controlled helper still owned ScriptLock.
+
+Classification: **N11-B CONTROLLED LOCK CONTENTION / NO-WRITE RESULT — PASS; PROJECT FINGERPRINT ACCEPTANCE PENDING**.
+
+The rollback had already validated the selected same-project backup, built the preview, and created/verified a protective backup of the current project before the lock refusal. Keep both backup IDs as evidence. The independent before/after project inventory/fingerprint comparison and explicit API-call trace remain outstanding; do not claim those checks are complete.
+
+## N11-C post-holder lock availability — 2026-11-29
+
+User supplied the execution log for `di3N11ProbeScriptLockAvailability`:
+
+```text
+19:55:08  Execution started
+19:55:09  LOCK_ACQUIRED
+19:55:09  LOCK_RELEASED
+19:55:09  Execution completed
+```
+
+Classification: **N11-C PASS**. The probe successfully acquired the same project-wide ScriptLock after the holder had exited and released it in its `finally` path.
+
+This confirms the temporary holder did not leave the ScriptLock stuck. It does not independently exercise the installer's or rollback's own lock-release `finally` paths; those remain covered by regression tests.
+
+## Consolidated N11 status
+
+- N11-A: **PASS for controlled contention refusal/no-write result**; independent before/after fingerprint still pending.
+- N11-B: **PASS for controlled contention refusal/no-write result**; independent before/after fingerprint still pending.
+- N11-C: **PASS**.
+- Overall formal N11 acceptance: **PARTIAL / NOT CLOSED** until before/after project fingerprints (and final cleanup inventory) are captured. Do not remove the temporary helper until those evidence captures are complete.
