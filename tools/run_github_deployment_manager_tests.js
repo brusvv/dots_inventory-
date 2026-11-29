@@ -1438,4 +1438,108 @@ test("confirmed installer preview suppresses only the redundant intermediate dia
   }
 });
 
+
+test("fast branch tree diff compares local Git blob SHA-1 without remote source manifests", () => {
+  const sources = {
+    "01_unchanged.gs": "function unchanged() { return 1; }",
+    "02_changed.gs": "function changed() { return 2; }"
+  };
+  const gitBlob = source => crypto.createHash("sha1")
+    .update("blob " + Buffer.byteLength(source) + String.fromCharCode(0) + source, "utf8").digest("hex");
+  const tree = [
+    { path: "src/apps_script/01_unchanged.gs", type: "blob", mode: "100644",
+      size: Buffer.byteLength(sources["01_unchanged.gs"]), sha: gitBlob(sources["01_unchanged.gs"]) },
+    { path: "src/apps_script/02_changed.gs", type: "blob", mode: "100644",
+      size: Buffer.byteLength("function changed() { return 3; }"), sha: gitBlob("function changed() { return 3; }") },
+    { path: "src/apps_script/03_added.gs", type: "blob", mode: "100644",
+      size: Buffer.byteLength("function added() {}"), sha: gitBlob("function added() {}") }
+  ];
+  context.di3GitBlobSha1Hex_ = gitBlob;
+  context.di3NormalizeAppsScriptApiFileName_ = file => file.type === "SERVER_JS" && !/\\.gs$/i.test(file.name) ? file.name + ".gs" : file.name;
+  context.Utilities = { newBlob: value => ({ getBytes: () => Buffer.from(String(value), "utf8") }) };
+  try {
+    const projectFiles = [
+      { name: "01_unchanged", type: "SERVER_JS", source: sources["01_unchanged.gs"] },
+      { name: "02_changed", type: "SERVER_JS", source: sources["02_changed.gs"] },
+      { name: "99_local_extra", type: "SERVER_JS", source: "function localExtra() {}" },
+      { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
+    ];
+    const diff = vm.runInContext(
+      "di3BuildGitHubBranchTreeDiff_(" + JSON.stringify(tree) + "," + JSON.stringify(projectFiles) + ")",
+      context
+    );
+    assert.deepEqual(Array.from(diff.added), ["03_added.gs"]);
+    assert.deepEqual(Array.from(diff.changed, item => item.name), ["02_changed.gs"]);
+    assert.deepEqual(Array.from(diff.unchanged), ["01_unchanged.gs"]);
+    assert.deepEqual(Array.from(diff.preserved_unmanaged_server_js), ["99_local_extra.gs"]);
+    assert.equal(diff.manifest_preserved, true);
+    assert.equal(diff.summary.release_files, 3);
+  } finally {
+    delete context.di3GitBlobSha1Hex_;
+    delete context.di3NormalizeAppsScriptApiFileName_;
+    delete context.Utilities;
+  }
+});
+
+test("branch update check uses lightweight metadata/tree path and refreshes selected HEAD", () => {
+  const commit = "9".repeat(40);
+  const stored = {};
+  const original = {
+    selection: context.di3GetSelectedGitHubBranchSelection_,
+    metadata: context.di3GetGitHubBranchMetadata_,
+    project: context.di3GetAppsScriptProjectContent_,
+    config: context.di3GetGitHubDeploymentConfig_,
+    props: context.PropertiesService,
+    ui: context.SpreadsheetApp,
+    full: context.di3GetLatestGitHubReleaseManifest_
+  };
+  let fullResolverCalled = false;
+  const gitBlob = source => crypto.createHash("sha1")
+    .update("blob " + Buffer.byteLength(source) + String.fromCharCode(0) + source, "utf8").digest("hex");
+  const source = "function unchanged() {}";
+  const tree = [{ path: "src/apps_script/01_unchanged.gs", type: "blob", mode: "100644",
+    size: Buffer.byteLength(source), sha: gitBlob(source) }];
+  context.di3GetSelectedGitHubBranchSelection_ = () => ({ branch: "feature/fast-check", commit: "8".repeat(40) });
+  context.di3GetGitHubBranchMetadata_ = branch => ({
+    status: "READY", branch, commit, target_schema_version: 4,
+    application_time_zone: "Europe/Moscow", tree_entries: tree
+  });
+  context.di3GetAppsScriptProjectContent_ = () => ({ script_id: "script-fast", content: { files: [
+    { name: "01_unchanged", type: "SERVER_JS", source },
+    { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
+  ] } });
+  context.di3GetGitHubDeploymentConfig_ = () => ({ repository: "brusvv/dots_inventory-" });
+  context.PropertiesService = { getScriptProperties: () => ({
+    getProperty: () => null,
+    setProperty: (key, value) => { stored[key] = value; }
+  }) };
+  context.di3GetLatestGitHubReleaseManifest_ = () => { fullResolverCalled = true; throw new Error("full resolver must not run"); };
+  context.SpreadsheetApp = { getUi: () => ({ alert: () => {}, ButtonSet: { OK: "OK" } }) };
+  context.di3GetGitHubSourceLabel_ = () => "GitHub branch";
+  context.di3GitBlobSha1Hex_ = gitBlob;
+  context.di3NormalizeAppsScriptApiFileName_ = file => file.type === "SERVER_JS" && !/\\.gs$/i.test(file.name) ? file.name + ".gs" : file.name;
+  context.Utilities = { newBlob: value => ({ getBytes: () => Buffer.from(String(value), "utf8") }) };
+  try {
+    const result = vm.runInContext("di3CheckGitHubRelease()", context);
+    assert.equal(result.status, "UP_TO_DATE");
+    assert.equal(result.manifest.commit, commit);
+    assert.equal(result.diff.summary.unchanged, 1);
+    assert.equal(stored.DI3_GITHUB_SELECTED_COMMIT, commit);
+    assert.equal(fullResolverCalled, false);
+    assert.equal(result.write_performed, false);
+  } finally {
+    context.di3GetSelectedGitHubBranchSelection_ = original.selection;
+    context.di3GetGitHubBranchMetadata_ = original.metadata;
+    context.di3GetAppsScriptProjectContent_ = original.project;
+    context.di3GetGitHubDeploymentConfig_ = original.config;
+    context.PropertiesService = original.props;
+    context.SpreadsheetApp = original.ui;
+    context.di3GetLatestGitHubReleaseManifest_ = original.full;
+    delete context.di3GetGitHubSourceLabel_;
+    delete context.di3GitBlobSha1Hex_;
+    delete context.di3NormalizeAppsScriptApiFileName_;
+    delete context.Utilities;
+  }
+});
+
 console.log("\n" + passed + " GitHub deployment-manager tests passed.");
