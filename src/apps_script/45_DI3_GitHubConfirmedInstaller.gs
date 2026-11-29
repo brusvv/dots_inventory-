@@ -253,7 +253,8 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
       write_performed: "UNKNOWN",
       backup: verifiedBackup,
       release_tag: preview.release_tag,
-      error: updateError.message || String(updateError)
+      error: updateError.message || String(updateError),
+      timings_ms: timings
     };
     try { ui.alert("GitHub · результат записи не подтверждён", updateFailure.error +
       "\nНе запускай установку повторно, пока не проверишь текущее содержимое проекта.\nРезервная копия: " +
