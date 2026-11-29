@@ -461,3 +461,15 @@ The user supplied correlated Apps Script execution logs from the disposable proj
 This upgrades N11-A from generic observation to **controlled lock-contention PASS / no-write result PASS**. The remaining formal acceptance item is an independent before/after Apps Script project inventory/fingerprint comparison, excluding the recorded temporary helper. The supplied log table does not include those fingerprints or an explicit `projects.updateContent` call trace, so do not mark the full N11-A acceptance row closed yet.
 
 N11-B rollback contention remains **NOT RUN**. N11-C post-holder lock-availability probe remains **PARTIAL / pending explicit probe evidence**. Keep the temporary helper until evidence capture and cleanup are complete. Production RC8 remains out of scope.
+
+
+## N11-B / N11-C runtime update — 2026-11-29
+
+Additional correlated disposable Apps Script evidence:
+
+- **N11-B:** the controlled helper started at 09:01:55 and acquired ScriptLock at 09:01:56. The rollback attempt returned `LOCK_NOT_ACQUIRED`, `write_performed:false` at approximately 09:02:16. The helper did not release the lock until 09:03:26. This establishes controlled contention during rollback. The rollback had validated the selected backup, built its preview, and created/verified a current-state protective backup before refusing the write.
+- **N11-C:** after the holder exited, `di3N11ProbeScriptLockAvailability` logged `LOCK_ACQUIRED` and `LOCK_RELEASED` at 19:55:09 and completed successfully.
+
+Classification: N11-B is **PASS for controlled contention refusal/no-write result**; N11-C is **PASS**. N11-A remains **PASS for controlled contention refusal/no-write result**. For both N11-A and N11-B, independent before/after Apps Script project inventory/fingerprint comparison is still outstanding. The final helper cleanup inventory is also outstanding.
+
+Therefore overall N11 remains **PARTIAL / NOT CLOSED**; do not promote the entire N11 acceptance to PASS until the fingerprint and cleanup evidence rows are satisfied. The temporary helper remains in the disposable project pending those captures. Production RC8 remains out of scope.
