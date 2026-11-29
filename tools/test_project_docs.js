@@ -21,7 +21,16 @@ try {
   fs.mkdirSync(path.join(docsDir, "private"), { recursive: true });
   fs.writeFileSync(path.join(docsDir, "private", "runtime-snapshot.json"), "must not be bundled", "utf8");
 
+  const previousBranch = process.env.SOURCE_BRANCH;
+  const previousCommit = process.env.SOURCE_COMMIT;
+  process.env.SOURCE_BRANCH = "feature/test";
+  process.env.SOURCE_COMMIT = "0123456789abcdef";
   const result = buildProjectDocs({ docsDir, outputDir });
+  if (previousBranch === undefined) delete process.env.SOURCE_BRANCH;
+  else process.env.SOURCE_BRANCH = previousBranch;
+  if (previousCommit === undefined) delete process.env.SOURCE_COMMIT;
+  else process.env.SOURCE_COMMIT = previousCommit;
+
   assert.equal(result.documents, 14);
   assert.equal(result.files.length, 14);
   assert.equal(fs.existsSync(path.join(outputDir, "INDEX_RU.md")), true);
@@ -42,7 +51,10 @@ try {
   assert.match(index, /не является частью Apps Script payload/i);
   assert.match(index, /runtime-приёмку/i);
   assert.match(index, /Что намеренно не включено/i);
-  console.log("Project Docs packager: 6 checks passed; 14 documents + index checksummed.");
+  assert.match(index, /feature\/test/);
+  assert.match(index, /0123456789abcdef/);
+  assert.match(index, /Build timestamp \(UTC\)/);
+  console.log("Project Docs packager: 9 checks passed; 14 documents + provenance + index checksummed.");
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }
