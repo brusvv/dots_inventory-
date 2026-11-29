@@ -103,7 +103,14 @@ function di3AssertRollbackBackupUnchanged_(initialBackup, recheckedBackup) {
   return true;
 }
 
+function di3RollbackMarkTiming_(stage, startedAt, timings) {
+  timings[stage] = Date.now() - startedAt;
+  try { Logger.log("DI3_ROLLBACK_TIMING " + JSON.stringify({ stage: stage, elapsed_ms: timings[stage], timings_ms: timings })); } catch (ignoreTimingLog) {}
+  return timings[stage];
+}
+
 function di3RollbackAppsScriptCodeWithConfirmation() {
+  var operationStartedAt = Date.now(), stageStartedAt = Date.now(), timings = {};
   var ui = SpreadsheetApp.getUi();
   var prompt = ui.prompt("GitHub · откат кода Apps Script",
     "Вставь ID проверенной резервной копии Apps Script из папки Dots Inventory Backups. " +
@@ -111,15 +118,23 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
     ui.ButtonSet.OK_CANCEL);
   if (prompt.getSelectedButton() !== ui.Button.OK) return { status: "CANCELLED", write_performed: false };
   var selectedId = String(prompt.getResponseText() || "").trim();
+  stageStartedAt = Date.now();
   var baseline = di3GetAppsScriptProjectContent_();
+  di3RollbackMarkTiming_("baseline_project_read", stageStartedAt, timings);
+  stageStartedAt = Date.now();
   var selectedBackup = di3ReadVerifiedRollbackBackup_(selectedId, baseline.script_id);
+  di3RollbackMarkTiming_("selected_backup_read_verify", stageStartedAt, timings);
+  stageStartedAt = Date.now();
   var rollbackPreview = di3BuildRollbackTargetFiles_(selectedBackup.envelope, baseline);
   var baselineFingerprint = di3AppsScriptFilesFingerprint_(baseline.content.files);
+  di3RollbackMarkTiming_("rollback_preview_build", stageStartedAt, timings);
 
   // Protect the current state as well: the user can return to it if the rollback
   // was selected incorrectly. Verify that this D-04 backup is exact.
-  var currentBackup = di3CreateAppsScriptSourceBackup();
+  stageStartedAt = Date.now();
+  var currentBackup = di3CreateAppsScriptSourceBackup(null, { backupPurpose: "ROLLBACK_PROTECTION" });
   var verifiedCurrentBackup = di3ReadAndVerifyInstallBackup_(currentBackup, baseline.script_id, baselineFingerprint);
+  di3RollbackMarkTiming_("current_state_backup_create_verify", stageStartedAt, timings);
 
   var message = [
     "Целевой проект: " + baseline.script_id,
@@ -138,31 +153,54 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
     "",
     "Продолжить откат?"
   ].join("\n");
+  stageStartedAt = Date.now();
   var answer = ui.alert("GitHub · подтверждение отката", message, ui.ButtonSet.YES_NO);
+  di3RollbackMarkTiming_("confirmation_dialog_wait", stageStartedAt, timings);
   if (answer !== ui.Button.YES) {
     return { status: "CANCELLED", write_performed: false, selected_backup: selectedBackup,
       current_backup: verifiedCurrentBackup };
   }
 
+  // Share the same project-wide lock as the confirmed installer. This prevents
+  // install and rollback from overwriting one another after separate confirmations.
+  var rollbackLock = LockService.getScriptLock();
+  stageStartedAt = Date.now();
+  if (!rollbackLock.tryLock(1000)) {
+    di3RollbackMarkTiming_("lock_wait", stageStartedAt, timings);
+    timings.total_before_exit = Date.now() - operationStartedAt;
+    try { Logger.log("DI3_ROLLBACK_TIMING " + JSON.stringify({ status: "LOCK_NOT_ACQUIRED", write_performed: false, timings_ms: timings })); } catch (ignoreLockTimingLog) {}
+    try { ui.alert("GitHub · откат заблокирован", "Другой процесс установки или отката уже выполняется. Запись исходников не производилась. Повтори операцию после его завершения.", ui.ButtonSet.OK); } catch (ignoreRollbackLockAlert) {}
+    return { status: "LOCK_NOT_ACQUIRED", write_performed: false,
+      selected_backup: selectedBackup, current_backup: verifiedCurrentBackup, timings_ms: timings,
+      error: "Другой процесс установки или отката уже выполняется. Повтори операцию после его завершения." };
+  }
+  di3RollbackMarkTiming_("lock_wait", stageStartedAt, timings);
+  try {
   // Re-open and fully revalidate the selected Drive backup after YES. This closes
   // the confirmation-dialog window in which the file, its metadata or its folder
   // membership could have changed after the initial selection.
+  stageStartedAt = Date.now();
   var recheckedSelectedBackup = di3ReadVerifiedRollbackBackup_(selectedId, baseline.script_id);
   di3AssertRollbackBackupUnchanged_(selectedBackup, recheckedSelectedBackup);
   var recheckedRollbackPreview = di3BuildRollbackTargetFiles_(recheckedSelectedBackup.envelope, baseline);
+  di3RollbackMarkTiming_("post_confirmation_backup_recheck", stageStartedAt, timings);
   if (recheckedRollbackPreview.target_fingerprint !== rollbackPreview.target_fingerprint) {
     throw new Error("Откат остановлен: состав выбранной резервной копии изменился после подтверждения.");
   }
 
+  stageStartedAt = Date.now();
   var immediatelyBeforeWrite = di3GetAppsScriptProjectContent_();
   if (immediatelyBeforeWrite.script_id !== baseline.script_id ||
       di3AppsScriptFilesFingerprint_(immediatelyBeforeWrite.content.files) !== baselineFingerprint) {
     throw new Error("Откат отменён: проект изменился после создания резервной копии. Повтори операцию.");
   }
+  di3RollbackMarkTiming_("pre_write_project_recheck", stageStartedAt, timings);
 
   var updateResult;
   try {
+    stageStartedAt = Date.now();
     updateResult = di3UpdateAppsScriptProjectContent_(baseline.script_id, rollbackPreview.target_files);
+    di3RollbackMarkTiming_("projects_update_content", stageStartedAt, timings);
   } catch (updateError) {
     var updateFailure = { status: "ROLLBACK_RESULT_UNCERTAIN", write_performed: "UNKNOWN",
       selected_backup: selectedBackup, current_backup: verifiedCurrentBackup,
@@ -173,7 +211,9 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
   }
 
   var after;
-  try { after = di3GetAppsScriptProjectContent_(); }
+  stageStartedAt = Date.now();
+  try { after = di3GetAppsScriptProjectContent_();
+    di3RollbackMarkTiming_("post_write_project_read", stageStartedAt, timings); }
   catch (readError) {
     var readFailure = { status: "ROLLBACK_VERIFICATION_UNAVAILABLE", write_performed: true,
       selected_backup: selectedBackup, current_backup: verifiedCurrentBackup,
@@ -183,7 +223,9 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
     return readFailure;
   }
   var verification;
-  try { verification = di3AssertAppsScriptContentMatches_(rollbackPreview.target_files, after.content.files); }
+  stageStartedAt = Date.now();
+  try { verification = di3AssertAppsScriptContentMatches_(rollbackPreview.target_files, after.content.files);
+    di3RollbackMarkTiming_("post_write_fingerprint_verify", stageStartedAt, timings); }
   catch (verifyError) {
     var verifyFailure = { status: "ROLLBACK_VERIFICATION_FAILED", write_performed: true,
       selected_backup: selectedBackup, current_backup: verifiedCurrentBackup,
@@ -208,11 +250,17 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
     api_update_time: updateResult.updateTime || null,
     verification: verification
   };
+  timings.total_before_release = Date.now() - operationStartedAt;
+  result.timings_ms = timings;
+  try { Logger.log("DI3_ROLLBACK_TIMING " + JSON.stringify({ status: result.status, write_performed: true, timings_ms: timings })); } catch (ignoreFinalTimingLog) {}
   try { ui.alert("GitHub · откат проверен", "Код Apps Script восстановлен и повторно сверён.\n" +
     "Файлов: " + result.file_count + "\nТекущий appsscript.json сохранён.\n" +
     "Backup состояния до отката: " + verifiedCurrentBackup.url +
     "\n\nДанные таблицы и развёртывания не затронуты.", ui.ButtonSet.OK); } catch (ignoreRollbackSuccessAlert) {}
   return result;
+  } finally {
+    rollbackLock.releaseLock();
+  }
 }
 
 function di3RollbackAppsScriptCodeFromMenu() {
