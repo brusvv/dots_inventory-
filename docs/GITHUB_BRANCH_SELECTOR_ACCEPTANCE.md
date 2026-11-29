@@ -310,3 +310,27 @@ Production RC8, production Apps Script и рабочие данные не ис�
 - Release Pipeline: https://github.com/brusvv/dots_inventory-/actions/runs/46218543200 — PASS.
 
 Ограничение: это source/CI доказательства. Поведение alert в Apps Script UI, фактическая запись Script Properties и полный install/rollback lifecycle в disposable Apps Script runtime отдельно не принимались. Runtime D-09 остаётся **PARTIAL / NOT ACCEPTED**.
+
+
+## 7M. D-09-N14 — suppress redundant Preview modal in confirmed install
+
+Status: **SOURCE CHANGE + REGRESSION TEST ADDED; APPS SCRIPT RUNTIME TIMING PENDING**.
+
+The confirmed installer now calls `di3PrepareGitHubInstallPreview({ suppressUi: true })`.
+The preview routine retains its informational alert for standalone Preview menu use,
+but suppresses that intermediate blocking dialog when called internally by the
+confirmed installer. The installer still displays its single comprehensive
+YES/NO confirmation after the source backup has been created and re-verified.
+
+This addresses a measured UX wait, not a slow computation: the reported outer
+`preview` stage was 90,676 ms while its internal `preview_detail.total` was
+approximately 8,661 ms. The difference is consistent with time spent waiting
+for the standalone Preview alert to be dismissed. Network resolution, source
+integrity checks, compatibility checks, project fingerprinting, backup
+verification, final pre-write guard, explicit confirmation, and post-write
+read-back remain intact.
+
+Regression coverage verifies that internal Preview suppression emits no alert,
+standalone Preview still emits its alert, and the confirmed installer requests
+suppression. Runtime timing must be re-measured in the disposable Apps Script
+project before claiming a measured performance improvement.
