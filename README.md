@@ -20,7 +20,7 @@ These features are implemented and covered by source/CI tests; Apps Script runti
 
 ## Repository contents
 
-- `src/apps_script/` — 43 Apps Script production and unit-test modules (`.gs`), including the local regression modules `39_DI3_SupplyWorkspaceUxTests.gs`, `40_DI3_CatalogOrderUxTests.gs`, `41_DI3_SystemSafetyUxTests.gs` and `42_DI3_FinanceSchemaTests.gs`. The patched source modules are listed in the patch logs; unmodified modules retain the base archive contents.
+- `src/apps_script/` — 49 Apps Script production, updater and unit-test modules (`.gs`), including the local regression modules `39_DI3_SupplyWorkspaceUxTests.gs`, `40_DI3_CatalogOrderUxTests.gs`, `41_DI3_SystemSafetyUxTests.gs` and `42_DI3_FinanceSchemaTests.gs`. The patched source modules are listed in the patch logs; unmodified modules retain the base archive contents.
 - `runtime/probes/` — 7 temporary runtime probes. Some are mutating and must only be used on a disposable test copy.
 - `docs/PROJECT_CONTEXT_FOR_NEW_CHAT.md` — detailed handoff context for a new ChatGPT conversation.
 - `docs/ROADMAP_AND_STATUS.md` — current feature status and remaining work.
