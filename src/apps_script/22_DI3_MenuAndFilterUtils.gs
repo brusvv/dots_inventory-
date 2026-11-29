@@ -284,7 +284,8 @@ function di3BuildMenus_() {
         .addItem("Предварительно собрать обновление (без установки)", "di3PrepareGitHubInstallPreviewFromMenu")
         .addItem("Установить релиз… (с подтверждением)", "di3InstallLatestGitHubReleaseFromMenu")
         .addItem("Откатить код из резервной копии…", "di3RollbackAppsScriptCodeFromMenu")
-        .addItem("Создать резервную копию кода Apps Script", "di3CreateAppsScriptSourceBackupFromMenu");
+        .addItem("Создать резервную копию кода Apps Script", "di3CreateAppsScriptSourceBackupFromMenu")
+        .addItem("Управление резервными копиями кода", "di3ShowSourceBackupManagement");
     }));
   });
 
