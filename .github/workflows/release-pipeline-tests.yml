@@ -13,13 +13,15 @@ on:
       - "src/apps_script/**"
       - "tools/build_release_manifest.js"
       - "tools/test_release_manifest.js"
+      - "tools/build_project_docs.js"
+      - "tools/test_project_docs.js"
       - "tools/run_github_deployment_manager_tests.js"
+      - "tools/test_github_branch_tree_preflight.js"
       - "tools/validate_release_tag.sh"
       - "tools/test_release_tag_policy.sh"
       - ".github/workflows/release.yml"
       - ".github/workflows/release-pipeline-tests.yml"
-      - "docs/GITHUB_RUNTIME_ACCEPTANCE.md"
-      - "docs/ROADMAP_AND_STATUS.md"
+      - "docs/**"
   pull_request:
     branches:
       - feature/github-runtime-acceptance
@@ -41,10 +43,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Validate manifest builder syntax
-        run: node --check tools/build_release_manifest.js && node --check tools/test_release_manifest.js
+      - name: Validate manifest and Project Docs builder syntax
+        run: node --check tools/build_release_manifest.js && node --check tools/test_release_manifest.js && node --check tools/build_project_docs.js
       - name: Test release manifest contract
         run: node tools/test_release_manifest.js
+      - name: Test curated Project Docs package
+        run: node tools/test_project_docs.js
       - name: Test Stable and Preview Git tag policy
         run: bash -n tools/validate_release_tag.sh && bash -n tools/test_release_tag_policy.sh && bash tools/test_release_tag_policy.sh
       - name: Validate all Apps Script modules
@@ -77,4 +81,5 @@ jobs:
           run_suite "Warehouse Dashboard" node tools/run_warehouse_dashboard_tests.js
           run_suite "Finance Schema" node tools/run_finance_schema_tests.js
           run_suite "GitHub Deployment Manager" node tools/run_github_deployment_manager_tests.js
+          run_suite "GitHub Branch Tree Preflight" node tools/test_github_branch_tree_preflight.js
           exit "$failed"

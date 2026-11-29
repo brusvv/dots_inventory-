@@ -181,3 +181,26 @@ The menu adds **Система → GitHub и обновления → Откат
 
 
 D-06 source/Node CI: [run 45884074434](https://github.com/brusvv/dots_inventory-/actions/runs/45884074434) passed — 54 Apps Script syntax files, 151 existing regression tests, 9 release-manifest tests and 24 deployment-manager tests (184 automated tests total). Live Drive backup selection and Apps Script write/read-back still require acceptance in a disposable test project.
+
+
+## Branch Selector and pinned branch snapshots
+
+The updater can inspect a Git branch without requiring a published GitHub Release. The operator selects a branch; the selector resolves its current head and pins the selection to the full commit SHA. The branch manifest is built only after validating the commit's recursive Git tree and verifying each downloaded source against the Git blob SHA-1, byte length and SHA-256. A truncated tree, duplicate/case-colliding Apps Script filename, symlink entry, unsupported file mode, unsafe path, unexpected file count, redirect or source mismatch blocks the operation before installation.
+
+The selection is stored as branch + commit SHA. Preview and installation use that exact commit, not a moving branch head. The updater rechecks that the selected branch still points to the pinned commit before proceeding; if it moved, the operator must select and preview again. The Preview comparison reports the target project's local files and preserves unmanaged files and the actual target appsscript.json.
+
+Use the following sequence in an already-bound disposable Apps Script project:
+
+1. Run `di3GitHubStartup()` for the read-only startup check.
+2. Run `di3SelectGitHubSourceBranch()` and choose the intended branch.
+3. Run the read-only Preview and inspect the branch, full commit SHA, file changes and preserved local files.
+4. Create and verify the source backup.
+5. Install only through the separate confirmed installer and explicit YES.
+
+Branch selection does not publish a Release, create a tag, change the configured Stable/Preview channel, or write Apps Script code. A branch snapshot is not a replacement for the published Stable/Preview release pipeline.
+
+## Source backup retention
+
+The optional `GITHUB_RELEASE.SOURCE_BACKUP_RETENTION` policy defaults to enabled with `KEEP_LAST: 10`. It is applied only after a successful `INSTALLED_AND_VERIFIED` installation. It retains the newest verified successful-install backups for the current Script ID and moves only excess eligible files to Drive trash. Manual backups, rollback-protection backups, pending installs, legacy/unknown-purpose backups, malformed metadata and backups for other Script IDs are preserved. Set `ENABLED: false` or `KEEP_LAST: 0` to disable pruning. Retention errors are reported separately and do not invalidate a verified installation.
+
+See `GITHUB_SOURCE_BACKUP_RETENTION.md` for the full eligibility and safety rules.
