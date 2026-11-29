@@ -103,6 +103,34 @@ const DOCUMENTS = [
     title: "Performance audit and benchmark plan",
     audience: "Maintainers and testers",
     note: "Measurement plan and source observations, not measured runtime benchmarks."
+  },
+  {
+    source: "GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md",
+    target: "05_Testing_and_Acceptance/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md",
+    title: "GitHub branch selector acceptance",
+    audience: "Authorized maintainers and testers",
+    note: "Acceptance procedure and evidence boundary for branch selection, preview, backup, install and rollback; runtime acceptance must be checked against current evidence."
+  },
+  {
+    source: "GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md",
+    target: "05_Testing_and_Acceptance/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md",
+    title: "N11 ScriptLock runtime test",
+    audience: "Authorized maintainers and testers",
+    note: "Disposable-project lock-contention test procedure and recorded observations; do not run against production."
+  },
+  {
+    source: "GITHUB_SOURCE_BACKUP_RETENTION.md",
+    target: "03_Release_and_Operations/GITHUB_SOURCE_BACKUP_RETENTION.md",
+    title: "Apps Script source backup retention",
+    audience: "Maintainers",
+    note: "Explains backup purpose labels, retention policy and the strict conditions for moving excess successful-install backups to Drive trash."
+  },
+  {
+    source: "GITHUB_UPDATER_STARTUP.md",
+    target: "03_Release_and_Operations/GITHUB_UPDATER_STARTUP.md",
+    title: "GitHub updater startup",
+    audience: "Owners and operators",
+    note: "Read-only startup check and safe sequence for branch selection, preview, verified backup and confirmed installation."
   }
 ];
 
