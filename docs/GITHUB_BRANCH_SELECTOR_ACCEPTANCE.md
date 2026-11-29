@@ -446,3 +446,18 @@ GitHub · установка заблокирована
 Record this as a **real lock-contention refusal observed in Apps Script UI**, but not as a completed N11-A run. The message supports that the installer refused the write because a competing process held the lock and reported that no source write occurred. The supplied evidence does not identify the lock owner, show the controlled helper's `LOCK_ACQUIRED` execution log, provide the structured installer result/execution ID, or include before/after project fingerprints. Therefore N11-A remains **INCONCLUSIVE / PARTIAL**, not PASS.
 
 Next: let the competing execution finish; then rerun read-only Preview. For formal N11-A acceptance, correlate the holder and installer execution logs/timestamps and compare the project inventory/fingerprint before and after. Do not launch a second installer while the lock is busy. Production RC8 remains out of scope.
+
+
+## N11-A controlled lock-contention execution — 2026-11-29
+
+The user supplied correlated Apps Script execution logs from the disposable project:
+
+- Controlled helper `di3N11HoldScriptLockForRuntimeTest`: started 08:19:13; `LOCK_ACQUIRED` at 08:19:15; `LOCK_RELEASED` at 08:20:45.
+- Installer `di3InstallLatestGitHubReleaseFromMenu`: started 08:19:19; completed 08:19:49.
+- Installer returned `status: LOCK_NOT_ACQUIRED`, `write_performed: false`; lock wait was 1,091 ms.
+- Alert result: `LOCK_NOT_ACQUIRED`, `shown: true`, `error: null`, `write_performed: false`.
+- The installer completed its refusal while the controlled helper still held the ScriptLock (helper released it at 08:20:45).
+
+This upgrades N11-A from generic observation to **controlled lock-contention PASS / no-write result PASS**. The remaining formal acceptance item is an independent before/after Apps Script project inventory/fingerprint comparison, excluding the recorded temporary helper. The supplied log table does not include those fingerprints or an explicit `projects.updateContent` call trace, so do not mark the full N11-A acceptance row closed yet.
+
+N11-B rollback contention remains **NOT RUN**. N11-C post-holder lock-availability probe remains **PARTIAL / pending explicit probe evidence**. Keep the temporary helper until evidence capture and cleanup are complete. Production RC8 remains out of scope.
