@@ -649,8 +649,8 @@ function di3SelectGitHubSourceBranch() {
     DI3_GITHUB_SELECTED_BRANCH: selected,
     DI3_GITHUB_SELECTED_COMMIT: result.commit
   });
-  ui.alert("GitHub · источник выбран", "Ветка: " + selected + "\\nCommit: " + result.commit +
-    "\\nСхема: v" + result.target_schema_version + "\\nЧасовой пояс: " + result.application_time_zone +
+  ui.alert("GitHub · источник выбран", "Ветка: " + selected + "\nCommit: " + result.commit +
+    "\nСхема: v" + result.target_schema_version + "\nЧасовой пояс: " + result.application_time_zone +
     "\n\nПроверка, preview и установка будут использовать этот commit ветки. Это не опубликованный Stable/Preview релиз.",
     ui.ButtonSet.OK);
   return { status: "SELECTED", branch: selected, commit: result.commit };
