@@ -40,6 +40,7 @@ jobs:
         env:
           DOCS_SOURCE_DIR: docs
           OUTPUT_DIR: dist/project-docs
+          SOURCE_COMMIT: ${{ github.sha }}
         run: node tools/build_project_docs.js
       - name: Assemble release bundle
         shell: bash
