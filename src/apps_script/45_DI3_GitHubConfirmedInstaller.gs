@@ -243,6 +243,14 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   di3MarkInstallStage_("final_compatibility_check", stageStartedAt);
   if (finalCompatibility.status !== "READY") throw new Error("Установка отменена: совместимость схемы или часовых поясов изменилась после подтверждения:\n• " + finalCompatibility.issues.join("\n• "));
 
+  // The branch may advance while the verified backup and YES/NO dialog are open.
+  // Recheck its live HEAD immediately before the write; never install a stale Preview.
+  if (preview.release_channel === "branch") {
+    stageStartedAt = Date.now();
+    di3AssertGitHubBranchHeadUnchanged_(preview.source_branch, preview.commit);
+    di3MarkInstallStage_("final_branch_head_check", stageStartedAt);
+  }
+
   var updateResult;
   try {
     stageStartedAt = Date.now();
