@@ -147,7 +147,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   // The existing D-04 routine writes a source snapshot, reads it back and verifies
   // every source hash. Reopen that exact Drive file and compare it to our baseline.
   stageStartedAt = Date.now();
-  var backup = di3CreateAppsScriptSourceBackup(baseline);
+  var backup = di3CreateAppsScriptSourceBackup(baseline, { suppressUi: true });
   di3MarkInstallStage_("backup_create_and_self_verify", stageStartedAt);
   stageStartedAt = Date.now();
   var verifiedBackup = di3ReadAndVerifyInstallBackup_(backup, baseline.script_id, baselineFingerprint);
@@ -176,6 +176,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     "",
     "Файлы к добавлению/замене:",
     changedNames.length ? changedNames.slice(0, 30).join("\n") : "Нет — исходники уже совпадают.",
+    changedNames.length > 30 ? "… и ещё " + (changedNames.length - 30) + " файлов." : "",
     "",
     "Продолжить установку?"
   ].join("\n");
@@ -246,6 +247,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     updateResult = di3UpdateAppsScriptProjectContent_(baseline.script_id, preview.target_files);
     di3MarkInstallStage_("projects_update_content", stageStartedAt);
   } catch (updateError) {
+    di3MarkInstallStage_("projects_update_content", stageStartedAt);
     var updateFailure = {
       status: "UPDATE_RESULT_UNCERTAIN",
       write_performed: "UNKNOWN",
@@ -297,11 +299,17 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
       release_tag: preview.release_tag, error: verifyError.message || String(verifyError) };
   }
 
+  var metadataWarning = null;
   try {
-    PropertiesService.getScriptProperties().setProperty("DI3_INSTALLED_RELEASE_TAG", preview.release_tag);
-    PropertiesService.getScriptProperties().setProperty("DI3_INSTALLED_RELEASE_COMMIT", preview.commit);
-    PropertiesService.getScriptProperties().setProperty("DI3_INSTALLED_RELEASE_BRANCH", preview.source_branch || "");
-  } catch (ignoreInstalledTag) {}
+    PropertiesService.getScriptProperties().setProperties({
+      DI3_INSTALLED_RELEASE_TAG: String(preview.release_tag || ""),
+      DI3_INSTALLED_RELEASE_COMMIT: String(preview.commit || ""),
+      DI3_INSTALLED_RELEASE_BRANCH: String(preview.source_branch || "")
+    });
+  } catch (metadataError) {
+    metadataWarning = metadataError && metadataError.message ? String(metadataError.message) : String(metadataError);
+    try { Logger.log("DI3_INSTALL_METADATA_WARNING " + JSON.stringify({ warning: metadataWarning, source_write_verified: true })); } catch (ignoreMetadataLog) {}
+  }
   var result = {
     status: "INSTALLED_AND_VERIFIED",
     write_performed: true,
@@ -313,6 +321,8 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     file_count: verification.file_count,
     fingerprint: verification.fingerprint,
     backup: verifiedBackup,
+    metadata_persisted: !metadataWarning,
+    metadata_warning: metadataWarning,
     api_update_time: updateResult.updateTime || null,
     verification: verification
   };
@@ -321,6 +331,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
       "Релиз: " + result.release_tag + "\nФайлов: " + result.file_count +
       "\nРезервная копия: " + verifiedBackup.url +
       "\n\nНикакое развёртывание или изменение данных таблицы не выполнялось.\n" +
+      (metadataWarning ? "\nВнимание: исходники проверены, но metadata Script Properties не сохранена: " + metadataWarning + "\n" : "") +
     "Время этапов (мс): " + JSON.stringify(timings), ui.ButtonSet.OK);
   } catch (ignoreSuccessAlert) {}
   timings.total_before_release = Date.now() - installStartedAt;
