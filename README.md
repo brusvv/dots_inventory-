@@ -7,6 +7,12 @@
 
 The base source package was assembled from the user's uploaded `40.rar`. The working tree is a **patched derivative** of the 2026-11-24 base snapshot. Local UX-01–UX-10 patches add unsaved-form protection, safer navigation, and explicit confirmations for recovery, money/FIFO migration, period reopening and manual warehouse movements. The commission/Dashboard patch adds buyer-vs-seller commission payer handling, a v2→v3 additive schema migration, percent-input normalization, the missing average-known-unit-cost KPI, and read-only Dashboard chart diagnostics. The F-01 patch fixes order returns by resolving active FIFO consumption allocations by the original dispatch `movement_id`, not by the globally latest FIFO run. See the patch logs for exact scopes.
 
+## GitHub updater startup
+
+For an existing bound project, run `di3GitHubStartup()` from Apps Script to check that the Branch Selector, Preview and confirmed installer modules are available. This helper is read-only and does not replace source code. Continue with `di3SelectGitHubSourceBranch()`, Preview, verified backup and explicit confirmation.
+
+See [docs/GITHUB_UPDATER_STARTUP.md](docs/GITHUB_UPDATER_STARTUP.md). The former D-08 fixed-commit browser bootstrap and its static policy tests are archived under `legacy/github-browser-bootstrap/` on the supply-correction branch; they are not the current installation path and have not passed Apps Script runtime acceptance.
+
 ## Repository contents
 
 - `src/apps_script/` — 43 Apps Script production and unit-test modules (`.gs`), including the local regression modules `39_DI3_SupplyWorkspaceUxTests.gs`, `40_DI3_CatalogOrderUxTests.gs`, `41_DI3_SystemSafetyUxTests.gs` and `42_DI3_FinanceSchemaTests.gs`. The patched source modules are listed in the patch logs; unmodified modules retain the base archive contents.
