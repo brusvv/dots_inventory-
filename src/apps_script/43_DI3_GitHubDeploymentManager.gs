@@ -945,7 +945,8 @@ function di3VerifyAppsScriptSourceBackupEnvelope_(envelope) {
   return { status: "VERIFIED", file_count: payload.files.length, script_id: payload.script_id };
 }
 
-function di3CreateAppsScriptSourceBackup(projectSnapshot) {
+function di3CreateAppsScriptSourceBackup(projectSnapshot, options) {
+  options = options || {};
   // Installer may pass its already-read baseline. The snapshot is still bound
   // to this exact Script ID and is independently verified after being saved.
   var project = projectSnapshot || di3GetAppsScriptProjectContent_();
@@ -1003,7 +1004,7 @@ function di3CreateAppsScriptSourceBackup(projectSnapshot) {
     includes_appsscript_manifest: savedEnvelope.payload.files.some(function (item) { return item.type === "JSON" && item.name === "appsscript"; }),
     verification: verification
   };
-  try {
+  if (!options.suppressUi) try {
     SpreadsheetApp.getUi().alert("Apps Script · backup VERIFIED",
       "Файл проекта сохранён и повторно прочитан.\nФайлов: " + result.file_count +
       "\nРазмер: " + result.size_bytes + " байт\nappsscript.json включён: " +
