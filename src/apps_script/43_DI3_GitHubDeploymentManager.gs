@@ -599,18 +599,20 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
   stageTimings.manifest_validation_ms = Date.now() - stageStartedAt;
   // Reuse these exact commit-pinned, Git-blob-verified bytes in install preview.
   // This avoids downloading every branch source a second time in module 44.
-  var sourceFiles = entries.map(function (entry) {
-    var name = String(entry.path).slice("src/apps_script/".length);
-    var source = sourceTexts[entry.path];
-    return { name: name, source: source, size_bytes: Utilities.newBlob(source).getBytes().length,
-      sha256: di3Sha256Hex_(source) };
+  // The manifest builder has already verified each exact source against Git tree
+  // size/blob SHA-1 and calculated its SHA-256. Reuse those verified values instead
+  // of hashing and measuring the same source set again.
+  var sourceFiles = manifest.files.map(function (file) {
+    var source = sourceTexts[file.source_path];
+    if (typeof source !== "string") throw new Error("Проверенный исходник отсутствует: " + file.name);
+    return { name: file.name, source: source, size_bytes: Number(file.size_bytes), sha256: String(file.sha256) };
   });
   stageTimings.total_ms = Date.now() - operationStartedAt;
   try { Logger.log("DI3_GITHUB_TIMING " + JSON.stringify({ operation: "branch_manifest", status: "READY", timings_ms: stageTimings })); } catch (ignoreTimingLog) {}
   return { status: "READY", release: { tag_name: manifest.git_tag, name: "Branch " + branch + " @ " + commit.slice(0, 12),
     html_url: "https://github.com/" + config.repository + "/tree/" + branch,
     published_at: "", prerelease: true, channel: "branch", source_branch: branch },
-    manifest: manifest, validation: validation, source_files: sourceFiles };
+    manifest: manifest, validation: validation, source_files: sourceFiles, source_integrity_verified: true };
 }
 
 function di3GetGitHubBranchNames_() {
