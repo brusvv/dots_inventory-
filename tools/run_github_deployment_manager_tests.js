@@ -916,7 +916,7 @@ test("selected branch overrides Stable/Preview discovery using the persisted com
     assert.equal(result.commit, pinnedCommit);
   } finally {
     delete context.PropertiesService;
-    delete context.di3GetGitHubBranchManifest_;
+    delete context.di3GetGitHubBranchMetadata_;
   }
 });
 
@@ -1068,8 +1068,9 @@ test("branch selector persists the exact selected commit and reset restores conf
     deleteProperty: key => { delete stored[key]; }
   }) };
   context.di3FetchGitHubJson_ = () => ({ status: "OK", data: [{ name: "main" }, { name: "bugfix/test" }] });
-  context.di3GetGitHubBranchManifest_ = branch => ({
-    manifest: { git_commit: commit, target_schema_version: 4, application_time_zone: "Europe/Moscow" }
+  context.di3GetGitHubBranchMetadata_ = branch => ({
+    status: "READY", branch, commit, target_schema_version: 4, application_time_zone: "Europe/Moscow",
+    metadata_file_count: 3, tree_file_count: 20
   });
   try {
     const selected = vm.runInContext("di3SelectGitHubSourceBranch()", context);
