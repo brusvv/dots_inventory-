@@ -7,6 +7,17 @@
 
 The base source package was assembled from the user's uploaded `40.rar`. The working tree is a **patched derivative** of the 2026-11-24 base snapshot. Local UX-01–UX-10 patches add unsaved-form protection, safer navigation, and explicit confirmations for recovery, money/FIFO migration, period reopening and manual warehouse movements. The commission/Dashboard patch adds buyer-vs-seller commission payer handling, a v2→v3 additive schema migration, percent-input normalization, the missing average-known-unit-cost KPI, and read-only Dashboard chart diagnostics. The F-01 patch fixes order returns by resolving active FIFO consumption allocations by the original dispatch `movement_id`, not by the globally latest FIFO run. See the patch logs for exact scopes.
 
+## GitHub updater startup and Branch Selector
+
+For an existing spreadsheet-bound Apps Script project, run `di3GitHubStartup()` for a read-only startup check. Then use `di3SelectGitHubSourceBranch()` to select a source branch pinned to its full commit SHA, run Preview, inspect the complete change set and preserved local files, create a verified source backup, and install only through the separate confirmed installer after explicit YES.
+
+Branch snapshots are validated against the complete Git tree and Git blob identities before source download. The updater rejects truncated trees, duplicate/case-colliding file names, symlinks, unsafe paths, redirects and content mismatches. It rechecks the selected branch head before installation so a moved branch cannot silently change the previewed source.
+
+Source backup retention is configurable in `DI3_APP_CONFIG.GITHUB_RELEASE.SOURCE_BACKUP_RETENTION`. Pruning runs only after a verified successful installation and preserves manual, pending, rollback-protection, legacy and foreign-project backups. See [the release pipeline](docs/GITHUB_RELEASE_PIPELINE.md), [branch selector acceptance](docs/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md), [N11 runtime test](docs/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md), and [backup retention policy](docs/GITHUB_SOURCE_BACKUP_RETENTION.md).
+
+These features are implemented and covered by source/CI tests; Apps Script runtime acceptance remains a separate gate. Do not use the updater against the production workbook until the disposable-project acceptance is complete.
+
+
 ## Repository contents
 
 - `src/apps_script/` — 43 Apps Script production and unit-test modules (`.gs`), including the local regression modules `39_DI3_SupplyWorkspaceUxTests.gs`, `40_DI3_CatalogOrderUxTests.gs`, `41_DI3_SystemSafetyUxTests.gs` and `42_DI3_FinanceSchemaTests.gs`. The patched source modules are listed in the patch logs; unmodified modules retain the base archive contents.
