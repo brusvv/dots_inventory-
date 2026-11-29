@@ -4,12 +4,14 @@
 
 ## D-09 — GitHub Branch Selector / runtime acceptance
 
-- Последний source/test HEAD после добавления безопасной точки запуска и тестов raw-source transport: `16aa96c935b00d1c1ab1cf1b890f4a794badda82` (проверить CI для этого HEAD перед использованием как validated baseline).
-- В `src/apps_script/00_DI3_GitHubStartup.gs` добавлена read-only точка входа `di3GitHubStartup()`; она проверяет привязку к Spreadsheet и наличие Branch Selector/Preview/Installer, не запускает установку и не меняет данные.
-- D-08 browser bootstrap, его инструкция и статические тесты сохранены отдельно в `feature/supply-correction-fifo-replay:legacy/github-browser-bootstrap/`. Не использовать как текущий installer: он закреплён на историческом commit и runtime acceptance не проходил.
-- D-09-N12: добавлены source tests, что raw.githubusercontent.com запросы не содержат Authorization и запрещают redirects; truncated tree, blob SHA-1/size, SHA-256 derivation и file limits уже покрыты существующими fixtures. CI для новых тестов ожидается.
-- Полезные D-08 security controls перенесены не копированием устаревшего кода, а сохранением и расширением тестовых требований D-09.
-- PR #8 пока Draft/open до подтверждения удаления старой ветки пользователем; PR #10 остаётся Draft/open. Никаких merge/release/production действий не выполнялось.
+- Последний проверенный source/test HEAD: `02f4c7f74aac56ffca078bba87b1bf0e5a70ae74`; Branch Selector CI [run 46218547703](https://github.com/brusvv/dots_inventory-/actions/runs/46218547703) — PASS, Release Pipeline [run 46218543200](https://github.com/brusvv/dots_inventory-/actions/runs/46218543200) — PASS.
+- На этом HEAD deployment-manager regression suite: **84/84 PASS**; Git tree preflight: **11/11 PASS**. Включены проверки, что raw.githubusercontent.com не получает Authorization и raw redirects блокируются.
+- В `src/apps_script/00_DI3_GitHubStartup.gs` есть read-only точка входа `di3GitHubStartup()`; она проверяет связанный Spreadsheet и наличие Branch Selector/Preview/Installer, не запускает установку и не меняет данные.
+- Модули 43/45 оптимизированы без изменения safety sequence: backup alert подавляется только при внутреннем вызове installer; длинный список файлов показывает остаток; неуспешный update учитывает stage timing; Script Properties пишутся одним setProperties, а ошибка metadata явно возвращается как warning при подтверждённом source install.
+- D-08 browser bootstrap, инструкция и исторические тесты сохранены в `feature/supply-correction-fifo-replay:legacy/github-browser-bootstrap/`. Не использовать как текущий installer: он закреплён на историческом commit и runtime acceptance не проходил.
+- Runtime status: **PARTIAL / NOT ACCEPTED**. N11-A остаётся INCONCLUSIVE до сверки before/after fingerprint; N11-B NOT RUN; N11-C PARTIAL. Полный Preview/Backup/NO/YES/read-back и branch movement/reset ещё требуют disposable Apps Script evidence.
+- PR #8 остаётся Draft/open, ветка `feature/github-browser-bootstrap` пока существует. После подтверждения её удаления закрыть PR #8 без merge. PR #10 остаётся Draft/open.
+- Не публиковать Preview/Stable, не объединять PR #10 и не использовать selector в production до завершения D-09 runtime acceptance. Production RC8 не затронута.
 
 
 ## GitHub / Release Pipeline
