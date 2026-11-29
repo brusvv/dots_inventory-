@@ -430,3 +430,19 @@ Runtime acceptance в disposable Apps Script project не выполнялась
 - Release Pipeline: [46228420689](https://github.com/brusvv/dots_inventory-/actions/runs/46228420689) — PASS.
 
 Runtime timing и фактическое сравнение времени до/после остаются pending. Обновлённый код пока не следует считать установленным в Apps Script только на основании CI.
+
+
+### Additional N11-A observation — 2026-11-29
+
+A subsequent user-reported installer attempt returned:
+
+```text
+GitHub · установка заблокирована
+Другой процесс установки уже выполняется.
+Запись исходников не производилась.
+Повтори preview после его завершения.
+```
+
+Record this as a **real lock-contention refusal observed in Apps Script UI**, but not as a completed N11-A run. The message supports that the installer refused the write because a competing process held the lock and reported that no source write occurred. The supplied evidence does not identify the lock owner, show the controlled helper's `LOCK_ACQUIRED` execution log, provide the structured installer result/execution ID, or include before/after project fingerprints. Therefore N11-A remains **INCONCLUSIVE / PARTIAL**, not PASS.
+
+Next: let the competing execution finish; then rerun read-only Preview. For formal N11-A acceptance, correlate the holder and installer execution logs/timestamps and compare the project inventory/fingerprint before and after. Do not launch a second installer while the lock is busy. Production RC8 remains out of scope.
