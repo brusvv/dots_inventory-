@@ -1217,4 +1217,26 @@ test("preserves installed updater modules for older branches without branch sele
   assert.ok(manifest.files.every(file => !/^4[3-6]_DI3_GitHub/.test(file.name)));
 });
 
+test("parallel raw-source fetches are bounded to batches of 25 and preserve request order", () => {
+  const batchSizes = [];
+  context.UrlFetchApp = {
+    fetchAll: requests => {
+      batchSizes.push(requests.length);
+      return requests.map(request => ({ url: request.url }));
+    }
+  };
+  try {
+    const requests = Array.from({ length: 61 }, (_, i) => ({ url: "https://raw.example/" + i }));
+    const responses = Array.from(vm.runInContext(
+      "di3FetchGitHubRawBatch_(" + JSON.stringify(requests) + ")", context
+    ));
+    assert.deepEqual(batchSizes, [25, 25, 11]);
+    assert.equal(responses.length, 61);
+    assert.equal(responses[0].url, requests[0].url);
+    assert.equal(responses[60].url, requests[60].url);
+  } finally {
+    delete context.UrlFetchApp;
+  }
+});
+
 console.log("\n" + passed + " GitHub deployment-manager tests passed.");
