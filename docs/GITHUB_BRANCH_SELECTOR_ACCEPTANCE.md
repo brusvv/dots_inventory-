@@ -334,3 +334,35 @@ Regression coverage verifies that internal Preview suppression emits no alert,
 standalone Preview still emits its alert, and the confirmed installer requests
 suppression. Runtime timing must be re-measured in the disposable Apps Script
 project before claiming a measured performance improvement.
+
+
+## 7N. D-09-N15 — reuse verified source digests during branch Preview
+
+Status: **SOURCE CHANGE + REGRESSION TESTS PASS; RUNTIME TIMING PENDING**.
+
+The branch resolver already validates every downloaded source against Git tree byte
+size and Git blob SHA-1, then calculates SHA-256 while building the pinned manifest.
+Previously, the exact same source strings were measured/hashed again while assembling
+`source_files` and once more in the Preview builder.
+
+The resolver now reuses the manifest's already verified `size_bytes` and `sha256`
+when building `source_files`. It marks this in-memory result as integrity-verified;
+the Preview builder checks that the carried metadata matches the manifest instead
+of hashing the same source strings again. The ordinary/unverified Preview path still
+calculates byte size and SHA-256 itself, and tests continue to reject tampered source.
+
+This removes redundant CPU work without skipping the initial Git tree size/blob SHA-1
+check or the SHA-256 calculation. No cache, persistent state, weaker validation,
+or mutable-branch lookup was introduced.
+
+Validation on latest source/test HEAD:
+- Apps Script syntax: **57 files PASS**.
+- Deployment Manager regression: **86/86 PASS**.
+- Git Tree Preflight: **11/11 PASS**.
+- Branch Selector workflow: [46219554512](https://github.com/brusvv/dots_inventory-/actions/runs/46219554512) — PASS.
+- Release Pipeline: [46219554529](https://github.com/brusvv/dots_inventory-/actions/runs/46219554529) — source/test suites PASS; workflow completion pending at documentation time.
+
+The supplied runtime measurement remains the baseline; the optimization has not yet
+been installed into Apps Script and timed. Expected benefit is limited to the repeated
+hash/byte-count work; network fetch and the Apps Script project read remain separate
+costs. Do not claim a measured end-to-end speedup until a fresh runtime log is captured.
