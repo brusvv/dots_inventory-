@@ -196,3 +196,23 @@ What is still missing for N11-A PASS:
 - Confirmation that no `projects.updateContent` call occurred.
 
 Do not assume the other process was the N11 helper: it may have been another installer execution. Do not infer an unchanged project fingerprint from the alert alone. Keep N11-A **INCONCLUSIVE** until the required evidence is collected. Do not start another installer while the lock remains busy. Once the other process has completed, rerun read-only Preview before any new installation attempt, as the UI instructs.
+
+
+## N11-A controlled lock-contention execution — 2026-11-29
+
+User supplied correlated Apps Script execution records for the disposable-project test:
+
+- Installer: `di3InstallLatestGitHubReleaseFromMenu`, started **08:19:19**, completed **08:19:49** (29.761 s).
+- Controlled holder: `di3N11HoldScriptLockForRuntimeTest`, started **08:19:13**, completed **08:20:45** (91.839 s).
+- Holder logged `LOCK_ACQUIRED` at **08:19:15**, `LOCK_HOLDER_FINISHED` at **08:20:45**, then `LOCK_RELEASED` at **08:20:45**.
+- Installer logged `lock_wait` = **1,091 ms**, then structured result `status: LOCK_NOT_ACQUIRED`, `write_performed: false` at **08:19:43**.
+- Installer alert result: `alert: LOCK_NOT_ACQUIRED`, `shown: true`, `error: null`, `write_performed: false` at **08:19:49**.
+- Holder remained active until 08:20:45, so the installer refusal occurred while the controlled helper still owned the lock.
+
+The execution also created and reopened/verified its Drive backup before the YES confirmation, as expected. The branch manifest stage took 4,912 ms (49 source files, 1,286,180 bytes); full install preview took 6,647 ms. These timings are diagnostic only and do not affect the lock acceptance decision.
+
+Classification: **N11-A LOCK CONTENTION / NO-WRITE RESULT — PASS; PROJECT FINGERPRINT ACCEPTANCE PENDING**.
+
+The controlled holder identity, overlapping execution window and structured installer refusal are now demonstrated. The installer result explicitly reports no source write. To close the remaining no-write acceptance row, capture and compare the Apps Script project inventory/fingerprint immediately before and after this attempt (excluding only the already-recorded temporary helper file), and retain the execution IDs and exact disposable Script ID. The supplied table does not contain those fingerprints or an explicit API-call trace proving `projects.updateContent` was not invoked; do not claim those independent checks are complete.
+
+N11-B remains **NOT RUN**. N11-C remains **PARTIAL** until a post-holder lock-availability probe is recorded. Do not remove the temporary helper until the remaining evidence and cleanup baseline are captured. Production RC8 remains out of scope.
