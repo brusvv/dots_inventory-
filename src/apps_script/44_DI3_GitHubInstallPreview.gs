@@ -118,7 +118,8 @@ function di3BuildGitHubInstallPreview_(manifest, projectFiles, downloadedFiles) 
   };
 }
 
-function di3PrepareGitHubInstallPreview() {
+function di3PrepareGitHubInstallPreview(options) {
+  options = options || {};
   var previewStartedAt = Date.now();
   var releaseStartedAt = Date.now();
   var releaseResult = di3GetLatestGitHubReleaseManifest_();
@@ -176,7 +177,9 @@ function di3PrepareGitHubInstallPreview() {
   ];
   var names = preview.diff.added.concat(preview.diff.changed);
   if (names.length) lines.push("", "Файлы к добавлению/замене:", names.slice(0, 25).join("\n") + (names.length > 25 ? "\n… и ещё " + (names.length - 25) : ""));
-  try { SpreadsheetApp.getUi().alert("GitHub · предварительный просмотр готов", lines.join("\n"), SpreadsheetApp.getUi().ButtonSet.OK); } catch (ignorePreviewUi) {}
+  if (!options.suppressUi) {
+    try { SpreadsheetApp.getUi().alert("GitHub · предварительный просмотр готов", lines.join("\n"), SpreadsheetApp.getUi().ButtonSet.OK); } catch (ignorePreviewUi) {}
+  }
   return preview;
 }
 function di3PrepareGitHubInstallPreviewFromMenu() { return di3PrepareGitHubInstallPreview(); }
