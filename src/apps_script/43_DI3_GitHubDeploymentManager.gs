@@ -98,7 +98,12 @@ function di3GetGitHubDeploymentConfig_() {
     release_channel: String(config.RELEASE_CHANNEL || "stable").trim().toLowerCase(),
     token_property: String(config.TOKEN_PROPERTY || "DI3_GITHUB_READ_TOKEN").trim(),
     source_backup_prefix: String(config.SOURCE_BACKUP_PREFIX || "DotsInventory_AppsScript_Source_"),
-    max_source_backup_bytes: Math.max(100000, Number(config.MAX_SOURCE_BACKUP_BYTES) || 10000000)
+    max_source_backup_bytes: Math.max(100000, Number(config.MAX_SOURCE_BACKUP_BYTES) || 10000000),
+    source_backup_retention: {
+      enabled: config.SOURCE_BACKUP_RETENTION ? config.SOURCE_BACKUP_RETENTION.ENABLED !== false : true,
+      keep_last: config.SOURCE_BACKUP_RETENTION && Number.isInteger(Number(config.SOURCE_BACKUP_RETENTION.KEEP_LAST)) && Number(config.SOURCE_BACKUP_RETENTION.KEEP_LAST) >= 0
+        ? Number(config.SOURCE_BACKUP_RETENTION.KEEP_LAST) : 10
+    }
   };
 }
 
@@ -1130,8 +1135,11 @@ function di3CreateAppsScriptSourceBackup(projectSnapshot, options) {
   if (verification.file_count !== project.content.files.length || verification.script_id !== project.script_id) {
     throw new Error("Source backup создан, но проверка состава проекта не совпала. Файл сохранён: " + file.getId() + ".");
   }
+  var backupPurpose = String(options.backupPurpose || "MANUAL").toUpperCase();
+  if (["INSTALL_PENDING", "ROLLBACK_PROTECTION", "MANUAL"].indexOf(backupPurpose) === -1) backupPurpose = "MANUAL";
   file.setDescription("DI3_APPS_SCRIPT_SOURCE_BACKUP_V1:" + JSON.stringify({
     status: "VERIFIED",
+    purpose: backupPurpose,
     script_id: project.script_id,
     file_count: verification.file_count,
     payload_sha256: savedEnvelope.payload_sha256,
@@ -1160,6 +1168,112 @@ function di3CreateAppsScriptSourceBackup(projectSnapshot, options) {
       "\n\n" + result.url, SpreadsheetApp.getUi().ButtonSet.OK);
   } catch (ignoreBackupUi) {}
   return result;
+}
+
+/** Mark a pre-install snapshot as retention-eligible only after post-write verification. */
+function di3MarkSourceBackupInstallSucceeded_(backup) {
+  if (!backup || !backup.file_id) throw new Error("Не указан source backup для фиксации успешной установки.");
+  var config = di3GetGitHubDeploymentConfig_();
+  var file = DriveApp.getFileById(String(backup.file_id));
+  if (String(file.getName() || "").indexOf(config.source_backup_prefix) !== 0) throw new Error("Неверный префикс source backup.");
+  var prefix = "DI3_APPS_SCRIPT_SOURCE_BACKUP_V1:";
+  var description = String(file.getDescription() || "");
+  if (description.indexOf(prefix) !== 0) throw new Error("У source backup отсутствуют VERIFIED metadata.");
+  var metadata = JSON.parse(description.slice(prefix.length));
+  if (!metadata || metadata.status !== "VERIFIED" || String(metadata.script_id) !== String(ScriptApp.getScriptId())) throw new Error("Source backup не прошёл проверку проекта.");
+  metadata.purpose = "INSTALL_SUCCESS";
+  metadata.install_verified_at_utc = new Date().toISOString();
+  file.setDescription(prefix + JSON.stringify(metadata));
+  return { status: "MARKED_INSTALL_SUCCESS", file_id: file.getId(), file_name: file.getName() };
+}
+
+/** Keep only the newest N verified successful-install snapshots for this Script ID. */
+function di3PruneSuccessfulInstallSourceBackups_() {
+  var config = di3GetGitHubDeploymentConfig_();
+  var policy = config.source_backup_retention;
+  var report = { status: "SKIPPED", enabled: policy.enabled, keep_last: policy.keep_last, scanned: 0, eligible: 0, trashed: 0, protected: 0, errors: [] };
+  if (!policy.enabled || policy.keep_last === 0) { report.reason = "RETENTION_DISABLED"; return report; }
+  var folder = di3GetBackupFolder_();
+  var files = folder.getFiles();
+  var eligible = [];
+  var prefix = "DI3_APPS_SCRIPT_SOURCE_BACKUP_V1:";
+  var scriptId = String(ScriptApp.getScriptId() || "");
+  while (files.hasNext()) {
+    var file = files.next(); report.scanned++;
+    try {
+      var name = String(file.getName() || "");
+      if (name.indexOf(config.source_backup_prefix) !== 0) { report.protected++; continue; }
+      var description = String(file.getDescription() || "");
+      if (description.indexOf(prefix) !== 0) { report.protected++; continue; }
+      var metadata = JSON.parse(description.slice(prefix.length));
+      if (!metadata || metadata.status !== "VERIFIED" || metadata.purpose !== "INSTALL_SUCCESS" || String(metadata.script_id) !== scriptId) { report.protected++; continue; }
+      var created = Date.parse(metadata.install_verified_at_utc || metadata.created_at_utc || "");
+      if (!Number.isFinite(created)) { report.protected++; continue; }
+      eligible.push({ file: file, created: created, id: String(file.getId()) });
+    } catch (error) {
+      report.errors.push({ file_id: String(file.getId()), error: error.message || String(error) });
+    }
+  }
+  eligible.sort(function(a,b){ return b.created-a.created || b.id.localeCompare(a.id); });
+  report.eligible = eligible.length;
+  eligible.slice(policy.keep_last).forEach(function(item){
+    try { item.file.setTrashed(true); report.trashed++; }
+    catch(error){ report.errors.push({file_id:item.id,error:error.message||String(error)}); }
+  });
+  report.status = report.errors.length ? "COMPLETED_WITH_ERRORS" : "COMPLETED";
+  report.kept = Math.min(eligible.length, policy.keep_last);
+  try { Logger.log("DI3_SOURCE_BACKUP_RETENTION " + JSON.stringify(report)); } catch(ignoreLog) {}
+  return report;
+}
+
+/** Read-only inventory for the GitHub source-backup management menu. */
+function di3GetSourceBackupInventory_() {
+  var config = di3GetGitHubDeploymentConfig_();
+  var folder = di3GetBackupFolder_();
+  var files = folder.getFiles();
+  var report = { folder_url: folder.getUrl(), retention: config.source_backup_retention, total: 0, install_success: 0, manual: 0, rollback_protection: 0, pending_or_legacy: 0, total_bytes: 0, items: [] };
+  var prefix = "DI3_APPS_SCRIPT_SOURCE_BACKUP_V1:";
+  while (files.hasNext()) {
+    var file = files.next(), name = String(file.getName() || "");
+    if (name.indexOf(config.source_backup_prefix) !== 0) continue;
+    report.total++;
+    var size = 0; try { size = file.getSize(); } catch(ignoreSize) {}
+    report.total_bytes += Number(size) || 0;
+    var purpose = "LEGACY_OR_UNVERIFIED";
+    try {
+      var description = String(file.getDescription() || "");
+      if (description.indexOf(prefix) === 0) {
+        var metadata = JSON.parse(description.slice(prefix.length));
+        if (metadata && metadata.status === "VERIFIED" && String(metadata.script_id) === String(ScriptApp.getScriptId())) purpose = String(metadata.purpose || "LEGACY_OR_UNVERIFIED");
+      }
+    } catch(ignoreMetadata) {}
+    if (purpose === "INSTALL_SUCCESS") report.install_success++;
+    else if (purpose === "MANUAL") report.manual++;
+    else if (purpose === "ROLLBACK_PROTECTION") report.rollback_protection++;
+    else report.pending_or_legacy++;
+    report.items.push({ name:name, purpose:purpose, size_bytes:Number(size)||0, created_at:file.getDateCreated().toISOString(), url:file.getUrl() });
+  }
+  return report;
+}
+
+function di3ShowSourceBackupManagement() {
+  var report = di3GetSourceBackupInventory_();
+  var mb = (report.total_bytes / 1048576).toFixed(2);
+  var message = [
+    "Папка: " + report.folder_url,
+    "Всего source backup: " + report.total,
+    "Успешные установки: " + report.install_success,
+    "Ручные: " + report.manual,
+    "Защитные перед откатом: " + report.rollback_protection,
+    "Ожидающие / старые / нераспознанные: " + report.pending_or_legacy,
+    "Общий размер: " + mb + " МБ",
+    "",
+    "Автоочистка успешных установок: " + (report.retention.enabled && report.retention.keep_last > 0 ? "включена" : "отключена"),
+    "Хранить последних: " + report.retention.keep_last,
+    "Ручные и rollback-копии автоматическая очистка не удаляет."
+  ].join("\\n");
+  SpreadsheetApp.getUi().alert("GitHub · резервные копии исходников", message, SpreadsheetApp.getUi().ButtonSet.OK);
+  return report;
 }
 
 function di3CreateAppsScriptSourceBackupFromMenu() {
