@@ -80,7 +80,7 @@ Status: **SOURCE AUDIT COMPLETE; RUNTIME ACCEPTANCE OPEN**.
 - [ ] Remove temporary N11 helper only after final inventory/fingerprint evidence and cleanup record.
 - [ ] Formal N11 acceptance closure after all evidence above is retained.
 
-### 1.3 Release governance
+### 1.5 Release governance
 
 - [ ] D-03 read-only release inspection accepted in disposable Apps Script project.
 - [ ] D-04 Drive source backup/read-back accepted.
