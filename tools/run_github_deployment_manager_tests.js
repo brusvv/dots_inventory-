@@ -523,7 +523,9 @@ function configureInstallerHarness(answer, outcome) {
     project.content.files = targetFiles.map(file => ({ ...file }));
     return { updateTime: "2026-11-28T00:00:00Z" };
   };
-  context.PropertiesService = { getScriptProperties: () => ({ setProperty: () => {}, setProperties: () => {} }) };
+  context.PropertiesService = { getScriptProperties: () => ({ setProperty: () => {}, setProperties: () => {
+    if (outcome === "metadata-failure") throw new Error("script properties unavailable");
+  } }) };
   context.LockService = { getScriptLock: () => ({
     tryLock: (waitMs) => { lockAcquireCount++; lockWaitMs = waitMs; return outcome !== "lock-busy"; },
     releaseLock: () => { lockReleaseCount++; }
@@ -583,11 +585,28 @@ test("installer releases script lock after a successful verified install", () =>
   }
 });
 
+
+test("verified source install reports Script Properties persistence failure separately", () => {
+  const h = configureInstallerHarness("YES", "metadata-failure");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "INSTALLED_AND_VERIFIED");
+    assert.equal(result.write_performed, true);
+    assert.equal(result.metadata_persisted, false);
+    assert.match(result.metadata_warning, /script properties unavailable/);
+    assert.equal(h.updateCalls, 1);
+    assert.equal(h.lockReleaseCount, 1);
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+  }
+});
+
 test("installer releases script lock when update result is uncertain", () => {
   const h = configureInstallerHarness("YES", "update-uncertain");
   try {
     const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
     assert.equal(result.status, "UPDATE_RESULT_UNCERTAIN");
+    assert.ok(Number.isFinite(result.timings_ms.projects_update_content));
     assert.equal(h.updateCalls, 1);
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000);
