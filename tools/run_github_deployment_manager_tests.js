@@ -1324,6 +1324,8 @@ test("startup fails closed when updater modules are missing", () => {
 
 
 test("confirmed installer preview suppresses only the redundant intermediate dialog", () => {
+  // The earlier startup test removes its stubbed global; reload the real Preview module for this focused test.
+  vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script", "44_DI3_GitHubInstallPreview.gs"), "utf8"), context, { filename: "44_DI3_GitHubInstallPreview.gs", timeout: 5000 });
   const originalRelease = context.di3GetLatestGitHubReleaseManifest_;
   const originalProject = context.di3GetAppsScriptProjectContent_;
   const originalCompatibility = context.di3GetGitHubInstallCompatibilityReport_;
