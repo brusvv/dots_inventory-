@@ -5,6 +5,7 @@ on:
     branches:
       - feature/github-preview-releases
       - feature/order-product-lifecycle-audit
+      - feature/order-product-lifecycle-compare-preview
     paths:
       - "src/apps_script/**"
       - "runtime/probes/**"
@@ -15,6 +16,7 @@ on:
   pull_request:
     branches:
       - feature/github-runtime-acceptance
+      - main
     paths:
       - "src/apps_script/**"
       - "runtime/probes/**"
