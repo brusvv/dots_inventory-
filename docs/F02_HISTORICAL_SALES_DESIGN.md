@@ -81,8 +81,6 @@ Recommended orchestration reuses the existing idempotent lifecycle rather than i
 
 The orchestration must be retry-safe at every boundary. If interrupted after order creation, it must resume the same order; after dispatch, it must reuse the persisted `ORDER_DISPATCH` payload and must not create a second movement; after completion, it must recognize the settled order. Reusing the same request token with changed lines, prices, business date, dispatch timestamp, completion timestamp, commission settings or delivery data must fail closed. A retry that finds an existing dispatch operation must compare the persisted dispatch timestamp with the requested one rather than silently accepting a changed timestamp.
 
-he orchestration must be retry-safe at every boundary. If interrupted after order creation, it must resume the same order. If interrupted after dispatch, it must not dispatch twice and must continue completion. Reusing the same request token with changed lines, prices, business date, dispatch date or completion date must fail closed.
-
 No new operation type is required if the orchestration can safely resume the existing ORDER_CREATE and ORDER_DISPATCH operations and deterministically finish the completion transition. This must be proven by tests before implementation is accepted.
 
 ## 4. Historical FIFO and cost rules
@@ -119,7 +117,7 @@ Pure/domain tests:
 9. Existing F-01 return-after-unrelated-FIFO-run scenario still returns the original dispatch lots.
 10. Request-token retry with identical business date and form payload is idempotent; changed business date or form payload is rejected.
 11. Fault/retry after ORDER_CREATE, after ORDER_DISPATCH, and before completion never duplicates order, ledger, details, lots or allocations.
-12. PeriodGuard rejects any business date in a locked period and applies existing checks to actual dispatch/completion events.
+12. PeriodGuard applies to actual dispatch and completion event timestamps. The descriptive customer-order business_date does not itself trigger a locked-period guard; its chronology relative to dispatch is validated separately.
 13. v3→v4 migration preserves the 29-column prefix, IDs, row count and timestamps; appends business_date and backfills it from the date portion of created_at; Dry Run is read-only and rerun is safe.
 
 Runtime acceptance on a restored disposable workbook:
