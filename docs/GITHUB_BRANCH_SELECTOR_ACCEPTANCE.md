@@ -370,7 +370,7 @@ costs. Do not claim a measured end-to-end speedup until a fresh runtime log is c
 
 ## 7O. D-09-N16 — refresh branch HEAD on update check and install
 
-Статус: **SOURCE/REGRESSION TEST ADDED; CI PENDING; APPS SCRIPT RUNTIME NOT RUN**.
+Статус: **SOURCE/REGRESSION TEST PASS; CI PASS; APPS SCRIPT RUNTIME NOT RUN**.
 
 Пункты «Проверить обновления» и Preview/Install больше не используют commit SHA,
 сохранённый при первоначальном выборе ветки, как неизменяемый источник следующей
@@ -387,5 +387,14 @@ costs. Do not claim a measured end-to-end speedup until a fresh runtime log is c
 
 Сохранены immutable SHA-пути загрузки, Git tree preflight, SHA-1/SHA-256,
 совместимость schema/timezone, verified backup, ScriptLock, YES/NO confirmation
-и post-write read-back. Runtime acceptance в disposable Apps Script project
-не выполнялась.
+и post-write read-back.
+
+CI на source/test HEAD `a7b30134d1e55cf195c9d7bc228d6396a4534de6`:
+- Apps Script syntax: **57 files PASS**.
+- Deployment Manager regression: **87/87 PASS**.
+- Git Tree Preflight: **11/11 PASS**.
+- Branch Selector: [46226250491](https://github.com/brusvv/dots_inventory-/actions/runs/46226250491) — PASS.
+- Release Pipeline: [46226250429](https://github.com/brusvv/dots_inventory-/actions/runs/46226250429) — PASS.
+- PR validation на documentation/source head `a2a8c0aed5540f1f838c4609a139471857137227`: [46226254121](https://github.com/brusvv/dots_inventory-/actions/runs/46226254121) — PASS.
+
+Runtime acceptance в disposable Apps Script project не выполнялась.
