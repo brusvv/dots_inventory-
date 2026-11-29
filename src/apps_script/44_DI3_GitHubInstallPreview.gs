@@ -24,7 +24,9 @@ function di3FetchPinnedGitHubSource_(manifestFile) {
   return { name: manifestFile.name, source: source, size_bytes: size, sha256: hash };
 }
 
-function di3BuildGitHubInstallPreview_(manifest, projectFiles, downloadedFiles) {
+function di3BuildGitHubInstallPreview_(manifest, projectFiles, downloadedFiles, options) {
+  options = options || {};
+  var sourceIntegrityVerified = options.sourceIntegrityVerified === true;
   if (!manifest || !Array.isArray(manifest.files) || !manifest.files.length) throw new Error("Install preview: release manifest не содержит списка файлов.");
   if (!Array.isArray(projectFiles) || !projectFiles.length) throw new Error("Install preview: текущий проект Apps Script пуст или недоступен.");
   if (!Array.isArray(downloadedFiles) || downloadedFiles.length !== manifest.files.length) throw new Error("Install preview: число загруженных исходников не совпадает с манифестом.");
@@ -66,10 +68,17 @@ function di3BuildGitHubInstallPreview_(manifest, projectFiles, downloadedFiles) 
     }
     var downloaded = downloadedByName[normalizedName.toLowerCase()];
     if (!downloaded) throw new Error("Install preview: отсутствует загруженный файл " + normalizedName + ".");
-    var actualSize = Utilities.newBlob(downloaded.source).getBytes().length;
-    var actualHash = di3Sha256Hex_(downloaded.source);
-    if (actualSize !== Number(manifestFile.size_bytes) || actualHash.toLowerCase() !== String(manifestFile.sha256).toLowerCase()) {
-      throw new Error("Install preview: повторная проверка исходника не пройдена: " + normalizedName + ".");
+    if (sourceIntegrityVerified) {
+      if (Number(downloaded.size_bytes) !== Number(manifestFile.size_bytes) ||
+          String(downloaded.sha256 || "").toLowerCase() !== String(manifestFile.sha256).toLowerCase()) {
+        throw new Error("Install preview: метаданные ранее проверенного исходника не совпадают с manifest: " + normalizedName + ".");
+      }
+    } else {
+      var actualSize = Utilities.newBlob(downloaded.source).getBytes().length;
+      var actualHash = di3Sha256Hex_(downloaded.source);
+      if (actualSize !== Number(manifestFile.size_bytes) || actualHash.toLowerCase() !== String(manifestFile.sha256).toLowerCase()) {
+        throw new Error("Install preview: повторная проверка исходника не пройдена: " + normalizedName + ".");
+      }
     }
     if (file.source === downloaded.source) unchanged.push(normalizedName); else changed.push(normalizedName);
     delete downloadedByName[normalizedName.toLowerCase()];
@@ -80,7 +89,12 @@ function di3BuildGitHubInstallPreview_(manifest, projectFiles, downloadedFiles) 
     var key = String(manifestFile.name).toLowerCase();
     if (!downloadedByName[key]) return;
     var downloaded = downloadedByName[key];
-    if (Utilities.newBlob(downloaded.source).getBytes().length !== Number(manifestFile.size_bytes) ||
+    if (sourceIntegrityVerified) {
+      if (Number(downloaded.size_bytes) !== Number(manifestFile.size_bytes) ||
+          String(downloaded.sha256 || "").toLowerCase() !== String(manifestFile.sha256).toLowerCase()) {
+        throw new Error("Install preview: метаданные ранее проверенного нового исходника не совпадают с manifest: " + manifestFile.name + ".");
+      }
+    } else if (Utilities.newBlob(downloaded.source).getBytes().length !== Number(manifestFile.size_bytes) ||
         di3Sha256Hex_(downloaded.source).toLowerCase() !== String(manifestFile.sha256).toLowerCase()) {
       throw new Error("Install preview: повторная проверка нового исходника не пройдена: " + manifestFile.name + ".");
     }
@@ -153,7 +167,9 @@ function di3PrepareGitHubInstallPreview(options) {
   var sourceDownloadMs = Date.now() - sourceDownloadStartedAt;
   if (totalBytes > di3GetGitHubDeploymentConfig_().max_source_backup_bytes) throw new Error("Install preview остановлен: общий размер исходников превышает настроенный лимит.");
   var buildStartedAt = Date.now();
-  var preview = di3BuildGitHubInstallPreview_(releaseResult.manifest, project.content.files, downloaded);
+  var preview = di3BuildGitHubInstallPreview_(releaseResult.manifest, project.content.files, downloaded, {
+    sourceIntegrityVerified: releaseResult.source_integrity_verified === true
+  });
   var previewBuildMs = Date.now() - buildStartedAt;
   preview.release = releaseResult.release; preview.project_id = project.script_id; preview.downloaded_bytes = totalBytes;
   preview.compatibility = compatibility;
