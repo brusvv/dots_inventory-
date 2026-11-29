@@ -150,6 +150,12 @@ function di3FetchGitHubResponse_(url, accept, followRedirects) {
   };
 }
 
+/** Use Apps Script batch HTTP where available; retain a simple test/runtime fallback. */
+function di3FetchGitHubRawBatch_(requests) {
+  if (typeof UrlFetchApp.fetchAll === "function") return UrlFetchApp.fetchAll(requests);
+  return requests.map(function (request) { return UrlFetchApp.fetch(request.url, request); });
+}
+
 function di3FetchGitHubJson_(url) {
   var response = di3FetchGitHubResponse_(url, "application/vnd.github+json");
   if (response.code !== 200) {
@@ -477,7 +483,7 @@ function di3GetGitHubBranchMetadata_(branch) {
       "/src/apps_script/" + encodeURIComponent(name), method: "get", headers: { Accept: "text/plain" },
       muteHttpExceptions: true, followRedirects: false };
   });
-  var responses = UrlFetchApp.fetchAll(requests);
+  var responses = di3FetchGitHubRawBatch_(requests);
   if (!Array.isArray(responses) || responses.length !== requests.length) throw new Error("GitHub вернул неполный набор metadata-файлов ветки.");
   var sources = {};
   responses.forEach(function (response, index) {
@@ -552,7 +558,7 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
       muteHttpExceptions: true, followRedirects: false };
   });
   var sourceResponses;
-  try { sourceResponses = UrlFetchApp.fetchAll(sourceRequests); }
+  try { sourceResponses = di3FetchGitHubRawBatch_(sourceRequests); }
   catch (fetchAllError) {
     throw new Error("Не удалось параллельно загрузить исходники выбранного commit: " +
       (fetchAllError && fetchAllError.message ? fetchAllError.message : String(fetchAllError)));
