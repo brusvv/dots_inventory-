@@ -54,7 +54,7 @@ try {
   assert.match(index, /feature\/test/);
   assert.match(index, /0123456789abcdef/);
   assert.match(index, /Build timestamp \(UTC\)/);
-  console.log("Project Docs packager: 9 checks passed; 14 documents + provenance + index checksummed.");
+  console.log("Project Docs packager: 9 checks passed; 18 documents + provenance + index checksummed.");
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }
