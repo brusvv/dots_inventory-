@@ -293,3 +293,20 @@ Production RC8, production Apps Script и рабочие данные не ис�
 Это проверяет, что optional GitHub Contents token, используемый для API, не переносится на raw-content host, а redirect не может увести запрос к другому домену. Git tree truncated, SHA-1/size, SHA-256 derivation, invalid modes, duplicates и source-count limits уже проверяются отдельными fixtures; эта запись не дублирует их.
 
 Проверки работают на mock UrlFetchApp и не обращаются к реальной сети, Apps Script API, Drive или таблице. Даже после CI PASS это останется source-level доказательством, не runtime-проверкой авторизации Apps Script.
+
+## 7L. D-09-N13 — confirmed installer UX and metadata diagnostics
+
+Статус: **SOURCE/UNIT/CI PASS; APPS SCRIPT RUNTIME NOT RUN**.
+
+В модулях 43 и 45 выполнены небольшие изменения без изменения safety sequence установки:
+
+- Installer передаёт `{ suppressUi: true }` в verified source backup, поэтому вместо двух последовательных alert (backup и confirmation) остаётся один понятный install confirmation. Ручной пункт создания backup по-прежнему показывает свой VERIFIED alert.
+- В списке изменяемых файлов показываются первые 30 имён и явное количество оставшихся.
+- Длительность неуспешного `projects.updateContent` также попадает в `timings_ms.projects_update_content` и возвращается в `UPDATE_RESULT_UNCERTAIN`.
+- Три metadata Script Properties записываются одним `setProperties`. Если metadata запись не удалась, это возвращается как `metadata_persisted: false` и `metadata_warning`, но не маскирует уже подтверждённую точную запись исходников и не меняет `INSTALLED_AND_VERIFIED`.
+
+Добавлены regression assertions для quiet backup options, metadata persistence failure и failed-update timing. Полный deployment-manager suite: **84 tests PASS**; Git tree preflight suite: **11 tests PASS**. GitHub Actions на source/test HEAD `02f4c7f74aac56ffca078bba87b1bf0e5a70ae74`:
+- Branch Selector: https://github.com/brusvv/dots_inventory-/actions/runs/46218547703 — PASS.
+- Release Pipeline: https://github.com/brusvv/dots_inventory-/actions/runs/46218543200 — PASS.
+
+Ограничение: это source/CI доказательства. Поведение alert в Apps Script UI, фактическая запись Script Properties и полный install/rollback lifecycle в disposable Apps Script runtime отдельно не принимались. Runtime D-09 остаётся **PARTIAL / NOT ACCEPTED**.
