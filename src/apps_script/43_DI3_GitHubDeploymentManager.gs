@@ -152,8 +152,21 @@ function di3FetchGitHubResponse_(url, accept, followRedirects) {
 
 /** Use Apps Script batch HTTP where available; retain a simple test/runtime fallback. */
 function di3FetchGitHubRawBatch_(requests) {
-  if (typeof UrlFetchApp.fetchAll === "function") return UrlFetchApp.fetchAll(requests);
-  return requests.map(function (request) { return UrlFetchApp.fetch(request.url, request); });
+  var responses = [];
+  // Keep concurrency bounded; Apps Script still overlaps network I/O within
+  // each batch without creating one oversized 200-request burst.
+  var batchSize = 25;
+  for (var offset = 0; offset < requests.length; offset += batchSize) {
+    var batch = requests.slice(offset, offset + batchSize);
+    var result = typeof UrlFetchApp.fetchAll === "function"
+      ? UrlFetchApp.fetchAll(batch)
+      : batch.map(function (request) { return UrlFetchApp.fetch(request.url, request); });
+    if (!Array.isArray(result) || result.length !== batch.length) {
+      throw new Error("HTTP batch вернул неполный набор ответов.");
+    }
+    Array.prototype.push.apply(responses, result);
+  }
+  return responses;
 }
 
 function di3FetchGitHubJson_(url) {
