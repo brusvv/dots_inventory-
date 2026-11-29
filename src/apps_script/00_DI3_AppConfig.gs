@@ -27,7 +27,11 @@ var DI3_APP_CONFIG = Object.freeze({
     RELEASE_CHANNEL: "stable",
     TOKEN_PROPERTY: "DI3_GITHUB_READ_TOKEN",
     SOURCE_BACKUP_PREFIX: "DotsInventory_AppsScript_Source_",
-    MAX_SOURCE_BACKUP_BYTES: 10000000
+    MAX_SOURCE_BACKUP_BYTES: 10000000,
+    SOURCE_BACKUP_RETENTION: Object.freeze({
+      ENABLED: true,
+      KEEP_LAST: 10
+    })
   })
 });
 
