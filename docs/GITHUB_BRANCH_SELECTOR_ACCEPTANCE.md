@@ -398,3 +398,35 @@ CI на source/test HEAD `a7b30134d1e55cf195c9d7bc228d6396a4534de6`:
 - PR validation на documentation/source head `a2a8c0aed5540f1f838c4609a139471857137227`: [46226254121](https://github.com/brusvv/dots_inventory-/actions/runs/46226254121) — PASS.
 
 Runtime acceptance в disposable Apps Script project не выполнялась.
+
+
+## 7P. D-09-N17 — lightweight branch update check
+
+Статус: **SOURCE + REGRESSION + CI PASS; APPS SCRIPT RUNTIME TIMING PENDING**.
+
+Для выбранной GitHub-ветки команда «Проверить релиз / выбранную ветку и сравнить код» больше не загружает все Apps Script исходники и не строит полный SHA-256 manifest.
+
+Новый быстрый путь:
+- Повторно разрешает актуальный branch HEAD.
+- Получает commit и recursive Git tree.
+- Проверяет полноту tree, допустимые пути/режимы файлов, лимиты количества и размера.
+- Загружает только три небольших metadata-файла: AppConfig, SchemaVersioning и GitHub Deployment Manager; проверяет их размер и Git blob SHA-1, а также согласованность updater-модулей и версию updater.
+- Читает текущий Apps Script проект и сравнивает локальные исходники с Git tree по byte size и Git blob SHA-1.
+- Сохраняет новый выбранный commit только после успешной проверки metadata/tree.
+
+Полная загрузка всех исходников, SHA-256 manifest и повторная проверка целостности остаются в Preview/Install. Финальная проверка live HEAD непосредственно перед projects.updateContent сохранена. Stable/Preview release path не менялся.
+
+Таким образом, быстрый режим сокращает число удалённых raw source загрузок с полного набора (около 55 файлов) до трёх metadata-файлов. Он по-прежнему читает Apps Script project content для сравнения; это ограничение текущей архитектуры и измерять реальный выигрыш нужно в Apps Script runtime.
+
+Регрессии:
+- Tree diff различает added/changed/unchanged и сохраняет локальные дополнительные .gs.
+- Сравнение использует Git blob SHA-1 и размер; полные remote source manifest/raw downloads не вызываются.
+- Update-check использует lightweight metadata/tree resolver, обновляет выбранный SHA и не вызывает полный resolver.
+- Deployment Manager: **89/89 PASS**.
+- Git Tree Preflight: **11/11 PASS**.
+- Apps Script syntax: **57 files PASS**.
+- Branch Selector: [46228420633](https://github.com/brusvv/dots_inventory-/actions/runs/46228420633) — PASS.
+- PR validation: [46228424789](https://github.com/brusvv/dots_inventory-/actions/runs/46228424789) — PASS.
+- Release Pipeline: [46228420689](https://github.com/brusvv/dots_inventory-/actions/runs/46228420689) — PASS.
+
+Runtime timing и фактическое сравнение времени до/после остаются pending. Обновлённый код пока не следует считать установленным в Apps Script только на основании CI.
