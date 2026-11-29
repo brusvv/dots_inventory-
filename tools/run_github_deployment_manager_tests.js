@@ -31,6 +31,8 @@ for (const file of ["43_DI3_GitHubDeploymentManager.gs", "44_DI3_GitHubInstallPr
   const source = fs.readFileSync(path.join(root, "src/apps_script", file), "utf8");
   vm.runInContext(source, context, { filename: file, timeout: 5000 });
 }
+const startupSource = fs.readFileSync(path.join(root, "src/apps_script", "00_DI3_GitHubStartup.gs"), "utf8");
+vm.runInContext(startupSource, context, { filename: "00_DI3_GitHubStartup.gs", timeout: 5000 });
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log("PASS " + name); }
 function validManifest() {
@@ -1236,6 +1238,64 @@ test("parallel raw-source fetches are bounded to batches of 25 and preserve requ
     assert.equal(responses[60].url, requests[60].url);
   } finally {
     delete context.UrlFetchApp;
+  }
+});
+
+test("startup entry point is read-only and reports updater readiness", () => {
+  const stored = {
+    DI3_GITHUB_SELECTED_BRANCH: "feature/startup",
+    DI3_GITHUB_SELECTED_COMMIT: "a".repeat(40)
+  };
+  const alerts = [];
+  context.SpreadsheetApp = {
+    getActiveSpreadsheet: () => ({ getId: () => "sheet-123" }),
+    getUi: () => ({ alert: (...args) => alerts.push(args), ButtonSet: { OK: "OK" } })
+  };
+  context.ScriptApp = { getScriptId: () => "script-123" };
+  context.PropertiesService = { getScriptProperties: () => ({
+    getProperty: key => stored[key] || null,
+    setProperty: () => { throw new Error("startup must not write properties"); },
+    setProperties: () => { throw new Error("startup must not write properties"); },
+    deleteProperty: () => { throw new Error("startup must not delete properties"); }
+  }) };
+  context.di3SelectGitHubSourceBranch = () => {};
+  context.di3PrepareGitHubInstallPreview = () => {};
+  context.di3InstallLatestGitHubReleaseWithConfirmation = () => {};
+  try {
+    const result = vm.runInContext("di3GitHubStartup()", context);
+    assert.equal(result.status, "READY");
+    assert.equal(result.script_id, "script-123");
+    assert.equal(result.spreadsheet_id, "sheet-123");
+    assert.equal(result.selected_branch, "feature/startup");
+    assert.equal(result.selected_commit, "a".repeat(40));
+    assert.equal(alerts.length, 1);
+  } finally {
+    delete context.SpreadsheetApp;
+    delete context.ScriptApp;
+    delete context.PropertiesService;
+    delete context.di3SelectGitHubSourceBranch;
+    delete context.di3PrepareGitHubInstallPreview;
+    delete context.di3InstallLatestGitHubReleaseWithConfirmation;
+  }
+});
+
+test("startup fails closed when updater modules are missing", () => {
+  context.SpreadsheetApp = {
+    getActiveSpreadsheet: () => ({ getId: () => "sheet-123" }),
+    getUi: () => ({ alert: () => {}, ButtonSet: { OK: "OK" } })
+  };
+  context.ScriptApp = { getScriptId: () => "script-123" };
+  context.PropertiesService = { getScriptProperties: () => ({ getProperty: () => null }) };
+  context.di3SelectGitHubSourceBranch = undefined;
+  context.di3PrepareGitHubInstallPreview = undefined;
+  context.di3InstallLatestGitHubReleaseWithConfirmation = undefined;
+  try {
+    const result = vm.runInContext("di3GitHubStartup()", context);
+    assert.equal(result.status, "UPDATER_MODULES_MISSING");
+  } finally {
+    delete context.SpreadsheetApp;
+    delete context.ScriptApp;
+    delete context.PropertiesService;
   }
 });
 
