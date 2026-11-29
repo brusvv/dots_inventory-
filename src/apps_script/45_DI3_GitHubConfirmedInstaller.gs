@@ -129,7 +129,9 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     try { Logger.log("DI3_INSTALL_TIMING " + JSON.stringify({ stage: name, elapsed_ms: timings[name], timings_ms: timings })); } catch (ignoreTimingLog) {}
   }
   var stageStartedAt = Date.now();
-  var preview = di3PrepareGitHubInstallPreview();
+  // The confirmed installer shows one comprehensive YES/NO dialog after backup verification.
+  // Suppress the standalone Preview alert here to avoid a redundant blocking modal.
+  var preview = di3PrepareGitHubInstallPreview({ suppressUi: true });
   di3MarkInstallStage_("preview", stageStartedAt);
   if (preview && preview.timings_ms) timings.preview_detail = preview.timings_ms;
   if (!preview || preview.status !== "PREVIEW_READY") return { status: "BLOCKED", reason: "PREVIEW_NOT_READY", preview: preview || null };
