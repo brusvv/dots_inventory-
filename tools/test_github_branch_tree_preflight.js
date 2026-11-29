@@ -41,8 +41,9 @@ function entry(filePath, body, mode = "100644") {
 function validTree() {
   return Object.entries(baseSources).map(([filePath, body]) => entry(filePath, body));
 }
-function runManifest(tree, truncated = false) {
+function runManifest(tree, truncated = false, rawResponseCode = 200) {
   let rawFetchCount = 0;
+  const rawRequests = [];
   context.di3FetchGitHubJson_ = (url) => {
     if (url.endsWith("/git/commits/" + commit)) {
       return { status: "OK", data: { sha: commit, tree: { sha: treeSha } } };
@@ -53,22 +54,31 @@ function runManifest(tree, truncated = false) {
     throw new Error("Unexpected GitHub API URL: " + url);
   };
   context.UrlFetchApp = {
-    fetch: (url) => {
+    fetch: (url, options) => {
       rawFetchCount++;
+      rawRequests.push({ url: String(url), options: options || {} });
       const name = decodeURIComponent(String(url).split("/").pop());
       const body = baseSources["src/apps_script/" + name];
       if (body == null) throw new Error("Unexpected raw source request: " + url);
-      return { getResponseCode: () => 200, getContentText: () => body };
-    }
+      return { getResponseCode: () => rawResponseCode, getContentText: () => body };
+    },
+    fetchAll: (requests) => requests.map((request) => {
+      rawFetchCount++;
+      rawRequests.push({ url: String(request.url), options: request });
+      const name = decodeURIComponent(String(request.url).split("/").pop());
+      const body = baseSources["src/apps_script/" + name];
+      if (body == null) throw new Error("Unexpected raw source request: " + request.url);
+      return { getResponseCode: () => rawResponseCode, getContentText: () => body };
+    })
   };
   try {
     const result = vm.runInContext(
       "di3GetGitHubBranchManifest_(" + JSON.stringify(branch) + "," + JSON.stringify(commit) + ")",
       context
     );
-    return { result, rawFetchCount };
+    return { result, rawFetchCount, rawRequests };
   } catch (error) {
-    return { error, rawFetchCount };
+    return { error, rawFetchCount, rawRequests };
   } finally {
     delete context.di3FetchGitHubJson_;
     delete context.UrlFetchApp;
@@ -145,6 +155,26 @@ test("branch manifest records SHA-256 calculated from the verified downloaded so
   const expected = crypto.createHash("sha256")
     .update(baseSources["src/apps_script/00_DI3_AppConfig.gs"], "utf8").digest("hex");
   assert.equal(file.sha256, expected);
+});
+
+
+test("raw source requests never receive GitHub credentials and disable redirects", () => {
+  const run = runManifest(validTree(), false);
+  assert.equal(run.error, undefined);
+  assert.equal(run.rawRequests.length, 3);
+  for (const request of run.rawRequests) {
+    assert.match(request.url, /^https:\/\/raw\.githubusercontent\.com\//);
+    assert.equal(request.options.followRedirects, false);
+    assert.deepEqual(Object.keys(request.options.headers || {}).sort(), ["Accept"]);
+    assert.equal(request.options.headers.Authorization, undefined);
+  }
+});
+
+test("raw source HTTP redirects fail closed without following the target", () => {
+  const run = runManifest(validTree(), false, 302);
+  assert.match(run.error && run.error.message, /HTTP 302/);
+  assert.equal(run.rawFetchCount, 3);
+  assert.ok(run.rawRequests.every((request) => request.options.followRedirects === false));
 });
 
 test("branch source without canonical timezone or schema declarations is rejected", () => {
