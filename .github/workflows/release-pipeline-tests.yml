@@ -10,6 +10,7 @@ on:
       - feature/github-release-pipeline
       - feature/github-preview-releases
       - feature/order-product-lifecycle-audit
+      - feature/order-product-lifecycle-compare-preview
     paths:
       - "src/apps_script/**"
       - "tools/build_release_manifest.js"
@@ -28,6 +29,7 @@ on:
       - feature/github-runtime-acceptance
       - feature/github-deployment-manager
       - feature/github-release-pipeline
+      - main
 
 permissions:
   contents: read
