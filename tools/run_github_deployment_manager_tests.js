@@ -1322,4 +1322,64 @@ test("startup fails closed when updater modules are missing", () => {
   }
 });
 
+
+test("confirmed installer preview suppresses only the redundant intermediate dialog", () => {
+  const originalRelease = context.di3GetLatestGitHubReleaseManifest_;
+  const originalProject = context.di3GetAppsScriptProjectContent_;
+  const originalCompatibility = context.di3GetGitHubInstallCompatibilityReport_;
+  const originalBuilder = context.di3BuildGitHubInstallPreview_;
+  const originalUi = context.SpreadsheetApp;
+  const alerts = [];
+  const manifest = {
+    git_tag: "branch:feature/perf@123456789abc",
+    git_commit: "1".repeat(40),
+    release_channel: "branch",
+    source_branch: "feature/perf",
+    target_schema_version: 4,
+    application_time_zone: "Europe/Moscow",
+    files: [{ name: "01_Module.gs", size_bytes: 1, sha256: "a".repeat(64) }]
+  };
+  const projectFiles = [
+    { name: "01_Module", type: "SERVER_JS", source: "x" },
+    { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
+  ];
+  context.di3GetLatestGitHubReleaseManifest_ = () => ({
+    status: "READY", manifest, source_files: [{ name: "01_Module.gs", source: "x", size_bytes: 1 }],
+    release: { tag_name: manifest.git_tag }
+  });
+  context.di3GetAppsScriptProjectContent_ = () => ({
+    script_id: "script-test", content: { files: projectFiles }
+  });
+  context.di3GetGitHubInstallCompatibilityReport_ = () => ({ status: "READY", issues: [] });
+  context.di3BuildGitHubInstallPreview_ = () => ({
+    status: "PREVIEW_READY", release_tag: manifest.git_tag, commit: manifest.git_commit,
+    release_channel: "branch", source_branch: "feature/perf", target_schema_version: 4,
+    target_time_zone: "Europe/Moscow", summary: {
+      target_file_count: 2, added: 0, changed: 0, unchanged: 1,
+      preserved_unmanaged: 0, preserved_non_server: 1
+    },
+    diff: { added: [], changed: [], unchanged: ["01_Module.gs"] }
+  });
+  context.SpreadsheetApp = { getUi: () => ({
+    alert: (...args) => alerts.push(args), ButtonSet: { OK: "OK" }
+  }) };
+  try {
+    const quiet = vm.runInContext("di3PrepareGitHubInstallPreview({ suppressUi: true })", context);
+    assert.equal(quiet.status, "PREVIEW_READY");
+    assert.equal(alerts.length, 0, "installer's internal preview must not show a blocking alert");
+    const standalone = vm.runInContext("di3PrepareGitHubInstallPreview()", context);
+    assert.equal(standalone.status, "PREVIEW_READY");
+    assert.equal(alerts.length, 1, "standalone Preview must retain its informational alert");
+    const installerSource = fs.readFileSync(path.join(root, "src/apps_script", "45_DI3_GitHubConfirmedInstaller.gs"), "utf8");
+    assert.match(installerSource, /di3PrepareGitHubInstallPreview\(\{\s*suppressUi:\s*true\s*\}\)/);
+  } finally {
+    context.di3GetLatestGitHubReleaseManifest_ = originalRelease;
+    context.di3GetAppsScriptProjectContent_ = originalProject;
+    context.di3GetGitHubInstallCompatibilityReport_ = originalCompatibility;
+    context.di3BuildGitHubInstallPreview_ = originalBuilder;
+    if (originalUi === undefined) delete context.SpreadsheetApp;
+    else context.SpreadsheetApp = originalUi;
+  }
+});
+
 console.log("\n" + passed + " GitHub deployment-manager tests passed.");
