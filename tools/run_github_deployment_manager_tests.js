@@ -489,6 +489,7 @@ function configureInstallerHarness(answer, outcome) {
   let readCount = 0, updateCalls = 0, alerts = [];
   let lockAcquireCount = 0, lockReleaseCount = 0, lockWaitMs = null;
   let selectedBackupReadCount = 0, selectedBackupMode = "normal";
+  let capturedBackupOptions = null;
   context.di3PrepareGitHubInstallPreview = () => ({
     status: "PREVIEW_READY", summary: { removed: 0, target_file_count: 2, added: 0, changed: 1, unchanged: 1, preserved_unmanaged: 0, preserved_non_server: 1 },
     project_id: "script-123", source_project_fingerprint: fingerprint,
@@ -505,7 +506,7 @@ function configureInstallerHarness(answer, outcome) {
     }
     return project;
   };
-  context.di3CreateAppsScriptSourceBackup = () => backup;
+  context.di3CreateAppsScriptSourceBackup = (_baseline, options) => { capturedBackupOptions = options || null; return backup; };
   context.DriveApp = { getFileById: () => verifiedFile };
   context.di3GetBackupFolder_ = () => ({ getId: () => "backup-folder-123" });
   context.SpreadsheetApp = { getUi: () => ({
@@ -522,13 +523,14 @@ function configureInstallerHarness(answer, outcome) {
     project.content.files = targetFiles.map(file => ({ ...file }));
     return { updateTime: "2026-11-28T00:00:00Z" };
   };
-  context.PropertiesService = { getScriptProperties: () => ({ setProperty: () => {} }) };
+  context.PropertiesService = { getScriptProperties: () => ({ setProperty: () => {}, setProperties: () => {} }) };
   context.LockService = { getScriptLock: () => ({
     tryLock: (waitMs) => { lockAcquireCount++; lockWaitMs = waitMs; return outcome !== "lock-busy"; },
     releaseLock: () => { lockReleaseCount++; }
   }) };
   return { get readCount() { return readCount; }, get updateCalls() { return updateCalls; },
-    get lockAcquireCount() { return lockAcquireCount; }, get lockReleaseCount() { return lockReleaseCount; }, get lockWaitMs() { return lockWaitMs; }, alerts, backup };
+    get lockAcquireCount() { return lockAcquireCount; }, get lockReleaseCount() { return lockReleaseCount; }, get lockWaitMs() { return lockWaitMs; }, alerts, backup,
+    get capturedBackupOptions() { return capturedBackupOptions; } };
 }
 
 test("installer NO cancellation preserves verified backup and never calls updateContent", () => {
@@ -570,6 +572,8 @@ test("installer releases script lock after a successful verified install", () =>
   try {
     const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
     assert.equal(result.status, "INSTALLED_AND_VERIFIED");
+    assert.deepEqual(JSON.parse(JSON.stringify(h.capturedBackupOptions)), { suppressUi: true });
+    assert.equal(result.metadata_persisted, true);
     assert.equal(h.updateCalls, 1);
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000);
