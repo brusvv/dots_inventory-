@@ -4,8 +4,7 @@ on:
   push:
     branches:
       - feature/github-branch-selector
-      - test/d09-n04-git-tree-fixtures
-      - perf/github-installer-stage-timing
+      - test/d09-runtime-acceptance
     paths:
       - "src/apps_script/00_DI3_AppConfig.gs"
       - "src/apps_script/22_DI3_MenuAndFilterUtils.gs"
