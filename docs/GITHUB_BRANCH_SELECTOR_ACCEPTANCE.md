@@ -1,6 +1,6 @@
 # D-09 — GitHub branch selector runtime acceptance
 
-Статус: **NOT RUN**. Документ описывает runtime-проверку выбора ветки GitHub в отдельном Apps Script проекте. Успешные Node/CI тесты не являются доказательством работы Google Apps Script, Script Properties, Drive backup или Apps Script API.
+Статус: **PARTIAL — runtime acceptance не завершена**. Документ описывает runtime-проверку выбора ветки GitHub в отдельном Apps Script проекте. Успешные Node/CI тесты не являются доказательством работы Google Apps Script, Script Properties, Drive backup или Apps Script API.
 
 ## 1. Безопасная тестовая среда
 
@@ -246,3 +246,37 @@ GitHub Actions run #69: **success**; Git tree preflight/integrity fixtures: 9 te
 ### Combined installer performance + N11 runtime procedure
 
 Подробный единый сценарий для проверки оптимизации модулей 43–45, runtime-блокировки N11 и сбора `DI3_INSTALL_TIMING`: [GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md](GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md). Он отдельно подчёркивает, что bootstrap-установка не проверяет N11: проверка блокировки выполняется только повторным запуском уже обновлённого установщика.
+
+
+## Runtime progress — 2026-11-29
+
+Статус: **PARTIAL / NOT ACCEPTED**. Эта запись уточняет более ранние отметки `NOT RUN`; CI и отдельные runtime-пробы не следует считать полной приёмкой D-09.
+
+### Выбор ветки
+
+- В тестовом проекте выбрана `feature/github-branch-selector`.
+- Зафиксированный commit SHA: `fdcf8b61c9b15f30295bf5e2b63c699e21fb2c90`.
+- Прочитанные значения совместимости: schema v4, timezone `Europe/Moscow`.
+- Последний записанный результат формирования branch manifest: около 20.373 s, 48 файлов, около 1.27 MB.
+- Это подтверждает выполнение выбора источника и построения manifest, но не подтверждает всю цепочку preview/backup/install/read-back.
+
+### N11 runtime
+
+В `Dots beta 4` был добавлен временный helper `98_DI3_N11_RuntimeLockTest.gs`. В нём используются `di3N11HoldScriptLockForRuntimeTest()` и `di3N11ProbeScriptLockAvailability()`.
+
+| Сценарий | Последнее известное свидетельство | Статус |
+|---|---|---|
+| N11-A — installer contention | Получено сообщение/диагностика `LOCK_NOT_ACQUIRED`, `write_performed:false`, backup сохранён; в более позднем наблюдении возникло сомнение, не обновился ли всё же проект | **INCONCLUSIVE** — сверить before/after fingerprint и execution result |
+| N11-B — rollback contention | Выполнение не подтверждено | **NOT RUN** |
+| N11-C — helper lock release | Probe отдельно показал `LOCK_ACQUIRED` и `LOCK_RELEASED` после работы helper | **PARTIAL** — подтверждает освобождение lock самим helper, но не завершает N11-A/B |
+
+Не отмечать N11-A как PASS по одному alert или log message. PASS требует подтверждённого результата установщика и совпадающих fingerprint до/после. Не запускать повторно, пока не сверены доступные прежние execution logs и fingerprints.
+
+### Следующие действия
+
+1. Сначала сверить существующие execution logs и fingerprints N11-A; если доказательств нет — повторить A по процедуре ниже на том же disposable Script ID.
+2. Выполнить N11-B с helper lock-holder и verified backup того же Script ID.
+3. Завершить N11-C и cleanup helper только после сохранения доказательств.
+4. Отдельно пройти оставшиеся D-09 runtime-сценарии: branch movement/pinning, reset к Stable/Preview, старые/неполные updater ветки, полный Preview → verified backup → NO/YES → exact read-back.
+
+Production RC8, production Apps Script и рабочие данные не использовать. PR #10 остаётся Draft и не объединяется до отдельной приёмки.
