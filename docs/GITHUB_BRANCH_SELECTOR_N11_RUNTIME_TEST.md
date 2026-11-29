@@ -165,3 +165,34 @@ Do not select a backup from another Script ID. Do not test rollback by choosing 
 | Cleanup | Final inventory | Temporary helper removed; remaining source set restored |
 
 Overall N11 runtime status is **PASS** only when all rows pass with retained evidence. Any missing log, timeout, wrong Script ID, unexpected write, or ambiguous status makes the affected case **INCONCLUSIVE/FAIL**, not PASS.
+
+
+## Runtime observation — installer refused while ScriptLock was busy
+
+Date: 2026-11-29. Environment: user-reported Apps Script execution; exact execution ID, target Script ID, lock-holder identity and timestamps were not included in the supplied message.
+
+Observed UI result:
+
+```text
+GitHub · установка заблокирована
+
+Другой процесс установки уже выполняется.
+Запись исходников не производилась.
+Повтори preview после его завершения.
+```
+
+Classification: **LOCK-CONTENTION OBSERVATION / N11-A PARTIAL; NOT ACCEPTED**.
+
+What this supports:
+- The confirmed installer surfaced its busy-lock refusal message.
+- The user-facing result explicitly says no source write was performed.
+- The installer instructed the operator to repeat Preview after the other process finishes.
+
+What is still missing for N11-A PASS:
+- Execution log identifying the actual lock owner and proving that the controlled helper logged `LOCK_ACQUIRED` during this attempt.
+- Installer execution result with structured `status: LOCK_NOT_ACQUIRED` and `write_performed: false`.
+- Installer execution ID/timestamps proving it completed while the holder still owned the lock.
+- Before/after Apps Script project inventory and fingerprint matching (excluding only the already-recorded temporary N11 helper file).
+- Confirmation that no `projects.updateContent` call occurred.
+
+Do not assume the other process was the N11 helper: it may have been another installer execution. Do not infer an unchanged project fingerprint from the alert alone. Keep N11-A **INCONCLUSIVE** until the required evidence is collected. Do not start another installer while the lock remains busy. Once the other process has completed, rerun read-only Preview before any new installation attempt, as the UI instructs.
