@@ -132,7 +132,7 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
   // Protect the current state as well: the user can return to it if the rollback
   // was selected incorrectly. Verify that this D-04 backup is exact.
   stageStartedAt = Date.now();
-  var currentBackup = di3CreateAppsScriptSourceBackup();
+  var currentBackup = di3CreateAppsScriptSourceBackup(null, { backupPurpose: "ROLLBACK_PROTECTION" });
   var verifiedCurrentBackup = di3ReadAndVerifyInstallBackup_(currentBackup, baseline.script_id, baselineFingerprint);
   di3RollbackMarkTiming_("current_state_backup_create_verify", stageStartedAt, timings);
 
