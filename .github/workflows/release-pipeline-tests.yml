@@ -12,6 +12,7 @@ on:
       - feature/github-branch-selector
     paths:
       - "src/apps_script/**"
+      - "runtime/probes/**"
       - "tools/build_release_manifest.js"
       - "tools/test_release_manifest.js"
       - "tools/run_github_deployment_manager_tests.js"
