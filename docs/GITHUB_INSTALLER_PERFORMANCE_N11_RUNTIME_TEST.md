@@ -2,14 +2,14 @@
 
 The authoritative test procedure is maintained on the dedicated acceptance branch:
 
-- [D-09 runtime acceptance and performance/N11 runbook](https://github.com/brusvv/dots_inventory-/blob/test/d09-runtime-acceptance/docs/GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md)
-- [D-09 branch-selector acceptance checklist](https://github.com/brusvv/dots_inventory-/blob/test/d09-runtime-acceptance/docs/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md)
-- [N11 lock runtime procedure](https://github.com/brusvv/dots_inventory-/blob/test/d09-runtime-acceptance/docs/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md)
+- [D-09 runtime acceptance and performance/N11 runbook](https://github.com/brusvv/dots_inventory-/blob/feature/github-preview-releases/docs/GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md)
+- [D-09 branch-selector acceptance checklist](https://github.com/brusvv/dots_inventory-/blob/feature/github-preview-releases/docs/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md)
+- [N11 lock runtime procedure](https://github.com/brusvv/dots_inventory-/blob/feature/github-preview-releases/docs/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md)
 
 ## Source branch
 
 The installer code and performance optimizations are integrated into
-`feature/github-branch-selector`. Do not use the retired
+`feature/github-preview-releases`. Do not use the retired
 `perf/github-installer-stage-timing` branch as a test source.
 
 ## Evidence boundary
