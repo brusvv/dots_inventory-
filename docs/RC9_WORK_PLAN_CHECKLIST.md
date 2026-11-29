@@ -50,7 +50,43 @@ Branch HEAD at update: `e75ecf814aff7cbc07c08b9462e47c5f948c7a06`
 - [x] Initial harness scoping and fixture issues were corrected; final source/test commit `f818dc2dc72663f32579f3aee534abc8c2af294e` passed all three CI workflows. GitHub Deployment Manager: 57/57.
 - [x] Limits documented in release pipeline and rollback confirmation.
 
-### 1.3 Release governance
+### 1.3 Final updater source audit — 2026-11-29
+
+Status: **SOURCE AUDIT COMPLETE; RUNTIME ACCEPTANCE OPEN**.
+
+- [x] Review startup entry point and menu wiring: startup is read-only and is not a first-install bootstrap.
+- [x] Review branch selector, branch pagination, safe branch names, current HEAD refresh and immutable commit pinning.
+- [x] Review Git tree preflight, truncation/symlink/duplicate/size limits, source SHA-1/SHA-256 checks and bounded raw-source fetch.
+- [x] Review update check and Preview: preserve actual appsscript.json, non-SERVER_JS and unmanaged local SERVER_JS; no planned deletions; no updateContent in Preview.
+- [x] Review confirmed install: baseline fingerprint, verified Drive backup, explicit YES/NO, shared ScriptLock, final project fingerprint and branch HEAD guards.
+- [x] Review post-write read-back and distinct uncertain/unavailable/mismatch result statuses; no automatic retry or rollback.
+- [x] Review rollback: same-project backup verification, post-YES backup re-read, current manifest preservation, protective current-state backup and complete post-write fingerprint check.
+- [x] Review backup retention and classification of manual / rollback-protection / install-success backups.
+- [x] Review CI on exact source/test commit `d90f88c324b68e96844556868af61d2b9b5b3b37`: [Release pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46291346460) PASS; [package build](https://github.com/brusvv/dots_inventory-/actions/runs/46291346462) PASS.
+- [x] No critical source defect requiring a branch stop was found.
+- [x] Branch selector behavior documented: explicit branch selection overrides configured Stable/Preview until selection is cleared; selection is refreshed against live HEAD before Preview/Install.
+- [x] Branch movement after Preview is fail-closed before write; branch source is fetched from immutable commit and verified against Git tree/blob identity.
+- [x] Confirmed boundary: resolving a branch during check/Preview currently updates `DI3_GITHUB_SELECTED_COMMIT` in Script Properties; project source and spreadsheet data are not written.
+- [x] Confirmed boundary: unmanaged local SERVER_JS are preserved, including potentially obsolete product modules; no automatic file deletion is currently performed.
+- [ ] **UPD-06 (P2):** Add a managed-file registry and stale-managed-file Preview. Keep user unmanaged modules distinct; remove obsolete managed modules only after explicit confirmation. No automatic deletion before this is implemented and tested.
+- [ ] **UPD-07 (P2):** Separate persistent branch selection from the transient commit resolved for a Preview. Preview/check must not overwrite `DI3_GITHUB_SELECTED_COMMIT`; retain resolved commit in Preview and invalidate Preview when selection changes. Recheck live HEAD before write.
+- [ ] **UPD-01 (P1):** Before retention trashes an old INSTALL_SUCCESS backup, re-read and verify its envelope checksum, Script ID, payload SHA-256 and per-file hashes. Invalid/unreadable files must remain untouched and be reported as protected/errors. Add corruption/tampered-metadata regression tests.
+- [ ] **UPD-02 (P2):** Reduce duplicate INSTALL_PENDING / ROLLBACK_PROTECTION backups during concurrent confirmations without holding ScriptLock across UI dialogs. Preserve the final shared lock and fingerprint guard immediately before writes.
+- [ ] **UPD-03 (P1):** Add an uncertain-write recovery runbook for installer and rollback statuses. Read-only compare actual project fingerprint against baseline and intended target; classify exact-target, exact-baseline or unknown/partial; prohibit retry until classified; restore the pre-operation backup only after explicit YES.
+- [ ] **UPD-04 (P0 release gate):** Complete D-03–D-07 runtime acceptance on a disposable Apps Script project/workbook: inspect, Drive backup/read-back, Preview, NO, YES/install/read-back, branch HEAD movement, lock contention, rollback, API failure and uncertain-result recovery. Retain execution IDs, timestamps, before/after fingerprints and backup IDs.
+- [ ] **UPD-05 (P2):** Runtime-test retention in a disposable Drive backup folder: keep_last, equal timestamps, corrupt/unknown metadata, manual and rollback protection, Drive trash errors. Do not change production retention or manually prune before acceptance.
+
+### 1.4 N11 runtime evidence — 2026-11-29
+
+- [x] N11-A controlled lock holder overlapped installer lock attempt; installer returned `LOCK_NOT_ACQUIRED`, `write_performed:false`.
+- [x] N11-B controlled lock holder overlapped rollback lock attempt; rollback returned `LOCK_NOT_ACQUIRED`, `write_performed:false`.
+- [x] N11-C post-holder probe acquired and released the project ScriptLock.
+- [ ] N11-A independent before/after project fingerprint comparison.
+- [ ] N11-B independent before/after project fingerprint comparison.
+- [ ] Remove temporary N11 helper only after final inventory/fingerprint evidence and cleanup record.
+- [ ] Formal N11 acceptance closure after all evidence above is retained.
+
+### 1.5 Release governance
 
 - [ ] D-03 read-only release inspection accepted in disposable Apps Script project.
 - [ ] D-04 Drive source backup/read-back accepted.

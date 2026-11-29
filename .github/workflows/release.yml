@@ -24,6 +24,8 @@ jobs:
         run: bash tools/validate_release_tag.sh
       - name: Test release manifest builder
         run: node tools/test_release_manifest.js
+      - name: Test Project Docs packager
+        run: node --check tools/build_project_docs.js && node tools/test_project_docs.js
       - name: Test GitHub deployment manager
         run: node tools/run_github_deployment_manager_tests.js
       - name: Build pinned release manifest
@@ -34,27 +36,39 @@ jobs:
           SOURCE_DIR: src/apps_script
           OUTPUT_DIR: dist/release-metadata
         run: node tools/build_release_manifest.js
+      - name: Build curated Project Docs
+        env:
+          DOCS_SOURCE_DIR: docs
+          OUTPUT_DIR: dist/project-docs
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: node tools/build_project_docs.js
       - name: Assemble release bundle
         shell: bash
         run: |
           set -euo pipefail
           ROOT="dist/DotsInventory_release"
-          mkdir -p "$ROOT/Apps_Script"
+          mkdir -p "$ROOT/Apps_Script" "$ROOT/Project_Docs"
           cp src/apps_script/*.gs "$ROOT/Apps_Script/"
+          cp dist/project-docs/. "$ROOT/Project_Docs/" -R
           cp dist/release-metadata/release-manifest.json "$ROOT/"
           cp dist/release-metadata/release-manifest.sha256 "$ROOT/"
           cp dist/release-metadata/SHA256SUMS.txt "$ROOT/"
           cat > "$ROOT/INSTALLATION_NOTES_RU.txt" <<'EOF'
           DOTS INVENTORY — GITHUB RELEASE BUNDLE
           Apps_Script/ contains the source files listed in release-manifest.json.
+          Project_Docs/ contains curated reference documentation only. It is not
+          part of the Apps Script installation payload and is not listed in the
+          Apps Script release manifest. Its files have a separate SHA256SUMS.txt.
           The manifest pins each source file to its exact Git commit and records SHA-256,
           target schema version and application timezone.
           appsscript.json is intentionally NOT supplied. An in-project updater must
           preserve the actual target project's manifest; never invent a Script ID or
           replace it with a guessed/default manifest.
-          This bundle contains code only. It does not run setup, schema migration,
-          FIFO rebuild, backup restore or stock operations. Code rollback is not a
-          data rollback. Install only after verified backup and explicit approval.
+          This bundle contains code and reference documentation only. It does not run
+          setup, schema migration, FIFO rebuild, backup restore or stock operations.
+          Code rollback is not a data rollback. Install only after verified backup
+          and explicit approval. SOURCE/CI results do not imply Apps Script runtime
+          acceptance; see Project_Docs/INDEX_RU.md and the runtime acceptance runbook.
           EOF
           (cd dist && zip -qr DotsInventory-source.zip DotsInventory_release)
           sha256sum dist/DotsInventory-source.zip > dist/DotsInventory-source.zip.sha256

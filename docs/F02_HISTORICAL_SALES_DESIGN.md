@@ -81,8 +81,6 @@ Recommended orchestration reuses the existing idempotent lifecycle rather than i
 
 The orchestration must be retry-safe at every boundary. If interrupted after order creation, it must resume the same order; after dispatch, it must reuse the persisted `ORDER_DISPATCH` payload and must not create a second movement; after completion, it must recognize the settled order. Reusing the same request token with changed lines, prices, business date, dispatch timestamp, completion timestamp, commission settings or delivery data must fail closed. A retry that finds an existing dispatch operation must compare the persisted dispatch timestamp with the requested one rather than silently accepting a changed timestamp.
 
-he orchestration must be retry-safe at every boundary. If interrupted after order creation, it must resume the same order. If interrupted after dispatch, it must not dispatch twice and must continue completion. Reusing the same request token with changed lines, prices, business date, dispatch date or completion date must fail closed.
-
 No new operation type is required if the orchestration can safely resume the existing ORDER_CREATE and ORDER_DISPATCH operations and deterministically finish the completion transition. This must be proven by tests before implementation is accepted.
 
 ## 4. Historical FIFO and cost rules
@@ -119,7 +117,7 @@ Pure/domain tests:
 9. Existing F-01 return-after-unrelated-FIFO-run scenario still returns the original dispatch lots.
 10. Request-token retry with identical business date and form payload is idempotent; changed business date or form payload is rejected.
 11. Fault/retry after ORDER_CREATE, after ORDER_DISPATCH, and before completion never duplicates order, ledger, details, lots or allocations.
-12. PeriodGuard rejects any business date in a locked period and applies existing checks to actual dispatch/completion events.
+12. PeriodGuard applies to actual dispatch and completion event timestamps. The descriptive customer-order business_date does not itself trigger a locked-period guard; its chronology relative to dispatch is validated separately.
 13. v3→v4 migration preserves the 29-column prefix, IDs, row count and timestamps; appends business_date and backfills it from the date portion of created_at; Dry Run is read-only and rerun is safe.
 
 Runtime acceptance on a restored disposable workbook:
@@ -159,7 +157,7 @@ Implemented on `feature/clean-final-baseline` / PR #1:
 - Added business date to the order register as a separate visible field. Finance Dashboard recognition remains based on `completed_at`; business_date does not move revenue or COGS between periods.
 - Added source regression tests for request-hash binding, the historical-only created_at bypass, and immutable dispatch retry timestamp checks.
 
-**Source CI passed:** GitHub Actions run `45853915962` (run #231) passed syntax for 50 `.gs` files and all 145/145 regression tests. The current source suites include Order Domain 22/22, Supply Workspace UX 17/17, Catalog/Order UX 14/14 and System Safety UX 38/38, including the F-02 and shared date/time input regressions. **Not yet runtime-accepted:** the migration, historical form, FIFO chronology, PeriodGuard, commissions, Finance Dashboard and retry/fault-recovery flows must be exercised on a restored disposable workbook. No production workbook, live RC8 data, or deployed Apps Script was changed by this source patch. PR #1 remains Draft and unmerged.
+**Source CI passed:** GitHub Actions run `45853915962` (run #231) passed syntax for 50 `.gs` files and all 145/145 regression tests. The current source suites include Order Domain 22/22, Supply Workspace UX 17/17, Catalog/Order UX 14/14 and System Safety UX 38/38, including the F-02 and shared date/time input regressions. **Not yet runtime-accepted:** the migration, historical form, FIFO chronology, PeriodGuard, commissions, Finance Dashboard and retry/fault-recovery flows must be exercised on a restored disposable workbook. No production workbook, live RC8 data, or deployed Apps Script was changed by this source patch. PR #1 is now closed without merge; this is historical source-validation evidence, not a current PR state.
 ## 10. Recovery hardening — 26.11.2026
 
 - Hardened the IN_TRANSIT retry boundary: the order status alone is no longer treated as proof that ORDER_DISPATCH reached COMMITTED. When a dispatch operation exists, retry verifies the persisted timestamp and historical-mode marker; a PREPARED operation is resumed from its immutable payload.
@@ -177,4 +175,4 @@ Implemented on `feature/clean-final-baseline` / PR #1:
 
 The shared exact date + required `HH:mm` contract is now implemented across ordinary order transitions, supply lifecycle transitions, historical supply entry/full edit, historical sales and manual warehouse IN/OUT. The common `di3BuildEffectiveDateTime_()` parser uses the configured spreadsheet timezone, rejects missing/malformed time and nonexistent local times, and normalizes seconds/milliseconds. See `docs/OPERATION_DATE_TIME_UX_DESIGN.md` for the final cell mapping and legacy form/register migration behavior.
 
-**Source CI:** run #212 passed syntax for 50 `.gs` files and 142/142 Node regression tests. This does not constitute Google Sheets runtime acceptance. Form migrations, date picker/time entry, DST, FIFO chronology, PeriodGuard, commission settlement, dashboard totals and retry/fault recovery remain pending on a restored disposable workbook. Production RC8 remains untouched; PR #1 remains Draft and unmerged.
+**Source CI:** run #212 passed syntax for 50 `.gs` files and 142/142 Node regression tests. This does not constitute Google Sheets runtime acceptance. Form migrations, date picker/time entry, DST, FIFO chronology, PeriodGuard, commission settlement, dashboard totals and retry/fault recovery remain pending on a restored disposable workbook. Production RC8 remains untouched. PR #1 is now closed without merge; this is a historical validation note.

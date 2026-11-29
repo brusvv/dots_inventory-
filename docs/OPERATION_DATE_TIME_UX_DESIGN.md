@@ -108,7 +108,7 @@ This contract does not by itself add columns to `V3_Supplies`, `StockLedger`, `S
 
 F-02 requires its separately designed v3→v4 migration appending only `V3_Orders.business_date`. The clean-final schema target is v4, with F-02 `business_date` and F-06 archive tables represented. This date/time UI contract adds no schema columns to supplies, StockLedger, StockLots or OrderItems.
 
-Implement the date/time controls and shared parser as one coordinated source patch across the order, supply, historical-supply and warehouse workspaces. Add source/Node regression tests and CI. Keep PR #1 Draft and unmerged; runtime acceptance must occur on a restored disposable workbook after backup and Dry Run. Never modify the production RC8 workbook during implementation or acceptance.
+The date/time controls and shared parser were implemented as one coordinated source patch across the order, supply, historical-supply and warehouse workspaces, with source/Node regression tests and CI. PR #1 is now closed without merge; its former Draft state is historical. Runtime acceptance must occur on a restored disposable workbook after backup and Dry Run. Never modify the production RC8 workbook during implementation or acceptance.
 
 
 ## 9. Source implementation record — 26 November 2026
