@@ -1,357 +1,130 @@
-# PROJECT CONTEXT FOR NEW CHAT — Dots Inventory v3 RC8
+# PROJECT CONTEXT FOR NEW CHAT — Dots Inventory v4 / RC9
 
-**Base context snapshot:** 24 November 2026  
-**Local source patches:** 25 November 2026  
-**Base source:** user-uploaded `40.rar`, SHA-256 `2f7219712a2a20377c3459d4103b10f7148640782f3f9c684e0808bd59830a09`  
-**Current working tree:** `src/apps_script/` (43 Apps Script modules) + `runtime/probes/` (7 probes) = 50 `.gs` files. Includes UX-01–UX-10, commission payer/schema v3, Dashboard diagnostics, F-01 and the static hardening patch. See the patch logs under `docs/`.
+**Updated:** 30 November 2026  
+**Repository:** https://github.com/brusvv/dots_inventory-  
+**Working branch:** `feature/github-preview-releases`  
+**Branch HEAD when this handoff was prepared:** `ee00d8f9571273b7a33b2afeabce6d796bf96b54`  
+**Main:** currently aligned with Preview at the same commit.  
+**Primary execution plan:** [`docs/RC9_WORK_PLAN_CHECKLIST.md`](docs/RC9_WORK_PLAN_CHECKLIST.md)  
+**Current project status / historical decision log:** [`docs/ROADMAP_AND_STATUS.md`](docs/ROADMAP_AND_STATUS.md)
 
-> New-chat instruction: use this repository as the actual current source snapshot. Inspect current files before proposing edits. Do not assume that old patch links or older snippets represent the installed code. Preserve the user's safe workflow: work on a restored test copy, backup first, no destructive operation without explicit approval.
+> Treat the repository source at the current branch HEAD as authoritative. Before changing anything, inspect the exact source modules and current tests. The roadmap contains historical entries; use its latest dated summary and the executable RC9 checklist for current status. Never promote an old test result or old HEAD to current evidence.
 
-## 1. Project purpose
+## 1. Project purpose and scope
 
-Dots Inventory v3 is a Google Sheets + Google Apps Script inventory, purchasing, sales, FIFO-costing and finance system. Its business cycle is:
+Dots Inventory is a Google Sheets + Google Apps Script inventory, purchasing, sales, FIFO costing and finance application. The repository currently describes the project as v4 / RC9 work. Do not assume that an earlier RC8 workbook is compatible with the current clean-final source/schema.
 
-**Product catalogue → purchase supply → receipt into stock → FIFO lots → customer order → dispatch/stock consumption → return → cost/profit reporting.**
+Main business flow:
 
-The spreadsheet is designed as an application with visible workspaces and hidden/system tables. Apps Script modules own domain rules, repositories, user forms, menus, operation execution, dashboards, backup/restore and schema migrations.
+**Product catalogue → purchase supplies → receipt → stock ledger / FIFO lots → customer orders → dispatch / consumption → returns → cost and profit reporting.**
 
-## 2. Current source snapshot — what is actually in this ZIP
+The code includes domain logic, repositories, forms/workspaces, menus, operation execution/recovery, warehouse and finance dashboards, backup/restore, schema versioning, and a GitHub-based updater/release pipeline.
 
-The base `40.rar` contained 39 Apps Script source modules. The current patched working tree contains those base modules plus four local regression modules (`39_DI3_SupplyWorkspaceUxTests.gs`, `40_DI3_CatalogOrderUxTests.gs`, `41_DI3_SystemSafetyUxTests.gs`, `42_DI3_FinanceSchemaTests.gs`), for 43 Apps Script modules total;
-- 7 temporary runtime probes;
-- no `appsscript.json`, `.clasp.json`, Node regression harness, `package.json`, or original docs.
+## 2. Repository layout and source-of-truth
 
-Static audit performed while assembling this repository:
+- `src/apps_script/` — Apps Script `.gs` source modules. This is the source to inspect for application behavior.
+- `runtime/probes/` — temporary diagnostic/runtime probes. Treat each probe according to its safety label in `docs/RUNTIME_PROBES.md`; some are mutating or hold ScriptLock.
+- `tools/` — Node test runners, syntax checks, release-contract checks, packaging and audit tooling.
+- `docs/ROADMAP_AND_STATUS.md` — status summary and chronological project history.
+- `docs/RC9_WORK_PLAN_CHECKLIST.md` — executable acceptance checklist. Do not mark an item complete without the stated evidence.
+- `docs/GITHUB_RELEASE_PIPELINE.md` — release channels, manifest and deployment-manager design.
+- `docs/GITHUB_RUNTIME_ACCEPTANCE.md`, `docs/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md`, `docs/INSTALLATION_AND_RUNTIME_ACCEPTANCE.md` — runtime and updater acceptance requirements.
+- `reports/` — provenance, source inventory, static validation and checksums.
 
-- all **50** `.gs` files (43 app modules + 7 temporary probes) parse successfully with Node.js v22.16.0;
-- TypeScript AST audit: **570 top-level function declarations**, **88 top-level variable declarations**, no parse errors and no duplicate top-level names;
-- menu reference audit: **68 actions**, 0 missing handlers;
-- warehouse chart/average-cost/journal-warning unit tests: **9/9 PASS**;
-- Supply Workspace UX tests: **15/15 PASS**;
-- Catalog/Order UX tests: **12/12 PASS**;
-- System Safety UX tests: **13/13 PASS**; Finance schema tests: **4/4 PASS**; Order Domain tests: **17/17 PASS**.
+There is intentionally no repository `appsscript.json` or `.clasp.json`. Do not fabricate a manifest, Script ID, clasp binding or OAuth scopes. The target Apps Script project's actual manifest must be preserved and inspected in the target project.
 
-These are static/local checks. The full Apps Script unit-test functions in the source were not all executed in a real Google Apps Script runtime. No claim is made that all 250+ previous Node tests were rerun against this RAR, because the prior Node harness is not included.
+### About the old `40.rar`
 
-### Actual configuration from source
+The archive `40.rar` was the provenance source for an earlier 24–25 November 2026 baseline. Its SHA-256 is recorded in `reports/SOURCE_PROVENANCE.txt`; that hash describes the original archive only, not the current repository tree. The archive is **not present in the current Git branch** and is not the current source of truth. Do not request, re-import, extract or use it as the current project snapshot. Keep provenance records for audit history.
 
-`00_DI3_AppConfig.gs` currently declares:
+## 3. Current code facts that must not be confused
 
-```javascript
-DI3_APP_CONFIG.TIME_ZONE = "Europe/Helsinki"
-```
+- Current source declares `DI3_SCHEMA_VERSION = 4` in `src/apps_script/33_DI3_SchemaVersioning.gs`.
+- Current `DI3_APP_CONFIG.TIME_ZONE` is `Europe/Moscow`; the configured GitHub release channel defaults to `stable`.
+- Historical reports/inventory derived from the RAR state schema v3 and `Europe/Helsinki`. Those are historical provenance facts and are superseded by current checked-in source. Do not copy them into current status as live configuration.
+- The source supports a clean-final baseline schema v4 path and a legacy upgrade chain. This is not permission to run setup/migrations. The current RC8 12-column StockLedger is explicitly not compatible with the new clean-final 13-column sequence-based ledger without a separately designed and approved migration.
+- Verify actual `appsscript.json`, Apps Script project timezone and spreadsheet timezone against `Europe/Moscow` before any install. Do not silently change dates, timezones or schema.
 
-`33_DI3_SchemaVersioning.gs` declares `DI3_SCHEMA_VERSION = 3` after the local commission-payer migration patch. The schema registry in `00_DI3_SchemaRegistry.gs` contains 24 system tables. The manifest was not part of the RAR, so its `timeZone` cannot be confirmed from this snapshot. Verify manifest and spreadsheet timezone against `Europe/Helsinki` before release or timezone-sensitive operations.
+## 4. Business rules and safety invariants
 
-## 3. Core architecture and data model
+- Stock and FIFO history are ledger-based. Never directly rewrite historical `StockLedger`, `StockLots`, committed operation payloads, or FIFO projections as a shortcut.
+- Operations use idempotency, immutable payload/fingerprint and retry/recovery controls. Inspect exact registered operation types before assuming an action is supported.
+- Commission payer is explicit: buyer-paid commission increases buyer payable total and does not reduce seller revenue/profit; seller-paid commission is deducted from seller proceeds/profit. Commission amount is still calculated when rate > 0. The commission base remains gross goods before seller discount unless source has since changed.
+- For order returns, F-01 source fix resolves original consumption allocations by dispatch movement identity rather than globally latest FIFO run. Runtime proof still belongs to the checklist.
+- Received-supply quantity/cost corrections require the dedicated correction/replay design; do not mutate committed receipt/ledger history directly.
+- A status label or menu command is not proof that the underlying domain operation is safe or accepted.
 
-### Main business and system tables
+## 5. GitHub updater / release pipeline — source audit 29 Nov 2026
 
-The schema registry defines 24 system tables, including:
+The latest roadmap/checklist record a completed static source audit of startup, branch selector, Git tree preflight, release manifest, update check, preview, confirmed installation, backups/retention, rollback, menus and lifecycle probe. The exact audited source/test commit was `d90f88c324b68e96844556868af61d2b9b5b3b37`; Release Pipeline and installation package CI runs [46291346460](https://github.com/brusvv/dots_inventory-/actions/runs/46291346460) and [46291346462](https://github.com/brusvv/dots_inventory-/actions/runs/46291346462) passed. The branch has since advanced; do not call that historical audited commit the current HEAD.
 
-- `Products`, `PackVariants`, `ProductPublicCodes` — product master and pack variants;
-- `V3_Supplies`, `V3_SupplyItems` — supplies and their item rows;
-- `V3_Orders`, `V3_OrderItems`, `V3_DeliveryMethods` — orders and order lines;
-- `StockLedger` — append-only inventory movement ledger;
-- `StockMovementDetails` — movement metadata, reason and reversals;
-- `StockLots` — FIFO receipt lots;
-- `StockAllocations`, `FifoAllocationRuns`, `FifoProductState` — FIFO allocations and projections;
-- `ProductCostHistory`, `OrderCostSnapshots` — historical cost records/snapshots;
-- `Operations`, `OperationAttempts`, `OperationPayloads` — operation state, retries and immutable payloads;
-- `DocumentStatusHistory` — status history;
-- `Settings`, `PeriodLocks`, `_AppMeta`, `SchemaMigrations` — settings, period guard, app metadata and schema migrations.
+Confirmed by source review/tests:
+- Startup check is read-only; it is not first-install bootstrap.
+- Branch selector paginates, validates branch names, pins the source to an immutable commit SHA, re-resolves branch HEAD before preview/install, and fails closed if branch moved after preview.
+- Git tree/source preflight checks truncation, allowed root-level `.gs` files, blob types, duplicates/case collisions, sizes/count limits, SHA-1 and SHA-256.
+- Preview preserves the target's actual `appsscript.json`, non-`SERVER_JS` files and unmanaged local `SERVER_JS`; plans no deletions and does not call `projects.updateContent`.
+- Confirmed installer checks full project fingerprint after Preview, after verified backup and immediately before write; it uses a shared ScriptLock.
+- NO/cancel avoids `projects.updateContent`. After write, exact read-back is required. Uncertain write/read-back outcomes are explicit states; no automatic retry or rollback.
+- Rollback reopens and revalidates the selected backup after YES, preserves the current target manifest, creates a protective backup of current state and verifies the complete result.
+- The updater does not run setup, schema migrations, FIFO rebuild, stock/order operations or deployment updates.
 
-The schema target is version 3 after the local commission-payer patch; v2→v3 appends `commission_payer` to `V3_Orders`. Do not run Clean Start or imports to apply code-only patches. Schema migrations must follow Dry Run + verified backup rules in the existing code.
+**Critical boundary:** D-03–D-07 live Apps Script / Drive runtime acceptance remains open (UPD-04 P0 release gate). CI and mocked Node tests are not runtime acceptance.
 
-### Operation safety
+### Updater open backlog
 
-The app uses an `OperationExecutor` with an idempotency key, immutable payload/hash, operation status and retry/recovery path. Current operation registry in `27_DI3_OperationExecutor.gs` includes at least:
+- **UPD-01 P1:** retention integrity gate — verify old INSTALL_SUCCESS backup envelope, Script ID, payload hash and per-file hashes before moving to trash; corruption/metadata errors must protect the file.
+- **UPD-02 P2:** reduce duplicate pending/rollback-protection backups under concurrent confirmations without holding ScriptLock across UI dialogs.
+- **UPD-03 P1:** read-only uncertain-write recovery runbook; classify actual fingerprint as exact target / exact baseline / unknown-partial and never retry before classification.
+- **UPD-04 P0:** full D-03–D-07 runtime acceptance on a disposable Apps Script project, with execution IDs, timestamps, before/after fingerprints and backup IDs.
+- **UPD-05 P2:** runtime acceptance of retention policy in a disposable Drive folder.
+- **UPD-06 P2:** managed-file registry and stale-managed-file preview; no automatic deletion until implemented and explicitly confirmed.
+- **UPD-07 P2:** separate persistent selected branch from transient Preview commit; Preview should not overwrite `DI3_GITHUB_SELECTED_COMMIT`; branch change invalidates Preview.
 
-- `SUPPLY_RECEIVE` — warehouse receipt;
-- `SUPPLY_DOCUMENT_EDIT` — document-only supply edit.
+### N11 runtime evidence
 
-`SUPPLY_CORRECTION` is **not registered/implemented** in this snapshot. Never mutate committed `SUPPLY_RECEIVE` payloads or old `StockLedger` / `StockLots` rows directly.
+N11-A and N11-B controlled lock-contention attempts returned `LOCK_NOT_ACQUIRED` and `write_performed:false`. N11-C confirmed the lock could be acquired/released after the holder. N11 is **PARTIAL / NOT CLOSED**: independent before/after fingerprints for A/B and helper cleanup/inventory evidence remain open. Do not delete the temporary helper until checklist closure.
 
-## 4. Supply Workspace — current behavior
+## 6. R0 / Dots beta 4 — recorded test environment evidence
 
-### User statuses
+The current RC9 checklist records the following as already observed:
+- Dots beta 4 identified as the test workbook; separate bound Apps Script Script ID recorded by owner.
+- Initial Bootstrap reported 47/47 modules installed and verified.
+- Initial timezone evidence was `Europe/Moscow`.
+- Dry Run reported READY, target schema v4, clean-final baseline and no planned changes.
+- Dashboard geometry was confirmed: anchor row 81, 480 px chart height, 25 reserved rows, 106-row grid; rows 100–106 must not be deleted.
+- Bootstrap source backup payload/hash/read-back and target IDs were checked, but that backup contains only pre-install manifest + Bootstrap, not all 47 modules or Script Properties.
+- Runtime source comparison: 44/47 modules matched Bootstrap commit; 3 module diffs (11, 19, 35) still need exact details and owner review.
+- Actual target manifest timezone/scopes, trigger/deployment inventory, current full fingerprint, Script Properties key names/presence, and full backup contents still need verification.
 
-Internal status values and displayed labels:
+These entries are checklist evidence for that environment, not permission for further writes. Script Properties secret values must never be exported.
 
-- internal `Создан` → displayed **Оформлена**;
-- `Отправлен` → **Отправлена**;
-- `Ожидает получения` → **Ожидает получения**;
-- `Доставлен` → **Получена**;
-- `Отменен` → **Отменена**.
-
-### Form fields
-
-The `Поставка v3` workspace has:
-
-- B2: selected supply;
-- B3: supply number;
-- B4: supplier;
-- B5/B6: seller and partner discounts;
-- B7: shipping cost;
-- B8: notes;
-- G2: store order date (`supplier_order_date`);
-- G3: expected arrival (`expected_received_date`);
-- G4: system-created timestamp (`created_at`, read-only);
-- G5: sent timestamp;
-- G6: awaiting-receipt timestamp;
-- G7: received timestamp;
-- rows 12–31: up to 20 item rows in the form;
-- N2/N3/N4+ hidden context cells: selected `supply_id`, historical mode and full-edit/revision context; exact ranges are declared in `11_DI3_SupplyDomain.gs`.
-
-G2 is the business date used in supply numbering and register sorting. G4 is the timestamp when the record was created in Dots Inventory. These fields must not be confused.
-
-### New and historical supplies
-
-- **Новая поставка** creates a new draft for a purchase still in progress.
-- **Внести старую поставку** is a separate path for a supply already physically received but not yet booked into this inventory. It fills historical stage dates and then creates one receipt operation (`SUPPLY_RECEIVE`) on explicit confirmation.
-- Historical receipt must only be used if those items have not already been received into this inventory; otherwise a duplicate document could duplicate stock.
-- Receipt produces stock ledger movements, FIFO lots and product-cost history. Idempotency protects repeat of the same `supply_id` operation; it does not automatically detect two separately created documents for the same physical shipment.
-
-The user reported that the first historical supply entry and status `Получена` worked. Full inventory/FIFO/financial reconciliation is intentionally postponed until all old supplies and sales are entered.
-
-### Full supply editing — Phase A/B
-
-Current modules: `36_DI3_SupplyFullEdit.gs`, `37_DI3_SupplyFullEditTests.gs`; operation handler registration in `27_DI3_OperationExecutor.gs`.
-
-- Full editing can be enabled for statuses Created / Sent / Awaiting / Received; cancelled supplies are rejected.
-- For non-received supplies, document fields, financial inputs, line items and non-received stage dates can be edited. The target status is derived from the present continuous date chain.
-- For a supply in **Отправлена**, G5 can be corrected and G6 can be entered. Entering G6 makes the target status **Ожидает получения**; this does not create a stock receipt.
-- G7 cannot be set for a not-yet-received supply through `SUPPLY_DOCUMENT_EDIT`. The full editor explicitly rejects this because it does not perform warehouse receipt. Use the normal next-stage/receipt workflow or the historical-supply path for a new already-received-but-not-yet-booked supply.
-- A received supply allows only safe metadata-only document edits. Changes to item rows, quantity, pack variant, purchase price, discounts, shipping or G7 are blocked because they alter stock/FIFO/cost history.
-- Cancelled supply editing is not available directly; a separate controlled restoration would be required.
-- `supply_id` and `created_at` are preserved. Supply number is protected from direct typing; recalculation by G2 is a separate explicit action with collision check.
-- Reason for change is required in M9. Preview is `PREVIEW_ONLY`; save uses one `SUPPLY_DOCUMENT_EDIT` operation with revision-scoped idempotency and before/after audit payload.
-
-### Known runtime test already reported by user
-
-Supply `26JY021`:
-
-- user loaded it in the supply form;
-- internal/current status remained **Отправлен** / displayed **Отправлена**;
-- G2 shown as 02.07.2026; G3 shown as 15.07.2026;
-- user changed G5 to **05.07.2026 00:00** (user clarified that 05 July was intentional, not an accidental shift from 04 July);
-- the form and supply register showed 05.07.2026;
-- status remained **Отправлена**;
-- number remained `26JY021`;
-- final visual screenshot showed one product line and total 2,100 ₽.
-
-Still unverified from the user's screenshots alone: unchanged `supply_id`, unchanged `created_at`, exactly one `SUPPLY_DOCUMENT_EDIT` operation with `COMMITTED`, payload before/after, and unchanged `StockLedger` / `StockLots` / FIFO allocations. Confirm those by read-only inspection/probes or table counts before declaring full acceptance.
-
-## 5. Supply menu in this snapshot
-
-`22_DI3_MenuAndFilterUtils.gs` groups the `Поставки` menu into four submenus. The 25.11.2026 UX patch also:
-
-1. **Создание** — New supply, Enter historical supply, Save and receive historical supply.
-2. **Выбор и просмотр** — Load selected supply, Open supply register, Refresh register.
-3. **Редактирование** — Calculate supply, Save supply, Update draft, enable full editing, preview changes, recalculate number by G2, save changes, cancel edit.
-4. **Проведение и отмена** — Apply next stage, cancel selected supply, refresh form validation lists.
-
-- protects dirty forms before `Новая поставка` clears data;
-- stages a changed B2 selection and restores the old selector until the user confirms via `Загрузить выбранную поставку…`;
-- blocks B2 switching during FULL_EDIT;
-- separates `Проверить целостность FIFO (без изменений)` from `Перестроить FIFO полностью…`, which now asks for explicit confirmation before lock/backup/rebuild.
-
-These changes pass local structural tests, but real Sheets alert/toast and installable-trigger behavior remain unverified until runtime acceptance on a restored test copy.
-
-## 6. Warehouse Dashboard — current source and issue
-
-Relevant modules:
-
-- `19_DI3_WarehouseViews.gs` — dashboard/table/chart implementation;
-- `38_DI3_WarehouseDashboardTests.gs` — pure ranking/filter tests;
-- `07_DI3_StockCore.gs` — warehouse valuation/FIFO domain logic.
-
-### Chart logic in this snapshot
-
-The dashboard chart helper:
-
-- filters to positive stock quantity;
-- requires fully valued stock (`Оценено` status and all stock known);
-- excludes zero-value/empty/unvalued rows;
-- sorts by inventory value descending, with stable label/code tie-breakers;
-- limits the chart to Top 20;
-- creates paired `[product label, inventory value]` rows in a contiguous hidden helper range N:O;
-- creates a horizontal bar chart and explicitly includes hidden dimensions using `Charts.ChartHiddenDimensionStrategy.SHOW_BOTH`;
-- calls `reverseCategories()` while still on the bar-chart builder, before `addRange()` returns the base builder;
-- uses `.setNumHeaders(1)`; the code must not reintroduce unsupported `useFirstRowAsHeaders()` or `useFirstColumnAsDomain()` methods.
-
-The current source contains the chart-builder API correction that supersedes the earlier broken hotfix. It also includes a guard preventing setup from clearing M25 and below, because column M is part of the data table area.
-
-### Screenshot values used as acceptance fixture
-
-User's latest screenshot showed:
-
-- 65 active products;
-- 120 units on stock;
-- 2,940 ₽ stock valuation;
-- 0 unvalued units;
-- `KYUU DESIGN Lian, 6 мм` (`PRD-0028`): 80 units, 840 ₽ value, 10.50 ₽ average FIFO;
-- `Wallhack Black (Silent), 7 мм` (`PRD-0002`): 40 units, 2,100 ₽ value, 52.50 ₽ average FIFO.
-
-The correct Top order is Wallhack Black (2,100 ₽), then KYUU DESIGN Lian (840 ₽). The old screenshot had mismatched labels/values and displayed empty products. The current source addresses this through paired/sorted chart data and seven local tests.
-
-### Dashboard acceptance still pending
-
-The first Dashboard patch passed 7/7; the expanded local Dashboard suite now passes 9/9 in this source package. Actual `Склад → Обновить Dashboard` rendering in the user's live/test Google Sheets is not yet confirmed from this snapshot. Verify that:
-
-- chart labels are attached to the correct values;
-- only positive, fully valued stock appears;
-- order is descending, most expensive at top;
-- no empty products appear;
-- at most 20 rows are charted;
-- the helper columns remain hidden but the chart includes them;
-- repeated dashboard refresh does not clear M data or duplicate/leave old charts;
-- an empty warehouse produces a clean no-data state.
-
-## 7. Other current capabilities (from source names and code)
-
-- Product catalogue and product/pack-variant editing (`10_DI3_ProductCatalog.gs`, `01`–`03` repositories/identity/variants).
-- Warehouse stock core, FIFO and manual warehouse management (`07`, `08`, `09`, `19`).
-- Purchase/supply domain, receiving, historical entry and full editing (`11`, `12`, `14`, `34`–`37`).
-- Order workflow and workspace (`15`–`18`).
-- FIFO/history workspace (`20`, `24`).
-- PeriodGuard (`23`).
-- Event dispatcher (`26`).
-- OperationExecutor/recovery (`27`).
-- Setup/install preflight (`04`, `28`, `21`).
-- Settings repository (`29`).
-- Money Core (`30`).
-- Finance dashboard (`31`).
-- Backup/Restore (`32`).
-- Schema Versioning (`33`).
-
-Don't infer runtime acceptance from these modules existing. Inspect each module/test before declaring the feature done.
-
-## 8. Immediate next work (priority order)
-
-1. **F-01 return FIFO runtime acceptance:** on a restored disposable copy, dispatch order A, create a later unrelated FIFO run, accept A's return, and verify source-lot quantities/costs. Code and local regression tests are complete; real Sheets execution is still pending.
-2. **Finish verification of `26JY021` full-edit operation**: prove the same `supply_id`, same `created_at`, one committed `SUPPLY_DOCUMENT_EDIT` with reason/payload, and unchanged stock/FIFO rows.
-3. **Test G6 on a separate sent test supply**: enter a valid historical awaiting date, preview `PREVIEW_ONLY`, save and verify target status becomes `Ожидает получения`, G5 remains unchanged, no stock receipt/ledger/lots are created, audit history is correct.
-4. **Test all full-edit fields on a disposable pre-receipt supply**: supplier, notes, seller discount, partner discount, shipping, price, quantity, add/remove/reorder items, number recalculation with collision protection, preserving IDs where appropriate. No receipt in this test.
-5. **Test normal G7 receipt path** on a separate pending supply. For a supply already in the warehouse, do not use `Внести старую поставку` again.
-6. **Supply UX/menu runtime acceptance**: validate UX-01–UX-10 prompts, selector behavior, manual warehouse confirmations and menu actions in a restored Google Sheets copy. Live runtime acceptance is still pending.
-7. **Warehouse Dashboard runtime test** after the current `19_DI3_WarehouseViews.gs` is installed. Confirm chart rendering and top-20 correct labels/values using the screenshot fixture. No stock mutations.
-8. **Implement Phase C `SUPPLY_CORRECTION`**: immutable corrective operation for received supplies, compensating movements, FIFO candidate replay, ProductCostHistory and downstream order COGS re-evaluation. Not implemented yet; design and failure/retry coverage required.
-9. After all historical purchases and sales have been entered, run full historical stock/FIFO/financial reconciliation.
-
-### Prior supply-specific acceptance details
-
-The detailed supply checks are unchanged: verify G5/G6/G7 chronology and backend evidence on separate disposable supplies; do not duplicate an already-received historical supply.
-
-## 9. Remaining project roadmap
-
-### Warehouse / FIFO / sales
-
-- C-01: real Apps Script performance benchmark at 500/1,000/2,000 movements (Node/mock scenarios exist in prior work; real GAS timing/quota evidence remains open).
-- C-02: runtime tests for historical profit, PeriodGuard, snapshots, close/reopen periods.
-- C-03: partial returns are not implemented; agree business policy and implement precise stock/cost restoration.
-- C-04/C-05: execute real GAS fault/recovery acceptance for operation types, lost acknowledgements, retries, and persisted evidence.
-- C-06: test ScriptLock using two independent GAS executions/sessions, including concurrent receipt/cancel/dispatch and retry.
-- C-07: verify unified onEdit triggers and routing in the installed project.
-- C-08: run read-only TextFinder/runtime probe with `sample_keys: 5` and `30`, 3–5 rounds; compare exact rows, fallback coverage and median latency.
-- C-09: runtime/UX check next FIFO unit cost, including multiple lots and UNKNOWN/FREE.
-- C-10: real Money Core V8 probe; backup; migration/rebuild on non-empty copy; reconcile lot totals, allocated cost, FIFO COGS and orders.
-- C-11: verify installation preflight `BLOCKED` behavior without mutations.
-- C-12: runtime acceptance for SettingsRepository, margin migration and timezone switch.
-- C-13: check tab order in real Sheets.
-- C-14: test delivery-method creation/selection/order flow.
-- C-15: reconcile buyer-paid commission vs seller revenue/profit on a real order.
-- C-16: runtime/visual Finance Dashboard acceptance using control orders, discounts, commissions, FIFO snapshots, UNKNOWN COGS, filters/charts and period boundaries.
-- C-17 phase 2: charts, conditional formatting, filters, tab order and permission/protection review (do not auto-enable protections without a role model).
-
-### Backup / Restore and schema
-
-- BM-01: real restore-as-new runtime acceptance, manifest, bound script, folder rebind, trigger repair and data/FIFO reconciliation.
-- BM-02: scalable backup catalog (pagination, fast list, no hash recalculation on open).
-- BM-03: scheduled daily/weekly backups, timezone-aware, idempotent triggers, lock and logs.
-- BM-04: retention policy with Dry Run, protect last valid/full backup, audit deletions.
-- BM-05: periodic isolated restore test, default monthly proposal, PASS/FAIL evidence.
-- BM-06: release acceptance and backup runbooks.
-- Selective document/ledger export/import: separate future feature with referential-integrity validation.
-- Schema versioning: real baseline and v1→v2 runtime acceptance on empty/non-empty copies; v2→v3 commission-payer migration is now defined; runtime acceptance remains pending. Reverse migrations are not implemented; rollback via verified backup/restore.
-
-### RC9 release gate
-
-RC9 should wait for critical real-runtime evidence: supply → receipt → FIFO → sale/dispatch → return → financial reporting, plus backup/restore, schema migration, recovery, concurrency and documentation/rollback. Local tests alone are not sufficient.
-
-## 10. User working preferences and safety constraints
-
-- Work in Russian.
-- Explain steps clearly and sequentially; avoid making the user run unnecessary diagnostics.
-- Always use the latest uploaded repository as source of truth.
-- Work only against a restored/test copy for patches and acceptance unless the user explicitly authorizes otherwise.
-- Create a backup before code replacement or risky setup/migration.
-- Do not run Clean Start, bulk imports, schema migration, restore, historical receipt, cancellation, FIFO rebuild or mutating fault probes without explicit context/approval.
-- No destructive operation without explicit separate confirmation.
-- Preserve existing data and IDs; use immutable operations/audits and idempotent recovery.
-- When providing a patch, provide exact files to replace/add, ordered steps, expected results, and what evidence to send back.
-- Be honest about local vs Google Apps Script runtime validation.
-
-## 11. Temporary runtime probes in this snapshot
-
-There are seven probes under `runtime/probes/`:
-
-| Probe | Safety class | Purpose |
-|---|---|---|
-| `DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs` | **MUTATING** | Fault injection and recovery for real business operations; only isolated disposable copy with recent backup and explicit parameters. |
-| `DI3_C06_LOCK_CONTENTION_PROBE.gs` | Special test | Two independent executions to hold/test ScriptLock; no business table writes, but deliberately holds a lock. |
-| `DI3_C08_READ_RUNTIME_PROBE.gs` | Read-only | TextFinder/read-cost probe; `sample_keys: 5` and `30`. |
-| `DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs` | Read-only/in-memory | Money Core V8 numeric edge-case probe; no sheet read/write. |
-| `DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs` | **MUTATING** | Cancels two specified unreceived test supplies permanently in a test copy. |
-| `DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs` | Read-only | Supply/catalog runtime integrity snapshot. |
-| `DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs` | Read-only | Supply edit/cancel runtime integrity snapshot. |
-
-Never install all probes into the production app as normal modules. Use them temporarily on an isolated copy, save the output, then remove them.
-
-## 12. First prompt for the new chat
-
-"Прочитай `PROJECT_CONTEXT_FOR_NEW_CHAT.md` и `README.md` в приложенном репозитории. Считай исходники `src/apps_script/` текущей версией проекта. Сначала кратко подтверди фактическое состояние кода и ближайшие задачи. Продолжим приёмку полного редактирования: проверить `26JY021` — `supply_id`, `created_at`, `SUPPLY_DOCUMENT_EDIT`, неизменность StockLedger/StockLots/FIFO; затем проверим G6 на отдельной отправленной тестовой поставке. Не меняй файлы и не запускай операции до согласования следующего шага."
-
-
-## Latest user feedback and local patch — 25.11.2026
-
-The user visually tested UX-01–UX-06 and reported that all observed behavior works except the duplicate-product-identity scenario, which they have not tested yet. The remaining visible problems are the blank Warehouse Dashboard chart and incorrect order commission calculation.
-
-### Commission payer change
-
-- Order calculator B3 now means **Комиссию оплачивает покупатель**.
-- Checked: commission is added to buyer payable total; seller revenue/profit are not reduced by the fee.
-- Unchecked: buyer pays goods minus discount; commission is deducted from seller revenue and profit.
-- Commission is calculated whenever the rate is >0. The checkbox chooses payer, not whether commission exists.
-- Existing commission base is retained: gross goods before seller discount.
-- Percent reader handles native percent formats (stored fraction, e.g. 0.1) and literal-percent formats (`0.00"%"`, stored 10). This addresses the user's screenshot: 300 ₽ × displayed 10% had yielded 0.30 ₽.
-- `V3_Orders` now has appended `commission_payer`; schema version is 3, with `RC8_ORDER_COMMISSION_PAYER_V3` v2→v3. Existing orders are backfilled as BUYER to preserve previous policy. Apply only via normal Dry Run + verified backup setup.
-- Example with goods 300 ₽, fee 30 ₽, FIFO cost 105 ₽: buyer pays → buyer total 330 ₽, seller revenue 300 ₽, profit 195 ₽; seller pays → buyer total 300 ₽, seller revenue 270 ₽, profit 165 ₽.
-- Local order-domain tests: 17/17 PASS (includes F-01 return FIFO and minor-unit rounding regressions).
-
-### Warehouse Dashboard follow-up
-
-- User confirmed the Top-20 chart remains visually blank in Google Sheets.
-- Added `average_known_unit_cost` to warehouse totals; for known value 2,940 ₽ and 120 known units, H11 should display 24.50 ₽.
-- Chart row retention now follows computed chart height to avoid truncating rows under a 480px chart.
-- Added read-only `di3DiagnoseWarehouseDashboardChart()` and `di3LogWarehouseDashboardChartDiagnostics()`. Run the latter from the Apps Script editor on a restored test copy and provide the execution log. It reports N1:O21 helper values, hidden columns, chart count, source ranges, chart type and anchor.
-- The actual blank-chart cause is still not identified. Local Dashboard tests are 9/9 but do not emulate real Sheets chart rendering.
-
-Latest local validation: syntax 50/50; Order Domain 17/17; Supply UX 15/15; Catalog/Order UX 12/12; System Safety 13/13; Dashboard 9/9; Finance schema 4/4 (70/70 tests total). AST: 570 functions / 88 top-level variables, no parse errors or duplicate declarations; menu audit 68 actions / 0 missing handlers. No live workbook migration, order creation, dispatch, stock mutation, FIFO rebuild or actual chart runtime test was performed.
-
-
-### F-01 — Order return FIFO lookup (25.11.2026)
-
-- Code fix is implemented in `16_DI3_OrderWorkflow.gs`: `StockAllocations` is an active projection whose valid rows can carry different `allocation_run_id` values. The old global latest-run filter has been removed.
-- The return now resolves `CONSUME` rows by each order line's original `dispatch_movement_id`; the exact allocated-quantity check remains mandatory. Source run IDs are retained as provenance; original lot IDs, pack variants and allocated cost are used to build the new return lots.
-- Regression tests cover an old dispatch allocation with a newer unrelated run, a full return-payload build and partial-quantity rejection. Order Domain suite: 17/17 PASS.
-- Runtime acceptance is still pending on a restored disposable spreadsheet. The real sequence to test is: dispatch A → perform a separate stock operation creating a later FIFO run → accept return A → reconcile new lots and costs.
-
-
-## Static hardening after F-01 — 25.11.2026
-
-Source-only changes now cover: F-03 historical-supply confirmation outside the global lock with revalidation under lock; F-04 45,000-character payload guard (fail-closed only, no chunking); F-05 immutable full-edit request fingerprint on retry; F-09 isolated warehouse-view refresh and a stock-journal warning when operations are pending (read-performance remains open); F-11 non-reserving supply-number preview; F-13 flush before backup snapshot/copy; F-15 historical/full-edit mode mutual exclusion; F-16 Finance Dashboard column lookup by schema field names; F-18 deterministic symmetric half-up minor-unit rounding. See `docs/UX_PATCH_STATIC_HARDENING.md`.
-
-New module `42_DI3_FinanceSchemaTests.gs` and runner `tools/run_finance_schema_tests.js` were added. Current local suites: **70/70 PASS** across six Node runners; syntax 50 `.gs` files; AST 570 functions / 88 variables, no errors or duplicates; menu audit 68/0. None of these results is Google Sheets runtime acceptance.
-
-Still open: F-02 historical sales/business date; F-06 archival of superseded FIFO allocations; F-07 stable FIFO cursors; F-10 append-only period history; F-14 true two-session concurrency evidence; F-17 delivery method list (user input required); F-20 actor identity policy. F-04 and F-09 remain partial. The Dashboard chart is still blank in Sheets and needs the existing read-only diagnostics. F-01 return flow, commission migration, Backup/Restore and all new dialogs still require one consolidated runtime acceptance on a restored test copy.
+## 7. Functional application work — current known open points
+
+Use the exact item status in `docs/RC9_WORK_PLAN_CHECKLIST.md`; do not re-derive completion from source existence alone.
+
+Known points carried forward:
+- Supply Workspace: UX-01–06 partially accepted by user; one duplicate-product-identity case was outstanding in the earlier acceptance record. UX-07–10 dialogs and full supply lifecycle/edit/cancel scenarios still require runtime evidence.
+- Dashboard: chart geometry has been confirmed in Dots beta 4, but actual chart rendering/data visibility and helper range acceptance remain open. Earlier RC8 observation of a blank chart must not be treated as proof of the current v4 chart state.
+- F-01: source fix is implemented, but the return-after-later-unrelated-FIFO-run end-to-end runtime test is still pending.
+- Clean-final schema v4 / N-03: runtime acceptance pending; no destructive operation has been approved.
+- N-02 runtime fault injection: explicitly deferred by the user. Do not run or place it in the active execution queue unless explicitly resumed.
+- Follow the checklist for current state of historical sales F-02, FIFO archive/cursor F-06/F-07, operational safety F-19/F-20, Money/Finance, Backup/Restore and other C/F tasks.
+
+## 8. Required safe workflow
+
+1. Inspect the exact current source module, callers, schema and tests before proposing or applying a patch.
+2. Keep production RC8 and its workbook untouched. Use only the exact disposable test project/workbook identified by the owner.
+3. Before a write/runtime acceptance, confirm target identity, current backup and read-only diagnostics; capture before fingerprints.
+4. Obtain explicit permission for each destructive or business-data write (Clean Start, migration, restore, FIFO rebuild/replay, supply receipt/cancel, order dispatch/return, manual stock movement, batch recovery, period reopen, deployment/release publication).
+5. After an approved test, capture execution logs, after fingerprints and backup IDs; reconcile every affected ledger/projection.
+6. Keep source/Node CI, static review, Apps Script unit tests, mocked integration tests and live runtime acceptance as separate evidence classes.
+7. Do not mark checklist items `[x]` without the exact evidence. Respect `[~]` partial and `[!]` deferred/blocked statuses.
+8. Never promise asynchronous work; finish the requested operation in the current session or report the precise blocker.
+
+## 9. Suggested first prompt for a new chat
+
+"Прочитай корневой `PROJECT_CONTEXT_FOR_NEW_CHAT.md`, `README.md`, затем актуальную сводку в `docs/ROADMAP_AND_STATUS.md` и исполняемый `docs/RC9_WORK_PLAN_CHECKLIST.md`. Проверь текущий HEAD и точные исходники перед выводами. Сначала дай короткий статус по RC9, GitHub Updater (UPD-01–07/N11), Dots beta 4/R0, Supply, Dashboard и N-03. Не выполняй миграции, Clean Start, restore, FIFO rebuild/replay, операции с заказами/поставками/складом, production actions или публикацию релиза без отдельного явного разрешения. N-02 не возобновляй без команды."
+
+---
+ 
+**Reminder:** This file is a living handoff snapshot. When repository state changes, update the date, HEAD, evidence links and open work from the roadmap/checklist rather than appending unverified assumptions.
