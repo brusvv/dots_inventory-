@@ -2,14 +2,13 @@
 
 Status: **RUNBOOK PREPARED; RUNTIME NOT RUN**.
 
-This procedure tests the real Apps Script `LockService.getScriptLock()` used by the confirmed installer and code rollback. It is intentionally performed only in the isolated disposable project `Dots beta 4`.
+This procedure tests the real Apps Script `LockService.getScriptLock()` used by the confirmed installer and code rollback. It is intentionally performed only in the isolated disposable project `the disposable Apps Script project`.
 
 ## Safety boundary
 
-- Target project: disposable Apps Script project `Dots beta 4` only.
-- Expected Script ID recorded in the preceding project handoff: `1ZyZcv7Z_DRjf30_062HRRPWmcXpqrSxIMSNtJlwGqOolMRJTCXSMsrxk`. **Verify it in Project Settings immediately before starting. If it differs, stop.**
-- Source branch: `feature/github-branch-selector`.
-- Source commit: `05e01800276c73a452522514634a6d78364569f6` (the branch may have advanced; record the actual installed commit and do not assume this SHA is currently installed).
+- Target project: a disposable Apps Script project created/restored specifically for the test. Record its Script ID from Project Settings in the private test record; do not place it in this public repository.
+- Source branch: `feature/github-preview-releases` (current integration branch).
+- Source commit: record the exact SHA selected and installed during the test. Never assume an old historical SHA is current.
 - Never use production RC8, a production deployment, or a production spreadsheet.
 - No setup, migration, schema changes, FIFO rebuild, inventory edits, or deployment actions are part of this test.
 - The test intentionally creates verified Drive source backups as part of the install/rollback confirmation flow. It must not call `projects.updateContent` while the lock is held.
