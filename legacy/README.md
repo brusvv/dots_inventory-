@@ -32,3 +32,19 @@ The original D-08 browser bootstrap has been archived under `legacy/github-brows
 This is historical material, **not an active installer**. It predates the current Branch Selector updater and must not be copied into a current/production Apps Script project as an installation path. Its pinned source snapshot is stale relative to the current branch-selector implementation. Runtime acceptance was not performed.
 
 Reusable ideas for future D-09 hardening: immutable commit/tree binding, fail-closed truncated-tree handling, per-blob size and Git SHA verification, same-host-only redirect handling, never forwarding GitHub credentials to raw-content hosts, blank-project guard, verified backup read-back, pre/post full-project fingerprint, and explicit negative checks that deployment bootstrap does not mutate business data.
+
+
+## GitHub Branch Selector (D-09)
+
+Historical Branch Selector development and acceptance material is preserved under `legacy/github-branch-selector/`:
+
+- disposable Apps Script branch-selector acceptance checklist;
+- N11 ScriptLock runtime test procedure and historical observations;
+- installer performance/N11 runbook pointer;
+- source backup retention policy;
+- updater startup/preflight guide;
+- Git tree preflight Node fixture test.
+
+The active Branch Selector implementation is maintained in `feature/github-preview-releases`; the archived files are evidence/history, not a source to copy over active modules. The Git tree fixture is also retained in the active branch under `tools/test_github_branch_tree_preflight.js`. The large deployment-manager regression runner remains active and is not duplicated in legacy.
+
+Do not treat historical Script IDs, branch SHAs or runtime statuses as current. The public archive deliberately avoids adding live project identifiers; use current disposable-project settings for any runtime test.
