@@ -2,14 +2,18 @@
 
 > Этот блок является единственной актуальной сводкой. Более ранние записи ниже — исторический журнал; их статусы и HEAD не должны переопределять этот блок.
 
-## D-09 — probe создания / обновления / отмены установки
+## D-09 — GitHub Branch Selector / runtime acceptance
 
-- Рабочая ветка: `feature/github-branch-selector`; PR #10 остаётся Draft, не объединён.
-- Добавлен `src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs` (ревизия `D09-PROBE-V1`). Функция `di3RunGitHubInstallLifecycleProbe()` read-only: возвращает статус, ревизию, Script ID и время запуска.
-- Runbook расширен сценарием: YES впервые создаёт файл; NO при следующей версии V2 не меняет V1 и fingerprint; следующий YES обновляет существующий файл до V2.
-- Коммиты: fixture `dfffe5ab`, runbook `50ab49ca`, source index `77128e14`.
-- Runtime не запускался: Google Drive connector / Apps Script runtime недоступны из этой среды. CI результат для этих новых коммитов пока не подтверждён. Production RC8 не затронут.
-- Важно: probe намеренно входит в целевой набор Apps Script и после успешного YES останется в тестовом проекте. Не удалять его автоматически; очистка — отдельное действие после приёмки.
+- Рабочая ветка: `feature/github-branch-selector`; PR #10 остаётся Draft, открыт и не объединён.
+- QA-ветка `test/d09-runtime-acceptance` создана от текущего HEAD рабочей ветки. На момент обновления обе ветки идентичны: `21c242df6c17c45f1374187646afba1401f7607c`.
+- Выбранный в disposable Apps Script project источник: `feature/github-branch-selector`, pinned SHA `fdcf8b61c9b15f30295bf5e2b63c699e21fb2c90`. В runtime были прочитаны schema v4 и timezone `Europe/Moscow`; branch manifest: около 20.373 s, 48 файлов, около 1.27 MB.
+- Branch selector, immutable SHA pinning, Git tree preflight, source integrity, compatibility gate, Preview/Backup/YES-NO/read-back pipeline и N11 shared ScriptLock реализованы в исходниках.
+- PR #10 CI: branch workflow run #90 PASS, PR validation run #91 PASS; release pipeline run #587 PASS (ссылки и детали приведены в PR #10). Это source/CI evidence, не полная runtime acceptance.
+- Runtime status: **PARTIAL / NOT ACCEPTED**. N11-A имеет неоднозначные наблюдения (получен `LOCK_NOT_ACQUIRED` / `write_performed:false`, но позднее возникло сомнение в неизменности project content); до сверки before/after fingerprint не считать PASS. N11-B не выполнен. N11-C подтверждён только отдельной проверкой helper lock holder (`LOCK_ACQUIRED` / `LOCK_RELEASED`), не завершает N11-A/B.
+- Текущий execution record и следующий порядок проверки внесены в `docs/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md`; пошаговая N11-инструкция — `docs/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md`.
+- Probe `47_DI3_GitHubInstallLifecycleProbe.gs` — read-only после установки; не удалять автоматически. Runtime acceptance должна оставаться в disposable project.
+- Branch hygiene: `perf/github-installer-stage-timing` отсутствует в текущем remote branch inventory; `test/d09-n04-git-tree-fixtures` всё ещё существует и остаётся кандидатом на удаление по согласованному плану.
+- Не публиковать Preview/Stable, не объединять PR #10 и не использовать selector в production до отдельного завершения D-09 runtime acceptance. Production RC8 не затронута.
 
 ## GitHub / Release Pipeline
 
