@@ -593,7 +593,7 @@ test("installer releases script lock after a successful verified install", () =>
   try {
     const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
     assert.equal(result.status, "INSTALLED_AND_VERIFIED");
-    assert.deepEqual(JSON.parse(JSON.stringify(h.capturedBackupOptions)), { suppressUi: true });
+    assert.deepEqual(JSON.parse(JSON.stringify(h.capturedBackupOptions)), { suppressUi: true, backupPurpose: "INSTALL_PENDING" });
     assert.equal(result.metadata_persisted, true);
     assert.equal(h.updateCalls, 1);
     assert.equal(h.lockAcquireCount, 1);
