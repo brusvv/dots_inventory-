@@ -111,6 +111,18 @@ After each interruption:
 
 Also test interruption during each multi-row append/batch stage, not only between high-level stages. If the runtime cannot safely reproduce a partial batch write, record that case as NOT TESTED rather than assuming it is covered.
 
+### F-06 FULL replay recovery — correction-aware input contract
+
+The initial FULL replay and its recovery must use the same effective FIFO input, not raw source tables:
+
+- Resolve the correction relation map with the exact `operation_id` stored in the PREPARED replay event. This makes that operation's PREPARED/RETRYABLE relation visible to its own recovery only.
+- Rebuild the effective snapshot from StockLedger, StockMovementDetails and StockLots. Superseded source movements/lots must be excluded from replay, replacement movements/lots retained, and original source lot rows retained separately for F-06 archival.
+- Recompute the replay input fingerprint using the same envelope as the original FULL run: effective replay-input fingerprint plus the correction relation-map fingerprint. It must equal the PREPARED event's immutable input fingerprint.
+- Rebuild allocations from the effective snapshot. The target lot-cache map must set superseded source lots to zero while retaining candidate balances for effective lots; archive and state-watermark updates must cover all physical lot rows and all affected products, including REMOVE-only products.
+- If the relation map, operation-scoped snapshot or fingerprint differs, fail closed and quarantine as an integrity error. Never fall back to raw tables for an operation-backed correction replay.
+
+A source regression now covers an operation-scoped PREPARED REPLACE relation, effective movement/detail/lot selection, the composite fingerprint contract, affected product scope and superseded-lot cache zeroing. This is source/CI evidence only; the interruption point after F-06 PREPARED and before projection replacement remains a required disposable-workbook test.
+
 ## 6. Financial and stock acceptance cases
 
 At minimum, cover:
