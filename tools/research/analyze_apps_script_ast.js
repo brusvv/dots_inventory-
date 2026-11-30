@@ -858,48 +858,92 @@ function analyzeSources(inputs, runnerInputs = []) {
     return false;
   }
 
+  function hasInitializerSideEffects(root) {
+    let found = false;
+    const visit = node => {
+      if (found) return;
+      if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) || ts.isMethodDeclaration(node)) return;
+      if (
+        ts.isCallExpression(node) || ts.isNewExpression(node) ||
+        (ts.isBinaryExpression(node) && ts.isAssignmentOperator(node.operatorToken.kind)) ||
+        (ts.isPrefixUnaryExpression(node) && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken, ts.SyntaxKind.DeleteKeyword].includes(node.operator)) ||
+        (ts.isPostfixUnaryExpression(node) && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(node.operator))
+      ) {
+        found = true;
+        return;
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(root);
+    return found;
+  }
+
+  function recordTopLevelInitializer(file, initializerKind, label, node, scanRoot = node) {
+    const item = {
+      variable: label,
+      kind: initializerKind,
+      file: file.path,
+      line: lineOf(file.sourceFile, node),
+      nodeType: ts.SyntaxKind[node.kind] || "Unknown",
+      sideEffectful: hasInitializerSideEffects(scanRoot)
+    };
+    topLevelInitializers.push(item);
+    const visitInitializer = current => {
+      if (ts.isFunctionDeclaration(current) || ts.isFunctionExpression(current) || ts.isArrowFunction(current) || ts.isMethodDeclaration(current)) return;
+      if (ts.isIdentifier(current) && !isDeclarationNameIdentifier(current) && globalSymbols.has(current.text)) {
+        const target = globalSymbols.get(current.text).find(entry => entry.file !== file.path);
+        if (target) {
+          const parent = current.parent;
+          const kind = (
+            (ts.isCallExpression(parent) && parent.expression === current) ||
+            (ts.isNewExpression(parent) && parent.expression === current)
+          ) ? "direct-call" : "symbol-reference";
+          topLevelInitializerReferences.push({
+            variable: label,
+            initializerKind,
+            symbol: current.text,
+            kind,
+            fromFile: file.path,
+            toFile: target.file,
+            line: lineOf(file.sourceFile, current),
+            sourceKind: sourceKindForFile(file.path)
+          });
+          const key = file.path + " -> " + target.file;
+          topLevelInitializerEdgeCounts.set(key, (topLevelInitializerEdgeCounts.get(key) || 0) + 1);
+        }
+      }
+      ts.forEachChild(current, visitInitializer);
+    };
+    visitInitializer(scanRoot);
+  }
+
   for (const file of files) {
+    let expressionIndex = 0;
     for (const statement of file.sourceFile.statements) {
-      if (!ts.isVariableStatement(statement)) continue;
-      for (const declaration of statement.declarationList.declarations) {
-        if (!declaration.initializer) continue;
-        const variableName = ts.isIdentifier(declaration.name) ? declaration.name.text : "<destructured>";
-        topLevelInitializers.push({
-          variable: variableName,
-          file: file.path,
-          line: lineOf(file.sourceFile, declaration)
-        });
-        const visitInitializer = node => {
-          if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) || ts.isMethodDeclaration(node)) return;
-          if (ts.isIdentifier(node) && !isDeclarationNameIdentifier(node) && globalSymbols.has(node.text)) {
-            const target = globalSymbols.get(node.text).find(item => item.file !== file.path);
-            if (target) {
-              const parent = node.parent;
-              const kind = (
-                (ts.isCallExpression(parent) && parent.expression === node) ||
-                (ts.isNewExpression(parent) && parent.expression === node)
-              ) ? "direct-call" : "symbol-reference";
-              const reference = {
-                variable: variableName,
-                symbol: node.text,
-                kind,
-                fromFile: file.path,
-                toFile: target.file,
-                line: lineOf(file.sourceFile, node),
-                sourceKind: sourceKindForFile(file.path)
-              };
-              topLevelInitializerReferences.push(reference);
-              const key = file.path + " -> " + target.file;
-              topLevelInitializerEdgeCounts.set(key, (topLevelInitializerEdgeCounts.get(key) || 0) + 1);
-            }
+      if (ts.isVariableStatement(statement)) {
+        for (const declaration of statement.declarationList.declarations) {
+          if (!declaration.initializer) continue;
+          const variableName = ts.isIdentifier(declaration.name) ? declaration.name.text : "<destructured>";
+          recordTopLevelInitializer(file, "variable", variableName, declaration, declaration.initializer);
+        }
+      } else if (ts.isExpressionStatement(statement)) {
+        expressionIndex++;
+        recordTopLevelInitializer(file, "expression-statement", "<expression-" + expressionIndex + ">", statement, statement.expression);
+      } else if (ts.isClassDeclaration(statement)) {
+        for (const member of statement.members) {
+          if (ts.isPropertyDeclaration(member) && member.initializer && member.modifiers && member.modifiers.some(modifier => modifier.kind === ts.SyntaxKind.StaticKeyword)) {
+            const name = member.name ? member.name.getText(file.sourceFile) : "<computed-static-field>";
+            recordTopLevelInitializer(file, "class-static-field", (statement.name ? statement.name.text : "<anonymous-class>") + "." + name, member, member.initializer);
+          } else if (ts.isClassStaticBlockDeclaration && ts.isClassStaticBlockDeclaration(member)) {
+            recordTopLevelInitializer(file, "class-static-block", (statement.name ? statement.name.text : "<anonymous-class>") + ".<static-block>", member, member);
           }
-          ts.forEachChild(node, visitInitializer);
-        };
-        visitInitializer(declaration.initializer);
+        }
       }
     }
   }
 
+  const topLevelVariableInitializers = topLevelInitializers.filter(item => item.kind === "variable");
+  const topLevelExecutableInitializers = topLevelInitializers.filter(item => item.kind !== "variable");
   const topLevelInitializerEdges = [...topLevelInitializerEdgeCounts.entries()].map(([edge, references]) => ({ edge, references }));
   const topLevelInitializerApplicationEdges = topLevelInitializerReferences.filter(x => x.sourceKind === "application" && sourceKindForFile(x.toFile) === "application");
   const topLevelInitializerApplicationFiles = files.map(file => file.path).filter(file => sourceKindForFile(file) === "application");
@@ -944,7 +988,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       htmlRpcCalls: htmlRpcCalls.length,
       unresolvedHtmlRpcCalls: htmlRpcCalls.filter(x => !x.resolved).length,
       runnerParseErrors: runnerAnalysis.parseErrors.length,
-      topLevelVariableInitializers: topLevelInitializers.length,
+      topLevelVariableInitializers: topLevelVariableInitializers.length,\n      topLevelExecutableInitializers: topLevelExecutableInitializers.length,\n      topLevelSideEffectfulInitializers: topLevelInitializers.filter(x => x.sideEffectful).length,
       crossFileTopLevelInitializerReferences: topLevelInitializerReferences.length,
       crossFileTopLevelInitializerEdges: topLevelInitializerEdges.length,
       topLevelInitializerCycles: topLevelInitializerCycles.length,
