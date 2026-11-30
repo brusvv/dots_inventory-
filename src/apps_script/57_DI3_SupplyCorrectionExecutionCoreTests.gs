@@ -276,7 +276,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     try {
       di3BuildOperationPayloadHash_ = function () { return "HASH-1"; };
       var report = di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, [{ values: detail }], [{ values: ledger }],
-        [{ values: ["RETURN-OP-1", "KEY", "ORDER_RETURN", "ORDER", "ORDER-1", "COMMITTED", "HASH-1"] }],
+        [{ values: ["RETURN-OP-1", "ORDER_RETURN:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "COMMITTED", "HASH-1"] }],
         [{ values: ["RETURN-OP-1", JSON.stringify(payload)] }]);
       equal(report.status, "READY");
       equal(report.conflicts.length, 0);
@@ -291,7 +291,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     var originalHash = di3BuildOperationPayloadHash_;
     try {
       di3BuildOperationPayloadHash_ = function () { return "HASH-1"; };
-      var operation = ["RETURN-OP-1", "KEY", "ORDER_RETURN", "ORDER", "ORDER-1", "PREPARED", "HASH-1"];
+      var operation = ["RETURN-OP-1", "ORDER_RETURN:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "PREPARED", "HASH-1"];
       throws(function () {
         di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, [{ values: detail }], [{ values: ledger }],
           [{ values: operation }], [{ values: ["RETURN-OP-1", JSON.stringify(payload)] }]);
