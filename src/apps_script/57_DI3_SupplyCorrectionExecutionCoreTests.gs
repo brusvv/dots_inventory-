@@ -434,7 +434,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
         di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_([
           { movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }
         ]);
-      }, /ещё не подключён ко всем FIFO replay\/recovery\/read-model путям/);
+      }, /реализована в исходниках, но ещё не разрешена до завершения CI и runtime acceptance/);
       equal(calls.map(function (call) { return call[1]; }).join(","), "Operations,OperationPayloads,StockLedger,StockMovementDetails,V3_OrderItems,StockLots");
     } finally {
       di3ReadRowsByColumnValue_ = originalFind;
