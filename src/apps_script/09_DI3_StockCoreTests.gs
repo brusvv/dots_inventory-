@@ -446,6 +446,66 @@ function di3RunStockCoreUnitTests() {
     equal(DI3_TABLE_SCHEMAS.FifoReplayEvents.length, 15);
   });
 
+  test("FifoProductState upsert verifies read-back and retries a missing update", function () {
+    var originals = {
+      read: di3ReadRowsByColumnValues_,
+      getSheet: di3GetSheetOrThrow_,
+      append: di3AppendTableRows_,
+      fingerprint: di3BuildFifoFingerprint_
+    };
+    var oldRow = ["p1", new Date("2026-01-01T00:00:00Z"), new Date("2026-01-01T00:01:00Z"),
+      "M-1", 1, 1, 10, new Date("2026-01-01T00:02:00Z")];
+    var targetRow = ["p1", new Date("2026-01-02T00:00:00Z"), new Date("2026-01-02T00:01:00Z"),
+      "M-2", 2, 2, 8, new Date("2026-01-02T00:02:00Z")];
+    var store = [oldRow.slice()], dropWrites = true, writes = 0, reads = 0;
+    try {
+      di3ReadRowsByColumnValues_ = function (table, column, ids) {
+        equal(table, "FifoProductState");
+        equal(column, 0);
+        reads++;
+        return store.map(function (row, index) { return { row_number: index + 2, values: row.slice() }; })
+          .filter(function (match) { return ids.indexOf(String(match.values[0])) >= 0; });
+      };
+      di3GetSheetOrThrow_ = function (table) {
+        equal(table, "FifoProductState");
+        return {
+          getRange: function (rowNumber) {
+            return { setValues: function (rows) {
+              writes++;
+              if (!dropWrites) store[rowNumber - 2] = rows[0].slice();
+            } };
+          }
+        };
+      };
+      di3AppendTableRows_ = function () { throw new Error("Unexpected append"); };
+      di3BuildFifoFingerprint_ = function (value) { return JSON.stringify(value); };
+
+      var rejected = false;
+      try { di3UpsertFifoProductStateRows_([targetRow]); }
+      catch (error) { rejected = !!error.di3FifoReplayIntegrity; }
+      equal(rejected, true);
+      equal(store[0][4], 1);
+
+      dropWrites = false;
+      equal(di3UpsertFifoProductStateRows_([targetRow]), 1);
+      equal(store[0][4], 2);
+      equal(writes, 2);
+
+      var readsBeforeDuplicate = reads, writesBeforeDuplicate = writes;
+      var duplicateRejected = false;
+      try { di3UpsertFifoProductStateRows_([targetRow, targetRow]); }
+      catch (error) { duplicateRejected = !!error.di3FifoReplayIntegrity; }
+      equal(duplicateRejected, true);
+      equal(reads, readsBeforeDuplicate);
+      equal(writes, writesBeforeDuplicate);
+    } finally {
+      di3ReadRowsByColumnValues_ = originals.read;
+      di3GetSheetOrThrow_ = originals.getSheet;
+      di3AppendTableRows_ = originals.append;
+      di3BuildFifoFingerprint_ = originals.fingerprint;
+    }
+  });
+
   test("FIFO replay archives source snapshots before replacement and commits append-only events", function () {
     var originals = {
       readOne: di3ReadRowsByColumnValue_,
