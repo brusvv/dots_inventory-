@@ -257,6 +257,7 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
         throw new Error("Supply correction return guard: committed ORDER_RETURN linkage is inconsistent for " + movementId + ".");
       }
       checked++;
+      if (!sourceLot) return;
       var returnLotRows = returnLotById[String(line.lot_id || "")] || [];
       if (returnLotRows.length !== 1) {
         throw new Error("Supply correction return guard: missing/duplicate persisted ORDER_RETURN lot " + String(line.lot_id || "") + ".");
