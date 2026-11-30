@@ -509,7 +509,7 @@ function di3BuildSupplyCorrectionReturnLotRevaluations_(
       fifo_order_lot_id: sourceLotId,
       product_id: productId,
       quantity: quantity,
-      unit_cost: unitCost,
+      unit_cost: dispatchUnitCost,
       cost_status: costStatus,
       allocated_cost_minor: totalCostMinor,
       effective_at: new Date(allocation.effective_at).toISOString(),
