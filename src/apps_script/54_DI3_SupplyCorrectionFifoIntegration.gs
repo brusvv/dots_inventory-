@@ -523,6 +523,9 @@ function di3BuildSupplyCorrectionReturnLotRevaluations_(
       effective_dispatch_lot_id: String(effectiveLot[0]),
       product_id: productId,
       quantity: quantity,
+      original_unit_cost: line.event_unit_cost == null ? null : Number(line.event_unit_cost),
+      original_cost_status: String(line.event_cost_status || ""),
+      original_total_cost_minor: line.event_total_cost_minor == null ? null : Number(line.event_total_cost_minor),
       unit_cost: unitCost,
       cost_status: costStatus,
       total_cost_minor: totalCostMinor,
@@ -579,6 +582,19 @@ function di3ApplySupplyCorrectionReturnLotValuations_(lotRows, revaluationRecord
     }
     if (status === "UNKNOWN" && record.total_cost_minor != null) {
       throw new Error("ORDER_RETURN revaluation overlay: UNKNOWN lot must not have total cost.");
+    }
+    var rawUnitCost = row[9] === "" || row[9] == null ? null : Number(row[9]);
+    var rawTotalCostMinor = row[14] === "" || row[14] == null ? null : Number(row[14]);
+    var originalUnitCost = record.original_unit_cost == null ? null : Number(record.original_unit_cost);
+    var originalTotalCostMinor = record.original_total_cost_minor == null ? null : Number(record.original_total_cost_minor);
+    var targetUnitCost = record.unit_cost == null ? null : Number(record.unit_cost);
+    var targetTotalCostMinor = record.total_cost_minor == null ? null : Number(record.total_cost_minor);
+    var rawMatchesOriginal = String(row[10] || "") === String(record.original_cost_status || "") &&
+      rawUnitCost === originalUnitCost && rawTotalCostMinor === originalTotalCostMinor;
+    var rawAlreadyRevalued = String(row[10] || "") === status &&
+      rawUnitCost === targetUnitCost && rawTotalCostMinor === targetTotalCostMinor;
+    if (!rawMatchesOriginal && !rawAlreadyRevalued) {
+      throw new Error("ORDER_RETURN revaluation overlay: physical event-time cost differs from immutable return snapshot for " + lotId + ".");
     }
     copy[9] = status === "UNKNOWN" ? "" : Number(record.unit_cost);
     copy[10] = status;
