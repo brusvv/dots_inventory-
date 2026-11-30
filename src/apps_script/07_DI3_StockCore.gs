@@ -254,6 +254,7 @@ function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
     }
     lotsByMovement[movementId] = {
       lot_id: String(row[0] || ""),
+      fifo_order_lot_id: String(row._di3FifoOrderLotId || row[0] || ""),
       product_id: String(row[1] || ""),
       source_movement_id: movementId,
       effective_at: row[6],
@@ -290,6 +291,7 @@ function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
     }
     var event = {
       movement_id: movementId,
+      fifo_order_movement_id: String(row._di3FifoOrderMovementId || movementId),
       product_id: productId,
       movement_type: movementType,
       quantity: Math.abs(delta),
@@ -309,13 +311,7 @@ function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
     events.push(event);
   });
 
-  events.sort(function (a, b) {
-    var byEffective = a.effective_at.getTime() - b.effective_at.getTime();
-    if (byEffective) return byEffective;
-    var byRecorded = a.recorded_at.getTime() - b.recorded_at.getTime();
-    if (byRecorded) return byRecorded;
-    return a.movement_id.localeCompare(b.movement_id);
-  });
+  events.sort(di3FifoEventCompare_);
 
   var availableByProduct = {};
   var allocations = [];
@@ -328,6 +324,7 @@ function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
     if (event.movement_type === "IN") {
       availableLots.push({
         lot_id: event.lot.lot_id,
+        fifo_order_lot_id: event.lot.fifo_order_lot_id || event.lot.lot_id,
         product_id: event.product_id,
         effective_at: event.lot.effective_at,
         recorded_at: event.lot.recorded_at,
@@ -338,13 +335,7 @@ function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
         consumed_quantity: 0,
         cost_status: event.lot.cost_status
       });
-      availableLots.sort(function (a, b) {
-        var byDate = di3ToMillis_(a.effective_at) - di3ToMillis_(b.effective_at);
-        if (byDate) return byDate;
-        var byRecorded = di3ToMillis_(a.recorded_at) - di3ToMillis_(b.recorded_at);
-        if (byRecorded) return byRecorded;
-        return a.lot_id.localeCompare(b.lot_id);
-      });
+      availableLots.sort(di3FifoLotCompare_);
       return;
     }
 
