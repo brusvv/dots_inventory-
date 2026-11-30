@@ -35,6 +35,14 @@ jobs:
         run: node --test tools/research/analyze_apps_script_ast.test.js
       - name: Build Apps Script function and dependency graph
         run: node tools/research/analyze_apps_script_ast.js --source-dir src/apps_script --format summary --out "$RUNNER_TEMP/apps-script-ast-audit.json"
+      - name: Upload AST dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apps-script-ast-audit
+          path: ${{ runner.temp }}/apps-script-ast-audit.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Installed Apps Script snapshot auditor tests
         run: node --test tools/tests/audit_apps_script_snapshot.test.js
       - name: Core foundation, catalog, supply and full-edit tests
