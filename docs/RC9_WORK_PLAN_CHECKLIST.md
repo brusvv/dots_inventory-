@@ -395,7 +395,7 @@ Repeated correction of a previously corrected supply remains unsupported and blo
 - [ ] Confirm full CI on exact source/test commit `a51c311b0d6b5328bdf928bfe735ec7aeca15bc8`.
 - [ ] Run PeriodGuard/correction interaction and partial-write recovery on a disposable restored workbook after separate approval for writes.
 
-Current compare against `main` (after this source/test and documentation work): feature branch is substantially ahead and 2 commits behind; it remains unmerged. Review and reconcile the changed main baseline before any merge. No live workbook/runtime operation was performed.
+Current topology at `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`: this branch is 261 commits ahead / 2 behind `main`, and 261 ahead / 148 behind `dev` (merge base `3d26c7a13dc64e480fc9dc54282eed3e67e1e51d`). The two commits on `main` since the merge base add and then remove the same branch-audit document; `main` tree SHA is identical to the merge-base tree, so there is no net source/content delta to reconcile from `main`. `dev` is the integration baseline identified by the repository branch-topology audit; do not merge it wholesale into this work branch. Keep this branch unmerged and plan selective migration to a fresh branch from current `dev` after source audit/runtime gates. No live workbook/runtime operation was performed.
 
 
 ### Follow-up source audit — PackVariants projection (2026-11-30)
@@ -460,3 +460,12 @@ Current compare against `main` (after this source/test and documentation work): 
 - [x] Exact source/test commit `28cc47b0bbffe2bb7b72968a8a7933dbd60549ff`: Apps Script quality gates, Release pipeline checks and installation package build all PASS.
 - [ ] On a disposable restored workbook, interrupt after cursor write, after COMMITTED replay event, and before FifoAllocationRuns COMMITTED status; verify operation-backed and non-operation runs resume without duplicate allocation/archive/order snapshot rows.
 - [ ] Verify that any active projection mismatch on already-COMMITTED replay is detected on resume and cannot be silently accepted.
+
+
+
+### Repository topology checkpoint (2026-11-30)
+
+- [x] Compare current working branch against `main`: 261 ahead / 2 behind; main's current tree is identical to the merge-base tree after its add/remove audit-document commits.
+- [x] Compare current working branch against `dev`: 261 ahead / 148 behind; merge base is `3d26c7a13dc64e480fc9dc54282eed3e67e1e51d`.
+- [x] Confirm the two commits unique to main are documentation-only and net to no tree change.
+- [ ] Do not merge either baseline into this work branch. Before promotion, selectively migrate audited changes to a fresh feature branch from current `dev`, following the repository branch migration playbook.
