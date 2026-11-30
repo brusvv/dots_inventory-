@@ -280,3 +280,6 @@ Only then finalize the split of mixed files and create extraction tasks.
 
 
 `30_DI3_MoneyMigration.gs` contains the explicit user-confirmed money/FIFO migration workflow. `30_DI3_MoneyCore.gs` is kept as the pure money calculation/validation layer; see [A1 builder implementation](./A1_BUILDER_IMPLEMENTATION.md).
+
+
+`00_DI3_OperationState.gs` owns shared pending-operation guards and manual operation payload fingerprinting. `24_DI3_IncrementalFifo.gs` owns FIFO run-status persistence; generic row lookups live in SchemaRegistry. These extractions remove FIFO's direct helper dependency on StockCore.
