@@ -554,10 +554,7 @@ function di3GetProductFifoValuation(productId) {
   di3AssertNoPendingStockOperations_();
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
   di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
-  var superseded = Object.create(null);
-  correctionMap.superseded_movement_ids.forEach(function (id) { superseded[String(id)] = true; });
-  var lots = di3ReadRowsByColumnValue_("StockLots", 1, productId).map(function (match) { return match.values; })
-    .filter(function (row) { return !superseded[String(row[2] || "")]; });
+  var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadRowsByColumnValue_("StockLots", 1, productId).map(function (match) { return match.values; }), correctionMap);
   var allocations = di3ReadRowsByColumnValue_("StockAllocations", 4, productId).map(function (match) { return match.values; });
   return di3BuildProductValuation_(productId, lots, allocations);
 }
@@ -628,11 +625,7 @@ function di3GetInventoryValuationSummary() {
   var active = di3GetActiveRunAllocations_();
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
   di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
-  var superseded = Object.create(null);
-  correctionMap.superseded_movement_ids.forEach(function (id) { superseded[String(id)] = true; });
-  var lots = di3ReadTableValues_("StockLots").filter(function (row) {
-    return !superseded[String(row[2] || "")];
-  });
+  var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadTableValues_("StockLots"), correctionMap);
   var totals = {
     products: products.length,
     active_products: products.filter(function (p) { return p.active !== false && String(p.active).toLowerCase() !== "false"; }).length,
@@ -823,10 +816,9 @@ function di3GetProductFifoValuationHistory(productId, days) {
   var count = Number(days || 30);
   if (![30, 90, 180].includes(count)) throw new Error("Поддерживаются периоды 30, 90 или 180 дней.");
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
-  var superseded = Object.create(null);
-  correctionMap.superseded_movement_ids.forEach(function (id) { superseded[String(id)] = true; });
+  di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
   var ledgerRows = di3ReadRowsByColumnValue_("StockLedger", 3, productId).map(function (match) { return match.values; })
-    .filter(function (row) { return !superseded[String(row[0] || "")]; });
+    .filter(function (row) { return correctionMap.superseded_movement_ids.indexOf(String(row[0] || "")) === -1; });
   var movementIds = [];
   var movementSet = Object.create(null);
   ledgerRows.forEach(function (row) {
@@ -839,7 +831,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
   var detailRows = movementIds.length
     ? di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; })
     : [];
-  var lotRows = di3ReadRowsByColumnValue_("StockLots", 1, productId).map(function (match) { return match.values; });
+  var lotRows = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadRowsByColumnValue_("StockLots", 1, productId).map(function (match) { return match.values; }), correctionMap);
   var events = di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows);
   var today = new Date();
   today.setHours(23, 59, 59, 999);
