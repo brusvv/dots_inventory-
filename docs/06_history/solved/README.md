@@ -23,6 +23,16 @@ Each entry keeps its original wording and dated evidence. If it says runtime acc
 - CI/regression evidence tied to exact commits.
 - Follow-up hardening records, including what remains unverified.
 
+## Where the actual work lives
+
+- Active application implementation: `src/apps_script/`.
+- Local test runners and validation tools: `tools/`.
+- Temporary Apps Script runtime probes: `runtime/probes/`.
+- GitHub Actions definitions: `.github/workflows/`.
+- Current test and runtime acceptance status: `docs/01_project/RC9_WORK_PLAN_CHECKLIST.md`.
+
+This archive stores explanations and evidence, not executable code.
+
 ## What does not belong here
 
 - Open tasks with no completed engineering milestone.
