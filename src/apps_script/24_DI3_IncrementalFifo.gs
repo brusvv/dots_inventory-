@@ -1493,6 +1493,42 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
     lotMovementIds[movementId] = true;
   });
 
+  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
+    ? di3ReadSupplyCorrectionEffectiveMovementMap_()
+    : { relations: [], fingerprint: "" };
+  var correctionLedgerRows = null, correctionDetailRows = null, correctionLotRows = null;
+  if ((correctionMap.relations || []).length) {
+    correctionLedgerRows = di3ReadTableValues_("StockLedger");
+    var correctionMovementIds = Object.create(null);
+    correctionLedgerRows.forEach(function (row) { correctionMovementIds[String(row[0])] = true; });
+    newRows.forEach(function (row) {
+      if (!correctionMovementIds[String(row[0])]) correctionLedgerRows.push(row.slice());
+    });
+    correctionDetailRows = di3ReadTableValues_("StockMovementDetails");
+    var correctionDetailIds = Object.create(null);
+    correctionDetailRows.forEach(function (row) { correctionDetailIds[String(row[0])] = true; });
+    (candidateDetailRows || []).forEach(function (row) {
+      if (movementSet[String(row[0])] && !correctionDetailIds[String(row[0])]) {
+        correctionDetailRows.push(row.slice());
+        correctionDetailIds[String(row[0])] = true;
+      }
+    });
+    correctionLotRows = di3ReadTableValues_("StockLots");
+    var correctionLotIds = Object.create(null);
+    correctionLotRows.forEach(function (row) { correctionLotIds[String(row[0])] = true; });
+    (candidateLotRows || []).forEach(function (row) {
+      if (movementSet[String(row[2])] && !correctionLotIds[String(row[0])]) {
+        correctionLotRows.push(row.slice());
+        correctionLotIds[String(row[0])] = true;
+      }
+    });
+    var orderedScopedLots = di3ApplySupplyCorrectionFifoOrderAliases_(
+      correctionLedgerRows, lotRows, correctionMap, correctionLotRows
+    );
+    lotRows = di3ApplySupplyCorrectionReturnLotValuations_(
+      orderedScopedLots.lot_rows, correctionMap.return_lot_revaluations || []
+    );
+  }
   var stateRows = di3ReadTaggedRowsByColumnValues_("FifoProductState", 0, productKeys);
   var activeAllocations = di3ReadTaggedRowsByColumnValues_("StockAllocations", 4, productKeys);
   var productsChecked = 0;
@@ -1504,7 +1540,16 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
     tailCount += tailRows.length;
     var plan = di3BuildFifoTailPlanForProduct_(productId, tailRows, detailRows, lotRows, activeAllocations, stateRows);
     if (plan.mode === "PRODUCT_REPLAY_REQUIRED") {
-      di3BuildProductFifoReplayPlan_(productId, ledgerRows, detailRows, lotRows);
+      if ((correctionMap.relations || []).length) {
+        var correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+          correctionLedgerRows, correctionDetailRows, correctionLotRows, correctionMap
+        );
+        di3BuildProductFifoReplayPlan_(
+          productId, correctionSnapshot.ledger_rows, correctionSnapshot.detail_rows, correctionSnapshot.lot_rows
+        );
+      } else {
+        di3BuildProductFifoReplayPlan_(productId, ledgerRows, detailRows, lotRows);
+      }
     }
     productsChecked++;
   });
