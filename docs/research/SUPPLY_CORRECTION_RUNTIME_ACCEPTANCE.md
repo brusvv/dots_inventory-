@@ -123,6 +123,8 @@ The initial FULL replay and its recovery must use the same effective FIFO input,
 
 A source regression now covers an operation-scoped PREPARED REPLACE relation, effective movement/detail/lot selection, the composite fingerprint contract, affected product scope and superseded-lot cache zeroing. This is source/CI evidence only; the interruption point after F-06 PREPARED and before projection replacement remains a required disposable-workbook test.
 
+The final supply-register refresh (stage 10) is also retry-safe at source level: it writes the rebuilt target rows before clearing stale trailing rows, and its date/time reader prefers the first row for a supply ID while stale duplicates may remain. This preserves the user-entered next-stage date/time values if a refresh is interrupted between target write and trailing-row cleanup. The structural regression is included in the supply-domain quality gate; a disposable-workbook interruption test is still required.
+
 ## 6. Financial and stock acceptance cases
 
 At minimum, cover:
