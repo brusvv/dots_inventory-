@@ -135,6 +135,11 @@ var DI3_CORE_TABLE_NAMES = Object.freeze(Object.keys(DI3_TABLE_SCHEMAS));
 // Small intentional input area for user-maintained reference values (not a large blank grid).
 var DI3_TABLE_MIN_ROWS = Object.freeze({ V3_DeliveryMethods: 11, Settings: 5, OperationAttempts: 2, SchemaMigrations: 2 });
 
+/** Generates internal opaque IDs. UUIDs are never shown in the user-facing sheets. */
+function di3MakeUuid_() {
+  return Utilities.getUuid();
+}
+
 function di3GetSpreadsheet_() {
   return SpreadsheetApp.getActiveSpreadsheet();
 }
