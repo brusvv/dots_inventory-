@@ -159,6 +159,15 @@ function di3BuildSupplyCorrectionEffectiveFifoSnapshot_(ledgerRows, detailRows, 
   var ordered = di3ApplySupplyCorrectionFifoOrderAliases_(effectiveLedger, effectiveLots, effectiveMap, allLots);
   effectiveLedger = ordered.ledger_rows;
   effectiveLots = ordered.lot_rows;
+  // Return-lot revaluation is a derived valuation overlay. Apply it only to
+  // cloned effective rows; allLotRows remains the immutable physical snapshot
+  // used by F-06 archival and cache updates.
+  if (Array.isArray(effectiveMap.return_lot_revaluations) &&
+      effectiveMap.return_lot_revaluations.length) {
+    effectiveLots = di3ApplySupplyCorrectionReturnLotValuations_(
+      effectiveLots, effectiveMap.return_lot_revaluations
+    );
+  }
 
   // Fail closed if any effective inbound ledger row has no corresponding lot;
   // the FIFO planner performs the same check, but this makes the snapshot
@@ -213,15 +222,100 @@ function di3ReadSupplyCorrectionOperationRows_(relationRows) {
 }
 
 /** Read the committed relation map used by ordinary FIFO projection rebuilds. */
+/**
+ * Read and verify immutable return-lot valuation records from correction payloads.
+ * Only committed corrections are visible to ordinary readers; the exact pending
+ * operation may see its own PREPARED/RETRYABLE payload during recovery.
+ */
+function di3ReadSupplyCorrectionReturnLotRevaluations_(operationRows, includeOperationId) {
+  var includeId = String(includeOperationId || "");
+  var relevant = (operationRows || []).filter(function (row) {
+    if (String(row[2] || "") !== "SUPPLY_CORRECTION") return false;
+    var operationId = String(row[0] || "");
+    var status = String(row[5] || "");
+    return status === "COMMITTED" ||
+      (!!includeId && operationId === includeId && ["PREPARED", "RETRYABLE", "QUARANTINED"].indexOf(status) >= 0);
+  });
+  if (!relevant.length) {
+    return { records: [], fingerprint: di3BuildFifoFingerprint_([]) };
+  }
+  var operationIds = relevant.map(function (row) { return String(row[0] || ""); });
+  if (operationIds.some(function (id) { return !id; }) ||
+      new Set(operationIds).size !== operationIds.length) {
+    throw new Error("Supply correction return valuation: empty or duplicate operation_id.");
+  }
+  var payloadMatches = di3ReadRowsByColumnValues_("OperationPayloads", 0, operationIds);
+  var payloadsByOperation = Object.create(null);
+  payloadMatches.forEach(function (match) {
+    var row = match && match.values;
+    if (!row || !String(row[0] || "")) throw new Error("Supply correction return valuation: malformed OperationPayloads row.");
+    var id = String(row[0]);
+    if (!payloadsByOperation[id]) payloadsByOperation[id] = [];
+    payloadsByOperation[id].push(row);
+  });
+  var records = [], seenReturnLots = Object.create(null);
+  relevant.forEach(function (operation) {
+    var operationId = String(operation[0]);
+    var matches = payloadsByOperation[operationId] || [];
+    if (matches.length !== 1) {
+      throw new Error("Supply correction return valuation: missing/duplicate immutable payload for " + operationId + ".");
+    }
+    var payload;
+    try { payload = JSON.parse(String(matches[0][1] || "")); }
+    catch (error) { throw new Error("Supply correction return valuation: invalid payload JSON for " + operationId + "."); }
+    if (!payload || String(payload.supply_id || "") !== String(operation[4] || "") ||
+        di3BuildOperationPayloadHash_("SUPPLY_CORRECTION", payload) !== String(operation[6] || "")) {
+      throw new Error("Supply correction return valuation: operation/payload identity or hash mismatch for " + operationId + ".");
+    }
+    var operationRecords = Array.isArray(payload.return_lot_revaluations)
+      ? payload.return_lot_revaluations : [];
+    var declaredFingerprint = String(payload.return_lot_revaluation_fingerprint || "");
+    if (operationRecords.length) {
+      var actualFingerprint = di3BuildFifoFingerprint_(operationRecords);
+      if (!declaredFingerprint || actualFingerprint !== declaredFingerprint) {
+        throw new Error("Supply correction return valuation: immutable revaluation fingerprint mismatch for " + operationId + ".");
+      }
+    } else if (declaredFingerprint && declaredFingerprint !== di3BuildFifoFingerprint_([])) {
+      throw new Error("Supply correction return valuation: empty revaluation list has a non-empty fingerprint for " + operationId + ".");
+    }
+    operationRecords.forEach(function (record) {
+      var lotId = String(record && record.return_lot_id || "");
+      if (!lotId || seenReturnLots[lotId]) {
+        throw new Error("Supply correction return valuation: empty or duplicate return_lot_id " + lotId + ".");
+      }
+      seenReturnLots[lotId] = true;
+      records.push(record);
+    });
+  });
+  records.sort(function (a, b) {
+    return String(a.return_lot_id).localeCompare(String(b.return_lot_id));
+  });
+  return { records: records, fingerprint: di3BuildFifoFingerprint_(records) };
+}
+
 function di3ReadSupplyCorrectionEffectiveMovementMap_(includeOperationId) {
   var spreadsheet = di3GetSpreadsheet_();
   var relationRows = spreadsheet && spreadsheet.getSheetByName("SupplyCorrectionEvents")
     ? di3ReadTableValues_("SupplyCorrectionEvents") : [];
   var operationRows = relationRows.length
     ? di3ReadSupplyCorrectionOperationRows_(relationRows) : [];
-  return di3BuildSupplyCorrectionEffectiveMovementMap_(relationRows, operationRows, {
+  var map = di3BuildSupplyCorrectionEffectiveMovementMap_(relationRows, operationRows, {
     include_operation_id: String(includeOperationId || "")
   });
+  var revaluations = di3ReadSupplyCorrectionReturnLotRevaluations_(
+    operationRows, String(includeOperationId || "")
+  );
+  map.return_lot_revaluations = revaluations.records;
+  map.return_lot_revaluation_fingerprint = revaluations.fingerprint;
+  // Preserve the historical relation-only fingerprint for corrections without
+  // return lots. Once a revaluation exists, bind it into the projection identity.
+  if (revaluations.records.length) {
+    map.fingerprint = di3BuildFifoFingerprint_({
+      relation_fingerprint: String(map.fingerprint || ""),
+      return_lot_revaluation_fingerprint: revaluations.fingerprint
+    });
+  }
+  return map;
 }
 
 /**
