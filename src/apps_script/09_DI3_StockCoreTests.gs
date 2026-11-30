@@ -1216,6 +1216,56 @@ function di3RunStockCoreUnitTests() {
     }
   });
 
+  test("FIFO replay event append is read-back verified before the stage advances", function () {
+    var originals = {
+      read: di3ReadRowsByColumnValue_, append: di3AppendTableRows_,
+      getSheet: di3GetSheetOrThrow_, uuid: di3MakeUuid_, fingerprint: di3BuildFifoFingerprint_
+    };
+    var rows = [], appendCalls = 0;
+    var context = {
+      replay_id: "REPLAY-VERIFY", fifo_run_id: "RUN-1", operation_id: "OP-1",
+      scope_type: "FULL", scope_json: "FULL", input_fingerprint: "INPUT-FP"
+    };
+    var fingerprints = {
+      source_allocations: "SOURCE-A", target_allocations: "TARGET-A",
+      source_lots: "SOURCE-L", target_lots: "TARGET-L"
+    };
+    try {
+      di3ReadRowsByColumnValue_ = function (table, column, value) {
+        equal(table, "FifoReplayEvents"); equal(column, 1);
+        return rows.filter(function (row) { return String(row[1]) === String(value); })
+          .map(function (values, index) { return { row_number: index + 2, values: values.slice() }; });
+      };
+      di3AppendTableRows_ = function (table, batch) {
+        equal(table, "FifoReplayEvents");
+        appendCalls++;
+        if (appendCalls > 1) rows = rows.concat(batch.map(function (row) { return row.slice(); }));
+      };
+      di3GetSheetOrThrow_ = function (table) {
+        equal(table, "FifoReplayEvents");
+        return { getLastRow: function () { return rows.length + 1; } };
+      };
+      di3MakeUuid_ = function () { return "FIFO-EVENT-" + appendCalls; };
+      di3BuildFifoFingerprint_ = function (value) { return JSON.stringify(value); };
+      var missingWasDetected = false;
+      try { di3AppendFifoReplayEvent_(context, "PREPARED", fingerprints, { stage: "test" }); }
+      catch (error) { missingWasDetected = !!error.di3FifoReplayIntegrity; }
+      equal(missingWasDetected, true);
+      equal(rows.length, 0);
+      var saved = di3AppendFifoReplayEvent_(context, "PREPARED", fingerprints, { stage: "test" });
+      equal(rows.length, 1);
+      equal(saved.values[3], "PREPARED");
+      equal(saved.values[8], "INPUT-FP");
+      equal(appendCalls, 2);
+    } finally {
+      di3ReadRowsByColumnValue_ = originals.read;
+      di3AppendTableRows_ = originals.append;
+      di3GetSheetOrThrow_ = originals.getSheet;
+      di3MakeUuid_ = originals.uuid;
+      di3BuildFifoFingerprint_ = originals.fingerprint;
+    }
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Stock Core tests failed: " + JSON.stringify(failures));
   return report;
