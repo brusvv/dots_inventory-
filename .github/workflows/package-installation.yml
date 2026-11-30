@@ -5,9 +5,9 @@ on:
     branches:
       - dev
       - main
-      - feature/github-preview-releases
-      - feature/order-product-lifecycle-audit
-      - feature/order-product-lifecycle-compare-preview
+      - "feature/**"
+      - "release/**"
+      - "hotfix/**"
     paths:
       - "src/apps_script/**"
       - "runtime/probes/**"
