@@ -230,3 +230,45 @@ Port branch created on 2026-11-30 from exact dev base `407eb91b6881767ae10be2a9d
 - The unique supply changes were transplanted as source files after comparing function/test differences, but still require full regression and review against the target workbook schema before merge.
 
 No deployment, Apps Script execution, spreadsheet mutation, PR merge or source-branch deletion has been performed.
+
+
+## 9. CI results — source commit 73081f59298e9314e650b95d30953405c88e82e2
+
+The first CI attempt exposed two integration mismatches and was not accepted:
+- the supply workspace UX assertion still expected a row-number-based clear, while the implementation correctly re-finds the register row by immutable supply_id;
+- the new SC execution-core test exposed that the supply-register projection was still clearing old rows before writing the replacement rows, and the current PeriodGuard did not yet include SUPPLY_CORRECTION in the period-close blocking type list.
+
+Both were fixed without weakening the tests:
+- updated the UX assertion to require immutable-ID lookup and prohibit stale selected.row_number use;
+- changed register refresh to write the target projection first, clear stale trailing rows afterwards, and preserve the first occurrence of each supply_id when recovering dates from an interrupted refresh;
+- added SUPPLY_CORRECTION to PeriodGuard's blocking operation types.
+
+The exact source commit `73081f59298e9314e650b95d30953405c88e82e2` then passed all three GitHub Actions workflows:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Apps Script Quality Gates | 945 / `46371596047` | PASS |
+| Release Pipeline checks | 1072 / `46371596067` | PASS |
+| Package Dots Inventory v4 installation bundle | 842 / `46371596018` | PASS |
+
+Quality Gates evidence:
+- Apps Script syntax: 75 modules passed.
+- Snapshot auditor: 8/8.
+- Core foundation: 13/13.
+- Catalog and supply domain: 21/21.
+- Supply receiving: 22/22.
+- Supply full edit: 39/39.
+- Historical supply batch staging: 11/11.
+- FIFO replay and sequence: 57/57.
+- Order domain: 26/26.
+- Supply Workspace UX: 17/17.
+- Supply domain and correction runner: 243/243.
+- Historical supply: 12/12.
+- Catalog and order UX: 19/19.
+- System safety and operation: 40/40.
+- Warehouse dashboard: 11/11.
+- Finance schema: 4/4.
+
+Some suites are deliberately exercised by more than one aggregate runner; the per-suite PASS results above are the authoritative report. The CI is source-level evidence only. It does not constitute Apps Script runtime acceptance or authorize any mutation in a live workbook.
+
+PR #17 remains a draft against dev. Do not merge until a separate code review and disposable-workbook runtime acceptance are complete.
