@@ -114,7 +114,11 @@ Therefore, the 437 resolved operations are a verified subset, not the complete s
 - [ ] Validate high-risk read/write sequences and lock boundaries against the existing regression tests.
 - [ ] Use the verified storage map to finalize repository ports and A1 module boundaries.
 
-## 8. CI and safety
+## 8. A0.5 continuation
+
+The 30 dynamic-dispatch-shaped expressions were classified separately in [A0.5 — Dynamic invocation and dispatch classification](./A0_5_DYNAMIC_DISPATCH_CLASSIFICATION.md). No generic dynamic handler resolver is indicated by the current evidence.
+
+## 9. CI and safety
 
 The analyzer tests and complete Apps Script quality gates passed on [GitHub Actions run 46514128929](https://github.com/brusvv/dots_inventory-/actions/runs/46514128929). The `apps-script-ast-audit` artifact contains the complete alias/range trace.
 
