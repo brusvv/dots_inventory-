@@ -335,6 +335,7 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Preserve module 47 (GitHub install lifecycle probe); place correction modules in 48–61.
 - [x] Port SC-01 source audit, SC-02 append-only relation journal, SC-03 candidate FIFO preview/effective stream, and SC-04 staged operation source.
 - [x] Add schema, operation-handler, pending-operation, FIFO replay and stock-view integration points.
+- [x] Add `SUPPLY_CORRECTION` to the confirmed batch recovery dispatch and expose its result separately; add a structural regression test.
 - [x] Add a read-only correction preview product index that does not allocate public product codes.
 - [x] Add a dedicated supply-domain regression runner and include it in quality gates.
 - [ ] Verify quality gates and release/package pipeline on the exact current branch HEAD.
