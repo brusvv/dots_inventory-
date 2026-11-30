@@ -5,6 +5,10 @@ Repository: [brusvv/dots_inventory-](https://github.com/brusvv/dots_inventory-)
 Research baseline: `dev` and `feature/order-product-lifecycle-compare-preview`  
 Status: architecture research and planning only. No production source, Google Sheet, deployed Apps Script project, release tag, or inventory data was changed.
 
+## Current implementation
+
+- [A1 builder implementation](./A1_BUILDER_IMPLEMENTATION.md) — feature branch candidate builder, explicit 35-module source manifest, CI artifact and separated package contents.
+
 ## Purpose
 
 This folder records the repository analysis and the proposed deep modularization of the Google Apps Script application. It is the durable reference for the next implementation phase.
