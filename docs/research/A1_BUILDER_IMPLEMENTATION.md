@@ -167,3 +167,16 @@ The Preview → ConfirmedInstaller dependency caused by the shared fingerprint h
 - Exact-head AST, syntax, unit/regression suites, and production bundle build must complete in GitHub Actions before marking A1.5 CI-accepted.
 - Live Apps Script runtime acceptance remains separate and has not been performed.
 - No Apps Script project, Google Sheet, Drive backup, deployment, release, or inventory data was changed.
+
+
+### A1.5 follow-up — regression harness integration
+
+The first Release Pipeline run after the extraction exposed a test-harness loading assumption:
+- `tools/run_github_deployment_manager_tests.js` loaded the deployment, Preview, Installer and Rollback modules explicitly, but did not load the newly extracted shared fingerprint module.
+- The production source and package builder had already accepted the new manifest/module, but the VM regression harness failed with `ReferenceError: di3AppsScriptFilesFingerprint_ is not defined`.
+
+Corrected the harness to load `43_DI3_GitHubSourceFingerprint.gs` before the deployment modules, including the isolated Preview test context. This is a test-loader correction; it does not change application behavior.
+
+Commit: `6ec409f9eb55a945e9d417ab6b4539c55d6bcd28`.
+
+The Release Pipeline and Apps Script quality gates must be rechecked on this exact source/test commit. A1.5 remains CI-pending until those exact runs finish green.
