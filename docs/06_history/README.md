@@ -8,6 +8,8 @@ This section preserves dated implementation notes, historical context snapshots,
 
 ## Historical audits — `audits/`
 
+- [BRANCH_TOPOLOGY_AUDIT_2026-11-30.md](audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md) — branch comparison snapshot, PR lineage, CI trigger corrections and safe cleanup/migration recommendations.
+
 - [F20_OPERATION_IDENTITY_AUDIT.md](audits/F20_OPERATION_IDENTITY_AUDIT.md) — operation identity and safety audit.
 - [D09_BRANCH_SELECTOR_ARCHIVE_INDEX.md](audits/D09_BRANCH_SELECTOR_ARCHIVE_INDEX.md) — index for the historical D-09 branch-selector acceptance evidence.
 - [D09_GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md](audits/D09_GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md) — detailed D-09 branch-selector acceptance checklist and collected observations.
