@@ -264,6 +264,7 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
       }
       var returnLot = returnLotRows[0];
       if (String(returnLot[2]) !== movementId || String(returnLot[3]) !== "ORDER_RETURN" ||
+          String(returnLot[4]) !== String(payload.order_id) ||
           String(returnLot[1]) !== productId || Number(returnLot[8]) !== quantity ||
           new Date(returnLot[6]).getTime() !== new Date(payload.returned_at).getTime() ||
           new Date(returnLot[7]).getTime() !== new Date(payload.recorded_at).getTime()) {
