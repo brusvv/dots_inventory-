@@ -110,7 +110,7 @@ function analyzeSources(inputs, runnerInputs = []) {
     }
   }
 
-  function rootIdentifier(node) {
+  function isTestSource(filePath) {\n    return /(?:Tests|Test)\\.gs$/i.test(filePath);\n  }\n\n  function rootIdentifier(node) {
     let current = node;
     while (current && (ts.isPropertyAccessExpression(current) || ts.isElementAccessExpression(current))) {
       current = current.expression;
@@ -289,7 +289,7 @@ function analyzeSources(inputs, runnerInputs = []) {
             line: lineOf(file.sourceFile, node),
             owner: currentOwner,
             operator: writeOperator,
-            writeKind: target.member ? "global-object-member-mutation" : "global-binding-write"
+            writeKind: target.member ? "global-object-member-mutation" : "global-binding-write",\n            sourceKind: isTestSource(file.path) ? "test" : "application"
           });
         }
       }
@@ -467,8 +467,8 @@ function analyzeSources(inputs, runnerInputs = []) {
       unresolvedCallbackReferences: callbackReferences.filter(x => !x.resolved).length,
       parseErrors: parseErrors.length,
       globalDeclarations: globalDeclarations.length,
-      mutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const").length,
-      globalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write").length,
+      mutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const").length,\n      applicationMutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const" && !isTestSource(x.file)).length,\n      testMutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const" && isTestSource(x.file)).length,
+      globalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write").length,\n      applicationGlobalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write" && x.sourceKind === "application").length,\n      testGlobalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write" && x.sourceKind === "test").length,
       globalObjectMemberMutations: globalWrites.filter(x => x.writeKind === "global-object-member-mutation").length,
       memberCallsOnGlobalObjects: memberCalls.length,
       dynamicDispatchSites: dynamicDispatch.length,
@@ -519,11 +519,25 @@ function analyzeRunnerSources(inputs) {
     collectInitializers(sourceFile);
     const visit = node => {
       if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && ts.isArrayLiteralExpression(node.initializer)) {
-        const entries = node.initializer.elements.filter(ts.isStringLiteral).map(x => x.text).filter(x => x.endsWith(".gs"));
+        const entries = [];
+        for (const element of node.initializer.elements) {
+          const scan = child => {
+            if (ts.isStringLiteral(child) && child.text.endsWith(".gs")) entries.push(child.text);
+            ts.forEachChild(child, scan);
+          };
+          scan(element);
+        }
         if (entries.length) explicitLists.push({ variable: node.name.text, files: [...new Set(entries)], line: lineOf(sourceFile, node), source: "array-variable" });
       }
       if (ts.isForOfStatement(node) && ts.isArrayLiteralExpression(node.expression)) {
-        const entries = node.expression.elements.filter(ts.isStringLiteral).map(x => x.text).filter(x => x.endsWith(".gs"));
+        const entries = [];
+        for (const element of node.expression.elements) {
+          const scan = child => {
+            if (ts.isStringLiteral(child) && child.text.endsWith(".gs")) entries.push(child.text);
+            ts.forEachChild(child, scan);
+          };
+          scan(element);
+        }
         if (entries.length) explicitLists.push({ variable: "<for-of>", files: [...new Set(entries)], line: lineOf(sourceFile, node), source: "inline-for-of" });
       }
       if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
@@ -652,7 +666,7 @@ function main() {
       "Test runners inspected: " + report.runnerAnalysis.runnerCount,
       "Explicit file lists: " + report.runnerAnalysis.explicitFileLists,
       "Dynamic *.gs directory scans: " + report.runnerAnalysis.dynamicDirectoryScans,
-      "Mutable global bindings (var/let/function-expression): " + report.totals.mutableGlobalBindings,
+      "Mutable global bindings (var/let/function-expression): " + report.totals.mutableGlobalBindings,\n      "Application mutable global bindings: " + report.totals.applicationMutableGlobalBindings,\n      "Test-file mutable global bindings: " + report.totals.testMutableGlobalBindings,\n      "Application global binding writes: " + report.totals.applicationGlobalBindingWrites,\n      "Test-file global binding writes: " + report.totals.testGlobalBindingWrites,
       "Operation registry handlers: " + report.totals.operationRegistryHandlers,
       "Unresolved operation registry handlers: " + report.totals.unresolvedOperationRegistryHandlers,
       "Embedded google.script.run calls: " + report.totals.htmlRpcCalls,
@@ -662,7 +676,7 @@ function main() {
       "Most frequently written global bindings:",
       ...(() => {
         const counts = new Map();
-        for (const write of report.globalWrites.filter(x => x.writeKind === "global-binding-write")) counts.set(write.name, (counts.get(write.name) || 0) + 1);
+        for (const write of report.globalWrites.filter(x => x.writeKind === "global-binding-write" && x.sourceKind === "application")) counts.set(write.name, (counts.get(write.name) || 0) + 1);
         return [...counts.entries()].sort((a,b) => b[1]-a[1]).slice(0,20).map(([name,count]) => "  " + name + ": " + count);
       })(),
       "",
