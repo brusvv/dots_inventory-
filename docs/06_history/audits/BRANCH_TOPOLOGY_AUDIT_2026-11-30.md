@@ -81,4 +81,8 @@ CI evidence after the documentation/source-path fix:
 5. Consider deleting `feature/github-preview-releases` and `feature/order-product-lifecycle-audit` only after confirming no external automation, local work or documentation depends on their refs and recording their exact SHAs.
 6. Enable GitHub branch protection/rulesets for `main` and `dev`: require PRs, required CI checks, prohibit force-push and deletion on `main`, and require review/CI on promotion. This audit only observed protection state; no repository settings were changed.
 
-No branch was deleted, force-updated, merged or retagged during this audit.
+No feature/test branch was deleted, force-updated, merged or retagged during this audit.
+
+### Repository-history correction
+
+The audit report was initially created on the repository default branch (`main`) because the first create-file operation omitted its branch argument. It was immediately deleted from `main`, then recreated on `dev`. The add/delete commits on `main` have no net tree change; a no-content-change merge commit was added to `dev` to retain `main` as an ancestor and restore the intended branch topology. The report itself exists only on `dev`. This was a documentation-history correction, not a product-source merge.
