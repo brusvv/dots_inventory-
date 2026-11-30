@@ -160,18 +160,42 @@ function analyzeSources(inputs, runnerInputs = []) {
       if (ts.isNoSubstitutionTemplateLiteral(node) || ts.isStringLiteral(node)) {
         const raw = node.text;
         if (raw.includes("google.script.run")) {
-          const rpcStart = raw.indexOf("google.script.run");
-          const rpcTail = raw.slice(rpcStart);
-          const matches = [...rpcTail.matchAll(/\\.([A-Za-z_$][\\w$]*)\\s*\\(/g)]
-            .map(match => match[1])
-            .filter(name => !["withSuccessHandler", "withFailureHandler", "withUserObject"].includes(name));
-          for (const method of [...new Set(matches)]) {
-            htmlRpcCalls.push({
-              method,
-              file: file.path,
-              line: lineOf(file.sourceFile, node),
-              resolved: globalNames.has(method)
-            });
+          const scriptBlocks = [...raw.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          for (let scriptIndex = 0; scriptIndex < scriptBlocks.length; scriptIndex++) {
+            const scriptSource = ts.createSourceFile(
+              file.path + "#inline-script-" + scriptIndex,
+              scriptBlocks[scriptIndex][1],
+              ts.ScriptTarget.Latest,
+              true,
+              ts.ScriptKind.JS
+            );
+            const hasGoogleScriptRun = expression => {
+              if (ts.isCallExpression(expression)) return hasGoogleScriptRun(expression.expression);
+              if (!ts.isPropertyAccessExpression(expression)) return false;
+              if (
+                expression.name.text === "run" &&
+                ts.isPropertyAccessExpression(expression.expression) &&
+                expression.expression.name.text === "script" &&
+                ts.isIdentifier(expression.expression.expression) &&
+                expression.expression.expression.text === "google"
+              ) return true;
+              return hasGoogleScriptRun(expression.expression);
+            };
+            const visitScript = child => {
+              if (ts.isCallExpression(child) && ts.isPropertyAccessExpression(child.expression) && hasGoogleScriptRun(child.expression.expression)) {
+                const method = child.expression.name.text;
+                if (!["withSuccessHandler", "withFailureHandler", "withUserObject"].includes(method)) {
+                  htmlRpcCalls.push({
+                    method,
+                    file: file.path,
+                    line: lineOf(file.sourceFile, node),
+                    resolved: globalNames.has(method)
+                  });
+                }
+              }
+              ts.forEachChild(child, visitScript);
+            };
+            visitScript(scriptSource);
           }
         }
       }
@@ -373,6 +397,7 @@ function analyzeSources(inputs, runnerInputs = []) {
     fileEdgesMap.set(key, (fileEdgesMap.get(key) || 0) + 1);
   }
 
+  const runnerAnalysis = analyzeRunnerSources(runnerInputs);
   return {
     format: "dots-inventory-apps-script-ast-audit/v2",
     parser: "TypeScript compiler API",
@@ -398,7 +423,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       unresolvedOperationRegistryHandlers: operationHandlers.filter(x => !x.resolved).length,
       htmlRpcCalls: htmlRpcCalls.length,
       unresolvedHtmlRpcCalls: htmlRpcCalls.filter(x => !x.resolved).length,
-      runnerParseErrors: (runnerInputs || []).length ? 0 : 0
+      runnerParseErrors: runnerAnalysis.parseErrors.length
     },
     duplicateGlobals,
     globalDeclarations,
@@ -414,7 +439,7 @@ function analyzeSources(inputs, runnerInputs = []) {
     callbackReferences,
     unresolvedDirectCalls: [...unresolvedCalls.values()].sort((a,b) => b.count-a.count),
     parseErrors,
-    runnerAnalysis: analyzeRunnerSources(runnerInputs)
+    runnerAnalysis
   };
 }
 
