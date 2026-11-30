@@ -249,7 +249,7 @@ function buildBundle(options = {}) {
       fileName: manifest.output.bundleFileName,
       sha256: bundleHash,
       bytes: bundleBytes,
-      lines: lines.length
+      lines: bundleContent.split("\n").length - 1
     }
   };
   const sourceMapDocument = {
