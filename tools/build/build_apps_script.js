@@ -20,7 +20,7 @@ function verifyBundleArtifacts(outDir, manifest) {
   const sourceMap = JSON.parse(fs.readFileSync(sourceMapPath, "utf8"));
   const actualBytes = Buffer.byteLength(bundleContent, "utf8");
   const actualHash = sha256(bundleContent);
-  const bundleLines = bundleContent.split("\\n");
+  const bundleLines = bundleContent.split("\n");
   const actualLineCount = bundleLines.length - 1;
 
   if (actualBytes !== bundleManifest.bundle.bytes || actualHash !== bundleManifest.bundle.sha256) {
@@ -56,7 +56,7 @@ function verifyBundleArtifacts(outDir, manifest) {
         !endMarker || !endMarker.includes("END SOURCE: " + mapped.path)) {
       throw new Error("Source map boundary marker mismatch for " + mapped.path);
     }
-    const sourceContent = bundleLines.slice(mapped.startLine - 1, mapped.endLine).join("\\n");
+    const sourceContent = bundleLines.slice(mapped.startLine - 1, mapped.endLine).join("\n");
     if (Buffer.byteLength(sourceContent, "utf8") !== mapped.bytes || sha256(sourceContent) !== mapped.sha256) {
       throw new Error("Source map source round-trip mismatch for " + mapped.path);
     }
