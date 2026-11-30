@@ -534,7 +534,8 @@ function analyzeSources(inputs, runnerInputs = []) {
               sheetExpression: literalOrExpression(node.arguments[0], file.sourceFile),
               file: file.path,
               line: lineOf(file.sourceFile, node),
-              owner: currentOwner
+              owner: currentOwner,
+              sourceKind: isTestSource(file.path) ? "test" : "application"
             });
           }
           if (method === "getRange") {
@@ -545,7 +546,8 @@ function analyzeSources(inputs, runnerInputs = []) {
               arguments: args,
               file: file.path,
               line: lineOf(file.sourceFile, node),
-              owner: currentOwner
+              owner: currentOwner,
+              sourceKind: isTestSource(file.path) ? "test" : "application"
             });
           }
           if (sheetReadMethods.has(method) || sheetWriteMethods.has(method)) {
@@ -555,7 +557,8 @@ function analyzeSources(inputs, runnerInputs = []) {
               receiver,
               file: file.path,
               line: lineOf(file.sourceFile, node),
-              owner: currentOwner
+              owner: currentOwner,
+              sourceKind: isTestSource(file.path) ? "test" : "application"
             });
           }
           if (receiver && serviceRoots.has(receiver)) {
@@ -564,7 +567,8 @@ function analyzeSources(inputs, runnerInputs = []) {
               method,
               file: file.path,
               line: lineOf(file.sourceFile, node),
-              owner: currentOwner
+              owner: currentOwner,
+              sourceKind: isTestSource(file.path) ? "test" : "application"
             });
           }
         }
@@ -575,16 +579,22 @@ function analyzeSources(inputs, runnerInputs = []) {
   }
 
   const tableUsageCounts = new Map();
+  const testTableUsageCounts = new Map();
   for (const item of tableHelperCalls) {
     if (!item.table || !schemaTables.has(item.table)) continue;
-    const value = tableUsageCounts.get(item.table) || { table: item.table, readsOrLookups: 0, writesOrUpdates: 0, calls: 0 };
+    const target = item.sourceKind === "test" ? testTableUsageCounts : tableUsageCounts;
+    const value = target.get(item.table) || { table: item.table, readsOrLookups: 0, writesOrUpdates: 0, calls: 0 };
     value.calls++;
     if (item.operation === "read-or-lookup") value.readsOrLookups++;
     if (item.operation === "write-or-update") value.writesOrUpdates++;
-    tableUsageCounts.set(item.table, value);
+    target.set(item.table, value);
   }
   const serviceUsageCounts = new Map();
-  for (const item of serviceCalls) serviceUsageCounts.set(item.service, (serviceUsageCounts.get(item.service) || 0) + 1);
+  const testServiceUsageCounts = new Map();
+  for (const item of serviceCalls) {
+    const target = item.sourceKind === "test" ? testServiceUsageCounts : serviceUsageCounts;
+    target.set(item.service, (target.get(item.service) || 0) + 1);
+  }
 
   const runnerAnalysis = analyzeRunnerSources(runnerInputs);
   return {
