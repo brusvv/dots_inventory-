@@ -81,6 +81,38 @@ function di3RunCoreFoundationUnitTests() {
     truthy(typeof di3SetAppMetaValue_ === "function", "di3SetAppMetaValue_ must be loaded with SchemaRegistry");
   });
 
+  test("existing-workbook schema migrations require the explicit setup coordinator", function () {
+    var calls = [];
+    var originalOrder = di3UpgradeOrderSettlementSchema_;
+    var originalStock = di3UpgradeStockLotsSchema_;
+    var originalStockMoney = di3UpgradeStockLotsMoneySchema_;
+    var originalAllocationsMoney = di3UpgradeStockAllocationsMoneySchema_;
+    var originalSupplyDates = di3UpgradeSupplyPlanningDatesSchema_;
+    try {
+      di3UpgradeOrderSettlementSchema_ = function () { calls.push("order"); return "order"; };
+      di3UpgradeStockLotsSchema_ = function () { calls.push("stock_lots"); return "stock_lots"; };
+      di3UpgradeStockLotsMoneySchema_ = function () { calls.push("stock_lots_money"); return "stock_lots_money"; };
+      di3UpgradeStockAllocationsMoneySchema_ = function () { calls.push("stock_allocations_money"); return "stock_allocations_money"; };
+      di3UpgradeSupplyPlanningDatesSchema_ = function () { calls.push("supply_planning_dates"); return "supply_planning_dates"; };
+
+      var skipped = di3RunCoreSchemaMigrations_(false);
+      equal(skipped.status, "SKIPPED");
+      equal(skipped.migrations.length, 0);
+      equal(calls.length, 0);
+
+      var result = di3RunCoreSchemaMigrations_(true);
+      equal(result.status, "COMPLETED");
+      equal(result.migrations.length, 5);
+      equal(calls.join(","), "order,stock_lots,stock_lots_money,stock_allocations_money,supply_planning_dates");
+    } finally {
+      di3UpgradeOrderSettlementSchema_ = originalOrder;
+      di3UpgradeStockLotsSchema_ = originalStock;
+      di3UpgradeStockLotsMoneySchema_ = originalStockMoney;
+      di3UpgradeStockAllocationsMoneySchema_ = originalAllocationsMoney;
+      di3UpgradeSupplyPlanningDatesSchema_ = originalSupplyDates;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   console.log(JSON.stringify(report, null, 2));
   if (failed.length) throw new Error('Core Foundation tests failed: ' + failed.length + '/' + (passed + failed.length));
