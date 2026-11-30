@@ -124,7 +124,13 @@ function di3AssertSupplyCorrectionRuntimeReady_() {
  * structured source_lot_id is the discovery key; reversal_of_movement_id is
  * independently checked against the corresponding movement detail.
  */
-function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches, payloadMatches, ledgerMatches, detailMatches) {
+/**
+ * Pure, fail-closed audit of ORDER_RETURN operations. The immutable payload's
+ * source_lot_id identifies the returned FIFO lot; V3_OrderItems independently
+ * verifies the order item/dispatch link. StockMovementDetails then corroborates
+ * reversal_of_movement_id. Receipt movement IDs are never compared to dispatch IDs.
+ */
+function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches, payloadMatches, ledgerMatches, detailMatches, orderItemMatches) {
   var sourceLots = Object.create(null);
   var sourceMovements = Object.create(null);
   (sourceLines || []).forEach(function (line) {
@@ -153,6 +159,7 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
   var payloadByOperation = indexRows(payloadMatches, 0, "OperationPayloads");
   var ledgerByMovement = indexRows(ledgerMatches, 0, "StockLedger");
   var detailByMovement = indexRows(detailMatches, 0, "StockMovementDetails");
+  var itemById = indexRows(orderItemMatches, 0, "V3_OrderItems");
   var conflicts = [], checked = 0, seenOperations = Object.create(null), seenReturnMovements = Object.create(null);
 
   (operationMatches || []).forEach(function (match) {
@@ -187,17 +194,30 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
     }
 
     var status = String(operation[5] || "");
+    var returnedByItem = Object.create(null);
     payload.lines.forEach(function (line) {
       var movementId = String(line && line.movement_id || "");
       var sourceLotId = String(line && line.source_lot_id || "");
       var dispatchId = String(line && line.original_dispatch_movement_id || "");
+      var itemId = String(line && line.order_item_id || "");
       var productId = String(line && line.product_id || "");
       var quantity = Number(line && line.quantity);
-      if (!movementId || !sourceLotId || !dispatchId || !productId ||
+      if (!movementId || !sourceLotId || !dispatchId || !itemId || !productId ||
           !Number.isSafeInteger(quantity) || quantity <= 0 || seenReturnMovements[movementId]) {
         throw new Error("Supply correction return guard: malformed or duplicate ORDER_RETURN line in " + operationId + ".");
       }
       seenReturnMovements[movementId] = true;
+      var itemRows = itemById[itemId] || [];
+      if (itemRows.length !== 1) {
+        throw new Error("Supply correction return guard: missing/duplicate V3_OrderItems row " + itemId + ".");
+      }
+      var item = itemRows[0];
+      if (String(item[1]) !== String(payload.order_id) || String(item[3]) !== productId ||
+          String(item[11]) !== dispatchId) {
+        throw new Error("Supply correction return guard: order item/dispatch identity mismatch for " + itemId + ".");
+      }
+      returnedByItem[itemId] = Number(returnedByItem[itemId] || 0) + quantity;
+
       var ledgerRows = ledgerByMovement[movementId] || [];
       var detailRows = detailByMovement[movementId] || [];
       if (status !== "COMMITTED") {
@@ -220,18 +240,27 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
       checked++;
       var sourceLot = sourceLots[sourceLotId];
       if (!sourceLot) return;
-      if (String(sourceLot.movement_id) !== dispatchId || String(sourceLot.product_id) !== productId) {
-        throw new Error("Supply correction return guard: source lot and dispatch/product identity do not match for " + movementId + ".");
+      if (String(sourceLot.product_id) !== productId) {
+        throw new Error("Supply correction return guard: source lot/product identity mismatch for " + movementId + ".");
       }
       conflicts.push({
         return_movement_id: movementId,
         order_id: String(payload.order_id),
+        order_item_id: itemId,
         dispatch_movement_id: dispatchId,
         source_lot_id: sourceLotId,
         product_id: productId,
         quantity: quantity
       });
     });
+    if (status === "COMMITTED") {
+      Object.keys(returnedByItem).forEach(function (itemId) {
+        var item = itemById[itemId][0];
+        if (returnedByItem[itemId] !== Number(item[5])) {
+          throw new Error("Supply correction return guard: returned quantity does not reconcile to order item " + itemId + ".");
+        }
+      });
+    }
   });
   return { status: conflicts.length ? "BLOCKED" : "READY", checked_return_movements: checked, conflicts: conflicts };
 }
@@ -246,19 +275,22 @@ function di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceLines) {
     throw new Error("Supply correction return guard: ORDER_RETURN operation ID is missing.");
   }
   var payloads = di3ReadRowsByColumnValues_("OperationPayloads", 0, operationIds);
-  var movementIds = [];
+  var movementIds = [], itemIds = [];
   payloads.forEach(function (match) {
     var payload;
     try { payload = JSON.parse(String(match.values[1] || "")); }
     catch (error) { throw new Error("Supply correction return guard: invalid ORDER_RETURN payload JSON."); }
     (payload && Array.isArray(payload.lines) ? payload.lines : []).forEach(function (line) {
-      var id = String(line && line.movement_id || "");
-      if (id && movementIds.indexOf(id) === -1) movementIds.push(id);
+      var movementId = String(line && line.movement_id || "");
+      var itemId = String(line && line.order_item_id || "");
+      if (movementId && movementIds.indexOf(movementId) === -1) movementIds.push(movementId);
+      if (itemId && itemIds.indexOf(itemId) === -1) itemIds.push(itemId);
     });
   });
   var ledgers = movementIds.length ? di3ReadRowsByColumnValues_("StockLedger", 0, movementIds) : [];
   var details = movementIds.length ? di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds) : [];
-  var report = di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operations, payloads, ledgers, details);
+  var orderItems = itemIds.length ? di3ReadRowsByColumnValues_("V3_OrderItems", 0, itemIds) : [];
+  var report = di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operations, payloads, ledgers, details, orderItems);
   if (report.status === "BLOCKED") {
     var lots = report.conflicts.map(function (item) { return item.source_lot_id; }).filter(function (id, index, all) { return all.indexOf(id) === index; });
     throw new Error("Исправление поставки заблокировано: исходные FIFO-партии уже участвовали в фактическом возврате. Переоценка существующих ORDER_RETURN партий пока не поддерживается. Партии: " + lots.join(", ") + ".");
