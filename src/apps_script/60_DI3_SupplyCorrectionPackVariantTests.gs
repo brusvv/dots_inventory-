@@ -278,6 +278,49 @@ function di3RunSupplyCorrectionPackVariantTests() {
     }
   });
 
+  test("reconciliation fails closed when a current-flag update is not persisted", function () {
+    var originals = {
+      readRows: di3ReadPackVariantReconciliationRows_,
+      buildLatest: di3BuildLatestReceivedPackVariantMap_,
+      loadVariants: di3LoadPackVariantIndex_,
+      apply: di3ApplyContiguousRowUpdates_
+    };
+    var initial = {
+      "V-OLD": variantRecord("V-OLD", "P1", true, new Date("2026-01-01T00:00:00Z")),
+      "V-NEW": variantRecord("V-NEW", "P1", false, new Date("2026-01-01T00:00:00Z"))
+    };
+    var reads = 0, writes = 0;
+    try {
+      di3ReadPackVariantReconciliationRows_ = function () { return { supplyRows: [], itemRows: [] }; };
+      di3BuildLatestReceivedPackVariantMap_ = function () { return { P1: { pack_variant_id: "V-NEW" } }; };
+      di3LoadPackVariantIndex_ = function () {
+        reads++;
+        return { byId: {
+          "V-OLD": Object.assign({}, initial["V-OLD"]),
+          "V-NEW": Object.assign({}, initial["V-NEW"])
+        } };
+      };
+      di3ApplyContiguousRowUpdates_ = function (table, updates) {
+        equal(table, "PackVariants");
+        equal(updates.length, 2);
+        writes++;
+        // Deliberately do not persist the rows to emulate a lost/partial write.
+      };
+      var error = null;
+      try { di3ReconcileCurrentPackVariantsForProducts_(["P1"]); }
+      catch (caught) { error = caught; }
+      equal(!!error, true);
+      equal(/не подтверждён current-флаг фасовки/.test(String(error && error.message)), true);
+      equal(reads, 2);
+      equal(writes, 1);
+    } finally {
+      di3ReadPackVariantReconciliationRows_ = originals.readRows;
+      di3BuildLatestReceivedPackVariantMap_ = originals.buildLatest;
+      di3LoadPackVariantIndex_ = originals.loadVariants;
+      di3ApplyContiguousRowUpdates_ = originals.apply;
+    }
+  });
+
   test("reconciliation consumes only the selective-read result", function () {
     var source = di3ReconcileCurrentPackVariantsForProducts_.toString();
     equal(source.indexOf("di3ReadPackVariantReconciliationRows_(affected)") !== -1, true);
