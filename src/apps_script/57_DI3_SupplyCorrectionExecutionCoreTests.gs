@@ -958,6 +958,15 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       equal(duplicateOperation.resolved.length, 0);
       equal(duplicateOperation.waiting[0].reason, "DUPLICATE_OPERATION_ID");
 
+      operationRows = [
+        operation.slice(),
+        ["OP-2", "IDEMP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-2", "PREPARED"]
+      ];
+      attemptRows = [attempt("ATT-1", 1)];
+      var duplicateIdempotency = di3ResolveStaleOperationAttempts_(null, now);
+      equal(duplicateIdempotency.resolved.length, 0);
+      equal(duplicateIdempotency.waiting[0].reason, "DUPLICATE_IDEMPOTENCY_KEY");
+
       operationRows = [operation.slice()];
       attemptRows = [attempt("ATT-1", 1), attempt("ATT-2", 2)];
       var multipleAttempts = di3ResolveStaleOperationAttempts_(null, now);
