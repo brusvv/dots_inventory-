@@ -111,15 +111,6 @@ function di3BuildSupplyCorrectionPrerequisiteAudit_(sheetNames, headersByName, a
           issues.push("Непроигранный FIFO tail содержит движение вне immutable replacement payload: " + String(row.movement_id || "") + ".");
         }
       });
-      expectedLines.forEach(function (line) {
-        var movementId = String(line && line.movement_id || "");
-        var found = tailRows.some(function (row) {
-          return String(row.movement_id || "") === movementId &&
-            String(row.product_id || "") === String(line.product_id || "") &&
-            Number(row.sequence) === Number(line.ledger_sequence);
-        });
-        if (!found) issues.push("В FIFO tail отсутствует ожидаемое replacement movement " + movementId + ".");
-      });
     }
   }
 
