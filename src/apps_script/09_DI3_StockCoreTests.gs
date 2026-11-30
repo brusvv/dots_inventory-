@@ -1212,7 +1212,7 @@ function di3RunStockCoreUnitTests() {
   test("FIFO ledger cursor write is read-back verified before replay can advance", function () {
     var originalGet = di3GetAppMetaValue_;
     var originalSet = di3SetAppMetaValue_;
-    var saved = 0, dropWrite = false;
+    var saved = null, dropWrite = false;
     try {
       di3SetAppMetaValue_ = function (key, value) {
         equal(key, "fifo_ledger_sequence_cursor");
@@ -1222,6 +1222,11 @@ function di3RunStockCoreUnitTests() {
         equal(key, "fifo_ledger_sequence_cursor");
         return saved;
       };
+      var missingZeroWasRejected = false;
+      try { di3SetFifoLedgerSequenceCursor_(0); }
+      catch (error) { missingZeroWasRejected = !!error.di3FifoReplayIntegrity; }
+      equal(missingZeroWasRejected, true);
+
       di3SetFifoLedgerSequenceCursor_(17);
       equal(saved, 17);
 
