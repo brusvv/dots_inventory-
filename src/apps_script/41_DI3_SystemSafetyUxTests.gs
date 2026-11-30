@@ -837,7 +837,7 @@ function di3RunSystemSafetyUxUnitTests() {
           tryLock: function (timeout) { events.push("tryLock:" + timeout); return true; },
           releaseLock: function () { events.push("releaseLock"); }
         };
-      };
+      } };
       runtimeGlobal.SpreadsheetApp = spreadsheetApp;
       spreadsheetApp.flush = function () { events.push("flush"); };
 
