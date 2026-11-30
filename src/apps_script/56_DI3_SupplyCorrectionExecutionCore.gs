@@ -162,6 +162,13 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
   var sourceKeys = lines.map(function (line) {
     return "SUPPLY_CORRECTION:" + payload.correction_id + ":" + line.supply_item_id;
   });
+  var expectedByKey = Object.create(null);
+  sourceKeys.forEach(function (key) {
+    if (!key || expectedByKey[key]) {
+      throw new Error("ProductCostHistory: пустой или повторный payload source_key " + key + ".");
+    }
+    expectedByKey[key] = null;
+  });
   var existing = sourceKeys.length ? di3ReadRowsByColumnValues_("ProductCostHistory", 7, sourceKeys) : [];
   var existingByKey = Object.create(null);
   existing.forEach(function (match) {
@@ -170,6 +177,7 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
     existingByKey[key] = row;
   });
   var rows = [];
+  var expectedTailByKey = Object.create(null);
   lines.forEach(function (line, index) {
     var key = sourceKeys[index];
     var expectedTail = [
@@ -179,6 +187,7 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
       new Date(payload.created_at), "Исправление поставки " + String(payload.supply_number) +
         "; correction " + String(payload.correction_id) + "; " + String(payload.reason || "")
     ];
+    expectedTailByKey[key] = expectedTail;
     if (existingByKey[key]) {
       var actualTail = existingByKey[key].slice(1, 11);
       var normalize = function (value) {
@@ -192,5 +201,27 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
     rows.push([di3MakeUuid_()].concat(expectedTail));
   });
   if (rows.length) di3AppendTableRows_("ProductCostHistory", rows);
+
+  // A successful setValues call is not enough evidence for a multi-row append:
+  // verify every immutable source_key after the write. A partial append then
+  // fails closed, and the next operation retry appends only the missing keys.
+  var verified = sourceKeys.length ? di3ReadRowsByColumnValues_("ProductCostHistory", 7, sourceKeys) : [];
+  var verifiedByKey = Object.create(null);
+  verified.forEach(function (match) {
+    var row = match.values, key = String(row[7] || "");
+    if (verifiedByKey[key]) throw new Error("ProductCostHistory: повторяется source_key после записи " + key + ".");
+    verifiedByKey[key] = row;
+  });
+  sourceKeys.forEach(function (key) {
+    var actual = verifiedByKey[key], expectedTail = expectedTailByKey[key];
+    if (!actual) throw new Error("ProductCostHistory: не подтверждена запись source_key " + key + ".");
+    var normalize = function (value) {
+      return value instanceof Date ? value.toISOString() : value;
+    };
+    if (JSON.stringify(actual.slice(1, 11).map(normalize)) !==
+        JSON.stringify(expectedTail.map(normalize))) {
+      throw new Error("ProductCostHistory: записанная строка source_key " + key + " отличается от immutable payload.");
+    }
+  });
   return rows.length;
 }
