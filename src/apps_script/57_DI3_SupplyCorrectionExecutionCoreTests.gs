@@ -598,6 +598,17 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }
   });
 
+
+  test("correction preview distinguishes resumable and terminal operation states", function () {
+    equal(di3ResolveSupplyCorrectionPreviewOperationStatus_("COMMITTED"), "ALREADY_COMMITTED");
+    equal(di3ResolveSupplyCorrectionPreviewOperationStatus_("PREPARED"), "RESUME_AVAILABLE");
+    equal(di3ResolveSupplyCorrectionPreviewOperationStatus_("RETRYABLE"), "RESUME_AVAILABLE");
+    equal(di3ResolveSupplyCorrectionPreviewOperationStatus_("REJECTED"), "REJECTED");
+    equal(di3ResolveSupplyCorrectionPreviewOperationStatus_("QUARANTINED"), "QUARANTINED");
+    equal(di3ResolveSupplyCorrectionPreviewOperationStatus_("UNKNOWN"), "BLOCKED");
+    equal(di3ResolveSupplyCorrectionPreviewOperationStatus_(""), "BLOCKED");
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction execution core tests failed: " + JSON.stringify(failed));
   return report;
