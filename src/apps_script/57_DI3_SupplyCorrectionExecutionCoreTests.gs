@@ -765,7 +765,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       di3ReadRowsByColumnValues_ = function (table, column, keys) {
         equal(column, 0);
         var source = table === "OperationPayloads" ? payloadRows : operationRows;
-        return source.filter(function (entry) { return keys.indexOf(String(entry.values[0])) >= 0; });
+        return source.filter(function (entry) { return keys.indexOf(String(entry.values[column])) >= 0; });
       };
       di3AppendTableRows_ = function (table, rows) {
         if (table === "OperationPayloads") {
@@ -871,6 +871,111 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       di3MakeUuid_ = originals.uuid;
       di3GetActorEmail_ = originals.actor;
       di3GetSheetOrThrow_ = originals.sheet;
+    }
+  });
+
+
+  test("operation registration rejects duplicate idempotency keys instead of selecting the first row", function () {
+    var originalRead = di3ReadRowsByColumnValues_;
+    var originalHash = di3BuildOperationPayloadHash_;
+    try {
+      di3BuildOperationPayloadHash_ = function () { return "HASH-1"; };
+      di3ReadRowsByColumnValues_ = function (table, column, keys) {
+        equal(table, "Operations"); equal(column, 1); equal(keys[0], "IDEMP-DUP");
+        return [
+          { row_number: 2, values: ["OP-1", "IDEMP-DUP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"] },
+          { row_number: 3, values: ["OP-2", "IDEMP-DUP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"] }
+        ];
+      };
+      throws(function () {
+        di3RegisterPreparedOperation_({
+          idempotency_key: "IDEMP-DUP", operation_type: "SUPPLY_CORRECTION",
+          document_type: "SUPPLY", document_id: "SUP-1", payload: { correction_id: "C-1" }
+        });
+      }, /встречается в нескольких строках Operations/);
+    } finally {
+      di3ReadRowsByColumnValues_ = originalRead;
+      di3BuildOperationPayloadHash_ = originalHash;
+    }
+  });
+
+  test("verified operation payload rejects duplicate immutable payload rows", function () {
+    var originalRead = di3ReadRowsByColumnValues_;
+    var originalQuarantine = di3QuarantineOperation_;
+    var quarantineMessage = "";
+    try {
+      di3ReadRowsByColumnValues_ = function (table, column, keys) {
+        equal(table, "OperationPayloads"); equal(column, 0); equal(keys[0], "OP-DUP-PAYLOAD");
+        return [
+          { row_number: 2, values: ["OP-DUP-PAYLOAD", "{\\"a\\":1}", date] },
+          { row_number: 3, values: ["OP-DUP-PAYLOAD", "{\\"a\\":1}", date] }
+        ];
+      };
+      di3QuarantineOperation_ = function (operation, reason) {
+        equal(operation.values[0], "OP-DUP-PAYLOAD");
+        quarantineMessage = reason;
+        throw new Error(reason);
+      };
+      throws(function () {
+        di3ReadVerifiedOperationPayload_({
+          row_number: 2,
+          values: ["OP-DUP-PAYLOAD", "IDEMP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"]
+        });
+      }, /не удалось однозначно найти immutable payload/);
+      equal(quarantineMessage.indexOf("найдено строк: 2") >= 0, true);
+    } finally {
+      di3ReadRowsByColumnValues_ = originalRead;
+      di3QuarantineOperation_ = originalQuarantine;
+    }
+  });
+
+  test("stale recovery refuses duplicate operation identities and multiple incomplete attempts", function () {
+    var originals = {
+      read: di3ReadTableValues_,
+      policy: di3GetOperationRecoveryPolicy_,
+      finish: di3FinishOperationAttempt_,
+      setStatus: di3SetOperationStatus_
+    };
+    var operationRows = [], attemptRows = [], finishCalls = 0, statusCalls = 0;
+    try {
+      di3ReadTableValues_ = function (table) {
+        return table === "Operations" ? operationRows : attemptRows;
+      };
+      di3GetOperationRecoveryPolicy_ = function () {
+        return { max_attempts: 5, retry_base_delay_ms: 1000, retry_max_delay_ms: 10000, stale_attempt_ms: 1000 };
+      };
+      di3FinishOperationAttempt_ = function () { finishCalls++; };
+      di3SetOperationStatus_ = function () { statusCalls++; };
+      var old = new Date("2026-11-30T09:00:00.000Z");
+      var now = new Date("2026-11-30T10:00:00.000Z");
+      var operation = ["OP-1", "IDEMP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED"];
+      var attempt = function (id, number) {
+        return [id, "OP-1", number, "SUPPLY_CORRECTION", "PREPARED", number === 1 ? "INITIAL" : "RECOVERY", old, "", "STARTED", "", "", "actor"];
+      };
+
+      operationRows = [operation.slice(), operation.slice()];
+      attemptRows = [attempt("ATT-1", 1)];
+      var duplicateOperation = di3ResolveStaleOperationAttempts_(null, now);
+      equal(duplicateOperation.resolved.length, 0);
+      equal(duplicateOperation.waiting[0].reason, "DUPLICATE_OPERATION_ID");
+
+      operationRows = [operation.slice()];
+      attemptRows = [attempt("ATT-1", 1), attempt("ATT-2", 2)];
+      var multipleAttempts = di3ResolveStaleOperationAttempts_(null, now);
+      equal(multipleAttempts.resolved.length, 0);
+      equal(multipleAttempts.waiting[0].reason, "MULTIPLE_INCOMPLETE_ATTEMPTS");
+
+      attemptRows = [attempt("ATT-DUP", 1), attempt("ATT-DUP", 2)];
+      var duplicateAttempt = di3ResolveStaleOperationAttempts_(null, now);
+      equal(duplicateAttempt.resolved.length, 0);
+      equal(duplicateAttempt.waiting[0].reason, "DUPLICATE_ATTEMPT_ID");
+      equal(finishCalls, 0, "ambiguous attempts must never be auto-finished");
+      equal(statusCalls, 0, "ambiguous operation state must never be transitioned");
+    } finally {
+      di3ReadTableValues_ = originals.read;
+      di3GetOperationRecoveryPolicy_ = originals.policy;
+      di3FinishOperationAttempt_ = originals.finish;
+      di3SetOperationStatus_ = originals.setStatus;
     }
   });
 
