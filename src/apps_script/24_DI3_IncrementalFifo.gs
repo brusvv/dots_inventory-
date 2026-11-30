@@ -963,6 +963,40 @@ function di3CommitFifoReplayEventsForRun_(runId) {
       replay_id: String(row[1]), fifo_run_id: String(row[4]), operation_id: String(row[5] || ""),
       scope_type: String(row[6]), scope_json: String(row[7]), input_fingerprint: String(row[8])
     };
+    var scopedProductIds = null;
+    if (context.scope_type === "PRODUCT" || context.scope_type === "PRODUCT_SET") {
+      try {
+        scopedProductIds = JSON.parse(context.scope_json);
+      } catch (scopeError) {
+        throw di3FifoReplayIntegrityError_("FifoReplayEvents: invalid product scope for replay " + replayId + ".");
+      }
+      if (!Array.isArray(scopedProductIds) || !scopedProductIds.length ||
+          scopedProductIds.some(function (id) { return !String(id || ""); }) ||
+          new Set(scopedProductIds.map(String)).size !== scopedProductIds.length) {
+        throw di3FifoReplayIntegrityError_("FifoReplayEvents: invalid or duplicate product scope for replay " + replayId + ".");
+      }
+      scopedProductIds = scopedProductIds.map(String);
+    } else if (context.scope_type !== "FULL") {
+      throw di3FifoReplayIntegrityError_("FifoReplayEvents: unsupported scope_type " + context.scope_type + " for replay " + replayId + ".");
+    }
+
+    // Do not append COMMITTED merely because the write routine returned.
+    // Re-read the active projection and prove that both allocation rows and
+    // physical lot balances equal the target snapshot recorded by PREPARED.
+    var activeAllocations = di3ReadTableValues_("StockAllocations").filter(function (allocation) {
+      return !scopedProductIds || scopedProductIds.indexOf(String(allocation[4])) >= 0;
+    }).map(function (allocation) { return allocation.slice(0, 14); });
+    var activeLots = di3ReadTableValues_("StockLots").filter(function (lot) {
+      return !scopedProductIds || scopedProductIds.indexOf(String(lot[1])) >= 0;
+    });
+    var actualAllocationFingerprint = di3BuildFifoAllocationSnapshotFingerprint_(activeAllocations);
+    var actualLotFingerprint = di3BuildFifoFingerprint_(
+      di3BuildFifoLotCacheSnapshot_(activeLots, null, null)
+    );
+    if (actualAllocationFingerprint !== String(row[10]) || actualLotFingerprint !== String(row[12])) {
+      throw di3FifoReplayIntegrityError_("FIFO replay " + replayId +
+        " target projection fingerprint mismatch; COMMITTED event was not appended.");
+    }
     di3AppendFifoReplayEvent_(context, "COMMITTED", {
       source_allocations: String(row[9]), target_allocations: String(row[10]),
       source_lots: String(row[11]), target_lots: String(row[12])
