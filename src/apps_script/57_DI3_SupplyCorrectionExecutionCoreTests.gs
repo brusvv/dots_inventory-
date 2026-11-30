@@ -599,6 +599,38 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
   });
 
 
+  test("period close blocks PREPARED, RETRYABLE and QUARANTINED supply corrections", function () {
+    var types = di3GetPeriodCloseBlockingOperationTypes_();
+    if (types.indexOf("SUPPLY_CORRECTION") === -1) throw new Error("SUPPLY_CORRECTION is missing from period-close blockers.");
+    var originalRead = di3ReadTableValues_;
+    try {
+      di3ReadTableValues_ = function (table) {
+        equal(table, "Operations");
+        return [
+          ["OP-P", "", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED"],
+          ["OP-R", "", "SUPPLY_CORRECTION", "SUPPLY", "SUP-2", "RETRYABLE"],
+          ["OP-Q", "", "SUPPLY_CORRECTION", "SUPPLY", "SUP-3", "QUARANTINED"]
+        ];
+      };
+      throws(function () { di3AssertNoPendingOperationsBeforePeriodClose_(); }, /есть незавершённые складские операции/);
+    } finally { di3ReadTableValues_ = originalRead; }
+  });
+
+  test("supply correction delegates its historical receipt date to PeriodGuard", function () {
+    var original = di3AssertPeriodOpen_;
+    var captured = null;
+    try {
+      di3AssertPeriodOpen_ = function (dateValue, label) {
+        captured = { date: new Date(dateValue).toISOString(), label: label };
+        return { allowed: true };
+      };
+      di3AssertSupplyCorrectionPeriodOpen_({ received_at: date });
+      equal(captured.date, date);
+      equal(captured.label, "Исправление поставки");
+      throws(function () { di3AssertSupplyCorrectionPeriodOpen_({ received_at: "invalid" }); }, /received_at отсутствует или некорректен/);
+    } finally { di3AssertPeriodOpen_ = original; }
+  });
+
   test("correction preview distinguishes resumable and terminal operation states", function () {
     equal(di3ResolveSupplyCorrectionPreviewOperationStatus_("COMMITTED"), "ALREADY_COMMITTED");
     equal(di3ResolveSupplyCorrectionPreviewOperationStatus_("PREPARED"), "RESUME_AVAILABLE");
