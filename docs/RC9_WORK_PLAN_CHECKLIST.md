@@ -384,3 +384,15 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [ ] Continue disposable-workbook SC-04 read-only preview and failure/recovery acceptance only after confirming the test environment and obtaining separate approval for writes.
 
 Repeated correction of a previously corrected supply remains unsupported and blocked. The ORDER_RETURN return-before-correction guard remains enabled. No runtime or workbook operation was performed in this source-only iteration.
+
+
+### Follow-up source audit — SC-04 / PeriodGuard (2026-11-30)
+
+- [x] Add `SUPPLY_CORRECTION` to PeriodGuard's pending-operation blockers so an unfinished correction prevents accounting-period close.
+- [x] Check the original receipt effective date during correction preview/preparation and again before every execution/recovery attempt.
+- [x] Add two source regressions: pending correction blocks period close; correction passes its historical receipt date to PeriodGuard.
+- [x] Extend SC-04 execution-core source suite from 31 to 33 cases.
+- [ ] Confirm full CI on exact source/test commit `a51c311b0d6b5328bdf928bfe735ec7aeca15bc8`.
+- [ ] Run PeriodGuard/correction interaction and partial-write recovery on a disposable restored workbook after separate approval for writes.
+
+Current compare against `main`: feature branch is 213 commits ahead and 2 commits behind; it remains unmerged. Review and reconcile the changed main baseline before any merge. No live workbook/runtime operation was performed.
