@@ -755,32 +755,57 @@ function di3RequeueQuarantinedOperation(operationId, confirmation, reason) {
       throw new Error("Для ручного снятия карантина требуется confirmation=RESUME_AFTER_RECONCILIATION.");
     }
     if (!why || why.length < 20) throw new Error("Укажи подробную причину сверки (не менее 20 символов).");
-    var record = di3FindRowByFirstColumn_("Operations", id);
-    if (!record) throw new Error("Операция не найдена: " + id);
+
+    var operationMatches = di3ReadRowsByColumnValues_("Operations", 0, [id]);
+    if (!operationMatches || operationMatches.length !== 1) {
+      throw new Error("Нельзя снять карантин: для operation_id " + id + " найдено строк Operations: " + (operationMatches ? operationMatches.length : 0) + ". Требуется ровно одна запись.");
+    }
+    var record = operationMatches[0];
     var status = String(record.values[5] || "");
     if (status !== "QUARANTINED") throw new Error("Ручное снятие карантина допустимо только для QUARANTINED; текущий статус: " + status);
     var registry = di3GetOperationHandlerRegistry_();
     if (typeof registry[String(record.values[2] || "")] !== "function") throw new Error("Для этой операции нет зарегистрированного обработчика восстановления.");
+
     var attempts = di3GetOperationAttemptRows_(id);
+    var seenAttemptIds = Object.create(null);
+    attempts.forEach(function (item) {
+      var attemptId = String(item.values[0] || "");
+      if (!attemptId || seenAttemptIds[attemptId]) {
+        throw new Error("Нельзя снять карантин: журнал OperationAttempts содержит пустой или повторный attempt_id.");
+      }
+      seenAttemptIds[attemptId] = true;
+    });
     if (attempts.some(function (item) { return !item.values[7] || String(item.values[8]) === "STARTED"; })) {
       throw new Error("Нельзя снимать карантин: есть незавершённая попытка. Сначала дождись stale timeout и запусти recovery.");
     }
+
     // Re-verify immutable recovery payload before changing state.
     di3ReadVerifiedOperationPayload_(record);
     var now = new Date();
     var actor = "";
     try { actor = di3SettingsActor_(); } catch (ignoreActor) {}
     var reviewId = di3MakeUuid_();
+    var existingReviewIds = di3ReadRowsByColumnValues_("OperationAttempts", 0, [reviewId]);
+    if (existingReviewIds && existingReviewIds.length) {
+      throw new Error("Нельзя снять карантин: сгенерированный review_id уже существует в OperationAttempts.");
+    }
     var auditMessage = "Manual quarantine release by " + (actor || "unknown actor") + ": " + why;
     // A review row is separate from execution attempts (attempt_number=0) and
     // starts a new bounded retry epoch without deleting earlier attempts.
-    di3AppendTableRows_("OperationAttempts", [[reviewId, id, 0, String(record.values[2] || ""),
-      "QUARANTINED", "MANUAL_REOPEN", now, now, "REQUEUE_REQUESTED", "MANUAL_REVIEW", auditMessage, actor]]);
+    var reviewValues = [reviewId, id, 0, String(record.values[2] || ""),
+      "QUARANTINED", "MANUAL_REOPEN", now, now, "REQUEUE_REQUESTED", "MANUAL_REVIEW", auditMessage, actor];
+    di3AppendTableRows_("OperationAttempts", [reviewValues]);
+    var persistedReviews = di3ReadRowsByColumnValues_("OperationAttempts", 0, [reviewId]);
+    if (!persistedReviews || persistedReviews.length !== 1) {
+      throw new Error("Не удалось однозначно подтвердить запись ручной сверки OperationAttempts для " + id + ". Статус операции не изменён.");
+    }
+    var persistedReviewValues = persistedReviews[0].values || persistedReviews[0];
+    di3AssertOperationJournalValues_(persistedReviewValues, reviewValues, "OperationAttempts manual review " + reviewId);
+
     di3SetOperationStatus_(record.row_number, "RETRYABLE", "", auditMessage);
     return { status: "REQUEUED", operation_id: id, review_id: reviewId, reason: why, actor: actor };
   });
 }
-
 function di3PromptRequeueQuarantinedOperation() {
   var ui = SpreadsheetApp.getUi();
   var idPrompt = ui.prompt("Снятие карантина", "Введи operation_id после ручной сверки складских документов и событий.", ui.ButtonSet.OK_CANCEL);
