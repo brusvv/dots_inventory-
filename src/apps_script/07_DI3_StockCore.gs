@@ -738,7 +738,13 @@ function di3GetWarehouseDashboardData(targetGrossMargin) {
   // Read once per dashboard render rather than once per product.
   var productCodeMap = di3GetProductPublicCodeMap_();
   var active = di3GetActiveRunAllocations_();
-  var lots = di3ReadTableValues_("StockLots");
+  var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
+  di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
+  var superseded = Object.create(null);
+  correctionMap.superseded_movement_ids.forEach(function (id) { superseded[String(id)] = true; });
+  var lots = di3ReadTableValues_("StockLots").filter(function (row) {
+    return !superseded[String(row[2] || "")];
+  });
   var rows = [];
   var totals = { products: products.length, stock_units: 0, known_units: 0, unknown_units: 0, known_inventory_value: 0,
     known_inventory_value_minor: 0, average_known_unit_cost: null, inventory_value: 0,
