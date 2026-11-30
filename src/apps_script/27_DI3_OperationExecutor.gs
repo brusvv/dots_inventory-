@@ -55,6 +55,21 @@ function di3BuildOperationRecord_(rowNumber, values) {
   return { row_number: Number(rowNumber), values: values.slice() };
 }
 
+function di3NormalizeOperationJournalValue_(value) {
+  return value instanceof Date ? value.toISOString() : value;
+}
+
+function di3AssertOperationJournalValues_(actual, expected, label) {
+  if (!actual || actual.length !== expected.length) {
+    throw new Error(label + ": persisted row width does not match the expected journal envelope.");
+  }
+  var normalizedActual = actual.map(di3NormalizeOperationJournalValue_);
+  var normalizedExpected = expected.map(di3NormalizeOperationJournalValue_);
+  if (JSON.stringify(normalizedActual) !== JSON.stringify(normalizedExpected)) {
+    throw new Error(label + ": persisted journal envelope does not match the expected values.");
+  }
+}
+
 function di3QuarantineOperation_(operationRecord, reason) {
   var message = String(reason || "Операция помещена в карантин.");
   var currentStatus = operationRecord && operationRecord.values ? String(operationRecord.values[5] || "") : "";
@@ -160,15 +175,38 @@ function di3RegisterPreparedOperation_(spec) {
   try { actor = di3GetActorEmail_(); } catch (ignoreActor) {}
 
   // Persist payload first. An orphan payload is harmless; PREPARED without a
-  // payload would be an unrecoverable stock/document operation.
+  // payload would be an unrecoverable stock/document operation. Verify the
+  // immutable payload before publishing the PREPARED operation row.
   di3AppendTableRows_("OperationPayloads", [[operationId, payloadJson, startedAt]]);
-  di3AppendTableRows_("Operations", [[
+  var persistedPayloads = di3ReadRowsByColumnValues_("OperationPayloads", 0, [operationId]);
+  if (!persistedPayloads || persistedPayloads.length !== 1) {
+    throw new Error("Не удалось однозначно подтвердить запись immutable payload операции " + operationId + ".");
+  }
+  var persistedPayload = persistedPayloads[0].values || persistedPayloads[0];
+  di3AssertOperationJournalValues_(persistedPayload, [operationId, payloadJson, startedAt],
+    "OperationPayloads " + operationId);
+  var verifiedPayload;
+  try {
+    verifiedPayload = JSON.parse(String(persistedPayload[1] || ""));
+  } catch (payloadParseError) {
+    throw new Error("Сохранённый immutable payload операции " + operationId + " не является корректным JSON.");
+  }
+  if (di3BuildOperationPayloadHash_(operationType, verifiedPayload) !== requestedHash) {
+    throw new Error("Хэш сохранённого immutable payload операции " + operationId + " не совпадает с регистрационным payload_hash.");
+  }
+
+  var operationValues = [
     operationId, idempotencyKey, operationType, documentType, documentId,
     "PREPARED", requestedHash, startedAt, "", "", actor
-  ]]);
-  var created = di3FindRowByFirstColumn_("Operations", operationId);
-  if (!created) throw new Error("Не удалось подтвердить создание записи Operations.");
-  return created;
+  ];
+  di3AppendTableRows_("Operations", [operationValues]);
+  var createdRows = di3ReadRowsByColumnValues_("Operations", 0, [operationId]);
+  if (!createdRows || createdRows.length !== 1) {
+    throw new Error("Не удалось однозначно подтвердить создание записи Operations для " + operationId + ".");
+  }
+  var createdValues = createdRows[0].values || createdRows[0];
+  di3AssertOperationJournalValues_(createdValues, operationValues, "Operations " + operationId);
+  return di3BuildOperationRecord_(createdRows[0].row_number, createdValues);
 }
 
 
@@ -314,9 +352,13 @@ function di3StartOperationAttempt_(operationRecord) {
     currentStatus, executionMode, startedAt, "", "STARTED", "", "", actor];
   // Audit row must be durable before the domain handler can write business data.
   di3AppendTableRows_("OperationAttempts", [values]);
-  var created = di3FindRowByFirstColumn_("OperationAttempts", attemptId);
-  if (!created) throw new Error("Не удалось подтвердить запись попытки OperationAttempts.");
-  return created;
+  var createdRows = di3ReadRowsByColumnValues_("OperationAttempts", 0, [attemptId]);
+  if (!createdRows || createdRows.length !== 1) {
+    throw new Error("Не удалось однозначно подтвердить запись попытки OperationAttempts.");
+  }
+  var createdValues = createdRows[0].values || createdRows[0];
+  di3AssertOperationJournalValues_(createdValues, values, "OperationAttempts " + attemptId);
+  return di3BuildOperationRecord_(createdRows[0].row_number, createdValues);
 }
 
 function di3FinishOperationAttempt_(attemptRecord, resultStatus, error) {
@@ -329,7 +371,10 @@ function di3FinishOperationAttempt_(attemptRecord, resultStatus, error) {
   values[8] = String(resultStatus || "UNKNOWN");
   values[9] = error ? di3GetOperationErrorClass_(error) : "";
   values[10] = error ? String(error.message || error) : "";
-  di3GetSheetOrThrow_("OperationAttempts").getRange(attemptRecord.row_number, 1, 1, values.length).setValues([values]);
+  var sheet = di3GetSheetOrThrow_("OperationAttempts");
+  sheet.getRange(attemptRecord.row_number, 1, 1, values.length).setValues([values]);
+  var persisted = sheet.getRange(attemptRecord.row_number, 1, 1, values.length).getValues()[0];
+  di3AssertOperationJournalValues_(persisted, values, "OperationAttempts " + String(values[0]));
   return { attempt_id: String(values[0]), result_status: values[8] };
 }
 
