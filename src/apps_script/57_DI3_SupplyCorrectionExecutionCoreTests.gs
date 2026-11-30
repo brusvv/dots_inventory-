@@ -643,6 +643,45 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     equal(di3ResolveSupplyCorrectionPreviewOperationStatus_(""), "BLOCKED");
   });
 
+  test("operation status transitions require complete read-back and remain retryable after a lost write", function () {
+    var originalGetSheet = di3GetSheetOrThrow_;
+    var stored = ["PREPARED", "HASH-1", new Date("2026-11-30T10:00:00.000Z"), "", "", "actor@example.test"];
+    var persistWrites = false;
+    var fakeSheet = {
+      getRange: function (row, column, rows, columns) {
+        equal(row, 2); equal(column, 6); equal(rows, 1); equal(columns, 6);
+        return {
+          getValues: function () { return [stored.slice()]; },
+          setValues: function (values) {
+            if (persistWrites) stored = values[0].slice();
+          }
+        };
+      }
+    };
+    try {
+      di3GetSheetOrThrow_ = function (name) {
+        equal(name, "Operations");
+        return fakeSheet;
+      };
+      var committedAt = new Date("2026-11-30T10:05:00.000Z");
+      throws(function () {
+        di3SetOperationStatus_(2, "COMMITTED", committedAt, "");
+      }, /не удалось подтвердить сохранение status envelope/);
+      equal(stored[0], "PREPARED", "lost write must not advance durable status");
+
+      persistWrites = true;
+      di3SetOperationStatus_(2, "COMMITTED", committedAt, "");
+      equal(stored[0], "COMMITTED");
+      equal(stored[1], "HASH-1", "payload hash must be preserved");
+      equal(stored[2].toISOString(), "2026-11-30T10:00:00.000Z", "started_at must be preserved");
+      equal(stored[3].toISOString(), committedAt.toISOString());
+      equal(stored[4], "");
+      equal(stored[5], "actor@example.test", "initiator must be preserved");
+    } finally {
+      di3GetSheetOrThrow_ = originalGetSheet;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction execution core tests failed: " + JSON.stringify(failed));
   return report;
