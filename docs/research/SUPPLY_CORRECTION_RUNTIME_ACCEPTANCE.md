@@ -8,8 +8,8 @@ Scope: SC-01 through SC-04 on a restored, disposable Apps Script + Google Sheets
 
 1. Create a new disposable copy from a verified backup. Do not use the original workbook.
 2. Confirm the spreadsheet ID is different from the working/production spreadsheet ID. Record the disposable ID in the test record only.
-3. Restore the exact source branch `feature/order-product-lifecycle-compare-preview` at the commit under test. Do not combine source files from different commits.
-4. Confirm the complete Apps Script project source was copied, including modules `47–60`, schema registry, operation executor and FIFO modules. Run the source syntax/quality workflows for the exact commit.
+3. Restore the exact source branch `feature/supply-correction-dev-port` at the exact commit under test. Do not combine source files from different commits.
+4. Confirm the complete Apps Script project source was copied, including Supply Correction modules `48–61`, the ported schema registry, operation executor and FIFO modules, plus all shared supply changes included in the tested commit. Run the source syntax/quality workflows for that exact commit.
 5. Record the workbook timezone, v4 schema headers, `fifo_state_version`, `fifo_ledger_sequence_cursor`, current maximum `ledger_sequence`, and current pending-operation/FIFO-run state.
 6. Verify there are no pending stock operations or unfinished FIFO runs. If there are, stop and resolve them using the existing recovery procedure before starting this test.
 7. Take a fresh backup of the disposable copy and verify its read-back. Preserve the pre-test backup and do not overwrite it during the test series.
@@ -190,3 +190,15 @@ For every test, record:
 SC-04 is accepted only when the read-only probe passes, all required failure/recovery cases pass, all financial/stock/order assertions pass, and the exact source/test commit has green quality-gates, release-pipeline and package workflows; subsequent documentation-only commits must also pass their applicable workflows.
 
 **No live supply correction, PR merge, deployment or release is authorized by this runbook.** Supply #17 remains unchanged until runtime acceptance is complete and the user separately approves the exact mutating request.
+
+
+## 9. Port-branch baseline and current source evidence
+
+The active integration target is `feature/supply-correction-dev-port` → `dev` (PR #17). The runtime copy must use the exact tested commit from this port branch; do not restore the earlier `feature/order-product-lifecycle-compare-preview` source branch, because the port includes additional shared supply changes and updated module numbering.
+
+At the time of this runbook update, the source baseline is `736a6d62cd828f2815b667bd9b275bf89a7901c5`. Its exact-head GitHub Actions results are:
+- Apps Script Quality Gates: run 952 — PASS.
+- Release Pipeline checks: run 1083 — PASS.
+- Package Dots Inventory v4 installation bundle: run 854 — PASS.
+
+This source evidence does not constitute runtime acceptance. Because this runbook change creates a new commit, rerun the applicable workflows on the resulting exact branch HEAD before treating it as the release candidate. PR #17 remains Draft until independent source review and disposable-workbook runtime acceptance are complete.
