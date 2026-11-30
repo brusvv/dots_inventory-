@@ -1,6 +1,10 @@
 # Apps Script source inventory
 
-The base `.gs` modules came from the supplied `40.rar`. The current working tree contains 61 Apps Script modules (39 base modules + UX regression modules 39–41 + Finance schema test module 42 + GitHub release/deployment modules 43–47 + Supply Correction modules 48–61), 7 runtime probes and source patches UX-01–UX-10, commission payer/schema v3, business-date/schema v4, F-01 and static hardening F-03/F-04/F-05/F-09/F-11/F-13/F-15/F-16/F-18. GitHub release modules implement D-03 through D-06 at source level; D-07 runtime acceptance remains NOT RUN. Consult the patch logs and runtime acceptance runbook for exact scopes and limitations. Numeric gap `06` is present in the source naming sequence; no module `06_*.gs` was included in this upload. This repository does not infer whether that gap is intentional.
+This index describes the `dev` source tree. At the current dev baseline it contains **48 Apps Script modules** and **11 runtime probes**. The grid-safety integration check is kept outside the production source set under `runtime/probes/active/`; the GitHub install lifecycle fixture remains in source intentionally because it is part of complete-file-set updater acceptance.
+
+A separate branch, `feature/supply-correction-fifo-replay`, contains an additional Supply Correction implementation line with its own module numbering (47–60). Those modules are **not present in dev** and are listed in a separate section below. Do not combine the two module inventories or copy modules across branches without reconciling the overlapping module numbers and exact source dependencies.
+
+The base `.gs` modules originated from the supplied `40.rar`; current source facts must always be checked against the exact branch HEAD. This repository does not infer whether a numeric gap in module names is intentional.
 
 | Module | Role inferred from module name/content |
 |---|---|
@@ -29,7 +33,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `22_DI3_MenuAndFilterUtils.gs` | Menus, filters and shared UI helpers |
 | `23_DI3_PeriodGuard.gs` | Financial period guard |
 | `24_DI3_IncrementalFifo.gs` | Incremental/full FIFO projections, F-06 archive/recovery; verifies FIFO run-record persistence, replay event persistence and active allocation/lot target fingerprints before COMMITTED |
-| `25_DI3_GridSafetyTests.gs` | Grid safety tests |
+| — | Grid safety runtime probe was moved out of the production source set to `runtime/probes/active/DI3_GRID_SAFETY_RUNTIME_PROBE.gs`; it creates and deletes a temporary real Sheets tab and is not a unit-test module. |
 | `26_DI3_EventDispatcher.gs` | Unified event dispatcher |
 | `27_DI3_OperationExecutor.gs` | Operation registry, immutable payload, retry/recovery; 45,000-character fail-closed payload-size guard |
 | `28_DI3_InstallationPreflight.gs` | Installation preflight, including V3_Orders v2→v3 migration validation |
@@ -53,19 +57,26 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `46_DI3_GitHubCodeRollback.gs` | D-06 verified Apps Script source rollback from a matching Drive backup while preserving the target manifest |
 | `47_DI3_GitHubInstallLifecycleProbe.gs` | D-09 read-only runtime fixture: reports installed probe revision and Script ID for create/update/cancel acceptance |
 
-| `48_DI3_SupplyCorrection.gs` | SC-01 read-only audit of original receipt-to-ledger/detail/lot/FIFO mapping; read-only product index for correction preview |
-| `49_DI3_SupplyCorrectionTests.gs` | SC-01 source-audit regression tests |
-| `50_DI3_SupplyCorrectionRelations.gs` | SC-02 append-only correction relation journal; verifies every requested event and global sequence uniqueness after append before advancing |
-| `51_DI3_SupplyCorrectionRelationTests.gs` | SC-02 relation lifecycle/integrity tests, including partial append detection and retry (16 cases) |
-| `52_DI3_SupplyCorrectionFifoPreview.gs` | SC-03 candidate FIFO preview and effective event snapshot |
-| `53_DI3_SupplyCorrectionFifoPreviewTests.gs` | SC-03 candidate preview tests |
-| `54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO stream integration for REPLACE / REMOVE / ADD; replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity without mutating persisted rows |
-| `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO stream, source-order aliases, correction fingerprint and operation-scoped FULL replay recovery regressions |
-| `56_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 staged source rows and correction cost history; verifies every ProductCostHistory source_key and payload row after append |
-| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, return guard, retry-safe register refresh and partial cost-history append recovery tests (29 cases; 8 return-guard cases) |
-| `58_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview, explicit mutating entry point and fail-closed ORDER_RETURN source-lot preflight |
-| `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction |
-| `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests |
-| `61_DI3_SupplyCorrectionRuntimeProbe.gs` | All-sheet read-only preview runtime probe; does not commit corrections |
 
-Additional local tools: `tools/run_supply_domain_tests.js` runs supply lifecycle, full-edit and SC-01–SC-04 source regression suites; `tools/run_finance_schema_tests.js` runs the Finance schema suite; `tools/run_github_deployment_manager_tests.js` runs the D-03–D-06 updater/backup/preview/install/rollback source regression suite. `tools/run_order_domain_tests.js`, `tools/run_supply_workspace_ux_tests.js`, `tools/run_system_safety_ux_tests.js`, `tools/run_catalog_order_ux_tests.js` and `tools/run_warehouse_dashboard_tests.js` are source-only regression runners.
+## Supply Correction feature branch — separate source line
+
+The following modules were observed on `feature/supply-correction-fifo-replay` (tree checked separately). They are not in the `dev` source set and use module numbers that overlap with the GitHub updater fixture in `dev`.
+
+| Module on feature branch | Role recorded in the earlier inventory |
+|---|---|
+| `47_DI3_SupplyCorrection.gs` | SC-01 read-only audit of original receipt-to-ledger/detail/lot/FIFO mapping; read-only product index for correction preview. |
+| `48_DI3_SupplyCorrectionTests.gs` | SC-01 source-audit regression tests. |
+| `49_DI3_SupplyCorrectionRelations.gs` | SC-02 append-only correction relation journal; verifies every requested event and global sequence uniqueness after append before advancing. |
+| `50_DI3_SupplyCorrectionRelationTests.gs` | SC-02 relation lifecycle/integrity tests, including partial append detection and retry. |
+| `51_DI3_SupplyCorrectionFifoPreview.gs` | SC-03 candidate FIFO preview and effective event snapshot. |
+| `52_DI3_SupplyCorrectionFifoPreviewTests.gs` | SC-03 candidate preview tests. |
+| `53_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO stream integration for REPLACE / REMOVE / ADD. |
+| `54_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO stream, source-order aliases, correction fingerprint and operation-scoped FULL replay recovery regressions. |
+| `55_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 staged source rows and correction cost history. |
+| `56_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, return guard, retry-safe register refresh and partial cost-history append recovery tests. |
+| `57_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview, explicit mutating entry point and fail-closed ORDER_RETURN source-lot preflight. |
+| `58_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction. |
+| `59_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests. |
+| `60_DI3_SupplyCorrectionRuntimeProbe.gs` | All-sheet read-only preview runtime probe; does not commit corrections. |
+
+Additional local tools: `tools/run_core_domain_tests.js` runs the previously uninvoked pure suites in modules 05, 13, 14 and 37; `tools/run_fifo_replay_tests.js` runs Stock Core/FIFO tests; `tools/run_order_domain_tests.js` runs order-domain tests; `tools/run_historical_supply_tests.js` runs historical supply unit tests; `tools/run_historical_supply_batch_import_tests.js` validates the read-only staging fixture; `tools/run_supply_workspace_ux_tests.js`, `tools/run_catalog_order_ux_tests.js`, `tools/run_system_safety_ux_tests.js`, `tools/run_warehouse_dashboard_tests.js` and `tools/run_finance_schema_tests.js` run their corresponding source-level suites. Updater and release tests are maintained in their dedicated runners.
