@@ -425,3 +425,15 @@ Current compare against `main` (after this source/test and documentation work): 
 - [x] Add regression for a write that acknowledges without persistence, successful retry, and duplicate target rows; FIFO/StockCore suite passes 53/53.
 - [x] Exact source/test commit `0e5ba24e5475f75a187f2b4b59ca62b2b44bd1c0`: Apps Script quality gates, Release pipeline checks and installation package build all PASS.
 - [ ] Verify partial `FifoProductState` updates/appends and recovery on a disposable restored workbook.
+
+
+
+### Follow-up source audit — FIFO commit-marker persistence (2026-11-30)
+
+- [x] Verify `fifo_ledger_sequence_cursor` by reading AppMeta back after the setter; fail closed if the stored sequence differs.
+- [x] Verify FifoAllocationRuns status, committed timestamp, allocation count and error text after every status write.
+- [x] Add lost-write-acknowledgement regressions for cursor and run-status persistence; FIFO/StockCore suite increased to 55/55.
+- [x] Confirm operation-backed empty-tail recovery can reuse its saved scope after cursor advance (existing regression retained).
+- [x] Exact source/test commit `aa977227119a1aad216e5c42fd0bacedf31c8fba`: Apps Script quality gates, Release pipeline checks and installation package build all PASS.
+- [ ] On a disposable restored workbook, interrupt after cursor write and between replay COMMITTED event / run status update; verify recovery end-to-end without duplicate allocations, cost snapshots or ledger movements.
+- [ ] Keep ORDER_RETURN correction guard enabled and repeated-correction guard in place until runtime acceptance is approved and completed.
