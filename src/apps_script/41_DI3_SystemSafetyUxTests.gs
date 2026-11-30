@@ -821,20 +821,25 @@ function di3RunSystemSafetyUxUnitTests() {
 
 
   test("F-14 ScriptLock helper serializes nested work, flushes before release and releases after errors", function () {
-    var originalGetScriptLock = LockService.getScriptLock;
-    var originalFlush = SpreadsheetApp.flush;
+    var runtimeGlobal = globalThis;
+    var hadLockService = Object.prototype.hasOwnProperty.call(runtimeGlobal, "LockService");
+    var originalLockService = runtimeGlobal.LockService;
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(runtimeGlobal, "SpreadsheetApp");
+    var originalSpreadsheetApp = runtimeGlobal.SpreadsheetApp;
+    var spreadsheetApp = originalSpreadsheetApp || {};
+    var originalFlush = spreadsheetApp.flush;
     var originalDepth = DI3_SCRIPT_LOCK_DEPTH_;
     var events = [];
     try {
-      DI3_SCRIPT_LOCK_DEPTH_ = 0;
-      LockService.getScriptLock = function () {
+      runtimeGlobal.LockService = { getScriptLock: function () {
         events.push("getScriptLock");
         return {
           tryLock: function (timeout) { events.push("tryLock:" + timeout); return true; },
           releaseLock: function () { events.push("releaseLock"); }
         };
       };
-      SpreadsheetApp.flush = function () { events.push("flush"); };
+      runtimeGlobal.SpreadsheetApp = spreadsheetApp;
+      spreadsheetApp.flush = function () { events.push("flush"); };
 
       di3WithLock_(function () {
         events.push("outer");
@@ -854,7 +859,7 @@ function di3RunSystemSafetyUxUnitTests() {
       equal(DI3_SCRIPT_LOCK_DEPTH_, 0, "lock depth must reset after errors");
 
       events = [];
-      LockService.getScriptLock = function () {
+      runtimeGlobal.LockService.getScriptLock = function () {
         events.push("getScriptLock");
         return {
           tryLock: function (timeout) { events.push("tryLock:" + timeout); return false; },
@@ -871,8 +876,14 @@ function di3RunSystemSafetyUxUnitTests() {
         "failed acquisition must not flush or release an unacquired lock");
       equal(DI3_SCRIPT_LOCK_DEPTH_, 0, "lock depth must remain clear after acquisition failure");
     } finally {
-      LockService.getScriptLock = originalGetScriptLock;
-      SpreadsheetApp.flush = originalFlush;
+      if (hadLockService) runtimeGlobal.LockService = originalLockService;
+      else delete runtimeGlobal.LockService;
+      if (hadSpreadsheetApp) {
+        originalSpreadsheetApp.flush = originalFlush;
+        runtimeGlobal.SpreadsheetApp = originalSpreadsheetApp;
+      } else {
+        delete runtimeGlobal.SpreadsheetApp;
+      }
       DI3_SCRIPT_LOCK_DEPTH_ = originalDepth;
     }
   });
