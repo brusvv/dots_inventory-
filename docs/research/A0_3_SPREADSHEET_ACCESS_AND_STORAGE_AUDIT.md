@@ -16,19 +16,19 @@ This pass extends the AST analyzer to identify:
 - common sheet read, write, and formatting methods;
 - direct calls through Apps Script service globals.
 
-The scan covers all 48 `.gs` files in `src/apps_script`. The report separates application source from files named as tests. No spreadsheet was opened or queried.
+The scan covers all 48 `.gs` files in `src/apps_script`: 35 application candidates, 12 test modules, and one D-09 runtime probe. The report separates all three source roles; the probe has no sheet/range calls. No spreadsheet was opened or queried.
 
 ## 2. Verified inventory
 
 ### 2.1 Storage and range access
 
-| Metric | Total | Application source | Test source |
+| Metric | Total | Application source | Test source | Runtime probe |
 |---|---:|---:|---:|
 | Recognized table-helper call sites | 365 | 359 | 6 |
 | `getSheetByName` calls | 118 | 118 | 0 |
 | `getRange` calls | 1,005 | 1,005 | 0 |
 | Common sheet read/write/format method calls | 1,482 | 1,482 | 0 |
-| Apps Script service calls | 211 | 211 | 0 |
+| Apps Script service calls | 211 | 210 | 0 | 1 |
 
 Among the 1,005 `getRange` calls:
 - 590 use a literal A1-style range string;
@@ -92,7 +92,7 @@ The scanner also sees dynamic arguments named `name` (13 calls) and `sheetName` 
 
 ## 3. Apps Script service footprint
 
-The 211 direct service-global calls are distributed as follows:
+The 211 direct service-global calls are distributed as follows. The `ScriptApp` total includes 16 application calls and one call from the D-09 probe:
 
 | Service global | Call sites |
 |---|---:|
