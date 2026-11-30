@@ -682,6 +682,34 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }
   });
 
+  test("correction effective-map fingerprint must be persisted before operation completion", function () {
+    var originalSet = di3SetAppMetaValue_;
+    var originalGet = di3GetAppMetaValue_;
+    var persisted = "";
+    var shouldPersist = false;
+    try {
+      di3SetAppMetaValue_ = function (key, value) {
+        equal(key, "fifo_supply_correction_fingerprint");
+        if (shouldPersist) persisted = String(value);
+      };
+      di3GetAppMetaValue_ = function (key) {
+        equal(key, "fifo_supply_correction_fingerprint");
+        return persisted;
+      };
+      throws(function () {
+        di3SetSupplyCorrectionEffectiveMapFingerprint_("FP-1");
+      }, /не удалось подтвердить сохранение effective movement map fingerprint/);
+      shouldPersist = true;
+      equal(di3SetSupplyCorrectionEffectiveMapFingerprint_("FP-1"), "FP-1");
+      throws(function () {
+        di3SetSupplyCorrectionEffectiveMapFingerprint_("");
+      }, /fingerprint is empty/);
+    } finally {
+      di3SetAppMetaValue_ = originalSet;
+      di3GetAppMetaValue_ = originalGet;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction execution core tests failed: " + JSON.stringify(failed));
   return report;
