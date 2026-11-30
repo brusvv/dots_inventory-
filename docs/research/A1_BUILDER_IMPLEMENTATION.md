@@ -53,7 +53,7 @@ The builder intentionally does not enforce function-call SCCs or strict layer ru
 
 ### Quality gates
 
-[GitHub Actions run 46518662222](https://github.com/brusvv/dots_inventory-/actions/runs/46518662222) passed:
+[GitHub Actions run 46518834075](https://github.com/brusvv/dots_inventory-/actions/runs/46518662222) passed:
 - Apps Script syntax checks;
 - AST analyzer tests and full source graph;
 - seven bundle-builder regression tests;
@@ -75,7 +75,7 @@ The candidate, bundle manifest and source map are uploaded as the `di3-apps-scri
 
 ### Installation package
 
-[GitHub Actions run 46518662332](https://github.com/brusvv/dots_inventory-/actions/runs/46518662332) passed and produced the `DotsInventory-v4-installation` ZIP artifact.
+[GitHub Actions run 46518834351](https://github.com/brusvv/dots_inventory-/actions/runs/46518662332) passed and produced the `DotsInventory-v4-installation` ZIP artifact.
 
 The package now separates:
 - `Apps_Script/` — production-only candidate bundle and its manifest/source map;
@@ -84,7 +84,7 @@ The package now separates:
 - `Runtime_Probes/` — other runtime probes;
 - `QA_Tools/` — Node tooling and runners.
 
-The package workflow is being hardened with explicit assertions that the production folder contains exactly one `.gs` candidate, the QA folder contains 12 test modules, and the D-09 fixture is outside the production folder.
+The package workflow now asserts that `Apps_Script/` contains exactly one `.gs` candidate, `QA_Tools/Apps_Script_Tests/` contains 12 test modules, and the D-09 fixture is outside the production folder. These assertions passed in the package run.
 
 ## 5. Important limitation
 
