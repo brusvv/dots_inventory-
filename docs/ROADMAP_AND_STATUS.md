@@ -1290,3 +1290,20 @@ Exact source/test commit: `a51c311b0d6b5328bdf928bfe735ec7aeca15bc8`; SC-04 exec
 ### Follow-up source audit — PackVariants projection read-back (2026-11-30)
 
 The final SC-04 projection step, `di3ReconcileCurrentPackVariantsForProducts_()`, previously wrote current-facility flags and returned without confirming that the affected `PackVariants.is_current` values matched the latest received-supply selection. A failed or incomplete range write could therefore leave the operation's mutable catalogue projection stale even though the handler proceeded toward COMMITTED. The function now reloads the PackVariants index after applying updates and verifies the expected current flag for every variant belonging to an affected product. Missing or stale rows fail closed; a retry recomputes the same target and can finish the remaining projection. Added a regression simulating a write that reports success but does not persist its rows. The PackVariants source test suite now contains 20 cases. Exact source/test commit: `4a3d98b21e6beca63cfa63ade9c1cf5cfe804c42`. CI for this exact commit has not been confirmed; the available GitHub status and workflow-run lookups returned no records. Do not treat the regression as executed or passed. This is source-level work only; runtime acceptance remains NOT RUN.
+
+
+### Follow-up source audit — order FIFO financial projection read-back (2026-11-30)
+
+`di3RefreshAllOrderFifoSnapshots_()` is part of the FIFO replay path and recalculates order-line COGS from the active `StockAllocations`. It previously appended `OrderCostSnapshots`, updated `V3_OrderItems`, and updated `V3_Orders` without independently confirming persistence. A partial/lost-acknowledgement write could therefore leave the immutable financial history or one of the mutable projections stale even though the FIFO replay continued.
+
+The function now reads back and verifies each expected full row after:
+
+- appending immutable `OrderCostSnapshots` rows by unique `snapshot_id`;
+- updating affected `V3_OrderItems` rows by `order_item_id`;
+- updating affected `V3_Orders` rows by `order_id`.
+
+The verifier rejects missing, duplicate, or content-mismatched rows. It compares normalized cell values (including Date values) without depending on Apps Script-only crypto APIs. On retry, already-persisted cost snapshots become the latest versions, so unchanged lines are not appended again; missing snapshots and mutable projection rows are completed idempotently. Added a regression covering successful read-back and missing, duplicate and altered rows.
+
+The first CI attempt exposed a test-runner dependency on `Utilities.computeDigest`; the verifier was made runtime-portable. A subsequent attempt exposed an older repeated-correction regression whose fixture supplied an empty replacement list and therefore failed earlier validation. The fixture now supplies one valid-shaped line so the test reaches the intended repeated-correction guard. Exact source/test commit `d7b16c0fbdfd9d1501aafde48b3f20ac23f6fb5a` passed all three push workflows: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46365265930), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46365265919), and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46365265937). Quality gates: syntax 71/71 modules, FIFO replay 52/52, order domain 27/27, Supply Workspace UX 17/17, supply-domain/correction 202/202 across 12 suites (including SC-04 execution core 33/33 and PackVariants 20/20), historical supply 12/12, catalog/order UX 19/19, system safety 40/40, warehouse dashboard 11/11, finance schema 4/4, and snapshot auditor 8/8. Release pipeline and package build also passed.
+
+This remains source-level acceptance. It does not prove Google Sheets multi-range write atomicity or actual interruption recovery. No live workbook or Apps Script runtime was touched; disposable-workbook runtime acceptance remains open.
