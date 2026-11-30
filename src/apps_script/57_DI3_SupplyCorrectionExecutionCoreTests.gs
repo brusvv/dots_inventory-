@@ -1105,6 +1105,11 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       allow_pending_fifo_tail: true, expected_tail_movements: expected
     });
     equal(recovery.status, "READY", "exact immutable replacement tail may be resumed");
+    var partialTail = di3BuildSupplyCorrectionPrerequisiteAudit_(names, headers, meta, {
+      max_sequence: 101,
+      rows: [{ movement_id: "MOVE-A", product_id: "P1", sequence: 101 }]
+    }, { allow_pending_fifo_tail: true, expected_tail_movements: expected });
+    equal(partialTail.status, "READY", "partial append of an expected replacement batch may be resumed");
     var foreignTail = di3BuildSupplyCorrectionPrerequisiteAudit_(names, headers, meta, {
       max_sequence: 102,
       rows: [
