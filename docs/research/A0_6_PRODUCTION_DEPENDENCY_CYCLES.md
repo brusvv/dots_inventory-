@@ -8,6 +8,8 @@ Status: direct identifier-call graph split by application/test source; productio
 
 ## 1. Scope and graph semantics
 
+**Source-role correction:** the original A0.6 graph run counted the D-09 probe among 36 non-test files. A0.9 reclassifies it separately as a probe, yielding 35 application candidates / 12 tests / 1 probe. The probe has no direct cross-file function-call edge, so the 222 application file-pair edges and both SCC memberships are unchanged.
+
 This pass builds a file-level graph from the AST-resolved direct identifier-call edges:
 - nodes are `.gs` source files;
 - an edge `A -> B` exists when a function in file A directly calls a global function declared in file B;
