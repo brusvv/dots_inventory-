@@ -1043,7 +1043,12 @@ function di3CreateFifoRun_(reason, ledgerCount, allocationCount, productCount, o
   var row = [runId, sequence, "PREPARED", reason || "INCREMENTAL_FIFO", new Date(), "",
     ledgerCount, allocationCount, productCount, "", operationId, replayId, scopeType, scopeJson, inputFingerprint];
   di3AppendTableRows_("FifoAllocationRuns", [row]);
-  return { run_id: runId, run_sequence: sequence, row_number: sheet.getLastRow(), created_at: row[4],
+  var verifiedRunRows = di3ReadRowsByColumnValue_("FifoAllocationRuns", 0, runId);
+  if (verifiedRunRows.length !== 1 ||
+      di3BuildFifoFingerprint_(verifiedRunRows[0].values) !== di3BuildFifoFingerprint_(row)) {
+    throw di3FifoReplayIntegrityError_("FifoAllocationRuns: не удалось однозначно подтвердить сохранение run " + runId + ".");
+  }
+  return { run_id: runId, run_sequence: sequence, row_number: verifiedRunRows[0].row_number || sheet.getLastRow(), created_at: row[4],
     operation_id: operationId, replay_id: replayId, scope_type: scopeType, scope_json: scopeJson,
     input_fingerprint: inputFingerprint };
 }
