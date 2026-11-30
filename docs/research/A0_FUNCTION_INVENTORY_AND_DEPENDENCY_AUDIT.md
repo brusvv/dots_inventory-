@@ -361,11 +361,15 @@ Large source files should be reviewed first, but size alone must not determine m
 - [ ] Identify dependency cycles and forbidden layer calls mechanically.
 - [ ] Compare this `dev` inventory with the selected feature branch before A9; do not assume the compare-preview file/function list is already present on dev.
 
-## 10. Supply Correction research boundary
+## 10. A0.2 continuation
+
+The follow-up analysis of mutable global state, dynamic dispatch, operation-handler registries, inline HtmlService RPCs, and all test-runner source-loading behavior is recorded separately in [A0.2 — Global state, dynamic dispatch and test-runner audit](./A0_2_GLOBAL_STATE_AND_TEST_RUNNER_AUDIT.md). The existing A0 function inventory is retained as the direct-call baseline.
+
+## 11. Supply Correction research boundary
 
 The existing `SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md` is intentionally not modified by this audit. Any future clarification or updated comparison must be recorded in a separate research document and cross-linked from the research index only after review.
 
-## 11. Safety boundary
+## 12. Safety boundary
 
 This audit was read-only. It did not:
 - edit production Apps Script source;
