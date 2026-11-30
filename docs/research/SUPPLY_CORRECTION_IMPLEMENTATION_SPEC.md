@@ -1,7 +1,7 @@
 # SUPPLY_CORRECTION implementation specification
 
 Status: SC-01, SC-02, SC-03 and the source implementation of SC-04 are implemented and source-CI-covered. Bound-workbook runtime acceptance remains pending; no received supply has been corrected.
-Branch: `feature/order-product-lifecycle-compare-preview`
+Branch: `feature/supply-correction-dev-port`
 Date: 2026-11-28
 
 ## 1. Purpose
