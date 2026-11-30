@@ -430,12 +430,11 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
         return [];
       };
       di3BuildOperationPayloadHash_ = function () { return "HASH-1"; };
-      var report = di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_([
-        { movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }
-      ]);
-      equal(report.status, "READY");
-      equal(report.return_lines.length, 1);
-      equal(report.return_lines[0].lot_id, "RETURN-LOT-1");
+      throws(function () {
+        di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_([
+          { movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }
+        ]);
+      }, /ещё не подключён ко всем FIFO replay\/recovery\/read-model путям/);
       equal(calls.map(function (call) { return call[1]; }).join(","), "Operations,OperationPayloads,StockLedger,StockMovementDetails,V3_OrderItems,StockLots");
     } finally {
       di3ReadRowsByColumnValue_ = originalFind;
