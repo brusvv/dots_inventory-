@@ -99,7 +99,18 @@ Runtime probes are temporary diagnostic assets, not production modules. Read [RU
 
 ## CI coverage note
 
-The `.github/workflows/quality-gates.yml` workflow now includes `dev` in both push and pull-request branch filters. It runs the core foundation/catalog/supply/full-edit runner and the historical-supply staging validator in addition to the existing suites. A workflow run must still be checked for the exact commit; the presence of a trigger is not evidence that a run passed.
+The `.github/workflows/quality-gates.yml` workflow now includes `dev` in both push and pull-request branch filters. The `release-pipeline-tests.yml` workflow also includes `dev`, so release-contract and updater regressions are checked there. Both workflows include the core foundation/catalog/supply/full-edit runner and the historical-supply staging validator. A workflow run must still be checked for the exact commit; the presence of a trigger is not evidence that a run passed.
+
+## Latest dev source verification
+
+The quality-gates workflow passed on source/test commit [`18a6f9f94cbb22f2fabda1e1c3e3aa5e11b3ba12`](https://github.com/brusvv/dots_inventory-/commit/18a6f9f94cbb22f2fabda1e1c3e3aa5e11b3ba12): [GitHub Actions run 46356417915](https://github.com/brusvv/dots_inventory-/actions/runs/46356417915).
+
+- Syntax: 61 `.gs` files across application source, runtime probes and staging.
+- Snapshot auditor: 8/8.
+- Newly covered pure suites: core foundation 13, catalog/supply 12, receiving 17, full supply edit 22 (64 total).
+- Historical batch staging: 11/11 fail-closed source checks.
+- Existing regression runners: FIFO 46, order 26, supply workspace 17, historical supply 12, catalog/order UX 19, system safety 39, warehouse dashboard 12, finance 4.
+- All steps passed. This is source/Node/CI evidence only; it does not establish live Apps Script, Sheets, Drive, LockService or visual dashboard acceptance.
 
 ## Source of truth for run results
 
