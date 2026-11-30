@@ -100,9 +100,9 @@ function di3BuildSupplyCorrectionPrerequisiteAudit_(sheetNames, headersByName, a
     });
     if (recovery.allow_pending_fifo_tail !== true || !expectedLines.length) {
       issues.push("FIFO projection отстаёт от StockLedger: cursor " + cursor + ", max sequence " + maxSequence + ". Сначала восстанови/синхронизируй FIFO.");
-    } else if (tailRows.length !== expectedLines.length ||
+    } else if (tailRows.length > expectedLines.length ||
         Object.keys(expectedByMovement).length !== expectedLines.length) {
-      issues.push("Непроигранный FIFO tail не совпадает по размеру с replacement payload корректировки.");
+      issues.push("Непроигранный FIFO tail больше или неоднозначен относительно replacement payload корректировки.");
     } else {
       tailRows.forEach(function (row) {
         var expected = expectedByMovement[String(row.movement_id || "")];
