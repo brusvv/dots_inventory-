@@ -220,9 +220,27 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
 
       var ledgerRows = ledgerByMovement[movementId] || [];
       var detailRows = detailByMovement[movementId] || [];
+      var sourceLot = sourceLots[sourceLotId];
+      if (sourceLot && String(sourceLot.product_id) !== productId) {
+        throw new Error("Supply correction return guard: source lot/product identity mismatch for " + movementId + ".");
+      }
       if (status !== "COMMITTED") {
         if (ledgerRows.length || detailRows.length) {
           throw new Error("Supply correction return guard: non-COMMITTED ORDER_RETURN " + operationId + " has persisted movement rows.");
+        }
+        // A rejected return cannot be resumed. Any other nonterminal state can
+        // still commit its immutable (possibly stale-cost) payload after correction.
+        if (status !== "REJECTED" && sourceLot) {
+          conflicts.push({
+            return_movement_id: movementId,
+            order_id: String(payload.order_id),
+            order_item_id: itemId,
+            dispatch_movement_id: dispatchId,
+            source_lot_id: sourceLotId,
+            product_id: productId,
+            quantity: quantity,
+            operation_status: status
+          });
         }
         return;
       }
@@ -238,11 +256,7 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
         throw new Error("Supply correction return guard: committed ORDER_RETURN linkage is inconsistent for " + movementId + ".");
       }
       checked++;
-      var sourceLot = sourceLots[sourceLotId];
       if (!sourceLot) return;
-      if (String(sourceLot.product_id) !== productId) {
-        throw new Error("Supply correction return guard: source lot/product identity mismatch for " + movementId + ".");
-      }
       conflicts.push({
         return_movement_id: movementId,
         order_id: String(payload.order_id),
