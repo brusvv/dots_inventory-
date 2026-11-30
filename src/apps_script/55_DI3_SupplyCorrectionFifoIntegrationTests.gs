@@ -323,6 +323,7 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     var effectiveLot = lot("REPLACEMENT-LOT", "P1", "REPLACEMENT-MOVE", 8, 6.17, dispatchAt, dispatchAt);
     effectiveLot._di3FifoOrderLotId = "SOURCE-LOT";
     var line = {
+      return_operation_id: "RETURN-OP",
       movement_id: "RETURN-MOVE", lot_id: "RETURN-LOT",
       original_dispatch_movement_id: "DISPATCH-1",
       source_lot_id: "SOURCE-LOT", product_id: "P1", quantity: qty,
