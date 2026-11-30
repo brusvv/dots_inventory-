@@ -275,7 +275,10 @@ function di3SelectReusableFifoRun_(candidateRows, options) {
   if (!pending.length) return null;
   if (pending.length !== 1) throw new Error("Найдено несколько незавершённых FIFO run для одной операции/области. Автоматическое продолжение запрещено.");
   var match = pending[0], row = match.values || match;
-  var emptyTailResume = !!options.allow_resume_empty_tail && !!operationId &&
+  // A non-operation incremental run can also be interrupted after its
+  // product watermark/cursor advanced. With the one-pending-run invariant,
+  // the unique matching PRODUCT_SET run is safe to resume on an empty tail.
+  var emptyTailResume = !!options.allow_resume_empty_tail &&
     scopeType === "PRODUCT_SET" && scopeJson === "[]";
   if (String(row[12] || "") !== scopeType || String(row[13] || "") !== scopeJson ||
       String(row[14] || "") !== inputFingerprint) {
