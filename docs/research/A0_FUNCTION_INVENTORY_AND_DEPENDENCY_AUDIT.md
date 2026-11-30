@@ -3,8 +3,9 @@
 Date: 2026-11-30  
 Repository: `brusvv/dots_inventory-`  
 Branch audited: `dev`  
-Inspected tree SHA: `8d38bc6716f5d18326adad80b4f3f149d9d0bbb6`  
-Status: source-level inventory completed for all 48 Apps Script files; dependency graph is a first-pass static assessment, not yet a machine-verified complete call graph.
+AST source baseline commit: `25abb833297e0302e31b1f469117118b6b794738`  
+Inspected tree SHA: `77c42e0b6628ef5b15b0714f4085b5bbf794ee67`  
+Status: AST inventory and first-pass direct-call graph completed for all 48 Apps Script files; dynamic/member dispatch and global mutation analysis remain open.
 
 ## 1. Executive result
 
@@ -25,18 +26,24 @@ The most important architectural risk is not file count. It is the number of cro
 
 ## 2. Inventory method and limitations
 
-For every `.gs` file in the inspected `dev` tree, the source was fetched from GitHub and scanned for:
-- function declarations;
-- file size;
-- references to common Apps Script service globals.
+The initial regex inventory has now been superseded by a parser-based pass. A TypeScript Compiler API analyzer was added under `tools/research/`, with its own pinned parser dependency and unit tests. CI runs it against every `.gs` file under `src/apps_script`.
 
-The function inventory below records declared function names. It is not a complete symbol table:
-- simple declaration matching can include nested helper functions and test-local functions;
-- it does not reliably distinguish top-level declarations from nested declarations;
-- dynamic property access, callbacks, string-based dispatch, and Apps Script trigger registration require deeper parsing/manual inspection;
-- service names are lexical matches, not proof that a function invokes a service directly.
+Verified AST result on commit `25abb833297e0302e31b1f469117118b6b794738`:
+- 48 Apps Script files parsed (36 production-oriented files and 12 files whose names identify them as tests);
+- 758 top-level symbols and 758 unique global names;
+- 2,791 direct identifier-call edges, of which 1,743 cross file boundaries;
+- 0 duplicate top-level global names;
+- 83 recognized menu/trigger/conventional callback references, 0 unresolved;
+- 0 parser syntax errors.
 
-No source was executed against a live spreadsheet. No test suite was run as part of this source inventory.
+The graph is materially stronger than the original regex inventory, but it is not a complete JavaScript semantic call graph:
+- direct call resolution covers identifier calls; property/method calls and computed property access are not resolved as function dependencies;
+- string handlers are recognized for `addItem`, `newTrigger`, and `setHandlerFunction`, plus conventional `onOpen/onEdit/onInstall/doGet/doPost` names; dialog callbacks and operation-handler registries still need dedicated inspection;
+- 11 distinct direct-call names remain unresolved. Most occurrences are standard globals (`String`, `Number`, `isNaN`, `encodeURIComponent`, `Boolean`); the remaining names (`callback`, `assign`, `build`, `fn`, `predicate`, `handler`) are context-dependent and require classification, not automatic treatment as defects;
+- the aggregate graph includes test files. Test-to-production edges must be separated from production runtime edges before enforcing architecture layers;
+- no global write/reassignment analysis, dynamic dispatch analysis, or dependency-cycle verdict is claimed.
+
+The full machine-readable report is attached to the [successful CI run](https://github.com/brusvv/dots_inventory-/actions/runs/46482330856) as artifact `apps-script-ast-audit`.
 
 ## 3. Function declaration inventory
 
@@ -305,7 +312,29 @@ This list is intentionally a candidate register. Confirm installed triggers and 
 8. **GitHub deployment:** split HTTP transport, release/branch discovery, manifest validation, source backup, preview, installation, and rollback.
 9. **Presentation:** move menu/workspace/dialog/dashboard rendering away from use cases and domain logic.
 
-### 8.2 Global naming and collisions
+### 8.3 AST-verified coupling signals
+
+The first AST pass confirms that the schema registry is the broadest shared dependency surface. The strongest observed cross-file direct-call edges (production files only; test files are excluded from this list) include:
+
+| Caller | Callee | Direct call sites |
+|---|---|---:|
+| `24_DI3_IncrementalFifo.gs` | `00_DI3_SchemaRegistry.gs` | 75 |
+| `17_DI3_OrderWorkspace.gs` | `00_DI3_SchemaRegistry.gs` | 57 |
+| `36_DI3_SupplyFullEdit.gs` | `11_DI3_SupplyDomain.gs` | 51 |
+| `12_DI3_SupplyReceiving.gs` | `00_DI3_SchemaRegistry.gs` | 46 |
+| `10_DI3_ProductCatalog.gs` | `00_DI3_SchemaRegistry.gs` | 42 |
+| `11_DI3_SupplyDomain.gs` | `00_DI3_SchemaRegistry.gs` | 39 |
+| `12_DI3_SupplyReceiving.gs` | `11_DI3_SupplyDomain.gs` | 38 |
+| `07_DI3_StockCore.gs` | `00_DI3_SchemaRegistry.gs` | 37 |
+| `19_DI3_WarehouseViews.gs` | `00_DI3_SchemaRegistry.gs` | 37 |
+| `16_DI3_OrderWorkflow.gs` | `00_DI3_SchemaRegistry.gs` | 35 |
+| `34_DI3_HistoricalSupply.gs` | `11_DI3_SupplyDomain.gs` | 34 |
+| `07_DI3_StockCore.gs` | `30_DI3_MoneyCore.gs` | 29 |
+| `29_DI3_SettingsRepository.gs` | `00_DI3_SchemaRegistry.gs` | 27 |
+
+The all-source graph also contains expected test dependencies, including `09_DI3_StockCoreTests.gs -> 24_DI3_IncrementalFifo.gs` (54 call sites) and `14_DI3_SupplyReceivingTests.gs -> 12_DI3_SupplyReceiving.gs` (24 call sites). These are not production runtime dependencies.
+
+**Interpretation:** SchemaRegistry is not merely conceptually central; the direct-call graph confirms it is the most reused cross-file module. The next extraction boundary should therefore start by separating its pure schema contracts from spreadsheet access, metadata, locking, and date/time adapters. The 51 direct calls from SupplyFullEdit into SupplyDomain and 38 from SupplyReceiving into SupplyDomain also confirm that the supply rule layer is a high-value shared boundary.\n\n### 8.2 Global naming and collisions
 
 Most application functions use a `di3` prefix and private-style trailing underscore, but many public UI handlers are also global. A global symbol registry is needed before changing names or introducing namespaces.
 
@@ -317,15 +346,18 @@ Large source files should be reviewed first, but size alone must not determine m
 
 ## 9. Remaining A0 work (not yet complete)
 
-- Build an AST-based top-level symbol index for all 48 files.
-- Resolve function call edges across files, including callbacks and string-based handlers.
-- Inventory top-level mutable globals and all writes/reassignments.
-- Map all SpreadsheetApp range reads/writes by table/sheet and operation.
-- Enumerate installed trigger registrations and all menu/dialog callback strings.
-- Verify every test runner's exact source list and run the complete current quality-gate suite.
-- Record baseline test results and CI commit.
-- Identify dependency cycles and forbidden layer calls mechanically.
-- Compare this `dev` inventory with the selected feature branch before A9; do not assume the compare-preview file/function list is already present on dev.
+- [x] Build an AST-based top-level symbol index for all 48 files.
+- [x] Resolve direct identifier-call edges across files.
+- [x] Detect duplicate top-level global names (none found in this pass).
+- [x] Resolve the supported menu/trigger string-handler forms (83 references; none unresolved).
+- [x] Run the complete current quality-gate suite; baseline CI run: [`46482330856`](https://github.com/brusvv/dots_inventory-/actions/runs/46482330856).
+- [ ] Inventory top-level mutable globals and all writes/reassignments.
+- [ ] Resolve member calls, computed property access, dynamic dispatch, dialogs, and operation-handler registries.
+- [ ] Map all SpreadsheetApp range reads/writes by table/sheet and operation.
+- [ ] Enumerate actual installed trigger registrations in the target Apps Script project.
+- [ ] Separate test-runner dependencies from production runtime dependencies and compare each runner's explicit source list with the graph.
+- [ ] Identify dependency cycles and forbidden layer calls mechanically.
+- [ ] Compare this `dev` inventory with the selected feature branch before A9; do not assume the compare-preview file/function list is already present on dev.
 
 ## 10. Supply Correction research boundary
 
