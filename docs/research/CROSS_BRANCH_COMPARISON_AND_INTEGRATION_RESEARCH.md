@@ -256,3 +256,166 @@ This record preserves the findings and test evidence available on 2026-11-30. It
 - [Supply Correction — port plan and branch retirement audit](./SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md)
 - [Repository research directory](./)
 
+
+
+---
+
+## Revalidation addendum — current branch heads and exact-source inventory (30 November 2026)
+
+This addendum supersedes earlier branch-count snapshots in this report. It was prepared after the research document itself was committed to `dev`; therefore the target `dev` HEAD below includes that documentation commit.
+
+### A. Frozen refs for this revalidation
+
+| Branch | Exact HEAD SHA | Commit subject |
+|---|---|---|
+| `dev` | `b68804bae0472803ab3c808b699f3637835aca23` | docs(research): record cross-branch comparison and integration plan |
+| `feature/supply-correction-dev-port` | `d616ad2865c4df8a4bee2fdf3b1d9d32dd802ef2` | Document correction retry tail recovery hardening |
+| `feature/order-product-lifecycle-compare-preview` | `c147022bafd16c298576b286a6538c32204538fd` | docs: index hardened C06 ScriptLock probe |
+| `feature/supply-correction-fifo-replay` | `96a73ac0b479a7d543f9387283521bf82641ba16` | Index archived Branch Selector development material |
+| `feature/supply-correction-dev-port-rebase` | `7e0fc184191820f824cec383d9994450c2118743` | rebase port: add run_supply_domain_tests.js |
+
+These are immutable SHAs for this addendum. Re-fetch before any future write because branch refs can move.
+
+### B. Refreshed topology
+
+All counts below use GitHub compare with `base=dev`, `head=<branch>`:
+
+| Branch | Branch-only (ahead) | dev-only (behind) | Merge base |
+|---|---:|---:|---|
+| `feature/supply-correction-dev-port` | 46 | 15 | `bb89cf595e08be0744533e9c1a8d883d325f0370` |
+| `feature/order-product-lifecycle-compare-preview` | 316 | 166 | `3d26c7a13dc64e480fc9dc54282eed3e67e1e51d` |
+| `feature/supply-correction-fifo-replay` | 337 | 244 | `de241ca842922ea1b9225285af7fbd5a6e79e3ff` |
+| `feature/supply-correction-dev-port-rebase` | 33 | 15 | `bb89cf595e08be0744533e9c1a8d883d325f0370` |
+
+Pairwise comparison `base=feature/supply-correction-dev-port`, `head=feature/supply-correction-dev-port-rebase` reports the rebase branch as an ancestor of the port branch: **0 commits unique to rebase, 13 commits present only in port**, with the merge base equal to rebase HEAD `7e0fc184...`. No changed files were returned by that pairwise comparison. Thus rebase is not an independent candidate containing unique work; port is its strict continuation in the observed graph.
+
+Pairwise comparison `base=feature/supply-correction-dev-port`, `head=feature/order-product-lifecycle-compare-preview` reports 316 commits on compare-preview not in port and 197 commits on port not in compare-preview, with common ancestor `3d26c7a13dc64e480fc9dc54282eed3e67e1e51d`. This confirms two separate divergent development lines, not sequential versions.
+
+### C. Rechecked source blobs against current dev
+
+The following SHA values were fetched directly from each named branch. They are stronger evidence than line counts or earlier notes.
+
+| File | dev | port | compare-preview | Finding |
+|---|---|---|---|---|
+| `07_DI3_StockCore.gs` | `e886b536...` | `01be98c1...` | `01be98c1...` | Both feature branches share one modified StockCore snapshot; it is **not** identical to dev and needs a behavior-level review |
+| `09_DI3_StockCoreTests.gs` | `62805676...` | `37e7a3db...` | `37e7a3db...` | Both feature branches share an expanded test snapshot; it is **not** identical to dev |
+| `11_DI3_SupplyDomain.gs` | `6d8b0811...` | `63185050...` | `6d8b0811...` | The port-only line snapshot helper is absent from both dev and compare-preview |
+| `12_DI3_SupplyReceiving.gs` | `6aab543d...` | `7bb9e670...` | `8d5aaa28...` | All three differ; port uniquely contains the inspected receipt-line identity validator |
+| `24_DI3_IncrementalFifo.gs` | `ba986c3f...` | `27af5ef1...` | `bd70e8d6...` | Port uniquely adds the correction tie-break watermark fallback |
+| `27_DI3_OperationExecutor.gs` | `b3165d30...` | `697ababa...` | `48b7f95f...` | Both feature branches add journal read-back/identity hardening; compare-preview adds the outer execution/recovery lock boundary |
+| `36_DI3_SupplyFullEdit.gs` | `c0ba0cc6...` | `fc2f4cac...` | same as dev in the earlier inspected snapshot | Port adds lightweight audit snapshots, snapshot reuse and batched form-line handling |
+| `37_DI3_SupplyFullEditTests.gs` | `d11680c0...` | `eb13d40e...` | not a port-specific source of truth | Port adds extensive tests for those behaviors |
+| `16_DI3_OrderWorkflow.gs` | `676bf68a...` | unchanged in the inspected port snapshot | `8d37aca4...` | Compare-preview adds persisted projection read-back |
+| `18_DI3_OrderTests.gs` | `01650f99...` | unchanged in the inspected port snapshot | `b5bd8e98...` | Compare-preview adds negative projection read-back tests |
+| `41_DI3_SystemSafetyUxTests.gs` | `cb12713b...` | `cb12713b...` in the inspected snapshot | `47252df7...` | Dev already has baseline F-14/two-session lock tests; compare-preview adds C-06 marker-race regression cases |
+
+Full SHAs for the inspected blobs are available from GitHub by fetching the corresponding path at the exact branch ref; abbreviated values above are for readability. Do not use abbreviated values as write preconditions.
+
+### D. Corrected functional findings
+
+#### D1. Changes already in dev — do not port them again
+
+- `11_DI3_SupplyDomain.gs` in compare-preview is byte-identical to current dev. The form-line snapshot helper is a port-only addition.
+- Current dev already has multiple `PRODUCT_REPLAY_REQUIRED` fallback reasons in Incremental FIFO (missing cache/state, backdated event, partially applied movement). The port's unique addition is the same-watermark correction identity case, `CORRECTION_TIE_BREAK_WATERMARK`; do not replace the entire FIFO module.
+- Current dev already has F-14 tests for two-session ScriptLock contention and nested lock behavior. The compare-preview addition is narrower: an explicit marker-active predicate that treats `release_requested_at_ms` as inactive, with deterministic cases for fresh, release-requested, expired, wrong-ID and malformed markers.
+- Current dev already has an operation executor with attempt journal, retry/recovery and durable status reread after uncertain writes. The feature branches add further journal write/read-back and duplicate identity defenses; compare-preview adds the public mutation lock boundary and persisted operation reread while holding that lock. The integration review must preserve the dev implementation's existing recovery semantics while adding the missing invariants.
+- The previous report's statement that F-14 itself should be ported from compare-preview was too broad. Only the incremental C-06 marker-race behavior and its evidence are candidates.
+
+#### D2. Supply-domain and receiving candidates from port
+
+- `di3LoadSupplyFormLineSnapshot_()` in port creates a reusable catalog/form-line snapshot. It is called by form resolution and full-edit planning to avoid repeated reads and to keep validation/materialization based on one consistent snapshot.
+- `di3ValidateSupplyReceiptLineIdentities_()` in port checks receipt line identity before stock mutation. This is a distinct correctness guard, not merely a performance optimization.
+- Port's `36_DI3_SupplyFullEdit.gs` extends the read-only snapshot API with options to omit broad stock-audit reads while still verifying receipt payload when required. It also reuses the line snapshot, batches item identity resolution/projection and adds selective financial preview behavior. Its tests explicitly check that lightweight editor paths avoid unrelated stock audit reads while the public audit remains complete.
+- These should be ported as discrete behaviors with their tests. Current dev full-edit source is not equivalent to port even though the same main flow exists.
+
+#### D3. FIFO tie-break candidate from port
+
+Port adds a `CORRECTION_TIE_BREAK_WATERMARK` condition that forces `PRODUCT_REPLAY_REQUIRED` when a correction changes movement identity at an equal effective/recorded watermark. The current dev and compare-preview snapshots lack this exact condition. This should be reviewed with the complete event ordering and ledger-sequence contract, then ported with a focused regression test.
+
+#### D4. OperationExecutor candidates shared by both feature branches; extra lock boundary in compare-preview
+
+Both port and compare-preview contain:
+- `di3NormalizeOperationJournalValue_()` and `di3AssertOperationJournalValues_()` to verify persisted journal values;
+- read-back checks for operation payload, operation row and attempt journal writes;
+- stronger duplicate idempotency-key / operation identity checks during registration and stale-attempt reconciliation.
+
+Compare-preview additionally contains:
+- `di3ExecutePreparedOperationLocked_()`;
+- `di3RecoverPreparedOperationsLocked_()`;
+- a public `di3ExecutePreparedOperation_()` wrapper that acquires `di3WithLock_()`, rereads the durable operation by ID inside the lock, requires one matching operation and verifies that the idempotency key maps uniquely back to that operation;
+- corresponding lock-wrapped recovery and duplicate/missing identity guards.
+
+Current dev's `27_DI3_OperationExecutor.gs` does not contain the journal read-back helpers or this outer lock/reread boundary. Port is therefore not a complete substitute for compare-preview on this module; the intended result is a functional union adapted to dev.
+
+#### D5. Order projection read-back from compare-preview
+
+Compare-preview's `16_DI3_OrderWorkflow.gs` verifies persisted rows after writes to:
+- `OrderCostSnapshots`;
+- `V3_OrderItems`;
+- `V3_Orders`.
+
+The verifier rejects missing, duplicate/empty, or altered projection rows. `18_DI3_OrderTests.gs` includes corresponding negative tests. The inspected current dev and port snapshots do not contain this verifier. Port this behavior and its tests without replacing the complete order workflow.
+
+#### D6. F-14/C-06 correction
+
+Current dev's `41_DI3_SystemSafetyUxTests.gs` already contains F-14 coverage for the two-session ScriptLock probe. Compare-preview adds five deterministic tests around `di3TmpC06IsMarkerActive_()`, and its `runtime/probes/DI3_C06_LOCK_CONTENTION_PROBE.gs` calls that predicate when checking a marker. The probe file is absent at that path in dev.
+
+The C-06 change is a genuine incremental improvement, but it does not mean the underlying F-14 probe concept is missing from dev. Port only the missing marker-race fix, probe update and regression tests.
+
+#### D7. Shared StockCore changes
+
+The port and compare-preview branches have byte-identical `07_DI3_StockCore.gs` and `09_DI3_StockCoreTests.gs` snapshots, and both differ from dev. Treat this as a **shared feature-branch candidate**. It was not yet decomposed function-by-function in this revalidation, so disposition remains INVESTIGATE until the exact StockCore behavior and its dependency/test impact are recorded.
+
+### E. Test runner and CI workflow findings
+
+- `tools/run_supply_domain_tests.js` is byte-identical in port and compare-preview (blob SHA `5e1df72b98bcd23bd5e0252c2aa21b59fc0e36ba`) and absent from current dev.
+- The runner loads all `.gs` modules and runs 11 suites: catalog/supply, receiving, historical supply, full edit, SC source audit, SC relations, FIFO preview, FIFO integration, execution core, pack variants and supply workspace UX.
+- Current dev's `.github/workflows/quality-gates.yml` has the current broad branch filters (`dev`, `main`, feature/fix/release/hotfix/test patterns) and PR targets `dev`/ `main`, but does not invoke `run_supply_domain_tests.js`.
+- Compare-preview's quality-gates workflow invokes that runner, but its push and PR branch filters are tied to the older branch model (`main`, compare-preview and an old feature target). Do **not** replace dev's workflow with that file.
+- Integration action: add the supply-domain runner step to the current dev workflow after checking suite overlap and ensuring each test suite runs exactly once. Preserve current dev branch filters and all existing gate steps.
+
+### F. Exact-HEAD CI evidence rechecked
+
+| Branch / commit | Exact-head workflow evidence | Result |
+|---|---|---|
+| dev `b68804ba...` | [Release pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46473365133), [Package](https://github.com/brusvv/dots_inventory-/actions/runs/46473365134) | Both PASS; no Quality Gates run for this docs-only HEAD |
+| port `d616ad28...` | [Quality Gates](https://github.com/brusvv/dots_inventory-/actions/runs/46375860748), [Release pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46375860609), [Package](https://github.com/brusvv/dots_inventory-/actions/runs/46375860623) | All three PASS |
+| compare-preview `c147022b...` | [Release pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46375021270), [Package](https://github.com/brusvv/dots_inventory-/actions/runs/46375021446) | Both PASS; docs-only HEAD did not trigger Quality Gates |
+| compare-preview C-06 regression source commit `37b6bf0f...` | [Quality Gates](https://github.com/brusvv/dots_inventory-/actions/runs/46374890995), [Release pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46374890755), [Package](https://github.com/brusvv/dots_inventory-/actions/runs/46374890814) | All three PASS on the exact source/test commit |
+| compare-preview C-06 fix commit `056d79e3...` | [Quality Gates](https://github.com/brusvv/dots_inventory-/actions/runs/46374884368), [Package](https://github.com/brusvv/dots_inventory-/actions/runs/46374884352) | Both PASS; no Release Pipeline run returned for this SHA |
+| port-rebase `7e0fc184...` | [Quality Gates](https://github.com/brusvv/dots_inventory-/actions/runs/46371354612), [Release pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46371354611), [Package](https://github.com/brusvv/dots_inventory-/actions/runs/46371354666) | Quality Gates and Release Pipeline FAILED; Package PASS. This is an older ancestor of port, whose later exact HEAD passes all three |
+| fifo-replay `96a73ac0...` | No workflow runs returned for this exact SHA | No exact-head CI evidence |
+
+CI is source/build evidence only. No live Apps Script runtime acceptance is implied by these results.
+
+### G. Updated integration disposition
+
+| Item | Disposition | Next action |
+|---|---|---|
+| Current dev structure and CI branch filters | KEEP | Use as target baseline |
+| Port-only supply line snapshot helper | PORT | Port helper + call sites + tests |
+| Port-only receipt identity validation | PORT | Port guard + negative tests |
+| Port full-edit lightweight snapshots/batched item projection | PORT | Reconcile function-by-function and preserve current dev guards |
+| Port FIFO correction tie-break watermark | PORT / INVESTIGATE | Verify ordering contract; add regression then port |
+| Shared feature-branch StockCore + tests | INVESTIGATE | Decompose actual behavioral changes against dev |
+| Operation journal read-back and duplicate identity checks | MERGE | Take common feature behavior from port/preview; preserve dev retry/recovery behavior |
+| Compare-preview executor lock + durable reread boundary | PORT | Add to reconciled OperationExecutor implementation |
+| Compare-preview order projection read-back + tests | PORT | Add to current OrderWorkflow |
+| Compare-preview C-06 marker race predicate/probe/tests | PORT / RUNTIME-GATED | Port source regression; runtime probe remains required |
+| Shared SC engine and ORDER_RETURN revaluation | FOLLOW SC PLAN | Use the separate Supply Correction port/retirement record |
+| Shared supply-domain test runner | PORT | Add to dev workflow without changing current trigger filters |
+| Compare-preview root-level roadmap/checklist/module-index files | DOC REVIEW | Reconcile content into current nested docs; do not overwrite current docs wholesale |
+| Port-rebase branch | NO UNIQUE WORK | It is an ancestor of port; retain only until refs/PRs/automation are checked |
+| fifo-replay branch | RETAIN | Existing retirement audit still has unresolved unique files and branch-reference checks |
+
+### H. Updated safe next step
+
+The source inventory is now sufficiently precise to begin a **review-only function-level diff pass**, but not yet to create or populate an integration branch. Remaining review items before the first source port:
+
+1. Decompose the shared StockCore diff (07/09) against dev.
+2. Review exact changed hunks in SupplyReceiving and OperationExecutor, including call sites and schema assumptions.
+3. Reconcile test suite overlap and workflow invocation.
+4. Review the current docs structure and decide where each branch-only document belongs.
+5. Produce a final file/function disposition matrix with all items classified; then create a fresh integration branch from the latest dev SHA.
+
+No source branch was modified, no branch was deleted, no PR was merged, and no Apps Script runtime probe or spreadsheet mutation was performed during this revalidation.
