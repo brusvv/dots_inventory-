@@ -1370,6 +1370,28 @@ function di3RunStockCoreUnitTests() {
     }
   });
 
+
+  test("incremental FIFO tail sorts replacement lots by original root identity", function () {
+    var effectiveAt = new Date("2026-01-01T09:00:00Z");
+    var recordedAt = new Date("2026-01-01T09:01:00Z");
+    var replacement = rowLot("AAA-REPLACEMENT", "p1", "replacement-in", 5, 10,
+      "KNOWN", effectiveAt, recordedAt);
+    replacement._di3FifoOrderLotId = "ZZZ-ORIGINAL-SOURCE";
+    var other = rowLot("MMM-OTHER", "p1", "other-in", 5, 20,
+      "KNOWN", effectiveAt, recordedAt);
+    other._di3FifoOrderLotId = "MMM-OTHER";
+    var sale = rowLedger("TAIL-SALE", "p1", -1,
+      "2026-01-03T09:00:00Z", "2026-01-03T09:01:00Z");
+    var detail = rowDetail("TAIL-SALE", "OUT");
+    var state = [["p1", effectiveAt, recordedAt, "PREVIOUS-MOVEMENT"]];
+    var plan = di3BuildFifoTailPlanForProduct_(
+      "p1", [sale], [detail], [replacement, other], [], state
+    );
+    equal(plan.mode, "INCREMENTAL_TAIL");
+    equal(plan.allocations.length, 1);
+    equal(plan.allocations[0].lot_id, "MMM-OTHER");
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Stock Core tests failed: " + JSON.stringify(failures));
   return report;
