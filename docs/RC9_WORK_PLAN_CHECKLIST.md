@@ -482,3 +482,16 @@ Current topology at `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`: this branch is 2
 - [ ] On a disposable restored workbook, interrupt after OperationAttempts/STARTED append and after attempt finish write; verify the handler never runs without a verified STARTED row, stale resolution remains safe, and finished journal records are not duplicated.
 - [ ] Continue testing immutable payload corruption, duplicate operation/payload keys, and status-write acknowledgement loss against a disposable workbook.
 - [ ] Keep live workbook and real inventory data untouched until explicit runtime-acceptance approval.
+
+### Follow-up source audit — operation identity and manual quarantine release (2026-11-30)
+
+- [x] Reject duplicate idempotency keys across Operations rows; never select an arbitrary first row.
+- [x] Require exactly one immutable OperationPayloads row and quarantine missing, duplicate, malformed or hash-mismatched payloads.
+- [x] Make stale recovery fail closed for duplicate operation IDs, duplicate attempt IDs, orphan attempts, malformed attempt envelopes and multiple incomplete attempts.
+- [x] Verify exactly one Operations row and the immutable payload before manual quarantine release.
+- [x] Verify the MANUAL_REOPEN review ID is unused and read back the complete review journal row before changing QUARANTINED to RETRYABLE.
+- [x] Add regressions for duplicate identities, ambiguous stale recovery, duplicate operation identity during manual release and lost manual-review append.
+- [x] Exact source/test commit `279a94fd9dcd76d491af84011023e303e05aaed6`: Apps Script quality gates (71/71 syntax; FIFO 57/57; order 27/27; Supply Workspace UX 17/17; supply domain/correction 212/212; SC-04 43/43; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), Release Pipeline and Package Build all PASS.
+- [ ] On a disposable restored workbook, create deliberately duplicated journal identities and verify that recovery/manual release remains blocked without changing stock, ledger, lots, allocations or operation status.
+- [ ] On a disposable restored workbook, interrupt manual quarantine release after the MANUAL_REOPEN append and before the status transition; verify that a missing/unreadable review row cannot move the operation to RETRYABLE.
+- [ ] Keep live workbook and real inventory data untouched until explicit runtime-acceptance approval.
