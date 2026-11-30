@@ -520,7 +520,8 @@ function analyzeSources(inputs, runnerInputs = []) {
             file: file.path,
             line: lineOf(file.sourceFile, node),
             owner: currentOwner,
-            operation: /^(?:di3Read|di3Find|di3GetHeader)/i.test(expression.text) ? "read-or-lookup" :
+            sourceKind: isTestSource(file.path) ? "test" : "application",
+            operation: /^(?:di3Read|di3Find|di3GetSheet|di3GetHeader)/i.test(expression.text) ? "read-or-lookup" :
               /^(?:di3Append|di3Apply|di3Set)/i.test(expression.text) ? "write-or-update" : "unknown"
           });
         }
