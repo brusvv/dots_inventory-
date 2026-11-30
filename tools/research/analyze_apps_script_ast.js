@@ -315,9 +315,11 @@ function analyzeSources(inputs, runnerInputs = []) {
           if (["call", "apply", "bind"].includes(expression.name.text)) {
             dynamicDispatch.push({
               kind: "function-" + expression.name.text,
+              targetExpression: expression.expression.getText(file.sourceFile),
               file: file.path,
               line: lineOf(file.sourceFile, node),
-              owner: currentOwner
+              owner: currentOwner,
+              sourceKind: isTestSource(file.path) ? "test" : "application"
             });
           }
         } else if (ts.isElementAccessExpression(expression)) {
@@ -328,10 +330,10 @@ function analyzeSources(inputs, runnerInputs = []) {
             owner: currentOwner,
             receiver: rootIdentifier(expression.expression),
             property: expression.argumentExpression && ts.isStringLiteral(expression.argumentExpression) ? expression.argumentExpression.text : "<computed>",
-            sourceKind: isTestSource(fn.file) ? "test" : "application"
+            sourceKind: isTestSource(file.path) ? "test" : "application"
           });
         } else if (ts.isIdentifier(expression) && ["eval", "Function"].includes(expression.text)) {
-          dynamicDispatch.push({ kind: expression.text, file: file.path, line: lineOf(file.sourceFile, node), owner: currentOwner });
+          dynamicDispatch.push({ kind: expression.text, file: file.path, line: lineOf(file.sourceFile, node), owner: currentOwner, sourceKind: isTestSource(file.path) ? "test" : "application" });
         }
       }
 
