@@ -937,10 +937,15 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         recoveredAllocations += Number(fullReplace.allocations_written || fullReplace.allocations_already_present || 0);
         recoveredRemoved += Number(fullReplace.allocations_removed || 0);
         recoveredLots += Object.keys(fullRemaining).length;
-        var stateLotRows = allLotRows.map(function (row) {
+        var valuationLotRows = typeof di3ApplySupplyCorrectionReturnLotValuations_ === "function" &&
+          correctionMap && Array.isArray(correctionMap.return_lot_revaluations)
+          ? di3ApplySupplyCorrectionReturnLotValuations_(allLotRows, correctionMap.return_lot_revaluations)
+          : allLotRows;
+        var stateLotRows = valuationLotRows.map(function (row) {
           var copy = row.slice();
           copy[13] = fullRemaining[String(row[0])];
           if (row._di3RowNumber) copy._di3RowNumber = row._di3RowNumber;
+          if (row._di3FifoOrderLotId != null) copy._di3FifoOrderLotId = row._di3FifoOrderLotId;
           return copy;
         });
         di3UpsertFifoProductStateRows_(di3BuildFifoProductStateRows_(
@@ -1821,9 +1826,13 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
       created = fullRows.length;
       replaced = fullReplace.allocations_removed;
       replayedMovements = candidateReplay.movement_count;
-      fullReplayStateRows = di3BuildFifoProductStateRows_(productIds, ledgerRows, (allLotRows || []).map(function (row) {
+      var allLotRowsForState = di3ApplySupplyCorrectionReturnLotValuations_(
+        allLotRows || [], correctionMap.return_lot_revaluations || []
+      );
+      fullReplayStateRows = di3BuildFifoProductStateRows_(productIds, ledgerRows, allLotRowsForState.map(function (row) {
         var copy = row.slice(); copy[13] = remaining[String(row[0])];
         if (row._di3RowNumber) copy._di3RowNumber = row._di3RowNumber;
+        if (row._di3FifoOrderLotId != null) copy._di3FifoOrderLotId = row._di3FifoOrderLotId;
         return copy;
       }));
     } else {
