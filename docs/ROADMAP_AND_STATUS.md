@@ -1349,3 +1349,18 @@ Added regressions for both cases where a write call acknowledges but does not pe
 Exact source/test commit: `9b705ec983f8f0788120026284f9b8e768795216`. All three workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46366527884), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46366527862), and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46366527896). Quality gates: syntax 71/71 modules; FIFO/StockCore 56/56; order domain 27/27; Supply Workspace UX 17/17; supply-domain/correction 202/202; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4.
 
 This remains source-level verification. No live Google Sheets execution, partial-write injection, stock movement or FIFO operation was performed. Disposable-workbook runtime acceptance remains open.
+
+
+
+### Follow-up source audit — committed replay retry and non-operation empty-tail recovery (2026-11-30)
+
+The F-06 interruption matrix exposed two further recovery details:
+
+- If the replay event was already `COMMITTED` but the enclosing `FifoAllocationRuns` status write failed, the retry previously skipped the replay event without rechecking its active allocation/lot projection. `di3CommitFifoReplayEventsForRun_()` now validates the saved target fingerprints for both `PREPARED` and already-`COMMITTED` events. It appends a COMMITTED event only for PREPARED; an already-COMMITTED event is accepted idempotently only if the current projections still match.
+- Empty-tail resume after cursor advance was limited to operation-backed runs. A non-operation incremental run can hit the same interruption window after its product watermark and cursor advanced but before the run status committed. The selector now permits the unique pending non-operation PRODUCT_SET run to resume when the retry has an empty tail, while retaining the one-pending-run invariant and saved scope/replay identity.
+
+Added regressions for already-COMMITTED projection mismatch/idempotency and non-operation empty-tail resume. FIFO/StockCore suite is now 57/57.
+
+Exact source/test commit: `28cc47b0bbffe2bb7b72968a8a7933dbd60549ff`. All three workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46366745582), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46366745627), and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46366745563). Quality gates: syntax 71/71 modules; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply-domain/correction 202/202; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4.
+
+No live workbook/runtime or stock/FIFO operation was performed. The remaining interruption matrix still requires a disposable restored workbook and explicit approval for writes.
