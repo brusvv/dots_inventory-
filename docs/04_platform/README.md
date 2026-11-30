@@ -2,6 +2,10 @@
 
 Platform documentation is grouped by responsibility. Detailed documents live in the topic folders and are linked below.
 
+## Git workflow
+
+- [GIT_BRANCH_WORKFLOW.md](GIT_BRANCH_WORKFLOW.md) — creating task branches from `dev`, working safely, opening/reviewing/merging PRs and cleaning up branches after merge.
+
 ## GitHub Updater — `github_updater/`
 
 - [GITHUB_UPDATER_STARTUP.md](github_updater/GITHUB_UPDATER_STARTUP.md) — startup checks and initialization.
