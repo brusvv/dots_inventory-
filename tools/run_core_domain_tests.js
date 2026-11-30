@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const root = path.resolve(__dirname, "..");
+const sourceDir = path.join(root, "src/apps_script");
+const files = fs.readdirSync(sourceDir)
+  .filter((name) => name.endsWith(".gs"))
+  .sort()
+  .map((name) => path.join(sourceDir, name));
+
+// Load the same complete source snapshot used by the historical-supply runner.
+// These entry points are pure unit tests; no SpreadsheetApp/Drive operation is invoked.
+for (const file of files) {
+  vm.runInThisContext(fs.readFileSync(file, "utf8"), {
+    filename: path.relative(root, file)
+  });
+}
+
+const suites = [
+  ["Core foundation", "di3RunCoreFoundationUnitTests"],
+  ["Catalog and supply domain", "di3RunCatalogAndSupplyUnitTests"],
+  ["Supply receiving", "di3RunSupplyReceivingUnitTests"],
+  ["Supply full edit", "di3RunSupplyFullEditUnitTests"]
+];
+
+const results = [];
+for (const [label, entryPoint] of suites) {
+  if (typeof globalThis[entryPoint] !== "function") {
+    results.push({ suite: label, status: "FAIL", error: "Missing entry point: " + entryPoint });
+    continue;
+  }
+  try {
+    const result = globalThis[entryPoint]();
+    const failed = Number(result && (result.failed ?? result.failures?.length) || 0);
+    results.push({
+      suite: label,
+      status: failed === 0 ? "PASS" : "FAIL",
+      passed: Number(result && result.passed || 0),
+      failed,
+      failures: result && (result.failures || result.errors) || []
+    });
+  } catch (error) {
+    results.push({ suite: label, status: "FAIL", error: String(error && error.stack || error) });
+  }
+}
+
+const summary = {
+  status: results.every((item) => item.status === "PASS") ? "PASS" : "FAIL",
+  loaded_modules: files.length,
+  suites: results
+};
+process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
+if (summary.status !== "PASS") process.exitCode = 1;
