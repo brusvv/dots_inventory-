@@ -126,13 +126,15 @@ function di3AssertSupplyCorrectionRuntimeReady_() {
  */
 function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches, payloadMatches, ledgerMatches, detailMatches) {
   var sourceLots = Object.create(null);
+  var sourceMovements = Object.create(null);
   (sourceLines || []).forEach(function (line) {
     var lotId = String(line && line.lot_id || "");
     var movementId = String(line && line.movement_id || "");
-    if (!lotId || !movementId || sourceLots[lotId]) {
+    if (!lotId || !movementId || sourceLots[lotId] || sourceMovements[movementId]) {
       throw new Error("Supply correction return guard: source lot/movement identity is empty or duplicated.");
     }
     sourceLots[lotId] = line;
+    sourceMovements[movementId] = true;
   });
   if (!Object.keys(sourceLots).length) throw new Error("Supply correction return guard: source receipt lots are missing.");
 
@@ -151,7 +153,7 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
   var payloadByOperation = indexRows(payloadMatches, 0, "OperationPayloads");
   var ledgerByMovement = indexRows(ledgerMatches, 0, "StockLedger");
   var detailByMovement = indexRows(detailMatches, 0, "StockMovementDetails");
-  var conflicts = [], checked = 0, seenOperations = Object.create(null);
+  var conflicts = [], checked = 0, seenOperations = Object.create(null), seenReturnMovements = Object.create(null);
 
   (operationMatches || []).forEach(function (match) {
     var operation = match && match.values;
@@ -192,9 +194,10 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
       var productId = String(line && line.product_id || "");
       var quantity = Number(line && line.quantity);
       if (!movementId || !sourceLotId || !dispatchId || !productId ||
-          !Number.isSafeInteger(quantity) || quantity <= 0) {
-        throw new Error("Supply correction return guard: malformed ORDER_RETURN line in " + operationId + ".");
+          !Number.isSafeInteger(quantity) || quantity <= 0 || seenReturnMovements[movementId]) {
+        throw new Error("Supply correction return guard: malformed or duplicate ORDER_RETURN line in " + operationId + ".");
       }
+      seenReturnMovements[movementId] = true;
       var ledgerRows = ledgerByMovement[movementId] || [];
       var detailRows = detailByMovement[movementId] || [];
       if (status !== "COMMITTED") {
