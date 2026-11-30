@@ -821,10 +821,31 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         // Match the original rebuild path exactly: the operation-scoped map
         // exposes this correction's PREPARED relations during recovery, while
         // ordinary readers still cannot see them before operation commit.
-        var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_(context.operation_id);
-        var recoveryInput = di3BuildFifoFullReplayRecoveryInput_(
-          ledgerRows, detailRows, lotRows, correctionMap
-        );
+        var recoveryInput;
+        if (typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function" &&
+            typeof di3BuildSupplyCorrectionEffectiveFifoSnapshot_ === "function") {
+          var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_(context.operation_id);
+          recoveryInput = di3BuildFifoFullReplayRecoveryInput_(
+            ledgerRows, detailRows, lotRows, correctionMap
+          );
+        } else {
+          // The isolated legacy FIFO test harness loads this module without
+          // supply-correction modules. Keep its non-correction FULL path, but
+          // never permit an operation-backed replay to bypass correction checks.
+          if (context.operation_id) {
+            throw di3FifoReplayIntegrityError_("Correction-aware FIFO recovery modules are unavailable for an operation-backed FULL replay.");
+          }
+          recoveryInput = {
+            snapshot: {
+              ledger_rows: ledgerRows, detail_rows: detailRows, lot_rows: lotRows,
+              all_lot_rows: lotRows, affected_product_ids: [], superseded_movement_ids: []
+            },
+            input_fingerprint: di3BuildFifoReplayInputFingerprint_(null, ledgerRows, detailRows, lotRows),
+            product_ids: Array.from(new Set(ledgerRows.map(function (row) {
+              return String(row[3] || "");
+            }).filter(Boolean))).sort()
+          };
+        }
         var effectiveLedgerRows = recoveryInput.snapshot.ledger_rows;
         var effectiveDetailRows = recoveryInput.snapshot.detail_rows;
         var effectiveLotRows = recoveryInput.snapshot.lot_rows;
@@ -837,9 +858,22 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         try { fullReplay = di3BuildFifoReplayPlan_(effectiveLedgerRows, effectiveDetailRows, effectiveLotRows, null); }
         catch (planError) { throw di3FifoReplayIntegrityError_("Невозможно пересобрать полный FIFO replay: " + (planError && planError.message ? planError.message : String(planError))); }
         var fullTargetRows = di3BuildFifoAllocationRows_(run.run_id, fullReplay.allocations, context.replay_id);
-        var fullRemaining = di3BuildSupplyCorrectionTargetLotRemainingMap_(
-          fullReplay.remaining_lots, allLotRows, recoveryInput.snapshot.superseded_movement_ids
-        );
+        var fullRemaining;
+        if (typeof di3BuildSupplyCorrectionTargetLotRemainingMap_ === "function") {
+          fullRemaining = di3BuildSupplyCorrectionTargetLotRemainingMap_(
+            fullReplay.remaining_lots, allLotRows, recoveryInput.snapshot.superseded_movement_ids
+          );
+        } else {
+          fullRemaining = {};
+          fullReplay.remaining_lots.forEach(function (lot) {
+            fullRemaining[String(lot.lot_id)] = Number(lot.remaining_quantity);
+          });
+          allLotRows.forEach(function (row) {
+            if (!Object.prototype.hasOwnProperty.call(fullRemaining, String(row[0]))) {
+              fullRemaining[String(row[0])] = Number(row[8]);
+            }
+          });
+        }
         context.target_rows = fullTargetRows;
         context.target_remaining = fullRemaining;
         var fullReplace = di3ReplaceFifoProjectionSafely_(function () { return true; },
