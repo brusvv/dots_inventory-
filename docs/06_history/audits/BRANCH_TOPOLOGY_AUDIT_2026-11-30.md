@@ -70,7 +70,10 @@ The following were updated on `dev` during this audit:
 CI evidence after the documentation/source-path fix:
 - At commit `79bb35067e6bfd839cd2a9c6d84606908c837259`, Quality Gates PASS ([run 46364526019](https://github.com/brusvv/dots_inventory-/actions/runs/46364526019)), Release Pipeline PASS ([run 46364525965](https://github.com/brusvv/dots_inventory-/actions/runs/46364525965)) and Package Installation PASS ([run 46364526020](https://github.com/brusvv/dots_inventory-/actions/runs/46364526020)).
 - Branch Selector checks PASS at commit `deefa8d429be481114f7a8bfa3768e0f1b337067` ([run 46364446610](https://github.com/brusvv/dots_inventory-/actions/runs/46364446610)).
-- On the later docs-only commit `bab46f69264ebed428bfff395d729110ef64bebf`, Package Installation PASS ([run 46364625154](https://github.com/brusvv/dots_inventory-/actions/runs/46364625154)); Release Pipeline run `46364625200` was still running at the time of the last status check. Earlier package failures at `62377c8` and `688de384` preceded the completed path + fixture-test correction and are superseded by the successful `79bb3506` run.
+- On docs-only commit `bab46f69264ebed428bfff395d729110ef64bebf`, Package Installation PASS ([run 46364625154](https://github.com/brusvv/dots_inventory-/actions/runs/46364625154)) and Release Pipeline PASS ([run 46364625200](https://github.com/brusvv/dots_inventory-/actions/runs/46364625200)).
+- After the repository-history correction, Package Installation PASS ([run 46364770461](https://github.com/brusvv/dots_inventory-/actions/runs/46364770461)) and Release Pipeline PASS ([run 46364770515](https://github.com/brusvv/dots_inventory-/actions/runs/46364770515)) on commit `624d2695`.
+- After the final root README link update, Package Installation PASS ([run 46364810527](https://github.com/brusvv/dots_inventory-/actions/runs/46364810527)) on commit `c84268be`.
+- Earlier package failures at `62377c8` and `688de384` preceded the completed path + fixture-test correction and are superseded by the successful runs above.
 
 ## Recommended actions
 
