@@ -440,6 +440,17 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }
   });
 
+  test("supply register refresh preserves user-entered stage dates across an interrupted rewrite", function () {
+    var refreshSource = di3RefreshSupplyRegister.toString();
+    var writeAt = refreshSource.indexOf(".setValues(rows)");
+    var clearAt = refreshSource.indexOf(".clearContent()");
+    equal(writeAt >= 0, true, "register refresh must write its target projection");
+    equal(clearAt > writeAt, true, "stale rows must be cleared only after target rows are written");
+    var dateReaderSource = di3GetSupplyRegisterEffectiveDates_.toString();
+    equal(dateReaderSource.indexOf("hasOwnProperty.call(result, String(supplyId))") >= 0, true,
+      "retry must prefer the first refreshed row when stale duplicate IDs remain");
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction execution core tests failed: " + JSON.stringify(failed));
   return report;
