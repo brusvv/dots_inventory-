@@ -32,3 +32,28 @@ test("reports syntax errors instead of silently accepting malformed source", () 
   const report = analyzeSources([{ path: "broken.gs", content: "function broken( {" }]);
   assert.equal(report.totals.parseErrors, 1);
 });
+
+test("tracks global binding writes, object member mutations and dynamic dispatch", () => {
+  const report = analyzeSources([
+    { path: "state.gs", content: 'var sharedState = {}; const stableConfig = {}; function updateState() { sharedState = {}; sharedState.count++; stableConfig.mode = "safe"; sharedState["run"](); sharedState.handler.apply(null, []); }' }
+  ]);
+  assert.ok(report.globalWrites.some(write => write.name === "sharedState" && write.writeKind === "global-binding-write"));
+  assert.ok(report.globalWrites.some(write => write.name === "sharedState" && write.writeKind === "global-object-member-mutation"));
+  assert.ok(report.globalWrites.some(write => write.name === "stableConfig" && write.writeKind === "global-object-member-mutation"));
+  assert.ok(report.dynamicDispatch.some(item => item.kind === "computed-call"));
+  assert.ok(report.dynamicDispatch.some(item => item.kind === "function-apply"));
+  assert.equal(report.totals.globalBindingWrites, 1);
+});
+
+test("records explicit and wildcard Apps Script test runner loading", () => {
+  const report = analyzeSources(
+    [{ path: "a.gs", content: "function a() {}" }],
+    [
+      { path: "tools/run_explicit.js", content: 'const files = ["src/apps_script/a.gs", "src/apps_script/b.gs"]; for (const file of files) fs.readFileSync(file, "utf8");' },
+      { path: "tools/run_dynamic.js", content: 'const sourceDir = path.join(root, "src/apps_script"); const files = fs.readdirSync(sourceDir).filter(name => name.endsWith(".gs"));' }
+    ]
+  );
+  assert.equal(report.runnerAnalysis.runnerCount, 2);
+  assert.ok(report.runnerAnalysis.runners.some(r => r.explicitLists.some(list => list.files.includes("src/apps_script/a.gs"))));
+  assert.ok(report.runnerAnalysis.runners.some(r => r.dynamicScans.some(scan => scan.pattern === "*.gs")));
+});
