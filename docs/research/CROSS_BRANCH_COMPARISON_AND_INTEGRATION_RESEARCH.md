@@ -510,3 +510,45 @@ The previous phase list should be read with this dependency refinement:
 8. Add the consolidated supply-domain runner to the current dev quality-gates workflow without replacing its branch filters or existing suites.
 
 This sequence preserves the key fact that the StockCore files are shared by both feature branches, while the pack/supply/full-edit guards are largely port-specific and the order/executor-lock/C-06 work is compare-preview-specific or additive.
+
+
+---
+
+## Existing integration PR discovery — PR #17
+
+The repository already has an integration candidate. This changes the earlier suggested next step: **do not create a second integration branch yet**.
+
+### PR #17 current state
+
+- PR: [#17 — Port Supply Correction and supply hardening to dev](https://github.com/brusvv/dots_inventory-/pull/17)
+- State: **OPEN / DRAFT**, not merged.
+- Base: `dev`; base SHA when PR was opened: `bb89cf595e08be0744533e9c1a8d883d325f0370`.
+- Head: `feature/supply-correction-dev-port`; exact head SHA: `d616ad2865c4df8a4bee2fdf3b1d9d32dd802ef2`.
+- Diff: 46 commits, 35 files, 9,640 additions and 291 deletions.
+- Exact-head CI: Quality Gates, Release Pipeline and Package all PASS (links in section F).
+- The current dev is 15 commits ahead of the PR's historical base. Comparing `bb89cf...` to the frozen dev snapshot `b68804...` shows that those 15 commits are documentation-only: root README, branch workflow/playbooks, history indexes, and Apps Script architecture research docs. No application source or workflow file changed in that 15-commit interval.
+
+The PR description says it ports SC modules 48–61, ORDER_RETURN two-pass revaluation, correction-aware schema/StockCore/FIFO/OperationExecutor integration and the consolidated supply-domain runner from compare-preview; it preserves batch pack variants, supply snapshots, receipt identity/history guards, full-edit improvements and tests from fifo-replay; and it adds the FIFO tie-break watermark and partial-ledger-append retry hardening.
+
+### Review history and source-level fix
+
+PR #17 has two owner-authored COMMENTED review entries recording a real FIFO ordering issue and its fix:
+
+1. The first review identified that the full replay comparator used root movement identity, while the incremental tail watermark still compared the physical replacement movement ID. With equal effective/recorded timestamps, the incremental path could disagree with full replay.
+2. The follow-up records the fix: when a correction replacement is the current watermark and an incoming tail event has the same effective and recorded timestamps, the planner returns `PRODUCT_REPLAY_REQUIRED` with `CORRECTION_TIE_BREAK_WATERMARK`. A focused regression was added.
+
+The follow-up review recorded all three workflows passing on the fix commit `736a6d62cd828f2815b667bd9b275bf89a7901c5`. The current PR head is later and independently has all three workflows passing. This closes the recorded source-level review issue; it does not close runtime acceptance.
+
+### PR #17 coverage gap relative to compare-preview
+
+The current PR #17 changed-file list includes the port branch's 35 files. It does **not** include the compare-preview-only order projection read-back additions in `16_DI3_OrderWorkflow.gs` / `18_DI3_OrderTests.gs`, nor the compare-preview OperationExecutor outer lock/durable reread additions, nor the updated C-06 marker-race runtime probe and its extra tests. These remain candidates from this research and should not be assumed included merely because PR #17's description says it ported OperationExecutor integration.
+
+### Updated recommendation
+
+- Keep PR #17 **Draft**. Do not merge it yet.
+- Treat `feature/supply-correction-dev-port` / PR #17 as the existing integration candidate, not as a reason to create a duplicate migration branch.
+- Before any merge decision, reconcile the remaining compare-preview improvements: OperationExecutor lock boundary, order projection read-back, and C-06 marker-race probe/tests. Determine whether to add them to the PR #17 branch or deliver a separate focused PR into dev.
+- Refresh the PR base/head and workflow status immediately before implementation. The 15 commits between the PR's original base and the frozen dev snapshot are docs-only, but later dev commits may change that.
+- Complete disposable Apps Script/workbook runtime acceptance before closing the Draft gate or merging mutation-capable Supply Correction code.
+
+No PR metadata, branch ref or source file was modified during this PR discovery.
