@@ -808,7 +808,8 @@ function analyzeSources(inputs, runnerInputs = []) {
   }
 
   const tableUsageCounts = new Map();
-  const testTableUsageCounts = new Map();\n  const probeTableUsageCounts = new Map();
+  const testTableUsageCounts = new Map();
+  const probeTableUsageCounts = new Map();
   for (const item of tableHelperCalls) {
     if (!item.table || !schemaTables.has(item.table)) continue;
     const target = item.sourceKind === "test" ? testTableUsageCounts : item.sourceKind === "probe" ? probeTableUsageCounts : tableUsageCounts;
@@ -819,7 +820,8 @@ function analyzeSources(inputs, runnerInputs = []) {
     target.set(item.table, value);
   }
   const serviceUsageCounts = new Map();
-  const testServiceUsageCounts = new Map();\n  const probeServiceUsageCounts = new Map();
+  const testServiceUsageCounts = new Map();
+  const probeServiceUsageCounts = new Map();
   for (const item of serviceCalls) {
     const target = item.sourceKind === "test" ? testServiceUsageCounts : item.sourceKind === "probe" ? probeServiceUsageCounts : serviceUsageCounts;
     target.set(item.service, (target.get(item.service) || 0) + 1);
