@@ -33,7 +33,7 @@ function collectTopLevelSymbols(sourceFile, filePath) {
       }
     }
   }
-  return symbols.map(({ node, ...item }) => ({ ...item, file: filePath }));
+  return symbols.map(item => ({ ...item, file: filePath }));
 }
 
 function analyzeSources(inputs) {
@@ -71,7 +71,7 @@ function analyzeSources(inputs) {
   }
 
   for (const [name, entries] of globalSymbols) {
-    if (entries.length > 1) duplicateGlobals.push({ name, declarations: entries });
+    if (entries.length > 1) duplicateGlobals.push({ name, declarations: entries.map(({ node, ...item }) => item) });
   }
 
   const globalNames = new Set(globalSymbols.keys());
@@ -169,7 +169,7 @@ function analyzeSources(inputs) {
   }
 
   const symbolList = [...globalSymbols.entries()].flatMap(([name, declarations]) =>
-    declarations.map(declaration => ({ name, ...declaration }))
+    declarations.map(({ node, ...declaration }) => ({ name, ...declaration }))
   );
   const uniqueEdges = new Map();
   for (const edge of callEdges) {
@@ -189,7 +189,7 @@ function analyzeSources(inputs) {
   return {
     format: "dots-inventory-apps-script-ast-audit/v1",
     parser: "TypeScript compiler API",
-    files: files.map(file => ({ path: file.path, bytes: file.bytes, topLevelSymbols: file.symbols.length })),
+    files: files.map(file => ({ path: file.path, bytes: file.bytes, topLevelSymbols: file.symbols.length, symbols: file.symbols.map(({ node, ...item }) => item) })),
     totals: {
       files: files.length,
       topLevelSymbols: symbolList.length,
