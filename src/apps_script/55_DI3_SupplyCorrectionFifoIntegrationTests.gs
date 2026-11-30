@@ -325,7 +325,8 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     var line = {
       movement_id: "RETURN-MOVE", lot_id: "RETURN-LOT",
       original_dispatch_movement_id: "DISPATCH-1",
-      source_lot_id: "SOURCE-LOT", product_id: "P1", quantity: qty
+      source_lot_id: "SOURCE-LOT", product_id: "P1", quantity: qty,
+      event_unit_cost: 4, event_cost_status: "KNOWN", event_total_cost_minor: qty * 400
     };
     var allocation = {
       movement_id: "DISPATCH-1", lot_id: "REPLACEMENT-LOT",
@@ -487,7 +488,8 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
       return_operation_id: "RETURN-OP", order_id: "ORDER-1", order_item_id: "ITEM-1",
       movement_id: "RETURN-MOVE", lot_id: "RETURN-LOT",
       original_dispatch_movement_id: "MMM-DISPATCH",
-      source_lot_id: "SOURCE-LOT", product_id: "P1", quantity: 10
+      source_lot_id: "SOURCE-LOT", product_id: "P1", quantity: 10,
+      event_unit_cost: 10, event_cost_status: "KNOWN", event_total_cost_minor: 10000
     }];
     var sourceBefore = JSON.stringify({
       ledger: [sourceLedger, replacementLedger, dispatchLedger, returnLedger, saleLedger],
@@ -535,7 +537,8 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
       return_movement_id: "RETURN-MOVE", return_lot_id: "RETURN-LOT",
       dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SRC",
       effective_dispatch_lot_id: "LOT-REPL", product_id: "P1",
-      quantity: 2, unit_cost: 5, cost_status: "KNOWN", total_cost_minor: 1000,
+      quantity: 2, original_unit_cost: 10, original_cost_status: "KNOWN", original_total_cost_minor: 2000,
+      unit_cost: 5, cost_status: "KNOWN", total_cost_minor: 1000,
       source_allocation_fingerprint: "SOURCE-ALLOC-FP"
     }];
     map.return_lot_revaluations = revaluations;
