@@ -144,7 +144,7 @@ Eleven `tools/run_*.js` runners were inspected. Nine use explicit source lists o
 
 ## 7. A0.3 continuation
 
-The static table/range/service inventory is recorded separately in [A0.3 — Spreadsheet access and storage-boundary audit](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md). The remaining work is to connect those call sites through local aliases and helper layers to concrete tables and use cases.
+The static table/range/service inventory is recorded separately in [A0.3](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md); the first local alias trace is recorded in [A0.4](./A0_4_SHEET_RANGE_ALIAS_AUDIT.md). Remaining work is branch-sensitive and interprocedural dataflow.
 
 ## 8. A0.4 follow-up checklist
 
@@ -155,7 +155,8 @@ The static table/range/service inventory is recorded separately in [A0.3 — Spr
 - [x] Inspect all 11 `tools/run_*.js` test runners.
 - [x] Identify the non-recursive test/build paths that would break on nested source.
 - [ ] Classify the 30 dynamic-dispatch sites by actual target and safety impact.
-- [ ] Map SpreadsheetApp/Sheets reads and writes to concrete tables, ranges, and use cases.
+- [x] Inventory schema tables, sheet lookups, ranges, sheet methods, and direct service calls (A0.3).
+- [ ] Complete per-use-case table/range mapping with branch-sensitive and interprocedural dataflow.
 - [ ] Convert runner file lists into a versioned/generated manifest and verify the loaded source set.
 - [ ] Add production-vs-test dependency graph separation and architecture-layer checks.
 - [ ] Verify installed triggers and HtmlService callbacks against a disposable Apps Script project.
