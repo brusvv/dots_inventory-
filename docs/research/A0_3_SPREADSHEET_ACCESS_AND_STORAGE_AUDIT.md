@@ -4,7 +4,7 @@ Date: 2026-11-30
 Repository: `brusvv/dots_inventory-`  
 Branch: `dev`  
 Inspected source baseline: `006eac08287a3ca7a69c24bf9400d57b10e518d2`  
-Status: first-pass static storage-access inventory completed; precise alias/dataflow mapping from each range operation to its sheet and business use case remains open.
+Status: static storage-access inventory and limited intra-function alias tracing completed; full control-flow/dataflow mapping remains open.
 
 ## 1. Scope
 
@@ -112,7 +112,7 @@ No direct `Sheets` Advanced Service call was identified in this pass. This does 
 
 ## 4. Important limitations
 
-1. **No receiver alias analysis yet.** The analyzer records `getSheetByName`, `getRange`, and range read/write methods, but it does not prove that a particular `sheet` local variable came from a particular lookup earlier in the function. Therefore it does not yet produce a complete `sheet -> range -> operation -> table` graph.
+1. **Alias analysis is limited.** A0.4 adds conservative intra-function tracing for simple `getSheetByName` / `di3GetSheetOrThrow_` aliases and direct/range-variable operations. It does not yet produce a complete `sheet -> range -> operation -> table` graph.
 2. **Dynamic sheet/table names remain unresolved.** `name`, `sheetName`, constants, and variables passed through helper layers require simple dataflow or manual tracing.
 3. **Helper counts are call-site counts.** A wrapper may call another wrapper, and one operation may invoke several helpers. Counts are not transaction counts and must not be summed as unique user operations.
 4. **Read/write method classification is syntactic.** A method name such as `setValue` is categorized as write-or-format without evaluating its receiver or business effect. The method count includes presentation formatting.
@@ -134,13 +134,17 @@ No direct `Sheets` Advanced Service call was identified in this pass. This does 
 - [x] Inventory `getSheetByName` and `getRange` calls.
 - [x] Inventory common sheet read/write/format methods.
 - [x] Inventory direct Apps Script service-global calls.
-- [ ] Add local alias/dataflow tracing to link sheet variables to range calls.
+- [x] Add conservative intra-function alias tracing to link common sheet variables to range calls; see [A0.4](./A0_4_SHEET_RANGE_ALIAS_AUDIT.md).
 - [ ] Trace dynamic sheet/table arguments through helper wrappers.
 - [ ] Produce a per-function read/write map for each core table and workspace sheet.
 - [ ] Identify multi-range write sequences and lock/transaction boundaries.
 - [ ] Add regression checks that preserve critical FIFO, operation-journal, supply, and order storage behavior.
 
-## 7. CI and safety
+## 7. A0.4 continuation
+
+The limited sheet/range alias trace and per-sheet operation counts are recorded in [A0.4 — Sheet/range alias and operation trace](./A0_4_SHEET_RANGE_ALIAS_AUDIT.md). Full branch-sensitive and interprocedural dataflow remains open.
+
+## 8. CI and safety
 
 The AST analyzer and its tests are part of the Apps Script quality gates. The complete run for this source baseline passed: [GitHub Actions run 46513646910](https://github.com/brusvv/dots_inventory-/actions/runs/46513646910). The `apps-script-ast-audit` artifact contains all table-helper calls, sheet lookups, ranges, sheet methods, service calls, and their source locations.
 
