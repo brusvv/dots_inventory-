@@ -50,12 +50,14 @@ test("records explicit and wildcard Apps Script test runner loading", () => {
     [{ path: "a.gs", content: "function a() {}" }],
     [
       { path: "tools/run_explicit.js", content: 'const files = ["src/apps_script/a.gs", "src/apps_script/b.gs"]; for (const file of files) fs.readFileSync(file, "utf8");' },
-      { path: "tools/run_dynamic.js", content: 'const sourceDir = path.join(root, "src/apps_script"); const files = fs.readdirSync(sourceDir).filter(name => name.endsWith(".gs"));' }
+      { path: "tools/run_dynamic.js", content: 'const sourceDir = path.join(root, "src/apps_script"); const files = fs.readdirSync(sourceDir).filter(name => name.endsWith(".gs"));' },
+      { path: "tools/run_join.js", content: 'const files = [path.join(root, "src/apps_script/a.gs"), path.join(root, "src/apps_script/b.gs")];' }
     ]
   );
-  assert.equal(report.runnerAnalysis.runnerCount, 2);
+  assert.equal(report.runnerAnalysis.runnerCount, 3);
   assert.ok(report.runnerAnalysis.runners.some(r => r.explicitLists.some(list => list.files.includes("src/apps_script/a.gs"))));
   assert.ok(report.runnerAnalysis.runners.some(r => r.dynamicScans.some(scan => scan.pattern === "*.gs")));
+  assert.ok(report.runnerAnalysis.runners.some(r => r.explicitLists.some(list => list.files.includes("src/apps_script/a.gs") && list.files.includes("src/apps_script/b.gs"))));
 });
 
 test("resolves operation handler registries and embedded google.script.run RPCs", () => {
