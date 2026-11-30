@@ -29,6 +29,31 @@ function di3EnsureSpreadsheetTimeZone_() {
 }
 
 /**
+ * Run additive existing-workbook schema migrations only from the explicit setup path.
+ * Setup calls this after Dry Run and a verified backup; ordinary domain access does not.
+ */
+function di3RunCoreSchemaMigrations_(allowPlannedSchemaMigrations) {
+  if (allowPlannedSchemaMigrations !== true) return { status: "SKIPPED", migrations: [] };
+  var migrations = [];
+  if (typeof di3UpgradeOrderSettlementSchema_ === "function") {
+    migrations.push({ name: "order_settlement", result: di3UpgradeOrderSettlementSchema_() });
+  }
+  if (typeof di3UpgradeStockLotsSchema_ === "function") {
+    migrations.push({ name: "stock_lots", result: di3UpgradeStockLotsSchema_() });
+  }
+  if (typeof di3UpgradeStockLotsMoneySchema_ === "function") {
+    migrations.push({ name: "stock_lots_money", result: di3UpgradeStockLotsMoneySchema_() });
+  }
+  if (typeof di3UpgradeStockAllocationsMoneySchema_ === "function") {
+    migrations.push({ name: "stock_allocations_money", result: di3UpgradeStockAllocationsMoneySchema_() });
+  }
+  if (typeof di3UpgradeSupplyPlanningDatesSchema_ === "function") {
+    migrations.push({ name: "supply_planning_dates", result: di3UpgradeSupplyPlanningDatesSchema_() });
+  }
+  return { status: "COMPLETED", migrations: migrations };
+}
+
+/**
  * Install the standalone application into a blank spreadsheet.
  * Creates only v3-owned sheets and user workspaces. No data is imported from another workbook.
  * Safe to rerun: existing documents and system rows are not cleared.
@@ -48,6 +73,7 @@ function setupDotsInventoryV3() {
       setupBackup = di3CreateSpreadsheetBackupInternal_("SETUP_SCHEMA_OR_WORKSPACE_MIGRATION");
     }
     var timeZone = di3EnsureSpreadsheetTimeZone_();
+    var schemaMigrations = di3RunCoreSchemaMigrations_(true);
     var created = di3EnsureCoreFoundationSchemas_(true);
     var schemaVersioning = typeof di3EnsureSchemaVersioning_ === "function"
       ? di3EnsureSchemaVersioning_(setupBackup) : { status: "NOT_AVAILABLE" };
@@ -79,6 +105,7 @@ function setupDotsInventoryV3() {
       backup: setupBackup,
       time_zone: timeZone,
       created_system_sheets: created,
+      schema_migrations: schemaMigrations,
       schema_versioning: schemaVersioning,
       application_version: appVersion,
       settings_repository: settingsRepository,
