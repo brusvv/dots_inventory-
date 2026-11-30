@@ -581,7 +581,9 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       };
       throws(function () {
         di3BuildSupplyCorrectionOperationPayload_("SUP-1", {
-          correction_id: "CORR-2", reason: "second correction", lines: []
+          correction_id: "CORR-2", reason: "second correction", lines: [
+            { product_id: "P1", pack_variant_id: "V1", units_per_pack: 1, packs: 1, purchase_price_per_pack: 1 }
+          ]
         }, {
           status: "READY",
           source_map: { source_lines: [{ movement_id: "SOURCE-MOVEMENT" }] }
