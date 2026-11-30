@@ -451,6 +451,79 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       "retry must prefer the first refreshed row when stale duplicate IDs remain");
   });
 
+  test("cost history partial append is detected and a retry appends only missing source keys", function () {
+    var originalRead = di3ReadRowsByColumnValues_;
+    var originalAppend = di3AppendTableRows_;
+    var originalUuid = di3MakeUuid_;
+    var originalCurrency = di3GetBaseCurrency_;
+    var store = [], appendCalls = 0, uuid = 0;
+    var payload = {
+      correction_id: "CORR-COST", supply_number: "SUP-42", reason: "price fix",
+      currency: "RUB", received_at: "2026-11-20T10:00:00Z", created_at: "2026-11-21T10:00:00Z",
+      replacement_lines: [
+        { supply_item_id: "ITEM-A", product_id: "P1", pack_variant_id: "V1", cost_per_pack: 100, unit_cost: 5 },
+        { supply_item_id: "ITEM-B", product_id: "P2", pack_variant_id: "V2", cost_per_pack: 200, unit_cost: 10 }
+      ]
+    };
+    try {
+      di3ReadRowsByColumnValues_ = function (table, column, keys) {
+        equal(table, "ProductCostHistory");
+        equal(column, 7);
+        return store.filter(function (row) { return keys.indexOf(String(row[7])) >= 0; })
+          .map(function (values) { return { values: values.slice() }; });
+      };
+      di3AppendTableRows_ = function (table, rows) {
+        equal(table, "ProductCostHistory");
+        appendCalls++;
+        // Emulate a multi-row append that persisted only its first row before
+        // the execution was interrupted.
+        store = store.concat((appendCalls === 1 ? rows.slice(0, 1) : rows).map(function (row) { return row.slice(); }));
+        return rows.length;
+      };
+      di3MakeUuid_ = function () { uuid++; return "COST-ID-" + uuid; };
+      di3GetBaseCurrency_ = function () { return "RUB"; };
+      throws(function () { di3EnsureSupplyCorrectionCostHistory_(payload); }, /не подтверждена запись source_key/);
+      equal(store.length, 1);
+      var addedOnRetry = di3EnsureSupplyCorrectionCostHistory_(payload);
+      equal(addedOnRetry, 1);
+      equal(store.length, 2);
+      equal(appendCalls, 2);
+      equal(store.map(function (row) { return row[7]; }).sort().join(","),
+        "SUPPLY_CORRECTION:CORR-COST:ITEM-A,SUPPLY_CORRECTION:CORR-COST:ITEM-B");
+      equal(di3EnsureSupplyCorrectionCostHistory_(payload), 0);
+      equal(store.length, 2);
+    } finally {
+      di3ReadRowsByColumnValues_ = originalRead;
+      di3AppendTableRows_ = originalAppend;
+      di3MakeUuid_ = originalUuid;
+      di3GetBaseCurrency_ = originalCurrency;
+    }
+  });
+
+  test("cost history rejects duplicate source keys in immutable replacement payload", function () {
+    var originalRead = di3ReadRowsByColumnValues_;
+    var originalAppend = di3AppendTableRows_;
+    var payload = {
+      correction_id: "CORR-DUP", received_at: "2026-11-20T10:00:00Z",
+      created_at: "2026-11-21T10:00:00Z",
+      replacement_lines: [
+        { supply_item_id: "ITEM-A", product_id: "P1", pack_variant_id: "V1", cost_per_pack: 100, unit_cost: 5 },
+        { supply_item_id: "ITEM-A", product_id: "P1", pack_variant_id: "V1", cost_per_pack: 100, unit_cost: 5 }
+      ]
+    };
+    var reads = 0, writes = 0;
+    try {
+      di3ReadRowsByColumnValues_ = function () { reads++; return []; };
+      di3AppendTableRows_ = function () { writes++; };
+      throws(function () { di3EnsureSupplyCorrectionCostHistory_(payload); }, /повторный payload source_key/);
+      equal(reads, 0);
+      equal(writes, 0);
+    } finally {
+      di3ReadRowsByColumnValues_ = originalRead;
+      di3AppendTableRows_ = originalAppend;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction execution core tests failed: " + JSON.stringify(failed));
   return report;
