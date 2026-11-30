@@ -361,9 +361,9 @@ Large source files should be reviewed first, but size alone must not determine m
 - [ ] Identify dependency cycles and forbidden layer calls mechanically.
 - [ ] Compare this `dev` inventory with the selected feature branch before A9; do not assume the compare-preview file/function list is already present on dev.
 
-## 10. A0.2 continuation
+## 10. A0.2–A0.3 continuation
 
-The follow-up analysis of mutable global state, dynamic dispatch, operation-handler registries, inline HtmlService RPCs, and all test-runner source-loading behavior is recorded separately in [A0.2 — Global state, dynamic dispatch and test-runner audit](./A0_2_GLOBAL_STATE_AND_TEST_RUNNER_AUDIT.md). The existing A0 function inventory is retained as the direct-call baseline.
+The follow-up analysis of mutable global state, dynamic dispatch, operation-handler registries, inline HtmlService RPCs, and all test-runner source-loading behavior is recorded in [A0.2](./A0_2_GLOBAL_STATE_AND_TEST_RUNNER_AUDIT.md). The static table, range, and Apps Script service inventory is recorded in [A0.3](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md). The original function inventory is retained as the direct-call baseline.
 
 ## 11. Supply Correction research boundary
 
