@@ -118,7 +118,7 @@ Evidence:
 4. Re-run the production-only graph after each extraction. Do not attempt a broad 27-file rewrite in one step.
 5. Once the SCC shrinks, assign formal layers and enforce allowed dependency directions in CI.
 
-## 6. A0.7 follow-up checklist
+## 6. A0.7–A0.8 follow-up checklist
 
 - [x] Separate application and test dependency edges.
 - [x] Detect production SCCs and representative shortest cycles.
