@@ -547,6 +547,8 @@ function di3ApplySupplyCorrectionReturnLotValuations_(lotRows, revaluationRecord
   var result = (lotRows || []).map(function (row) {
     var copy = row.slice();
     if (row._di3RowNumber != null) copy._di3RowNumber = row._di3RowNumber;
+    if (row._di3FifoOrderLotId != null) copy._di3FifoOrderLotId = row._di3FifoOrderLotId;
+    if (row._di3FifoOrderMovementId != null) copy._di3FifoOrderMovementId = row._di3FifoOrderMovementId;
     var record = byLotId[String(row[0] || "")];
     if (!record) return copy;
     var lotId = String(row[0]);
