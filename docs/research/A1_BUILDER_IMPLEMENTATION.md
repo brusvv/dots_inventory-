@@ -180,3 +180,17 @@ Corrected the harness to load `43_DI3_GitHubSourceFingerprint.gs` before the dep
 Commit: `6ec409f9eb55a945e9d417ab6b4539c55d6bcd28`.
 
 The Release Pipeline and Apps Script quality gates must be rechecked on this exact source/test commit. A1.5 remains CI-pending until those exact runs finish green.
+
+
+### A1.5 CI evidence update
+
+Exact source/test commit: `6ec409f9eb55a945e9d417ab6b4539c55d6bcd28`.
+
+- [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46523272844) — PASS. This includes the GitHub Deployment Manager regression runner that initially failed before the test-loader correction.
+- [Package installation bundle](https://github.com/brusvv/dots_inventory-/actions/runs/46523273097) — PASS.
+- [GitHub branch selector checks](https://github.com/brusvv/dots_inventory-/actions/runs/46523272828) — PASS.
+- [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46523272825) — still running at the time of this note; do not mark as passed until it completes.
+
+The release pipeline's initial failure was specifically the VM test harness not loading the newly extracted utility, not a fingerprint mismatch or production bundle build error. After loading the shared module, the same Release Pipeline suite passed.
+
+The later documentation-only commit `bb9323d18869a61199660da0a524bc8a5e50973d` records this evidence. No source changed after `6ec409f`.
