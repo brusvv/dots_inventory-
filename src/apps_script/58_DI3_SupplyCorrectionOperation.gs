@@ -313,7 +313,9 @@ function di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceLines) {
       var movementId = String(line && line.movement_id || "");
       var itemId = String(line && line.order_item_id || "");
       if (movementId && movementIds.indexOf(movementId) === -1) movementIds.push(movementId);
-      if (itemId && itemIds.indexOf(itemId) === -1) itemIds.push(itemId);\n      var lotId = String(line && line.lot_id || "");\n      if (lotId && returnLotIds.indexOf(lotId) === -1) returnLotIds.push(lotId);
+      if (itemId && itemIds.indexOf(itemId) === -1) itemIds.push(itemId);
+      var lotId = String(line && line.lot_id || "");
+      if (lotId && returnLotIds.indexOf(lotId) === -1) returnLotIds.push(lotId);
     });
   });
   var ledgers = movementIds.length ? di3ReadRowsByColumnValues_("StockLedger", 0, movementIds) : [];
