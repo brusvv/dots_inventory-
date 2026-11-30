@@ -22,6 +22,8 @@ The parser reads source; it does not execute Apps Script. Runner analysis is sta
 
 ## 2. Global state and writes
 
+Source roles are 35 application candidates, 12 test modules, and one runtime acceptance probe (`47_DI3_GitHubInstallLifecycleProbe.gs`); see [A0.9](./A0_9_SOURCE_ROLE_AND_PACKAGE_INCLUSION_AUDIT.md).
+
 ### 2.1 Verified counts
 
 | Metric | Result |
@@ -30,14 +32,16 @@ The parser reads source; it does not execute Apps Script. Runner analysis is sta
 | Unique global names | 758 |
 | Duplicate global names | 0 |
 | Top-level mutable bindings (`var`, `let`, function-expression bindings) | 100 |
-| Mutable bindings declared in application files | 100 |
+| Mutable bindings declared in application files | 99 |
 | Mutable bindings declared in test files | 0 |
+| Mutable bindings declared in runtime probe | 1 |
 | Global binding writes found | 345 |
 | Writes in application files | 4 |
 | Writes in test files | 341 |
+| Writes in runtime probe | 0 |
 | Global-object member assignment/update expressions found | 0 |
 
-The 341 writes in test files are not production runtime mutations. The test suites deliberately replace or stub global functions in the shared VM context. The 4 application writes all target one binding: `DI3_SCRIPT_LOCK_DEPTH_`.
+The 341 writes in test files are not production runtime mutations. The single mutable binding in the D-09 probe is a revision constant declared with `var`; the probe does not reassign it. The test suites deliberately replace or stub global functions in the shared VM context. The 4 application writes all target one binding: `DI3_SCRIPT_LOCK_DEPTH_`.
 
 ### 2.2 The one mutable application global
 
