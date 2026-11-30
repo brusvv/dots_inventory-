@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 35,
+  "expectedModuleCount": 36,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -19,6 +19,10 @@
     },
     {
       "path": "src/apps_script/00_DI3_SchemaRegistry.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/00_DI3_TimeZoneDiagnostics.gs",
       "role": "application"
     },
     {
