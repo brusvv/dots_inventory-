@@ -164,7 +164,7 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
   });
   var expectedByKey = Object.create(null);
   sourceKeys.forEach(function (key) {
-    if (!key || expectedByKey[key]) {
+    if (!key || Object.prototype.hasOwnProperty.call(expectedByKey, key)) {
       throw new Error("ProductCostHistory: пустой или повторный payload source_key " + key + ".");
     }
     expectedByKey[key] = null;
