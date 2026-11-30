@@ -416,3 +416,12 @@ Current compare against `main` (after this source/test and documentation work): 
 - [x] Fix test fixture for the repeated-correction guard so it reaches the intended guard instead of failing earlier on an empty replacement list.
 - [x] Exact source/test commit `d7b16c0fbdfd9d1501aafde48b3f20ac23f6fb5a`: all three GitHub Actions workflows PASS. Quality gates include syntax 71 modules; FIFO replay 52/52; order domain 27/27; supply-domain/correction 202/202 across 12 suites; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8. Release pipeline and package build PASS.
 - [ ] On a disposable restored workbook, interrupt between snapshot append, V3_OrderItems update and V3_Orders update; verify retry completes missing rows without duplicate cost-history versions.
+
+
+### Follow-up source audit — FifoProductState projection (2026-11-30)
+
+- [x] Verify every `FifoProductState` target row by `product_id` after update/append and before FIFO replay advances to cursor/replay COMMITTED.
+- [x] Reject duplicate existing product IDs and duplicate/empty target product IDs.
+- [x] Add regression for a write that acknowledges without persistence, successful retry, and duplicate target rows; FIFO/StockCore suite passes 53/53.
+- [x] Exact source/test commit `0e5ba24e5475f75a187f2b4b59ca62b2b44bd1c0`: Apps Script quality gates, Release pipeline checks and installation package build all PASS.
+- [ ] Verify partial `FifoProductState` updates/appends and recovery on a disposable restored workbook.
