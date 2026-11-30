@@ -825,6 +825,80 @@ function analyzeSources(inputs, runnerInputs = []) {
     rangeOperationsBySheet.set(key, value);
   }
 
+  const topLevelInitializers = [];
+  const topLevelInitializerReferences = [];
+  const topLevelInitializerEdgeCounts = new Map();
+
+  function isDeclarationNameIdentifier(node) {
+    const parent = node.parent;
+    if (!parent) return false;
+    if (
+      (ts.isPropertyAccessExpression(parent) && parent.name === node) ||
+      (ts.isPropertyAssignment(parent) && parent.name === node) ||
+      (ts.isMethodDeclaration(parent) && parent.name === node) ||
+      (ts.isPropertyDeclaration(parent) && parent.name === node) ||
+      (ts.isVariableDeclaration(parent) && parent.name === node) ||
+      (ts.isFunctionDeclaration(parent) && parent.name === node) ||
+      (ts.isClassDeclaration(parent) && parent.name === node) ||
+      (ts.isParameter(parent) && parent.name === node) ||
+      (ts.isBindingElement(parent) && parent.name === node)
+    ) return true;
+    return false;
+  }
+
+  for (const file of files) {
+    for (const statement of file.sourceFile.statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const declaration of statement.declarationList.declarations) {
+        if (!declaration.initializer) continue;
+        const variableName = ts.isIdentifier(declaration.name) ? declaration.name.text : "<destructured>";
+        topLevelInitializers.push({
+          variable: variableName,
+          file: file.path,
+          line: lineOf(file.sourceFile, declaration)
+        });
+        const visitInitializer = node => {
+          if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) || ts.isMethodDeclaration(node)) return;
+          if (ts.isIdentifier(node) && !isDeclarationNameIdentifier(node) && globalSymbols.has(node.text)) {
+            const target = globalSymbols.get(node.text).find(item => item.file !== file.path);
+            if (target) {
+              const parent = node.parent;
+              const kind = (
+                (ts.isCallExpression(parent) && parent.expression === node) ||
+                (ts.isNewExpression(parent) && parent.expression === node)
+              ) ? "direct-call" : "symbol-reference";
+              const reference = {
+                variable: variableName,
+                symbol: node.text,
+                kind,
+                fromFile: file.path,
+                toFile: target.file,
+                line: lineOf(file.sourceFile, node),
+                sourceKind: isTestSource(file.path) ? "test" : "application"
+              };
+              topLevelInitializerReferences.push(reference);
+              const key = file.path + " -> " + target.file;
+              topLevelInitializerEdgeCounts.set(key, (topLevelInitializerEdgeCounts.get(key) || 0) + 1);
+            }
+          }
+          ts.forEachChild(node, visitInitializer);
+        };
+        visitInitializer(declaration.initializer);
+      }
+    }
+  }
+
+  const topLevelInitializerEdges = [...topLevelInitializerEdgeCounts.entries()].map(([edge, references]) => ({ edge, references }));
+  const topLevelInitializerApplicationEdges = topLevelInitializerReferences.filter(x => x.sourceKind === "application" && !isTestSource(x.toFile));
+  const topLevelInitializerApplicationFiles = files.map(file => file.path).filter(file => !isTestSource(file));
+  const topLevelInitializerComponents = stronglyConnectedComponents(
+    topLevelInitializerApplicationFiles,
+    topLevelInitializerApplicationEdges.map(item => ({ from: item.fromFile, to: item.toFile }))
+  );
+  const topLevelInitializerCycles = topLevelInitializerComponents.filter(component =>
+    component.length > 1 || topLevelInitializerApplicationEdges.some(edge => edge.fromFile === component[0] && edge.toFile === component[0])
+  );
+
   const runnerAnalysis = analyzeRunnerSources(runnerInputs);
   return {
     format: "dots-inventory-apps-script-ast-audit/v2",
@@ -856,6 +930,10 @@ function analyzeSources(inputs, runnerInputs = []) {
       htmlRpcCalls: htmlRpcCalls.length,
       unresolvedHtmlRpcCalls: htmlRpcCalls.filter(x => !x.resolved).length,
       runnerParseErrors: runnerAnalysis.parseErrors.length,
+      topLevelVariableInitializers: topLevelInitializers.length,
+      crossFileTopLevelInitializerReferences: topLevelInitializerReferences.length,
+      crossFileTopLevelInitializerEdges: topLevelInitializerEdges.length,
+      topLevelInitializerCycles: topLevelInitializerCycles.length,
       applicationSourceFiles: applicationFiles.length,
       testSourceFiles: testFiles.length,
       applicationFileDependencyEdges: applicationFileEdges.length,
@@ -894,6 +972,13 @@ function analyzeSources(inputs, runnerInputs = []) {
     dynamicDispatch,
     operationHandlers,
     htmlRpcCalls,
+    topLevelInitialization: {
+      initializers: topLevelInitializers,
+      references: topLevelInitializerReferences,
+      fileEdges: topLevelInitializerEdges,
+      applicationFileEdges: topLevelInitializerApplicationEdges,
+      stronglyConnectedComponents: topLevelInitializerCycles
+    },
     spreadsheetAccess: {
       schemaTables: [...schemaTables].sort(),
       tableHelperCalls,
