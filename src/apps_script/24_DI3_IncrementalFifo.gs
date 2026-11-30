@@ -818,7 +818,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         var scope = JSON.parse(context.scope_json);
         if (!Array.isArray(scope) || scope.length !== 1 || !scope[0]) throw di3FifoReplayIntegrityError_("Некорректный PRODUCT replay scope.");
         var productId = String(scope[0]);
-        var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_(context.operation_id);
+        var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"\n          ? di3ReadSupplyCorrectionEffectiveMovementMap_(context.operation_id)\n          : { relations: [], fingerprint: "" };
         var productSnapshot = null;
         var productLedgerRows = ledgerRows;
         var productDetailRows = detailRows;
@@ -1291,7 +1291,7 @@ function di3ReplaceFifoProjectionSafely_(predicate, newAllocationRows, lotRows, 
 }
 
 function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, detailRows, lotRows, activeAllocationRows, stateRows, allLedgerRows, operationId, runCreatedAt) {
-  var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_(operationId);
+  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"\n    ? di3ReadSupplyCorrectionEffectiveMovementMap_(operationId)\n    : { relations: [], fingerprint: "" };
   var ledgerRows = Array.isArray(allLedgerRows) ? allLedgerRows : di3ReadTableValues_("StockLedger");
   var replayLedgerRows = ledgerRows;
   var replayDetailRows = detailRows;
