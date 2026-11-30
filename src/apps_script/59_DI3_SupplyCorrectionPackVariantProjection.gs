@@ -195,5 +195,21 @@ function di3ReconcileCurrentPackVariantsForProducts_(productIds) {
     if (update) updates.push(update);
   });
   if (updates.length) di3ApplyContiguousRowUpdates_("PackVariants", updates);
+
+  // The operation must not become COMMITTED while current-variant flags remain stale.
+  // A partial range update is safe to retry because the next pass recomputes the target.
+  var verifiedVariants = di3LoadPackVariantIndex_();
+  Object.keys(variants.byId).forEach(function (variantId) {
+    var record = variants.byId[variantId];
+    var productId = String(record.product_id);
+    if (affected.indexOf(productId) === -1) return;
+    var target = latest[productId] || null;
+    var expectedCurrent = !!target && String(target.pack_variant_id) === variantId;
+    var actual = verifiedVariants.byId[variantId];
+    var actualCurrent = actual && (actual.is_current === true || String(actual.is_current).toLowerCase() === "true");
+    if (!actual || actualCurrent !== expectedCurrent) {
+      throw new Error("PackVariants: не подтверждён current-флаг фасовки " + variantId + " после reconciliation.");
+    }
+  });
   return updates.length;
 }
