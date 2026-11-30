@@ -514,3 +514,12 @@ Current topology at `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`: this branch is 2
 - [x] Add regression proving duplicate idempotency keys prevent stale attempt completion and operation status changes.
 - [x] Exact source/test commit `42b2104529be27170bef96258dbba9729fe14abf`: Apps Script quality gates (71/71 syntax; FIFO 57/57; order 27/27; Supply Workspace UX 17/17; supply domain/correction 215/215; SC-04 46/46; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), Release Pipeline and Package Build all PASS.
 - [ ] On a disposable restored workbook, create two Operations rows with different operation IDs but the same idempotency key and an old STARTED attempt; verify recovery does not finish the attempt or change either operation status.
+
+### Follow-up source audit — deterministic ScriptLock helper regression (2026-11-30)
+
+- [x] Verify nested `di3WithLock_()` calls reuse one ScriptLock rather than attempting a non-reentrant second acquisition.
+- [x] Verify SpreadsheetApp.flush() occurs before releaseLock() at the outermost lock boundary.
+- [x] Verify callback exceptions propagate only after flush/release cleanup, and lock contention prevents callback execution.
+- [x] Exact source/test commit `6c87ba4beeddb3a83aaad6973462a7512a536973`: Apps Script quality gates (71/71 syntax; FIFO 57/57; order 27/27; Supply Workspace UX 17/17; supply domain/correction 215/215; SC-04 46/46; historical supply 12/12; catalog/order UX 19/19; System Safety UX 41/41; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), Release Pipeline and Package Build all PASS.
+- [ ] Run the existing two-session ScriptLock runtime probe on a disposable restored workbook and verify the second session cannot enter the critical section until the first releases the lock.
+- [ ] Keep live workbook and real inventory data untouched until explicit runtime-acceptance approval.
