@@ -312,7 +312,7 @@ This list is intentionally a candidate register. Confirm installed triggers and 
 8. **GitHub deployment:** split HTTP transport, release/branch discovery, manifest validation, source backup, preview, installation, and rollback.
 9. **Presentation:** move menu/workspace/dialog/dashboard rendering away from use cases and domain logic.
 
-### 8.3 AST-verified coupling signals
+### 8.2 AST-verified coupling signals
 
 The first AST pass confirms that the schema registry is the broadest shared dependency surface. The strongest observed cross-file direct-call edges (production files only; test files are excluded from this list) include:
 
@@ -334,13 +334,15 @@ The first AST pass confirms that the schema registry is the broadest shared depe
 
 The all-source graph also contains expected test dependencies, including `09_DI3_StockCoreTests.gs -> 24_DI3_IncrementalFifo.gs` (54 call sites) and `14_DI3_SupplyReceivingTests.gs -> 12_DI3_SupplyReceiving.gs` (24 call sites). These are not production runtime dependencies.
 
-**Interpretation:** SchemaRegistry is not merely conceptually central; the direct-call graph confirms it is the most reused cross-file module. The next extraction boundary should therefore start by separating its pure schema contracts from spreadsheet access, metadata, locking, and date/time adapters. The 51 direct calls from SupplyFullEdit into SupplyDomain and 38 from SupplyReceiving into SupplyDomain also confirm that the supply rule layer is a high-value shared boundary.\n\n### 8.2 Global naming and collisions
+**Interpretation:** SchemaRegistry is not merely conceptually central; the direct-call graph confirms it is the most reused cross-file module. The next extraction boundary should therefore start by separating its pure schema contracts from spreadsheet access, metadata, locking, and date/time adapters. The 51 direct calls from SupplyFullEdit into SupplyDomain and 38 from SupplyReceiving into SupplyDomain also confirm that the supply rule layer is a high-value shared boundary.
+
+### 8.3 Global naming and collisions
 
 Most application functions use a `di3` prefix and private-style trailing underscore, but many public UI handlers are also global. A global symbol registry is needed before changing names or introducing namespaces.
 
-The initial regex scan is insufficient to identify every global declaration, duplicate symbol, reassignment, or function reference. Implement a parser-based inventory in A0.1/A1 and add a CI gate.
+The AST pass confirms that there are no duplicate top-level global names in the inspected source snapshot. It does not yet inventory global assignments/reassignments or dynamic references; complete that analysis before introducing namespaces or renaming public handlers.
 
-### 8.3 File size as a decomposition signal
+### 8.4 File size as a decomposition signal
 
 Large source files should be reviewed first, but size alone must not determine module boundaries. FIFO and deployment manager may remain substantial even after separation because their domains are intrinsically complex. The target is cohesion and explicit dependencies, not minimum line count.
 
