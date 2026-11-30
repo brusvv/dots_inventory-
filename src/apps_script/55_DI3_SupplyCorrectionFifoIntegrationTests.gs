@@ -422,7 +422,8 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
         [fixture.line], [fixture.returnLot], [], [fixture.effectiveLot]
       );
     }, /candidate allocations/);
-    var split = Object.assign({}, fixture.allocation, { lot_id: "OTHER-LOT" });
+    var split = Object.assign({}, fixture.allocation, { quantity: 1 });
+    fixture.allocation.quantity = 1;
     throws(function () {
       di3BuildSupplyCorrectionReturnLotRevaluations_(
         [fixture.line], [fixture.returnLot], [fixture.allocation, split], [fixture.effectiveLot]
