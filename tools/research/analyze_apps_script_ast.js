@@ -917,6 +917,30 @@ function analyzeSources(inputs, runnerInputs = []) {
     visitInitializer(scanRoot);
   }
 
+  function recordClassStaticInitializers(file, classNode, ownerName) {
+    const className = classNode.name && ts.isIdentifier(classNode.name) ? classNode.name.text : ownerName;
+    for (const member of classNode.members) {
+      if (ts.isPropertyDeclaration(member) && member.initializer && member.modifiers && member.modifiers.some(modifier => modifier.kind === ts.SyntaxKind.StaticKeyword)) {
+        const name = member.name ? member.name.getText(file.sourceFile) : "<computed-static-field>";
+        recordTopLevelInitializer(file, "class-static-field", className + "." + name, member, member.initializer);
+      } else if (ts.isClassStaticBlockDeclaration && ts.isClassStaticBlockDeclaration(member)) {
+        recordTopLevelInitializer(file, "class-static-block", className + ".<static-block>", member, member);
+      }
+    }
+  }
+
+  function visitTopLevelClassExpressions(file, root, ownerName) {
+    const visit = node => {
+      if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) || ts.isMethodDeclaration(node)) return;
+      if (ts.isClassExpression(node)) {
+        recordClassStaticInitializers(file, node, node.name && node.name.text ? node.name.text : ownerName);
+        return;
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(root);
+  }
+
   for (const file of files) {
     let expressionIndex = 0;
     for (const statement of file.sourceFile.statements) {
@@ -925,19 +949,14 @@ function analyzeSources(inputs, runnerInputs = []) {
           if (!declaration.initializer) continue;
           const variableName = ts.isIdentifier(declaration.name) ? declaration.name.text : "<destructured>";
           recordTopLevelInitializer(file, "variable", variableName, declaration, declaration.initializer);
+          visitTopLevelClassExpressions(file, declaration.initializer, variableName);
         }
       } else if (ts.isExpressionStatement(statement)) {
         expressionIndex++;
         recordTopLevelInitializer(file, "expression-statement", "<expression-" + expressionIndex + ">", statement, statement.expression);
+        visitTopLevelClassExpressions(file, statement.expression, "<expression-" + expressionIndex + ">");
       } else if (ts.isClassDeclaration(statement)) {
-        for (const member of statement.members) {
-          if (ts.isPropertyDeclaration(member) && member.initializer && member.modifiers && member.modifiers.some(modifier => modifier.kind === ts.SyntaxKind.StaticKeyword)) {
-            const name = member.name ? member.name.getText(file.sourceFile) : "<computed-static-field>";
-            recordTopLevelInitializer(file, "class-static-field", (statement.name ? statement.name.text : "<anonymous-class>") + "." + name, member, member.initializer);
-          } else if (ts.isClassStaticBlockDeclaration && ts.isClassStaticBlockDeclaration(member)) {
-            recordTopLevelInitializer(file, "class-static-block", (statement.name ? statement.name.text : "<anonymous-class>") + ".<static-block>", member, member);
-          }
-        }
+        recordClassStaticInitializers(file, statement, statement.name ? statement.name.text : "<anonymous-class>");
       }
     }
   }
