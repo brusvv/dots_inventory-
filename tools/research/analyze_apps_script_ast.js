@@ -761,6 +761,8 @@ function analyzeSources(inputs, runnerInputs = []) {
       staticA1RangeCalls: rangeCalls.filter(x => x.rangeA1 !== null).length,
       numericRangeCalls: rangeCalls.filter(x => x.rangeA1 === null && x.argumentCount > 1).length,
       serviceCalls: serviceCalls.length,
+      resolvedSheetRangeBindings: sheetRangeBindings.length,
+      resolvedRangeOperations: rangeOperationCalls.length,
       applicationServiceCalls: serviceCalls.filter(x => x.sourceKind === "application").length,
       testServiceCalls: serviceCalls.filter(x => x.sourceKind === "test").length
     },
@@ -781,7 +783,10 @@ function analyzeSources(inputs, runnerInputs = []) {
       rangeCalls,
       sheetMethodCalls,
       serviceCalls,
-      serviceUsage: [...serviceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls),\n      sheetRangeBindings,\n      rangeOperationCalls,\n      rangeOperationsBySheet: [...rangeOperationsBySheet.values()].sort((a,b) => b.calls-a.calls),
+      serviceUsage: [...serviceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls),
+      sheetRangeBindings,
+      rangeOperationCalls,
+      rangeOperationsBySheet: [...rangeOperationsBySheet.values()].sort((a,b) => b.calls-a.calls),
       testServiceUsage: [...testServiceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls)
     },
     functionInventory,
