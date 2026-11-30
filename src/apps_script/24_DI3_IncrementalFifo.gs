@@ -1012,7 +1012,11 @@ function di3CommitFifoReplayEventsForRun_(runId) {
   });
   Object.keys(latestByReplay).forEach(function (replayId) {
     var row = latestByReplay[replayId].values;
-    if (String(row[3]) !== "PREPARED") return;
+    var replayStatus = String(row[3] || "");
+    // A COMMITTED event can outlive a failed FifoAllocationRuns status write.
+    // On that retry, verify the active projection again before accepting the
+    // already-committed event as complete. Other terminal states are untouched.
+    if (replayStatus !== "PREPARED" && replayStatus !== "COMMITTED") return;
     var context = {
       replay_id: String(row[1]), fifo_run_id: String(row[4]), operation_id: String(row[5] || ""),
       scope_type: String(row[6]), scope_json: String(row[7]), input_fingerprint: String(row[8])
@@ -1049,8 +1053,9 @@ function di3CommitFifoReplayEventsForRun_(runId) {
     );
     if (actualAllocationFingerprint !== String(row[10]) || actualLotFingerprint !== String(row[12])) {
       throw di3FifoReplayIntegrityError_("FIFO replay " + replayId +
-        " target projection fingerprint mismatch; COMMITTED event was not appended.");
+        " target projection fingerprint mismatch; COMMITTED state cannot be accepted.");
     }
+    if (replayStatus === "COMMITTED") return;
     di3AppendFifoReplayEvent_(context, "COMMITTED", {
       source_allocations: String(row[9]), target_allocations: String(row[10]),
       source_lots: String(row[11]), target_lots: String(row[12])
