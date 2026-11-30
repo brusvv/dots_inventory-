@@ -564,10 +564,11 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     var originalHash = di3BuildOperationPayloadHash_;
     var calls = [];
     var record = {
-      return_movement_id: "RETURN-MOVE", return_lot_id: "RETURN-LOT",
+      return_operation_id: "RETURN-OP", return_movement_id: "RETURN-MOVE", return_lot_id: "RETURN-LOT",
       dispatch_movement_id: "DISPATCH", source_lot_id: "SOURCE-LOT",
       effective_dispatch_lot_id: "REPLACEMENT-LOT", product_id: "P1",
-      quantity: 2, unit_cost: 5, cost_status: "KNOWN", total_cost_minor: 1000,
+      quantity: 2, original_unit_cost: 10, original_cost_status: "KNOWN", original_total_cost_minor: 2000,
+      unit_cost: 5, cost_status: "KNOWN", total_cost_minor: 1000,
       source_allocation_fingerprint: "ALLOC-FP"
     };
     var payload = {
