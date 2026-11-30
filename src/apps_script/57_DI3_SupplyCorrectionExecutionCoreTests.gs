@@ -804,7 +804,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       equal(registered.values[0], "OP-REGISTER-3");
       equal(registered.values[5], "PREPARED");
       equal(operationRows.length, 1);
-      equal(payloadRows.length, 3, "previous orphan payloads are harmless; the new operation has its own verified payload");
+      equal(payloadRows.length, 2, "the orphan payload and the new operation payload are both retained");
     } finally {
       di3FindRowByColumnValue_ = originals.findByKey;
       di3ReadRowsByColumnValues_ = originals.readRows;
