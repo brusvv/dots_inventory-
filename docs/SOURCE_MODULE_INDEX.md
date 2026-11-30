@@ -28,7 +28,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `21_DI3_ReleaseDiagnostics.gs` | Release diagnostics |
 | `22_DI3_MenuAndFilterUtils.gs` | Menus, filters and shared UI helpers |
 | `23_DI3_PeriodGuard.gs` | Financial period guard |
-| `24_DI3_IncrementalFifo.gs` | Incremental FIFO projections/rebuild; shared event/lot comparators honor in-memory source-order aliases for corrected receipts |
+| `24_DI3_IncrementalFifo.gs` | Incremental/full FIFO projections, F-06 archive and recovery; FULL recovery rebuilds the operation-scoped correction-aware snapshot and verifies the same composite input fingerprint as the initial replay |
 | `25_DI3_GridSafetyTests.gs` | Grid safety tests |
 | `26_DI3_EventDispatcher.gs` | Unified event dispatcher |
 | `27_DI3_OperationExecutor.gs` | Operation registry, immutable payload, retry/recovery; 45,000-character fail-closed payload-size guard |
@@ -60,7 +60,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `52_DI3_SupplyCorrectionFifoPreview.gs` | SC-03 candidate FIFO preview and effective event snapshot |
 | `53_DI3_SupplyCorrectionFifoPreviewTests.gs` | SC-03 candidate preview tests |
 | `54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO stream integration for REPLACE / REMOVE / ADD; replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity without mutating persisted rows |
-| `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO stream and correction fingerprint tests |
+| `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO stream, source-order aliases, correction fingerprint and operation-scoped FULL replay recovery regressions |
 | `56_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 correction execution prerequisites, staged write/recovery helpers |
 | `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, recovery and returned-source-lot guard tests (26 cases; 8 return-guard cases) |
 | `58_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview, explicit mutating entry point and fail-closed ORDER_RETURN source-lot preflight |
