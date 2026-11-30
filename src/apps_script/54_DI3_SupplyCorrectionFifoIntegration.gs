@@ -440,7 +440,8 @@ function di3BuildSupplyCorrectionReturnLotRevaluations_(
     var effectiveLots = effectiveLotsByRoot[sourceLotId] || [];
     if (effectiveLots.length !== 1) {
       throw new Error("ORDER_RETURN revaluation: source lot " + sourceLotId +
-        " resolves to " + effectiveLots.length + " effective FIFO lots; one-to-one mapping is required.");
+        " resolves to " + effectiveLots.length + " effective FIFO lots; one-to-one mapping is required. Effective roots: " +
+        Object.keys(effectiveLotsByRoot).sort().join(",") + ".");
     }
     var effectiveLot = effectiveLots[0];
     if (String(effectiveLot[1]) !== productId) {
