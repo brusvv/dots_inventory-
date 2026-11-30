@@ -395,7 +395,7 @@ Repeated correction of a previously corrected supply remains unsupported and blo
 - [ ] Confirm full CI on exact source/test commit `a51c311b0d6b5328bdf928bfe735ec7aeca15bc8`.
 - [ ] Run PeriodGuard/correction interaction and partial-write recovery on a disposable restored workbook after separate approval for writes.
 
-Current compare against `main` (after this source/test and documentation work): feature branch is 221 commits ahead and 2 commits behind; it remains unmerged. Review and reconcile the changed main baseline before any merge. No live workbook/runtime operation was performed.
+Current compare against `main` (after this source/test and documentation work): feature branch is substantially ahead and 2 commits behind; it remains unmerged. Review and reconcile the changed main baseline before any merge. No live workbook/runtime operation was performed.
 
 
 ### Follow-up source audit — PackVariants projection (2026-11-30)
