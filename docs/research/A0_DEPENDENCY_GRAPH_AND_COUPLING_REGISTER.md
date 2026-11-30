@@ -85,7 +85,7 @@ CI parsed all 48 Apps Script files using the TypeScript Compiler API:
 
 The AST graph confirms the broad coupling around `00_DI3_SchemaRegistry.gs`, especially from IncrementalFifo, OrderWorkspace, SupplyReceiving, ProductCatalog, SupplyDomain, StockCore, WarehouseViews, OrderWorkflow, and SettingsRepository. SupplyFullEdit also has a strong direct dependency on SupplyDomain.
 
-The graph is not yet a full semantic dependency graph. It does not resolve property/method calls, computed names, dynamic invocation, all dialog/operation-handler registries, or global writes. Its aggregate counts include test files; test-only edges must be separated before architecture enforcement. The full JSON graph is available as the `apps-script-ast-audit` artifact in [CI run 46482330856](https://github.com/brusvv/dots_inventory-/actions/runs/46482330856).
+The graph is not yet a full semantic dependency graph. It does not resolve all property/method calls, computed names, dynamic invocation, every dialog/operation-handler registry, or global writes. Provisional layer boundaries and cycle-breaking seams are recorded in [A0.7](./A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md). Its aggregate counts include test files; test-only edges must be separated before architecture enforcement. The full JSON graph is available as the `apps-script-ast-audit` artifact in [CI run 46482330856](https://github.com/brusvv/dots_inventory-/actions/runs/46482330856).
 
 ## 3. File clusters and expected edges
 
