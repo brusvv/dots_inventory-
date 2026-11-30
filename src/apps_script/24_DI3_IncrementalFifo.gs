@@ -1725,6 +1725,15 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
       productIds.forEach(function (productId) {
         var ledgerTailForProduct = newLedgerRows.filter(function (row) { return String(row[3]) === productId; });
         var productLots = di3ReadTaggedRowsByColumnValue_("StockLots", 1, productId);
+        if ((correctionMap.relations || []).length) {
+          var sourceLotsForAliases = di3ReadTableValues_("StockLots");
+          productLots = di3ApplySupplyCorrectionFifoOrderAliases_(
+            [], productLots, correctionMap, sourceLotsForAliases
+          ).lot_rows;
+          productLots = di3ApplySupplyCorrectionReturnLotValuations_(
+            productLots, correctionMap.return_lot_revaluations || []
+          );
+        }
         var productStateRows = di3ReadTaggedRowsByColumnValue_("FifoProductState", 0, productId);
         var productState = productStateRows.length ? productStateRows[0] : null;
         // Recovery may resume after the product state was written but before the
