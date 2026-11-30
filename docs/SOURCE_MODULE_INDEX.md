@@ -1,6 +1,6 @@
 # Apps Script source inventory
 
-The base `.gs` modules came from the supplied `40.rar`. The current working tree contains 47 Apps Script modules (39 base modules + UX regression modules 39–41 + Finance schema test module 42 + GitHub release/deployment modules 43–47), 7 runtime probes and source patches UX-01–UX-10, commission payer/schema v3, business-date/schema v4, F-01 and static hardening F-03/F-04/F-05/F-09/F-11/F-13/F-15/F-16/F-18. GitHub release modules implement D-03 through D-06 at source level; D-07 runtime acceptance remains NOT RUN. Consult the patch logs and runtime acceptance runbook for exact scopes and limitations. Numeric gap `06` is present in the source naming sequence; no module `06_*.gs` was included in this upload. This repository does not infer whether that gap is intentional.
+The base `.gs` modules came from the supplied `40.rar`. The current working tree contains 61 Apps Script modules (39 base modules + UX regression modules 39–41 + Finance schema test module 42 + GitHub release/deployment modules 43–47 + Supply Correction modules 48–61), 7 runtime probes and source patches UX-01–UX-10, commission payer/schema v3, business-date/schema v4, F-01 and static hardening F-03/F-04/F-05/F-09/F-11/F-13/F-15/F-16/F-18. GitHub release modules implement D-03 through D-06 at source level; D-07 runtime acceptance remains NOT RUN. Consult the patch logs and runtime acceptance runbook for exact scopes and limitations. Numeric gap `06` is present in the source naming sequence; no module `06_*.gs` was included in this upload. This repository does not infer whether that gap is intentional.
 
 | Module | Role inferred from module name/content |
 |---|---|
@@ -11,12 +11,12 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `03_DI3_PackVariants.gs` | Pack variants |
 | `04_DI3_Setup.gs` | Setup orchestration |
 | `05_DI3_CoreTests.gs` | Core foundation tests |
-| `07_DI3_StockCore.gs` | Stock core, FIFO valuation and stock operations; warehouse totals include average known FIFO unit cost |
+| `07_DI3_StockCore.gs` | Stock core, FIFO valuation and stock operations; full replay uses correction-aware source-order aliases for same-timestamp movement/lot ordering; warehouse totals include average known FIFO unit cost |
 | `08_DI3_WarehouseManager.gs` | Warehouse management workspace; explicit YES/NO before manual IN/OUT posting |
-| `09_DI3_StockCoreTests.gs` | Stock core tests |
+| `09_DI3_StockCoreTests.gs` | Stock core/FIFO tests, including replay event read-back, target-projection verification before COMMITTED and FIFO run-record append verification (49 FIFO replay tests in runner) |
 | `10_DI3_ProductCatalog.gs` | Product catalogue and product form |
 | `11_DI3_SupplyDomain.gs` | Supply domain and supply form |
-| `12_DI3_SupplyReceiving.gs` | Supply stage transitions and receipt |
+| `12_DI3_SupplyReceiving.gs` | Supply stage transitions, receipt/cancellation and recovery dispatch; register refresh writes target rows before stale-row cleanup to preserve user-entered next-stage dates/times on retry |
 | `13_DI3_CatalogAndSupplyTests.gs` | Catalog/supply tests |
 | `14_DI3_SupplyReceivingTests.gs` | Receiving tests |
 | `15_DI3_OrderDomain.gs` | Order domain, buyer/seller commission payer split, percent input normalization and additive V3_Orders schema migration |
@@ -28,7 +28,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `21_DI3_ReleaseDiagnostics.gs` | Release diagnostics |
 | `22_DI3_MenuAndFilterUtils.gs` | Menus, filters and shared UI helpers |
 | `23_DI3_PeriodGuard.gs` | Financial period guard |
-| `24_DI3_IncrementalFifo.gs` | Incremental FIFO projections/rebuild |
+| `24_DI3_IncrementalFifo.gs` | Incremental/full FIFO projections, F-06 archive/recovery; verifies FIFO run-record persistence, replay event persistence and active allocation/lot target fingerprints before COMMITTED |
 | `25_DI3_GridSafetyTests.gs` | Grid safety tests |
 | `26_DI3_EventDispatcher.gs` | Unified event dispatcher |
 | `27_DI3_OperationExecutor.gs` | Operation registry, immutable payload, retry/recovery; 45,000-character fail-closed payload-size guard |
@@ -53,4 +53,19 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `46_DI3_GitHubCodeRollback.gs` | D-06 verified Apps Script source rollback from a matching Drive backup while preserving the target manifest |
 | `47_DI3_GitHubInstallLifecycleProbe.gs` | D-09 read-only runtime fixture: reports installed probe revision and Script ID for create/update/cancel acceptance |
 
-Additional local tools: `tools/run_finance_schema_tests.js` runs the Finance schema suite; `tools/run_github_deployment_manager_tests.js` runs the D-03–D-06 updater/backup/preview/install/rollback source regression suite. `tools/run_order_domain_tests.js`, `tools/run_supply_workspace_ux_tests.js`, `tools/run_system_safety_ux_tests.js`, `tools/run_catalog_order_ux_tests.js` and `tools/run_warehouse_dashboard_tests.js` are source-only regression runners.
+| `48_DI3_SupplyCorrection.gs` | SC-01 read-only audit of original receipt-to-ledger/detail/lot/FIFO mapping; read-only product index for correction preview |
+| `49_DI3_SupplyCorrectionTests.gs` | SC-01 source-audit regression tests |
+| `50_DI3_SupplyCorrectionRelations.gs` | SC-02 append-only correction relation journal; verifies every requested event and global sequence uniqueness after append before advancing |
+| `51_DI3_SupplyCorrectionRelationTests.gs` | SC-02 relation lifecycle/integrity tests, including partial append detection and retry (16 cases) |
+| `52_DI3_SupplyCorrectionFifoPreview.gs` | SC-03 candidate FIFO preview and effective event snapshot |
+| `53_DI3_SupplyCorrectionFifoPreviewTests.gs` | SC-03 candidate preview tests |
+| `54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO stream integration for REPLACE / REMOVE / ADD; replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity without mutating persisted rows |
+| `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO stream, source-order aliases, correction fingerprint and operation-scoped FULL replay recovery regressions |
+| `56_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 staged source rows and correction cost history; verifies every ProductCostHistory source_key and payload row after append |
+| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, return guard, retry-safe register refresh and partial cost-history append recovery tests (29 cases; 8 return-guard cases) |
+| `58_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview, explicit mutating entry point and fail-closed ORDER_RETURN source-lot preflight |
+| `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction |
+| `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests |
+| `61_DI3_SupplyCorrectionRuntimeProbe.gs` | All-sheet read-only preview runtime probe; does not commit corrections |
+
+Additional local tools: `tools/run_supply_domain_tests.js` runs supply lifecycle, full-edit and SC-01–SC-04 source regression suites; `tools/run_finance_schema_tests.js` runs the Finance schema suite; `tools/run_github_deployment_manager_tests.js` runs the D-03–D-06 updater/backup/preview/install/rollback source regression suite. `tools/run_order_domain_tests.js`, `tools/run_supply_workspace_ux_tests.js`, `tools/run_system_safety_ux_tests.js`, `tools/run_catalog_order_ux_tests.js` and `tools/run_warehouse_dashboard_tests.js` are source-only regression runners.

@@ -327,3 +327,47 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 | Date | Target | Source/test state | Result | Evidence |
 |---|---|---|---|---|
 | 2026-11-28 | GitHub source branch | `57327687990979594ed69aa7ee88cb7f6b132738` | PASS — Release Pipeline, Apps Script quality gates, package build; includes rollback backup reread after YES and unavailable-backup fail-closed test | [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46084515885), [Quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46084515883), [Package](https://github.com/brusvv/dots_inventory-/actions/runs/46084515887) |
+
+
+## SUPPLY_CORRECTION — selective source transplant (2026-11-30)
+
+- [x] Keep the current lifecycle/Preview branch; do not create a new branch or merge the divergent PR #11 branch.
+- [x] Preserve module 47 (GitHub install lifecycle probe); place correction modules in 48–61.
+- [x] Port SC-01 source audit, SC-02 append-only relation journal, SC-03 candidate FIFO preview/effective stream, and SC-04 staged operation source.
+- [x] Add schema, operation-handler, pending-operation, FIFO replay and stock-view integration points.
+- [x] Add `SUPPLY_CORRECTION` to the confirmed batch recovery dispatch and expose its result separately; add a structural regression test.
+- [x] Add a read-only correction preview product index that does not allocate public product codes.
+- [x] Add a dedicated supply-domain regression runner and include it in quality gates.
+- [x] Verify full quality gates, Release Pipeline and package build on exact source/test commit `6a440b9b5b7eee501869d0934ebaa59fa9389e21`: [quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46345218980), [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46345218963), [package build](https://github.com/brusvv/dots_inventory-/actions/runs/46345219017) — all PASS.
+- [x] Static audit fix: historical FIFO valuation now blocks on stale correction/FIFO fingerprint and excludes superseded source lots; regression test added.
+- [x] Static audit fix: replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity in full replay and historical valuation; source rows remain immutable.
+- [x] Focused FIFO/correction integration suite: 18/18 PASS in an isolated 8-module harness using deterministic stubs for payload hashing/date conversion; not a substitute for the full repository runner.
+- [x] Focused JavaScript parse check: six touched modules parsed successfully; the original transplant's 18-module parse check remains recorded above.
+- [x] Implement source-level fail-closed guard for return-before-correction: if an immutable ORDER_RETURN payload references an affected source lot, block before operation registration/writes; verify operation/payload integrity and never parse StockLots.note.
+- [x] Add eight guard regression cases, including PREPARED/RETRYABLE blocking and REJECTED/no-stock allowance; execution-core suite passes 26/26 in isolated harness.
+- [x] Full GitHub Actions regression runner passes on exact commit `6a440b9b5b7eee501869d0934ebaa59fa9389e21` (all 14 quality-gate steps, Release Pipeline and package build).
+- [x] Verify source-level correction FIFO replay refreshes all lines of impacted orders, appends immutable OrderCostSnapshots, and updates V3_OrderItems/V3_Orders COGS and completed-order profit.
+- [x] Static audit fix: F-06 FULL replay recovery now rebuilds the same operation-scoped effective correction snapshot and composite input fingerprint as the original replay; superseded lot cache targets are zeroed and REMOVE-only products remain in state scope.
+- [x] Add PREPARED correction-relation/FULL recovery fingerprint and superseded-lot cache regression tests; full quality gates, Release Pipeline and package build pass on exact commit `ab298ea370fbf6e6c81dd3f7b0188b0bbfb18ed9`.
+- [x] Make final supply-register refresh retry-safe: write target rows before clearing stale trailing rows and prefer the first supply-ID row when recovering M:N user-entered stage date/time values.
+- [x] Add a structural regression for interrupted register refresh; all three push workflows pass on exact source/test commit `5471c49fc580360c0bc5fb3fffb6f558b6cac02d`.
+- [x] Verify ProductCostHistory append read-back: reject duplicate payload source keys, missing/duplicate post-write keys and content mismatch; partial append retry adds only missing keys.
+- [x] Verify SupplyCorrectionEvents append read-back: every relation/operation/event-type must exist exactly once with matching immutable metadata/details and globally unique event_sequence; partial append retry adds only missing events.
+- [x] Add deterministic partial-write/retry tests. Full supply-domain runner passes 186/186 across 11 suites; all three workflows pass on source/test commit `5cadfcdeb5c56d1e3db01452eec74e036e62813d`.
+- [x] Verify FifoReplayEvents read-back after PREPARED/COMMITTED append; missing or altered event persistence fails closed.
+- [x] Before appending FIFO replay COMMITTED, re-read active StockAllocations and StockLots for the replay scope and compare actual fingerprints with PREPARED target fingerprints.
+- [x] Add FIFO replay event-persistence and target-projection guard regressions; FIFO replay runner passes 48/48 and supply-domain runner 186/186. All three workflows pass on exact source/test commit `53423656d8dc9ce8462296d9f98772ceafd66058`.
+- [x] Verify newly appended FifoAllocationRuns row by run_id and full-row fingerprint before replay archive/event staging; missing or duplicate run rows fail closed.
+- [x] Add FIFO run-record persistence regression; FIFO replay runner passes 49/49 and supply-domain runner 186/186. All three workflows pass on exact source/test commit `045aeb3697855ac493eb4c6f0d45daa355989cce`.
+- [ ] On a disposable workbook, reconcile multi-line order COGS/profit after correction against the new active FIFO allocations and snapshot history.
+- [ ] On a disposable workbook, verify return-before-correction is blocked without side effects and correction-before-return creates the return using corrected active dispatch allocations.
+- [ ] Obtain a recorded green GitHub Actions run for the new supply-domain regression runner.
+- [ ] Review exact source diff against the current main baseline; remove unrelated legacy-branch changes.
+- [ ] Run SC-01 source audit on a restored disposable workbook.
+- [ ] Run SC-02/SC-03 relation and candidate FIFO cases on disposable fixtures.
+- [ ] Run SC-04 all-sheet read-only preview probe and verify workbook unchanged.
+- [ ] Obtain separate explicit approval before any mutating correction or failure-injection test.
+- [ ] Complete SC-04 recovery/failure-point acceptance and financial/order reconciliation.
+- [ ] Add and runtime-accept a user-facing correction menu/dialog only after the source/runtime gates above.
+
+**Current gate:** source port, correction-aware F-06 recovery, retry-safe supply-register refresh, verified cost-history/relation append boundaries, FIFO run-record persistence, and replay event/target-projection commit checks are present. Full Apps Script quality gates, Release Pipeline and package build pass on exact source/test commit `045aeb3697855ac493eb4c6f0d45daa355989cce`; FIFO replay runner passes 49/49 and the supply-domain runner passes 186/186 across 11 suites. Disposable-workbook runtime acceptance, including actual partial range writes, F-06 interruption/recovery, register rewrite interruption and order-return temporal cases, remains open. The mutating API is not in the menu. No correction has been executed.
