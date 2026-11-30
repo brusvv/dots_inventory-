@@ -515,6 +515,46 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     }), sourceBefore, "candidate preview must not mutate source rows");
   });
 
+
+  test("effective FIFO snapshot applies return revaluation only to derived lot rows", function () {
+    var date = "2026-01-02T09:00:00Z";
+    var sourceLedger = ledger("SRC", "P1", 10, date);
+    var replacementLedger = ledger("REPL", "P1", 10, date, date);
+    var returnLedger = ["RETURN-MOVE", "RETURN-OP", "RETURN-EVENT", "P1", "ORDER_RETURN", "ORDER-1", 2,
+      new Date("2026-01-02T10:00:00Z"), new Date("2026-01-02T10:01:00Z"), "", "", "", 2];
+    var sourceLot = lot("LOT-SRC", "P1", "SRC", 10);
+    var replacementLot = lot("LOT-REPL", "P1", "REPL", 10, 5, date, date);
+    var returnLot = lot("RETURN-LOT", "P1", "RETURN-MOVE", 2, 10,
+      "2026-01-02T10:00:00Z", "2026-01-02T10:01:00Z");
+    returnLot[3] = "ORDER_RETURN";
+    returnLot[4] = "ORDER-1";
+    var relations = [relation(1, "REL-1", "REPLACE", "SRC", "REPL", "P1", "P1", "OP-1")];
+    var operations = [operation("OP-1")];
+    var map = di3BuildSupplyCorrectionEffectiveMovementMap_(relations, operations, {});
+    var revaluations = [{
+      return_movement_id: "RETURN-MOVE", return_lot_id: "RETURN-LOT",
+      dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SRC",
+      effective_dispatch_lot_id: "LOT-REPL", product_id: "P1",
+      quantity: 2, unit_cost: 5, cost_status: "KNOWN", total_cost_minor: 1000,
+      source_allocation_fingerprint: "SOURCE-ALLOC-FP"
+    }];
+    map.return_lot_revaluations = revaluations;
+    var sourceBefore = JSON.stringify(returnLot);
+    var result = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+      [sourceLedger, replacementLedger, returnLedger],
+      [detail("SRC", "IN"), detail("REPL", "IN"),
+        ["RETURN-MOVE", "MOV-RETURN", "IN", "ORDER_RETURN", "", "", "KNOWN", "DISPATCH-1", "", "", "ORDER"]],
+      [sourceLot, replacementLot, returnLot], map
+    );
+    var effectiveReturnLot = result.lot_rows.filter(function (row) { return row[0] === "RETURN-LOT"; })[0];
+    var archivedReturnLot = result.all_lot_rows.filter(function (row) { return row[0] === "RETURN-LOT"; })[0];
+    equal(effectiveReturnLot[9], 5);
+    equal(effectiveReturnLot[14], 1000);
+    equal(archivedReturnLot[9], 10);
+    equal(archivedReturnLot[14], 2000);
+    equal(JSON.stringify(returnLot), sourceBefore, "physical return lot row must remain unchanged");
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction FIFO integration tests failed: " + JSON.stringify(failed));
   return report;
