@@ -379,7 +379,7 @@ function analyzeRunnerSources(inputs) {
     const dynamicScans = [];
     const readCalls = [];
     const visit = node => {
-      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && ts.isArrayLiteralExpression(node.initializer)) {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && ts.isArrayLiteralExpression(node.initializer)) {
         const entries = node.initializer.elements.filter(ts.isStringLiteral).map(x => x.text).filter(x => x.endsWith(".gs"));
         if (entries.length) explicitLists.push({ variable: node.name.text, files: [...new Set(entries)], line: lineOf(sourceFile, node) });
       }
