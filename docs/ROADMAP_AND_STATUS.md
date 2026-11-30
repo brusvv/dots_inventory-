@@ -1318,3 +1318,20 @@ The upsert now rejects empty/duplicate product IDs in its target batch, rejects 
 Exact source/test commit: `0e5ba24e5475f75a187f2b4b59ca62b2b44bd1c0`. All three push workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46365417409), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46365417373), and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46365417389). Quality gates include syntax for 71 modules; FIFO/StockCore 53/53; order domain 27/27; Supply Workspace UX 17/17; supply-domain/correction 202/202 across 12 suites (SC-04 execution core 33/33; PackVariants 20/20); historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8. Release pipeline and package build passed.
 
 This remains source-level acceptance, not a live Google Sheets interruption test. No workbook, Apps Script runtime, stock, FIFO or financial data was changed.
+
+
+
+### Follow-up source audit — FIFO cursor and run-status commit markers (2026-11-30)
+
+The F-06 recovery review confirmed that operation-backed incremental runs can be reused after the global ledger cursor has advanced: the saved run scope is retained, per-product state prevents replaying already-applied tail rows, and pending replay events are recovered before the run proceeds. The existing regression at the FIFO/StockCore suite covers this empty-tail resume path.
+
+Two durability gaps remained at the final commit boundary:
+
+- `di3SetFifoLedgerSequenceCursor_()` trusted the AppMeta setter without confirming the persisted cursor. Since the cursor controls which immutable ledger movements the next incremental run reads, a lost write acknowledgement could make the replay's commit sequence ambiguous.
+- `di3UpdateFifoRunStatus_()` trusted the FifoAllocationRuns status write. This row is the durable recovery gate; a missing COMMITTED transition must not be treated as successful completion.
+
+Both writers now read their values back and fail closed on mismatch. Cursor verification raises a FIFO replay integrity error. Run-status verification checks the persisted status, commit timestamp, allocation count and error text; it also raises an integrity error if any field differs. Added two deterministic regressions that simulate a write call returning without persisting. FIFO/StockCore suite increased from 53 to 55 cases.
+
+Exact source/test commit: `aa977227119a1aad216e5c42fd0bacedf31c8fba`. All three workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46365989511), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46365989460), and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46365989446). Quality gates: syntax 71/71 modules; FIFO/StockCore 55/55; order domain 27/27; Supply Workspace UX 17/17; supply-domain/correction 202/202 across 12 suites; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4. Release pipeline and package build passed.
+
+This is source-level evidence only. It does not prove that Google Sheets writes are atomic or that a live execution interruption is recovered correctly. Disposable-workbook runtime acceptance remains open; no live workbook or Apps Script runtime was touched.
