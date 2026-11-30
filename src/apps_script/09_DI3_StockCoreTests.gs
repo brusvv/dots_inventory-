@@ -1266,6 +1266,51 @@ function di3RunStockCoreUnitTests() {
     }
   });
 
+  test("FIFO replay refuses COMMITTED event until active allocation and lot fingerprints match", function () {
+    var originals = {
+      readRows: di3ReadRowsByColumnValue_, readTable: di3ReadTableValues_,
+      fingerprint: di3BuildFifoFingerprint_, appendEvent: di3AppendFifoReplayEvent_
+    };
+    var allocation = ["A1", "RUN-1", "MOVE-1", "LOT-1", "P1", "CONSUME", 2, 5, "KNOWN", 10, new Date(), new Date(), "", 1000];
+    var lot = ["LOT-1", "P1", "MOVE-IN", "SUPPLY", "SUP-1", "V1",
+      new Date("2026-11-20T10:00:00Z"), new Date("2026-11-20T10:00:00Z"), 5, 5, "KNOWN", "RUB", "", 3, 2500];
+    var actualAllocations = [allocation.slice(0, 14)];
+    var actualLots = [lot];
+    var actualAllocationFingerprint, actualLotFingerprint;
+    var event = ["EV-1", "REPLAY-1", 1, "PREPARED", "RUN-1", "OP-1", "PRODUCT", '["P1"]',
+      "INPUT-FP", "SOURCE-A", "WRONG-TARGET-A", "SOURCE-L", "", new Date(), "{}"];
+    var committed = [];
+    try {
+      di3BuildFifoFingerprint_ = function (value) { return JSON.stringify(value); };
+      actualAllocationFingerprint = di3BuildFifoAllocationSnapshotFingerprint_(actualAllocations);
+      actualLotFingerprint = di3BuildFifoFingerprint_(di3BuildFifoLotCacheSnapshot_(actualLots, null, null));
+      event[12] = actualLotFingerprint;
+      di3ReadRowsByColumnValue_ = function (table, column, value) {
+        equal(table, "FifoReplayEvents"); equal(column, 4); equal(value, "RUN-1");
+        return [{ row_number: 2, values: event.slice() }];
+      };
+      di3ReadTableValues_ = function (table) {
+        if (table === "StockAllocations") return actualAllocations.map(function (row) { return row.slice(); });
+        if (table === "StockLots") return actualLots.map(function (row) { return row.slice(); });
+        throw new Error("Unexpected table " + table);
+      };
+      di3AppendFifoReplayEvent_ = function (_context, type) { committed.push(type); };
+      var mismatchRejected = false;
+      try { di3CommitFifoReplayEventsForRun_("RUN-1"); }
+      catch (error) { mismatchRejected = !!error.di3FifoReplayIntegrity; }
+      equal(mismatchRejected, true);
+      equal(committed.length, 0);
+      event[10] = actualAllocationFingerprint;
+      equal(di3CommitFifoReplayEventsForRun_("RUN-1"), 1);
+      equal(committed.join(","), "COMMITTED");
+    } finally {
+      di3ReadRowsByColumnValue_ = originals.readRows;
+      di3ReadTableValues_ = originals.readTable;
+      di3BuildFifoFingerprint_ = originals.fingerprint;
+      di3AppendFifoReplayEvent_ = originals.appendEvent;
+    }
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Stock Core tests failed: " + JSON.stringify(failures));
   return report;
