@@ -62,7 +62,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO stream integration for REPLACE / REMOVE / ADD; replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity without mutating persisted rows |
 | `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO stream and correction fingerprint tests |
 | `56_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 correction execution prerequisites, staged write/recovery helpers |
-| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core and recovery tests |
+| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, recovery and returned-source-lot guard tests |
 | `58_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview and explicit mutating entry point |
 | `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction |
 | `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests |
