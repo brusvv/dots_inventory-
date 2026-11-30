@@ -332,7 +332,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       di3BuildOperationPayloadHash_ = function () { return "HASH-1"; };
       var report = di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, [{ values: operation }],
         [{ values: ["RETURN-OP-1", JSON.stringify(payload)] }], [], [], [{ values: item }]);
-      equal(report.status, "READY");
+      equal(report.status, "BLOCKED");
       operation[5] = "COMMITTED";
       operation[4] = "OTHER-ORDER";
       throws(function () {
