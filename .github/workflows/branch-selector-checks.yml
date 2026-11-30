@@ -3,6 +3,9 @@ name: GitHub branch selector checks
 on:
   push:
     branches:
+      - dev
+      - main
+      # Retained temporarily for historical branch compatibility.
       - feature/github-preview-releases
     paths:
       - "src/apps_script/00_DI3_AppConfig.gs"
@@ -19,7 +22,8 @@ on:
       - ".github/workflows/branch-selector-checks.yml"
   pull_request:
     branches:
-      - feature/github-preview-releases
+      - dev
+      - main
     paths:
       - "src/apps_script/00_DI3_AppConfig.gs"
       - "src/apps_script/00_DI3_GitHubStartup.gs"
