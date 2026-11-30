@@ -1062,6 +1062,15 @@ function main() {
       "Test -> test file edges: " + report.totals.testToTestFileEdges,
       "Production strongly connected components (size > 1): " + report.totals.productionStronglyConnectedComponents,
       ...report.dependencyGraph.productionStronglyConnectedComponents.map((component, index) => "  SCC " + (index + 1) + " (" + component.length + " files): " + component.join(", ")),
+      "Top edges internal to production SCCs:",
+      ...report.dependencyGraph.productionStronglyConnectedComponents.flatMap((component, index) => {
+        const members = new Set(component);
+        return report.dependencyGraph.applicationFileEdges
+          .filter(edge => members.has(edge.from) && members.has(edge.to))
+          .sort((a,b) => b.calls-a.calls)
+          .slice(0,20)
+          .map(edge => "  SCC " + (index + 1) + ": " + edge.from + " -> " + edge.to + " (" + edge.calls + ")");
+      }),
       "Top production file dependencies:",
       ...report.dependencyGraph.applicationFileEdges.slice().sort((a,b) => b.calls-a.calls).slice(0,20).map(edge => "  " + edge.from + " -> " + edge.to + ": " + edge.calls),
       "Mutable global bindings (var/let/function-expression): " + report.totals.mutableGlobalBindings,
