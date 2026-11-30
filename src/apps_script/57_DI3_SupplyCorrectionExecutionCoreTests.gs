@@ -795,7 +795,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
 
       persistPayload = true;
       persistOperation = false;
-      throws(function () { di3RegisterPreparedOperation_(spec); }, /не удалось однозначно подтвердить создание записи Operations/);
+      throws(function () { di3RegisterPreparedOperation_(spec); }, /Не удалось однозначно подтвердить создание записи Operations/);
       equal(payloadRows.length, 1);
       equal(operationRows.length, 0, "lost operation-row write must not be reported as registered");
 
