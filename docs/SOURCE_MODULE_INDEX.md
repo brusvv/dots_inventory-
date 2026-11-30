@@ -32,7 +32,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `24_DI3_IncrementalFifo.gs` | Incremental/full FIFO projections, F-06 archive/recovery; verifies FIFO run-record persistence, replay event persistence, active allocation/lot target fingerprints before COMMITTED, and FifoProductState target rows after upsert |
 | `25_DI3_GridSafetyTests.gs` | Grid safety tests |
 | `26_DI3_EventDispatcher.gs` | Unified event dispatcher |
-| `27_DI3_OperationExecutor.gs` | Operation registry, immutable payload, retry/recovery; verifies payload before PREPARED, full operation/attempt journal envelopes after writes, and 45,000-character fail-closed payload-size guard |
+| `27_DI3_OperationExecutor.gs` | Operation registry, immutable payload, retry/recovery; verifies payload before PREPARED, unique operation/idempotency/payload identities, complete journal read-back, ambiguity-safe stale recovery and manual quarantine release; 45,000-character fail-closed payload-size guard |
 | `28_DI3_InstallationPreflight.gs` | Installation preflight, including V3_Orders v2→v3 migration validation |
 | `29_DI3_SettingsRepository.gs` | Settings repository |
 | `30_DI3_MoneyCore.gs` | Integer money calculations and rounding |
@@ -63,7 +63,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO stream integration for REPLACE / REMOVE / ADD; replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity without mutating persisted rows |
 | `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO stream, source-order aliases, correction fingerprint and operation-scoped FULL replay recovery regressions |
 | `56_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 staged source rows and correction cost history; verifies every ProductCostHistory source_key and payload row after append |
-| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, return guard, retry-safe register refresh, partial cost-history append recovery, repeated-correction guard, terminal preview-state, PeriodGuard, correction replay identity and operation/attempt journal read-back regressions (38 cases; 8 return-guard cases) |
+| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, return guard, retry-safe register refresh, partial cost-history append recovery, repeated-correction guard, terminal preview-state, PeriodGuard, correction replay identity, duplicate operation/payload identities, ambiguity-safe stale recovery and manual quarantine release read-back regressions (43 cases; 8 return-guard cases) |
 | `58_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview, explicit mutating entry point and fail-closed ORDER_RETURN source-lot preflight; checks the original receipt period on preview and every recovery attempt |
 | `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction; read back and verify every affected flag before operation commit |
 | `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests, including fail-closed read-back verification (20 cases) |
