@@ -459,6 +459,62 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     }, /identity\/quantity mismatch/);
   });
 
+
+  test("candidate correction preview applies root FIFO aliases and two-pass return revaluation", function () {
+    var receiptAt = new Date("2026-01-02T09:00:00Z");
+    var dispatchAt = new Date("2026-01-02T09:00:00Z");
+    var returnAt = new Date("2026-01-02T10:00:00Z");
+    var saleAt = new Date("2026-01-02T11:00:00Z");
+    var sourceLedger = ledger("AAA-SOURCE", "P1", 10, receiptAt, receiptAt);
+    var replacementLedger = ledger("ZZZ-REPLACEMENT", "P1", 10, receiptAt, receiptAt);
+    var dispatchLedger = ["MMM-DISPATCH", "ORDER-OP", "ORDER-EVENT", "P1", "ORDER", "ORDER-1", -2,
+      dispatchAt, dispatchAt, "", "", "", 2];
+    var returnLedger = ["RETURN-MOVE", "RETURN-OP", "RETURN-EVENT", "P1", "ORDER_RETURN", "ORDER-1", 2,
+      returnAt, returnAt, "", "", "", 3];
+    var saleLedger = ["SALE-MOVE", "SALE-OP", "SALE-EVENT", "P1", "ORDER", "ORDER-2", -1,
+      saleAt, saleAt, "", "", "", 4];
+    var sourceLot = lot("SOURCE-LOT", "P1", "AAA-SOURCE", 10, 10, receiptAt, receiptAt);
+    var replacementLot = lot("REPLACEMENT-LOT", "P1", "ZZZ-REPLACEMENT", 10, 5, receiptAt, receiptAt);
+    var returnLot = lot("RETURN-LOT", "P1", "RETURN-MOVE", 2, 10, returnAt, returnAt);
+    returnLot[3] = "ORDER_RETURN";
+    returnLot[4] = "ORDER-1";
+    var dispatchDetail = ["MMM-DISPATCH", "MOV-DISPATCH", "OUT", "ORDER_DISPATCH", "", "", "KNOWN", "", "", "", "ORDER"];
+    var returnDetail = ["RETURN-MOVE", "MOV-RETURN", "IN", "ORDER_RETURN", "", "", "KNOWN", "MMM-DISPATCH", "", "", "ORDER"];
+    var saleDetail = ["SALE-MOVE", "MOV-SALE", "OUT", "ORDER_DISPATCH", "", "", "KNOWN", "", "", "", "ORDER"];
+    var relationRows = [relation(1, "REL-1", "REPLACE", "AAA-SOURCE", "ZZZ-REPLACEMENT", "P1", "P1", "OP-1")];
+    var operationRows = [operation("OP-1")];
+    var returnLines = [{
+      return_operation_id: "RETURN-OP", order_id: "ORDER-1", order_item_id: "ITEM-1",
+      movement_id: "RETURN-MOVE", lot_id: "RETURN-LOT",
+      original_dispatch_movement_id: "MMM-DISPATCH",
+      source_lot_id: "SOURCE-LOT", product_id: "P1", quantity: 2
+    }];
+    var sourceBefore = JSON.stringify({
+      ledger: [sourceLedger, replacementLedger, dispatchLedger, returnLedger, saleLedger],
+      lots: [sourceLot, replacementLot, returnLot]
+    });
+    var candidate = di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
+      [sourceLedger, replacementLedger, dispatchLedger, returnLedger, saleLedger],
+      [detail("AAA-SOURCE", "IN"), detail("ZZZ-REPLACEMENT", "IN"), dispatchDetail, returnDetail, saleDetail],
+      [sourceLot, replacementLot, returnLot],
+      relationRows, operationRows,
+      { return_lines: returnLines }
+    );
+    equal(candidate.replay.allocations.length, 2);
+    equal(candidate.return_lot_revaluations.length, 1);
+    equal(candidate.return_lot_revaluations[0].total_cost_minor, 1000);
+    equal(candidate.return_lot_revaluations[0].unit_cost, 5);
+    var saleAllocation = candidate.replay.allocations.filter(function (row) {
+      return row.movement_id === "SALE-MOVE";
+    })[0];
+    equal(saleAllocation.lot_id, "RETURN-LOT");
+    equal(saleAllocation.allocated_cost_minor, 500);
+    equal(JSON.stringify({
+      ledger: [sourceLedger, replacementLedger, dispatchLedger, returnLedger, saleLedger],
+      lots: [sourceLot, replacementLot, returnLot]
+    }), sourceBefore, "candidate preview must not mutate source rows");
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction FIFO integration tests failed: " + JSON.stringify(failed));
   return report;
