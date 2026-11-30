@@ -622,6 +622,10 @@ function analyzeSources(inputs, runnerInputs = []) {
       sheetLookups: sheetLookupCalls.length,
       getRangeCalls: rangeCalls.length,
       sheetReadWriteMethodCalls: sheetMethodCalls.length,
+      sheetReadCalls: sheetMethodCalls.filter(x => x.operation === "read").length,
+      sheetWriteOrFormatCalls: sheetMethodCalls.filter(x => x.operation === "write-or-format").length,
+      staticA1RangeCalls: rangeCalls.filter(x => x.rangeA1 !== null).length,
+      numericRangeCalls: rangeCalls.filter(x => x.rangeA1 === null && x.argumentCount > 1).length,
       serviceCalls: serviceCalls.length
     },
     duplicateGlobals,
