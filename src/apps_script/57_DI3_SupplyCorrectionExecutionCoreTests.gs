@@ -907,8 +907,8 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       di3ReadRowsByColumnValues_ = function (table, column, keys) {
         equal(table, "OperationPayloads"); equal(column, 0); equal(keys[0], "OP-DUP-PAYLOAD");
         return [
-          { row_number: 2, values: ["OP-DUP-PAYLOAD", "{\\"a\\":1}", date] },
-          { row_number: 3, values: ["OP-DUP-PAYLOAD", "{\\"a\\":1}", date] }
+          { row_number: 2, values: ["OP-DUP-PAYLOAD", "{}", date] },
+          { row_number: 3, values: ["OP-DUP-PAYLOAD", "{}", date] }
         ];
       };
       di3QuarantineOperation_ = function (operation, reason) {
