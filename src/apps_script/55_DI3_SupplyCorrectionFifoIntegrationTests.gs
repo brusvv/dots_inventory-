@@ -339,7 +339,7 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
   }
 
   test("ORDER_RETURN revaluation maps replacement lot to immutable source FIFO root", function () {
-    var fixture = returnFixture("KNOWN", 1234);
+    var fixture = returnFixture("KNOWN", 1235);
     var sourceBefore = JSON.stringify(fixture.returnLot);
     var result = di3BuildSupplyCorrectionReturnLotRevaluations_(
       [fixture.line], [fixture.returnLot], [fixture.allocation], [fixture.effectiveLot]
@@ -349,8 +349,8 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     equal(result.records[0].effective_dispatch_lot_id, "REPLACEMENT-LOT");
     equal(result.records[0].source_lot_id, "SOURCE-LOT");
     equal(result.records[0].cost_status, "KNOWN");
-    equal(result.records[0].total_cost_minor, 1234);
-    equal(result.records[0].unit_cost, 6.17);
+    equal(result.records[0].total_cost_minor, 1235);
+    equal(result.records[0].unit_cost, 6.175, "unit cost must derive from exact allocated minor units");
     equal(!!result.records[0].source_allocation_fingerprint, true);
     equal(JSON.stringify(fixture.returnLot), sourceBefore, "immutable return lot source row must not mutate");
   });
