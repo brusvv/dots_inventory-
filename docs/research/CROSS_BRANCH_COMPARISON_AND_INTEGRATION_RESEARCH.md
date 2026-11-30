@@ -639,3 +639,150 @@ Do not remove the existing dev runners wholesale: they also cover non-duplicated
 5. Verify the canonical Quality Gates runner list has each test suite exactly once, then rerun all three workflows on the exact PR head.
 
 This is a non-blocking test duplication rather than a failing CI result, but it should be corrected before PR #17 is promoted from Draft.
+
+
+---
+
+## PR #17 vs compare-preview — final function-level reconciliation (30 November 2026)
+
+This section supersedes any broad wording that treated the entire OperationExecutor or F-14 area as absent from PR #17. The comparison below is based on the exact frozen heads:
+- PR #17 head `d616ad2865c4df8a4bee2fdf3b1d9d32dd802ef2`;
+- compare-preview head `c147022bafd16c298576b286a6538c32204538fd`;
+- dev source baseline `b68804bae0472803ab3c808b699f3637835aca23`.
+
+PR #17 remains OPEN / DRAFT on `dev`; its head was unchanged at the time of this check.
+
+### 1. Path-level diff reconciliation
+
+Comparing compare-preview against the frozen dev baseline returns 34 changed paths. PR #17 changes 35 paths. Most of the application source paths overlap, but identical paths do not imply identical implementations.
+
+**Compare-preview paths not listed in PR #17's changed-file set:**
+
+| Path | Type | Decision |
+|---|---|---|
+| `README.md` | Documentation | Do not blindly port; reconcile only if it contains user-facing setup instructions absent from current PR README |
+| `docs/RC9_WORK_PLAN_CHECKLIST.md` | Planning | Review against current dev checklist; avoid replacing newer project plan |
+| `docs/ROADMAP_AND_STATUS.md` | Planning/status | Do not overwrite the PR's current port/retirement record |
+| `docs/SOURCE_MODULE_INDEX.md` | Index | Compare module numbering and regenerate/reconcile after final source set |
+| `runtime/probes/DI3_C06_LOCK_CONTENTION_PROBE.gs` | Runtime probe | Adapt the C-06 marker predicate into dev's active probe path; do not add this old root path |
+| `src/apps_script/16_DI3_OrderWorkflow.gs` | Source | Port order projection read-back helper and three call sites |
+| `src/apps_script/18_DI3_OrderTests.gs` | Tests | Port missing/duplicate/altered projection regression |
+
+PR #17 contains eight paths not changed relative to dev by compare-preview, including the port-only catalog/supply/full-edit modules and the current branch-retirement plan. These are valid port additions and must remain.
+
+The three substantial Supply Correction design/runbook documents from compare-preview are **already included in PR #17**:
+- `docs/research/SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md`;
+- `docs/research/SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md`;
+- `docs/research/ORDER_RETURN_LOT_COST_REVALUATION_DESIGN.md`.
+
+The PR's runtime acceptance runbook has already been updated to reference modules `48–61` and includes subsequent recovery-hardening evidence. Keep that version. The implementation spec and ORDER_RETURN design still identify `feature/order-product-lifecycle-compare-preview` as their branch metadata; update this provenance to the integrated PR branch/current source commit before final promotion, without changing their technical decisions. The runbook's status remains NOT RUN and its safety gate remains authoritative.
+
+### 2. OperationExecutor: what PR #17 already has vs what compare-preview adds
+
+The exact `27_DI3_OperationExecutor.gs` comparison shows that PR #17 already carries the common journal hardening:
+- Date-normalized complete journal-row comparisons;
+- immutable OperationPayloads read-back and payload-hash verification before publishing PREPARED;
+- unique OperationPayloads lookup;
+- Operations registration read-back;
+- duplicate idempotency-key rejection during registration;
+- OperationAttempts start/finish read-back;
+- durable audit-row verification before manual quarantine release.
+
+Do not re-port these shared changes.
+
+Compare-preview adds a distinct second layer that is not present in the PR #17 version:
+
+1. **Public execution lock boundary.** `di3ExecutePreparedOperation_()` acquires `di3WithLock_()`, rereads the operation by immutable ID while locked, requires exactly one row, verifies the idempotency key resolves uniquely to that same operation, discards the caller's stale row snapshot, then delegates to `di3ExecutePreparedOperationLocked_()`.
+2. **Recovery lock boundary.** `di3RecoverPreparedOperations_()` acquires the same lock and delegates to `di3RecoverPreparedOperationsLocked_()`. The current dev `di3WithLock_()` already supports nested calls through `DI3_SCRIPT_LOCK_DEPTH_`; do not replace that helper.
+3. **Stale-attempt identity reconciliation.** The compare-preview version groups Operations by both `operation_id` and `idempotency_key`, groups incomplete attempts by operation, and blocks ambiguous operation IDs, duplicate idempotency keys, duplicate attempt IDs, multiple incomplete attempts, and malformed attempt envelopes rather than selecting the first matching row.
+4. **Recovery guard even without a stale attempt.** Before running a pending operation, the locked recovery path counts operation IDs and idempotency keys across Operations and blocks missing or duplicate identities.
+5. **Manual quarantine-release guard.** It requires exactly one operation row, unique nonempty attempt IDs, a noncolliding review ID, and a persisted/read-back-verified review row before changing operation status.
+
+**Regression coverage:** compare-preview's `57_DI3_SupplyCorrectionExecutionCoreTests.gs` contains four additional tests absent from the PR #17 snapshot:
+- stale recovery refuses duplicate operation IDs, duplicate idempotency keys, multiple incomplete attempts and duplicate attempt IDs;
+- executor locks and reloads the unique durable row instead of trusting a stale caller snapshot;
+- executor blocks duplicate operation IDs and idempotency keys before invoking a handler;
+- operation recovery blocks duplicate IDs and duplicate idempotency keys even without incomplete attempts.
+
+These are valuable additions to PR #17. Port them together with the corresponding executor changes. Keep the existing port-only tests and reconcile fixtures so all failure modes remain covered.
+
+### 3. Lock helper: implementation already exists in dev
+
+Current dev's `00_DI3_SchemaRegistry.gs` already defines `di3WithLock_()` with:
+- ScriptLock acquisition and a 20-second timeout;
+- nested-call reuse through `DI3_SCRIPT_LOCK_DEPTH_`;
+- SpreadsheetApp.flush() before releasing the outer lock;
+- lock-depth reset and release in the error path;
+- propagation of callback, flush and release errors.
+
+Compare-preview does not introduce this implementation. It adds a deterministic regression in `41_DI3_SystemSafetyUxTests.gs` that verifies nested calls reuse one lock, flush occurs before release, callback exceptions still flush/release, and failed acquisition never invokes the callback. Current dev has the two-session probe structural test but not this nested-lock regression. Port the test, not a second copy of the helper.
+
+### 4. Order projection read-back: exact insertion points
+
+Compare-preview adds `di3NormalizeOrderProjectionRow_()` and `di3AssertOrderProjectionRowsPersisted_()` to `16_DI3_OrderWorkflow.gs`. The assertion:
+- requires nonempty unique expected keys;
+- rereads rows by the key column;
+- rejects duplicate/empty actual rows;
+- compares the complete persisted row with the expected row after Date normalization;
+- fails closed when any expected row is missing or altered.
+
+It is invoked immediately after:
+1. appending immutable `OrderCostSnapshots`;
+2. updating `V3_OrderItems` FIFO cost projections;
+3. updating `V3_Orders` financial projections.
+
+The one additional `18_DI3_OrderTests.gs` test exercises valid read-back and missing, duplicate and altered rows. Current dev and PR #17 do not have this helper/call-site set. Port both files' focused changes; do not replace the rest of the order workflow.
+
+### 5. C-06 and F-14: precise source/test delta
+
+Current dev already has the production `di3WithLock_()` implementation and the active two-session probe at `runtime/probes/active/DI3_C06_LOCK_CONTENTION_PROBE.gs`. It also has a structural test for the two-session probe.
+
+Compare-preview adds:
+- `di3TmpC06IsMarkerActive_()`, which treats a marker with `release_requested_at_ms` as inactive and validates probe ID, token, timestamp and expiry;
+- five deterministic marker-predicate cases;
+- a call to that helper in the contender session;
+- one deterministic nested-lock/flush/error-release test.
+
+Port the helper/call/tests into the current active probe/test locations. Do not copy the compare-preview root-level probe path. The current dev helper itself should remain unchanged unless the focused test exposes a defect.
+
+### 6. Quality Gates runner: exact suite list
+
+PR #17's `tools/run_supply_domain_tests.js` invokes 11 suites. Five duplicate existing workflow calls:
+- Catalog and Supply;
+- Supply Receiving;
+- Supply Full Edit;
+- Historical Supply;
+- Supply Workspace UX.
+
+The six unique Supply Correction suites are:
+- `di3RunSupplyCorrectionUnitTests`;
+- `di3RunSupplyCorrectionRelationUnitTests`;
+- `di3RunSupplyCorrectionFifoPreviewTests`;
+- `di3RunSupplyCorrectionFifoIntegrationTests`;
+- `di3RunSupplyCorrectionExecutionCoreTests`;
+- `di3RunSupplyCorrectionPackVariantTests`.
+
+Create a dedicated SC-only runner using the same complete-source loading and deterministic Utilities setup as the existing runner. In the PR workflow, replace only the broad runner invocation with the SC-only runner; keep all existing dev runners and branch filters. The broad runner can remain available for local all-in-one use, but should not be the CI step while it duplicates suites.
+
+### 7. Updated exact integration checklist
+
+| Area | Already in PR #17 | Still needed from compare-preview | Acceptance |
+|---|---|---|---|
+| Supply Correction modules 48–61 and two-pass ORDER_RETURN revaluation | Yes | None at module level | Source CI + disposable-workbook runtime gate |
+| StockCore 07/09 and root FIFO ordering aliases | Yes | Review only for regression; no duplicate port | Preserve all existing tests |
+| Supply/receiving/full-edit/catalog hardening | Yes | None; compare-preview does not supersede port-specific work | Keep port-specific guards/tests |
+| PeriodGuard SUPPLY_CORRECTION blocking | Yes | None | Existing SC tests |
+| OperationExecutor common journal read-back | Yes | None | Preserve current port tests |
+| OperationExecutor unique durable reread + lock wrappers | No | Port code and four SC executor/recovery tests | SC test runner + full CI |
+| OperationExecutor stale identity and manual requeue hardening | Partial | Port missing duplicate idempotency-key and some strict recovery/requeue guards | SC test runner + failure fixtures |
+| Order projection read-back | No | Port helper, three call sites and order regression | Order suite + full CI |
+| C-06 release-request marker handling | No | Adapt helper to active probe path + five predicate tests | System Safety suite + two-session runtime probe |
+| Nested lock/flush/error regression | No | Port one deterministic test; keep dev helper | System Safety suite |
+| Supply-domain test runner | Broad runner exists | Add SC-only CI runner | Every suite invoked exactly once |
+| Research/spec/runtime docs | Already present | Update stale branch provenance in spec/design | Documentation review; runtime runbook remains NOT RUN |
+
+### 8. Scope boundary and status
+
+This is a source review and patch plan only. No PR #17 source file, branch ref, PR metadata or workflow was modified in this pass. No CI workflow was triggered and no Apps Script runtime test or spreadsheet mutation was performed.
+
+PR #17 must remain Draft until the function-level additions above are integrated, exact-head CI is green, and the disposable-workbook acceptance runbook has been completed. The runtime runbook explicitly does not authorize a live correction or merge by itself.
