@@ -455,6 +455,137 @@ function analyzeSources(inputs, runnerInputs = []) {
     fileEdgesMap.set(key, (fileEdgesMap.get(key) || 0) + 1);
   }
 
+  const schemaTables = new Set();
+  const tableHelperCalls = [];
+  const sheetLookupCalls = [];
+  const rangeCalls = [];
+  const sheetMethodCalls = [];
+  const serviceCalls = [];
+  const serviceRoots = new Set([
+    "SpreadsheetApp", "Sheets", "DriveApp", "PropertiesService", "LockService",
+    "ScriptApp", "HtmlService", "UrlFetchApp", "Utilities", "Session",
+    "CacheService", "ContentService", "FormApp", "GmailApp", "MailApp"
+  ]);
+  const sheetReadMethods = new Set([
+    "getValue", "getValues", "getDisplayValue", "getDisplayValues", "getDataRange",
+    "getLastRow", "getLastColumn", "getMaxRows", "getMaxColumns", "getSheetValues"
+  ]);
+  const sheetWriteMethods = new Set([
+    "setValue", "setValues", "appendRow", "clear", "clearContent", "clearFormats",
+    "clearDataValidations", "deleteRows", "insertRowsAfter", "insertRowsBefore",
+    "deleteColumns", "insertColumnsAfter", "setNumberFormat", "setDataValidation",
+    "setNote", "setNotes", "setBackground", "setFontWeight", "setFontColor",
+    "setFontSize", "merge", "breakApart", "setFrozenRows", "setFrozenColumns",
+    "hideSheet", "showSheet", "copyTo"
+  ]);
+  const tableHelperPattern = /^di3(?:GetSheetOrThrow|ReadTable|ReadRows|ReadRow|ReadTaggedRows|ReadLedger|AppendTableRows|ApplyContiguousRowUpdates|FindRow|GetHeaderMap|GetAppMeta|SetAppMeta)/i;
+
+  function literalOrExpression(node, sourceFile) {
+    if (!node) return null;
+    if (ts.isStringLiteral(node) || ts.isNumericLiteral(node)) return node.text;
+    return node.getText(sourceFile);
+  }
+
+  for (const file of files) {
+    const visit = (node, owner = "<top-level>") => {
+      let currentOwner = owner;
+      if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) || ts.isMethodDeclaration(node)) {
+        currentOwner = node.name && ts.isIdentifier(node.name) ? node.name.text : "<anonymous>";
+      }
+
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === "DI3_TABLE_SCHEMAS" && node.initializer) {
+        const scan = child => {
+          if (ts.isObjectLiteralExpression(child)) {
+            for (const property of child.properties) {
+              if (ts.isPropertyAssignment(property)) {
+                const key = propertyName(property.name);
+                if (key) schemaTables.add(key);
+              }
+            }
+            return;
+          }
+          ts.forEachChild(child, scan);
+        };
+        scan(node.initializer);
+      }
+
+      if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+        const expression = node.expression;
+        if (ts.isIdentifier(expression) && tableHelperPattern.test(expression.text)) {
+          const tableArg = node.arguments[0];
+          tableHelperCalls.push({
+            helper: expression.text,
+            table: tableArg && ts.isStringLiteral(tableArg) ? tableArg.text : null,
+            tableExpression: literalOrExpression(tableArg, file.sourceFile),
+            file: file.path,
+            line: lineOf(file.sourceFile, node),
+            owner: currentOwner,
+            operation: /^(?:di3Read|di3Find|di3GetHeader)/i.test(expression.text) ? "read-or-lookup" :
+              /^(?:di3Append|di3Apply|di3Set)/i.test(expression.text) ? "write-or-update" : "unknown"
+          });
+        }
+
+        if (ts.isPropertyAccessExpression(expression)) {
+          const method = expression.name.text;
+          const receiver = rootIdentifier(expression.expression);
+          if (method === "getSheetByName") {
+            sheetLookupCalls.push({
+              sheet: node.arguments[0] && ts.isStringLiteral(node.arguments[0]) ? node.arguments[0].text : null,
+              sheetExpression: literalOrExpression(node.arguments[0], file.sourceFile),
+              file: file.path,
+              line: lineOf(file.sourceFile, node),
+              owner: currentOwner
+            });
+          }
+          if (method === "getRange") {
+            const args = node.arguments.map(arg => literalOrExpression(arg, file.sourceFile));
+            rangeCalls.push({
+              rangeA1: node.arguments[0] && ts.isStringLiteral(node.arguments[0]) ? node.arguments[0].text : null,
+              argumentCount: node.arguments.length,
+              arguments: args,
+              file: file.path,
+              line: lineOf(file.sourceFile, node),
+              owner: currentOwner
+            });
+          }
+          if (sheetReadMethods.has(method) || sheetWriteMethods.has(method)) {
+            sheetMethodCalls.push({
+              method,
+              operation: sheetReadMethods.has(method) ? "read" : "write-or-format",
+              receiver,
+              file: file.path,
+              line: lineOf(file.sourceFile, node),
+              owner: currentOwner
+            });
+          }
+          if (receiver && serviceRoots.has(receiver)) {
+            serviceCalls.push({
+              service: receiver,
+              method,
+              file: file.path,
+              line: lineOf(file.sourceFile, node),
+              owner: currentOwner
+            });
+          }
+        }
+      }
+      ts.forEachChild(node, child => visit(child, currentOwner));
+    };
+    visit(file.sourceFile);
+  }
+
+  const tableUsageCounts = new Map();
+  for (const item of tableHelperCalls) {
+    if (!item.table) continue;
+    const value = tableUsageCounts.get(item.table) || { table: item.table, readsOrLookups: 0, writesOrUpdates: 0, calls: 0 };
+    value.calls++;
+    if (item.operation === "read-or-lookup") value.readsOrLookups++;
+    if (item.operation === "write-or-update") value.writesOrUpdates++;
+    tableUsageCounts.set(item.table, value);
+  }
+  const serviceUsageCounts = new Map();
+  for (const item of serviceCalls) serviceUsageCounts.set(item.service, (serviceUsageCounts.get(item.service) || 0) + 1);
+
   const runnerAnalysis = analyzeRunnerSources(runnerInputs);
   return {
     format: "dots-inventory-apps-script-ast-audit/v2",
@@ -485,7 +616,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       unresolvedOperationRegistryHandlers: operationHandlers.filter(x => !x.resolved).length,
       htmlRpcCalls: htmlRpcCalls.length,
       unresolvedHtmlRpcCalls: htmlRpcCalls.filter(x => !x.resolved).length,
-      runnerParseErrors: runnerAnalysis.parseErrors.length
+      runnerParseErrors: runnerAnalysis.parseErrors.length,\n      schemaTableCount: schemaTables.size,\n      tableHelperCalls: tableHelperCalls.length,\n      sheetLookups: sheetLookupCalls.length,\n      getRangeCalls: rangeCalls.length,\n      sheetReadWriteMethodCalls: sheetMethodCalls.length,\n      serviceCalls: serviceCalls.length
     },
     duplicateGlobals,
     globalDeclarations,
