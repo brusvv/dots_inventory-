@@ -668,6 +668,63 @@ function di3RunStockCoreUnitTests() {
     }
   });
 
+  test("FIFO replay projection read-back rejects acknowledged but missing allocation and lot writes", function () {
+    var originals = {
+      readTagged: di3ReadTaggedRowsByColumnValue_,
+      readTable: di3ReadTableValues_,
+      fingerprint: di3BuildFifoFingerprint_
+    };
+    var targetAllocation = ["A-TARGET", "run-1", "move-1", "lot-1", "p1", "CONSUME",
+      1, 5, "KNOWN", 5, new Date("2026-01-02T00:00:00Z"), new Date("2026-01-02T00:00:00Z"), "", 500];
+    var actualAllocations = [targetAllocation.slice()];
+    var targetLot = ["lot-1", "p1", "move-in", "SUPPLY", "s1", "pv1",
+      new Date("2026-01-01T00:00:00Z"), new Date("2026-01-01T00:00:00Z"),
+      2, 5, "KNOWN", "EUR", "", 1, 1000];
+    var actualLot = targetLot.slice();
+    try {
+      di3BuildFifoFingerprint_ = function (value) { return JSON.stringify(value); };
+      di3ReadTaggedRowsByColumnValue_ = function (table, column, value) {
+        if (table === "StockAllocations") {
+          equal(column, 4); equal(value, "p1");
+          return actualAllocations.map(function (row) { return row.slice(); });
+        }
+        if (table === "StockLots") {
+          equal(column, 1); equal(value, "p1");
+          return [actualLot.slice()];
+        }
+        throw new Error("Unexpected table " + table);
+      };
+      di3ReadTableValues_ = function () { throw new Error("Unexpected full-table read"); };
+
+      // The allocation projection matches, but the lot cache write was lost.
+      actualLot[13] = 2;
+      var lotRejected = false;
+      try {
+        di3AssertFifoProjectionReadBack_(function () { return true; }, [targetAllocation],
+          [targetLot], { "lot-1": 1 }, "p1", "replay-lot");
+      } catch (error) {
+        lotRejected = !!error.di3FifoReplayIntegrity && /StockLots/.test(error.message);
+      }
+      equal(lotRejected, true);
+
+      // The lot cache matches, but an acknowledged allocation append was lost.
+      actualLot[13] = 1;
+      actualAllocations = [];
+      var allocationRejected = false;
+      try {
+        di3AssertFifoProjectionReadBack_(function () { return true; }, [targetAllocation],
+          [targetLot], { "lot-1": 1 }, "p1", "replay-allocation");
+      } catch (error) {
+        allocationRejected = !!error.di3FifoReplayIntegrity && /StockAllocations/.test(error.message);
+      }
+      equal(allocationRejected, true);
+    } finally {
+      di3ReadTaggedRowsByColumnValue_ = originals.readTagged;
+      di3ReadTableValues_ = originals.readTable;
+      di3BuildFifoFingerprint_ = originals.fingerprint;
+    }
+  });
+
   test("pending product replay is reconstructed and state watermark is refreshed", function () {
     var originals = {
       pending: di3GetPendingFifoReplayEventsForRun_,
