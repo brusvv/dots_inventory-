@@ -120,7 +120,7 @@ At minimum, cover:
 - REMOVE of a product that has other received lots and historical sales;
 - replacement with a different pack variant, including a 40-unit pack;
 - discount/shipping allocation and fractional per-unit cost;
-- return linked to an affected dispatch, in both orders: (a) correction before return, which must use the corrected active dispatch allocations; (b) return before correction, which must be blocked by the read-only preflight when its immutable `ORDER_RETURN` payload references an affected source lot. Revaluation of already-created return lots remains unsupported;
+- return linked to an affected dispatch, in both orders: (a) correction before return, which must use the corrected active dispatch allocations; (b) return before correction, which must be blocked by the read-only preflight when its immutable `ORDER_RETURN` payload references an affected source lot. The preflight must cross-check `V3_OrderItems` (`order_item_id`, order, product, dispatch movement and full returned quantity) and `StockMovementDetails.reversal_of_movement_id`; a multi-lot return must block if even one returned lot is affected. Revaluation of already-created return lots remains unsupported;
 - closed financial period/PeriodGuard;
 - duplicate request with identical correction ID and identical payload;
 - same correction ID with changed payload (must reject);
