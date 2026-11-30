@@ -250,21 +250,30 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }
   });
 
-  test("return guard blocks a committed return of the affected source lot", function () {
+  test("return guard exposes a committed affected return for deterministic revaluation", function () {
     var sourceLines = [{ movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }];
     var operation = ["RETURN-OP-1", "ORDER_RETURN:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "COMMITTED", "HASH-1"];
-    var payload = { order_id: "ORDER-1", lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 2 }] };
+    var returnedAt = new Date("2026-01-02T10:00:00Z");
+    var recordedAt = new Date("2026-01-02T10:01:00Z");
+    var payload = { order_id: "ORDER-1", returned_at: returnedAt.toISOString(), recorded_at: recordedAt.toISOString(),
+      lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", lot_id: "RETURN-LOT-1",
+        original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 2 }] };
     var ledger = ["RETURN-MOVE-1", "RETURN-OP-1", "ORDER_RETURN:ORDER-1:ITEM-1:0", "P1", "ORDER_RETURN", "ORDER-1", 2];
     var detail = ["RETURN-MOVE-1", "MOV-1", "IN", "ORDER_RETURN", "", "", "KNOWN", "DISPATCH-1"];
     var item = ["ITEM-1", "ORDER-1", 1, "P1", "Product", 2, 10, 20, 0, 0, "UNKNOWN", "DISPATCH-1"];
+    var returnLot = ["RETURN-LOT-1", "P1", "RETURN-MOVE-1", "ORDER_RETURN", "ORDER-1", "PV1",
+      returnedAt, recordedAt, 2, 10, "KNOWN", "RUB", "return", 2, 2000];
     var originalHash = di3BuildOperationPayloadHash_;
     try {
       di3BuildOperationPayloadHash_ = function (type, value) { return type === "ORDER_RETURN" && value.order_id === "ORDER-1" ? "HASH-1" : "BAD"; };
       var report = di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, [{ values: operation }],
-        [{ values: ["RETURN-OP-1", JSON.stringify(payload)] }], [{ values: ledger }], [{ values: detail }], [{ values: item }]);
-      equal(report.status, "BLOCKED");
-      equal(report.conflicts.length, 1);
-      equal(report.conflicts[0].source_lot_id, "LOT-SOURCE-1");
+        [{ values: ["RETURN-OP-1", JSON.stringify(payload)] }], [{ values: ledger }], [{ values: detail }],
+        [{ values: item }], [{ values: returnLot }]);
+      equal(report.status, "READY");
+      equal(report.conflicts.length, 0);
+      equal(report.return_lines.length, 1);
+      equal(report.return_lines[0].lot_id, "RETURN-LOT-1");
+      equal(report.return_lines[0].source_lot_id, "LOT-SOURCE-1");
     } finally { di3BuildOperationPayloadHash_ = originalHash; }
   });
 
