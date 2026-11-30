@@ -2,8 +2,8 @@ name: Apps Script quality gates
 
 on:
   push:
-    # Keep the dedicated order/product audit branch on the full regression suite.
-    branches: [dev, main, feature/order-product-lifecycle-audit, feature/order-product-lifecycle-compare-preview]
+    # Validate integration, task and release-candidate branches before promotion.
+    branches: [dev, main, "feature/**", "fix/**", "release/**", "hotfix/**", "test/**"]
     paths:
       - "src/apps_script/**"
       - "runtime/probes/**"
