@@ -523,3 +523,14 @@ Current topology at `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`: this branch is 2
 - [x] Exact source/test commit `6c87ba4beeddb3a83aaad6973462a7512a536973`: Apps Script quality gates (71/71 syntax; FIFO 57/57; order 27/27; Supply Workspace UX 17/17; supply domain/correction 215/215; SC-04 46/46; historical supply 12/12; catalog/order UX 19/19; System Safety UX 41/41; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), Release Pipeline and Package Build all PASS.
 - [ ] Run the existing two-session ScriptLock runtime probe on a disposable restored workbook and verify the second session cannot enter the critical section until the first releases the lock.
 - [ ] Keep live workbook and real inventory data untouched until explicit runtime-acceptance approval.
+
+
+### C-06 ScriptLock probe diagnostic hardening (2026-11-30)
+
+- [x] Prevent a release-requested Script Properties marker from being misclassified as an active lock after Session A releases ScriptLock.
+- [x] Validate probe ID, token, timestamp and marker age before treating the marker as active.
+- [x] Add five deterministic marker-state regression cases.
+- [x] Pure helper checks: 5/5 PASS.
+- [ ] Confirm full quality-gates CI on the updated source/test HEAD.
+- [ ] Run both two-session contention and acquire-after-release cases on a disposable restored workbook.
+- [ ] Retain execution IDs, timestamps and outputs; no business tables should be read or written by the probe.
