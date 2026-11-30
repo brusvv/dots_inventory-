@@ -164,3 +164,18 @@ test("detects cycles among cross-file top-level initializer references", () => {
   assert.equal(report.topLevelInitialization.stronglyConnectedComponents.length, 1);
   assert.deepEqual(report.topLevelInitialization.stronglyConnectedComponents[0], ["a.gs", "b.gs"]);
 });
+
+test("classifies the GitHub install lifecycle fixture as a probe, not production source", () => {
+  const report = analyzeSources([
+    { path: "src/apps_script/00_DI3_AppConfig.gs", content: "var DI3_APP_CONFIG = {}; function appEntry() {}" },
+    { path: "src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs", content: 'var DI3_GITHUB_INSTALL_LIFECYCLE_PROBE_REVISION = "D09"; function di3RunGitHubInstallLifecycleProbe() { return ScriptApp.getScriptId(); }' },
+    { path: "src/apps_script/05_DI3_CoreTests.gs", content: "function runTests() { appEntry(); }" }
+  ]);
+  assert.equal(report.totals.applicationSourceFiles, 1);
+  assert.equal(report.totals.testSourceFiles, 1);
+  assert.equal(report.totals.probeSourceFiles, 1);
+  assert.ok(report.dependencyGraph.probeFiles.some(file => file.endsWith("47_DI3_GitHubInstallLifecycleProbe.gs")));
+  assert.equal(report.totals.probeMutableGlobalBindings, 1);
+  assert.equal(report.totals.probeServiceCalls, 1);
+  assert.equal(report.dependencyGraph.applicationToProbeEdges.length, 0);
+});
