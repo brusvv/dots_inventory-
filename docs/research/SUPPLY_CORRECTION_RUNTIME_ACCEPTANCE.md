@@ -125,6 +125,13 @@ A source regression now covers an operation-scoped PREPARED REPLACE relation, ef
 
 The final supply-register refresh (stage 10) is also retry-safe at source level: it writes the rebuilt target rows before clearing stale trailing rows, and its date/time reader prefers the first row for a supply ID while stale duplicates may remain. This preserves the user-entered next-stage date/time values if a refresh is interrupted between target write and trailing-row cleanup. The structural regression is included in the supply-domain quality gate; a disposable-workbook interruption test is still required.
 
+The append-only stages now also perform mandatory post-write read-back:
+
+- Replacement ProductCostHistory rows: each payload source_key must be unique; after append every expected key must exist exactly once and columns product_id through note must match the immutable payload. Missing rows or altered contents stop the operation before relation COMMITTED. Retry appends only missing source keys.
+- SupplyCorrectionEvents: after PREPARED/COMMITTED append, every requested relation_id + operation_id + event_type must exist exactly once with matching metadata and details_json; the complete event_sequence column is revalidated for positive unique integers. Partial writes stop the stage; retry preserves verified events and appends only missing events.
+
+Deterministic source tests emulate a batch append persisting only its first row, assert that the first attempt fails closed, and verify that retry completes the missing row without duplicating the first. This does not emulate Google Sheets service behavior or replace the disposable-workbook failure-injection cases.
+
 ## 6. Financial and stock acceptance cases
 
 At minimum, cover:
