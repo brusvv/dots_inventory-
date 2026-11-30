@@ -455,6 +455,39 @@ function analyzeSources(inputs, runnerInputs = []) {
     fileEdgesMap.set(key, (fileEdgesMap.get(key) || 0) + 1);
   }
 
+  const sheetRangeBindings = [];
+  const rangeOperationCalls = [];
+
+  function resolveSheetReference(expression, sheetAliases, sourceFile) {
+    if (!expression) return null;
+    if (ts.isIdentifier(expression) && sheetAliases.has(expression.text)) return sheetAliases.get(expression.text);
+    if (ts.isCallExpression(expression) && ts.isPropertyAccessExpression(expression.expression) && expression.expression.name.text === "getSheetByName") {
+      const arg = expression.arguments[0];
+      return arg ? literalOrExpression(arg, sourceFile) : null;
+    }
+    if (ts.isCallExpression(expression) && ts.isIdentifier(expression.expression) && expression.expression.text === "di3GetSheetOrThrow_") {
+      const arg = expression.arguments[0];
+      return arg ? literalOrExpression(arg, sourceFile) : null;
+    }
+    return null;
+  }
+
+  function resolveRangeReference(expression, sheetAliases, rangeAliases, sourceFile) {
+    if (!expression) return null;
+    if (ts.isIdentifier(expression) && rangeAliases.has(expression.text)) return rangeAliases.get(expression.text);
+    if (ts.isCallExpression(expression) && ts.isPropertyAccessExpression(expression.expression) && expression.expression.name.text === "getRange") {
+      const sheetTarget = resolveSheetReference(expression.expression.expression, sheetAliases, sourceFile);
+      if (sheetTarget === null) return null;
+      const args = expression.arguments.map(arg => literalOrExpression(arg, sourceFile));
+      return {
+        sheetTarget,
+        rangeA1: expression.arguments[0] && ts.isStringLiteral(expression.arguments[0]) ? expression.arguments[0].text : null,
+        rangeArguments: args
+      };
+    }
+    return null;
+  }
+
   const schemaTables = new Set();
   const tableHelperCalls = [];
   const sheetLookupCalls = [];
@@ -487,6 +520,79 @@ function analyzeSources(inputs, runnerInputs = []) {
   }
 
   for (const file of files) {
+    const scanFunctionForSheetAliases = (functionNode, functionOwner) => {
+      const sheetAliases = new Map();
+      const rangeAliases = new Map();
+      const visitFunction = node => {
+        if (node !== functionNode && (
+          ts.isFunctionDeclaration(node) ||
+          ts.isFunctionExpression(node) ||
+          ts.isArrowFunction(node) ||
+          ts.isMethodDeclaration(node)
+        )) return;
+
+        if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+          const sheetTarget = resolveSheetReference(node.initializer, sheetAliases, file.sourceFile);
+          if (sheetTarget !== null) sheetAliases.set(node.name.text, sheetTarget);
+          else sheetAliases.delete(node.name.text);
+          const rangeTarget = resolveRangeReference(node.initializer, sheetAliases, rangeAliases, file.sourceFile);
+          if (rangeTarget) rangeAliases.set(node.name.text, rangeTarget);
+          else rangeAliases.delete(node.name.text);
+        }
+
+        if (ts.isBinaryExpression(node) && ts.isAssignmentOperator(node.operatorToken.kind) && ts.isIdentifier(node.left)) {
+          const sheetTarget = resolveSheetReference(node.right, sheetAliases, file.sourceFile);
+          if (sheetTarget !== null) sheetAliases.set(node.left.text, sheetTarget);
+          else sheetAliases.delete(node.left.text);
+          const rangeTarget = resolveRangeReference(node.right, sheetAliases, rangeAliases, file.sourceFile);
+          if (rangeTarget) rangeAliases.set(node.left.text, rangeTarget);
+          else rangeAliases.delete(node.left.text);
+        }
+
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+          const method = node.expression.name.text;
+          if (method === "getRange") {
+            const sheetTarget = resolveSheetReference(node.expression.expression, sheetAliases, file.sourceFile);
+            if (sheetTarget !== null) {
+              const args = node.arguments.map(arg => literalOrExpression(arg, file.sourceFile));
+              sheetRangeBindings.push({
+                sheetTarget,
+                rangeA1: node.arguments[0] && ts.isStringLiteral(node.arguments[0]) ? node.arguments[0].text : null,
+                rangeArguments: args,
+                file: file.path,
+                line: lineOf(file.sourceFile, node),
+                owner: functionOwner
+              });
+            }
+          } else if (sheetReadMethods.has(method) || sheetWriteMethods.has(method)) {
+            const rangeTarget = resolveRangeReference(node.expression.expression, sheetAliases, rangeAliases, file.sourceFile);
+            if (rangeTarget) {
+              rangeOperationCalls.push({
+                ...rangeTarget,
+                method,
+                operation: sheetReadMethods.has(method) ? "read" : "write-or-format",
+                file: file.path,
+                line: lineOf(file.sourceFile, node),
+                owner: functionOwner
+              });
+            }
+          }
+        }
+        ts.forEachChild(node, visitFunction);
+      };
+      if (functionNode.body) visitFunction(functionNode.body);
+    };
+
+    const discoverFunctions = node => {
+      if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) || ts.isMethodDeclaration(node)) {
+        const owner = node.name && ts.isIdentifier(node.name) ? node.name.text : "<anonymous>";
+        scanFunctionForSheetAliases(node, owner);
+        return;
+      }
+      ts.forEachChild(node, discoverFunctions);
+    };
+    discoverFunctions(file.sourceFile);
+
     const visit = (node, owner = "<top-level>") => {
       let currentOwner = owner;
       if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) || ts.isMethodDeclaration(node)) {
@@ -596,6 +702,15 @@ function analyzeSources(inputs, runnerInputs = []) {
     const target = item.sourceKind === "test" ? testServiceUsageCounts : serviceUsageCounts;
     target.set(item.service, (target.get(item.service) || 0) + 1);
   }
+  const rangeOperationsBySheet = new Map();
+  for (const item of rangeOperationCalls) {
+    const key = item.sheetTarget;
+    const value = rangeOperationsBySheet.get(key) || { sheetTarget: key, reads: 0, writesOrFormats: 0, calls: 0 };
+    value.calls++;
+    if (item.operation === "read") value.reads++;
+    else value.writesOrFormats++;
+    rangeOperationsBySheet.set(key, value);
+  }
 
   const runnerAnalysis = analyzeRunnerSources(runnerInputs);
   return {
@@ -666,7 +781,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       rangeCalls,
       sheetMethodCalls,
       serviceCalls,
-      serviceUsage: [...serviceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls),
+      serviceUsage: [...serviceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls),\n      sheetRangeBindings,\n      rangeOperationCalls,\n      rangeOperationsBySheet: [...rangeOperationsBySheet.values()].sort((a,b) => b.calls-a.calls),
       testServiceUsage: [...testServiceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls)
     },
     functionInventory,
