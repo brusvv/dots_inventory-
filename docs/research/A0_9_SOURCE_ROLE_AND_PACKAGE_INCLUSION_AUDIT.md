@@ -126,3 +126,8 @@ This is a repository/source-package audit only. No `.gs` module was moved or del
 ## A1 implementation follow-up
 
 The source-role split is now reflected in the candidate builder and installation package on `feature/apps-script-modular-architecture`: only the 35 application candidates enter `Apps_Script/`; 12 Apps Script tests are placed under `QA_Tools/Apps_Script_Tests/`; the D-09 fixture is placed under `Runtime_Probes/Installer_Fixtures/`. See [A1_BUILDER_IMPLEMENTATION.md](./A1_BUILDER_IMPLEMENTATION.md). Runtime acceptance of the single-file candidate remains open.
+
+
+### Feature-branch extension
+
+The A1 feature branch adds `00_DI3_TimeZoneDiagnostics.gs` as a separated application/platform adapter. The branch now has 36 application candidates, while the original `dev` baseline remains 35 application candidates / 12 tests / 1 D-09 probe. The 12 test modules and D-09 probe remain excluded from the production candidate bundle.
