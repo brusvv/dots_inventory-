@@ -1064,7 +1064,10 @@ function di3BuildCommittedSupplyCorrectionFifoRunSelection_(runRows, eventRows, 
   });
   var runs = operationRuns.filter(function (row) { return String(row[2] || "") === "COMMITTED"; });
   if (!runs.length) return null;
-  if (operationRuns.length !== 1 || runs.length !== 1) {
+  if (runs.length > 1) {
+    throw new Error("SUPPLY_CORRECTION: найдено несколько COMMITTED FIFO runs для операции " + id + "; требуется ручная сверка.");
+  }
+  if (operationRuns.length !== 1) {
     throw new Error("SUPPLY_CORRECTION: для операции " + id + " найдено несколько FIFO run records; требуется ручная сверка.");
   }
   var run = runs[0];
