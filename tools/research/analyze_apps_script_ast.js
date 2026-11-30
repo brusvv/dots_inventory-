@@ -576,7 +576,7 @@ function analyzeSources(inputs, runnerInputs = []) {
 
   const tableUsageCounts = new Map();
   for (const item of tableHelperCalls) {
-    if (!item.table) continue;
+    if (!item.table || !schemaTables.has(item.table)) continue;
     const value = tableUsageCounts.get(item.table) || { table: item.table, readsOrLookups: 0, writesOrUpdates: 0, calls: 0 };
     value.calls++;
     if (item.operation === "read-or-lookup") value.readsOrLookups++;
@@ -871,11 +871,18 @@ function main() {
       "  Schema tables: " + report.spreadsheetAccess.schemaTables.length,
       "  Recognized table-helper calls: " + report.spreadsheetAccess.tableHelperCalls.length,
       "  getSheetByName calls: " + report.spreadsheetAccess.sheetLookupCalls.length,
-      "  getRange calls: " + report.spreadsheetAccess.rangeCalls.length,
-      "  Sheet read/write/format methods: " + report.spreadsheetAccess.sheetMethodCalls.length,
+      "  Schema table names: " + report.spreadsheetAccess.schemaTables.join(", "),
+      "  getRange calls: " + report.spreadsheetAccess.rangeCalls.length + " (A1 literals=" + report.totals.staticA1RangeCalls + ", numeric=" + report.totals.numericRangeCalls + ")",
+      "  Sheet read/write/format methods: " + report.spreadsheetAccess.sheetMethodCalls.length + " (reads=" + report.totals.sheetReadCalls + ", writes/formats=" + report.totals.sheetWriteOrFormatCalls + ")",
       "  Apps Script service calls: " + report.spreadsheetAccess.serviceCalls.length,
-      "  Top table-helper targets:",
+      "  Top schema-table helper targets:",
       ...report.spreadsheetAccess.tableUsage.slice(0,25).map(x => "  " + x.table + ": " + x.calls + " (read/lookup=" + x.readsOrLookups + ", write/update=" + x.writesOrUpdates + ")"),
+      "  Sheet lookup targets:",
+      ...(() => {
+        const counts = new Map();
+        for (const item of report.spreadsheetAccess.sheetLookupCalls) counts.set(item.sheetExpression, (counts.get(item.sheetExpression) || 0) + 1);
+        return [...counts.entries()].sort((a,b) => b[1]-a[1]).slice(0,25).map(([name,count]) => "  " + name + ": " + count);
+      })(),
       "  Service usage:",
       ...report.spreadsheetAccess.serviceUsage.map(x => "  " + x.service + ": " + x.calls),
       "",
