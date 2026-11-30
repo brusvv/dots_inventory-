@@ -489,11 +489,16 @@ function di3BuildSupplyCorrectionReturnLotRevaluations_(
     } else if (!Number.isSafeInteger(totalCostMinor) || totalCostMinor < 0) {
       throw new Error("ORDER_RETURN revaluation: KNOWN/FREE allocation has invalid allocated_cost_minor.");
     }
-    var unitCost = costStatus === "UNKNOWN" ? null :
+    var dispatchUnitCost = costStatus === "UNKNOWN" ? null :
       (costStatus === "FREE" ? 0 : Number(allocation.unit_cost));
-    if (costStatus === "KNOWN" && (!Number.isFinite(unitCost) || unitCost < 0)) {
+    if (costStatus === "KNOWN" && (!Number.isFinite(dispatchUnitCost) || dispatchUnitCost < 0)) {
       throw new Error("ORDER_RETURN revaluation: KNOWN allocation has invalid unit_cost.");
     }
+    // Match ORDER_RETURN creation: its per-unit snapshot is derived from the
+    // exact allocated minor-unit amount, not copied from the source lot's
+    // nominal unit_cost (which can differ after cent-level allocation).
+    var unitCost = costStatus === "UNKNOWN" ? null :
+      (costStatus === "FREE" ? 0 : totalCostMinor / 100 / quantity);
     if (costStatus === "FREE" && totalCostMinor !== 0) {
       throw new Error("ORDER_RETURN revaluation: FREE allocation must have zero total cost.");
     }
