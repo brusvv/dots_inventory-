@@ -7,7 +7,7 @@ Open the section that matches your task. Each major section has one navigation R
 - [Workstreams](03_workstreams/README.md) — supplies, FIFO, orders and sales, finance, and UX.
 - [Platform](04_platform/README.md) — GitHub updater, CI/CD, installation and runtime.
 - [Quality](05_quality/README.md) — test plans, audits, local runners and acceptance evidence.
-- [History](06_history/README.md) — historical audits, snapshots, solved engineering work and UX patch records.
+- [History](06_history/README.md) — multi-branch comparison, historical audits, snapshots, solved engineering work and UX patch records.
 
 ## Documentation conventions
 
