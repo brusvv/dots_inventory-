@@ -11,7 +11,7 @@ This folder records the repository analysis and the proposed deep modularization
 
 ## Documents
 
-1. [Repository baseline and source inventory](./APPS_SCRIPT_REPOSITORY_BASELINE.md) — branch scope, source counts, observed build/test constraints, and facts to verify.
+1. [A0 function inventory and dependency audit](./A0_FUNCTION_INVENTORY_AND_DEPENDENCY_AUDIT.md) — function declarations, service footprint, entrypoint candidates, and first-pass findings.\n2. [A0 dependency graph and coupling register](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md) — responsibility-level graph, coupling hotspots, and graph completion checklist.\n3. [Repository baseline and source inventory](./APPS_SCRIPT_REPOSITORY_BASELINE.md) — branch scope, source counts, observed build/test constraints, and facts to verify.
 2. [Module map and dependency architecture](./APPS_SCRIPT_MODULE_MAP.md) — proposed target structure, file-to-domain mapping, layer boundaries, and migration cautions.
 3. [Architecture invariants](./APPS_SCRIPT_ARCHITECTURE_INVARIANTS.md) — business and technical rules that a refactor must preserve.
 4. [Modularization roadmap](./APPS_SCRIPT_MODULARIZATION_ROADMAP.md) — staged A0–A10 plan and acceptance gates.
