@@ -48,3 +48,58 @@ The C06 lock probe path in `tools/run_system_safety_ux_tests.js` and the source-
 - [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46356545529) — PASS, including the recovered suites, staging validation, release manifest, Project Docs package, updater tests and Git tree preflight.
 
 These are source/Node/CI results. They do not replace live Apps Script, Google Sheets, Drive or visual acceptance.
+
+
+## Branch-level audit — 2026-11-30
+
+**Compared:** `test/d09-runtime-acceptance` ↔ `dev`  
+**D-09 branch HEAD:** `6159f88cb920b849a358c56fce7958442e63cd5f`  
+**dev comparison HEAD:** `afea07665d9ff6e58aaf567bee162650e3d2a71e`  
+**Merge base:** `de241ca842922ea1b9225285af7fbd5a6e79e3ff`
+
+### Commit topology and PR
+
+- D-09 has **102 branch-only commits** relative to the compared dev HEAD.
+- dev has **192 commits not contained in D-09**.
+- The branches are diverged; this is not a fast-forward candidate.
+- PR [#10 — D-09: select a pinned GitHub source branch in the updater](https://github.com/brusvv/dots_inventory-/pull/10) is returned by GitHub search as **closed and unmerged**. Its body still contains historical wording saying Draft/open; do not use that stale body wording as the live PR state.
+- No submitted PR reviews or inline review threads were returned by the review endpoints. The PR has historical discussion comments.
+- The branch `test/d09-runtime-acceptance` still exists.
+
+### D-09 implementation disposition
+
+The D-09 comparison tree contains 16 changed paths relative to the merge base. All functional source/test areas are represented in the current dev tree, at the same path or in the reorganized documentation layout.
+
+| D-09 area | Current dev disposition |
+|---|---|
+| `22_DI3_MenuAndFilterUtils.gs` | Branch select/reset menu actions are present. |
+| `43_DI3_GitHubDeploymentManager.gs` | All D-09 function names are present. Current dev version is larger and adds live HEAD resolution/guard, lightweight tree diff, source-backup retention and backup inventory functions. |
+| `44_DI3_GitHubInstallPreview.gs` | D-09 preview behavior is present; current dev adds verified-source metadata handling and optional UI suppression. |
+| `45_DI3_GitHubConfirmedInstaller.gs` | D-09 installer behavior is present; current dev adds final branch HEAD guard, backup lifecycle/retention handling, atomic metadata persistence and richer timing diagnostics. |
+| `46_DI3_GitHubCodeRollback.gs` | D-09 rollback functions are present in the evolved dev module. |
+| `47_DI3_GitHubInstallLifecycleProbe.gs` | Byte-identical blob on both refs at comparison time. |
+| Deployment Manager Node tests | Current dev test runner is expanded; D-09 test cases are not a reason to overwrite it. |
+| Git tree preflight tests | Current dev runner is expanded with raw-source credential isolation and redirect rejection checks. |
+| Branch-selector workflow | Current dev contains the workflow, but its push/PR branch filters still target `feature/github-preview-releases`, not `dev`. Confirm intended CI branch policy before changing those filters. |
+| D-09 acceptance, N11 and release docs | Preserved under `docs/04_platform/github_updater/`; historical copies/indexes are under `docs/06_history/audits/`. |
+| Roadmap and source module index | Reorganized under `docs/01_project/` and `docs/02_architecture/`. |
+
+Function-name comparison found **no D-09-only function** in updater modules 43–46. Current dev has additional helper functions in module 43. This is source-tree evidence, not live Apps Script acceptance.
+
+### Runtime acceptance status
+
+The current dev N11 runbook records:
+
+- N11-A: controlled installer lock contention refusal and `write_performed:false` — PASS for the controlled refusal/no-write result; independent before/after project fingerprint is still pending.
+- N11-B: controlled rollback lock contention refusal and `write_performed:false` — PASS for the controlled refusal/no-write result; independent before/after project fingerprint is still pending.
+- N11-C: post-holder ScriptLock availability probe — PASS.
+- Overall N11 remains **PARTIAL / NOT CLOSED** pending the independent before/after fingerprints and final temporary-helper cleanup inventory.
+
+The broader D-09 runtime acceptance remains **PARTIAL / NOT ACCEPTED**. Unit/CI results do not close the live Apps Script scenarios for branch movement/reset, old/incomplete updater compatibility, full Preview/verified backup, NO/YES installer flow and exact post-write read-back. Use the current runbooks in `docs/04_platform/github_updater/`, not old branch-relative copies.
+
+### Recommendation
+
+- **Do not merge D-09 into dev.** The current dev source already contains the branch-selector implementation and has evolved beyond the D-09 snapshot.
+- **Do not cherry-pick D-09 updater modules or replace current tests.** No missing updater function was identified.
+- Keep the D-09 branch as a historical pointer until the owner confirms the remaining runtime evidence and no longer needs the original branch snapshot. The branch can then be deleted as a closed, superseded QA branch after preserving this exact HEAD SHA and confirming no external automation/reference depends on it.
+- Do not describe the overall D-09 runtime acceptance as complete merely because its source implementation is present in dev.
