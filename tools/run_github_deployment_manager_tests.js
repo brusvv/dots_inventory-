@@ -27,7 +27,7 @@ const context = vm.createContext({
   di3GetScriptTimeZone_: () => runtimeState.script_time_zone,
   di3GetSpreadsheet_: () => ({ getSpreadsheetTimeZone: () => runtimeState.spreadsheet_time_zone })
 });
-for (const file of ["43_DI3_GitHubDeploymentManager.gs", "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"]) {
+for (const file of ["43_DI3_GitHubSourceFingerprint.gs", "43_DI3_GitHubDeploymentManager.gs", "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"]) {
   const source = fs.readFileSync(path.join(root, "src/apps_script", file), "utf8");
   vm.runInContext(source, context, { filename: file, timeout: 5000 });
 }
@@ -1379,6 +1379,7 @@ test("startup fails closed when updater modules are missing", () => {
 
 test("confirmed installer preview suppresses only the redundant intermediate dialog", () => {
   // The earlier startup test removes its stubbed global; reload the real Preview module for this focused test.
+  vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script", "43_DI3_GitHubSourceFingerprint.gs"), "utf8"), context, { filename: "43_DI3_GitHubSourceFingerprint.gs", timeout: 5000 });
   vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script", "44_DI3_GitHubInstallPreview.gs"), "utf8"), context, { filename: "44_DI3_GitHubInstallPreview.gs", timeout: 5000 });
   const originalRelease = context.di3GetLatestGitHubReleaseManifest_;
   const originalProject = context.di3GetAppsScriptProjectContent_;
