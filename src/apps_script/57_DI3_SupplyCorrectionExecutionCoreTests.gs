@@ -749,6 +749,125 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }, /orphan или повторный replay_id/);
   });
 
+  test("operation registration never publishes PREPARED before immutable payload read-back", function () {
+    var originals = {
+      findByKey: di3FindRowByColumnValue_,
+      readRows: di3ReadRowsByColumnValues_,
+      append: di3AppendTableRows_,
+      uuid: di3MakeUuid_,
+      actor: di3GetActorEmail_
+    };
+    var payloadRows = [], operationRows = [], appendOperations = 0;
+    var persistPayload = false, persistOperation = true;
+    try {
+      di3FindRowByColumnValue_ = function () { return null; };
+      di3ReadRowsByColumnValues_ = function (table, column, keys) {
+        equal(column, 0);
+        var source = table === "OperationPayloads" ? payloadRows : operationRows;
+        return source.filter(function (entry) { return keys.indexOf(String(entry.values[0])) >= 0; });
+      };
+      di3AppendTableRows_ = function (table, rows) {
+        if (table === "OperationPayloads") {
+          if (persistPayload) rows.forEach(function (row, index) {
+            payloadRows.push({ row_number: payloadRows.length + index + 2, values: row.slice() });
+          });
+          return;
+        }
+        if (table === "Operations") {
+          appendOperations++;
+          if (persistOperation) rows.forEach(function (row, index) {
+            operationRows.push({ row_number: operationRows.length + index + 2, values: row.slice() });
+          });
+        }
+      };
+      di3MakeUuid_ = function () { return "OP-REGISTER"; };
+      di3GetActorEmail_ = function () { return "actor@example.test"; };
+      var spec = {
+        idempotency_key: "IDEMP-1", operation_type: "SUPPLY_CORRECTION",
+        document_type: "SUPPLY", document_id: "SUP-1",
+        payload: { schema_version: 1, correction_id: "CORR-1" }
+      };
+      throws(function () { di3RegisterPreparedOperation_(spec); }, /immutable payload/);
+      equal(appendOperations, 0, "PREPARED row must not be appended if payload read-back is absent");
+      equal(operationRows.length, 0);
+
+      persistPayload = true;
+      persistOperation = false;
+      throws(function () { di3RegisterPreparedOperation_(spec); }, /Operations OP-REGISTER/);
+      equal(payloadRows.length, 1);
+      equal(operationRows.length, 0, "lost operation-row write must not be reported as registered");
+
+      persistOperation = true;
+      var registered = di3RegisterPreparedOperation_(spec);
+      equal(registered.values[0], "OP-REGISTER");
+      equal(registered.values[5], "PREPARED");
+      equal(operationRows.length, 1);
+      equal(payloadRows.length, 2, "a previous orphan payload is harmless; the new operation has its own verified payload");
+    } finally {
+      di3FindRowByColumnValue_ = originals.findByKey;
+      di3ReadRowsByColumnValues_ = originals.readRows;
+      di3AppendTableRows_ = originals.append;
+      di3MakeUuid_ = originals.uuid;
+      di3GetActorEmail_ = originals.actor;
+    }
+  });
+
+  test("operation attempt start and finish verify complete journal rows", function () {
+    var originals = {
+      attempts: di3GetOperationAttemptExecutionRows_,
+      readRows: di3ReadRowsByColumnValues_,
+      append: di3AppendTableRows_,
+      uuid: di3MakeUuid_,
+      actor: di3GetActorEmail_,
+      sheet: di3GetSheetOrThrow_
+    };
+    var stored = [], persistStart = false, persistFinish = false;
+    var rowNumber = 2;
+    var fakeSheet = {
+      getRange: function () {
+        return {
+          setValues: function (rows) { if (persistFinish) stored = rows[0].slice(); },
+          getValues: function () { return [stored.slice()]; }
+        };
+      }
+    };
+    try {
+      di3GetOperationAttemptExecutionRows_ = function () { return []; };
+      di3ReadRowsByColumnValues_ = function (table, column, keys) {
+        equal(table, "OperationAttempts"); equal(column, 0);
+        return stored.length && keys.indexOf(String(stored[0])) >= 0
+          ? [{ row_number: rowNumber, values: stored.slice() }] : [];
+      };
+      di3AppendTableRows_ = function (table, rows) {
+        equal(table, "OperationAttempts");
+        if (persistStart) stored = rows[0].slice();
+      };
+      di3MakeUuid_ = function () { return "ATTEMPT-1"; };
+      di3GetActorEmail_ = function () { return "actor@example.test"; };
+      di3GetSheetOrThrow_ = function (name) { equal(name, "OperationAttempts"); return fakeSheet; };
+      var operation = { values: ["OP-1", "", "SUPPLY_CORRECTION", "", "", "PREPARED"] };
+      throws(function () { di3StartOperationAttempt_(operation); }, /не удалось однозначно подтвердить запись попытки/);
+      equal(stored.length, 0, "missing attempt append must be detected before handler execution");
+
+      persistStart = true;
+      var attempt = di3StartOperationAttempt_(operation);
+      equal(attempt.values[0], "ATTEMPT-1");
+      equal(attempt.values[8], "STARTED");
+      throws(function () { di3FinishOperationAttempt_(attempt, "COMMITTED", null); }, /persisted journal envelope/);
+      persistFinish = true;
+      var finished = di3FinishOperationAttempt_(attempt, "COMMITTED", null);
+      equal(finished.result_status, "COMMITTED");
+      equal(stored[8], "COMMITTED");
+    } finally {
+      di3GetOperationAttemptExecutionRows_ = originals.attempts;
+      di3ReadRowsByColumnValues_ = originals.readRows;
+      di3AppendTableRows_ = originals.append;
+      di3MakeUuid_ = originals.uuid;
+      di3GetActorEmail_ = originals.actor;
+      di3GetSheetOrThrow_ = originals.sheet;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction execution core tests failed: " + JSON.stringify(failed));
   return report;
