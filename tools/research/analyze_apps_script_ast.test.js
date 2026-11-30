@@ -57,3 +57,22 @@ test("records explicit and wildcard Apps Script test runner loading", () => {
   assert.ok(report.runnerAnalysis.runners.some(r => r.explicitLists.some(list => list.files.includes("src/apps_script/a.gs"))));
   assert.ok(report.runnerAnalysis.runners.some(r => r.dynamicScans.some(scan => scan.pattern === "*.gs")));
 });
+
+test("resolves operation handler registries and embedded google.script.run RPCs", () => {
+  const report = analyzeSources([
+    {
+      path: "handlers.gs",
+      content: [
+        "function applyCreate() {}",
+        "function di3GetOperationHandlerRegistry_() { return { ORDER_CREATE: applyCreate, SUPPLY_RECEIVE: missingSupplyHandler }; }",
+        "function di3OpenDialog_() { return String.raw\`<script>google.script.run.withSuccessHandler(function(){ }).applyCreate(); google.script.run.withFailureHandler(function(){ }).unknownRpc(); document.getElementById('x').addEventListener('click', function(){ });</script>\`; }"
+      ].join("\n")
+    }
+  ]);
+  assert.equal(report.operationHandlers.length, 2);
+  assert.ok(report.operationHandlers.some(item => item.operationType === "ORDER_CREATE" && item.resolved));
+  assert.ok(report.operationHandlers.some(item => item.operationType === "SUPPLY_RECEIVE" && !item.resolved));
+  assert.ok(report.htmlRpcCalls.some(item => item.method === "applyCreate" && item.resolved));
+  assert.ok(report.htmlRpcCalls.some(item => item.method === "unknownRpc" && !item.resolved));
+  assert.ok(!report.htmlRpcCalls.some(item => item.method === "addEventListener"));
+});
