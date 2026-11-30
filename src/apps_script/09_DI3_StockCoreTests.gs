@@ -450,6 +450,7 @@ function di3RunStockCoreUnitTests() {
     var originals = {
       readOne: di3ReadRowsByColumnValue_,
       readMany: di3ReadRowsByColumnValues_,
+      readTable: di3ReadTableValues_,
       append: di3AppendTableRows_,
       getSheet: di3GetSheetOrThrow_,
       makeUuid: di3MakeUuid_,
@@ -470,6 +471,11 @@ function di3RunStockCoreUnitTests() {
         return (stores[table] || []).map(function (row, index) {
           return { row_number: index + 2, values: row };
         }).filter(function (match) { return Object.prototype.hasOwnProperty.call(targets, String(match.values[column])); });
+      };
+      di3ReadTableValues_ = function (table) {
+        if (table === "StockAllocations") return [targetAllocation.slice()];
+        if (table === "StockLots") return [lot.slice()];
+        throw new Error("Unexpected table " + table);
       };
       di3AppendTableRows_ = function (table, rows) { stores[table].push.apply(stores[table], rows.map(function (row) { return row.slice(); })); };
       di3GetSheetOrThrow_ = function (table) {
@@ -515,6 +521,7 @@ function di3RunStockCoreUnitTests() {
     } finally {
       di3ReadRowsByColumnValue_ = originals.readOne;
       di3ReadRowsByColumnValues_ = originals.readMany;
+      di3ReadTableValues_ = originals.readTable;
       di3AppendTableRows_ = originals.append;
       di3GetSheetOrThrow_ = originals.getSheet;
       di3MakeUuid_ = originals.makeUuid;
