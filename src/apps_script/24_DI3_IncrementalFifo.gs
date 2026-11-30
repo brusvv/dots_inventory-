@@ -774,6 +774,23 @@ function di3BuildFifoFullReplayRecoveryInput_(ledgerRows, detailRows, lotRows, c
   };
 }
 
+/**
+ * PRODUCT replay fingerprint uses the exact correction-aware effective input.
+ * Preserve the legacy raw fingerprint when no correction relations exist.
+ */
+function di3BuildCorrectionAwareProductFifoReplayInputFingerprint_(
+  productId, ledgerRows, detailRows, lotRows, correctionMap
+) {
+  var replayInput = di3BuildFifoReplayInputFingerprint_(
+    productId, ledgerRows, detailRows, lotRows
+  );
+  if (!correctionMap || !(correctionMap.relations || []).length) return replayInput;
+  return di3BuildFifoFingerprint_({
+    replay_input: replayInput,
+    supply_correction_relation_fingerprint: String(correctionMap.fingerprint || "")
+  });
+}
+
 function di3RecoverPendingFifoReplaysForRun_(run, reason) {
   var pending = di3GetPendingFifoReplayEventsForRun_(run.run_id);
   if (!pending.length) return { recovered: 0, products: [], full_replay: false };
