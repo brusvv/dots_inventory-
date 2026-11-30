@@ -1,19 +1,19 @@
 # Documentation index
 
-Start with this index, then open the README in the section relevant to your task.
+Open the section that matches your task. Each major section has one navigation README; nested topic folders use descriptive document filenames indexed by the parent section.
 
-- [Getting started](00_getting_started/README.md) — onboarding and current handoff.
-- [Project](01_project/README.md) — roadmap, status and RC9 checklist.
-- [Architecture](02_architecture/README.md) — source map and schema design.
-- [Workstreams](03_workstreams/README.md) — business domains and UX.
-- [Platform](04_platform/README.md) — GitHub updater, CI/CD and runtime.
-- [Quality](05_quality/README.md) — tests, acceptance, audits and performance.
-- [History](06_history/README.md) — superseded snapshots and patch records.
-- [Research](research/README.md) — exploratory material not yet promoted to an accepted specification.
+- [Project](01_project/README.md) — roadmap, current status and RC9 acceptance checklist.
+- [Architecture](02_architecture/README.md) — source module map, schema and structural design.
+- [Workstreams](03_workstreams/README.md) — supplies, FIFO, orders and sales, finance, and UX.
+- [Platform](04_platform/README.md) — GitHub updater, CI/CD, installation and runtime.
+- [Quality](05_quality/README.md) — test plans, audits, local runners and acceptance evidence.
+- [History](06_history/README.md) — historical audits, snapshots, solved engineering work and UX patch records.
 
-## Rules
+## Documentation conventions
 
-1. Every documentation folder has a README explaining its contents and where related implementation lives.
-2. Executable code stays in `src/`, `tools/`, `runtime/` or `.github/workflows/`, not in this documentation tree.
-3. Keep current status in the roadmap/checklist; do not promote historical test results to current evidence.
-4. Preserve historical records and label them as historical. Use repository-relative links and update them when files move.
+1. Keep one `README.md` at the documentation root and one in each major section when it materially improves navigation.
+2. Do not create a README in every nested topic folder. Use descriptive names such as `F06_FIFO_ALLOCATION_ARCHIVE_IMPLEMENTATION_SPEC.md` and index them from the parent section.
+3. Avoid empty placeholder folders; create a topic folder when it contains actual documents.
+4. Executable code stays in `src/`, `tools/`, `runtime/` or `.github/workflows/`, not in this documentation tree.
+5. Keep current status in the roadmap/checklist; do not promote historical test results to current evidence.
+6. Preserve historical records and label them as historical. Use repository-relative links and update them when files move.

@@ -1,10 +1,38 @@
 # History and superseded records
 
-Dated implementation notes, historical context snapshots and audit records are preserved here for traceability. They are not automatically current requirements.
+This section preserves dated implementation notes, historical context snapshots, audits and engineering decisions for traceability. Historical records are not automatically current requirements.
 
-- [UX patch history](ux-patches/README.md)
-- [Context snapshots](context_snapshots/README.md)
-- [Historical audits](audits/README.md)
-- [Solved engineering work](solved/README.md) — detailed records moved out of the Roadmap; source completion and runtime acceptance are distinguished.
+## Historical audits — `audits/`
 
-Current project status is maintained in [01_project](../01_project/README.md). Verify the current source and RC9 checklist before relying on a historical record.
+- [F20_OPERATION_IDENTITY_AUDIT.md](audits/F20_OPERATION_IDENTITY_AUDIT.md) — operation identity and safety audit.
+
+## Context snapshots — `context_snapshots/`
+
+- [PROJECT_CONTEXT_FOR_NEW_CHAT_RC8.md](context_snapshots/PROJECT_CONTEXT_FOR_NEW_CHAT_RC8.md) — v3 / RC8 handoff snapshot dated 24–25 November 2026. It is not the current source of truth.
+
+## Solved engineering work — `solved/`
+
+- [ENGINEERING_WORK_LOG.md](solved/ENGINEERING_WORK_LOG.md) — detailed historical Roadmap entries, including implementation rationale, code behavior, regression coverage, CI evidence, known limitations and runtime acceptance boundaries.
+
+“Moved to solved” means the recorded engineering task or phase reached its documented completion point. It does **not** automatically mean the complete product scenario was accepted in Apps Script / Sheets / Drive. Current status is governed by the [active Roadmap](../01_project/ROADMAP_AND_STATUS.md) and [RC9 checklist](../01_project/RC9_WORK_PLAN_CHECKLIST.md).
+
+## UX patch history — `ux-patches/`
+
+- [UX_PATCH_COMMISSION_PAYER_AND_DASHBOARD.md](ux-patches/UX_PATCH_COMMISSION_PAYER_AND_DASHBOARD.md)
+- [UX_PATCH_F01_RETURN_FIFO.md](ux-patches/UX_PATCH_F01_RETURN_FIFO.md)
+- [UX_PATCH_F10_APPEND_ONLY_PERIOD_AUDIT.md](ux-patches/UX_PATCH_F10_APPEND_ONLY_PERIOD_AUDIT.md)
+- [UX_PATCH_STATIC_HARDENING.md](ux-patches/UX_PATCH_STATIC_HARDENING.md)
+- [UX_PATCH_UX01_UX03.md](ux-patches/UX_PATCH_UX01_UX03.md)
+- [UX_PATCH_UX04_UX06.md](ux-patches/UX_PATCH_UX04_UX06.md)
+- [UX_PATCH_UX07_UX09.md](ux-patches/UX_PATCH_UX07_UX09.md)
+- [UX_PATCH_UX10.md](ux-patches/UX_PATCH_UX10.md)
+
+## Source and current-status locations
+
+- Active application implementation: `src/apps_script/`.
+- Local test runners and validation tools: `tools/`.
+- Temporary Apps Script runtime probes: `runtime/probes/`.
+- GitHub Actions definitions: `.github/workflows/`.
+- Current test and runtime acceptance status: [RC9 checklist](../01_project/RC9_WORK_PLAN_CHECKLIST.md).
+
+Use historical documents to understand why a decision was made, not as a substitute for checking current source and acceptance evidence.

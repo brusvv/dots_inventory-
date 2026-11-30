@@ -1,6 +1,17 @@
 # Quality, tests and acceptance
 
-This folder indexes test strategy, executable test entry points, acceptance plans, audits and performance evidence. Test code itself is not stored here.
+This section indexes test strategy, executable test entry points, acceptance plans, audits and performance evidence. Test code itself is not stored here.
+
+## Test plans — `test-plans/`
+
+- [F19_FIFO_REPLAY_RECOVERY_TESTS.md](test-plans/F19_FIFO_REPLAY_RECOVERY_TESTS.md) — FIFO replay/recovery regression scenarios.
+
+Executable tests remain in `src/apps_script/`, `tools/` or `runtime/probes/`. Add future plans here only when there is a concrete scenario and link each plan to its actual runner or runtime probe.
+
+## Audits — `audits/`
+
+- [INSTALLED_APPS_SCRIPT_AUDIT.md](audits/INSTALLED_APPS_SCRIPT_AUDIT.md) — audit of installed Apps Script source.
+- [C01_F09_PERFORMANCE_AUDIT_AND_BENCHMARK_PLAN.md](audits/C01_F09_PERFORMANCE_AUDIT_AND_BENCHMARK_PLAN.md) — performance audit and benchmark plan.
 
 ## Local Node runners (`tools/`)
 
@@ -10,9 +21,8 @@ This folder indexes test strategy, executable test entry points, acceptance plan
 
 Test functions are kept beside source modules: `05_DI3_CoreTests.gs`, `09_DI3_StockCoreTests.gs`, `13_DI3_CatalogAndSupplyTests.gs`, `14_DI3_SupplyReceivingTests.gs`, `18_DI3_OrderTests.gs`, `25_DI3_GridSafetyTests.gs`, `35_DI3_HistoricalSupplyTests.gs`, `37_DI3_SupplyFullEditTests.gs`, and the `38`–`42` test modules.
 
-Runtime probes are in `runtime/probes/`; read [runtime documentation](../04_platform/runtime/README.md) before using them. GitHub Actions are in `.github/workflows/`; see [CI/CD](../04_platform/ci_cd/README.md).
+Runtime probes are in `runtime/probes/`; see [Platform](../04_platform/README.md). GitHub Actions are in `.github/workflows/`.
 
-- [Test plans](test-plans/README.md) — scenario-specific plans.
-- [Audits](audits/README.md) — source audit and performance/reliability analysis.
+## Evidence classes
 
-Keep evidence classes separate: static source review, local Node tests, Apps Script unit tests, mocked integration, CI and live runtime acceptance are not interchangeable.
+Keep evidence classes separate: static source review, local Node tests, Apps Script unit tests, mocked integration, CI and live runtime acceptance are not interchangeable. Do not mark scenarios accepted without evidence in [RC9_WORK_PLAN_CHECKLIST.md](../01_project/RC9_WORK_PLAN_CHECKLIST.md).

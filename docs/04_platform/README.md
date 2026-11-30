@@ -1,9 +1,40 @@
 # Platform
 
-Platform documentation is split by responsibility:
+Platform documentation is grouped by responsibility. Detailed documents live in the topic folders and are linked below.
 
-- [GitHub Updater](github_updater/README.md) — branch selection, preview/install, backups, rollback and updater acceptance.
-- [CI/CD](ci_cd/README.md) — GitHub Actions, automated checks, packaging and release automation.
-- [Runtime](runtime/README.md) — installation environment, Apps Script services and runtime probes.
+## GitHub Updater — `github_updater/`
 
-Actual workflow definitions stay in `.github/workflows/`; Apps Script application code in `src/apps_script/`; local runners in `tools/`; runtime probes in `runtime/probes/`.
+- [GITHUB_UPDATER_STARTUP.md](github_updater/GITHUB_UPDATER_STARTUP.md) — startup checks and initialization.
+- [GITHUB_RELEASE_PIPELINE.md](github_updater/GITHUB_RELEASE_PIPELINE.md) — release pipeline design.
+- [GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md](github_updater/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md) — branch selector acceptance.
+- [GITHUB_RUNTIME_ACCEPTANCE.md](github_updater/GITHUB_RUNTIME_ACCEPTANCE.md) — runtime acceptance runbook.
+- [GITHUB_SOURCE_BACKUP_RETENTION.md](github_updater/GITHUB_SOURCE_BACKUP_RETENTION.md) — source backup and retention.
+- [GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md](github_updater/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md) — N11 branch selector runtime test.
+- [GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md](github_updater/GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md) — N11 installer performance test.
+
+Implementation: `src/apps_script/43_DI3_GitHubDeploymentManager.gs`, `44_DI3_GitHubInstallPreview.gs`, `45_DI3_GitHubConfirmedInstaller.gs`, `46_DI3_GitHubCodeRollback.gs`, `00_DI3_GitHubStartup.gs`, and `47_DI3_GitHubInstallLifecycleProbe.gs`. Local tests: `tools/run_github_deployment_manager_tests.js` and `tools/test_github_branch_tree_preflight.js`.
+
+## CI/CD — `ci_cd/`
+
+Workflow definitions remain in `.github/workflows/`:
+
+| Workflow | Responsibility |
+|---|---|
+| `quality-gates.yml` | Repository quality gates and static checks. |
+| `package-installation.yml` | Installation package validation. |
+| `release-pipeline-tests.yml` | Release pipeline regression checks. |
+| `release.yml` | Release publication workflow. |
+| `branch-selector-checks.yml` | Branch-selector checks. |
+
+Local tooling includes `tools/check_syntax.sh`, `tools/test_project_docs.js`, `tools/build_release_manifest.js`, `tools/test_release_manifest.js`, `tools/validate_release_tag.sh` and `tools/test_release_tag_policy.sh`.
+
+## Runtime and installation — `runtime/`
+
+- [INSTALLATION_AND_RUNTIME_ACCEPTANCE.md](runtime/INSTALLATION_AND_RUNTIME_ACCEPTANCE.md) — installation and runtime acceptance.
+- [RUNTIME_PROBES.md](runtime/RUNTIME_PROBES.md) — diagnostic probes and safety notes.
+
+Executable probes live in `runtime/probes/`; application modules and Apps Script tests in `src/apps_script/`; Node harnesses in `tools/`. Probes may mutate data or acquire ScriptLock: inspect their safety classification before execution.
+
+## Acceptance boundary
+
+Passing CI, static checks or mocked tests is not proof of live Apps Script / Drive runtime acceptance. Current acceptance status and release gates are maintained in [RC9_WORK_PLAN_CHECKLIST.md](../01_project/RC9_WORK_PLAN_CHECKLIST.md).
