@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-30  
 Working branch: `feature/order-product-lifecycle-compare-preview`  
-Branch HEAD at update: `22ed78fa6af060da3253958d196eeb6e3537c5fc`
+Latest source/test commit at update: `fc404715e182cfc63e0330208909bb4eea482314`
 
 > This is the execution checklist. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes.
 
@@ -373,3 +373,14 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [ ] Add and runtime-accept a user-facing correction menu/dialog only after the source/runtime gates above.
 
 **Current gate:** source-side ORDER_RETURN revaluation is implemented and source-tested. Exact source/test commit `19fd3673cfe79f08ea8c85676dae0140d0edaae0` passed all three GitHub Actions workflows: Apps Script quality gates, Release pipeline checks and installation package build. The quality gate loaded 63 Apps Script modules; FIFO/StockCore 52/52, supply-domain/correction 197/197 (including preview 7/7, integration 31/31 and execution core 29/29), FIFO replay, order, supply UX, historical supply, catalog/order UX, safety UX, warehouse dashboard and finance schema suites all passed. Release pipeline also validated all 71 `.gs` modules and its independent regression suites. The six commits from the prior source/test HEAD to `b82eb3b` were documentation-only; the current HEAD now includes the additional recovery regression. The return guard intentionally remains fail-closed until disposable-workbook runtime acceptance is completed. The feature branch is substantially ahead of `main` and its exact diff still needs review; do not merge before that review. Runtime acceptance for partial writes, F-06 interruption/recovery, supply-register rewrite interruption, order-return temporal cases and financial reconciliation remains open. The mutating API is not in the menu. No correction has been executed.
+
+
+### Follow-up source audit — SC-04 correction guards (2026-11-30)
+
+- [x] Add regression proving a second correction of the same supply remains blocked until correction-chain source hydration exists.
+- [x] Correct read-only preview status mapping: PREPARED / RETRYABLE are resumable; COMMITTED is already complete; REJECTED / QUARANTINED are terminal; unknown states are BLOCKED.
+- [x] Extend SC-04 execution-core suite from 29 to 31 cases.
+- [ ] Confirm full CI on exact source/test commit fc404715e182cfc63e0330208909bb4eea482314.
+- [ ] Continue disposable-workbook SC-04 read-only preview and failure/recovery acceptance only after confirming the test environment and obtaining separate approval for writes.
+
+Repeated correction of a previously corrected supply remains unsupported and blocked. The ORDER_RETURN return-before-correction guard remains enabled. No runtime or workbook operation was performed in this source-only iteration.
