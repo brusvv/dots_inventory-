@@ -38,7 +38,7 @@ function di3SupplyCorrectionRowFromRecord_(schemaName, record) {
  * Read-only preflight for the correction executor. Never bootstraps schemas,
  * money metadata, product codes or FIFO projections from a business operation.
  */
-function di3BuildSupplyCorrectionPrerequisiteAudit_(sheetNames, headersByName, appMeta, sequenceIndex) {
+function di3BuildSupplyCorrectionPrerequisiteAudit_(sheetNames, headersByName, appMeta, sequenceIndex, recoveryContext) {
   var issues = [];
   var existing = Object.create(null);
   (sheetNames || []).forEach(function (name) { existing[String(name)] = true; });
@@ -73,8 +73,54 @@ function di3BuildSupplyCorrectionPrerequisiteAudit_(sheetNames, headersByName, a
   var maxSequence = Number(sequenceIndex && sequenceIndex.max_sequence);
   if (!Number.isSafeInteger(cursor) || cursor < 0 || !Number.isSafeInteger(maxSequence) || maxSequence < 0) {
     issues.push("FIFO ledger sequence cursor или индекс StockLedger некорректен.");
-  } else if (cursor !== maxSequence) {
-    issues.push("FIFO projection отстаёт от StockLedger: cursor " + cursor + ", max sequence " + maxSequence + ". Сначала восстанови/синхронизируй FIFO.");
+  } else if (cursor > maxSequence) {
+    issues.push("FIFO cursor опережает StockLedger: cursor " + cursor + ", max sequence " + maxSequence + ".");
+  } else if (cursor < maxSequence) {
+    // A pending correction may legitimately have appended its immutable
+    // replacement movements before the operation-backed FIFO replay starts.
+    // Permit that narrow recovery window only when every unprocessed ledger
+    // row is proven to belong to the exact immutable replacement payload.
+    var recovery = recoveryContext || {};
+    var expectedLines = Array.isArray(recovery.expected_tail_movements)
+      ? recovery.expected_tail_movements : [];
+    var tailRows = (sequenceIndex.rows || []).filter(function (row) {
+      return Number(row.sequence) > cursor;
+    });
+    var expectedByMovement = Object.create(null);
+    expectedLines.forEach(function (line) {
+      var movementId = String(line && line.movement_id || "");
+      if (!movementId || expectedByMovement[movementId]) {
+        issues.push("Recovery payload содержит пустой или повторный replacement movement_id.");
+        return;
+      }
+      expectedByMovement[movementId] = {
+        product_id: String(line.product_id || ""),
+        sequence: Number(line.ledger_sequence)
+      };
+    });
+    if (recovery.allow_pending_fifo_tail !== true || !expectedLines.length) {
+      issues.push("FIFO projection отстаёт от StockLedger: cursor " + cursor + ", max sequence " + maxSequence + ". Сначала восстанови/синхронизируй FIFO.");
+    } else if (tailRows.length !== expectedLines.length ||
+        Object.keys(expectedByMovement).length !== expectedLines.length) {
+      issues.push("Непроигранный FIFO tail не совпадает по размеру с replacement payload корректировки.");
+    } else {
+      tailRows.forEach(function (row) {
+        var expected = expectedByMovement[String(row.movement_id || "")];
+        if (!expected || expected.product_id !== String(row.product_id || "") ||
+            expected.sequence !== Number(row.sequence)) {
+          issues.push("Непроигранный FIFO tail содержит движение вне immutable replacement payload: " + String(row.movement_id || "") + ".");
+        }
+      });
+      expectedLines.forEach(function (line) {
+        var movementId = String(line && line.movement_id || "");
+        var found = tailRows.some(function (row) {
+          return String(row.movement_id || "") === movementId &&
+            String(row.product_id || "") === String(line.product_id || "") &&
+            Number(row.sequence) === Number(line.ledger_sequence);
+        });
+        if (!found) issues.push("В FIFO tail отсутствует ожидаемое replacement movement " + movementId + ".");
+      });
+    }
   }
 
   return {
@@ -88,7 +134,7 @@ function di3BuildSupplyCorrectionPrerequisiteAudit_(sheetNames, headersByName, a
 }
 
 /** Runtime wrapper around the pure prerequisite audit; performs reads only. */
-function di3AssertSupplyCorrectionRuntimeReady_() {
+function di3AssertSupplyCorrectionRuntimeReady_(recoveryContext) {
   var spreadsheet = di3GetSpreadsheet_();
   var sheetNames = spreadsheet.getSheets().map(function (sheet) { return sheet.getName(); });
   var headersByName = Object.create(null);
@@ -106,7 +152,8 @@ function di3AssertSupplyCorrectionRuntimeReady_() {
       fifo_state_version: di3GetAppMetaValue_("fifo_state_version"),
       fifo_ledger_sequence_cursor: di3GetAppMetaValue_("fifo_ledger_sequence_cursor")
     },
-    di3ReadLedgerSequenceIndex_()
+    di3ReadLedgerSequenceIndex_(),
+    recoveryContext
   );
   if (audit.status !== "READY") {
     throw new Error("SUPPLY_CORRECTION остановлена до любых записей: " + audit.issues.join(" "));
@@ -1322,7 +1369,6 @@ function di3PreviewSupplyCorrection(supplyId, correctionSpec) {
  */
 function di3CorrectReceivedSupply(supplyId, correctionSpec) {
   return di3WithLock_(function () {
-    di3AssertSupplyCorrectionRuntimeReady_();
     var id = String(supplyId || "").trim();
     var spec = correctionSpec || {};
     var correctionId = String(spec.correction_id || "").trim();
@@ -1336,10 +1382,18 @@ function di3CorrectReceivedSupply(supplyId, correctionSpec) {
         throw new Error("Этот correction_id уже использован с другим набором исправлений. Создай новый correction_id.");
       }
       if (["PREPARED", "RETRYABLE"].indexOf(String(existing.values[5])) !== -1) {
+        // Recovery can begin after replacement ledger rows were appended but
+        // before FIFO advanced its cursor. Allow only the exact tail described
+        // by this verified immutable payload; unrelated tail events still block.
+        di3AssertSupplyCorrectionRuntimeReady_({
+          allow_pending_fifo_tail: true,
+          expected_tail_movements: savedPayload.replacement_lines || []
+        });
         di3AssertNoOtherPendingStockOperations_(idempotencyKey);
       }
       return di3ExecutePreparedOperation_(existing);
     }
+    di3AssertSupplyCorrectionRuntimeReady_();
     di3AssertNoOtherPendingStockOperations_(idempotencyKey);
     var sourceAudit = di3AuditSupplyCorrectionSource(id);
     if (sourceAudit.status !== "READY") throw new Error("Source audit blocked: " + String(sourceAudit.reason || "unknown"));
