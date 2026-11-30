@@ -1,0 +1,53 @@
+# Apps Script Modular Architecture Research
+
+Date: 2026-11-30  
+Repository: [brusvv/dots_inventory-](https://github.com/brusvv/dots_inventory-)  
+Research baseline: `dev` and `feature/order-product-lifecycle-compare-preview`  
+Status: architecture research and planning only. No production source, Google Sheet, deployed Apps Script project, release tag, or inventory data was changed.
+
+## Purpose
+
+This folder records the repository analysis and the proposed deep modularization of the Google Apps Script application. It is the durable reference for the next implementation phase.
+
+## Documents
+
+1. [Repository baseline and source inventory](./APPS_SCRIPT_REPOSITORY_BASELINE.md) — branch scope, source counts, observed build/test constraints, and facts to verify.
+2. [Module map and dependency architecture](./APPS_SCRIPT_MODULE_MAP.md) — proposed target structure, file-to-domain mapping, layer boundaries, and migration cautions.
+3. [Architecture invariants](./APPS_SCRIPT_ARCHITECTURE_INVARIANTS.md) — business and technical rules that a refactor must preserve.
+4. [Modularization roadmap](./APPS_SCRIPT_MODULARIZATION_ROADMAP.md) — staged A0–A10 plan and acceptance gates.
+5. [Apps Script build specification](./APPS_SCRIPT_BUILD_SPEC.md) — source layout, deterministic bundle, test isolation, and validation strategy.
+6. [Release Manifest v2 specification](./RELEASE_MANIFEST_V2_SPEC.md) — deployment contract and updater migration requirements.
+
+Existing related research:
+- [Supply Correction port and branch retirement plan](./SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md)
+
+## Reading rules
+
+The documents distinguish:
+- **Observed** — directly established from the inspected repository tree or source/build documentation.
+- **Decision** — direction explicitly selected for this architecture effort.
+- **Proposal** — recommended design that must still be validated during implementation.
+- **Open** — needs more source-level or runtime evidence.
+
+A file-level mapping is a starting hypothesis, not approval to move a whole file unchanged. Several current files mix domain logic, application orchestration, presentation, persistence, tests, or runtime probes and require function-level decomposition.
+
+## Current high-level direction
+
+- Keep modular source files in nested directories.
+- Keep production code separate from tests and runtime probes.
+- Build a deterministic Apps Script deployment artifact; the initial preference is a single bundle if it fits practical platform limits and does not create initialization-order hazards.
+- Preserve stable public Apps Script entrypoints through thin adapters/facades.
+- Introduce dependency and architecture checks before moving business logic.
+- Version the release contract explicitly; do not silently interpret a v1 manifest as v2.
+- Perform refactoring in a new feature branch from the exact current `dev` HEAD when implementation begins. Do not merge the compare-preview branch wholesale.
+
+## Scope boundary
+
+This research does not authorize:
+- changing the live spreadsheet or deployed Apps Script project;
+- running setup or schema migrations;
+- rebuilding FIFO or mutating StockLedger;
+- deleting branches or merging pull requests;
+- changing release tags or updater behavior in production.
+
+Those actions require their own explicit implementation and acceptance steps.
