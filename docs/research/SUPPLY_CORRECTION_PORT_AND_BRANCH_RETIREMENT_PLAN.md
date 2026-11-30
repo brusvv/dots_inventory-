@@ -106,3 +106,96 @@ Only then archive/retire the old ref and delete the branch. Deletion is not requ
 ## 6. Current conclusion
 
 **Do not delete `feature/supply-correction-fifo-replay` yet.** The newer implementation is the selected source, but the old branch still needs a complete file/commit/reference classification. The next safe action is the inventory and comparison phase, followed by a new feature branch from current `dev`; no runtime correction is authorized by this plan.
+
+## 7. File-by-file retirement audit — 2026-11-30
+
+The complete PR #11 changed-file list was retrieved from GitHub (71 paths). The files fall into these groups:
+
+| Group | Count | Disposition |
+|---|---:|---|
+| Supply Correction source and tests (47–60) | 14 | Superseded by corresponding 48–61 modules in compare-preview; port the newer version, not the old files |
+| Shared inventory/supply/order modules and tests | 18 | Mixed: several useful supply improvements are unique to fifo-replay; reconcile individually |
+| Documentation | 7 | Keep the SC spec/runtime runbook from the updated branch; separately decide whether the supply audit reports are still current |
+| Legacy materials | 25 | Unrelated to SC; archive or explicitly mark obsolete before deleting the branch |
+| Runtime probe | 1 | Supply edit/cancel probe; compare against current runtime probe before deciding |
+| Workflow files and .gitignore | 4 | Do not copy wholesale; current main workflows have moved on |
+| Test runners | 2 | Preserve relevant suites; run_supply_domain_tests.js is not present on main |
+| **Total** | **71** | |
+
+### 7.1 Supply Correction implementation comparison
+
+The old branch modules map to the selected branch as follows:
+
+| Old fifo-replay | Selected compare-preview | Finding |
+|---|---|---|
+| 47_DI3_SupplyCorrection.gs | 48_DI3_SupplyCorrection.gs | Selected version retains the old logic and adds read-only product-form option handling |
+| 48_DI3_SupplyCorrectionTests.gs | 49_DI3_SupplyCorrectionTests.gs | Exact same blob |
+| 49_DI3_SupplyCorrectionRelations.gs | 50_DI3_SupplyCorrectionRelations.gs | Selected version is additive |
+| 50_DI3_SupplyCorrectionRelationTests.gs | 51_DI3_SupplyCorrectionRelationTests.gs | 15 → 16 tests; adds partial relation-append recovery |
+| 51_DI3_SupplyCorrectionFifoPreview.gs | 52_DI3_SupplyCorrectionFifoPreview.gs | Selected version adds root aliases and two-pass return valuation |
+| 52_DI3_SupplyCorrectionFifoPreviewTests.gs | 53_DI3_SupplyCorrectionFifoPreviewTests.gs | Exact same blob |
+| 53_DI3_SupplyCorrectionFifoIntegration.gs | 54_DI3_SupplyCorrectionFifoIntegration.gs | Selected version adds return-lot revaluation, effective-cost overlays and correction-chain root aliases |
+| 54_DI3_SupplyCorrectionFifoIntegrationTests.gs | 55_DI3_SupplyCorrectionFifoIntegrationTests.gs | 12 → 31 tests; no old-only test names |
+| 55_DI3_SupplyCorrectionExecutionCore.gs | 56_DI3_SupplyCorrectionExecutionCore.gs | Selected version is additive |
+| 56_DI3_SupplyCorrectionExecutionCoreTests.gs | 57_DI3_SupplyCorrectionExecutionCoreTests.gs | 18 → 43 tests; no old-only test names |
+| 57_DI3_SupplyCorrectionOperation.gs | 58_DI3_SupplyCorrectionOperation.gs | Selected version adds returned-lot discovery/guards and persists revaluation proof in the correction payload |
+| 58_DI3_SupplyCorrectionPackVariantProjection.gs | 59_DI3_SupplyCorrectionPackVariantProjection.gs | Selected version is additive |
+| 59_DI3_SupplyCorrectionPackVariantTests.gs | 60_DI3_SupplyCorrectionPackVariantTests.gs | 19 → 20 tests; no old-only test names |
+| 60_DI3_SupplyCorrectionRuntimeProbe.gs | 61_DI3_SupplyCorrectionRuntimeProbe.gs | Exact same blob |
+
+No old-only test names were found in the four expanded SC test suites. The selected branch adds 46 tests across relation, FIFO integration, execution core and pack-variant coverage (1 + 19 + 25 + 1). The three exact-match test modules also remain present under the shifted module numbers.
+
+The selected branch's return-cost implementation is documented as SOURCE IMPLEMENTED — RUNTIME GATED. It performs Pass A/Pass B replay, requires provable one-to-one return provenance, preserves immutable return/source rows, and fails closed on ambiguity. Its production guard still blocks committed affected returns until exact-head full CI and disposable-workbook runtime acceptance pass. Repeated correction of one supply remains blocked.
+
+The selected branch's documentation is more current than the old branch's: SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md has a newer revision, and SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md includes the return-specific gates and additional F-06 read-back requirements. Use the selected-branch documents as the port reference.
+
+### 7.2 Critical target-base finding
+
+At the time of this audit, the following Supply Correction modules were not found on either main or dev: the selected branch's modules 48, 50, 52, 54, 56, 58, 59 and 61. The dedicated tools/run_supply_domain_tests.js runner is also absent from main.
+
+PR #15 is merged into main, but its changed-file list contains 11 product/order lifecycle files and does not include the Supply Correction modules. Therefore PR #15's merge must not be treated as having merged the Supply Correction engine. The selected implementation remains feature-branch source that still needs a deliberate port to current dev.
+
+PR #11 is closed unmerged, with base feature/github-preview-releases at de241ca842922ea1b9225285af7fbd5a6e79e3ff and head feature/supply-correction-fifo-replay at 96a73ac0b479a7d543f9387283521bf82641ba16. It lists 71 changed files, 10,675 additions and 204 deletions. Its base branch feature/github-preview-releases still exists; PR #7 is also closed unmerged. Deleting the fifo-replay ref would not by itself delete that base branch, but it would remove the easiest named reference to the 71-file continuation.
+
+### 7.3 Unique shared supply improvements to preserve or consciously reject
+
+These changes are present in fifo-replay but absent from both the selected compare-preview branch and current main. They are not part of the newer SC implementation and must receive separate decisions:
+
+- 03_DI3_PackVariants.gs: di3GetOrCreatePackVariants_() batches variant resolution and appends all missing variants in one write. Its tests cover ID reuse and rejection of inactive products/variants.
+- 11_DI3_SupplyDomain.gs: read-only product option indexing; retention of inactive products by ID for historical supply labels; a reusable operation-local supply form/catalog/variant snapshot; fewer repeated summary, catalogue and validation reads.
+- 12_DI3_SupplyReceiving.gs: exact transition-event matching for status-history idempotency; receipt-boundary validation of unique item IDs and product/pack pairs with integer pack counts; avoidance of duplicate form/date-panel refreshes.
+- 13_DI3_CatalogAndSupplyTests.gs and 14_DI3_SupplyReceivingTests.gs: additional coverage for the above optimizations and guards.
+- 36_DI3_SupplyFullEdit.gs: optional lightweight read-only snapshots, selective stock-audit reads, batched item identity resolution/projection, and form snapshot reuse.
+- 37_DI3_SupplyFullEditTests.gs: 17 additional tests for lightweight snapshots, financial preview, batched item projection, ownership/duplicate guards and shared snapshot reuse.
+- tools/run_supply_domain_tests.js: consolidated runner for 11 suites, including SC, full supply edit and workspace UX. It must be reconciled with the current runner/workflow layout rather than copied blindly.
+
+These are meaningful port candidates, not automatically approved changes. In particular, the current main versions of shared supply files differ from fifo-replay and contain their own later fixes. Port each behavior and its tests into the current implementation; do not replace whole modules with the older branch versions.
+
+The other shared changes (00, 07, 10, 17, 19, 24, 27, 34, 35, 39, 40 and workflow files) also differ from main. For FIFO and StockCore, use the selected compare-preview versions as the SC integration reference. For catalog/order/workspace behavior, use current main/dev as the baseline and transplant only a demonstrated missing invariant or regression.
+
+### 7.4 Unrelated legacy and audit material
+
+The 25 legacy/ files include:
+- GitHub branch-selector acceptance/runtime/performance notes and a tree-preflight test;
+- browser-only bootstrap implementation, README and tests;
+- old PR-01 order/catalog snapshots and warehouse dashboard diagnostics;
+- historical-supply batch import script and test;
+- warehouse chart/dashboard probes.
+
+They are not dependencies of the selected SC engine. Do not move these into the active Apps Script source tree. Before retiring fifo-replay, decide whether the bootstrap/branch-selector artifacts and historical import are still wanted as archival references; otherwise record them as intentionally obsolete. The old branch also contains SUPPLY_SCRIPTS_AUDIT_AND_OPTIMIZATION_PLAN.md, SUPPLY_SCRIPTS_AUDIT_REPORT.md and SUPPLY_SUBSYSTEM_AUDIT_AND_OPTIMIZATION_PLAN.md; review their findings against current source before deciding whether to preserve them as dated historical reports.
+
+### 7.5 Updated retirement decision
+
+Do not delete feature/supply-correction-fifo-replay yet. The SC implementation itself is superseded by compare-preview, and the selected SC tests contain all old test names plus additional coverage. However, the old branch still contains unique supply-domain, receiving, full-edit and test-runner work that is absent from both compare-preview and main, as well as unrelated legacy/audit artifacts that have not been individually accepted or marked obsolete.
+
+The safe next sequence is:
+
+1. Create a new feature branch from the then-current dev.
+2. Port the selected compare-preview SC implementation in dependency order, including the return revaluation design.
+3. Separately port or explicitly reject the unique shared supply improvements listed above.
+4. Reconcile the old branch's audit reports and legacy files; preserve useful material in the active docs/archive or record an explicit obsolete disposition.
+5. Run exact-head source CI, then separately complete disposable-workbook runtime acceptance.
+6. Check open PRs, workflow branch filters and external refs; record the old SHA in the permanent audit note.
+7. Only then delete the old branch, if no remaining reference needs it.
+
+No branch was deleted, no PR was merged, no source/runtime code was changed, and no spreadsheet or stock data was touched during this audit.
