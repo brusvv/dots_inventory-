@@ -159,6 +159,18 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     }, /должен быть положительным приходом SUPPLY IN/);
   });
 
+  test("superseded receipt lots are excluded from historical FIFO replay without mutating source rows", function () {
+    var oldLot = lot("LOT-OLD", "P1", "OLD-MOVE", 10);
+    var currentLot = lot("LOT-CURRENT", "P1", "CURRENT-MOVE", 7);
+    var before = JSON.stringify([oldLot, currentLot]);
+    var filtered = di3FilterSupplyCorrectionSupersededLotRows_([oldLot, currentLot], {
+      superseded_movement_ids: ["OLD-MOVE"]
+    });
+    equal(filtered.length, 1);
+    equal(filtered[0][0], "LOT-CURRENT");
+    equal(JSON.stringify([oldLot, currentLot]), before, "filter must not mutate source lot rows");
+  });
+
   test("stale committed correction projection is rejected by stock read guards", function () {
     var original = di3GetAppMetaValue_;
     try {
