@@ -207,3 +207,15 @@ A1.5 source/test acceptance is therefore green on `6ec409f9eb55a945e9d417ab6b453
 - GitHub branch selector checks — PASS.
 
 The later documentation-only commits do not alter the accepted source/test diff. This is source/CI acceptance only, not live Apps Script runtime acceptance.
+
+
+## A1.6 — Expand the executable top-level initializer audit
+
+Date: 2026-12-01  
+Accepted source/test commit: `dec8ac2086dd47ff420ad0e83b258faa457c0ebb`.
+
+The AST analyzer now includes top-level expression statements, static class property initializers, and class static blocks, including class expressions nested in top-level variable initializers and expression statements. It records source location, initializer kind, cross-file references, and a conservative syntactic side-effect flag. Deferred function/method bodies and instance-field initializers remain outside the immediate-load inventory. The analyzer does not reorder files or transform source.
+
+The new regression coverage passed (15 AST tests), and the exact-head [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46526748667) and [installation bundle workflow](https://github.com/brusvv/dots_inventory-/actions/runs/46526749270) both passed. The quality-gates workflow uploaded the exact-head AST report artifact. Do not reuse the old A0.8 variable-initializer-only counts as if they covered these newly included constructs; consult that artifact for exact updated counts.
+
+No production `.gs` files, live Apps Script project, Google Sheet, inventory data, or Supply Correction plan were changed. Runtime acceptance remains open.
