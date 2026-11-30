@@ -20,3 +20,12 @@ This index points to the historical D-09 branch-selector acceptance record and d
 The old branch-selector fixture test is maintained at `tools/test_github_branch_tree_preflight.js`. Its duplicate copy formerly stored under the historical branch-selector folder was removed because it was byte-identical to the active test and added no historical evidence. The active source and current regression test remain in their maintained locations.
 
 Historical runbooks may contain old commit references, dates, and incomplete acceptance states. Always use the current docs and exact branch HEAD before performing a runtime test.
+
+
+## Branch disposition — 2026-11-30
+
+- QA branch `test/d09-runtime-acceptance` remains present at historical HEAD `6159f88cb920b849a358c56fce7958442e63cd5f`.
+- PR #10 is closed without merge. The PR body contains stale Draft/open wording.
+- The branch-level source audit is recorded in [D09_TEST_ASSET_MIGRATION_AUDIT.md](D09_TEST_ASSET_MIGRATION_AUDIT.md). Its conclusion is that current dev contains the D-09 updater implementation in evolved form; do not merge or copy the old updater modules over current source.
+- The branch is a cleanup candidate, not yet deleted. Preserve the recorded SHA and verify no external references before deleting it.
+- Runtime acceptance remains PARTIAL / NOT ACCEPTED; see the current runbooks under `docs/04_platform/github_updater/`.
