@@ -551,8 +551,8 @@ function analyzeSources(inputs, runnerInputs = []) {
       from: fromFile,
       to: toFile,
       calls: 0,
-      fromKind: isTestSource(fromFile) ? "test" : "application",
-      toKind: isTestSource(toFile) ? "test" : "application"
+      fromKind: sourceKindForFile(fromFile),
+      toKind: sourceKindForFile(toFile)
     };
     value.calls++;
     dependencyEdgeCounts.set(key, value);
@@ -896,7 +896,7 @@ function analyzeSources(inputs, runnerInputs = []) {
 
   const topLevelInitializerEdges = [...topLevelInitializerEdgeCounts.entries()].map(([edge, references]) => ({ edge, references }));
   const topLevelInitializerApplicationEdges = topLevelInitializerReferences.filter(x => x.sourceKind === "application" && sourceKindForFile(x.toFile) === "application");
-  const topLevelInitializerApplicationFiles = files.map(file => file.path).filter(file => !isTestSource(file));
+  const topLevelInitializerApplicationFiles = files.map(file => file.path).filter(file => sourceKindForFile(file) === "application");
   const topLevelInitializerComponents = stronglyConnectedComponents(
     topLevelInitializerApplicationFiles,
     topLevelInitializerApplicationEdges.map(item => ({ from: item.fromFile, to: item.toFile }))
