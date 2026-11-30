@@ -202,3 +202,15 @@ At the time of this runbook update, the source baseline is `736a6d62cd828f2815b6
 - Package Dots Inventory v4 installation bundle: run 854 — PASS.
 
 This source evidence does not constitute runtime acceptance. Because this runbook change creates a new commit, rerun the applicable workflows on the resulting exact branch HEAD before treating it as the release candidate. PR #17 remains Draft until independent source review and disposable-workbook runtime acceptance are complete.
+
+
+### Subsequent recovery hardening — 2026-11-30
+
+A source review found that retrying the public `di3CorrectReceivedSupply()` command after replacement StockLedger rows had been appended, but before FIFO advanced its cursor, was blocked by the ordinary no-tail prerequisite. The retry path now permits a lagging cursor only for an existing PREPARED/RETRYABLE correction whose complete unprocessed tail is a subset of the exact immutable replacement payload; movement ID, product ID and ledger sequence must match. This covers partial multi-row append recovery while foreign tail events remain blocked. Regression coverage includes the normal blocked path, exact tail, partial append subset, foreign event and sequence mismatch.
+
+Source commit: `ca85bfdddcdb2a22230c131df7b6a43ad64dbd5f`.
+- Apps Script Quality Gates (run 961): **PASS**.
+- Release Pipeline checks (run 1095): **PASS**.
+- Package Dots Inventory v4 installation bundle (run 866): **PASS**.
+
+These are exact-head source/CI results only. They do not replace the disposable-workbook interruption and recovery tests in Sections 5–8.
