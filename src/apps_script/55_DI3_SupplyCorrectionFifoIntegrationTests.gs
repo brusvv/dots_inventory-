@@ -312,6 +312,152 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     equal(remaining["LOT-REPL"], 7);
   });
 
+
+  function returnFixture(costStatus, totalCostMinor, quantity) {
+    var qty = quantity == null ? 2 : quantity;
+    var dispatchAt = new Date("2026-01-02T09:00:00Z");
+    var returnAt = new Date("2026-01-02T10:00:00Z");
+    var returnLot = lot("RETURN-LOT", "P1", "RETURN-MOVE", qty, 4, returnAt, returnAt);
+    returnLot[3] = "ORDER_RETURN";
+    returnLot[4] = "ORDER-1";
+    var effectiveLot = lot("REPLACEMENT-LOT", "P1", "REPLACEMENT-MOVE", 8, 6.17, dispatchAt, dispatchAt);
+    effectiveLot._di3FifoOrderLotId = "SOURCE-LOT";
+    var line = {
+      movement_id: "RETURN-MOVE", lot_id: "RETURN-LOT",
+      original_dispatch_movement_id: "DISPATCH-1",
+      source_lot_id: "SOURCE-LOT", product_id: "P1", quantity: qty
+    };
+    var allocation = {
+      movement_id: "DISPATCH-1", lot_id: "REPLACEMENT-LOT",
+      product_id: "P1", allocation_type: "CONSUME", quantity: qty,
+      unit_cost: costStatus === "UNKNOWN" ? null : (costStatus === "FREE" ? 0 : 6.17),
+      cost_status: costStatus,
+      allocated_cost_minor: totalCostMinor,
+      effective_at: dispatchAt, recorded_at: dispatchAt
+    };
+    return { line: line, returnLot: returnLot, effectiveLot: effectiveLot, allocation: allocation };
+  }
+
+  test("ORDER_RETURN revaluation maps replacement lot to immutable source FIFO root", function () {
+    var fixture = returnFixture("KNOWN", 1234);
+    var sourceBefore = JSON.stringify(fixture.returnLot);
+    var result = di3BuildSupplyCorrectionReturnLotRevaluations_(
+      [fixture.line], [fixture.returnLot], [fixture.allocation], [fixture.effectiveLot]
+    );
+    equal(result.records.length, 1);
+    equal(result.records[0].return_lot_id, "RETURN-LOT");
+    equal(result.records[0].effective_dispatch_lot_id, "REPLACEMENT-LOT");
+    equal(result.records[0].source_lot_id, "SOURCE-LOT");
+    equal(result.records[0].cost_status, "KNOWN");
+    equal(result.records[0].total_cost_minor, 1234);
+    equal(result.records[0].unit_cost, 6.17);
+    equal(!!result.records[0].source_allocation_fingerprint, true);
+    equal(JSON.stringify(fixture.returnLot), sourceBefore, "immutable return lot source row must not mutate");
+  });
+
+  test("ORDER_RETURN revaluation overlay updates only a cloned matching return lot", function () {
+    var fixture = returnFixture("KNOWN", 1234);
+    var unrelated = lot("OTHER-LOT", "P1", "OTHER-MOVE", 3, 9, fixture.returnLot[6], fixture.returnLot[7]);
+    var before = JSON.stringify([fixture.returnLot, unrelated]);
+    var revaluation = di3BuildSupplyCorrectionReturnLotRevaluations_(
+      [fixture.line], [fixture.returnLot], [fixture.allocation], [fixture.effectiveLot]
+    );
+    var result = di3ApplySupplyCorrectionReturnLotValuations_(
+      [fixture.returnLot, unrelated], revaluation.records
+    );
+    equal(result[0][9], 6.17);
+    equal(result[0][10], "KNOWN");
+    equal(result[0][14], 1234);
+    equal(result[1][9], 9);
+    equal(JSON.stringify([fixture.returnLot, unrelated]), before, "source lot rows must remain unchanged");
+  });
+
+  test("ORDER_RETURN revaluation preserves FREE and UNKNOWN cost semantics", function () {
+    var free = returnFixture("FREE", 0);
+    var freeResult = di3BuildSupplyCorrectionReturnLotRevaluations_(
+      [free.line], [free.returnLot], [free.allocation], [free.effectiveLot]
+    );
+    equal(freeResult.records[0].unit_cost, 0);
+    equal(freeResult.records[0].total_cost_minor, 0);
+    var unknown = returnFixture("UNKNOWN", null);
+    var unknownResult = di3BuildSupplyCorrectionReturnLotRevaluations_(
+      [unknown.line], [unknown.returnLot], [unknown.allocation], [unknown.effectiveLot]
+    );
+    equal(unknownResult.records[0].unit_cost, null);
+    equal(unknownResult.records[0].total_cost_minor, null);
+    var overlaid = di3ApplySupplyCorrectionReturnLotValuations_(
+      [unknown.returnLot], unknownResult.records
+    );
+    equal(overlaid[0][9], "");
+    equal(overlaid[0][10], "UNKNOWN");
+    equal(overlaid[0][14], "");
+  });
+
+  test("ORDER_RETURN revaluation rejects changed allocation quantity", function () {
+    var fixture = returnFixture("KNOWN", 1234, 2);
+    fixture.allocation.quantity = 3;
+    throws(function () {
+      di3BuildSupplyCorrectionReturnLotRevaluations_(
+        [fixture.line], [fixture.returnLot], [fixture.allocation], [fixture.effectiveLot]
+      );
+    }, /allocation quantity differs/);
+  });
+
+  test("ORDER_RETURN revaluation rejects ambiguous correction-chain root mapping", function () {
+    var fixture = returnFixture("KNOWN", 1234);
+    var second = fixture.effectiveLot.slice();
+    second[0] = "SECOND-REPLACEMENT-LOT";
+    second._di3FifoOrderLotId = "SOURCE-LOT";
+    throws(function () {
+      di3BuildSupplyCorrectionReturnLotRevaluations_(
+        [fixture.line], [fixture.returnLot], [fixture.allocation], [fixture.effectiveLot, second]
+      );
+    }, /one-to-one mapping is required/);
+  });
+
+  test("ORDER_RETURN revaluation rejects missing or split dispatch allocation", function () {
+    var fixture = returnFixture("KNOWN", 1234);
+    throws(function () {
+      di3BuildSupplyCorrectionReturnLotRevaluations_(
+        [fixture.line], [fixture.returnLot], [], [fixture.effectiveLot]
+      );
+    }, /candidate allocations/);
+    var split = Object.assign({}, fixture.allocation, { lot_id: "OTHER-LOT" });
+    throws(function () {
+      di3BuildSupplyCorrectionReturnLotRevaluations_(
+        [fixture.line], [fixture.returnLot], [fixture.allocation, split], [fixture.effectiveLot]
+      );
+    }, /candidate allocations/);
+  });
+
+  test("ORDER_RETURN revaluation rejects a return that sorts before its dispatch", function () {
+    var fixture = returnFixture("KNOWN", 1234);
+    fixture.returnLot[6] = new Date("2026-01-02T08:00:00Z");
+    throws(function () {
+      di3BuildSupplyCorrectionReturnLotRevaluations_(
+        [fixture.line], [fixture.returnLot], [fixture.allocation], [fixture.effectiveLot]
+      );
+    }, /does not precede return/);
+  });
+
+  test("ORDER_RETURN overlay rejects missing, duplicate or mismatched target lots", function () {
+    var fixture = returnFixture("KNOWN", 1234);
+    var records = di3BuildSupplyCorrectionReturnLotRevaluations_(
+      [fixture.line], [fixture.returnLot], [fixture.allocation], [fixture.effectiveLot]
+    ).records;
+    throws(function () {
+      di3ApplySupplyCorrectionReturnLotValuations_([], records);
+    }, /target lot .* absent/);
+    throws(function () {
+      di3ApplySupplyCorrectionReturnLotValuations_([fixture.returnLot, fixture.returnLot], records);
+    }, /duplicate physical lot/);
+    var mismatch = fixture.returnLot.slice();
+    mismatch[8] = 9;
+    throws(function () {
+      di3ApplySupplyCorrectionReturnLotValuations_([mismatch], records);
+    }, /identity\/quantity mismatch/);
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction FIFO integration tests failed: " + JSON.stringify(failed));
   return report;
