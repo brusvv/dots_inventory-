@@ -59,9 +59,11 @@ The following are the current maintained source-level suites and validation entr
 | Area | Entry point | Main coverage |
 |---|---|---|
 | Syntax | `bash tools/check_syntax.sh` | Apps Script source syntax. |
+| Core foundation / catalog / supplies | `node tools/run_core_domain_tests.js` | Previously uninvoked pure suites `05`, `13`, `14` and `37`; now run together from the complete source snapshot. |
 | FIFO | `node tools/run_fifo_replay_tests.js` | Stock Core / FIFO replay regression. |
 | Orders | `node tools/run_order_domain_tests.js` | Order domain rules. |
 | Supplies | `node tools/run_historical_supply_tests.js` | Historical supply unit coverage. |
+| Historical supply batch staging | `node tools/run_historical_supply_batch_import_tests.js` | Source-only validation of the 11-document historical import fixture; explicitly remains read-only and fail-closed. |
 | Supply workspace | `node tools/run_supply_workspace_ux_tests.js` | Supply form/workspace behavior. |
 | Catalog and orders UX | `node tools/run_catalog_order_ux_tests.js` | Product/catalog and order workspace UX. |
 | System safety | `node tools/run_system_safety_ux_tests.js` | Operation/recovery and safety UX. |
@@ -73,7 +75,7 @@ The following are the current maintained source-level suites and validation entr
 | Release manifest | `node tools/test_release_manifest.js` | Release manifest validation. |
 | Release tag policy | `bash tools/test_release_tag_policy.sh` | Release tag policy. |
 
-Apps Script test modules are kept alongside application source in `src/apps_script/`: `05_DI3_CoreTests.gs`, `09_DI3_StockCoreTests.gs`, `13_DI3_CatalogAndSupplyTests.gs`, `14_DI3_SupplyReceivingTests.gs`, `18_DI3_OrderTests.gs`, `25_DI3_GridSafetyTests.gs`, `35_DI3_HistoricalSupplyTests.gs`, `37_DI3_SupplyFullEditTests.gs`, and `38`–`42` test modules. They are not a separate legacy folder. Whether a given function was run locally, in Apps Script, or through a VM runner must be established from the runner/CI evidence.
+Pure and structural Apps Script test modules remain beside application source in `src/apps_script/`: `05_DI3_CoreTests.gs`, `09_DI3_StockCoreTests.gs`, `13_DI3_CatalogAndSupplyTests.gs`, `14_DI3_SupplyReceivingTests.gs`, `18_DI3_OrderTests.gs`, `35_DI3_HistoricalSupplyTests.gs`, `37_DI3_SupplyFullEditTests.gs`, and `38`–`42` test modules. They are not a separate legacy folder. `25_DI3_GridSafetyTests.gs` was not a pure unit suite: it created and compacted a real Sheets tab, so it has been moved to `runtime/probes/active/DI3_GRID_SAFETY_RUNTIME_PROBE.gs` and is no longer shipped in the Apps Script source set. `47_DI3_GitHubInstallLifecycleProbe.gs` remains in source intentionally as a read-only complete-file-set installer acceptance fixture. Whether a given function was run locally, in Apps Script, or through a VM runner must be established from the runner/CI evidence.
 
 ## Runtime probe inventory
 
@@ -84,6 +86,9 @@ Runtime probes are temporary diagnostic assets, not production modules. Read [RU
 | [`active/DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs`](../../runtime/probes/active/DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs) | `ACTIVE` | Read-only inspection once installed, but adding/removing the temporary file is a project source write. Use only on an approved disposable target. Paired with the active snapshot auditor tests. |
 | [`active/DI3_C06_LOCK_CONTENTION_PROBE.gs`](../../runtime/probes/active/DI3_C06_LOCK_CONTENTION_PROBE.gs) | `ACTIVE` | Controlled two-execution ScriptLock probe; runtime acceptance remains a separate pending gate. Test copy only. |
 | [`active/DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs`](../../runtime/probes/active/DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs) | `ACTIVE` | Read-only/in-memory money rounding vectors; verify against current Money Core before each planned acceptance batch. |
+| [`active/DI3_GRID_SAFETY_RUNTIME_PROBE.gs`](../../runtime/probes/active/DI3_GRID_SAFETY_RUNTIME_PROBE.gs) | `ACTIVE` | Mutates only a temporary sheet: compacts the test grid, verifies frozen panes, and deletes the sheet in `finally`. Disposable workbook only. |
+| [`active/DI3_WarehouseChartRuntimeProbe.gs`](../../runtime/probes/active/DI3_WarehouseChartRuntimeProbe.gs) | `ACTIVE` | Creates a temporary sheet and charts for real Google Sheets chart-rendering inspection; run on a disposable copy and perform explicit cleanup. |
+| [`active/DI3_WarehouseDashboardOrderDiagnosticsProbe.gs`](../../runtime/probes/active/DI3_WarehouseDashboardOrderDiagnosticsProbe.gs) | `ACTIVE` | Read-only current-source diagnostic; compares actual helper rows with the current chart-data builder. Use a test copy because output may include product data. |
 | [`needs_refactor/DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs`](../../runtime/probes/needs_refactor/DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs) | `NEEDS_REFACTOR` | Mutating fault injection. Header and prerequisite messages still identify an RC8 bundle; revalidate operation handlers, write boundaries and recovery expectations against current v4/RC9 before use. |
 | [`needs_refactor/DI3_C08_READ_RUNTIME_PROBE.gs`](../../runtime/probes/needs_refactor/DI3_C08_READ_RUNTIME_PROBE.gs) | `NEEDS_REFACTOR` | Read-only TextFinder benchmark, but its contract and comments explicitly refer to RC8 read paths. Revalidate schema keys, fallback thresholds and current repository implementation before comparing results. |
 | [`needs_refactor/DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs`](../../runtime/probes/needs_refactor/DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs) | `NEEDS_REFACTOR` | Permanently cancels two test supplies and injects failures. RC8-specific preconditions and cancellation semantics must be reconciled with current supply lifecycle and RC9 scope. |
@@ -94,7 +99,7 @@ Runtime probes are temporary diagnostic assets, not production modules. Read [RU
 
 ## CI coverage note
 
-The current `.github/workflows/quality-gates.yml` push trigger lists `main`, `feature/order-product-lifecycle-audit` and `feature/order-product-lifecycle-compare-preview`; its pull-request targets are `main` and `feature/github-runtime-acceptance`. It does **not** currently list `dev` as a push or pull-request target. Therefore do not assume every change pushed to `dev` automatically runs this quality-gates workflow. This is a workflow configuration observation, not a claim that the tests themselves are stale.
+The `.github/workflows/quality-gates.yml` workflow now includes `dev` in both push and pull-request branch filters. It runs the core foundation/catalog/supply/full-edit runner and the historical-supply staging validator in addition to the existing suites. A workflow run must still be checked for the exact commit; the presence of a trigger is not evidence that a run passed.
 
 ## Source of truth for run results
 
