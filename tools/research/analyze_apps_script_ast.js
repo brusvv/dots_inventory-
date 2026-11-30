@@ -443,7 +443,7 @@ function walkRunnerFiles(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name))) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) result.push(...walkRunnerFiles(full));
-    else if (entry.isFile() && /^run_.*\\.js$/.test(entry.name)) result.push(full);
+    else if (entry.isFile() && /^run_.*\.js$/.test(entry.name)) result.push(full);
   }
   return result;
 }
@@ -462,7 +462,8 @@ function parseArgs(argv) {
   const args = { sourceDir: "src/apps_script", runnerDir: "tools", format: "summary" };
   for (let i=0;i<argv.length;i++) {
     if (argv[i] === "--source-dir") args.sourceDir = argv[++i];
-    else if (argv[i] === "--runner-dir") args.runnerDir = argv[++i];\n    else if (argv[i] === "--format") args.format = argv[++i];
+    else if (argv[i] === "--runner-dir") args.runnerDir = argv[++i];
+    else if (argv[i] === "--format") args.format = argv[++i];
     else if (argv[i] === "--out") args.out = argv[++i];
     else if (argv[i] === "--help") args.help = true;
     else throw new Error("Unknown argument: " + argv[i]);
@@ -478,7 +479,8 @@ function main() {
   }
   const sourceDir = path.resolve(args.sourceDir);
   const inputs = walkGs(sourceDir).map(file => ({ path: path.relative(process.cwd(), file), content: fs.readFileSync(file, "utf8") }));
-  const runnerInputs = walkRunnerFiles(path.resolve(args.runnerDir)).map(file => ({ path: path.relative(process.cwd(), file), content: fs.readFileSync(file, "utf8") }));\n  const report = analyzeSources(inputs, runnerInputs);
+  const runnerInputs = walkRunnerFiles(path.resolve(args.runnerDir)).map(file => ({ path: path.relative(process.cwd(), file), content: fs.readFileSync(file, "utf8") }));
+  const report = analyzeSources(inputs, runnerInputs);
   if (args.out) fs.writeFileSync(args.out, JSON.stringify(report, null, 2) + "\n");
   if (args.format === "json") process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   else if (args.format === "summary") {
@@ -493,7 +495,14 @@ function main() {
       "Callback references: " + report.totals.callbackReferences,
       "Unresolved callback references: " + report.totals.unresolvedCallbackReferences,
       "Unresolved direct call names: " + report.unresolvedDirectCalls.length,
-      "Parse errors: " + report.totals.parseErrors,\n      "Global binding writes: " + report.totals.globalBindingWrites,\n      "Global object member mutations: " + report.totals.globalObjectMemberMutations,\n      "Dynamic dispatch sites: " + report.totals.dynamicDispatchSites,\n      "Member calls on global objects: " + report.totals.memberCallsOnGlobalObjects,\n      "Test runners inspected: " + report.runnerAnalysis.runnerCount,\n      "Explicit file lists: " + report.runnerAnalysis.explicitFileLists,\n      "Dynamic *.gs directory scans: " + report.runnerAnalysis.dynamicDirectoryScans,
+      "Parse errors: " + report.totals.parseErrors,
+      "Global binding writes: " + report.totals.globalBindingWrites,
+      "Global object member mutations: " + report.totals.globalObjectMemberMutations,
+      "Dynamic dispatch sites: " + report.totals.dynamicDispatchSites,
+      "Member calls on global objects: " + report.totals.memberCallsOnGlobalObjects,
+      "Test runners inspected: " + report.runnerAnalysis.runnerCount,
+      "Explicit file lists: " + report.runnerAnalysis.explicitFileLists,
+      "Dynamic *.gs directory scans: " + report.runnerAnalysis.dynamicDirectoryScans,
       "",
       "Top cross-file dependencies:",
       ...(report.fileDependencies.slice(0, 15).map(item => "  " + item.edge + ": " + item.calls)),
