@@ -958,6 +958,15 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       equal(duplicateOperation.resolved.length, 0);
       equal(duplicateOperation.waiting[0].reason, "DUPLICATE_OPERATION_ID");
 
+      operationRows = [
+        operation.slice(),
+        ["OP-2", "IDEMP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-2", "PREPARED"]
+      ];
+      attemptRows = [attempt("ATT-1", 1)];
+      var duplicateIdempotency = di3ResolveStaleOperationAttempts_(null, now);
+      equal(duplicateIdempotency.resolved.length, 0);
+      equal(duplicateIdempotency.waiting[0].reason, "DUPLICATE_IDEMPOTENCY_KEY");
+
       operationRows = [operation.slice()];
       attemptRows = [attempt("ATT-1", 1), attempt("ATT-2", 2)];
       var multipleAttempts = di3ResolveStaleOperationAttempts_(null, now);
@@ -1079,6 +1088,126 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       di3SetOperationStatus_ = originals.setStatus;
     }
   });
+
+  test("operation executor locks and reloads the unique durable row instead of trusting a stale caller snapshot", function () {
+    var originals = {
+      lock: di3WithLock_,
+      read: di3ReadRowsByColumnValues_
+    };
+    var lockCalls = 0;
+    try {
+      di3WithLock_ = function (callback) { lockCalls++; return callback(); };
+      di3ReadRowsByColumnValues_ = function (table, column, keys) {
+        equal(table, "Operations");
+        if (column === 0) return [{
+          row_number: 2,
+          values: ["OP-STALE", "IDEMP-STALE", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "COMMITTED", "HASH-1"]
+        }];
+        equal(column, 1); equal(keys[0], "IDEMP-STALE");
+        return [{
+          row_number: 2,
+          values: ["OP-STALE", "IDEMP-STALE", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "COMMITTED", "HASH-1"]
+        }];
+      };
+      var result = di3ExecutePreparedOperation_({
+        row_number: 99,
+        values: ["OP-STALE", "IDEMP-STALE", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-OLD"]
+      });
+      equal(lockCalls, 1, "executor must enter the ScriptLock boundary");
+      equal(result.status, "ALREADY_COMMITTED", "executor must use the current persisted status");
+    } finally {
+      di3WithLock_ = originals.lock;
+      di3ReadRowsByColumnValues_ = originals.read;
+    }
+  });
+
+  test("operation executor blocks duplicate operation IDs and idempotency keys before invoking a handler", function () {
+    var originals = {
+      lock: di3WithLock_,
+      read: di3ReadRowsByColumnValues_
+    };
+    var readMode = "duplicate_id";
+    var handlerCalls = 0;
+    try {
+      di3WithLock_ = function (callback) { return callback(); };
+      di3ReadRowsByColumnValues_ = function (table, column, keys) {
+        equal(table, "Operations");
+        if (column === 0) {
+          if (readMode === "duplicate_id") return [
+            { row_number: 2, values: ["OP-DUP", "IDEMP-1", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"] },
+            { row_number: 3, values: ["OP-DUP", "IDEMP-2", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"] }
+          ];
+          return [{ row_number: 2, values: ["OP-1", "IDEMP-DUP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"] }];
+        }
+        equal(column, 1);
+        return [
+          { row_number: 2, values: ["OP-1", "IDEMP-DUP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"] },
+          { row_number: 3, values: ["OP-2", "IDEMP-DUP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-2", "PREPARED", "HASH-2"] }
+        ];
+      };
+      throws(function () {
+        di3ExecutePreparedOperation_({ row_number: 2, values: ["OP-DUP", "IDEMP-1", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"] });
+      }, /найдено строк Operations: 2/);
+      readMode = "duplicate_key";
+      throws(function () {
+        di3ExecutePreparedOperation_({ row_number: 2, values: ["OP-1", "IDEMP-DUP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"] });
+      }, /idempotency_key.*не уникален/);
+      equal(handlerCalls, 0, "identity ambiguity must block before any operation handler");
+    } finally {
+      di3WithLock_ = originals.lock;
+      di3ReadRowsByColumnValues_ = originals.read;
+    }
+  });
+
+  test("operation recovery blocks duplicate IDs and duplicate idempotency keys even without incomplete attempts", function () {
+    var originals = {
+      lock: di3WithLock_,
+      read: di3ReadTableValues_,
+      stale: di3ResolveStaleOperationAttempts_,
+      stats: di3GetOperationAttemptStats_,
+      execute: di3ExecutePreparedOperation_
+    };
+    var rows = [], executeCalls = 0;
+    try {
+      di3WithLock_ = function (callback) { return callback(); };
+      di3ReadTableValues_ = function (table) {
+        equal(table, "Operations");
+        return rows;
+      };
+      di3ResolveStaleOperationAttempts_ = function () {
+        return { resolved: [], waiting: [], counts: { resolved: 0, waiting: 0 } };
+      };
+      di3GetOperationAttemptStats_ = function () { return { incomplete: [] }; };
+      di3ExecutePreparedOperation_ = function () { executeCalls++; return { status: "COMMITTED" }; };
+
+      rows = [
+        ["OP-DUP", "IDEMP-1", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"],
+        ["OP-DUP", "IDEMP-2", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-2"]
+      ];
+      var duplicateIds = di3RecoverPreparedOperations_(["SUPPLY_CORRECTION"]);
+      equal(duplicateIds.results.length, 2);
+      equal(duplicateIds.results[0].reason, "DUPLICATE_OPERATION_ID");
+      equal(duplicateIds.results[1].reason, "DUPLICATE_OPERATION_ID");
+      equal(executeCalls, 0);
+
+      rows = [
+        ["OP-1", "IDEMP-DUP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"],
+        ["OP-2", "IDEMP-DUP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-2", "PREPARED", "HASH-2"]
+      ];
+      var duplicateKeys = di3RecoverPreparedOperations_(["SUPPLY_CORRECTION"]);
+      equal(duplicateKeys.results.length, 2);
+      equal(duplicateKeys.results[0].reason, "DUPLICATE_IDEMPOTENCY_KEY");
+      equal(duplicateKeys.results[1].reason, "DUPLICATE_IDEMPOTENCY_KEY");
+      equal(executeCalls, 0, "recovery must not execute either ambiguous operation");
+    } finally {
+      di3WithLock_ = originals.lock;
+      di3ReadTableValues_ = originals.read;
+      di3ResolveStaleOperationAttempts_ = originals.stale;
+      di3GetOperationAttemptStats_ = originals.stats;
+      di3ExecutePreparedOperation_ = originals.execute;
+    }
+  });
+
 
   test("runtime prerequisite audit permits only the exact unprocessed replacement tail for pending correction recovery", function () {
     var names = DI3_CORE_TABLE_NAMES.slice();
