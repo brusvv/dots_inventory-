@@ -710,6 +710,45 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }
   });
 
+  test("committed correction replay selection rejects duplicate run and replay identities", function () {
+    function run(runId, status, replayId) {
+      var row = [];
+      row[0] = runId; row[2] = status; row[10] = "OP-1"; row[11] = replayId;
+      row[12] = "FULL"; row[13] = "FULL"; row[14] = "INPUT-FP";
+      return row;
+    }
+    function event(replayId, sequence, eventType, runId) {
+      var row = [];
+      row[1] = replayId; row[2] = sequence; row[3] = eventType;
+      row[4] = runId; row[5] = "OP-1"; row[6] = "FULL"; row[7] = "FULL";
+      row[8] = "INPUT-FP"; row[10] = "ALLOC-FP"; row[12] = "LOT-FP";
+      return row;
+    }
+    equal(di3BuildCommittedSupplyCorrectionFifoRunSelection_([], [], "OP-1"), null);
+    var committed = run("RUN-1", "COMMITTED", "REPLAY-1");
+    var selected = di3BuildCommittedSupplyCorrectionFifoRunSelection_(
+      [committed],
+      [event("REPLAY-1", 1, "PREPARED", "RUN-1"), event("REPLAY-1", 2, "COMMITTED", "RUN-1")],
+      "OP-1"
+    );
+    equal(selected.run[0], "RUN-1");
+    equal(selected.replay_event[2], 2);
+    throws(function () {
+      di3BuildCommittedSupplyCorrectionFifoRunSelection_(
+        [committed, run("RUN-2", "FAILED", "REPLAY-2")],
+        [event("REPLAY-1", 1, "COMMITTED", "RUN-1")],
+        "OP-1"
+      );
+    }, /несколько FIFO run records/);
+    throws(function () {
+      di3BuildCommittedSupplyCorrectionFifoRunSelection_(
+        [committed],
+        [event("REPLAY-1", 1, "COMMITTED", "RUN-1"), event("ORPHAN-REPLAY", 1, "PREPARED", "RUN-OLD")],
+        "OP-1"
+      );
+    }, /orphan или повторный replay_id/);
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction execution core tests failed: " + JSON.stringify(failed));
   return report;
