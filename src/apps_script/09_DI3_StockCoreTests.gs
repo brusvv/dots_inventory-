@@ -1376,9 +1376,11 @@ function di3RunStockCoreUnitTests() {
     var recordedAt = new Date("2026-01-01T09:01:00Z");
     var replacement = rowLot("AAA-REPLACEMENT", "p1", "replacement-in", 5, 10,
       "KNOWN", effectiveAt, recordedAt);
+    replacement[13] = 5;
     replacement._di3FifoOrderLotId = "ZZZ-ORIGINAL-SOURCE";
     var other = rowLot("MMM-OTHER", "p1", "other-in", 5, 20,
       "KNOWN", effectiveAt, recordedAt);
+    other[13] = 5;
     other._di3FifoOrderLotId = "MMM-OTHER";
     var sale = rowLedger("TAIL-SALE", "p1", -1,
       "2026-01-03T09:00:00Z", "2026-01-03T09:01:00Z");
