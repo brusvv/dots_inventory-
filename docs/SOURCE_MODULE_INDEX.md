@@ -13,7 +13,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `05_DI3_CoreTests.gs` | Core foundation tests |
 | `07_DI3_StockCore.gs` | Stock core, FIFO valuation and stock operations; full replay uses correction-aware source-order aliases for same-timestamp movement/lot ordering; warehouse totals include average known FIFO unit cost |
 | `08_DI3_WarehouseManager.gs` | Warehouse management workspace; explicit YES/NO before manual IN/OUT posting |
-| `09_DI3_StockCoreTests.gs` | Stock core/FIFO tests, including target-projection verification before replay COMMITTED (48 FIFO replay tests in runner) |
+| `09_DI3_StockCoreTests.gs` | Stock core/FIFO tests, including replay event read-back, target-projection verification before COMMITTED and FIFO run-record append verification (49 FIFO replay tests in runner) |
 | `10_DI3_ProductCatalog.gs` | Product catalogue and product form |
 | `11_DI3_SupplyDomain.gs` | Supply domain and supply form |
 | `12_DI3_SupplyReceiving.gs` | Supply stage transitions, receipt/cancellation and recovery dispatch; register refresh writes target rows before stale-row cleanup to preserve user-entered next-stage dates/times on retry |
@@ -28,7 +28,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `21_DI3_ReleaseDiagnostics.gs` | Release diagnostics |
 | `22_DI3_MenuAndFilterUtils.gs` | Menus, filters and shared UI helpers |
 | `23_DI3_PeriodGuard.gs` | Financial period guard |
-| `24_DI3_IncrementalFifo.gs` | Incremental/full FIFO projections, F-06 archive/recovery; verifies persisted replay events and active allocation/lot target fingerprints before COMMITTED |
+| `24_DI3_IncrementalFifo.gs` | Incremental/full FIFO projections, F-06 archive/recovery; verifies FIFO run-record persistence, replay event persistence and active allocation/lot target fingerprints before COMMITTED |
 | `25_DI3_GridSafetyTests.gs` | Grid safety tests |
 | `26_DI3_EventDispatcher.gs` | Unified event dispatcher |
 | `27_DI3_OperationExecutor.gs` | Operation registry, immutable payload, retry/recovery; 45,000-character fail-closed payload-size guard |
