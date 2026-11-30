@@ -920,7 +920,8 @@ function analyzeSources(inputs, runnerInputs = []) {
       testToApplicationEdges,
       applicationToTestEdges,
       testToTestEdges,
-      productionStronglyConnectedComponents
+      productionStronglyConnectedComponents,
+      representativeProductionCycles
     },
     callbackReferences,
     unresolvedDirectCalls: [...unresolvedCalls.values()].sort((a,b) => b.count-a.count),
@@ -1106,6 +1107,8 @@ function main() {
       "Test -> test file edges: " + report.totals.testToTestFileEdges,
       "Production strongly connected components (size > 1): " + report.totals.productionStronglyConnectedComponents,
       ...report.dependencyGraph.productionStronglyConnectedComponents.map((component, index) => "  SCC " + (index + 1) + " (" + component.length + " files): " + component.join(", ")),
+      "Representative shortest production cycles:",
+      ...report.dependencyGraph.representativeProductionCycles.map((item, index) => "  SCC " + (index + 1) + ": " + (item.path || []).join(" -> ")),
       "Top edges internal to production SCCs:",
       ...report.dependencyGraph.productionStronglyConnectedComponents.flatMap((component, index) => {
         const members = new Set(component);
