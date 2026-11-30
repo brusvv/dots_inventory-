@@ -179,3 +179,43 @@ test("classifies the GitHub install lifecycle fixture as a probe, not production
   assert.equal(report.totals.probeServiceCalls, 1);
   assert.equal(report.dependencyGraph.applicationToProbeEdges.length, 0);
 });
+
+test("audits top-level expression statements, class static fields and static blocks", () => {
+  const report = analyzeSources([
+    {
+      path: "a.gs",
+      content: [
+        "runAtLoad(sharedValue);",
+        "const Holder = class Holder {",
+        "  static config = buildConfig(sharedValue);",
+        "  static { initializeStatic(sharedValue); }",
+        "  value = deferredInstanceValue();",
+        "};"
+      ].join("\\n")
+    },
+    { path: "b.gs", content: "var sharedValue = 1; function buildConfig() {} function initializeStatic() {} function deferredInstanceValue() {}" }
+  ]);
+  const items = report.topLevelInitialization.initializers;
+  assert.ok(items.some(item => item.kind === "expression-statement" && item.sideEffectful));
+  assert.ok(items.some(item => item.kind === "class-static-field" && item.variable === "Holder.config" && item.sideEffectful));
+  assert.ok(items.some(item => item.kind === "class-static-block" && item.sideEffectful));
+  assert.ok(!items.some(item => item.kind === "class-instance-field"));
+  assert.ok(report.topLevelInitialization.references.some(item => item.symbol === "sharedValue" && item.initializerKind === "expression-statement"));
+  assert.ok(report.topLevelInitialization.references.some(item => item.symbol === "buildConfig" && item.initializerKind === "class-static-field"));
+  assert.ok(report.topLevelInitialization.references.some(item => item.symbol === "initializeStatic" && item.initializerKind === "class-static-block"));
+  assert.equal(report.totals.topLevelVariableInitializers, 1);
+  assert.equal(report.totals.topLevelExecutableInitializers, 3);
+  assert.equal(report.totals.topLevelSideEffectfulInitializers, 3);
+});
+
+test("initializer audit output is deterministic and reports parse errors for unsupported syntax", () => {
+  const inputs = [
+    { path: "a.gs", content: "performSetup(); class A { static value = externalValue; }" },
+    { path: "b.gs", content: "var externalValue = 1;" }
+  ];
+  const first = analyzeSources(inputs);
+  const second = analyzeSources(inputs);
+  assert.deepEqual(first.topLevelInitialization, second.topLevelInitialization);
+  const malformed = analyzeSources([{ path: "broken.gs", content: "class Broken { static = ; }" }]);
+  assert.equal(malformed.totals.parseErrors, 1);
+});
