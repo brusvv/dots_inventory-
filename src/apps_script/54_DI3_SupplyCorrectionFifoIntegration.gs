@@ -3,7 +3,7 @@
  * replacement movements/lots. Persisted movement_id/lot_id values remain
  * unique and immutable; aliases exist only on in-memory snapshot copies.
  */
-function di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, effectiveMap) {
+function di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, effectiveMap, sourceLotRows) {
   var sourceByReplacement = Object.create(null);
   (effectiveMap && effectiveMap.relations || []).forEach(function (relation) {
     if (relation.source_movement_id && relation.replacement_movement_id) {
@@ -11,7 +11,7 @@ function di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, effectiv
     }
   });
   var lotIdByMovement = Object.create(null);
-  (lotRows || []).forEach(function (row) {
+  (sourceLotRows || lotRows || []).forEach(function (row) {
     lotIdByMovement[String(row[2] || "")] = String(row[0] || "");
   });
   function rootMovementId(movementId) {
@@ -156,7 +156,7 @@ function di3BuildSupplyCorrectionEffectiveFifoSnapshot_(ledgerRows, detailRows, 
   });
   // Keep replacement receipts at the same deterministic FIFO tie-break position
   // as their superseded source receipt, without mutating the persisted source rows.
-  var ordered = di3ApplySupplyCorrectionFifoOrderAliases_(effectiveLedger, effectiveLots, effectiveMap);
+  var ordered = di3ApplySupplyCorrectionFifoOrderAliases_(effectiveLedger, effectiveLots, effectiveMap, allLots);
   effectiveLedger = ordered.ledger_rows;
   effectiveLots = ordered.lot_rows;
 
