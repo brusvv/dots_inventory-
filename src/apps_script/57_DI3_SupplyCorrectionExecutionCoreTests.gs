@@ -755,7 +755,8 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       readRows: di3ReadRowsByColumnValues_,
       append: di3AppendTableRows_,
       uuid: di3MakeUuid_,
-      actor: di3GetActorEmail_
+      actor: di3GetActorEmail_,
+      moneyReady: di3AssertMoneyMinorUnitsReady_
     };
     var payloadRows = [], operationRows = [], appendOperations = 0;
     var persistPayload = false, persistOperation = true;
@@ -782,6 +783,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       };
       di3MakeUuid_ = function () { return "OP-REGISTER"; };
       di3GetActorEmail_ = function () { return "actor@example.test"; };
+      di3AssertMoneyMinorUnitsReady_ = function () { return true; };
       var spec = {
         idempotency_key: "IDEMP-1", operation_type: "SUPPLY_CORRECTION",
         document_type: "SUPPLY", document_id: "SUP-1",
@@ -809,12 +811,14 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       di3AppendTableRows_ = originals.append;
       di3MakeUuid_ = originals.uuid;
       di3GetActorEmail_ = originals.actor;
+      di3AssertMoneyMinorUnitsReady_ = originals.moneyReady;
     }
   });
 
   test("operation attempt start and finish verify complete journal rows", function () {
     var originals = {
       attempts: di3GetOperationAttemptExecutionRows_,
+      attemptRows: di3GetOperationAttemptRows_,
       readRows: di3ReadRowsByColumnValues_,
       append: di3AppendTableRows_,
       uuid: di3MakeUuid_,
@@ -832,6 +836,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       }
     };
     try {
+      di3GetOperationAttemptRows_ = function () { return []; };
       di3GetOperationAttemptExecutionRows_ = function () { return []; };
       di3ReadRowsByColumnValues_ = function (table, column, keys) {
         equal(table, "OperationAttempts"); equal(column, 0);
@@ -860,6 +865,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       equal(stored[8], "COMMITTED");
     } finally {
       di3GetOperationAttemptExecutionRows_ = originals.attempts;
+      di3GetOperationAttemptRows_ = originals.attemptRows;
       di3ReadRowsByColumnValues_ = originals.readRows;
       di3AppendTableRows_ = originals.append;
       di3MakeUuid_ = originals.uuid;
