@@ -1126,6 +1126,17 @@ function di3FindCommittedSupplyCorrectionFifoRun_(operationId, payload) {
   };
 }
 
+function di3SetSupplyCorrectionEffectiveMapFingerprint_(fingerprint) {
+  var expected = String(fingerprint || "");
+  if (!expected) throw new Error("SUPPLY_CORRECTION: effective movement map fingerprint is empty.");
+  di3SetAppMetaValue_("fifo_supply_correction_fingerprint", expected);
+  var persisted = String(di3GetAppMetaValue_("fifo_supply_correction_fingerprint") || "");
+  if (persisted !== expected) {
+    throw new Error("SUPPLY_CORRECTION: не удалось подтвердить сохранение effective movement map fingerprint.");
+  }
+  return persisted;
+}
+
 function di3AssertSupplyCorrectionPeriodOpen_(payload) {
   var receivedAt = new Date(payload && payload.received_at || "");
   if (!Number.isFinite(receivedAt.getTime())) {
@@ -1190,7 +1201,7 @@ function di3ApplySupplyCorrectionOperation_(operationRecord, payload) {
   }).length !== payload.relations.length) {
     throw new Error("Не все relation events стали частью candidate effective movement map.");
   }
-  di3SetAppMetaValue_("fifo_supply_correction_fingerprint", committedMap.fingerprint);
+  di3SetSupplyCorrectionEffectiveMapFingerprint_(committedMap.fingerprint);
   var currentPackVariantsUpdated = di3ReconcileCurrentPackVariantsForProducts_(payload.affected_product_ids);
   di3RefreshSupplyRegister();
   di3RefreshSupplyFormValidations();
