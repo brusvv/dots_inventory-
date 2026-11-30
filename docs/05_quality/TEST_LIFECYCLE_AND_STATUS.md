@@ -103,14 +103,22 @@ The `.github/workflows/quality-gates.yml` workflow now includes `dev` in both pu
 
 ## Latest dev source verification
 
-The quality-gates workflow passed on source/test commit [`18a6f9f94cbb22f2fabda1e1c3e3aa5e11b3ba12`](https://github.com/brusvv/dots_inventory-/commit/18a6f9f94cbb22f2fabda1e1c3e3aa5e11b3ba12): [GitHub Actions run 46356417915](https://github.com/brusvv/dots_inventory-/actions/runs/46356417915).
+The current dev tree passed both regression workflows:
+
+- [Apps Script quality gates, run 46356530300](https://github.com/brusvv/dots_inventory-/actions/runs/46356530300) — PASS on source/test commit `f2fed68d59994f353b563927a3dfd92728393df6`.
+- [Release pipeline checks, run 46356545529](https://github.com/brusvv/dots_inventory-/actions/runs/46356545529) — PASS on current documentation/test tree `57f6a27f0af487fc57d3a00d042340adc10d8edc`.
+
+Evidence from the release-pipeline run:
 
 - Syntax: 61 `.gs` files across application source, runtime probes and staging.
 - Snapshot auditor: 8/8.
-- Newly covered pure suites: core foundation 13, catalog/supply 12, receiving 17, full supply edit 22 (64 total).
-- Historical batch staging: 11/11 fail-closed source checks.
-- Existing regression runners: FIFO 46, order 26, supply workspace 17, historical supply 12, catalog/order UX 19, system safety 39, warehouse dashboard 12, finance 4.
-- All steps passed. This is source/Node/CI evidence only; it does not establish live Apps Script, Sheets, Drive, LockService or visual dashboard acceptance.
+- Core foundation/catalog/supply/full-edit: 64 tests (13 + 12 + 17 + 22).
+- Historical supply batch staging: 11/11 fail-closed source checks.
+- Existing domain/UX suites: FIFO 46, order 26, supply workspace 17, historical supply 12, catalog/order UX 19, system safety 39, warehouse dashboard 11, finance 4.
+- GitHub deployment manager: 89 tests; Git tree preflight: 11 fixture tests.
+- Release manifest: 15 tests; Project Docs packager: 9 checks; Stable/Preview tag policy: PASS.
+
+All steps passed. This is source/Node/CI evidence only; it does not establish live Apps Script, Sheets, Drive, LockService or visual dashboard acceptance.
 
 ## Source of truth for run results
 
