@@ -11,21 +11,22 @@ This folder records the repository analysis and the proposed deep modularization
 
 ## Documents
 
-1. [A0.8 top-level initializer order audit](./A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md) — two explicit cross-file initializer dependencies and no initializer cycles.
-2. [A0.7 layer boundary and cycle-break plan](./A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md) — provisional file responsibilities, observed layer violations, and safe extraction order.
-3. [A0.6 production dependency cycles](./A0_6_PRODUCTION_DEPENDENCY_CYCLES.md) — application/test edge separation, 27-file SCC, and concrete cycle-breaking seams.
-4. [A0.5 dynamic-dispatch classification](./A0_5_DYNAMIC_DISPATCH_CLASSIFICATION.md) — classification of all 30 `.call/.apply` sites and verification of explicit handler registries.
-5. [A0.4 sheet/range alias audit](./A0_4_SHEET_RANGE_ALIAS_AUDIT.md) — local sheet aliases, resolved range operations, and per-sheet operation counts.
-6. [A0.3 spreadsheet access and storage audit](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md) — 27 schema tables, table-helper calls, range operations, and Apps Script service footprint.
-7. [A0.2 global state and test-runner audit](./A0_2_GLOBAL_STATE_AND_TEST_RUNNER_AUDIT.md) — mutable globals, dynamic dispatch, operation handlers, HtmlService RPCs, and runner loading behavior.
-8. [A0 function inventory and dependency audit](./A0_FUNCTION_INVENTORY_AND_DEPENDENCY_AUDIT.md) — function declarations, service footprint, entrypoint candidates, and first-pass findings.
-9. [A0 dependency graph and coupling register](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md) — responsibility-level graph, coupling hotspots, and graph completion checklist.
-10. [Repository baseline and source inventory](./APPS_SCRIPT_REPOSITORY_BASELINE.md) — branch scope, source counts, observed build/test constraints, and facts to verify.
-11. [Module map and dependency architecture](./APPS_SCRIPT_MODULE_MAP.md) — proposed target structure, file-to-domain mapping, layer boundaries, and migration cautions.
-12. [Architecture invariants](./APPS_SCRIPT_ARCHITECTURE_INVARIANTS.md) — business and technical rules that a refactor must preserve.
-13. [Modularization roadmap](./APPS_SCRIPT_MODULARIZATION_ROADMAP.md) — staged A0–A10 plan and acceptance gates.
-14. [Apps Script build specification](./APPS_SCRIPT_BUILD_SPEC.md) — source layout, deterministic bundle, test isolation, and validation strategy.
-15. [Release Manifest v2 specification](./RELEASE_MANIFEST_V2_SPEC.md) — deployment contract and updater migration requirements.
+1. [A0.9 source-role and package-inclusion audit](./A0_9_SOURCE_ROLE_AND_PACKAGE_INCLUSION_AUDIT.md) — 35 application candidates, 12 test modules, one D-09 probe, and current ZIP inclusion behavior.
+2. [A0.8 top-level initializer order audit](./A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md) — two explicit cross-file initializer dependencies and no initializer cycles.
+3. [A0.7 layer boundary and cycle-break plan](./A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md) — provisional file responsibilities, observed layer violations, and safe extraction order.
+4. [A0.6 production dependency cycles](./A0_6_PRODUCTION_DEPENDENCY_CYCLES.md) — application/test edge separation, 27-file SCC, and concrete cycle-breaking seams.
+5. [A0.5 dynamic-dispatch classification](./A0_5_DYNAMIC_DISPATCH_CLASSIFICATION.md) — classification of all 30 `.call/.apply` sites and verification of explicit handler registries.
+6. [A0.4 sheet/range alias audit](./A0_4_SHEET_RANGE_ALIAS_AUDIT.md) — local sheet aliases, resolved range operations, and per-sheet operation counts.
+7. [A0.3 spreadsheet access and storage audit](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md) — 27 schema tables, table-helper calls, range operations, and Apps Script service footprint.
+8. [A0.2 global state and test-runner audit](./A0_2_GLOBAL_STATE_AND_TEST_RUNNER_AUDIT.md) — mutable globals, dynamic dispatch, operation handlers, HtmlService RPCs, and runner loading behavior.
+9. [A0 function inventory and dependency audit](./A0_FUNCTION_INVENTORY_AND_DEPENDENCY_AUDIT.md) — function declarations, service footprint, entrypoint candidates, and first-pass findings.
+10. [A0 dependency graph and coupling register](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md) — responsibility-level graph, coupling hotspots, and graph completion checklist.
+11. [Repository baseline and source inventory](./APPS_SCRIPT_REPOSITORY_BASELINE.md) — branch scope, source counts, observed build/test constraints, and facts to verify.
+12. [Module map and dependency architecture](./APPS_SCRIPT_MODULE_MAP.md) — proposed target structure, file-to-domain mapping, layer boundaries, and migration cautions.
+13. [Architecture invariants](./APPS_SCRIPT_ARCHITECTURE_INVARIANTS.md) — business and technical rules that a refactor must preserve.
+14. [Modularization roadmap](./APPS_SCRIPT_MODULARIZATION_ROADMAP.md) — staged A0–A10 plan and acceptance gates.
+15. [Apps Script build specification](./APPS_SCRIPT_BUILD_SPEC.md) — source layout, deterministic bundle, test isolation, and validation strategy.
+16. [Release Manifest v2 specification](./RELEASE_MANIFEST_V2_SPEC.md) — deployment contract and updater migration requirements.
 
 Existing related research:
 - [Supply Correction port and branch retirement plan](./SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md) — preserved as-is; do not edit in place.
