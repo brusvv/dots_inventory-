@@ -29,12 +29,23 @@ jobs:
           node-version: "24"
       - name: Check Apps Script syntax
         run: bash tools/check_syntax.sh
-      - name: Install research AST parser
-        run: npm install --prefix tools/research --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Install shared tooling dependencies
+        run: npm install --prefix tools --ignore-scripts --no-audit --no-fund --package-lock=false
       - name: Test AST dependency analyzer
         run: node --test tools/research/analyze_apps_script_ast.test.js
       - name: Build Apps Script function and dependency graph
         run: node tools/research/analyze_apps_script_ast.js --source-dir src/apps_script --format summary --out "$RUNNER_TEMP/apps-script-ast-audit.json"
+      - name: Test Apps Script bundle builder
+        run: node --test tools/build/build_apps_script.test.js
+      - name: Build production-only Apps Script candidate bundle
+        run: node tools/build/build_apps_script.js --manifest tools/build/source-manifest.json --out-dir "$RUNNER_TEMP/di3-apps-script-candidate"
+      - name: Upload Apps Script candidate bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: di3-apps-script-candidate
+          path: ${{ runner.temp }}/di3-apps-script-candidate/*
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload AST dependency audit report
         if: always()
         uses: actions/upload-artifact@v4
