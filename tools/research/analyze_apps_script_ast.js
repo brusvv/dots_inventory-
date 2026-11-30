@@ -86,6 +86,46 @@ function stronglyConnectedComponents(nodes, edges) {
   return components;
 }
 
+function findShortestCycle(component, edges) {
+  const members = new Set(component);
+  const adjacency = new Map(component.map(node => [node, []]));
+  for (const edge of edges) {
+    if (members.has(edge.from) && members.has(edge.to)) adjacency.get(edge.from).push(edge.to);
+  }
+  let best = null;
+
+  for (const edge of edges) {
+    if (!members.has(edge.from) || !members.has(edge.to)) continue;
+    if (edge.from === edge.to) return [edge.from, edge.from];
+    const queue = [edge.to];
+    const previous = new Map([[edge.to, null]]);
+    let found = false;
+    for (let cursor = 0; cursor < queue.length && !found; cursor++) {
+      const current = queue[cursor];
+      for (const next of adjacency.get(current) || []) {
+        if (previous.has(next)) continue;
+        previous.set(next, current);
+        if (next === edge.from) {
+          found = true;
+          break;
+        }
+        queue.push(next);
+      }
+    }
+    if (!found) continue;
+    const path = [];
+    let current = edge.from;
+    while (current !== null) {
+      path.push(current);
+      current = previous.get(current);
+    }
+    path.reverse();
+    const cycle = [edge.from, ...path];
+    if (!best || cycle.length < best.length) best = cycle;
+  }
+  return best;
+}
+
 function analyzeSources(inputs, runnerInputs = []) {
   const files = [];
   const globalSymbols = new Map();
@@ -523,6 +563,10 @@ function analyzeSources(inputs, runnerInputs = []) {
   const productionStronglyConnectedComponents = productionComponents.filter(component =>
     component.length > 1 || applicationFileEdges.some(edge => edge.from === component[0] && edge.to === component[0])
   );
+  const representativeProductionCycles = productionStronglyConnectedComponents.map(component => ({
+    component,
+    path: findShortestCycle(component, applicationFileEdges)
+  }));
 
   const sheetRangeBindings = [];
   const rangeOperationCalls = [];
