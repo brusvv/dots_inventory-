@@ -422,3 +422,91 @@ No source branch was modified, no branch was deleted, no PR was merged, and no A
 
 
 **Documentation-only follow-up after the frozen comparison:** the report and its navigation links were committed to `dev` in subsequent documentation commits; the latest observed `dev` HEAD is `adf2ba8403a00e8e658471c33cb9824e26d4cefb`. These follow-up commits update research indexes only and do not alter the production source snapshot used for the topology and source-blob comparisons above. The ahead/behind figures in section B intentionally remain tied to the frozen comparison baseline `b68804bae0472803ab3c808b699f3637835aca23`, not recalculated against this later docs-only HEAD.
+
+
+---
+
+## StockCore and supply UX follow-up — shared feature-branch behavior
+
+A further function/test inventory was completed after the preceding addendum. This resolves the earlier INVESTIGATE status for the shared StockCore snapshot into a concrete set of port candidates, while retaining a dependency gate.
+
+### 1. Shared StockCore source delta (07/09)
+
+The feature branches `feature/supply-correction-dev-port` and `feature/order-product-lifecycle-compare-preview` have identical blobs for:
+- `07_DI3_StockCore.gs`: `01be98c19cea31287bd2a5227dcc6e0bcb15d643`;
+- `09_DI3_StockCoreTests.gs`: `37e7a3db57626f591f13c5c28ab9b152ff81bf92`.
+
+Current dev has different blobs:
+- `07_DI3_StockCore.gs`: `e886b53600a97b60dd320dc1253227555e69e481`;
+- `09_DI3_StockCoreTests.gs`: `62805676cb29c83b39f553ee5b87b25ca395198a`.
+
+The feature-branch change is not merely an extra test helper. The inspected diff adds the following behavior to StockCore:
+
+1. **Correction-aware ordering identity.** FIFO replay events and lots carry root ordering identities (`fifo_order_movement_id`, `fifo_order_lot_id`) and use shared event/lot comparators rather than sorting only by replacement IDs. This preserves original source ordering for replacement receipt movements/lots when timestamps tie.
+2. **Correction-aware valuation reads.** Product valuation, movement FIFO cost, inventory valuation summary, warehouse dashboard and FIFO valuation history consult the effective Supply Correction map, assert that the FIFO projection is current, filter superseded lots/movements and overlay revalued ORDER_RETURN lots.
+3. **Correction-aware pending-operation guard.** `SUPPLY_CORRECTION` is added to the stock operation types whose pending/retryable/quarantined states block valuation reads.
+4. **Operation status durability.** `di3SetOperationStatus_` reads back the complete status envelope after writing and fails closed if the persisted row differs. A successful `setValues()` acknowledgement alone is not treated as durable commit evidence.
+5. **FIFO run status durability.** `di3UpdateFifoRunStatus_` reads back the run status envelope and raises an integrity error if the transition was not persisted as expected.
+6. **Root-identity propagation through FIFO history.** Historical FIFO reconstruction carries the original lot ordering key and uses the shared comparator.
+
+The 11 test cases present in the feature-branch `09_DI3_StockCoreTests.gs` but absent from current dev are:
+
+- non-operation FIFO run can resume after cursor advance when the new tail is empty;
+- FifoProductState upsert verifies read-back and retries a missing update;
+- FIFO replay projection read-back rejects acknowledged but missing allocation and lot writes;
+- pending PRODUCT replay restores correction-aware FIFO ordering and return-lot valuation;
+- FIFO ledger cursor write is read-back verified before replay can advance;
+- FIFO run status transition is read-back verified before run is treated as committed;
+- FIFO replay event append is read-back verified before the stage advances;
+- FIFO replay refuses COMMITTED event until active allocation and lot fingerprints match;
+- FIFO run creation fails closed when the appended run record is not persisted;
+- incremental FIFO tail sorts replacement lots by original root identity;
+- incremental tail consumes a revalued ORDER_RETURN lot at corrected cost.
+
+**Disposition:** PORT the shared StockCore behavior and its 11 regression cases as a coherent dependency group, not as an isolated replacement of file 07. The correction-aware valuation paths depend on the Supply Correction effective-map/revaluation/order-alias helpers in modules 48–61. Therefore the production port must either bring those helpers in the same dependency block or retain explicit fail-closed guards until the SC implementation is integrated. Do not deploy a partially wired StockCore that references unavailable correction helpers.
+
+### 2. Additional port-only supply and catalog work
+
+The follow-up function/test-name inventory established these additions in port relative to dev and compare-preview:
+
+| File | Port-only helpers/tests | Behavior |
+|---|---|---|
+| `03_DI3_PackVariants.gs` | `di3GetOrCreatePackVariants_()` | Batch-resolves several pack variants using one product read, one variant-index read and at most one append; validates active product/variant identities |
+| `12_DI3_SupplyReceiving.gs` | `di3SupplyStatusHistoryEventMatches_()`; `di3ValidateSupplyReceiptLineIdentities_()` | Status-history idempotency is scoped to the exact transition event; receipt boundary rejects missing/duplicate item IDs, missing product/variant IDs, invalid pack quantities and duplicate product/variant pairs |
+| `13_DI3_CatalogAndSupplyTests.gs` | 9 additional test cases | Covers batch pack-variant resolution, inactive IDs, read-only product option indexing, batched status summaries, reused validation indexes and form-line snapshot reuse |
+| `14_DI3_SupplyReceivingTests.gs` | 5 additional test cases | Covers exact transition idempotency, receipt identity validation, unchanged validation reuse and duplicate UI refresh prevention |
+
+The test names in `13` are:
+- batch pack variant resolver appends missing variants in one write and reuses IDs;
+- batch pack variant resolver rejects inactive products and variants;
+- read-only product option index does not allocate public product codes;
+- ordinary supply financial preview resolves catalogue in read-only mode;
+- supply selector summary uses one multi-key status lookup and de-duplicates IDs;
+- draft supply summary uses one multi-key status lookup and keeps canonical labels;
+- supply validation refresh reuses the supplied product index and one supply summary;
+- draft save does not rebuild unchanged product and numeric validations;
+- supply form line snapshot is reused across validation and pack materialization.
+
+The five additional `14` tests are:
+- status history idempotency is scoped to the exact transition event;
+- receipt boundary revalidates unique product/pack pairs and integer pack counts;
+- supply status and receipt paths do not rebuild unchanged product/money validations;
+- register transition clears the refreshed row by supply_id and avoids a second full refresh;
+- form stage action does not refresh the date panel a second time after a successful transition.
+
+These are not all pure performance tweaks. The receipt-line and transition-history checks protect persisted identity and idempotency. The batched pack resolver and form snapshot are efficiency/consistency improvements with their own active/inactive identity constraints.
+
+### 3. Refined integration ordering
+
+The previous phase list should be read with this dependency refinement:
+
+1. Port the common StockCore read-back and FIFO identity logic together with the Supply Correction helpers it calls, or keep those call sites explicitly gated until the helpers are present.
+2. Port pack-variant batch resolution and catalog/form indexes.
+3. Port the supply form-line snapshot and full-edit batching/read-only snapshot behavior.
+4. Port receiving exact-transition idempotency and receipt-line identity validation.
+5. Port correction tie-break watermark fallback and partial-append retry guards, with tests.
+6. Reconcile OperationExecutor journal read-back and lock boundary.
+7. Port order projection read-back and C-06 marker-race regression.
+8. Add the consolidated supply-domain runner to the current dev quality-gates workflow without replacing its branch filters or existing suites.
+
+This sequence preserves the key fact that the StockCore files are shared by both feature branches, while the pack/supply/full-edit guards are largely port-specific and the order/executor-lock/C-06 work is compare-preview-specific or additive.
