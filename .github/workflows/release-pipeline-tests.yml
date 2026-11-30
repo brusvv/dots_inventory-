@@ -3,6 +3,7 @@ name: Release pipeline checks
 on:
   push:
     branches:
+      - dev
       - feature/github-runtime-acceptance
       - feature/github-code-rollback
       - feature/github-install-preview
@@ -11,6 +12,7 @@ on:
       - feature/github-preview-releases
       - feature/order-product-lifecycle-audit
       - feature/order-product-lifecycle-compare-preview
+      - dev
     paths:
       - "src/apps_script/**"
       - "runtime/probes/**"
