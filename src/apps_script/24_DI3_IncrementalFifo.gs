@@ -131,6 +131,17 @@ function di3FifoEventCompare_(a, b) {
   return aOrderId.localeCompare(bOrderId);
 }
 
+/** Keep same-time FIFO layers in their source receipt order after replacement. */
+function di3FifoLotCompare_(a, b) {
+  var byEffective = di3ToMillis_(a.effective_at) - di3ToMillis_(b.effective_at);
+  if (byEffective) return byEffective;
+  var byRecorded = di3ToMillis_(a.recorded_at) - di3ToMillis_(b.recorded_at);
+  if (byRecorded) return byRecorded;
+  var aOrderId = String(a.fifo_order_lot_id || a.lot_id);
+  var bOrderId = String(b.fifo_order_lot_id || b.lot_id);
+  return aOrderId.localeCompare(bOrderId);
+}
+
 function di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows) {
   var detailByMovement = {};
   (detailRows || []).forEach(function (row) {
