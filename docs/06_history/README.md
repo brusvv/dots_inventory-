@@ -9,6 +9,7 @@ This section preserves dated implementation notes, historical context snapshots,
 - [D09_GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md](audits/D09_GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md) — detailed D-09 branch-selector acceptance checklist and collected observations.
 - [D09_N11_RUNTIME_EVIDENCE.md](audits/D09_N11_RUNTIME_EVIDENCE.md) — historical controlled ScriptLock contention evidence; the old Script ID is redacted.
 - [D09_INSTALLER_PERFORMANCE_N11_POINTER.md](audits/D09_INSTALLER_PERFORMANCE_N11_POINTER.md) — historical D-09 performance/N11 runbook pointer.
+- [D09_TEST_ASSET_MIGRATION_AUDIT.md](audits/D09_TEST_ASSET_MIGRATION_AUDIT.md) — comparison of D-09 test assets with dev and their final lifecycle placement.
 
 ## Context snapshots — `context_snapshots/`
 
