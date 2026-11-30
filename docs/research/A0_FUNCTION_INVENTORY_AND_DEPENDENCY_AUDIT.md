@@ -363,7 +363,7 @@ Large source files should be reviewed first, but size alone must not determine m
 
 ## 10. A0.2–A0.3 continuation
 
-The follow-up analysis of mutable global state, dynamic dispatch, operation-handler registries, inline HtmlService RPCs, and all test-runner source-loading behavior is recorded in [A0.2](./A0_2_GLOBAL_STATE_AND_TEST_RUNNER_AUDIT.md). The static table, range, and Apps Script service inventory is recorded in [A0.3](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md); limited sheet/range alias tracing is recorded in [A0.4](./A0_4_SHEET_RANGE_ALIAS_AUDIT.md). The original function inventory is retained as the direct-call baseline.
+The follow-up analysis of mutable global state, dynamic dispatch, operation-handler registries, inline HtmlService RPCs, and all test-runner source-loading behavior is recorded in [A0.2](./A0_2_GLOBAL_STATE_AND_TEST_RUNNER_AUDIT.md). The static table, range, and Apps Script service inventory is recorded in [A0.3](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md); limited sheet/range alias tracing is recorded in [A0.4](./A0_4_SHEET_RANGE_ALIAS_AUDIT.md), and dynamic-dispatch classification is recorded in [A0.5](./A0_5_DYNAMIC_DISPATCH_CLASSIFICATION.md). The original function inventory is retained as the direct-call baseline.
 
 ## 11. Supply Correction research boundary
 
