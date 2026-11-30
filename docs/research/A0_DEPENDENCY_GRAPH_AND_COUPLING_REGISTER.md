@@ -197,7 +197,7 @@ These file lists should become executable dependency specifications or be replac
 
 ## 8. A0.2 continuation
 
-The AST pass was extended to global writes, dynamic dispatch, operation-handler registry values, embedded HtmlService RPCs, and the 11 test runners. Detailed evidence and the nested-source blockers are recorded in [A0.2 — Global state, dynamic dispatch and test-runner audit](./A0_2_GLOBAL_STATE_AND_TEST_RUNNER_AUDIT.md).
+The AST pass was extended to global writes, dynamic dispatch, operation-handler registry values, embedded HtmlService RPCs, and the 11 test runners. Detailed evidence and the nested-source blockers are recorded in [A0.2](./A0_2_GLOBAL_STATE_AND_TEST_RUNNER_AUDIT.md); spreadsheet/table access and service dependencies are recorded in [A0.3](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md).
 
 ## 9. Relationship to Supply Correction research
 
