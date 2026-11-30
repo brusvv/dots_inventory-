@@ -1059,16 +1059,21 @@ function di3AssertSupplyCorrectionFifoSourceArchive_(fifoRunId, payload) {
 function di3BuildCommittedSupplyCorrectionFifoRunSelection_(runRows, eventRows, operationId) {
   var id = String(operationId || "");
   if (!id) throw new Error("SUPPLY_CORRECTION: пустой operation_id при поиске committed FIFO run.");
-  var runs = (runRows || []).filter(function (row) {
-    return String(row[10] || "") === id && String(row[2] || "") === "COMMITTED";
+  var operationRuns = (runRows || []).filter(function (row) {
+    return String(row[10] || "") === id;
   });
+  var runs = operationRuns.filter(function (row) { return String(row[2] || "") === "COMMITTED"; });
   if (!runs.length) return null;
-  if (runs.length !== 1) {
-    throw new Error("SUPPLY_CORRECTION: найдено несколько COMMITTED FIFO runs для операции " + id + "; требуется ручная сверка.");
+  if (operationRuns.length !== 1 || runs.length !== 1) {
+    throw new Error("SUPPLY_CORRECTION: для операции " + id + " найдено несколько FIFO run records; требуется ручная сверка.");
   }
   var run = runs[0];
   var replayId = String(run[11] || "");
   if (!replayId) throw new Error("SUPPLY_CORRECTION: committed FIFO run не содержит replay_id.");
+  var operationEvents = (eventRows || []).filter(function (row) { return String(row[5] || "") === id; });
+  if (operationEvents.some(function (row) { return String(row[1] || "") !== replayId; })) {
+    throw new Error("SUPPLY_CORRECTION: операция " + id + " имеет orphan или повторный replay_id в FifoReplayEvents.");
+  }
   var events = (eventRows || []).filter(function (row) { return String(row[1] || "") === replayId; });
   if (!events.length) throw new Error("SUPPLY_CORRECTION: committed FIFO run не имеет FifoReplayEvents.");
   events.sort(function (a, b) { return Number(a[2]) - Number(b[2]); });
