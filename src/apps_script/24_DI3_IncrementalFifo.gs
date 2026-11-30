@@ -818,26 +818,56 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         var scope = JSON.parse(context.scope_json);
         if (!Array.isArray(scope) || scope.length !== 1 || !scope[0]) throw di3FifoReplayIntegrityError_("Некорректный PRODUCT replay scope.");
         var productId = String(scope[0]);
-        var actualInputFingerprint = di3BuildFifoReplayInputFingerprint_(productId, ledgerRows, detailRows, lotRows);
+        var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_(context.operation_id);
+        var productSnapshot = null;
+        var productLedgerRows = ledgerRows;
+        var productDetailRows = detailRows;
+        var productReplayLots = lotRows;
+        var productPhysicalLots = lotRows.filter(function (row) { return String(row[1]) === productId; });
+        if ((correctionMap.relations || []).length) {
+          productSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+            ledgerRows, detailRows, lotRows, correctionMap
+          );
+          productLedgerRows = productSnapshot.ledger_rows;
+          productDetailRows = productSnapshot.detail_rows;
+          productReplayLots = productSnapshot.lot_rows;
+          var physicalOrdered = di3ApplySupplyCorrectionFifoOrderAliases_(
+            productLedgerRows, productSnapshot.all_lot_rows,
+            correctionMap, productSnapshot.all_lot_rows
+          );
+          productPhysicalLots = di3ApplySupplyCorrectionReturnLotValuations_(
+            physicalOrdered.lot_rows, correctionMap.return_lot_revaluations || []
+          ).filter(function (row) { return String(row[1]) === productId; });
+        }
+        var actualInputFingerprint = di3BuildCorrectionAwareProductFifoReplayInputFingerprint_(
+          productId, productLedgerRows, productDetailRows, productReplayLots, correctionMap
+        );
         if (actualInputFingerprint !== context.input_fingerprint) throw di3FifoReplayIntegrityError_("Изменился immutable input fingerprint товара " + productId + ".");
         var replay;
-        try { replay = di3BuildProductFifoReplayPlan_(productId, ledgerRows, detailRows, lotRows); }
+        try { replay = di3BuildProductFifoReplayPlan_(productId, productLedgerRows, productDetailRows, productReplayLots); }
         catch (planError) { throw di3FifoReplayIntegrityError_("Невозможно пересобрать FIFO товара " + productId + ": " + (planError && planError.message ? planError.message : String(planError))); }
         var targetRows = di3BuildFifoAllocationRows_(run.run_id, replay.allocations, context.replay_id);
         var remaining = {};
-        replay.remaining_lots.forEach(function (lot) { remaining[String(lot.lot_id)] = Number(lot.remaining_quantity); });
-        lotRows.filter(function (row) { return String(row[1]) === productId; }).forEach(function (row) {
-          if (!Object.prototype.hasOwnProperty.call(remaining, String(row[0]))) remaining[String(row[0])] = Number(row[8]);
-        });
+        if (productSnapshot) {
+          remaining = di3BuildSupplyCorrectionTargetLotRemainingMap_(
+            replay.remaining_lots, productPhysicalLots, productSnapshot.superseded_movement_ids
+          );
+        } else {
+          replay.remaining_lots.forEach(function (lot) { remaining[String(lot.lot_id)] = Number(lot.remaining_quantity); });
+          productPhysicalLots.forEach(function (row) {
+            if (!Object.prototype.hasOwnProperty.call(remaining, String(row[0]))) remaining[String(row[0])] = Number(row[8]);
+          });
+        }
         context.target_rows = targetRows;
         context.target_remaining = remaining;
+        context.lot_rows = productPhysicalLots;
         var productReplace = di3ReplaceFifoProjectionSafely_(function (row) { return String(row[4]) === productId; },
-          targetRows, lotRows, remaining, productId, context);
+          targetRows, productPhysicalLots, remaining, productId, context);
         recoveredAllocations += Number(productReplace.allocations_written || productReplace.allocations_already_present || 0);
         recoveredRemoved += Number(productReplace.allocations_removed || 0);
         recoveredLots += Object.keys(remaining).length;
-        var productLedgerRows = ledgerRows.filter(function (row) { return String(row[3]) === productId; });
-        di3UpsertFifoProductStateRows_(di3BuildFifoProductStateRows_([productId], productLedgerRows, lotRows));
+        var productStateLedgerRows = productLedgerRows.filter(function (row) { return String(row[3]) === productId; });
+        di3UpsertFifoProductStateRows_(di3BuildFifoProductStateRows_([productId], productStateLedgerRows, productPhysicalLots));
         recoveredProducts[productId] = true;
         replayedMovements += replay.movement_count;
       } else if (context.scope_type === "FULL") {
