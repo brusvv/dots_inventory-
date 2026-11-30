@@ -29,9 +29,22 @@ Outputs:
 - `bundle-manifest.json` — source and bundle SHA-256 values, sizes and initializer dependencies;
 - `source-map.json` — source file and bundle line mapping.
 
+## Integrity and size policy
+
+The builder requires `limits.maxBundleBytes` in the source manifest. The current value is **1,500,000 UTF-8 bytes**. This is an internal Dots Inventory candidate-bundle budget, not a Google-published Apps Script quota or guaranteed platform limit.
+
+After writing the candidate outputs, the builder verifies:
+
+- bundle SHA-256, UTF-8 byte count and emitted line count against `bundle-manifest.json`;
+- module count, path order, per-module hashes and byte counts across the source manifest, bundle manifest and source map;
+- non-overlapping source-map line ranges and matching BEGIN/END markers;
+- exact source-content reconstruction from each mapped bundle line range, including its UTF-8 byte count and SHA-256.
+
+The builder fails closed if any integrity check fails or the configured byte budget is exceeded. The test suite also compares the bundle, bundle manifest and source map byte-for-byte across repeated builds and injects a tampered bundle to verify detection.
+
 ## Important transition constraints
 
-- The manifest currently includes 35 application candidates only.
+- The explicit source manifest currently includes 40 application modules.
 - The 12 Apps Script test modules and D-09 lifecycle probe are excluded.
 - The explicit legacy order is retained because the function-call graph still contains two production strongly connected components.
 - The builder validates the two cross-file top-level initializer dependencies from A0.8 and rejects any unlisted/new initializer dependency.
