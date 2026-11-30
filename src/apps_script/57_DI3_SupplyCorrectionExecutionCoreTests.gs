@@ -257,7 +257,8 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     var recordedAt = new Date("2026-01-02T10:01:00Z");
     var payload = { order_id: "ORDER-1", returned_at: returnedAt.toISOString(), recorded_at: recordedAt.toISOString(),
       lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", lot_id: "RETURN-LOT-1",
-        original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 2 }] };
+        original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 2,
+        unit_cost: 10, cost_status: "KNOWN", total_cost_minor: 2000 }] };
     var ledger = ["RETURN-MOVE-1", "RETURN-OP-1", "ORDER_RETURN:ORDER-1:ITEM-1:0", "P1", "ORDER_RETURN", "ORDER-1", 2];
     var detail = ["RETURN-MOVE-1", "MOV-1", "IN", "ORDER_RETURN", "", "", "KNOWN", "DISPATCH-1"];
     var item = ["ITEM-1", "ORDER-1", 1, "P1", "Product", 2, 10, 20, 0, 0, "UNKNOWN", "DISPATCH-1"];
@@ -296,7 +297,8 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
 
   test("return guard blocks PREPARED and RETRYABLE returns of affected source lots", function () {
     var sourceLines = [{ movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }];
-    var payload = { order_id: "ORDER-1", lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1 }] };
+    var payload = { order_id: "ORDER-1", lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1,
+        unit_cost: 10, cost_status: "KNOWN", total_cost_minor: 1000 }] };
     var item = ["ITEM-1", "ORDER-1", 1, "P1", "Product", 1, 10, 10, 0, 0, "UNKNOWN", "DISPATCH-1"];
     var originalHash = di3BuildOperationPayloadHash_;
     try {
@@ -378,8 +380,10 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     var returnedAt = new Date("2026-01-02T10:00:00Z");
     var recordedAt = new Date("2026-01-02T10:01:00Z");
     var payload = { order_id: "ORDER-1", returned_at: returnedAt.toISOString(), recorded_at: recordedAt.toISOString(), lines: [
-      { order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", lot_id: "RETURN-LOT-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1 },
-      { order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-2", lot_id: "RETURN-LOT-2", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "OTHER-LOT", product_id: "P1", quantity: 3 }
+      { order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", lot_id: "RETURN-LOT-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1,
+        unit_cost: 10, cost_status: "KNOWN", total_cost_minor: 1000 },
+      { order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-2", lot_id: "RETURN-LOT-2", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "OTHER-LOT", product_id: "P1", quantity: 3,
+        unit_cost: 10, cost_status: "KNOWN", total_cost_minor: 3000 }
     ] };
     var ledgers = [
       { values: ["RETURN-MOVE-1", "RETURN-OP-1", "KEY-1", "P1", "ORDER_RETURN", "ORDER-1", 1] },
