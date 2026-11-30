@@ -10,6 +10,61 @@ function sha256(content) {
   return crypto.createHash("sha256").update(content).digest("hex");
 }
 
+
+function verifyBundleArtifacts(outDir, manifest) {
+  const bundlePath = path.join(outDir, manifest.output.bundleFileName);
+  const manifestPath = path.join(outDir, manifest.output.manifestFileName);
+  const sourceMapPath = path.join(outDir, manifest.output.sourceMapFileName);
+  const bundleContent = fs.readFileSync(bundlePath, "utf8");
+  const bundleManifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const sourceMap = JSON.parse(fs.readFileSync(sourceMapPath, "utf8"));
+  const actualBytes = Buffer.byteLength(bundleContent, "utf8");
+  const actualHash = sha256(bundleContent);
+  const bundleLines = bundleContent.split("\\n");
+  const actualLineCount = bundleLines.length - 1;
+
+  if (actualBytes !== bundleManifest.bundle.bytes || actualHash !== bundleManifest.bundle.sha256) {
+    throw new Error("Bundle integrity mismatch: SHA-256 or byte count differs from bundle manifest");
+  }
+  if (actualLineCount !== bundleManifest.bundle.lines) {
+    throw new Error("Bundle integrity mismatch: line count differs from bundle manifest");
+  }
+  if (bundleManifest.moduleCount !== sourceMap.modules.length ||
+      bundleManifest.moduleCount !== bundleManifest.modules.length) {
+    throw new Error("Bundle integrity mismatch: module counts differ across metadata");
+  }
+  if (sourceMap.bundleFileName !== manifest.output.bundleFileName) {
+    throw new Error("Source map references an unexpected bundle file");
+  }
+
+  let previousEndLine = 0;
+  for (let index = 0; index < sourceMap.modules.length; index++) {
+    const mapped = sourceMap.modules[index];
+    const declared = bundleManifest.modules[index];
+    if (!declared || mapped.path !== declared.path ||
+        mapped.sha256 !== declared.sha256 || mapped.bytes !== declared.bytes) {
+      throw new Error("Source map module metadata mismatch at index " + index);
+    }
+    if (!Number.isInteger(mapped.startLine) || !Number.isInteger(mapped.endLine) ||
+        mapped.startLine < 2 || mapped.endLine < mapped.startLine ||
+        mapped.endLine > actualLineCount || mapped.startLine <= previousEndLine) {
+      throw new Error("Invalid or overlapping source map line range for " + mapped.path);
+    }
+    const beginMarker = bundleLines[mapped.startLine - 2];
+    const endMarker = bundleLines[mapped.endLine];
+    if (!beginMarker || !beginMarker.includes("BEGIN SOURCE: " + mapped.path + " | SHA256: " + mapped.sha256) ||
+        !endMarker || !endMarker.includes("END SOURCE: " + mapped.path)) {
+      throw new Error("Source map boundary marker mismatch for " + mapped.path);
+    }
+    const sourceContent = bundleLines.slice(mapped.startLine - 1, mapped.endLine).join("\\n");
+    if (Buffer.byteLength(sourceContent, "utf8") !== mapped.bytes || sha256(sourceContent) !== mapped.sha256) {
+      throw new Error("Source map source round-trip mismatch for " + mapped.path);
+    }
+    previousEndLine = mapped.endLine + 1;
+  }
+  return { bundleBytes: actualBytes, bundleSha256: actualHash, bundleLines: actualLineCount, moduleCount: sourceMap.modules.length };
+}
+
 function walkGs(dir, repoRoot) {
   const result = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name))) {
@@ -170,6 +225,13 @@ function buildBundle(options = {}) {
   const bundleBytes = Buffer.byteLength(bundleContent, "utf8");
   const bundleHash = sha256(bundleContent);
 
+  const maxBundleBytes = manifest.limits && manifest.limits.maxBundleBytes;
+  if (!Number.isSafeInteger(maxBundleBytes) || maxBundleBytes <= 0) {
+    throw new Error("Manifest limits.maxBundleBytes must be a positive safe integer");
+  }
+  if (bundleBytes > maxBundleBytes) {
+    throw new Error("Bundle exceeds configured project budget: " + bundleBytes + " bytes > " + maxBundleBytes + " bytes");
+  }
   const bundleManifest = {
     format: "dots-inventory-appsscript-bundle/v1",
     sourceManifest: manifestPath,
@@ -195,6 +257,8 @@ function buildBundle(options = {}) {
   fs.writeFileSync(path.join(outDir, manifest.output.manifestFileName), JSON.stringify(bundleManifest, null, 2) + "\n", "utf8");
   fs.writeFileSync(path.join(outDir, manifest.output.sourceMapFileName), JSON.stringify(sourceMapDocument, null, 2) + "\n", "utf8");
 
+  const verified = verifyBundleArtifacts(outDir, manifest);
+
   return {
     outDir,
     bundleFileName: manifest.output.bundleFileName,
@@ -202,7 +266,8 @@ function buildBundle(options = {}) {
     bundleBytes,
     bundleSha256: bundleHash,
     initializerDependencies: manifest.initializerDependencies || [],
-    sourceMap
+    sourceMap,
+    integrity: verified
   };
 }
 
@@ -241,4 +306,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildBundle, readManifest, safeResolve };
+module.exports = { buildBundle, readManifest, safeResolve, verifyBundleArtifacts };
