@@ -1444,3 +1444,13 @@ Added regressions for stale caller snapshots (persisted COMMITTED state wins), e
 Exact source/test commit: ebbaac7e49945cfeace37effaa70f020a172055b. All workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46371069890) PASS (syntax 71/71; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply domain/correction 215/215, including SC-04 execution core 46/46; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46371069964) PASS, and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46371069929) PASS.
 
 Source-level verification only. Disposable-workbook runtime acceptance remains NOT RUN; no live workbook, Apps Script production project, stock, supply or FIFO data was changed. The ORDER_RETURN retroactive cost-revaluation guard remains enabled, and repeated correction remains blocked pending correction-chain source hydration.
+
+### Follow-up source audit — stale-attempt idempotency identity gate (2026-11-30)
+
+A final pass over stale recovery found that the resolver validated operation IDs but did not yet validate the idempotency key of the owning Operations row before closing an old STARTED attempt. It now builds an idempotency-key index over the full Operations table and leaves the stale attempt untouched when the key is missing, duplicated, or does not resolve uniquely to the same operation. This prevents recovery from changing attempt/status history for an operation whose command identity is ambiguous.
+
+Extended the existing stale-recovery regression to cover two different operation IDs sharing one idempotency key. The SC-04 execution-core suite remains 46 cases, all passing.
+
+Exact source/test commit: 42b2104529be27170bef96258dbba9729fe14abf. All workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46371318968) PASS (syntax 71/71; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply domain/correction 215/215, including SC-04 execution core 46/46; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46371318985) PASS, and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46371319040) PASS.
+
+Source-level verification only. Disposable-workbook runtime acceptance remains NOT RUN; no live workbook, Apps Script production project, stock, supply or FIFO data was changed.
