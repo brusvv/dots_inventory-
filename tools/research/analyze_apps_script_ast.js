@@ -616,7 +616,13 @@ function analyzeSources(inputs, runnerInputs = []) {
       unresolvedOperationRegistryHandlers: operationHandlers.filter(x => !x.resolved).length,
       htmlRpcCalls: htmlRpcCalls.length,
       unresolvedHtmlRpcCalls: htmlRpcCalls.filter(x => !x.resolved).length,
-      runnerParseErrors: runnerAnalysis.parseErrors.length,\n      schemaTableCount: schemaTables.size,\n      tableHelperCalls: tableHelperCalls.length,\n      sheetLookups: sheetLookupCalls.length,\n      getRangeCalls: rangeCalls.length,\n      sheetReadWriteMethodCalls: sheetMethodCalls.length,\n      serviceCalls: serviceCalls.length
+      runnerParseErrors: runnerAnalysis.parseErrors.length,
+      schemaTableCount: schemaTables.size,
+      tableHelperCalls: tableHelperCalls.length,
+      sheetLookups: sheetLookupCalls.length,
+      getRangeCalls: rangeCalls.length,
+      sheetReadWriteMethodCalls: sheetMethodCalls.length,
+      serviceCalls: serviceCalls.length
     },
     duplicateGlobals,
     globalDeclarations,
