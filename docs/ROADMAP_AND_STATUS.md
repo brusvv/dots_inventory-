@@ -1262,3 +1262,14 @@ This closes another source-level gap but does not prove Google Sheets multi-rang
 Added a deterministic regression where the append call returns without persisting the run row: the first attempt fails closed before replay staging; a subsequent attempt succeeds after persistence is available. Exact source/test commit `045aeb3697855ac493eb4c6f0d45daa355989cce` passed all three workflows: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46350388555) PASS (FIFO replay 49/49; supply-domain 186/186), [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46350388582) PASS, [package build](https://github.com/brusvv/dots_inventory-/actions/runs/46350388628) PASS.
 
 This is source-level verification only. Runtime interruption after FifoAllocationRuns append and before the replay archive must still be covered on a disposable restored workbook. No live workbook or stock/FIFO data was changed.
+
+
+### Follow-up source audit — SC-04 correction guards (2026-11-30)
+
+The source audit added two fail-closed regressions and one preview-state correction:
+
+- A second correction of the same received supply remains explicitly blocked until correction-chain source hydration is implemented. A regression now exercises the payload builder and confirms the block occurs before replacement-line planning or workbook writes.
+- Existing correction previews now distinguish resumable operations (PREPARED / RETRYABLE) from terminal states (REJECTED / QUARANTINED) and committed operations. Unknown states return BLOCKED; terminal operations are no longer mislabeled RESUME_AVAILABLE.
+- The SC-04 execution-core suite now contains 31 cases (previously 29), including the repeated-correction safety gate and terminal preview-state mapping.
+
+Latest source/test commit: fc404715e182cfc63e0330208909bb4eea482314. GitHub Actions results for this exact commit have not yet been independently confirmed. These are source changes/tests only; SC-04 runtime acceptance remains NOT RUN. Repeated corrections remain unsupported, and the production return guard remains enabled. No workbook, Apps Script runtime, Drive backup, schema, supply, stock or FIFO data was changed.
