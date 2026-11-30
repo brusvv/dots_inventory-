@@ -194,3 +194,16 @@ Exact source/test commit: `6ec409f9eb55a945e9d417ab6b4539c55d6bcd28`.
 The release pipeline's initial failure was specifically the VM test harness not loading the newly extracted utility, not a fingerprint mismatch or production bundle build error. After loading the shared module, the same Release Pipeline suite passed.
 
 The later documentation-only commit `bb9323d18869a61199660da0a524bc8a5e50973d` records this evidence. No source changed after `6ec409f`.
+
+
+### A1.5 final CI result
+
+The remaining [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46523272825) completed successfully.
+
+A1.5 source/test acceptance is therefore green on `6ec409f9eb55a945e9d417ab6b4539c55d6bcd28`:
+- Apps Script quality gates — PASS.
+- Release pipeline checks — PASS.
+- Package installation bundle — PASS.
+- GitHub branch selector checks — PASS.
+
+The later documentation-only commits do not alter the accepted source/test diff. This is source/CI acceptance only, not live Apps Script runtime acceptance.
