@@ -106,7 +106,7 @@ git merge origin/dev
 git push
 ```
 
-Do not update a branch mechanically if it is deeply divergent. Stop and perform the old-branch audit in [BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md](../06_history/BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md).
+Do not update a branch mechanically if it is deeply divergent. For a comparison involving multiple feature branches, first use the [MULTI_BRANCH_COMPARISON_PLAYBOOK.md](../06_history/MULTI_BRANCH_COMPARISON_PLAYBOOK.md) to select a structural baseline and classify unique changes. For the subsequent selective migration and branch-retention procedure, use [BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md](../06_history/BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md).
 
 ## 5. Validate before opening a PR
 
