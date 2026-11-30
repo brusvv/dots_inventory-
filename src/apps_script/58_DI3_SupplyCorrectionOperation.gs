@@ -280,15 +280,6 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
         product_id: productId,
         quantity: quantity
       });
-      conflicts.push({
-        return_movement_id: movementId,
-        order_id: String(payload.order_id),
-        order_item_id: itemId,
-        dispatch_movement_id: dispatchId,
-        source_lot_id: sourceLotId,
-        product_id: productId,
-        quantity: quantity
-      });
     });
     if (status === "COMMITTED") {
       Object.keys(returnedByItem).forEach(function (itemId) {
