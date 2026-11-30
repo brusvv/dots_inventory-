@@ -454,11 +454,19 @@ function di3ResolveStaleOperationAttempts_(operationTypes, nowValue) {
   var policy = di3GetOperationRecoveryPolicy_();
   var operations = di3ReadTableValues_("Operations");
   var operationRowsById = Object.create(null);
+  var operationRowsByIdempotencyKey = Object.create(null);
   operations.forEach(function (row, index) {
     var id = String(row[0] || "");
-    if (!id) return;
-    if (!operationRowsById[id]) operationRowsById[id] = [];
-    operationRowsById[id].push({ row_number: index + 2, values: row });
+    var idempotencyKey = String(row[1] || "");
+    var record = { row_number: index + 2, values: row };
+    if (id) {
+      if (!operationRowsById[id]) operationRowsById[id] = [];
+      operationRowsById[id].push(record);
+    }
+    if (idempotencyKey) {
+      if (!operationRowsByIdempotencyKey[idempotencyKey]) operationRowsByIdempotencyKey[idempotencyKey] = [];
+      operationRowsByIdempotencyKey[idempotencyKey].push(record);
+    }
   });
 
   var attemptRows = di3ReadTableValues_("OperationAttempts");
@@ -499,6 +507,15 @@ function di3ResolveStaleOperationAttempts_(operationTypes, nowValue) {
     if (operationMatches.length !== 1) {
       waiting.push({ operation_id: operationId, attempt_ids: pendingAttempts.map(function (x) { return String(x.values[0] || ""); }),
         reason: operationMatches.length ? "DUPLICATE_OPERATION_ID" : "ORPHAN_OPERATION_ATTEMPT" });
+      return;
+    }
+    var operationIdempotencyKey = String(operationMatches[0].values[1] || "");
+    var idempotencyMatches = operationIdempotencyKey
+      ? (operationRowsByIdempotencyKey[operationIdempotencyKey] || []) : [];
+    if (!operationIdempotencyKey || idempotencyMatches.length !== 1 ||
+        String(idempotencyMatches[0].values[0] || "") !== operationId) {
+      waiting.push({ operation_id: operationId, attempt_ids: pendingAttempts.map(function (x) { return String(x.values[0] || ""); }),
+        reason: operationIdempotencyKey ? "DUPLICATE_IDEMPOTENCY_KEY" : "MISSING_IDEMPOTENCY_KEY" });
       return;
     }
     if (duplicateAttemptIds[operationId]) {
