@@ -130,7 +130,7 @@ function di3AssertSupplyCorrectionRuntimeReady_() {
  * verifies the order item/dispatch link. StockMovementDetails then corroborates
  * reversal_of_movement_id. Receipt movement IDs are never compared to dispatch IDs.
  */
-function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches, payloadMatches, ledgerMatches, detailMatches, orderItemMatches) {
+function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches, payloadMatches, ledgerMatches, detailMatches, orderItemMatches, returnLotMatches) {
   var sourceLots = Object.create(null);
   var sourceMovements = Object.create(null);
   (sourceLines || []).forEach(function (line) {
@@ -160,7 +160,8 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
   var ledgerByMovement = indexRows(ledgerMatches, 0, "StockLedger");
   var detailByMovement = indexRows(detailMatches, 0, "StockMovementDetails");
   var itemById = indexRows(orderItemMatches, 0, "V3_OrderItems");
-  var conflicts = [], checked = 0, seenOperations = Object.create(null), seenReturnMovements = Object.create(null);
+  var returnLotById = indexRows(returnLotMatches, 0, "StockLots ORDER_RETURN");
+  var conflicts = [], returnLines = [], checked = 0, seenOperations = Object.create(null), seenReturnMovements = Object.create(null);
 
   (operationMatches || []).forEach(function (match) {
     var operation = match && match.values;
@@ -256,7 +257,29 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
         throw new Error("Supply correction return guard: committed ORDER_RETURN linkage is inconsistent for " + movementId + ".");
       }
       checked++;
+      var returnLotRows = returnLotById[String(line.lot_id || "")] || [];
+      if (returnLotRows.length !== 1) {
+        throw new Error("Supply correction return guard: missing/duplicate persisted ORDER_RETURN lot " + String(line.lot_id || "") + ".");
+      }
+      var returnLot = returnLotRows[0];
+      if (String(returnLot[2]) !== movementId || String(returnLot[3]) !== "ORDER_RETURN" ||
+          String(returnLot[1]) !== productId || Number(returnLot[8]) !== quantity ||
+          new Date(returnLot[6]).getTime() !== new Date(payload.returned_at).getTime() ||
+          new Date(returnLot[7]).getTime() !== new Date(payload.recorded_at).getTime()) {
+        throw new Error("Supply correction return guard: persisted ORDER_RETURN lot does not match immutable payload line " + movementId + ".");
+      }
       if (!sourceLot) return;
+      returnLines.push({
+        return_operation_id: operationId,
+        order_id: String(payload.order_id),
+        order_item_id: itemId,
+        movement_id: movementId,
+        lot_id: String(line.lot_id),
+        original_dispatch_movement_id: dispatchId,
+        source_lot_id: sourceLotId,
+        product_id: productId,
+        quantity: quantity
+      });
       conflicts.push({
         return_movement_id: movementId,
         order_id: String(payload.order_id),
@@ -276,20 +299,20 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
       });
     }
   });
-  return { status: conflicts.length ? "BLOCKED" : "READY", checked_return_movements: checked, conflicts: conflicts };
+  return { status: conflicts.length ? "BLOCKED" : "READY", checked_return_movements: checked, conflicts: conflicts, return_lines: returnLines };
 }
 
 /** Runtime read-only wrapper; immutable payloads are the discovery source. */
 function di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceLines) {
   if (!(sourceLines || []).length) throw new Error("Supply correction return guard: source receipt lots are missing.");
   var operations = di3ReadRowsByColumnValue_("Operations", 2, "ORDER_RETURN");
-  if (!operations.length) return { status: "READY", checked_return_movements: 0, conflicts: [] };
+  if (!operations.length) return { status: "READY", checked_return_movements: 0, conflicts: [], return_lines: [] };
   var operationIds = operations.map(function (match) { return String(match.values[0] || ""); });
   if (operationIds.some(function (id) { return !id; })) {
     throw new Error("Supply correction return guard: ORDER_RETURN operation ID is missing.");
   }
   var payloads = di3ReadRowsByColumnValues_("OperationPayloads", 0, operationIds);
-  var movementIds = [], itemIds = [];
+  var movementIds = [], itemIds = [], returnLotIds = [];
   payloads.forEach(function (match) {
     var payload;
     try { payload = JSON.parse(String(match.values[1] || "")); }
@@ -298,7 +321,7 @@ function di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceLines) {
       var movementId = String(line && line.movement_id || "");
       var itemId = String(line && line.order_item_id || "");
       if (movementId && movementIds.indexOf(movementId) === -1) movementIds.push(movementId);
-      if (itemId && itemIds.indexOf(itemId) === -1) itemIds.push(itemId);
+      if (itemId && itemIds.indexOf(itemId) === -1) itemIds.push(itemId);\n      var lotId = String(line && line.lot_id || "");\n      if (lotId && returnLotIds.indexOf(lotId) === -1) returnLotIds.push(lotId);
     });
   });
   var ledgers = movementIds.length ? di3ReadRowsByColumnValues_("StockLedger", 0, movementIds) : [];
@@ -322,7 +345,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   if (!sourceAudit || sourceAudit.status !== "READY" || !sourceAudit.source_map) {
     throw new Error("Перед построением коррекции требуется успешный read-only аудит исходной приёмки.");
   }
-  di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceAudit.source_map.source_lines);
+  var returnGuard = di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceAudit.source_map.source_lines);
   var correctionId = String(spec.correction_id || "").trim();
   var reason = String(spec.reason || "").trim();
   if (!correctionId || !reason) throw new Error("Для исправления обязательны correction_id и причина.");
