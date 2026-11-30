@@ -868,13 +868,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
           total_cost_minor: di3MoneyGetLotTotalCostMinor_(lotRow),
           cost_status: String(lotRow[10] || "UNKNOWN")
         });
-        availableLots.sort(function (a, b) {
-          var byEffective = a.effective_at.getTime() - b.effective_at.getTime();
-          if (byEffective) return byEffective;
-          var byRecorded = a.recorded_at.getTime() - b.recorded_at.getTime();
-          if (byRecorded) return byRecorded;
-          return String(a.fifo_order_lot_id || a.lot_id).localeCompare(String(b.fifo_order_lot_id || b.lot_id));
-        });
+        availableLots.sort(di3FifoLotCompare_);
       } else {
         var needed = event.quantity;
         for (var i = 0; i < availableLots.length && needed > 0; i++) {
