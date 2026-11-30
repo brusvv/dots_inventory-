@@ -378,7 +378,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
         di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_([
           { movement_id: "DISPATCH-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }
         ]);
-      }, /Pартии|Партии/);
+      }, /Партии:/);
       equal(calls.map(function (call) { return call[1]; }).join(","), "Operations,OperationPayloads,StockLedger,StockMovementDetails");
     } finally {
       di3ReadRowsByColumnValue_ = originalFind;
