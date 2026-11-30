@@ -602,3 +602,40 @@ Thus PR #17 already carries these shared changes. They should not be re-ported f
 | Deterministic marker predicate cases | Absent | 5 tests in compare-preview | PORT |
 | Nested lock/flush/error-release regression | Not found in dev | 1 test in compare-preview | PORT test; preserve current lock implementation unless source diff shows otherwise |
 | Batch recovery of `SUPPLY_CORRECTION` | Absent | Shared in port and compare-preview | Already included in PR #17 |
+
+
+---
+
+## Quality Gates runner overlap audit — PR #17 follow-up
+
+The current port-branch workflow keeps the correct current dev branch filters and adds a call to `node tools/run_supply_domain_tests.js`. The workflow itself is structurally based on dev and should be preserved. However, the new runner duplicates several suites already invoked by the existing workflow.
+
+### Confirmed duplicate suite calls
+
+`run_supply_domain_tests.js` currently invokes 11 suites:
+
+- `di3RunCatalogAndSupplyUnitTests`
+- `di3RunSupplyReceivingUnitTests`
+- `di3RunHistoricalSupplyUnitTests`
+- `di3RunSupplyFullEditUnitTests`
+- six Supply Correction suites (source audit, relations, FIFO preview, FIFO integration, execution core, pack variants)
+- `di3RunSupplyWorkspaceUxUnitTests`
+
+The current dev workflow already invokes:
+- `run_core_domain_tests.js`, which runs Catalog and Supply, Supply Receiving and Supply Full Edit (as well as Core Foundation);
+- `run_historical_supply_tests.js`, which runs Historical Supply;
+- `run_supply_workspace_ux_tests.js`, which runs Supply Workspace UX.
+
+Therefore **five of the eleven suites are executed twice** by the current PR #17 Quality Gates workflow. The overlap is exact, not inferred from filenames.
+
+### Recommended correction before merge
+
+Do not remove the existing dev runners wholesale: they also cover non-duplicated suites such as Core Foundation. Instead:
+
+1. Create a dedicated `tools/run_supply_correction_tests.js` that loads the Apps Script sources and invokes only the six unique Supply Correction suites.
+2. Keep the existing core, historical-supply and workspace-UX workflow steps unchanged.
+3. Replace the `run_supply_domain_tests.js` workflow step with the SC-only runner.
+4. Keep `run_supply_domain_tests.js` only if a broader local convenience runner is still wanted; document that it overlaps existing individual runners and is not the CI entry point.
+5. Verify the canonical Quality Gates runner list has each test suite exactly once, then rerun all three workflows on the exact PR head.
+
+This is a non-blocking test duplication rather than a failing CI result, but it should be corrected before PR #17 is promoted from Draft.
