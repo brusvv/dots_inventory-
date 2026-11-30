@@ -1700,10 +1700,17 @@ function di3BuildIncrementalFifoProductStateRow_(productId, tailLedgerRows, lotR
 
 function di3UpsertFifoProductStateRows_(stateRowsToWrite) {
   if (!stateRowsToWrite || !stateRowsToWrite.length) return 0;
-  var productIds = stateRowsToWrite.map(function (row) { return String(row[0]); });
+  var productIds = stateRowsToWrite.map(function (row) { return String(row[0] || ""); });
+  if (productIds.some(function (id) { return !id; }) || new Set(productIds).size !== productIds.length) {
+    throw di3FifoReplayIntegrityError_("FifoProductState: empty or duplicate product_id in target rows.");
+  }
   var existing = di3ReadRowsByColumnValues_("FifoProductState", 0, productIds);
-  var rowById = {};
-  existing.forEach(function (match) { rowById[String(match.values[0])] = Number(match.row_number); });
+  var rowById = Object.create(null);
+  existing.forEach(function (match) {
+    var id = String(match.values[0] || "");
+    if (!id || rowById[id]) throw di3FifoReplayIntegrityError_("FifoProductState: duplicate existing product_id " + id + ".");
+    rowById[id] = Number(match.row_number);
+  });
   var sheet = di3GetSheetOrThrow_("FifoProductState");
   var append = [];
   stateRowsToWrite.forEach(function (row) {
@@ -1712,6 +1719,23 @@ function di3UpsertFifoProductStateRows_(stateRowsToWrite) {
     else append.push(row);
   });
   if (append.length) di3AppendTableRows_("FifoProductState", append);
+
+  // FIFO replay must not commit with a stale incremental product-state cache.
+  // Read-back also makes partial updates/append safe to resume on the next run.
+  var verified = di3ReadRowsByColumnValues_("FifoProductState", 0, productIds);
+  var verifiedById = Object.create(null);
+  verified.forEach(function (match) {
+    var id = String(match.values[0] || "");
+    if (!id || verifiedById[id]) throw di3FifoReplayIntegrityError_("FifoProductState: duplicate product_id after write " + id + ".");
+    verifiedById[id] = match.values;
+  });
+  stateRowsToWrite.forEach(function (expected) {
+    var id = String(expected[0]);
+    var actual = verifiedById[id];
+    if (!actual || di3BuildFifoFingerprint_(actual) !== di3BuildFifoFingerprint_(expected)) {
+      throw di3FifoReplayIntegrityError_("FifoProductState: target row was not persisted for product " + id + ".");
+    }
+  });
   return stateRowsToWrite.length;
 }
 
