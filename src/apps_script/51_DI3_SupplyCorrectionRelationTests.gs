@@ -155,6 +155,71 @@ function di3RunSupplyCorrectionRelationUnitTests() {
     throws(function () { resolve([event(2, "REL-1", "COMMITTED", "REPLACE", "MOVE-A", "MOVE-B", "P1", "P1", "OP-MISSING")], []); }, /не найдена операция/);
   });
 
+  test("relation journal partial append is detected and retry appends only missing events", function () {
+    var originalLock = di3WithLock_;
+    var originalSpreadsheet = di3GetSpreadsheet_;
+    var originalRead = di3ReadRowsByColumnValues_;
+    var originalSequences = di3ReadTableColumnValues_;
+    var originalAppend = di3AppendTableRows_;
+    var originalUuid = di3MakeUuid_;
+    var store = [], appendCalls = 0, uuid = 0;
+    var relations = ["REL-A", "REL-B"].map(function (id, index) {
+      return {
+        relation_id: id, correction_id: "CORR-1", operation_id: "OP-1",
+        supply_id: "SUP-1", relation_type: "REPLACE",
+        source_movement_id: "SRC-" + index, replacement_movement_id: "NEW-" + index,
+        source_product_id: "P1", replacement_product_id: "P1",
+        source_supply_item_id: "SI-SRC-" + index,
+        replacement_supply_item_id: "SI-NEW-" + index,
+        effective_at: "2026-11-20T10:00:00.000Z",
+        details: { line: index + 1 }
+      };
+    });
+    try {
+      di3WithLock_ = function (callback) { return callback(); };
+      di3GetSpreadsheet_ = function () { return { getSheetByName: function (name) {
+        equal(name, "SupplyCorrectionEvents");
+        return {};
+      } }; };
+      di3ReadRowsByColumnValues_ = function (table, column, keys) {
+        equal(table, "SupplyCorrectionEvents");
+        equal(column, 1);
+        return store.filter(function (row) { return keys.indexOf(String(row[1])) >= 0; })
+          .map(function (values) { return { values: values.slice() }; });
+      };
+      di3ReadTableColumnValues_ = function (table, column) {
+        equal(table, "SupplyCorrectionEvents");
+        equal(column, 5);
+        return store.map(function (row) { return row[5]; });
+      };
+      di3AppendTableRows_ = function (table, rows) {
+        equal(table, "SupplyCorrectionEvents");
+        appendCalls++;
+        store = store.concat((appendCalls === 1 ? rows.slice(0, 1) : rows).map(function (row) { return row.slice(); }));
+        return rows.length;
+      };
+      di3MakeUuid_ = function () { uuid++; return "EVENT-" + uuid; };
+      throws(function () {
+        di3AppendSupplyCorrectionRelationEvents_(relations, "PREPARED", "OP-1");
+      }, /не подтверждена запись/);
+      equal(store.length, 1);
+      var retry = di3AppendSupplyCorrectionRelationEvents_(relations, "PREPARED", "OP-1");
+      equal(retry.appended, 1);
+      equal(retry.skipped_existing, 1);
+      equal(store.length, 2);
+      equal(appendCalls, 2);
+      equal(di3AppendSupplyCorrectionRelationEvents_(relations, "PREPARED", "OP-1").appended, 0);
+      equal(store.length, 2);
+    } finally {
+      di3WithLock_ = originalLock;
+      di3GetSpreadsheet_ = originalSpreadsheet;
+      di3ReadRowsByColumnValues_ = originalRead;
+      di3ReadTableColumnValues_ = originalSequences;
+      di3AppendTableRows_ = originalAppend;
+      di3MakeUuid_ = originalUuid;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction relation tests failed: " + JSON.stringify(failed));
   return report;
