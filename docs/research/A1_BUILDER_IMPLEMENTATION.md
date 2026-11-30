@@ -136,3 +136,34 @@ The following helpers were moved out of `07_DI3_StockCore.gs`:
 - `di3UpdateFifoRunStatus_()` → `24_DI3_IncrementalFifo.gs` (FIFO-specific persistence).
 
 The explicit Node runners now load the shared OperationState module. This removes the direct FIFO → StockCore helper dependency; CI will confirm the resulting dependency graph and regression behavior.
+
+
+## A1.5 — Shared GitHub source fingerprint utility
+
+Date: 2026-12-01  
+Implementation branch: `feature/apps-script-modular-architecture`
+
+### Change
+
+Extracted the existing pure `di3AppsScriptFilesFingerprint_(files)` implementation from `45_DI3_GitHubConfirmedInstaller.gs` into:
+
+- `src/apps_script/43_DI3_GitHubSourceFingerprint.gs`
+
+The implementation body, validation messages, normalization, case-insensitive duplicate-name guard, deterministic sort key, and SHA-256 delegation are preserved. No fingerprint contract or business behavior was intentionally changed.
+
+Updated:
+- `45_DI3_GitHubConfirmedInstaller.gs` — removed the local helper declaration; callers now resolve the shared global function.
+- `tools/build/source-manifest.json` — added the shared utility as an application module immediately before Preview and Installer; expected module count is now 40.
+- Existing Preview, Confirmed Installer, and Rollback callers retain their function name and need no call-site rewrite.
+
+### Boundary outcome
+
+The Preview → ConfirmedInstaller dependency caused by the shared fingerprint helper is removed at the source ownership level. Both Preview and ConfirmedInstaller now depend on the shared utility. Other dependencies between Preview, Installer, and Rollback must still be measured by the exact-head AST graph; this extraction alone does not claim the entire release subsystem is acyclic.
+
+### Verification status
+
+- Source and manifest writes were committed separately to this feature branch.
+- The new helper file was committed.
+- Exact-head AST, syntax, unit/regression suites, and production bundle build must complete in GitHub Actions before marking A1.5 CI-accepted.
+- Live Apps Script runtime acceptance remains separate and has not been performed.
+- No Apps Script project, Google Sheet, Drive backup, deployment, release, or inventory data was changed.
