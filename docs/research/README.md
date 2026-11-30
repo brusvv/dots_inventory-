@@ -7,7 +7,8 @@ Status: architecture research and planning only. No production source, Google Sh
 
 ## Current implementation
 
-- [A1 builder implementation](./A1_BUILDER_IMPLEMENTATION.md) — feature branch candidate builder, explicit 35-module source manifest, CI artifact and separated package contents.
+- [A1 builder implementation](./A1_BUILDER_IMPLEMENTATION.md) — feature branch candidate builder, explicit production manifest, CI artifact and separated package contents.
+- [A0.10 source audit reconciliation](./A0_10_SOURCE_AUDIT_RECONCILIATION_AND_NEXT_GATES.md) — exact-HEAD source/report discrepancies and next safe gates.
 
 ## Purpose
 
@@ -15,7 +16,9 @@ This folder records the repository analysis and the proposed deep modularization
 
 ## Documents
 
-1. [A0.9 source-role and package-inclusion audit](./A0_9_SOURCE_ROLE_AND_PACKAGE_INCLUSION_AUDIT.md) — 35 application candidates, 12 test modules, one D-09 probe, and current ZIP inclusion behavior.
+0. [A0.10 source audit reconciliation](./A0_10_SOURCE_AUDIT_RECONCILIATION_AND_NEXT_GATES.md) — exact-HEAD reconciliation of A0/A1 findings and current implementation evidence.
+
+1. [A0.9 source-role and package-inclusion audit](./A0_9_SOURCE_ROLE_AND_PACKAGE_INCLUSION_AUDIT.md) — 39 application candidates at A0.9 baseline, 12 test modules, one D-09 probe, and current ZIP inclusion behavior.
 2. [A0.8 top-level initializer order audit](./A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md) — two explicit cross-file initializer dependencies and no initializer cycles.
 3. [A0.7 layer boundary and cycle-break plan](./A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md) — provisional file responsibilities, observed layer violations, and safe extraction order.
 4. [A0.6 production dependency cycles](./A0_6_PRODUCTION_DEPENDENCY_CYCLES.md) — application/test edge separation, 27-file SCC, and concrete cycle-breaking seams.
