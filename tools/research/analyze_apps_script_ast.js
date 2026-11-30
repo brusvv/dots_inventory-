@@ -198,6 +198,12 @@ function analyzeSources(inputs, runnerInputs = []) {
     return /(?:Tests|Test)\.gs$/i.test(filePath);
   }
 
+  function sourceKindForFile(filePath) {
+    if (isTestSource(filePath)) return "test";
+    if (/47_DI3_GitHubInstallLifecycleProbe\.gs$/i.test(filePath)) return "probe";
+    return "application";
+  }
+
   function rootIdentifier(node) {
     let current = node;
     while (current && (ts.isPropertyAccessExpression(current) || ts.isElementAccessExpression(current))) {
@@ -378,7 +384,7 @@ function analyzeSources(inputs, runnerInputs = []) {
             owner: currentOwner,
             operator: writeOperator,
             writeKind: target.member ? "global-object-member-mutation" : "global-binding-write",
-            sourceKind: isTestSource(file.path) ? "test" : "application"
+            sourceKind: sourceKindForFile(file.path)
           });
         }
       }
@@ -403,7 +409,7 @@ function analyzeSources(inputs, runnerInputs = []) {
               file: file.path,
               line: lineOf(file.sourceFile, node),
               owner: currentOwner,
-              sourceKind: isTestSource(file.path) ? "test" : "application"
+              sourceKind: sourceKindForFile(file.path)
             });
           }
         } else if (ts.isElementAccessExpression(expression)) {
@@ -414,10 +420,10 @@ function analyzeSources(inputs, runnerInputs = []) {
             owner: currentOwner,
             receiver: rootIdentifier(expression.expression),
             property: expression.argumentExpression && ts.isStringLiteral(expression.argumentExpression) ? expression.argumentExpression.text : "<computed>",
-            sourceKind: isTestSource(file.path) ? "test" : "application"
+            sourceKind: sourceKindForFile(file.path)
           });
         } else if (ts.isIdentifier(expression) && ["eval", "Function"].includes(expression.text)) {
-          dynamicDispatch.push({ kind: expression.text, file: file.path, line: lineOf(file.sourceFile, node), owner: currentOwner, sourceKind: isTestSource(file.path) ? "test" : "application" });
+          dynamicDispatch.push({ kind: expression.text, file: file.path, line: lineOf(file.sourceFile, node), owner: currentOwner, sourceKind: sourceKindForFile(file.path) });
         }
       }
 
@@ -553,12 +559,12 @@ function analyzeSources(inputs, runnerInputs = []) {
   }
 
   const dependencyEdges = [...dependencyEdgeCounts.values()];
-  const applicationFiles = files.map(file => file.path).filter(file => !isTestSource(file));
+  const applicationFiles = files.map(file => file.path).filter(file => sourceKindForFile(file) === "application");
   const testFiles = files.map(file => file.path).filter(isTestSource);
   const applicationFileEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "application");
   const testToApplicationEdges = dependencyEdges.filter(edge => edge.fromKind === "test" && edge.toKind === "application");
   const applicationToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "test");
-  const testToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "test" && edge.toKind === "test");
+  const testToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "test" && edge.toKind === "test");\n  const probeToApplicationEdges = dependencyEdges.filter(edge => edge.fromKind === "probe" && edge.toKind === "application");\n  const applicationToProbeEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "probe");\n  const probeToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "probe" && edge.toKind === "test");
   const productionComponents = stronglyConnectedComponents(applicationFiles, applicationFileEdges.map(edge => ({ from: edge.from, to: edge.to })));
   const productionStronglyConnectedComponents = productionComponents.filter(component =>
     component.length > 1 || applicationFileEdges.some(edge => edge.from === component[0] && edge.to === component[0])
@@ -739,7 +745,7 @@ function analyzeSources(inputs, runnerInputs = []) {
             file: file.path,
             line: lineOf(file.sourceFile, node),
             owner: currentOwner,
-            sourceKind: isTestSource(file.path) ? "test" : "application",
+            sourceKind: sourceKindForFile(file.path),
             operation: /^(?:di3Read|di3Find|di3GetSheet|di3GetHeader)/i.test(expression.text) ? "read-or-lookup" :
               /^(?:di3Append|di3Apply|di3Set)/i.test(expression.text) ? "write-or-update" : "unknown"
           });
@@ -755,7 +761,7 @@ function analyzeSources(inputs, runnerInputs = []) {
               file: file.path,
               line: lineOf(file.sourceFile, node),
               owner: currentOwner,
-              sourceKind: isTestSource(file.path) ? "test" : "application"
+              sourceKind: sourceKindForFile(file.path)
             });
           }
           if (method === "getRange") {
@@ -767,7 +773,7 @@ function analyzeSources(inputs, runnerInputs = []) {
               file: file.path,
               line: lineOf(file.sourceFile, node),
               owner: currentOwner,
-              sourceKind: isTestSource(file.path) ? "test" : "application"
+              sourceKind: sourceKindForFile(file.path)
             });
           }
           if (sheetReadMethods.has(method) || sheetWriteMethods.has(method)) {
@@ -778,7 +784,7 @@ function analyzeSources(inputs, runnerInputs = []) {
               file: file.path,
               line: lineOf(file.sourceFile, node),
               owner: currentOwner,
-              sourceKind: isTestSource(file.path) ? "test" : "application"
+              sourceKind: sourceKindForFile(file.path)
             });
           }
           if (receiver && serviceRoots.has(receiver)) {
@@ -788,7 +794,7 @@ function analyzeSources(inputs, runnerInputs = []) {
               file: file.path,
               line: lineOf(file.sourceFile, node),
               owner: currentOwner,
-              sourceKind: isTestSource(file.path) ? "test" : "application"
+              sourceKind: sourceKindForFile(file.path)
             });
           }
         }
@@ -799,10 +805,10 @@ function analyzeSources(inputs, runnerInputs = []) {
   }
 
   const tableUsageCounts = new Map();
-  const testTableUsageCounts = new Map();
+  const testTableUsageCounts = new Map();\n  const probeTableUsageCounts = new Map();
   for (const item of tableHelperCalls) {
     if (!item.table || !schemaTables.has(item.table)) continue;
-    const target = item.sourceKind === "test" ? testTableUsageCounts : tableUsageCounts;
+    const target = item.sourceKind === "test" ? testTableUsageCounts : item.sourceKind === "probe" ? probeTableUsageCounts : tableUsageCounts;
     const value = target.get(item.table) || { table: item.table, readsOrLookups: 0, writesOrUpdates: 0, calls: 0 };
     value.calls++;
     if (item.operation === "read-or-lookup") value.readsOrLookups++;
@@ -810,9 +816,9 @@ function analyzeSources(inputs, runnerInputs = []) {
     target.set(item.table, value);
   }
   const serviceUsageCounts = new Map();
-  const testServiceUsageCounts = new Map();
+  const testServiceUsageCounts = new Map();\n  const probeServiceUsageCounts = new Map();
   for (const item of serviceCalls) {
-    const target = item.sourceKind === "test" ? testServiceUsageCounts : serviceUsageCounts;
+    const target = item.sourceKind === "test" ? testServiceUsageCounts : item.sourceKind === "probe" ? probeServiceUsageCounts : serviceUsageCounts;
     target.set(item.service, (target.get(item.service) || 0) + 1);
   }
   const rangeOperationsBySheet = new Map();
@@ -874,7 +880,7 @@ function analyzeSources(inputs, runnerInputs = []) {
                 fromFile: file.path,
                 toFile: target.file,
                 line: lineOf(file.sourceFile, node),
-                sourceKind: isTestSource(file.path) ? "test" : "application"
+                sourceKind: sourceKindForFile(file.path)
               };
               topLevelInitializerReferences.push(reference);
               const key = file.path + " -> " + target.file;
@@ -889,7 +895,7 @@ function analyzeSources(inputs, runnerInputs = []) {
   }
 
   const topLevelInitializerEdges = [...topLevelInitializerEdgeCounts.entries()].map(([edge, references]) => ({ edge, references }));
-  const topLevelInitializerApplicationEdges = topLevelInitializerReferences.filter(x => x.sourceKind === "application" && !isTestSource(x.toFile));
+  const topLevelInitializerApplicationEdges = topLevelInitializerReferences.filter(x => x.sourceKind === "application" && sourceKindForFile(x.toFile) === "application");
   const topLevelInitializerApplicationFiles = files.map(file => file.path).filter(file => !isTestSource(file));
   const topLevelInitializerComponents = stronglyConnectedComponents(
     topLevelInitializerApplicationFiles,
@@ -917,11 +923,11 @@ function analyzeSources(inputs, runnerInputs = []) {
       parseErrors: parseErrors.length,
       globalDeclarations: globalDeclarations.length,
       mutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const").length,
-      applicationMutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const" && !isTestSource(x.file)).length,
-      testMutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const" && isTestSource(x.file)).length,
+      applicationMutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const" && sourceKindForFile(x.file) === "application").length,
+      testMutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const" && sourceKindForFile(x.file) === "test").length,\n      probeMutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const" && sourceKindForFile(x.file) === "probe").length,
       globalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write").length,
       applicationGlobalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write" && x.sourceKind === "application").length,
-      testGlobalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write" && x.sourceKind === "test").length,
+      testGlobalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write" && x.sourceKind === "test").length,\n      probeGlobalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write" && x.sourceKind === "probe").length,
       globalObjectMemberMutations: globalWrites.filter(x => x.writeKind === "global-object-member-mutation").length,
       memberCallsOnGlobalObjects: memberCalls.length,
       dynamicDispatchSites: dynamicDispatch.length,
@@ -935,25 +941,25 @@ function analyzeSources(inputs, runnerInputs = []) {
       crossFileTopLevelInitializerEdges: topLevelInitializerEdges.length,
       topLevelInitializerCycles: topLevelInitializerCycles.length,
       applicationSourceFiles: applicationFiles.length,
-      testSourceFiles: testFiles.length,
+      testSourceFiles: testFiles.length,\n      probeSourceFiles: probeFiles.length,
       applicationFileDependencyEdges: applicationFileEdges.length,
       testToApplicationFileEdges: testToApplicationEdges.length,
       applicationToTestFileEdges: applicationToTestEdges.length,
-      testToTestFileEdges: testToTestEdges.length,
+      testToTestFileEdges: testToTestEdges.length,\n      probeToApplicationFileEdges: probeToApplicationEdges.length,\n      applicationToProbeFileEdges: applicationToProbeEdges.length,\n      probeToTestFileEdges: probeToTestEdges.length,
       productionStronglyConnectedComponents: productionStronglyConnectedComponents.length,
       schemaTableCount: schemaTables.size,
       tableHelperCalls: tableHelperCalls.length,
       applicationTableHelperCalls: tableHelperCalls.filter(x => x.sourceKind === "application").length,
-      testTableHelperCalls: tableHelperCalls.filter(x => x.sourceKind === "test").length,
+      testTableHelperCalls: tableHelperCalls.filter(x => x.sourceKind === "test").length,\n      probeTableHelperCalls: tableHelperCalls.filter(x => x.sourceKind === "probe").length,
       sheetLookups: sheetLookupCalls.length,
       applicationSheetLookups: sheetLookupCalls.filter(x => x.sourceKind === "application").length,
-      testSheetLookups: sheetLookupCalls.filter(x => x.sourceKind === "test").length,
+      testSheetLookups: sheetLookupCalls.filter(x => x.sourceKind === "test").length,\n      probeSheetLookups: sheetLookupCalls.filter(x => x.sourceKind === "probe").length,
       getRangeCalls: rangeCalls.length,
       applicationGetRangeCalls: rangeCalls.filter(x => x.sourceKind === "application").length,
-      testGetRangeCalls: rangeCalls.filter(x => x.sourceKind === "test").length,
+      testGetRangeCalls: rangeCalls.filter(x => x.sourceKind === "test").length,\n      probeGetRangeCalls: rangeCalls.filter(x => x.sourceKind === "probe").length,
       sheetReadWriteMethodCalls: sheetMethodCalls.length,
       applicationSheetReadWriteMethodCalls: sheetMethodCalls.filter(x => x.sourceKind === "application").length,
-      testSheetReadWriteMethodCalls: sheetMethodCalls.filter(x => x.sourceKind === "test").length,
+      testSheetReadWriteMethodCalls: sheetMethodCalls.filter(x => x.sourceKind === "test").length,\n      probeSheetReadWriteMethodCalls: sheetMethodCalls.filter(x => x.sourceKind === "probe").length,
       sheetReadCalls: sheetMethodCalls.filter(x => x.operation === "read").length,
       sheetWriteOrFormatCalls: sheetMethodCalls.filter(x => x.operation === "write-or-format").length,
       staticA1RangeCalls: rangeCalls.filter(x => x.rangeA1 !== null).length,
@@ -962,7 +968,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       resolvedSheetRangeBindings: sheetRangeBindings.length,
       resolvedRangeOperations: rangeOperationCalls.length,
       applicationServiceCalls: serviceCalls.filter(x => x.sourceKind === "application").length,
-      testServiceCalls: serviceCalls.filter(x => x.sourceKind === "test").length
+      testServiceCalls: serviceCalls.filter(x => x.sourceKind === "test").length,\n      probeServiceCalls: serviceCalls.filter(x => x.sourceKind === "probe").length
     },
     duplicateGlobals,
     globalDeclarations,
@@ -983,7 +989,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       schemaTables: [...schemaTables].sort(),
       tableHelperCalls,
       tableUsage: [...tableUsageCounts.values()].sort((a,b) => b.calls-a.calls),
-      testTableUsage: [...testTableUsageCounts.values()].sort((a,b) => b.calls-a.calls),
+      testTableUsage: [...testTableUsageCounts.values()].sort((a,b) => b.calls-a.calls),\n      probeTableUsage: [...probeTableUsageCounts.values()].sort((a,b) => b.calls-a.calls),
       sheetLookupCalls,
       rangeCalls,
       sheetMethodCalls,
@@ -992,7 +998,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       sheetRangeBindings,
       rangeOperationCalls,
       rangeOperationsBySheet: [...rangeOperationsBySheet.values()].sort((a,b) => b.calls-a.calls),
-      testServiceUsage: [...testServiceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls)
+      testServiceUsage: [...testServiceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls),\n      probeServiceUsage: [...probeServiceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls)
     },
     functionInventory,
     callEdges: edges,
