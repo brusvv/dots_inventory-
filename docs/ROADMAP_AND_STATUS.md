@@ -1185,3 +1185,8 @@ Status is **SOURCE PORTED / CI NOT YET VERIFIED / RUNTIME NOT RUN**. The 18 chan
 Known implementation limitations retained from PR #11: a second correction of the same supply is blocked pending correction-chain source hydration; SC-04 interruption acceptance at every write boundary remains outstanding; the runtime preview probe has not been run against a restored disposable workbook. N-02 fault injection remains deferred and is not authorized by this transplant.
 
 Detailed design: [SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md](research/SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md). Runtime runbook: [SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md](research/SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md).
+
+
+### Follow-up source audit — FIFO history read model (2026-11-30)
+
+Static review found that the product FIFO valuation history read model filtered superseded ledger movements but still passed superseded receipt lots into its in-memory historical replay and did not check the correction/FIFO projection fingerprint. This could produce a historical valuation inconsistent with the correction-aware current stock views. The read model now verifies `fifo_supply_correction_fingerprint` against the committed correction relation map and filters superseded lots through the shared pure helper `di3FilterSupplyCorrectionSupersededLotRows_`. A regression test covers exclusion and non-mutation of the source lot rows. The 7-module stock/FIFO/correction integration set parses successfully after this fix. The regression suite is wired into `run_supply_domain_tests.js`, but has not yet been executed in CI or Apps Script runtime.
