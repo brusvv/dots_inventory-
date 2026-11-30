@@ -76,7 +76,7 @@
 
 Production RC8 и рабочую таблицу не использовать как тестовый полигон. Не выполнять Clean Start, schema migration, restore, FIFO rebuild/replay, складские операции, заказы/возвраты, release publication, PR merge или production deployment без отдельного явного разрешения.
 
-Исполняемый чек-лист: [RC9_WORK_PLAN_CHECKLIST.md](01_project/RC9_WORK_PLAN_CHECKLIST.md).
+Исполняемый чек-лист: [RC9_WORK_PLAN_CHECKLIST.md](RC9_WORK_PLAN_CHECKLIST.md).
 
 ---
 
@@ -121,13 +121,13 @@ Production RC8 и рабочую таблицу не использовать к
 
 **N-02 runtime fault-injection остаётся отложенным по просьбе владельца.** Не запускать без отдельного возобновления.
 
-Полный чек-лист и доказательства: [RC9_WORK_PLAN_CHECKLIST.md](01_project/RC9_WORK_PLAN_CHECKLIST.md).
+Полный чек-лист и доказательства: [RC9_WORK_PLAN_CHECKLIST.md](RC9_WORK_PLAN_CHECKLIST.md).
 
 ---
 
 # Актуальное обновление плана — 28.11.2026
 
-> Этот блок — самая свежая запись и имеет приоритет над более ранними статусами ниже. Полный исполняемый чек-лист вынесен в [RC9_WORK_PLAN_CHECKLIST.md](01_project/RC9_WORK_PLAN_CHECKLIST.md).
+> Этот блок — самая свежая запись и имеет приоритет над более ранними статусами ниже. Полный исполняемый чек-лист вынесен в [RC9_WORK_PLAN_CHECKLIST.md](RC9_WORK_PLAN_CHECKLIST.md).
 
 ## Текущая точка GitHub
 
