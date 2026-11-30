@@ -1912,3 +1912,15 @@ function di3RunFifoIntegrityCheck() {
   return { status: report.ok ? "PASS" : "ISSUES_FOUND", mode: "READ_ONLY", errors: (report.errors || []).length,
     warnings: (report.warnings || []).length, summary: summary };
 }
+
+function di3UpdateFifoRunStatus_(rowNumber, status, committedAt, errorText, allocationCount) {
+  var row = Number(rowNumber);
+  if (!Number.isInteger(row) || row < 2) throw new Error("Некорректный номер FIFO run: " + rowNumber);
+  var sheet = di3GetSheetOrThrow_("FifoAllocationRuns");
+  var current = sheet.getRange(row, 3, 1, 8).getValues()[0];
+  current[0] = String(status || "");
+  current[3] = committedAt || "";
+  if (allocationCount != null) current[5] = Number(allocationCount);
+  current[7] = errorText || "";
+  sheet.getRange(row, 3, 1, 8).setValues([current]);
+}
