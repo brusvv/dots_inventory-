@@ -193,5 +193,9 @@
     "stagingRoots": [
       "staging"
     ]
+  },
+  "limits": {
+    "maxBundleBytes": 1500000,
+    "description": "Internal candidate-bundle size budget in UTF-8 bytes; this is a project policy guard, not a Google Apps Script published quota."
   }
 }
