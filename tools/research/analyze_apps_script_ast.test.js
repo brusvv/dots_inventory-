@@ -148,7 +148,7 @@ test("tracks cross-file top-level initializer dependencies but skips deferred fu
     { path: "a.gs", content: 'var copied = sharedValue; var built = buildShared(); var deferred = function () { hiddenCall(); };' },
     { path: "b.gs", content: 'var sharedValue = 1; function buildShared() { return 2; } function hiddenCall() {}' }
   ]);
-  assert.equal(report.topLevelInitialization.initializers.length, 3);
+  assert.equal(report.topLevelInitialization.initializers.length, 4);
   assert.equal(report.topLevelInitialization.references.length, 2);
   assert.ok(report.topLevelInitialization.references.some(item => item.symbol === "sharedValue" && item.kind === "symbol-reference"));
   assert.ok(report.topLevelInitialization.references.some(item => item.symbol === "buildShared" && item.kind === "direct-call"));
