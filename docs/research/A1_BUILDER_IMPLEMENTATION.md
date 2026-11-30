@@ -219,3 +219,59 @@ The AST analyzer now includes top-level expression statements, static class prop
 The new regression coverage passed (15 AST tests), and the exact-head [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46526748667) and [installation bundle workflow](https://github.com/brusvv/dots_inventory-/actions/runs/46526749270) both passed. The quality-gates workflow uploaded the exact-head AST report artifact. Do not reuse the old A0.8 variable-initializer-only counts as if they covered these newly included constructs; consult that artifact for exact updated counts.
 
 No production `.gs` files, live Apps Script project, Google Sheet, inventory data, or Supply Correction plan were changed. Runtime acceptance remains open.
+
+
+## A1.7 — Bundle integrity, source-map round-trip and size budget
+
+Date: 2026-12-01  
+Accepted builder/test/manifest commit: `c156a7937c431c8b9bb1ecd376565879937b6ef3`.
+
+### Implementation
+
+The candidate builder now performs a post-write verification pass over all three generated outputs:
+
+- Bundle SHA-256, UTF-8 byte count and emitted line count must match `bundle-manifest.json`.
+- The source map and bundle manifest must agree on module count, order, path, source SHA-256 and UTF-8 byte count.
+- Source-map line ranges must be valid, ordered and non-overlapping, with matching BEGIN/END source markers.
+- Reconstructing each source module from its mapped bundle lines must reproduce its exact normalized UTF-8 byte count and SHA-256.
+- Source-map order is checked against the explicit source manifest, not just against the generated bundle manifest.
+
+The builder fails closed if any check fails. The output-size guard is configured in `tools/build/source-manifest.json` as `limits.maxBundleBytes = 1500000`.
+
+### Size-budget interpretation
+
+The 1,500,000-byte value is an internal Dots Inventory engineering budget for the candidate bundle. It is not represented as a Google Apps Script platform quota. The reviewed official [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas), [script project guide](https://developers.google.com/apps-script/guides/projects), and [Apps Script project API overview](https://developers.google.com/apps-script/api/how-tos/manage-projects) do not specify a universal source-code byte cap for an Apps Script project. Actual acceptance must therefore be established separately in a disposable project.
+
+### Regression coverage and CI evidence
+
+The builder test suite now has 10 passing tests, including:
+
+- repeated-build byte-for-byte equality for the bundle, bundle manifest and source map;
+- SHA-256/byte-count/line-count validation;
+- source-map line/hash round-trip validation;
+- configured byte-budget rejection;
+- detection of a bundle modified after generation.
+
+On exact builder/test/manifest commit `c156a7937c431c8b9bb1ecd376565879937b6ef3`:
+
+- [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46528006309) — PASS, including all existing application regression suites.
+- [Package Dots Inventory v4 installation bundle](https://github.com/brusvv/dots_inventory-/actions/runs/46528006183) — PASS.
+
+The candidate artifact reports:
+
+| Property | Value |
+|---|---:|
+| Application modules | 40 |
+| Bundle bytes | 1,111,738 |
+| Internal byte budget | 1,500,000 |
+| Budget used | 74.1% |
+| Remaining budget | 388,262 |
+| Bundle SHA-256 | `68a27d4ea73ff3921bd6eaca40b18a12eb36eb044a4f63db11de0d91bc9aa381` |
+
+An earlier A1.7 CI attempt failed because the verifier's emitted-line-count calculation did not match the builder's existing trailing-line convention. The metadata calculation was corrected and the exact accepted commit above passed all 10 builder tests and the full quality-gates workflow. The failure and correction are retained here rather than omitted.
+
+### Safety and next gate
+
+No production `.gs` source, Google Sheet, deployed Apps Script project, inventory data or Drive backup was changed. No migration, FIFO rebuild, Supply Correction, deployment or release was run. The existing Supply Correction retirement plan remains unchanged.
+
+A1.7 is CI-accepted. A1.8 remains open: import the candidate into a disposable Apps Script project and verify platform acceptance, parse/load behavior, menu/trigger discovery and read-only smoke behavior. Do not treat successful bundle generation as runtime acceptance.
