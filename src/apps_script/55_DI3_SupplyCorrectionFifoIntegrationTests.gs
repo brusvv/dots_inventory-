@@ -469,7 +469,7 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     var replacementLedger = ledger("ZZZ-REPLACEMENT", "P1", 10, receiptAt, receiptAt);
     var dispatchLedger = ["MMM-DISPATCH", "ORDER-OP", "ORDER-EVENT", "P1", "ORDER", "ORDER-1", -10,
       dispatchAt, dispatchAt, "", "", "", 2];
-    var returnLedger = ["RETURN-MOVE", "RETURN-OP", "RETURN-EVENT", "P1", "ORDER_RETURN", "ORDER-1", 2,
+    var returnLedger = ["RETURN-MOVE", "RETURN-OP", "RETURN-EVENT", "P1", "ORDER_RETURN", "ORDER-1", 10,
       returnAt, returnAt, "", "", "", 3];
     var saleLedger = ["SALE-MOVE", "SALE-OP", "SALE-EVENT", "P1", "ORDER", "ORDER-2", -1,
       saleAt, saleAt, "", "", "", 4];
