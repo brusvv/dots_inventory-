@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const crypto = require("node:crypto");
 
 const root = path.resolve(__dirname, "..");
 const sourceDir = path.join(root, "src/apps_script");
@@ -19,6 +20,23 @@ for (const file of files) {
     filename: path.relative(root, file)
   });
 }
+
+// These suites exercise domain logic, not Apps Script services. Supply the
+// minimal deterministic service surface they need instead of mocking Sheets.
+globalThis.Utilities = {
+  DigestAlgorithm: { SHA_256: "SHA-256", SHA_1: "SHA-1" },
+  Charset: { UTF_8: "UTF-8" },
+  getUuid: () => crypto.randomUUID(),
+  computeDigest: (algorithm, value) => Array.from(
+    crypto.createHash(algorithm === "SHA-1" ? "sha1" : "sha256")
+      .update(String(value), "utf8")
+      .digest()
+  ).map((byte) => byte > 127 ? byte - 256 : byte)
+};
+
+// Financial-plan tests assert RUB calculations; reading the workbook Settings
+// sheet is outside this pure domain suite and is intentionally isolated.
+globalThis.di3GetBaseCurrency_ = () => "RUB";
 
 const suites = [
   ["Core foundation", "di3RunCoreFoundationUnitTests"],
