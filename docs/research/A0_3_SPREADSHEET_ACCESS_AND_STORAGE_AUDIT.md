@@ -8,6 +8,8 @@ Status: static storage-access inventory and limited intra-function alias tracing
 
 ## 1. Scope
 
+**Source-role correction:** the A0.3 scan originally counted the D-09 probe among non-test source files. A0.9 reclassifies it separately. The total service-call count remains 211; one `ScriptApp` call is attributed to the probe rather than an application module. Sheet/range counts are unchanged because the probe contains no sheet/range access.
+
 This pass extends the AST analyzer to identify:
 - table names declared in `DI3_TABLE_SCHEMAS`;
 - recognized sheet/table helper calls with literal or symbolic first arguments;
