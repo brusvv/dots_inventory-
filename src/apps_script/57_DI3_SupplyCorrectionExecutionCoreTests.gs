@@ -851,7 +851,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       di3GetActorEmail_ = function () { return "actor@example.test"; };
       di3GetSheetOrThrow_ = function (name) { equal(name, "OperationAttempts"); return fakeSheet; };
       var operation = { values: ["OP-1", "", "SUPPLY_CORRECTION", "", "", "PREPARED"] };
-      throws(function () { di3StartOperationAttempt_(operation); }, /Не удалось однозначно подтвердить запись попытки//);
+      throws(function () { di3StartOperationAttempt_(operation); }, /Не удалось однозначно подтвердить запись попытки/);
       equal(stored.length, 0, "missing attempt append must be detected before handler execution");
 
       persistStart = true;
