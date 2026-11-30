@@ -1394,6 +1394,26 @@ function di3RunStockCoreUnitTests() {
     equal(plan.allocations[0].lot_id, "MMM-OTHER");
   });
 
+
+  test("incremental tail consumes a revalued ORDER_RETURN lot at corrected cost", function () {
+    var returnedAt = "2026-01-02T10:00:00Z";
+    var returnLot = rowLot("RETURN-LOT", "p1", "RETURN-MOVE", 10, 5, "KNOWN", returnedAt);
+    returnLot[3] = "ORDER_RETURN";
+    returnLot[13] = 10;
+    returnLot[14] = 5000;
+    var sale = rowLedger("SALE-AFTER-RETURN", "p1", -1, "2026-01-03T09:00:00Z");
+    var state = [["p1", new Date(returnedAt), new Date(returnedAt), "RETURN-MOVE", 1, 1, 10, new Date()]];
+    var plan = di3BuildFifoTailPlanForProduct_(
+      "p1", [sale], [rowDetail("SALE-AFTER-RETURN", "OUT")],
+      [returnLot], [], state
+    );
+    equal(plan.mode, "INCREMENTAL_TAIL");
+    equal(plan.allocations.length, 1);
+    equal(plan.allocations[0].lot_id, "RETURN-LOT");
+    equal(plan.allocations[0].unit_cost, 5);
+    equal(plan.allocations[0].allocated_cost_minor, 500);
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Stock Core tests failed: " + JSON.stringify(failures));
   return report;
