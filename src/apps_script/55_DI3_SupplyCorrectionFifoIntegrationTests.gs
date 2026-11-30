@@ -555,6 +555,55 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     equal(JSON.stringify(returnLot), sourceBefore, "physical return lot row must remain unchanged");
   });
 
+
+  test("immutable return revaluations are loaded only for committed or exact pending correction operations", function () {
+    var originalRead = di3ReadRowsByColumnValues_;
+    var originalHash = di3BuildOperationPayloadHash_;
+    var calls = [];
+    var record = {
+      return_movement_id: "RETURN-MOVE", return_lot_id: "RETURN-LOT",
+      dispatch_movement_id: "DISPATCH", source_lot_id: "SOURCE-LOT",
+      effective_dispatch_lot_id: "REPLACEMENT-LOT", product_id: "P1",
+      quantity: 2, unit_cost: 5, cost_status: "KNOWN", total_cost_minor: 1000,
+      source_allocation_fingerprint: "ALLOC-FP"
+    };
+    var payload = {
+      supply_id: "S1", return_lot_revaluations: [record],
+      return_lot_revaluation_fingerprint: di3BuildFifoFingerprint_([record])
+    };
+    var committed = ["OP-1", "KEY", "SUPPLY_CORRECTION", "SUPPLY", "S1", "COMMITTED", "HASH-1"];
+    try {
+      di3ReadRowsByColumnValues_ = function (table, column, values) {
+        calls.push({ table: table, column: column, values: values });
+        return [{ values: ["OP-1", JSON.stringify(payload)] }];
+      };
+      di3BuildOperationPayloadHash_ = function (type, value) {
+        return type === "SUPPLY_CORRECTION" && value.supply_id === "S1" ? "HASH-1" : "BAD";
+      };
+      var result = di3ReadSupplyCorrectionReturnLotRevaluations_([committed], "");
+      equal(result.records.length, 1);
+      equal(result.records[0].return_lot_id, "RETURN-LOT");
+      equal(result.fingerprint, di3BuildFifoFingerprint_([record]));
+      equal(calls.length, 1);
+      var pending = committed.slice();
+      pending[5] = "PREPARED";
+      calls = [];
+      var invisible = di3ReadSupplyCorrectionReturnLotRevaluations_([pending], "");
+      equal(invisible.records.length, 0);
+      equal(calls.length, 0);
+      var ownRecovery = di3ReadSupplyCorrectionReturnLotRevaluations_([pending], "OP-1");
+      equal(ownRecovery.records.length, 1);
+      equal(calls.length, 1);
+      payload.return_lot_revaluation_fingerprint = "TAMPERED";
+      throws(function () {
+        di3ReadSupplyCorrectionReturnLotRevaluations_([committed], "");
+      }, /fingerprint mismatch/);
+    } finally {
+      di3ReadRowsByColumnValues_ = originalRead;
+      di3BuildOperationPayloadHash_ = originalHash;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction FIFO integration tests failed: " + JSON.stringify(failed));
   return report;
