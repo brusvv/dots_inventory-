@@ -30,7 +30,7 @@ Tasks:
 Tasks:
 - Introduce Node.js 24 package scripts and locked tooling only where needed.
 - Implement source discovery across nested production directories.
-- Define deterministic dependency/order metadata rather than relying on alphabetical filename order. Until the production SCCs are reduced, use an explicit legacy-compatible load order and keep cycle/layer findings non-blocking.
+- Define deterministic dependency/order metadata rather than relying on alphabetical filename order. Until the production SCCs are reduced, use an explicit legacy-compatible load order, honor the two top-level initializer dependencies from [A0.8](./A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md), and keep function-cycle/layer findings non-blocking.
 - Build the initial Apps Script artifact.
 - Emit module provenance, hashes, and source-to-output mapping.
 - Add duplicate global symbol, unresolved dependency, cycle, forbidden layer dependency, and unexpected-file checks.
