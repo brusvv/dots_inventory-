@@ -1273,3 +1273,15 @@ The source audit added two fail-closed regressions and one preview-state correct
 - The SC-04 execution-core suite now contains 31 cases (previously 29), including the repeated-correction safety gate and terminal preview-state mapping.
 
 Latest source/test commit: fc404715e182cfc63e0330208909bb4eea482314. GitHub Actions results for this exact commit have not yet been independently confirmed. These are source changes/tests only; SC-04 runtime acceptance remains NOT RUN. Repeated corrections remain unsupported, and the production return guard remains enabled. No workbook, Apps Script runtime, Drive backup, schema, supply, stock or FIFO data was changed.
+
+
+### Follow-up source audit — SC-04 and PeriodGuard boundary (2026-11-30)
+
+A recovery audit found that `SUPPLY_CORRECTION` was missing from the operation types that prevent accounting-period close. Because replacement stock movements retain the original receipt `received_at`, allowing a period to close while a correction remained PREPARED/RETRYABLE could let a later recovery rewrite FIFO and historical order COGS inside a closed period. The source now:
+
+- Includes `SUPPLY_CORRECTION` in the PeriodGuard pending-operation blocker for PREPARED, RETRYABLE and QUARANTINED states.
+- Checks the original receipt date with `di3AssertPeriodOpen_()` during read-only preview/initial preparation, before sequence allocation.
+- Rechecks the same boundary on every operation execution/recovery attempt before any correction side effects.
+- Adds two source regressions for pending correction period-close blocking and delegation of the historical receipt date to PeriodGuard.
+
+Exact source/test commit: `a51c311b0d6b5328bdf928bfe735ec7aeca15bc8`; SC-04 execution-core source suite now contains 33 cases (previously 31). CI for this exact commit has not been confirmed: the available GitHub status and workflow-run lookups returned no records. Do not treat the new tests as executed or passed. This is source-level hardening only; no Google Sheets runtime, workbook, supply, stock, FIFO or financial data was touched. Disposable-workbook runtime acceptance remains NOT RUN, the ORDER_RETURN guard remains enabled, and repeated correction remains blocked.
