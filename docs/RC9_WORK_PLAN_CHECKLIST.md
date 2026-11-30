@@ -338,6 +338,8 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Add a read-only correction preview product index that does not allocate public product codes.
 - [x] Add a dedicated supply-domain regression runner and include it in quality gates.
 - [ ] Verify quality gates and release/package pipeline on the exact current branch HEAD.
+- [x] JavaScript parse check: 18/18 changed Apps Script modules parsed successfully (source syntax only; not regression-test or GAS runtime evidence).
+- [ ] Obtain a recorded green GitHub Actions run for the new supply-domain regression runner.
 - [ ] Review exact source diff against the current main baseline; remove unrelated legacy-branch changes.
 - [ ] Run SC-01 source audit on a restored disposable workbook.
 - [ ] Run SC-02/SC-03 relation and candidate FIFO cases on disposable fixtures.
