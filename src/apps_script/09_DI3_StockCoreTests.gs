@@ -1617,13 +1617,29 @@ function di3RunStockCoreUnitTests() {
         if (table === "StockLots") return actualLots.map(function (row) { return row.slice(); });
         throw new Error("Unexpected table " + table);
       };
-      di3AppendFifoReplayEvent_ = function (_context, type) { committed.push(type); };
+      di3AppendFifoReplayEvent_ = function (_context, type) {
+        committed.push(type);
+        event[3] = type;
+      };
       var mismatchRejected = false;
       try { di3CommitFifoReplayEventsForRun_("RUN-1"); }
       catch (error) { mismatchRejected = !!error.di3FifoReplayIntegrity; }
       equal(mismatchRejected, true);
       equal(committed.length, 0);
       event[10] = actualAllocationFingerprint;
+      equal(di3CommitFifoReplayEventsForRun_("RUN-1"), 1);
+      equal(committed.join(","), "COMMITTED");
+      equal(event[3], "COMMITTED");
+
+      // A retry after the event was committed but before the run status was
+      // updated must still validate the active projection, without appending
+      // a second COMMITTED event.
+      actualAllocations = [];
+      var committedProjectionMismatchRejected = false;
+      try { di3CommitFifoReplayEventsForRun_("RUN-1"); }
+      catch (error) { committedProjectionMismatchRejected = !!error.di3FifoReplayIntegrity; }
+      equal(committedProjectionMismatchRejected, true);
+      actualAllocations = [allocation.slice()];
       equal(di3CommitFifoReplayEventsForRun_("RUN-1"), 1);
       equal(committed.join(","), "COMMITTED");
     } finally {
