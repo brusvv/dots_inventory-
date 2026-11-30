@@ -754,9 +754,14 @@ function di3GetSupplyRegisterEffectiveDates_(sheet) {
   rows.forEach(function (row) {
     var supplyId = row[idIndex];
     if (!supplyId) return;
-    result[String(supplyId)] = current14
-      ? { date: row[12] || "", time: String(row[13] || "") }
-      : di3SplitRegisterEffectiveInput_(row[dateIndex] || "");
+    // During a retry-safe refresh, the new target rows are written before stale
+    // trailing rows are cleared. Prefer the first row for duplicate IDs so a
+    // partially completed rewrite keeps the already-refreshed schedule values.
+    if (!Object.prototype.hasOwnProperty.call(result, String(supplyId))) {
+      result[String(supplyId)] = current14
+        ? { date: row[12] || "", time: String(row[13] || "") }
+        : di3SplitRegisterEffectiveInput_(row[dateIndex] || "");
+    }
   });
   return result;
 }
@@ -839,8 +844,9 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
   });
   var oldCount = Math.max(0, sheet.getLastRow() - 3);
   di3EnsureSheetCapacity_(sheet, Math.max(3, 3 + rows.length), DI3_SUPPLY_REGISTER_HEADERS.length);
-  if (oldCount) sheet.getRange(4, 1, oldCount, DI3_SUPPLY_REGISTER_HEADERS.length).clearContent();
   if (rows.length) {
+    // Write the complete target projection first. If the write is interrupted,
+    // old rows remain available to recover the user-entered M:N date/time values.
     sheet.getRange(4, 1, rows.length, DI3_SUPPLY_REGISTER_HEADERS.length).setValues(rows);
     sheet.getRange(4, 1, rows.length, 1).setNumberFormat("dd.mm.yyyy hh:mm");
     sheet.getRange(4, 4, rows.length, 1).setNumberFormat("dd.mm.yyyy");
@@ -861,6 +867,12 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
     sheet.getBandings().forEach(function (banding) { banding.remove(); });
     var emptyFilter = sheet.getFilter();
     if (emptyFilter && typeof emptyFilter.remove === "function") emptyFilter.remove();
+  }
+  // Clear stale trailing rows only after the new target rows are durable. On
+  // retry, the first occurrence of each supply_id is the refreshed row.
+  if (oldCount > rows.length) {
+    sheet.getRange(4 + rows.length, 1, oldCount - rows.length,
+      DI3_SUPPLY_REGISTER_HEADERS.length).clearContent();
   }
   di3SetFrozenRowsSafely_(sheet, 3);
   sheet.hideColumns(12);
