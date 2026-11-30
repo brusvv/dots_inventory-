@@ -54,13 +54,13 @@ These are source/Node/CI results. They do not replace live Apps Script, Google S
 
 **Compared:** `test/d09-runtime-acceptance` ↔ `dev`  
 **D-09 branch HEAD:** `6159f88cb920b849a358c56fce7958442e63cd5f`  
-**dev comparison HEAD:** `afea07665d9ff6e58aaf567bee162650e3d2a71e`  
+**dev comparison HEAD:** `0fe1c8ea955697cd89a20d50820f1c48ccea9b79`  
 **Merge base:** `de241ca842922ea1b9225285af7fbd5a6e79e3ff`
 
 ### Commit topology and PR
 
 - D-09 has **102 branch-only commits** relative to the compared dev HEAD.
-- dev has **192 commits not contained in D-09**.
+- dev has **195 commits not contained in D-09**.
 - The branches are diverged; this is not a fast-forward candidate.
 - PR [#10 — D-09: select a pinned GitHub source branch in the updater](https://github.com/brusvv/dots_inventory-/pull/10) is returned by GitHub search as **closed and unmerged**. Its body still contains historical wording saying Draft/open; do not use that stale body wording as the live PR state.
 - No submitted PR reviews or inline review threads were returned by the review endpoints. The PR has historical discussion comments.
