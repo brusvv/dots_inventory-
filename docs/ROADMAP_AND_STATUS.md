@@ -1400,3 +1400,16 @@ Added regression coverage for the valid PREPARED → COMMITTED event sequence, d
 Exact source/test commit: 853d062837ae189008b120259169ff0d912fcfc9. All three workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46367656584) PASS (syntax 71/71 modules; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply-domain/correction 205/205, including SC-04 execution core 36/36; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46367656560) PASS, and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46367656599) PASS.
 
 Source-level verification only; disposable-workbook runtime acceptance remains NOT RUN. No live workbook or stock/FIFO data was changed.
+### Follow-up source audit — operation registration and attempt journal read-back (2026-11-30)
+
+Closed two more persistence gaps in the shared operation executor:
+
+- di3RegisterPreparedOperation_() now writes OperationPayloads first, reads back exactly one row, compares the complete immutable payload envelope, parses the stored JSON and rechecks its operation payload hash before it appends Operations/PREPARED. It then reads back exactly one complete Operations row and compares every field. A missing/lost payload write therefore cannot create a PREPARED operation with no recoverable payload; an orphan payload remains harmless.
+- di3StartOperationAttempt_() now confirms exactly one complete OperationAttempts/STARTED row before invoking a domain handler. If the append is not visible or the row differs, no business handler is run.
+- di3FinishOperationAttempt_() now reads back and compares the complete finished attempt envelope after its write. A lost or partial journal update is detected; after COMMITTED, the existing best-effort audit policy still prevents an attempt-log failure from downgrading the durable business operation.
+
+Added regressions for lost payload append, lost Operations append, harmless orphan payloads, lost attempt-start append, and lost attempt-finish write. SC-04 execution-core suite increased from 36 to 38 cases.
+
+Exact source/test commit: 5ea02429e7019cf75868d441254b5556da51de51. All three workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46368781590) PASS (syntax 71/71 modules; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply-domain/correction 207/207, including SC-04 execution core 38/38; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46368781528) PASS, and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46368781512) PASS.
+
+Source-level verification only. Disposable-workbook runtime acceptance remains NOT RUN; no live workbook or stock/FIFO data was changed.
