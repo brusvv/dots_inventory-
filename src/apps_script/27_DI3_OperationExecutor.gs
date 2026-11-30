@@ -97,13 +97,18 @@ function di3ReadVerifiedOperationPayload_(operationRecord) {
   if (!operationId || !operationType || !expectedHash) {
     di3QuarantineOperation_(operationRecord, "В Operations отсутствует operation_id, operation_type или payload_hash.");
   }
-  var payloadRecord = di3FindRowByFirstColumn_("OperationPayloads", operationId);
-  if (!payloadRecord) {
-    di3QuarantineOperation_(operationRecord, "Не найден неизменяемый payload операции " + operationId + ".");
+  var payloadRecords = di3ReadRowsByColumnValues_("OperationPayloads", 0, [operationId]);
+  if (!payloadRecords || payloadRecords.length !== 1) {
+    di3QuarantineOperation_(operationRecord, "Не удалось однозначно найти immutable payload операции " + operationId + " (найдено строк: " + (payloadRecords ? payloadRecords.length : 0) + ").");
+  }
+  var payloadRecord = payloadRecords[0];
+  var payloadValues = payloadRecord.values || payloadRecord;
+  if (String(payloadValues[0] || "") !== operationId || payloadValues.length < 2) {
+    di3QuarantineOperation_(operationRecord, "Нарушена структура immutable payload операции " + operationId + ".");
   }
   var payload;
   try {
-    payload = JSON.parse(String(payloadRecord.values[1] || ""));
+    payload = JSON.parse(String(payloadValues[1] || ""));
   } catch (parseError) {
     di3QuarantineOperation_(operationRecord, "Не удалось разобрать payload операции " + operationId + ": " + (parseError.message || String(parseError)));
   }
@@ -151,7 +156,11 @@ function di3RegisterPreparedOperation_(spec) {
   }
   var hashSource = spec.hash_payload || spec.payload;
   var requestedHash = di3BuildOperationPayloadHash_(operationType, hashSource);
-  var existing = di3FindRowByColumnValue_("Operations", 1, idempotencyKey);
+  var existingRows = di3ReadRowsByColumnValues_("Operations", 1, [idempotencyKey]);
+  if (existingRows && existingRows.length > 1) {
+    throw new Error("Ключ идемпотентности встречается в нескольких строках Operations; регистрация и повторное исполнение заблокированы: " + idempotencyKey);
+  }
+  var existing = existingRows && existingRows.length ? existingRows[0] : null;
   if (existing) {
     if (String(existing.values[2]) !== operationType ||
         String(existing.values[3]) !== documentType ||
@@ -444,53 +453,108 @@ function di3ResolveStaleOperationAttempts_(operationTypes, nowValue) {
   var now = nowValue instanceof Date ? nowValue : new Date(nowValue || new Date());
   var policy = di3GetOperationRecoveryPolicy_();
   var operations = di3ReadTableValues_("Operations");
-  var operationMap = Object.create(null);
+  var operationRowsById = Object.create(null);
   operations.forEach(function (row, index) {
-    if (row[0]) operationMap[String(row[0])] = { row_number: index + 2, values: row };
+    var id = String(row[0] || "");
+    if (!id) return;
+    if (!operationRowsById[id]) operationRowsById[id] = [];
+    operationRowsById[id].push({ row_number: index + 2, values: row });
   });
+
   var attemptRows = di3ReadTableValues_("OperationAttempts");
-  var resolved = [], waiting = [];
+  var attemptIds = Object.create(null);
+  var incompleteByOperation = Object.create(null);
   attemptRows.forEach(function (row, index) {
+    var attemptId = String(row[0] || "");
+    if (attemptId) {
+      if (!attemptIds[attemptId]) attemptIds[attemptId] = [];
+      attemptIds[attemptId].push({ row_number: index + 2, values: row });
+    }
     var resultStatus = String(row[8] || "");
     var finishedAt = row[7];
     if (resultStatus !== "STARTED" && finishedAt) return;
     var operationId = String(row[1] || "");
-    var operation = operationMap[operationId];
-    if (!operation || (allowed && !allowed[String(operation.values[2] || "")])) return;
+    if (!operationId) return;
+    if (!incompleteByOperation[operationId]) incompleteByOperation[operationId] = [];
+    incompleteByOperation[operationId].push({ row_number: index + 2, values: row });
+  });
+
+  var duplicateAttemptIds = Object.create(null);
+  Object.keys(attemptIds).forEach(function (id) {
+    if (attemptIds[id].length > 1) {
+      attemptIds[id].forEach(function (record) {
+        var operationId = String(record.values[1] || "");
+        if (operationId) duplicateAttemptIds[operationId] = true;
+      });
+    }
+  });
+
+  var resolved = [], waiting = [];
+  Object.keys(incompleteByOperation).forEach(function (operationId) {
+    var pendingAttempts = incompleteByOperation[operationId];
+    var operationMatches = operationRowsById[operationId] || [];
+    var operationType = operationMatches.length === 1 ? String(operationMatches[0].values[2] || "") : "";
+    if (allowed && operationType && !allowed[operationType]) return;
+
+    if (operationMatches.length !== 1) {
+      waiting.push({ operation_id: operationId, attempt_ids: pendingAttempts.map(function (x) { return String(x.values[0] || ""); }),
+        reason: operationMatches.length ? "DUPLICATE_OPERATION_ID" : "ORPHAN_OPERATION_ATTEMPT" });
+      return;
+    }
+    if (duplicateAttemptIds[operationId]) {
+      waiting.push({ operation_id: operationId, attempt_ids: pendingAttempts.map(function (x) { return String(x.values[0] || ""); }),
+        reason: "DUPLICATE_ATTEMPT_ID" });
+      return;
+    }
+    if (pendingAttempts.length !== 1) {
+      waiting.push({ operation_id: operationId, attempt_ids: pendingAttempts.map(function (x) { return String(x.values[0] || ""); }),
+        reason: "MULTIPLE_INCOMPLETE_ATTEMPTS" });
+      return;
+    }
+
+    var attemptRecord = pendingAttempts[0];
+    var row = attemptRecord.values;
+    var attemptId = String(row[0] || "");
+    if (!attemptId || String(row[3] || "") !== operationType ||
+        !(Number(row[2]) > 0) || ["INITIAL", "RECOVERY"].indexOf(String(row[5] || "")) === -1) {
+      waiting.push({ attempt_id: attemptId, operation_id: operationId, reason: "INVALID_ATTEMPT_ENVELOPE" });
+      return;
+    }
     var startedAt = row[6] instanceof Date ? row[6] : new Date(row[6]);
     if (!Number.isFinite(startedAt.getTime())) {
-      waiting.push({ attempt_id: String(row[0]), operation_id: operationId, reason: "INVALID_STARTED_AT" });
+      waiting.push({ attempt_id: attemptId, operation_id: operationId, reason: "INVALID_STARTED_AT" });
       return;
     }
     var ageMs = now.getTime() - startedAt.getTime();
     if (ageMs < policy.stale_attempt_ms) {
-      waiting.push({ attempt_id: String(row[0]), operation_id: operationId, age_ms: ageMs,
+      waiting.push({ attempt_id: attemptId, operation_id: operationId, age_ms: ageMs,
         stale_after_ms: policy.stale_attempt_ms, reason: "NOT_STALE_YET" });
       return;
     }
-    var attemptRecord = { row_number: index + 2, values: row.slice() };
+
+    var operation = operationMatches[0];
     var currentStatus = String(operation.values[5] || "");
     if (currentStatus === "COMMITTED" || currentStatus === "REJECTED" || currentStatus === "QUARANTINED") {
       var terminalResult = currentStatus === "COMMITTED" ? "AUDIT_INCOMPLETE_AFTER_COMMIT" : "ABANDONED_" + currentStatus;
       di3FinishOperationAttempt_(attemptRecord, terminalResult, new Error("Выполнение прервано до завершения записи журнала попыток; операция уже имеет статус " + currentStatus + "."));
-      resolved.push({ operation_id: operationId, attempt_id: String(row[0]), result: terminalResult, operation_status: currentStatus });
+      resolved.push({ operation_id: operationId, attempt_id: attemptId, result: terminalResult, operation_status: currentStatus });
       return;
     }
     if (DI3_OPERATION_PENDING_STATUSES.indexOf(currentStatus) === -1) {
-      waiting.push({ attempt_id: String(row[0]), operation_id: operationId, reason: "OPERATION_NOT_PENDING", operation_status: currentStatus });
+      waiting.push({ attempt_id: attemptId, operation_id: operationId, reason: "OPERATION_NOT_PENDING", operation_status: currentStatus });
       return;
     }
-    var interruption = new Error("Apps Script не завершил попытку " + String(row[0]) + ". Срок ожидания истёк; разрешено безопасное recovery по неизменяемому payload.");
+
+    var interruption = new Error("Apps Script не завершил попытку " + attemptId + ". Срок ожидания истёк; разрешено безопасное recovery по неизменяемому payload.");
     interruption.di3OperationErrorClass = "EXECUTION_INTERRUPTED";
     di3FinishOperationAttempt_(attemptRecord, "INTERRUPTED", interruption);
     var executionRows = di3GetOperationAttemptExecutionRows_(di3GetOperationAttemptRows_(operationId));
     var nextStatus = executionRows.length >= policy.max_attempts ? "QUARANTINED" : "RETRYABLE";
     di3SetOperationStatus_(operation.row_number, nextStatus, "", di3FormatOperationError_(interruption));
-    resolved.push({ operation_id: operationId, attempt_id: String(row[0]), result: "INTERRUPTED", operation_status: nextStatus });
+    resolved.push({ operation_id: operationId, attempt_id: attemptId, result: "INTERRUPTED", operation_status: nextStatus });
   });
   return { resolved: resolved, waiting: waiting, counts: { resolved: resolved.length, waiting: waiting.length } };
 }
-
 function di3GetOperationErrorClass_(error) {
   if (error && error.di3OperationErrorClass) return String(error.di3OperationErrorClass);
   var message = String(error && error.message ? error.message : error || "");
