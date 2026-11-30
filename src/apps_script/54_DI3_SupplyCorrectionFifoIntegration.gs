@@ -280,3 +280,211 @@ function di3FilterSupplyCorrectionSupersededLotRows_(lotRows, effectiveMap) {
     return !superseded[String(row && row[2] || "")];
   });
 }
+
+
+/**
+ * Build immutable, one-to-one cost revaluation records for committed ORDER_RETURN
+ * lots. The dispatch allocation is taken from the candidate replay (Pass A);
+ * the original return payload and physical StockLots rows are read-only inputs.
+ *
+ * A return line currently represents one complete dispatch allocation. If a
+ * future partial-return workflow is introduced, its proportional minor-unit
+ * allocation contract must be designed separately rather than guessed here.
+ */
+function di3BuildSupplyCorrectionReturnLotRevaluations_(
+  returnLines, returnLotRows, candidateAllocations, effectiveLotRows
+) {
+  var lotsByMovement = Object.create(null);
+  (returnLotRows || []).forEach(function (row) {
+    var movementId = String(row && row[2] || "");
+    if (!movementId) throw new Error("ORDER_RETURN revaluation: StockLots row has no source_movement_id.");
+    if (lotsByMovement[movementId]) throw new Error("ORDER_RETURN revaluation: duplicate return lot for movement " + movementId + ".");
+    lotsByMovement[movementId] = row;
+  });
+
+  var effectiveLotsByRoot = Object.create(null);
+  (effectiveLotRows || []).forEach(function (row) {
+    var lotId = String(row && row[0] || "");
+    var rootLotId = String(row && (row._di3FifoOrderLotId || row[0]) || "");
+    if (!lotId || !rootLotId) throw new Error("ORDER_RETURN revaluation: effective FIFO lot identity is incomplete.");
+    if (!effectiveLotsByRoot[rootLotId]) effectiveLotsByRoot[rootLotId] = [];
+    effectiveLotsByRoot[rootLotId].push(row);
+  });
+
+  var allocationsByDispatch = Object.create(null);
+  (candidateAllocations || []).forEach(function (allocation) {
+    if (String(allocation && allocation.allocation_type || "") !== "CONSUME") return;
+    var movementId = String(allocation.movement_id || "");
+    if (!movementId) throw new Error("ORDER_RETURN revaluation: candidate allocation has no movement_id.");
+    if (!allocationsByDispatch[movementId]) allocationsByDispatch[movementId] = [];
+    allocationsByDispatch[movementId].push(allocation);
+  });
+
+  var seenMovements = Object.create(null), seenLots = Object.create(null);
+  var records = (returnLines || []).map(function (line) {
+    var returnMovementId = String(line && line.movement_id || "");
+    var returnLotId = String(line && line.lot_id || "");
+    var dispatchMovementId = String(line && line.original_dispatch_movement_id || "");
+    var sourceLotId = String(line && line.source_lot_id || "");
+    var productId = String(line && line.product_id || "");
+    var quantity = Number(line && line.quantity);
+    if (!returnMovementId || !returnLotId || !dispatchMovementId || !sourceLotId ||
+        !productId || !Number.isSafeInteger(quantity) || quantity <= 0 ||
+        seenMovements[returnMovementId] || seenLots[returnLotId]) {
+      throw new Error("ORDER_RETURN revaluation: malformed or duplicate immutable return line.");
+    }
+    seenMovements[returnMovementId] = true;
+    seenLots[returnLotId] = true;
+
+    var returnLot = lotsByMovement[returnMovementId];
+    if (!returnLot || String(returnLot[0]) !== returnLotId ||
+        String(returnLot[1]) !== productId || String(returnLot[3]) !== "ORDER_RETURN" ||
+        Number(returnLot[8]) !== quantity) {
+      throw new Error("ORDER_RETURN revaluation: persisted return lot does not match immutable line " + returnMovementId + ".");
+    }
+
+    var effectiveLots = effectiveLotsByRoot[sourceLotId] || [];
+    if (effectiveLots.length !== 1) {
+      throw new Error("ORDER_RETURN revaluation: source lot " + sourceLotId +
+        " resolves to " + effectiveLots.length + " effective FIFO lots; one-to-one mapping is required.");
+    }
+    var effectiveLot = effectiveLots[0];
+    if (String(effectiveLot[1]) !== productId) {
+      throw new Error("ORDER_RETURN revaluation: effective source lot product mismatch for " + sourceLotId + ".");
+    }
+
+    var dispatchAllocations = (allocationsByDispatch[dispatchMovementId] || []).filter(function (allocation) {
+      return String(allocation.lot_id || "") === String(effectiveLot[0]) &&
+        String(allocation.product_id || "") === productId;
+    });
+    if (dispatchAllocations.length !== 1) {
+      throw new Error("ORDER_RETURN revaluation: dispatch " + dispatchMovementId +
+        " has " + dispatchAllocations.length + " candidate allocations for source root " + sourceLotId + ".");
+    }
+    var allocation = dispatchAllocations[0];
+    if (Number(allocation.quantity) !== quantity) {
+      throw new Error("ORDER_RETURN revaluation: dispatch allocation quantity differs from immutable returned quantity for " + returnMovementId + ".");
+    }
+
+    // The original dispatch must precede the return under the same canonical
+    // effective_at → recorded_at → movement_id ordering used by FIFO replay.
+    var dispatchEffective = new Date(allocation.effective_at).getTime();
+    var returnEffective = new Date(returnLot[6]).getTime();
+    var dispatchRecorded = new Date(allocation.recorded_at).getTime();
+    var returnRecorded = new Date(returnLot[7]).getTime();
+    if (!Number.isFinite(dispatchEffective) || !Number.isFinite(returnEffective) ||
+        !Number.isFinite(dispatchRecorded) || !Number.isFinite(returnRecorded)) {
+      throw new Error("ORDER_RETURN revaluation: invalid dispatch/return timestamps for " + returnMovementId + ".");
+    }
+    var chronology = dispatchEffective - returnEffective ||
+      dispatchRecorded - returnRecorded ||
+      dispatchMovementId.localeCompare(returnMovementId);
+    if (chronology >= 0) {
+      throw new Error("ORDER_RETURN revaluation: original dispatch does not precede return in canonical FIFO order for " + returnMovementId + ".");
+    }
+
+    var costStatus = String(allocation.cost_status || "");
+    if (["KNOWN", "FREE", "UNKNOWN"].indexOf(costStatus) < 0) {
+      throw new Error("ORDER_RETURN revaluation: unsupported candidate cost status for " + returnMovementId + ".");
+    }
+    var totalCostMinor = allocation.allocated_cost_minor == null || allocation.allocated_cost_minor === ""
+      ? null : Number(allocation.allocated_cost_minor);
+    if (costStatus === "UNKNOWN") {
+      if (totalCostMinor != null) throw new Error("ORDER_RETURN revaluation: UNKNOWN allocation unexpectedly has a monetary value.");
+    } else if (!Number.isSafeInteger(totalCostMinor) || totalCostMinor < 0) {
+      throw new Error("ORDER_RETURN revaluation: KNOWN/FREE allocation has invalid allocated_cost_minor.");
+    }
+    var unitCost = costStatus === "UNKNOWN" ? null :
+      (costStatus === "FREE" ? 0 : Number(allocation.unit_cost));
+    if (costStatus === "KNOWN" && (!Number.isFinite(unitCost) || unitCost < 0)) {
+      throw new Error("ORDER_RETURN revaluation: KNOWN allocation has invalid unit_cost.");
+    }
+    if (costStatus === "FREE" && totalCostMinor !== 0) {
+      throw new Error("ORDER_RETURN revaluation: FREE allocation must have zero total cost.");
+    }
+
+    var sourceAllocation = {
+      movement_id: dispatchMovementId,
+      lot_id: String(effectiveLot[0]),
+      fifo_order_lot_id: sourceLotId,
+      product_id: productId,
+      quantity: quantity,
+      unit_cost: unitCost,
+      cost_status: costStatus,
+      allocated_cost_minor: totalCostMinor,
+      effective_at: new Date(allocation.effective_at).toISOString(),
+      recorded_at: new Date(allocation.recorded_at).toISOString()
+    };
+    return {
+      return_movement_id: returnMovementId,
+      return_lot_id: returnLotId,
+      dispatch_movement_id: dispatchMovementId,
+      source_lot_id: sourceLotId,
+      effective_dispatch_lot_id: String(effectiveLot[0]),
+      product_id: productId,
+      quantity: quantity,
+      unit_cost: unitCost,
+      cost_status: costStatus,
+      total_cost_minor: totalCostMinor,
+      source_allocation_fingerprint: di3BuildFifoFingerprint_(sourceAllocation)
+    };
+  });
+  records.sort(function (a, b) {
+    return String(a.return_lot_id).localeCompare(String(b.return_lot_id));
+  });
+  return {
+    records: records,
+    fingerprint: di3BuildFifoFingerprint_(records)
+  };
+}
+
+/** Apply a verified return-lot valuation overlay to cloned FIFO lot rows only. */
+function di3ApplySupplyCorrectionReturnLotValuations_(lotRows, revaluationRecords) {
+  var byLotId = Object.create(null);
+  (revaluationRecords || []).forEach(function (record) {
+    var lotId = String(record && record.return_lot_id || "");
+    if (!lotId || byLotId[lotId]) {
+      throw new Error("ORDER_RETURN revaluation overlay: empty or duplicate return_lot_id.");
+    }
+    byLotId[lotId] = record;
+  });
+  var seen = Object.create(null);
+  var result = (lotRows || []).map(function (row) {
+    var copy = row.slice();
+    if (row._di3RowNumber != null) copy._di3RowNumber = row._di3RowNumber;
+    var record = byLotId[String(row[0] || "")];
+    if (!record) return copy;
+    var lotId = String(row[0]);
+    if (seen[lotId]) throw new Error("ORDER_RETURN revaluation overlay: duplicate physical lot " + lotId + ".");
+    seen[lotId] = true;
+    if (String(row[2]) !== String(record.return_movement_id) ||
+        String(row[3]) !== "ORDER_RETURN" ||
+        String(row[1]) !== String(record.product_id) ||
+        Number(row[8]) !== Number(record.quantity)) {
+      throw new Error("ORDER_RETURN revaluation overlay: lot identity/quantity mismatch for " + lotId + ".");
+    }
+    var status = String(record.cost_status || "");
+    if (["KNOWN", "FREE", "UNKNOWN"].indexOf(status) < 0) {
+      throw new Error("ORDER_RETURN revaluation overlay: unsupported cost status for " + lotId + ".");
+    }
+    if (status === "KNOWN" &&
+        (!Number.isFinite(Number(record.unit_cost)) || Number(record.unit_cost) < 0 ||
+         !Number.isSafeInteger(Number(record.total_cost_minor)) || Number(record.total_cost_minor) < 0)) {
+      throw new Error("ORDER_RETURN revaluation overlay: invalid KNOWN valuation for " + lotId + ".");
+    }
+    if (status === "FREE" && Number(record.total_cost_minor) !== 0) {
+      throw new Error("ORDER_RETURN revaluation overlay: FREE lot must have zero total cost.");
+    }
+    if (status === "UNKNOWN" && record.total_cost_minor != null) {
+      throw new Error("ORDER_RETURN revaluation overlay: UNKNOWN lot must not have total cost.");
+    }
+    copy[9] = status === "UNKNOWN" ? "" : Number(record.unit_cost);
+    copy[10] = status;
+    copy[14] = record.total_cost_minor == null ? "" : Number(record.total_cost_minor);
+    return copy;
+  });
+  Object.keys(byLotId).forEach(function (lotId) {
+    if (!seen[lotId]) throw new Error("ORDER_RETURN revaluation overlay: target lot " + lotId + " is absent from FIFO snapshot.");
+  });
+  return result;
+}
