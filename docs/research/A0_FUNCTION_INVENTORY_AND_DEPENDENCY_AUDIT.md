@@ -29,7 +29,7 @@ The most important architectural risk is not file count. It is the number of cro
 The initial regex inventory has now been superseded by a parser-based pass. A TypeScript Compiler API analyzer was added under `tools/research/`, with its own pinned parser dependency and unit tests. CI runs it against every `.gs` file under `src/apps_script`.
 
 Verified AST result on commit `25abb833297e0302e31b1f469117118b6b794738`:
-- 48 Apps Script files parsed (36 production-oriented files and 12 files whose names identify them as tests);
+- 48 Apps Script files parsed (35 application candidates, 12 files whose names identify them as tests, and one D-09 runtime probe);
 - 758 top-level symbols and 758 unique global names;
 - 2,791 direct identifier-call edges, of which 1,743 cross file boundaries;
 - 0 duplicate top-level global names;
