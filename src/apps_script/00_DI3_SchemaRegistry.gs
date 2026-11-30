@@ -140,6 +140,14 @@ function di3MakeUuid_() {
   return Utilities.getUuid();
 }
 
+function di3FindRowByFirstColumn_(sheetName, key) {
+  return di3ReadRowByColumnValue_(sheetName, 0, key);
+}
+
+function di3FindRowByColumnValue_(sheetName, columnIndexZeroBased, value) {
+  return di3ReadRowByColumnValue_(sheetName, columnIndexZeroBased, value);
+}
+
 function di3GetSpreadsheet_() {
   return SpreadsheetApp.getActiveSpreadsheet();
 }
