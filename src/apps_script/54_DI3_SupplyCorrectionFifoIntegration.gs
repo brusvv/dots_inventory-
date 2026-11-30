@@ -538,6 +538,7 @@ function di3BuildSupplyCorrectionReturnLotRevaluations_(
       recorded_at: new Date(allocation.recorded_at).toISOString()
     };
     return {
+      return_operation_id: String(line.return_operation_id || ""),
       return_movement_id: returnMovementId,
       return_lot_id: returnLotId,
       dispatch_movement_id: dispatchMovementId,
