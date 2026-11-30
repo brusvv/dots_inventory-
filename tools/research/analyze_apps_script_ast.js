@@ -262,7 +262,14 @@ function main() {
       "Duplicate global names: " + report.totals.duplicateGlobalNames,
       "Callback references: " + report.totals.callbackReferences,
       "Unresolved callback references: " + report.totals.unresolvedCallbackReferences,
-      "Parse errors: " + report.totals.parseErrors
+      "Unresolved direct call names: " + report.unresolvedDirectCalls.length,
+      "Parse errors: " + report.totals.parseErrors,
+      "",
+      "Top cross-file dependencies:",
+      ...(report.fileDependencies.slice(0, 15).map(item => "  " + item.edge + ": " + item.calls)),
+      "",
+      "Most frequent unresolved direct calls (often platform APIs or dynamic/local calls; manual classification required):",
+      ...(report.unresolvedDirectCalls.slice(0, 15).map(item => "  " + item.name + ": " + item.count))
     ].join("\n") + "\n");
   } else throw new Error("Unsupported format: " + args.format);
   if (report.totals.parseErrors) process.exitCode = 1;
