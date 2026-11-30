@@ -293,6 +293,7 @@ function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operatio
     }, 0);
     var createdAt = new Date();
     var rowsToAppend = [];
+    var expectedByKey = Object.create(null);
     relations.forEach(function (relation) {
       var metadata = di3ValidateSupplyCorrectionRelationMetadata_({
         relation_id: String(relation.relation_id || ""),
@@ -313,6 +314,7 @@ function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operatio
         ? detailsByRelationId[metadata.relation_id] : (relation.details || {});
       var detailsJson = JSON.stringify(details);
       if (detailsJson.length > 45000) throw new Error("SupplyCorrectionEvents.details_json превышает безопасный размер ячейки.");
+      expectedByKey[key] = { metadata: metadata, details_json: detailsJson };
       if (existingByKey[key]) {
         var prior = existingByKey[key];
         var priorMetadata = di3SupplyCorrectionRelationMetadata_(prior);
@@ -333,6 +335,35 @@ function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operatio
       ]);
     });
     if (rowsToAppend.length) di3AppendTableRows_("SupplyCorrectionEvents", rowsToAppend);
+
+    // Confirm every requested event after append. If a batch write was partial,
+    // this throws before the operation advances; retry will preserve existing
+    // events and append only missing relation/event pairs.
+    var verifiedRows = di3ReadRowsByColumnValues_("SupplyCorrectionEvents", 1, relationIds);
+    var verifiedByKey = Object.create(null);
+    verifiedRows.forEach(function (match) {
+      var row = match.values;
+      var key = [String(row[1]), String(row[3]), String(row[6])].join("|");
+      if (verifiedByKey[key]) throw new Error("SupplyCorrectionEvents: повторяется событие после записи " + key + ".");
+      verifiedByKey[key] = row;
+    });
+    Object.keys(expectedByKey).forEach(function (key) {
+      var row = verifiedByKey[key], expected = expectedByKey[key];
+      if (!row) throw new Error("SupplyCorrectionEvents: не подтверждена запись " + key + ".");
+      if (JSON.stringify(di3SupplyCorrectionRelationMetadata_(row)) !== JSON.stringify(expected.metadata) ||
+          String(row[16] || "") !== expected.details_json) {
+        throw new Error("SupplyCorrectionEvents: записанное событие " + key + " отличается от immutable payload.");
+      }
+    });
+    var verifiedSequences = di3ReadTableColumnValues_("SupplyCorrectionEvents", 5);
+    var sequenceIndex = Object.create(null);
+    verifiedSequences.forEach(function (value) {
+      var sequence = Number(value);
+      if (!Number.isSafeInteger(sequence) || sequence <= 0 || sequenceIndex[sequence]) {
+        throw new Error("SupplyCorrectionEvents: после записи обнаружен пустой, некорректный или повторный event_sequence.");
+      }
+      sequenceIndex[sequence] = true;
+    });
     return { appended: rowsToAppend.length, skipped_existing: relations.length - rowsToAppend.length };
   });
 }
