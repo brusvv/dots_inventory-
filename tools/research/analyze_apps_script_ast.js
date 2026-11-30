@@ -520,7 +520,7 @@ function analyzeSources(inputs, runnerInputs = []) {
   const applicationToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "test");
   const testToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "test" && edge.toKind === "test");
   const productionComponents = stronglyConnectedComponents(applicationFiles, applicationFileEdges.map(edge => ({ from: edge.from, to: edge.to })));
-  const productionCycles = productionComponents.filter(component =>
+  const productionStronglyConnectedComponents = productionComponents.filter(component =>
     component.length > 1 || applicationFileEdges.some(edge => edge.from === component[0] && edge.to === component[0])
   );
 
@@ -818,7 +818,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       testToApplicationFileEdges: testToApplicationEdges.length,
       applicationToTestFileEdges: applicationToTestEdges.length,
       testToTestFileEdges: testToTestEdges.length,
-      productionFileCycles: productionCycles.length,
+      productionStronglyConnectedComponents: productionStronglyConnectedComponents.length,
       schemaTableCount: schemaTables.size,
       tableHelperCalls: tableHelperCalls.length,
       applicationTableHelperCalls: tableHelperCalls.filter(x => x.sourceKind === "application").length,
@@ -876,7 +876,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       testToApplicationEdges,
       applicationToTestEdges,
       testToTestEdges,
-      productionCycles
+      productionStronglyConnectedComponents
     },
     callbackReferences,
     unresolvedDirectCalls: [...unresolvedCalls.values()].sort((a,b) => b.count-a.count),
@@ -1060,8 +1060,8 @@ function main() {
       "Test -> application file edges: " + report.totals.testToApplicationFileEdges,
       "Application -> test file edges: " + report.totals.applicationToTestFileEdges,
       "Test -> test file edges: " + report.totals.testToTestFileEdges,
-      "Production file dependency cycles: " + report.totals.productionFileCycles,
-      ...report.dependencyGraph.productionCycles.map((cycle, index) => "  Cycle " + (index + 1) + ": " + cycle.join(" <-> ")),
+      "Production strongly connected components (size > 1): " + report.totals.productionStronglyConnectedComponents,
+      ...report.dependencyGraph.productionStronglyConnectedComponents.map((component, index) => "  SCC " + (index + 1) + " (" + component.length + " files): " + component.join(", ")),
       "Top production file dependencies:",
       ...report.dependencyGraph.applicationFileEdges.slice().sort((a,b) => b.calls-a.calls).slice(0,20).map(edge => "  " + edge.from + " -> " + edge.to + ": " + edge.calls),
       "Mutable global bindings (var/let/function-expression): " + report.totals.mutableGlobalBindings,
