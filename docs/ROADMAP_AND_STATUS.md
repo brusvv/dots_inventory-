@@ -1462,3 +1462,19 @@ Added a runtime-independent regression around the shared lock helper itself. The
 The System Safety UX suite increased from 40 to 41 cases. Exact source/test commit: 6c87ba4beeddb3a83aaad6973462a7512a536973. All three workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46371577983) PASS (syntax 71/71; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply domain/correction 215/215; SC-04 46/46; historical supply 12/12; catalog/order UX 19/19; System Safety UX 41/41; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46371577906) PASS, and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46371577922) PASS.
 
 This remains source/test verification. The separate two-session ScriptLock runtime probe has not been run against a disposable Google Sheets workbook; no live workbook or inventory data was changed.
+
+
+### Follow-up source audit — C-06 ScriptLock probe marker race (2026-11-30)
+
+The two-session ScriptLock probe had a diagnostic race: Session A intentionally leaves its Script Properties marker in place briefly after releasing ScriptLock so it can perform token-checked cleanup. Session B could acquire the lock during that interval but see the still-present marker and incorrectly report `OVERLAP_DETECTED`.
+
+- [x] Add a marker-state helper that validates probe identity, token, timestamp and age.
+- [x] Treat any marker with `release_requested_at_ms` as no longer active; Session A writes this field before releasing ScriptLock.
+- [x] Add regression cases for active, release-requested, expired, wrong-probe and malformed markers.
+- [x] Pure helper checks executed locally: 5/5 PASS.
+- [x] Source commits: [probe fix `056d79e`](https://github.com/brusvv/dots_inventory-/commit/056d79e375a9cc212da0c61cdbdd77618f464ec9), [regression `37b6bf0`](https://github.com/brusvv/dots_inventory-/commit/37b6bf0f81e7b0914afd6d1d286f1bc16aad79fa).
+- [ ] Confirm full Apps Script quality-gates workflow on the exact updated branch HEAD.
+- [ ] Run the two-session probe on a disposable restored workbook; verify both the 25-second contention path and the 5–15-second acquire-after-release path.
+- [ ] Keep live workbook and inventory data untouched.
+
+This change only affects the temporary diagnostic probe and its source regression. It does not change the production ScriptLock helper or any business data. The real two-session runtime test remains NOT RUN.
