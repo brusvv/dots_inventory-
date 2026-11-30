@@ -285,6 +285,43 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     } finally { di3BuildOperationPayloadHash_ = originalHash; }
   });
 
+  test("return guard blocks PREPARED and RETRYABLE returns of affected source lots", function () {
+    var sourceLines = [{ movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }];
+    var payload = { order_id: "ORDER-1", lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1 }] };
+    var item = ["ITEM-1", "ORDER-1", 1, "P1", "Product", 1, 10, 10, 0, 0, "UNKNOWN", "DISPATCH-1"];
+    var originalHash = di3BuildOperationPayloadHash_;
+    try {
+      di3BuildOperationPayloadHash_ = function () { return "HASH-1"; };
+      ["PREPARED", "RETRYABLE"].forEach(function (status) {
+        var operation = ["RETURN-OP-1", "ORDER_RETURN:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", status, "HASH-1"];
+        var report = di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, [{ values: operation }],
+          [{ values: ["RETURN-OP-1", JSON.stringify(payload)] }], [], [], [{ values: item }]);
+        equal(report.status, "BLOCKED");
+        equal(report.conflicts[0].operation_status, status);
+      });
+    } finally { di3BuildOperationPayloadHash_ = originalHash; }
+  });
+
+  test("return guard permits REJECTED return only when it has no persisted stock rows", function () {
+    var sourceLines = [{ movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }];
+    var operation = ["RETURN-OP-1", "ORDER_RETURN:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "REJECTED", "HASH-1"];
+    var payload = { order_id: "ORDER-1", lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1 }] };
+    var item = ["ITEM-1", "ORDER-1", 1, "P1", "Product", 1, 10, 10, 0, 0, "UNKNOWN", "DISPATCH-1"];
+    var originalHash = di3BuildOperationPayloadHash_;
+    try {
+      di3BuildOperationPayloadHash_ = function () { return "HASH-1"; };
+      var report = di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, [{ values: operation }],
+        [{ values: ["RETURN-OP-1", JSON.stringify(payload)] }], [], [], [{ values: item }]);
+      equal(report.status, "READY");
+      throws(function () {
+        di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, [{ values: operation }],
+          [{ values: ["RETURN-OP-1", JSON.stringify(payload)] }],
+          [{ values: ["RETURN-MOVE-1", "RETURN-OP-1", "KEY", "P1", "ORDER_RETURN", "ORDER-1", 1] }], [],
+          [{ values: item }]);
+      }, /non-COMMITTED ORDER_RETURN/);
+    } finally { di3BuildOperationPayloadHash_ = originalHash; }
+  });
+
   test("return guard validates operation status, document identity and immutable payload hash", function () {
     var sourceLines = [{ movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }];
     var operation = ["RETURN-OP-1", "ORDER_RETURN:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "PREPARED", "HASH-1"];
