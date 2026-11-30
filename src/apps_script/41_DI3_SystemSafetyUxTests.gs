@@ -819,6 +819,64 @@ function di3RunSystemSafetyUxUnitTests() {
     includes(di3GetSpreadsheetBackupSnapshot_.toString(), "spreadsheet.getSheets()");
   });
 
+
+  test("F-14 ScriptLock helper serializes nested work, flushes before release and releases after errors", function () {
+    var originalGetScriptLock = LockService.getScriptLock;
+    var originalFlush = SpreadsheetApp.flush;
+    var originalDepth = DI3_SCRIPT_LOCK_DEPTH_;
+    var events = [];
+    try {
+      DI3_SCRIPT_LOCK_DEPTH_ = 0;
+      LockService.getScriptLock = function () {
+        events.push("getScriptLock");
+        return {
+          tryLock: function (timeout) { events.push("tryLock:" + timeout); return true; },
+          releaseLock: function () { events.push("releaseLock"); }
+        };
+      };
+      SpreadsheetApp.flush = function () { events.push("flush"); };
+
+      di3WithLock_(function () {
+        events.push("outer");
+        di3WithLock_(function () { events.push("inner"); });
+      });
+      equal(events.join("|"), "getScriptLock|tryLock:20000|outer|inner|flush|releaseLock",
+        "nested work must reuse one lock and flush before releasing it");
+
+      events = [];
+      var caught = null;
+      try {
+        di3WithLock_(function () { events.push("throw"); throw new Error("expected callback failure"); });
+      } catch (error) { caught = error; }
+      equal(!!caught, true, "callback errors must propagate");
+      equal(events.join("|"), "getScriptLock|tryLock:20000|throw|flush|releaseLock",
+        "flush and release must still happen after callback failure");
+      equal(DI3_SCRIPT_LOCK_DEPTH_, 0, "lock depth must reset after errors");
+
+      events = [];
+      LockService.getScriptLock = function () {
+        events.push("getScriptLock");
+        return {
+          tryLock: function (timeout) { events.push("tryLock:" + timeout); return false; },
+          releaseLock: function () { events.push("releaseLock"); }
+        };
+      };
+      var callbackRan = false;
+      caught = null;
+      try { di3WithLock_(function () { callbackRan = true; }); }
+      catch (error) { caught = error; }
+      equal(!!caught, true, "lock contention must fail closed");
+      equal(callbackRan, false, "business callback must not run without the lock");
+      equal(events.join("|"), "getScriptLock|tryLock:20000",
+        "failed acquisition must not flush or release an unacquired lock");
+      equal(DI3_SCRIPT_LOCK_DEPTH_, 0, "lock depth must remain clear after acquisition failure");
+    } finally {
+      LockService.getScriptLock = originalGetScriptLock;
+      SpreadsheetApp.flush = originalFlush;
+      DI3_SCRIPT_LOCK_DEPTH_ = originalDepth;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("System Safety UX tests failed: " + JSON.stringify(failed));
   return report;
