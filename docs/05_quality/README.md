@@ -10,7 +10,7 @@ This section indexes test strategy, executable test entry points, acceptance pla
 
 - [F19_FIFO_REPLAY_RECOVERY_TESTS.md](test-plans/F19_FIFO_REPLAY_RECOVERY_TESTS.md) — FIFO replay/recovery regression scenarios.
 
-Executable tests remain in `src/apps_script/`, `tools/` or `runtime/probes/`. Add future plans here only when there is a concrete scenario and link each plan to its actual runner or runtime probe.
+Executable tests remain in `src/apps_script/`, `tools/` or `runtime/probes/`. The `run_core_domain_tests.js` runner covers the previously uninvoked pure suites in modules 05, 13, 14 and 37; `run_historical_supply_batch_import_tests.js` validates the separate read-only staging fixture. Add future plans here only when there is a concrete scenario and link each plan to its actual runner or runtime probe.
 
 ## Audits — `audits/`
 
@@ -19,7 +19,7 @@ Executable tests remain in `src/apps_script/`, `tools/` or `runtime/probes/`. Ad
 
 ## Local Node runners (`tools/`)
 
-`run_fifo_replay_tests.js`, `run_order_domain_tests.js`, `run_historical_supply_tests.js`, `run_supply_workspace_ux_tests.js`, `run_catalog_order_ux_tests.js`, `run_system_safety_ux_tests.js`, `run_warehouse_dashboard_tests.js`, `run_finance_schema_tests.js`, `run_github_deployment_manager_tests.js`, `test_github_branch_tree_preflight.js`, `test_release_manifest.js`, `test_release_tag_policy.sh`, `test_project_docs.js`, `check_syntax.sh`.
+`run_core_domain_tests.js`, `run_fifo_replay_tests.js`, `run_order_domain_tests.js`, `run_historical_supply_tests.js`, `run_historical_supply_batch_import_tests.js`, `run_supply_workspace_ux_tests.js`, `run_catalog_order_ux_tests.js`, `run_system_safety_ux_tests.js`, `run_warehouse_dashboard_tests.js`, `run_finance_schema_tests.js`, `run_github_deployment_manager_tests.js`, `test_github_branch_tree_preflight.js`, `test_release_manifest.js`, `test_release_tag_policy.sh`, `test_project_docs.js`, `check_syntax.sh`.
 
 ## Apps Script test modules (`src/apps_script/`)
 
