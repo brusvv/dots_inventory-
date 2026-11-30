@@ -1222,11 +1222,13 @@ function di3RunStockCoreUnitTests() {
         equal(key, "fifo_ledger_sequence_cursor");
         return saved;
       };
+      dropWrite = true;
       var missingZeroWasRejected = false;
       try { di3SetFifoLedgerSequenceCursor_(0); }
       catch (error) { missingZeroWasRejected = !!error.di3FifoReplayIntegrity; }
       equal(missingZeroWasRejected, true);
 
+      dropWrite = false;
       di3SetFifoLedgerSequenceCursor_(17);
       equal(saved, 17);
 
