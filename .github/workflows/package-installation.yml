@@ -37,6 +37,12 @@ jobs:
     steps:
       - name: Checkout exact branch commit
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install shared tooling dependencies
+        run: npm install --prefix tools --ignore-scripts --no-audit --no-fund --package-lock=false
       - name: Validate Project Docs packager
         run: node --check tools/build_project_docs.js && node tools/test_project_docs.js
       - name: Build curated Project Docs
@@ -46,6 +52,8 @@ jobs:
           SOURCE_BRANCH: ${{ github.ref_name }}
           SOURCE_COMMIT: ${{ github.sha }}
         run: node tools/build_project_docs.js
+      - name: Build production-only Apps Script candidate
+        run: node tools/build/build_apps_script.js --manifest tools/build/source-manifest.json --out-dir dist/apps-script
       - name: Assemble installation bundle
         env:
           SOURCE_BRANCH: ${{ github.ref_name }}
@@ -58,44 +66,48 @@ jobs:
             exit 1
           fi
           ROOT="DotsInventory_v4_install"
-          mkdir -p "$ROOT/Apps_Script" "$ROOT/Runtime_Probes" "$ROOT/Project_Docs" "$ROOT/QA_Tools"
-          cp src/apps_script/*.gs "$ROOT/Apps_Script/"
+          mkdir -p "$ROOT/Apps_Script" "$ROOT/Runtime_Probes/Installer_Fixtures" "$ROOT/Project_Docs" "$ROOT/QA_Tools/Apps_Script_Tests"
+          cp -R dist/apps-script/. "$ROOT/Apps_Script/"
+          find src/apps_script -type f \( -name '*Tests.gs' -o -name '*Test.gs' \) -exec cp {} "$ROOT/QA_Tools/Apps_Script_Tests/" \;
+          cp src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs "$ROOT/Runtime_Probes/Installer_Fixtures/"
           cp -R runtime/probes/. "$ROOT/Runtime_Probes/"
           cp README.md "$ROOT/README_SOURCE.md"
           cp -R dist/project-docs/. "$ROOT/Project_Docs/"
           cp -R tools/. "$ROOT/QA_Tools/"
           cat > "$ROOT/INSTALLATION_RU.txt" <<'EOF'
-          DOTS INVENTORY v4 — ПАКЕТ ИСХОДНИКОВ ДЛЯ УСТАНОВКИ
+          DOTS INVENTORY v4 — ПАКЕТ КАНДИДАТА ИСХОДНИКОВ ДЛЯ УСТАНОВКИ
           
           Состав:
-          - Apps_Script/ — .gs модули текущей ветки feature/github-preview-releases.
+          - Apps_Script/ — production-only candidate bundle: DI3_Bundle.gs, bundle-manifest.json и source-map.json. Собран из 35 application-модулей.
+          - QA_Tools/Apps_Script_Tests/ — 12 Apps Script тестовых модулей. НЕ копировать в production Apps Script проект.
+          - QA_Tools/ — локальные проверки, AST-аудит, builder и Node regression runners.
+          - Runtime_Probes/ — runtime probes и отдельный D-09 Installer_Fixtures/ файл. НЕ копировать в production проект.
           - Project_Docs/ — отобранная документация проекта, индекс и отдельные SHA-256 контрольные суммы. Это справочные материалы, не Apps Script payload.
-          - Runtime_Probes/ — временные диагностические/приёмочные пробы. НЕ загружать как штатные модули приложения и не запускать на рабочей таблице.
-          - QA_Tools/ — локальные проверки и Node regression runners.
           - README_SOURCE.md — README исходного репозитория.
           
-          ВАЖНО: это пакет исходников, а не готовый clasp-проект. В нём намеренно отсутствуют appsscript.json и .clasp.json:
+          ВАЖНО: DI3_Bundle.gs — детерминированный candidate bundle, а не подтверждённый production-релиз. Его размер и runtime-поведение ещё нужно проверить на отдельном disposable Apps Script проекте. Это пакет исходников, а не готовый clasp-проект. В нём намеренно отсутствуют appsscript.json и .clasp.json:
           Script ID и манифест должны быть взяты из фактического Apps Script проекта; выдумывать их нельзя.
           
-          Установка:
-          1. Создай отдельную тестовую Google Sheets таблицу или восстанови тестовую копию.
+          Установка кандидата:
+          1. Создай отдельную тестовую Google Sheets таблицу и привязанный к ней Apps Script проект. Не используй рабочую таблицу.
           2. Сделай и проверь резервную копию тестовой таблицы.
           3. Открой Apps Script проект, привязанный к тестовой таблице.
-          4. Создай/замени .gs файлы из Apps_Script/, сохраняя точные имена. Не удаляй существующий модуль только из-за пропуска номера в последовательности.
-          5. Сохрани фактический appsscript.json. Его timeZone должен быть Europe/Moscow — как DI3_APP_CONFIG.TIME_ZONE в 00_DI3_AppConfig.gs.
-          6. Сохрани проект, перезагрузи таблицу и сначала выполни только read-only di3DryRunInstallation().
-          7. Проверь результат Dry Run и только затем отдельно планируй разрешённую установку на чистой тестовой книге.
+          4. Скопируй только Apps_Script/DI3_Bundle.gs как один .gs файл. QA_Tools/Apps_Script_Tests и Runtime_Probes в обычный проект не загружай.
+          5. Сохрани фактический appsscript.json. Его timeZone должен быть Europe/Moscow — как в исходном DI3_APP_CONFIG.
+          6. Сохрани проект, перезагрузи таблицу и сначала выполни только read-only di3DryRunInstallation(), если этот entrypoint присутствует в candidate bundle.
+          7. Проверь размер файла, ошибки загрузки/парсинга, Dry Run и только затем отдельно планируй runtime-приёмку на чистой тестовой книге.
           
           КРИТИЧЕСКИ ВАЖНО:
           - НЕ устанавливать и не мигрировать этим пакетом действующую RC8/рабочую таблицу.
           - Целевая чистая схема этой ветки — v4. У неё 13-колоночный StockLedger с sequence-последовательностью; существующий RC8 12-колоночный StockLedger несовместим без отдельной миграции, которая не входит в этот пакет.
           - Замена кода сама по себе НЕ означает запуск Clean Start, импорта, миграции схемы, восстановления, перестройки FIFO или складских операций.
-          - Не запускать Runtime_Probes на рабочей таблице. Часть проб изменяет тестовые данные или удерживает ScriptLock; см. Project_Docs/INDEX_RU.md и соответствующую спецификацию пробы.
+          - Не загружать QA_Tools/Apps_Script_Tests и Runtime_Probes в обычный production Apps Script проект.
+          - D-09 fixture нужен только для отдельной проверки installer lifecycle; не включать его в обычный production bundle.
           - Project_Docs не входит в release-manifest.json и никогда не передаётся updater как код.
           - Кодовые CI-тесты не заменяют runtime-приёмку в Google Sheets.
           
           Конфигурация часового пояса в исходниках: Europe/Moscow.
-          Текущая ветка: ${SOURCE_BRANCH}.
+          Текущая ветка: \${SOURCE_BRANCH}.
           EOF
           find "$ROOT" -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > "$ROOT/SHA256SUMS.txt"
           zip -qr "DotsInventory_v4_install.zip" "$ROOT"
