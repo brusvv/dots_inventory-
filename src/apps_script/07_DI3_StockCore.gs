@@ -946,6 +946,19 @@ function di3SetOperationStatus_(operationRowNumber, status, committedAt, errorTe
   current[3] = committedAt || "";
   current[4] = errorText || "";
   sheet.getRange(rowNumber, 6, 1, 6).setValues([current]);
+
+  // The operation status is the durable recovery/commit gate for every stock
+  // domain handler. A successful setValues acknowledgement is not proof that
+  // the row was persisted; never report COMMITTED (or another transition)
+  // until the complete status envelope can be read back unchanged.
+  var persisted = sheet.getRange(rowNumber, 6, 1, 6).getValues()[0];
+  function normalize(value) {
+    return value instanceof Date ? value.toISOString() : value;
+  }
+  if (!persisted || persisted.length !== current.length ||
+      JSON.stringify(persisted.map(normalize)) !== JSON.stringify(current.map(normalize))) {
+    throw new Error("Operations: не удалось подтвердить сохранение status envelope для строки " + rowNumber + ".");
+  }
 }
 
 function di3BuildManualMovementCommand_(command) {
