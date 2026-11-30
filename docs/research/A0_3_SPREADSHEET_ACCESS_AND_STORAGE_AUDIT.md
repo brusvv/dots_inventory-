@@ -24,10 +24,10 @@ The scan covers all 48 `.gs` files in `src/apps_script`: 35 application candidat
 
 | Metric | Total | Application source | Test source | Runtime probe |
 |---|---:|---:|---:|
-| Recognized table-helper call sites | 365 | 359 | 6 |
-| `getSheetByName` calls | 118 | 118 | 0 |
-| `getRange` calls | 1,005 | 1,005 | 0 |
-| Common sheet read/write/format method calls | 1,482 | 1,482 | 0 |
+| Recognized table-helper call sites | 365 | 359 | 6 | 0 |
+| `getSheetByName` calls | 118 | 118 | 0 | 0 |
+| `getRange` calls | 1,005 | 1,005 | 0 | 0 |
+| Common sheet read/write/format method calls | 1,482 | 1,482 | 0 | 0 |
 | Apps Script service calls | 211 | 210 | 0 | 1 |
 
 Among the 1,005 `getRange` calls:
