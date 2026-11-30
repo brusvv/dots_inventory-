@@ -123,7 +123,12 @@ function di3FifoEventCompare_(a, b) {
   if (byEffective) return byEffective;
   var byRecorded = di3ToMillis_(a.recorded_at) - di3ToMillis_(b.recorded_at);
   if (byRecorded) return byRecorded;
-  return String(a.movement_id).localeCompare(String(b.movement_id));
+  // A correction replacement inherits the original receipt's FIFO tie-break
+  // identity. Its new immutable movement_id must not move it across events
+  // sharing the exact same effective_at/recorded_at timestamps.
+  var aOrderId = String(a.fifo_order_movement_id || a.movement_id);
+  var bOrderId = String(b.fifo_order_movement_id || b.movement_id);
+  return aOrderId.localeCompare(bOrderId);
 }
 
 function di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows) {
@@ -147,7 +152,8 @@ function di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows)
       throw new Error("Неверный тип или знак движения " + row[0] + ".");
     }
     var event = {
-      movement_id: String(row[0]), product_id: String(productId), movement_type: type,
+      movement_id: String(row[0]), fifo_order_movement_id: String(row._di3FifoOrderMovementId || row[0]),
+      product_id: String(productId), movement_type: type,
       quantity: Math.abs(delta), effective_at: di3ToDate_(row[7], "StockLedger.effective_at"),
       recorded_at: di3ToDate_(row[8], "StockLedger.recorded_at"), row_number: Number(row._di3RowNumber || index + 2)
     };
