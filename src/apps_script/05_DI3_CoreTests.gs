@@ -87,7 +87,13 @@ function di3RunCoreFoundationUnitTests() {
     equal(converted.getTime(), source.getTime());
     equal(di3ToMillis_(source), source.getTime());
     equal(di3ToMillis_("not-a-date"), 0);
-    throws(function () { di3ToDate_("not-a-date", "Дата"); }, /некорректная дата/);
+    var invalidDateRejected = false;
+    try {
+      di3ToDate_("not-a-date", "Дата");
+    } catch (error) {
+      invalidDateRejected = /некорректная дата/.test(String(error));
+    }
+    truthy(invalidDateRejected, "di3ToDate_ must reject invalid input");
   });
 
   test("existing-workbook schema migrations require the explicit setup coordinator", function () {
