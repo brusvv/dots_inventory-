@@ -76,7 +76,7 @@
 
 Production RC8 и рабочую таблицу не использовать как тестовый полигон. Не выполнять Clean Start, schema migration, restore, FIFO rebuild/replay, складские операции, заказы/возвраты, release publication, PR merge или production deployment без отдельного явного разрешения.
 
-Исполняемый чек-лист: [RC9_WORK_PLAN_CHECKLIST.md](./RC9_WORK_PLAN_CHECKLIST.md).
+Исполняемый чек-лист: [RC9_WORK_PLAN_CHECKLIST.md](01_project/RC9_WORK_PLAN_CHECKLIST.md).
 
 ---
 
@@ -121,13 +121,13 @@ Production RC8 и рабочую таблицу не использовать к
 
 **N-02 runtime fault-injection остаётся отложенным по просьбе владельца.** Не запускать без отдельного возобновления.
 
-Полный чек-лист и доказательства: [RC9_WORK_PLAN_CHECKLIST.md](./RC9_WORK_PLAN_CHECKLIST.md).
+Полный чек-лист и доказательства: [RC9_WORK_PLAN_CHECKLIST.md](01_project/RC9_WORK_PLAN_CHECKLIST.md).
 
 ---
 
 # Актуальное обновление плана — 28.11.2026
 
-> Этот блок — самая свежая запись и имеет приоритет над более ранними статусами ниже. Полный исполняемый чек-лист вынесен в [RC9_WORK_PLAN_CHECKLIST.md](./RC9_WORK_PLAN_CHECKLIST.md).
+> Этот блок — самая свежая запись и имеет приоритет над более ранними статусами ниже. Полный исполняемый чек-лист вынесен в [RC9_WORK_PLAN_CHECKLIST.md](01_project/RC9_WORK_PLAN_CHECKLIST.md).
 
 ## Текущая точка GitHub
 
@@ -481,7 +481,7 @@ Source CI никогда не заменяет runtime acceptance. Любой м
 
 ## D-07 runtime acceptance — runbook prepared, execution blocked — 26.11.2026
 
-- Added [docs/GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md) with isolated-test-project prerequisites, D-03/D-04/D-05/D-06 happy path, negative/fault-injection scenarios, PASS/FAIL criteria and an evidence log template.
+- Added [docs/../04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md](../04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md) with isolated-test-project prerequisites, D-03/D-04/D-05/D-06 happy path, negative/fault-injection scenarios, PASS/FAIL criteria and an evidence log template.
 - The runbook explicitly requires a restored disposable Google Sheets copy and a separate bound Apps Script Script ID. Production RC8 and `main` remain out of scope.
 - Current repository state has no published GitHub Releases, and PR #2–#5 remain unmerged. D-07 cannot execute its release-backed happy path until the release chain is separately reviewed/merged and an annotated stable tag is intentionally published.
 - D-07 status remains **BLOCKED / NOT RUN**. Documentation is not runtime acceptance and does not change that gate.
@@ -1185,7 +1185,7 @@ Status is **SOURCE PORTED / FULL CI PASS / RUNTIME NOT RUN**. The 18 Apps Script
 
 Known limitations: a second correction of the same supply remains blocked pending correction-chain source hydration; SC-04 interruption acceptance at every write boundary remains outstanding; the runtime preview probe has not been run against a restored disposable workbook. The ORDER_RETURN interaction now has a source-level fail-closed guard: correction preview/execution scans hash-verified immutable ORDER_RETURN payloads, validates order-item/dispatch identity and linked ledger/detail rows, and blocks if an affected source lot is already returned or referenced by a nonterminal return operation (including PREPARED/RETRYABLE) before operation registration or writes. REJECTED operations are ignored only when no stock rows exist. This avoids stale return-lot valuation without parsing notes or mutating history. Revaluation of existing return lots remains unsupported, and the guard still requires disposable-workbook runtime acceptance. A return created after correction must separately be verified to use corrected active dispatch allocations. N-02 fault injection remains deferred and is not authorized by this transplant.
 
-Detailed design: [SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md](research/SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md). Runtime runbook: [SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md](research/SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md).
+Detailed design: [SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md](../03_workstreams/supplies/SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md). Runtime runbook: [SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md](../03_workstreams/supplies/SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md).
 
 
 ### Follow-up source audit — FIFO history read model (2026-11-30)

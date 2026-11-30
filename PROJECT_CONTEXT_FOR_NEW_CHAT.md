@@ -5,8 +5,8 @@
 **Working branch:** `feature/github-preview-releases`  
 **Branch HEAD when this handoff was prepared:** `ee00d8f9571273b7a33b2afeabce6d796bf96b54`  
 **Main:** currently aligned with Preview at the same commit.  
-**Primary execution plan:** [`docs/RC9_WORK_PLAN_CHECKLIST.md`](docs/RC9_WORK_PLAN_CHECKLIST.md)  
-**Current project status / historical decision log:** [`docs/ROADMAP_AND_STATUS.md`](docs/ROADMAP_AND_STATUS.md)
+**Primary execution plan:** [`docs/01_project/RC9_WORK_PLAN_CHECKLIST.md`](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)  
+**Current project status / historical decision log:** [`docs/01_project/ROADMAP_AND_STATUS.md`](docs/01_project/ROADMAP_AND_STATUS.md)
 
 > Treat the repository source at the current branch HEAD as authoritative. Before changing anything, inspect the exact source modules and current tests. The roadmap contains historical entries; use its latest dated summary and the executable RC9 checklist for current status. Never promote an old test result or old HEAD to current evidence.
 
@@ -23,12 +23,12 @@ The code includes domain logic, repositories, forms/workspaces, menus, operation
 ## 2. Repository layout and source-of-truth
 
 - `src/apps_script/` — Apps Script `.gs` source modules. This is the source to inspect for application behavior.
-- `runtime/probes/` — temporary diagnostic/runtime probes. Treat each probe according to its safety label in `docs/RUNTIME_PROBES.md`; some are mutating or hold ScriptLock.
+- `runtime/probes/` — temporary diagnostic/runtime probes. Treat each probe according to its safety label in `docs/04_platform/runtime/RUNTIME_PROBES.md`; some are mutating or hold ScriptLock.
 - `tools/` — Node test runners, syntax checks, release-contract checks, packaging and audit tooling.
-- `docs/ROADMAP_AND_STATUS.md` — status summary and chronological project history.
-- `docs/RC9_WORK_PLAN_CHECKLIST.md` — executable acceptance checklist. Do not mark an item complete without the stated evidence.
-- `docs/GITHUB_RELEASE_PIPELINE.md` — release channels, manifest and deployment-manager design.
-- `docs/GITHUB_RUNTIME_ACCEPTANCE.md`, `docs/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md`, `docs/INSTALLATION_AND_RUNTIME_ACCEPTANCE.md` — runtime and updater acceptance requirements.
+- `docs/01_project/ROADMAP_AND_STATUS.md` — status summary and chronological project history.
+- `docs/01_project/RC9_WORK_PLAN_CHECKLIST.md` — executable acceptance checklist. Do not mark an item complete without the stated evidence.
+- `docs/04_platform/github_updater/GITHUB_RELEASE_PIPELINE.md` — release channels, manifest and deployment-manager design.
+- `docs/04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md`, `docs/04_platform/github_updater/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md`, `docs/04_platform/runtime/INSTALLATION_AND_RUNTIME_ACCEPTANCE.md` — runtime and updater acceptance requirements.
 - `reports/` — provenance, source inventory, static validation and checksums.
 
 There is intentionally no repository `appsscript.json` or `.clasp.json`. Do not fabricate a manifest, Script ID, clasp binding or OAuth scopes. The target Apps Script project's actual manifest must be preserved and inspected in the target project.
@@ -100,7 +100,7 @@ These entries are checklist evidence for that environment, not permission for fu
 
 ## 7. Functional application work — current known open points
 
-Use the exact item status in `docs/RC9_WORK_PLAN_CHECKLIST.md`; do not re-derive completion from source existence alone.
+Use the exact item status in `docs/01_project/RC9_WORK_PLAN_CHECKLIST.md`; do not re-derive completion from source existence alone.
 
 Known points carried forward:
 - Supply Workspace: UX-01–06 partially accepted by user; one duplicate-product-identity case was outstanding in the earlier acceptance record. UX-07–10 dialogs and full supply lifecycle/edit/cancel scenarios still require runtime evidence.
@@ -123,7 +123,7 @@ Known points carried forward:
 
 ## 9. Suggested first prompt for a new chat
 
-"Прочитай корневой `PROJECT_CONTEXT_FOR_NEW_CHAT.md`, `README.md`, затем актуальную сводку в `docs/ROADMAP_AND_STATUS.md` и исполняемый `docs/RC9_WORK_PLAN_CHECKLIST.md`. Проверь текущий HEAD и точные исходники перед выводами. Сначала дай короткий статус по RC9, GitHub Updater (UPD-01–07/N11), Dots beta 4/R0, Supply, Dashboard и N-03. Не выполняй миграции, Clean Start, restore, FIFO rebuild/replay, операции с заказами/поставками/складом, production actions или публикацию релиза без отдельного явного разрешения. N-02 не возобновляй без команды."
+"Прочитай корневой `PROJECT_CONTEXT_FOR_NEW_CHAT.md`, `README.md`, затем актуальную сводку в `docs/01_project/ROADMAP_AND_STATUS.md` и исполняемый `docs/01_project/RC9_WORK_PLAN_CHECKLIST.md`. Проверь текущий HEAD и точные исходники перед выводами. Сначала дай короткий статус по RC9, GitHub Updater (UPD-01–07/N11), Dots beta 4/R0, Supply, Dashboard и N-03. Не выполняй миграции, Clean Start, restore, FIFO rebuild/replay, операции с заказами/поставками/складом, production actions или публикацию релиза без отдельного явного разрешения. N-02 не возобновляй без команды."
 
 ---
  

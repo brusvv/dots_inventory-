@@ -2,8 +2,8 @@
 
 **Repository branch:** `feature/github-preview-releases`  
 **Handoff:** [PROJECT_CONTEXT_FOR_NEW_CHAT.md](PROJECT_CONTEXT_FOR_NEW_CHAT.md)  
-**Current roadmap/status:** [docs/ROADMAP_AND_STATUS.md](docs/ROADMAP_AND_STATUS.md)  
-**Executable acceptance checklist:** [docs/RC9_WORK_PLAN_CHECKLIST.md](docs/RC9_WORK_PLAN_CHECKLIST.md)
+**Current roadmap/status:** [docs/01_project/ROADMAP_AND_STATUS.md](docs/01_project/ROADMAP_AND_STATUS.md)  
+**Executable acceptance checklist:** [docs/01_project/RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)
 
 Dots Inventory is a Google Sheets + Google Apps Script application for product catalogue, purchasing/supplies, stock, FIFO costing, orders, returns and finance. This repository is the source snapshot for current v4 / RC9 work. Inspect `src/apps_script/` before making changes.
 
@@ -18,7 +18,7 @@ Dots Inventory is a Google Sheets + Google Apps Script application for product c
 ## Repository layout
 
 - `src/apps_script/` — Apps Script source modules.
-- `runtime/probes/` — temporary runtime probes. Read [RUNTIME_PROBES.md](docs/RUNTIME_PROBES.md) before using any probe; some are mutating or hold ScriptLock.
+- `runtime/probes/` — temporary runtime probes. Read [RUNTIME_PROBES.md](docs/04_platform/runtime/RUNTIME_PROBES.md) before using any probe; some are mutating or hold ScriptLock.
 - `tools/` — local syntax checks, Node regression runners, release validation and packaging.
 - `docs/` — roadmap, acceptance plans, architecture and patch history.
 - `reports/` — source provenance, inventories, checksums and static-validation evidence.
@@ -27,7 +27,7 @@ Dots Inventory is a Google Sheets + Google Apps Script application for product c
 
 The updater supports read-only startup, branch selection pinned to an immutable commit, Git tree/source integrity preflight, read-only Preview, separately confirmed installation, verified Drive source backup and source rollback.
 
-The source audit dated 2026-11-29 is complete, but D-03–D-07 live Apps Script / Drive runtime acceptance remains **OPEN** (UPD-04, P0 release gate). Source/Node CI does not prove live Apps Script or Drive behavior. Outstanding updater items are UPD-01 through UPD-07; N11 lock-contention acceptance is partial. Details and evidence are in [ROADMAP_AND_STATUS.md](docs/ROADMAP_AND_STATUS.md) and [RC9_WORK_PLAN_CHECKLIST.md](docs/RC9_WORK_PLAN_CHECKLIST.md).
+The source audit dated 2026-11-29 is complete, but D-03–D-07 live Apps Script / Drive runtime acceptance remains **OPEN** (UPD-04, P0 release gate). Source/Node CI does not prove live Apps Script or Drive behavior. Outstanding updater items are UPD-01 through UPD-07; N11 lock-contention acceptance is partial. Details and evidence are in [ROADMAP_AND_STATUS.md](docs/01_project/ROADMAP_AND_STATUS.md) and [RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md).
 
 Preview is for a disposable restored test project/workbook and separate Script ID. Do not install Preview into production. Installation does not itself run schema migration, setup, FIFO rebuild, stock/order operations or update deployments.
 
@@ -56,7 +56,7 @@ These are local source/Node checks. They do not emulate Google Sheets rendering,
 4. Never directly rewrite historical `StockLedger`, `StockLots`, committed operation payloads or FIFO projections.
 5. Preserve the target project's actual `appsscript.json`; verify its timezone and OAuth scopes instead of synthesizing a manifest.
 6. Keep source audit, CI, Node tests, Apps Script runtime tests and live acceptance as distinct evidence classes.
-7. Follow the checkbox semantics in `docs/RC9_WORK_PLAN_CHECKLIST.md`; do not mark work complete without evidence.
+7. Follow the checkbox semantics in `docs/01_project/RC9_WORK_PLAN_CHECKLIST.md`; do not mark work complete without evidence.
 8. N-02 runtime fault injection is deferred by the owner and must not be run unless explicitly resumed.
 
 ## Domain notes
@@ -68,4 +68,4 @@ These are local source/Node checks. They do not emulate Google Sheets rendering,
 
 ## First read
 
-Start with [PROJECT_CONTEXT_FOR_NEW_CHAT.md](PROJECT_CONTEXT_FOR_NEW_CHAT.md), then [ROADMAP_AND_STATUS.md](docs/ROADMAP_AND_STATUS.md) and [RC9_WORK_PLAN_CHECKLIST.md](docs/RC9_WORK_PLAN_CHECKLIST.md). Always check the current branch HEAD before treating this README's dated snapshot as current.
+Start with [PROJECT_CONTEXT_FOR_NEW_CHAT.md](PROJECT_CONTEXT_FOR_NEW_CHAT.md), then [ROADMAP_AND_STATUS.md](docs/01_project/ROADMAP_AND_STATUS.md) and [RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md). Always check the current branch HEAD before treating this README's dated snapshot as current.
