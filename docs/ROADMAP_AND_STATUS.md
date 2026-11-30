@@ -1175,6 +1175,7 @@ Current source changes in this branch:
 - Added correction modules 48–61, including source audit, append-only relation journal, candidate FIFO preview/integration, staged correction operation, PackVariants reconciliation and read-only all-sheet runtime probe.
 - Added `SupplyCorrectionEvents` to the schema registry.
 - Registered `SUPPLY_CORRECTION` in the shared operation handler and pending-stock-operation classification.
+- Added `SUPPLY_CORRECTION` to the confirmed batch recovery command; recovery results now expose a separate `supply_corrections` section. This closes a source-level gap where pending corrections blocked stock reads/operations but were omitted from the normal recovery dispatch.
 - Integrated correction-aware effective FIFO snapshots/full replay and filtered superseded source movements from stock valuation/dashboard/history views.
 - Added `tools/run_supply_domain_tests.js` and wired it into the Apps Script quality-gates workflow.
 - Added the implementation specification and disposable-workbook runtime acceptance runbook under `docs/research/`.
@@ -1190,3 +1191,7 @@ Detailed design: [SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md](research/SUPPLY_CORR
 ### Follow-up source audit — FIFO history read model (2026-11-30)
 
 Static review found that the product FIFO valuation history read model filtered superseded ledger movements but still passed superseded receipt lots into its in-memory historical replay and did not check the correction/FIFO projection fingerprint. This could produce a historical valuation inconsistent with the correction-aware current stock views. The read model now verifies `fifo_supply_correction_fingerprint` against the committed correction relation map and filters superseded lots through the shared pure helper `di3FilterSupplyCorrectionSupersededLotRows_`. A regression test covers exclusion and non-mutation of the source lot rows. The 7-module stock/FIFO/correction integration set parses successfully after this fix. The regression suite is wired into `run_supply_domain_tests.js`, but has not yet been executed in CI or Apps Script runtime.
+
+### Follow-up source audit — correction recovery dispatch (2026-11-30)
+
+Static review found that `SUPPLY_CORRECTION` was registered and classified as a pending stock operation, but the confirmed `di3RecoverAllPendingOperations()` command did not dispatch it to `di3RecoverPreparedOperations_`. A correction interrupted after operation registration could therefore block normal stock reads/operations without appearing in the command's recovery results. The command now resumes `SUPPLY_CORRECTION` through the shared immutable-payload executor, returns a dedicated `supply_corrections` result section, and names supply corrections in its confirmation text. A structural regression test covers the dispatch and result field. Syntax parsing passed for both changed Apps Script modules; GitHub Actions regression execution and disposable-workbook recovery acceptance remain pending. No operation was executed.
