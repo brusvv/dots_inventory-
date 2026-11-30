@@ -1,0 +1,113 @@
+# A1 — Deterministic Apps Script candidate builder (initial implementation)
+
+Date: 2026-11-30  
+Repository: `brusvv/dots_inventory-`  
+Branch: `feature/apps-script-modular-architecture`  
+Base `dev` commit: `695bd1536adacdeac5aef46a4a447aea8cc4481e`  
+Status: builder skeleton implemented; candidate build and package workflow pass CI; disposable Apps Script runtime acceptance remains open.
+
+## 1. Implemented files
+
+- `tools/package.json` — shared pinned TypeScript 5.8.3 dependency for research and build tools.
+- `tools/build/source-manifest.json` — explicit legacy source manifest with 35 application modules and two top-level initializer dependencies.
+- `tools/build/build_apps_script.js` — deterministic bundle builder.
+- `tools/build/build_apps_script.test.js` — builder regression tests.
+- `tools/build/README.md` — local usage and transition constraints.
+- `.github/workflows/quality-gates.yml` — tests and builds the candidate artifact.
+- `.github/workflows/package-installation.yml` — packages the production candidate separately from Apps Script tests and the D-09 probe.
+- `.gitignore` — ignores generated `dist/` output.
+- Removed the now-redundant `tools/research/package.json`; tooling dependencies are shared from `tools/package.json`.
+
+No production `.gs` file was moved or edited in this stage.
+
+## 2. Source manifest
+
+The manifest currently contains exactly 35 application candidates. It explicitly excludes:
+- 12 Apps Script test modules (file names ending in `Tests.gs`);
+- `47_DI3_GitHubInstallLifecycleProbe.gs` (D-09 runtime fixture);
+- `runtime/probes/`;
+- `staging/`.
+
+The source set is checked against the repository tree. If a new `.gs` file appears in `src/apps_script` and is not classified in the manifest/exclusions, the build fails rather than silently omitting it.
+
+The manifest uses `legacy-explicit` order. The function dependency graph still contains two production SCCs, so this first builder does not attempt to topologically sort functions/files. It does validate the two acyclic top-level initializer constraints:
+
+1. `00_DI3_AppConfig.gs` before `29_DI3_SettingsRepository.gs`;
+2. `11_DI3_SupplyDomain.gs` before `36_DI3_SupplyFullEdit.gs`.
+
+## 3. Builder validation
+
+Before emitting the bundle, the builder:
+- checks the manifest format, expected module count, roles, duplicate paths and source-root containment;
+- verifies that the manifest exactly matches the current production source set;
+- parses all included modules using the TypeScript Compiler API;
+- rejects syntax errors and duplicate top-level global names;
+- compares actual top-level initializer dependencies with the explicit manifest;
+- rejects top-level initializer cycles and incorrect module order;
+- hashes each normalized source module and the final bundle with SHA-256;
+- writes a source map with bundle line ranges.
+
+The builder intentionally does not enforce function-call SCCs or strict layer rules yet. Those remain warnings/design constraints until the first cycle-breaking extractions are implemented.
+
+## 4. CI verification
+
+### Quality gates
+
+[GitHub Actions run 46518662222](https://github.com/brusvv/dots_inventory-/actions/runs/46518662222) passed:
+- Apps Script syntax checks;
+- AST analyzer tests and full source graph;
+- seven bundle-builder regression tests;
+- candidate bundle generation and artifact upload;
+- all existing snapshot, catalog, supply, FIFO, order, warehouse, finance, and system-safety Node regression suites.
+
+### Candidate bundle
+
+The CI candidate contains 35 application modules:
+
+| Property | Value |
+|---|---:|
+| Bundle file | `DI3_Bundle.gs` |
+| Size | 1,110,129 bytes |
+| SHA-256 | `6b6f1216c2f2f142db3c8e562bf98181535bf462c314f5cc754193179f5a71d2` |
+| Initializer dependencies | 2 |
+
+The candidate, bundle manifest and source map are uploaded as the `di3-apps-script-candidate` artifact in the quality-gates run.
+
+### Installation package
+
+[GitHub Actions run 46518662332](https://github.com/brusvv/dots_inventory-/actions/runs/46518662332) passed and produced the `DotsInventory-v4-installation` ZIP artifact.
+
+The package now separates:
+- `Apps_Script/` — production-only candidate bundle and its manifest/source map;
+- `QA_Tools/Apps_Script_Tests/` — 12 Apps Script test modules;
+- `Runtime_Probes/Installer_Fixtures/` — D-09 lifecycle fixture;
+- `Runtime_Probes/` — other runtime probes;
+- `QA_Tools/` — Node tooling and runners.
+
+The package workflow is being hardened with explicit assertions that the production folder contains exactly one `.gs` candidate, the QA folder contains 12 test modules, and the D-09 fixture is outside the production folder.
+
+## 5. Important limitation
+
+The 1.11 MB single-file candidate has **not** been loaded into a disposable Apps Script project. CI proves deterministic generation, source-set isolation, AST validity and repository regression compatibility; it does not prove that the Apps Script editor/API accepts this file size or that the merged runtime behaves identically.
+
+Do not deploy this candidate to a live project or working spreadsheet. The package instructions explicitly require a disposable project and runtime acceptance first. If the single-file candidate proves impractical, the builder should add deterministic multi-chunk output at source-module boundaries without including tests or probes.
+
+## 6. Next A1 tasks
+
+1. Finish package role-separation assertions and verify the resulting ZIP contents.
+2. Validate `DI3_Bundle.gs` upload, parse, menu/trigger behavior and read-only dry run in a disposable Apps Script project.
+3. Break the AppConfig/SchemaRegistry foundation cycle and move schema migration orchestration out of SchemaRegistry.
+4. Extract pure MoneyCore primitives from migration/storage orchestration.
+5. Break the GitHub Preview/ConfirmedInstaller cycle by moving fingerprinting to a shared utility.
+6. Move test modules and runtime probes into their dedicated nested source trees; update the two full-tree test runners to use explicit manifests.
+7. Add deterministic build checks for source maps, output stability, bundle/chunk size and test/probe exclusion.
+8. Only after runtime evidence, decide whether the deployment artifact remains one file or uses multiple deterministic chunks.
+
+## 7. Safety boundary
+
+This implementation changed tooling, CI and package assembly on the feature branch only. It did not:
+- edit production Apps Script module contents;
+- change a Google Sheet or deployed Apps Script project;
+- run setup, schema migration or FIFO rebuild;
+- modify inventory data;
+- merge the feature branch into `dev`.
