@@ -102,9 +102,33 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
     return !!retainedMovementIds[String(row[2] || "")];
   });
 
-  var replay = di3BuildFifoReplayPlan_(scopedLedger, scopedDetails, scopedLots, null);
+  // Pass A calculates the corrected dispatch allocations while existing
+  // ORDER_RETURN lots still carry their event-time cost snapshot.
+  var replayPassA = di3BuildFifoReplayPlan_(scopedLedger, scopedDetails, scopedLots, null);
+  var returnRevaluations = { records: [], fingerprint: di3BuildFifoFingerprint_([]) };
+  var replay = replayPassA;
+  if (Array.isArray(options.return_lines) && options.return_lines.length) {
+    returnRevaluations = di3BuildSupplyCorrectionReturnLotRevaluations_(
+      options.return_lines, scopedLots, replayPassA.allocations, scopedLots
+    );
+    var overlaidLots = di3ApplySupplyCorrectionReturnLotValuations_(
+      scopedLots, returnRevaluations.records
+    );
+    // Pass B must use the derived return-lot cost for all subsequent FIFO
+    // consumers. Re-derive the source allocation proof and require it to be
+    // identical: changing a later return layer must not alter its own dispatch.
+    var replayPassB = di3BuildFifoReplayPlan_(scopedLedger, scopedDetails, overlaidLots, null);
+    var verifiedRevaluations = di3BuildSupplyCorrectionReturnLotRevaluations_(
+      options.return_lines, scopedLots, replayPassB.allocations, overlaidLots
+    );
+    if (verifiedRevaluations.fingerprint !== returnRevaluations.fingerprint) {
+      throw new Error("ORDER_RETURN revaluation: Pass A/Pass B dispatch allocation fingerprints differ; candidate correction is blocked.");
+    }
+    replay = replayPassB;
+  }
   var fingerprint = di3BuildManualOperationPayloadHash_({
     effective_relation_fingerprint: effectiveMap.fingerprint,
+    return_lot_revaluation_fingerprint: returnRevaluations.fingerprint,
     operation_id: operationId,
     ledger: scopedLedger,
     details: scopedDetails,
@@ -116,6 +140,8 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
     superseded_movement_ids: effectiveMap.superseded_movement_ids,
     active_replacement_movement_ids: effectiveMap.active_replacement_movement_ids,
     relation_fingerprint: effectiveMap.fingerprint,
+    return_lot_revaluations: returnRevaluations.records,
+    return_lot_revaluation_fingerprint: returnRevaluations.fingerprint,
     input_fingerprint: fingerprint,
     replay: replay
   };
