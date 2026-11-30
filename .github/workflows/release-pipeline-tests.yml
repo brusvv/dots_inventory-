@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - dev
+      - main
       - feature/github-runtime-acceptance
       - feature/github-code-rollback
       - feature/github-install-preview
@@ -12,7 +13,6 @@ on:
       - feature/github-preview-releases
       - feature/order-product-lifecycle-audit
       - feature/order-product-lifecycle-compare-preview
-      - dev
     paths:
       - "src/apps_script/**"
       - "runtime/probes/**"
@@ -34,9 +34,7 @@ on:
       - "docs/**"
   pull_request:
     branches:
-      - feature/github-runtime-acceptance
-      - feature/github-deployment-manager
-      - feature/github-release-pipeline
+      - dev
       - main
 
 permissions:
