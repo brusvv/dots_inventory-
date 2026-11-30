@@ -75,9 +75,9 @@ A single pass cannot both discover the corrected dispatch allocation and use its
 
 1. Clone the effective StockLots rows; do not mutate rows returned from Sheets.
 2. Apply each validated revaluation to the corresponding clone only:
-   - column 10 / cost status;
-   - column 9 / unit cost;
-   - column 15 / total cost in minor units.
+   - StockLots index 10 (sheet column 11) / cost status;
+   - StockLots index 9 (sheet column 10) / unit cost;
+   - StockLots index 14 (sheet column 15) / total cost in minor units.
 3. Run FIFO again using the overlaid clone.
 4. Assert that every dispatch allocation produced by Pass B is identical to Pass A. A difference means the assumption that the return event follows dispatch is false; abort.
 5. Use Pass B for the target allocation projection, lot remaining quantities, order snapshots and downstream COGS.
