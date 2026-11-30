@@ -731,6 +731,21 @@ function di3RunSystemSafetyUxUnitTests() {
     }
   });
 
+  test("F-14 lock probe treats a release-requested marker as inactive", function () {
+    var now = 1795680000000;
+    var active = { probe_id: "C06-test", token: "token-a", started_at_ms: now - 1000 };
+    equal(di3TmpC06IsMarkerActive_(active, "C06-test", now), true,
+      "A fresh marker without a release request must be active");
+    equal(di3TmpC06IsMarkerActive_(Object.assign({}, active, { release_requested_at_ms: now }), "C06-test", now), false,
+      "A marker written immediately before release must not be treated as an active lock");
+    equal(di3TmpC06IsMarkerActive_(Object.assign({}, active, { started_at_ms: now - 120001 }), "C06-test", now), false,
+      "An expired marker must not be active");
+    equal(di3TmpC06IsMarkerActive_(active, "C06-other", now), false,
+      "A marker for another probe ID must not be active");
+    equal(di3TmpC06IsMarkerActive_({ probe_id: "C06-test", token: "token-a", started_at_ms: "bad" }, "C06-test", now), false,
+      "A malformed marker must not be trusted");
+  });
+
   test("F-14 two-session ScriptLock probe detects overlap without touching business tables", function () {
     var hold = di3TmpC06HoldScriptLock.toString();
     var contend = di3TmpC06ProbeContendedLock.toString();
@@ -738,6 +753,7 @@ function di3RunSystemSafetyUxUnitTests() {
     includes(hold, "PropertiesService.getScriptProperties()");
     includes(hold, "release_requested_at_ms");
     includes(contend, "di3WithLock_(function ()");
+    includes(contend, "di3TmpC06IsMarkerActive_(marker, probeId, Date.now())");
     includes(contend, "OVERLAP_DETECTED");
     includes(contend, "CONTENDED");
     includes(contend, "ACQUIRED_AFTER_RELEASE");
