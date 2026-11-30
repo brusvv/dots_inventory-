@@ -29,6 +29,12 @@ jobs:
           node-version: "24"
       - name: Check Apps Script syntax
         run: bash tools/check_syntax.sh
+      - name: Install research AST parser
+        run: npm install --prefix tools/research --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Test AST dependency analyzer
+        run: node --test tools/research/analyze_apps_script_ast.test.js
+      - name: Build Apps Script function and dependency graph
+        run: node tools/research/analyze_apps_script_ast.js --source-dir src/apps_script --format summary --out "$RUNNER_TEMP/apps-script-ast-audit.json"
       - name: Installed Apps Script snapshot auditor tests
         run: node --test tools/tests/audit_apps_script_snapshot.test.js
       - name: Core foundation, catalog, supply and full-edit tests
