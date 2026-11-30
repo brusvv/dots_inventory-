@@ -280,8 +280,30 @@ function di3ReadSupplyCorrectionReturnLotRevaluations_(operationRows, includeOpe
     }
     operationRecords.forEach(function (record) {
       var lotId = String(record && record.return_lot_id || "");
+      var targetStatus = String(record && record.cost_status || "");
+      var originalStatus = String(record && record.original_cost_status || "");
+      var quantity = Number(record && record.quantity);
       if (!lotId || seenReturnLots[lotId]) {
         throw new Error("Supply correction return valuation: empty or duplicate return_lot_id " + lotId + ".");
+      }
+      if (!String(record.return_movement_id || "") || !String(record.return_operation_id || "") ||
+          !String(record.dispatch_movement_id || "") || !String(record.source_lot_id || "") ||
+          !String(record.effective_dispatch_lot_id || "") || !String(record.product_id || "") ||
+          !Number.isSafeInteger(quantity) || quantity <= 0 ||
+          !String(record.source_allocation_fingerprint || "") ||
+          ["KNOWN", "FREE", "UNKNOWN"].indexOf(targetStatus) < 0 ||
+          ["KNOWN", "FREE", "UNKNOWN"].indexOf(originalStatus) < 0) {
+        throw new Error("Supply correction return valuation: malformed immutable revaluation record for " + lotId + ".");
+      }
+      if (targetStatus === "KNOWN" &&
+          (!Number.isFinite(Number(record.unit_cost)) || !Number.isSafeInteger(Number(record.total_cost_minor)))) {
+        throw new Error("Supply correction return valuation: invalid KNOWN cost fields for " + lotId + ".");
+      }
+      if (targetStatus === "FREE" && Number(record.total_cost_minor) !== 0) {
+        throw new Error("Supply correction return valuation: FREE cost must be zero for " + lotId + ".");
+      }
+      if (targetStatus === "UNKNOWN" && record.total_cost_minor != null) {
+        throw new Error("Supply correction return valuation: UNKNOWN cost must be null for " + lotId + ".");
       }
       seenReturnLots[lotId] = true;
       records.push(record);
