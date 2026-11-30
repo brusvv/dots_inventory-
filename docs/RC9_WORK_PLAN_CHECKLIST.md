@@ -405,3 +405,14 @@ Current compare against `main` (after this source/test and documentation work): 
 - [x] Extend PackVariants correction projection suite to 20 source cases.
 - [ ] Confirm full CI on exact source/test commit `4a3d98b21e6beca63cfa63ade9c1cf5cfe804c42`.
 - [ ] Verify interrupted/partial PackVariants writes and retry on a disposable restored workbook.
+
+
+### Follow-up source audit — order FIFO financial projections (2026-11-30)
+
+- [x] Read back every appended `OrderCostSnapshots` row by `snapshot_id`; reject missing, duplicate or altered rows.
+- [x] Read back affected `V3_OrderItems` rows by `order_item_id` after FIFO COGS updates.
+- [x] Read back affected `V3_Orders` rows by `order_id` after total COGS/profit updates.
+- [x] Add order-domain regression for successful, missing, duplicate and altered projection rows; order-domain suite passes 27/27.
+- [x] Fix test fixture for the repeated-correction guard so it reaches the intended guard instead of failing earlier on an empty replacement list.
+- [x] Exact source/test commit `d7b16c0fbdfd9d1501aafde48b3f20ac23f6fb5a`: all three GitHub Actions workflows PASS. Quality gates include syntax 71 modules; FIFO replay 52/52; order domain 27/27; supply-domain/correction 202/202 across 12 suites; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8. Release pipeline and package build PASS.
+- [ ] On a disposable restored workbook, interrupt between snapshot append, V3_OrderItems update and V3_Orders update; verify retry completes missing rows without duplicate cost-history versions.
