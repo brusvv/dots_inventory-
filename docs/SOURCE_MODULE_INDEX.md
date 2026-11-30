@@ -1,6 +1,6 @@
 # Apps Script source inventory
 
-The base `.gs` modules came from the supplied `40.rar`. The current working tree contains 47 Apps Script modules (39 base modules + UX regression modules 39–41 + Finance schema test module 42 + GitHub release/deployment modules 43–47), 7 runtime probes and source patches UX-01–UX-10, commission payer/schema v3, business-date/schema v4, F-01 and static hardening F-03/F-04/F-05/F-09/F-11/F-13/F-15/F-16/F-18. GitHub release modules implement D-03 through D-06 at source level; D-07 runtime acceptance remains NOT RUN. Consult the patch logs and runtime acceptance runbook for exact scopes and limitations. Numeric gap `06` is present in the source naming sequence; no module `06_*.gs` was included in this upload. This repository does not infer whether that gap is intentional.
+The base `.gs` modules came from the supplied `40.rar`. The current working tree contains 61 Apps Script modules (39 base modules + UX regression modules 39–41 + Finance schema test module 42 + GitHub release/deployment modules 43–47 + Supply Correction modules 48–61), 7 runtime probes and source patches UX-01–UX-10, commission payer/schema v3, business-date/schema v4, F-01 and static hardening F-03/F-04/F-05/F-09/F-11/F-13/F-15/F-16/F-18. GitHub release modules implement D-03 through D-06 at source level; D-07 runtime acceptance remains NOT RUN. Consult the patch logs and runtime acceptance runbook for exact scopes and limitations. Numeric gap `06` is present in the source naming sequence; no module `06_*.gs` was included in this upload. This repository does not infer whether that gap is intentional.
 
 | Module | Role inferred from module name/content |
 |---|---|
@@ -53,4 +53,19 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `46_DI3_GitHubCodeRollback.gs` | D-06 verified Apps Script source rollback from a matching Drive backup while preserving the target manifest |
 | `47_DI3_GitHubInstallLifecycleProbe.gs` | D-09 read-only runtime fixture: reports installed probe revision and Script ID for create/update/cancel acceptance |
 
-Additional local tools: `tools/run_finance_schema_tests.js` runs the Finance schema suite; `tools/run_github_deployment_manager_tests.js` runs the D-03–D-06 updater/backup/preview/install/rollback source regression suite. `tools/run_order_domain_tests.js`, `tools/run_supply_workspace_ux_tests.js`, `tools/run_system_safety_ux_tests.js`, `tools/run_catalog_order_ux_tests.js` and `tools/run_warehouse_dashboard_tests.js` are source-only regression runners.
+| `48_DI3_SupplyCorrection.gs` | SC-01 read-only audit of original receipt-to-ledger/detail/lot/FIFO mapping; read-only product index for correction preview |
+| `49_DI3_SupplyCorrectionTests.gs` | SC-01 source-audit regression tests |
+| `50_DI3_SupplyCorrectionRelations.gs` | SC-02 append-only correction relation journal and effective relation resolver |
+| `51_DI3_SupplyCorrectionRelationTests.gs` | SC-02 relation lifecycle and integrity tests |
+| `52_DI3_SupplyCorrectionFifoPreview.gs` | SC-03 candidate FIFO preview and effective event snapshot |
+| `53_DI3_SupplyCorrectionFifoPreviewTests.gs` | SC-03 candidate preview tests |
+| `54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO stream integration for REPLACE / REMOVE / ADD correction relations |
+| `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO stream and correction fingerprint tests |
+| `56_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 correction execution prerequisites, staged write/recovery helpers |
+| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core and recovery tests |
+| `58_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview and explicit mutating entry point |
+| `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction |
+| `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests |
+| `61_DI3_SupplyCorrectionRuntimeProbe.gs` | All-sheet read-only preview runtime probe; does not commit corrections |
+
+Additional local tools: `tools/run_supply_domain_tests.js` runs supply lifecycle, full-edit and SC-01–SC-04 source regression suites; `tools/run_finance_schema_tests.js` runs the Finance schema suite; `tools/run_github_deployment_manager_tests.js` runs the D-03–D-06 updater/backup/preview/install/rollback source regression suite. `tools/run_order_domain_tests.js`, `tools/run_supply_workspace_ux_tests.js`, `tools/run_system_safety_ux_tests.js`, `tools/run_catalog_order_ux_tests.js` and `tools/run_warehouse_dashboard_tests.js` are source-only regression runners.
