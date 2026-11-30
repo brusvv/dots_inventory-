@@ -2,7 +2,7 @@
 
 Date: 2026-11-30  
 Branch: `dev`  
-Inspected tree SHA: `8d38bc6716f5d18326adad80b4f3f149d9d0bbb6`
+AST source baseline commit: `25abb833297e0302e31b1f469117118b6b794738`
 
 ## 1. Purpose and confidence
 
@@ -74,6 +74,18 @@ flowchart TD
 ```
 
 Arrows express responsibility-level collaboration, not necessarily direct function calls. For example, the diagram's `BACK --> PREF` is a conceptual operational relationship and must be validated before it is treated as a code dependency.
+
+## 2.1 AST verification snapshot
+
+CI parsed all 48 Apps Script files using the TypeScript Compiler API:
+- 758 top-level symbols; no duplicate global names;
+- 2,791 direct identifier-call edges, 1,743 cross-file;
+- 83 supported menu/trigger/conventional callback references; 0 unresolved;
+- 0 parse errors.
+
+The AST graph confirms the broad coupling around `00_DI3_SchemaRegistry.gs`, especially from IncrementalFifo, OrderWorkspace, SupplyReceiving, ProductCatalog, SupplyDomain, StockCore, WarehouseViews, OrderWorkflow, and SettingsRepository. SupplyFullEdit also has a strong direct dependency on SupplyDomain.
+
+The graph is not yet a full semantic dependency graph. It does not resolve property/method calls, computed names, dynamic invocation, all dialog/operation-handler registries, or global writes. Its aggregate counts include test files; test-only edges must be separated before architecture enforcement. The full JSON graph is available as the `apps-script-ast-audit` artifact in [CI run 46482330856](https://github.com/brusvv/dots_inventory-/actions/runs/46482330856).
 
 ## 3. File clusters and expected edges
 
@@ -173,13 +185,14 @@ These file lists should become executable dependency specifications or be replac
 
 ## 7. A0.1 graph completion checklist
 
-- [ ] Parse top-level declarations using an AST parser configured for Apps Script-compatible syntax.
-- [ ] Resolve direct call expressions to function declarations across all files.
-- [ ] Detect duplicate global declarations and assignments to global symbols.
-- [ ] Resolve callback references in menus, dialogs, triggers, and operation handler registries.
-- [ ] Inspect dynamic invocation and computed property access manually.
+- [x] Parse top-level declarations using an AST parser configured for Apps Script-compatible syntax.
+- [x] Resolve direct identifier-call expressions across all files.
+- [x] Detect duplicate top-level global declarations (none found); global assignments/reassignments remain open.
+- [x] Resolve supported menu and trigger callback strings (83 recognized references, none unresolved); dialog and operation-handler registries remain open.
+- [ ] Inspect dynamic invocation, member calls, and computed property access.
 - [ ] Record all direct SpreadsheetApp/Sheets API reads and writes by table and use case.
-- [ ] Generate a machine-readable graph and fail CI on cycles or forbidden layer edges.
+- [x] Generate a machine-readable graph in CI and retain it as an artifact.
+- [ ] Fail CI on dependency cycles or forbidden layer edges (not implemented yet).
 - [ ] Validate the graph against test runner file lists and runtime entrypoint behavior.
 
 ## 8. Relationship to Supply Correction research
