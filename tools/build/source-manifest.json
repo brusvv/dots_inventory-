@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 37,
+  "expectedModuleCount": 38,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -119,6 +119,10 @@
     },
     {
       "path": "src/apps_script/30_DI3_MoneyCore.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/30_DI3_MoneyMigration.gs",
       "role": "application"
     },
     {
