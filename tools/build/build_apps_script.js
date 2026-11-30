@@ -36,11 +36,17 @@ function verifyBundleArtifacts(outDir, manifest) {
   if (sourceMap.bundleFileName !== manifest.output.bundleFileName) {
     throw new Error("Source map references an unexpected bundle file");
   }
+  if (!Array.isArray(manifest.modules) || sourceMap.modules.length !== manifest.modules.length) {
+    throw new Error("Source map does not cover the declared source manifest module set");
+  }
 
   let previousEndLine = 0;
   for (let index = 0; index < sourceMap.modules.length; index++) {
     const mapped = sourceMap.modules[index];
     const declared = bundleManifest.modules[index];
+    if (!manifest.modules[index] || mapped.path !== manifest.modules[index].path) {
+      throw new Error("Source map order differs from source manifest at index " + index);
+    }
     if (!declared || mapped.path !== declared.path ||
         mapped.sha256 !== declared.sha256 || mapped.bytes !== declared.bytes) {
       throw new Error("Source map module metadata mismatch at index " + index);
