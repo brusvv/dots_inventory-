@@ -378,10 +378,22 @@ function analyzeRunnerSources(inputs) {
     const explicitLists = [];
     const dynamicScans = [];
     const readCalls = [];
+    const variableInitializers = new Map();
+    const collectInitializers = node => {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+        variableInitializers.set(node.name.text, node.initializer);
+      }
+      ts.forEachChild(node, collectInitializers);
+    };
+    collectInitializers(sourceFile);
     const visit = node => {
       if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && ts.isArrayLiteralExpression(node.initializer)) {
         const entries = node.initializer.elements.filter(ts.isStringLiteral).map(x => x.text).filter(x => x.endsWith(".gs"));
-        if (entries.length) explicitLists.push({ variable: node.name.text, files: [...new Set(entries)], line: lineOf(sourceFile, node) });
+        if (entries.length) explicitLists.push({ variable: node.name.text, files: [...new Set(entries)], line: lineOf(sourceFile, node), source: "array-variable" });
+      }
+      if (ts.isForOfStatement(node) && ts.isArrayLiteralExpression(node.expression)) {
+        const entries = node.expression.elements.filter(ts.isStringLiteral).map(x => x.text).filter(x => x.endsWith(".gs"));
+        if (entries.length) explicitLists.push({ variable: "<for-of>", files: [...new Set(entries)], line: lineOf(sourceFile, node), source: "inline-for-of" });
       }
       if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
         const method = node.expression.name.text;
@@ -389,11 +401,16 @@ function analyzeRunnerSources(inputs) {
           const arg = node.arguments[0];
           const literals = [];
           const scan = child => {
-            if (ts.isStringLiteral(child) && child.text.endsWith(".gs")) literals.push(child.text);
+            if (ts.isStringLiteral(child)) literals.push(child.text);
             ts.forEachChild(child, scan);
           };
           if (arg) scan(arg);
-          readCalls.push({ line: lineOf(sourceFile, node), pathLiterals: [...new Set(literals)], dynamic: literals.length === 0 });
+          readCalls.push({
+            line: lineOf(sourceFile, node),
+            pathLiterals: [...new Set(literals)],
+            dynamic: !literals.some(x => x.endsWith(".gs")),
+            sourceVariables: ts.isIdentifier(arg) ? [arg.text] : []
+          });
         }
         if (method === "readdirSync") {
           let hasGsFilter = false;
@@ -412,6 +429,7 @@ function analyzeRunnerSources(inputs) {
                 ts.forEachChild(child, scan);
               };
               scan(arg);
+              if (ts.isIdentifier(arg) && variableInitializers.has(arg.text)) scan(variableInitializers.get(arg.text));
             }
             dynamicScans.push({ line: lineOf(sourceFile, node), directoryLiterals: [...new Set(dirLiterals)], pattern: "*.gs" });
           }
