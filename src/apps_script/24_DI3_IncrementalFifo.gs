@@ -454,7 +454,14 @@ function di3AppendFifoReplayEvent_(context, eventType, fingerprints, details) {
     new Date(), JSON.stringify(details || {})
   ];
   di3AppendTableRows_("FifoReplayEvents", [row]);
-  return { row_number: di3GetSheetOrThrow_("FifoReplayEvents").getLastRow(), values: row };
+  var verified = di3GetLatestFifoReplayEvent_(context.replay_id);
+  if (!verified || Number(verified.values[2]) !== eventSequence ||
+      String(verified.values[3]) !== eventType ||
+      di3BuildFifoFingerprint_(verified.values) !== di3BuildFifoFingerprint_(row)) {
+    throw di3FifoReplayIntegrityError_("FifoReplayEvents: не удалось подтвердить сохранение события " +
+      eventType + " для replay " + context.replay_id + ".");
+  }
+  return { row_number: verified.row_number || di3GetSheetOrThrow_("FifoReplayEvents").getLastRow(), values: verified.values };
 }
 
 /**
