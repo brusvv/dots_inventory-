@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { buildBundle } = require("./build_apps_script");
+const { buildBundle, verifyBundleArtifacts } = require("./build_apps_script");
 
 function makeFixture(options = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "dots-inventory-build-"));
@@ -30,6 +30,7 @@ function makeFixture(options = {}) {
       sourceMapFileName: "source-map.json"
     },
     orderStrategy: "legacy-explicit",
+    limits: { maxBundleBytes: 1500000 },
     expectedModuleCount: 2,
     modules: [
       { path: a, role: "application" },
@@ -154,6 +155,55 @@ test("rejects path traversal in manifest paths", () => {
     manifest.modules[0].path = "../outside.gs";
     fs.writeFileSync(manifestPath, JSON.stringify(manifest), "utf8");
     assert.throws(() => buildBundle({ repoRoot: fixture.root, manifestPath: fixture.manifestPath, outDir: "dist/out" }), /outside sourceRoot|Path traversal/);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("verifies bundle SHA-256, byte count and source-map line/hash round trips", () => {
+  const fixture = makeFixture();
+  try {
+    const result = buildBundle({ repoRoot: fixture.root, manifestPath: fixture.manifestPath, outDir: "dist/verified" });
+    const fixtureManifest = JSON.parse(fs.readFileSync(path.join(fixture.root, fixture.manifestPath), "utf8"));
+    const verified = verifyBundleArtifacts(path.join(fixture.root, "dist/verified"), fixtureManifest);
+    assert.equal(verified.bundleSha256, result.bundleSha256);
+    assert.equal(verified.bundleBytes, result.bundleBytes);
+    assert.equal(verified.moduleCount, 2);
+    const map = JSON.parse(fs.readFileSync(path.join(fixture.root, "dist/verified/source-map.json"), "utf8"));
+    assert.equal(map.modules[0].startLine, 8);
+    assert.ok(map.modules[0].endLine >= map.modules[0].startLine);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("rejects bundle output above the configured project byte budget", () => {
+  const fixture = makeFixture();
+  try {
+    const manifestPath = path.join(fixture.root, fixture.manifestPath);
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    manifest.limits.maxBundleBytes = 10;
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest), "utf8");
+    assert.throws(
+      () => buildBundle({ repoRoot: fixture.root, manifestPath: fixture.manifestPath, outDir: "dist/too-large" }),
+      /Bundle exceeds configured project budget/
+    );
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("detects post-build bundle tampering during artifact verification", () => {
+  const fixture = makeFixture();
+  try {
+    const outDir = path.join(fixture.root, "dist/tamper");
+    buildBundle({ repoRoot: fixture.root, manifestPath: fixture.manifestPath, outDir: "dist/tamper" });
+    const bundlePath = path.join(outDir, "DI3_Bundle.gs");
+    fs.appendFileSync(bundlePath, "// tampered\\n", "utf8");
+    assert.throws(
+      () => verifyBundleArtifacts(outDir, JSON.parse(fs.readFileSync(path.join(fixture.root, fixture.manifestPath), "utf8"))),
+      /Bundle integrity mismatch/
+    );
   } finally {
     fixture.cleanup();
   }
