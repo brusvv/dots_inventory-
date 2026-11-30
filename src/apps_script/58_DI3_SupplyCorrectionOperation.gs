@@ -263,9 +263,15 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
         throw new Error("Supply correction return guard: missing/duplicate persisted ORDER_RETURN lot " + String(line.lot_id || "") + ".");
       }
       var returnLot = returnLotRows[0];
+      var eventUnitCost = line.unit_cost === "" || line.unit_cost == null ? null : Number(line.unit_cost);
+      var eventTotalCostMinor = line.total_cost_minor === "" || line.total_cost_minor == null ? null : Number(line.total_cost_minor);
+      var persistedUnitCost = returnLot[9] === "" || returnLot[9] == null ? null : Number(returnLot[9]);
+      var persistedTotalCostMinor = returnLot[14] === "" || returnLot[14] == null ? null : Number(returnLot[14]);
       if (String(returnLot[2]) !== movementId || String(returnLot[3]) !== "ORDER_RETURN" ||
           String(returnLot[4]) !== String(payload.order_id) ||
           String(returnLot[1]) !== productId || Number(returnLot[8]) !== quantity ||
+          String(returnLot[10]) !== String(line.cost_status || "") ||
+          persistedUnitCost !== eventUnitCost || persistedTotalCostMinor !== eventTotalCostMinor ||
           new Date(returnLot[6]).getTime() !== new Date(payload.returned_at).getTime() ||
           new Date(returnLot[7]).getTime() !== new Date(payload.recorded_at).getTime()) {
         throw new Error("Supply correction return guard: persisted ORDER_RETURN lot does not match immutable payload line " + movementId + ".");
@@ -280,7 +286,10 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
         original_dispatch_movement_id: dispatchId,
         source_lot_id: sourceLotId,
         product_id: productId,
-        quantity: quantity
+        quantity: quantity,
+        event_unit_cost: eventUnitCost,
+        event_cost_status: String(line.cost_status || ""),
+        event_total_cost_minor: eventTotalCostMinor
       });
     });
     if (status === "COMMITTED") {
