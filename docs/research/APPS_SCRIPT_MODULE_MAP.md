@@ -1,7 +1,7 @@
 # Apps Script module map and dependency architecture
 
 Date: 2026-11-30  
-Status: proposed target architecture; file assignments are provisional pending function-level A0 analysis.
+Status: proposed target architecture; file assignments remain provisional and have been refined by the A0.0–A0.7 static audits. See [A0.7 layer boundary and cycle-break plan](./A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md) for observed mixed responsibilities and confirmed cycles.
 
 ## 1. Architectural goal
 
