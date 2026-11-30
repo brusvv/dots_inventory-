@@ -2,9 +2,10 @@
 
 This section preserves dated implementation notes, historical context snapshots, audits and engineering decisions for traceability. Historical records are not automatically current requirements.
 
-## Branch audit and migration
+## Branch comparison, audit and migration
 
-- [BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md](BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md) — procedure for comparing old branches with `dev`, classifying files/commits, selectively migrating useful work and deciding whether a branch is safe to delete.
+- [MULTI_BRANCH_COMPARISON_PLAYBOOK.md](MULTI_BRANCH_COMPARISON_PLAYBOOK.md) — compare two or more branches, select a structural baseline, map files/modules, compare behavior and evidence, and decide which unique changes should survive.
+- [BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md](BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md) — follow-up procedure for auditing an old branch against `dev`, selectively migrating useful work, validating a migration PR and deciding whether a branch is safe to delete.
 
 ## Historical audits — `audits/`
 
