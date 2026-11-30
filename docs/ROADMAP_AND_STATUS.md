@@ -1428,3 +1428,19 @@ Added regressions for duplicate idempotency keys, duplicate immutable payload ro
 Exact source/test commit: 279a94fd9dcd76d491af84011023e303e05aaed6. All workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46369749921) PASS (syntax 71/71; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply domain/correction 212/212, including SC-04 execution core 43/43; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46369749856) PASS, and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46369749886) PASS.
 
 Source-level verification only. Disposable-workbook runtime acceptance remains NOT RUN; no live workbook, Apps Script production project, stock, supply or FIFO data was changed. The ORDER_RETURN retroactive cost-revaluation guard remains enabled, and repeated correction remains blocked pending correction-chain source hydration.
+
+### Follow-up source audit — operation execution lock boundary and duplicate identity recovery (2026-11-30)
+
+The operation executor now enforces its own mutation boundary instead of relying solely on callers to remember the global ScriptLock:
+
+- `di3ExecutePreparedOperation_()` acquires `di3WithLock_()` and reloads the operation by `operation_id` after lock acquisition. The caller's potentially stale row snapshot is no longer trusted.
+- Before invoking a handler, the executor requires exactly one Operations row for the operation ID and exactly one row for its idempotency key, with the key resolving back to the same operation. Duplicate or missing identities fail closed before any domain handler runs.
+- `di3RecoverPreparedOperations_()` also acquires the lock itself. Nested calls reuse the current synchronous execution's ScriptLock depth, so existing outer lock boundaries do not deadlock.
+- Recovery precomputes identity counts across the complete Operations table and refuses pending rows with duplicate operation IDs, duplicate idempotency keys, or missing identities—even when there are no incomplete attempts. This closes the case where the stale-attempt resolver had nothing to inspect but the recovery loop could still iterate duplicate pending rows.
+- Existing high-level command paths continue to hold the lock across their full multi-step workflow; the executor/recovery guards are additional defense at the shared mutation boundary.
+
+Added regressions for stale caller snapshots (persisted COMMITTED state wins), executor rejection of duplicate operation IDs/idempotency keys, and recovery rejection of duplicate identities without incomplete attempts. SC-04 execution-core suite increased from 43 to 46 cases.
+
+Exact source/test commit: ebbaac7e49945cfeace37effaa70f020a172055b. All workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46371069890) PASS (syntax 71/71; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply domain/correction 215/215, including SC-04 execution core 46/46; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46371069964) PASS, and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46371069929) PASS.
+
+Source-level verification only. Disposable-workbook runtime acceptance remains NOT RUN; no live workbook, Apps Script production project, stock, supply or FIFO data was changed. The ORDER_RETURN retroactive cost-revaluation guard remains enabled, and repeated correction remains blocked pending correction-chain source hydration.
