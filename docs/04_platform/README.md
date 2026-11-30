@@ -2,9 +2,11 @@
 
 Platform documentation is grouped by responsibility. Detailed documents live in the topic folders and are linked below.
 
-## Git workflow
+## Git and release policies
 
 - [GIT_BRANCH_WORKFLOW.md](GIT_BRANCH_WORKFLOW.md) — creating task branches from `dev`, working safely, opening/reviewing/merging PRs and cleaning up branches after merge.
+- [MAIN_BRANCH_ADMISSION_POLICY.md](MAIN_BRANCH_ADMISSION_POLICY.md) — admission criteria and release gates for `main`.
+- [PREVIEW_RELEASE_POLICY.md](PREVIEW_RELEASE_POLICY.md) — Preview contents, candidate branches, annotated tags and runtime acceptance.
 
 ## GitHub Updater — `github_updater/`
 
