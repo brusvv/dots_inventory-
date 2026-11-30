@@ -338,13 +338,14 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Add `SUPPLY_CORRECTION` to the confirmed batch recovery dispatch and expose its result separately; add a structural regression test.
 - [x] Add a read-only correction preview product index that does not allocate public product codes.
 - [x] Add a dedicated supply-domain regression runner and include it in quality gates.
-- [ ] Verify quality gates and release/package pipeline on the exact current branch HEAD.
+- [x] Verify full quality gates, Release Pipeline and package build on exact source/test commit `6a440b9b5b7eee501869d0934ebaa59fa9389e21`: [quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46345218980), [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46345218963), [package build](https://github.com/brusvv/dots_inventory-/actions/runs/46345219017) — all PASS.
 - [x] Static audit fix: historical FIFO valuation now blocks on stale correction/FIFO fingerprint and excludes superseded source lots; regression test added.
 - [x] Static audit fix: replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity in full replay and historical valuation; source rows remain immutable.
 - [x] Focused FIFO/correction integration suite: 18/18 PASS in an isolated 8-module harness using deterministic stubs for payload hashing/date conversion; not a substitute for the full repository runner.
 - [x] Focused JavaScript parse check: six touched modules parsed successfully; the original transplant's 18-module parse check remains recorded above.
 - [x] Implement source-level fail-closed guard for return-before-correction: if an immutable ORDER_RETURN payload references an affected source lot, block before operation registration/writes; verify operation/payload integrity and never parse StockLots.note.
-- [x] Add six guard regression cases; execution-core suite passes 24/24 in an isolated 10-module harness (full repository runner/CI still pending).
+- [x] Add eight guard regression cases, including PREPARED/RETRYABLE blocking and REJECTED/no-stock allowance; execution-core suite passes 26/26 in isolated harness.
+- [x] Full GitHub Actions regression runner passes on exact commit `6a440b9b5b7eee501869d0934ebaa59fa9389e21` (all 14 quality-gate steps, Release Pipeline and package build).
 - [x] Verify source-level correction FIFO replay refreshes all lines of impacted orders, appends immutable OrderCostSnapshots, and updates V3_OrderItems/V3_Orders COGS and completed-order profit.
 - [ ] On a disposable workbook, reconcile multi-line order COGS/profit after correction against the new active FIFO allocations and snapshot history.
 - [ ] On a disposable workbook, verify return-before-correction is blocked without side effects and correction-before-return creates the return using corrected active dispatch allocations.
