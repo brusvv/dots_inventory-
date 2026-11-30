@@ -564,7 +564,10 @@ function analyzeSources(inputs, runnerInputs = []) {
   const applicationFileEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "application");
   const testToApplicationEdges = dependencyEdges.filter(edge => edge.fromKind === "test" && edge.toKind === "application");
   const applicationToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "test");
-  const testToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "test" && edge.toKind === "test");\n  const probeToApplicationEdges = dependencyEdges.filter(edge => edge.fromKind === "probe" && edge.toKind === "application");\n  const applicationToProbeEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "probe");\n  const probeToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "probe" && edge.toKind === "test");
+  const testToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "test" && edge.toKind === "test");
+  const probeToApplicationEdges = dependencyEdges.filter(edge => edge.fromKind === "probe" && edge.toKind === "application");
+  const applicationToProbeEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "probe");
+  const probeToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "probe" && edge.toKind === "test");
   const productionComponents = stronglyConnectedComponents(applicationFiles, applicationFileEdges.map(edge => ({ from: edge.from, to: edge.to })));
   const productionStronglyConnectedComponents = productionComponents.filter(component =>
     component.length > 1 || applicationFileEdges.some(edge => edge.from === component[0] && edge.to === component[0])
