@@ -10,6 +10,7 @@
 - [Branch workflow](docs/04_platform/GIT_BRANCH_WORKFLOW.md) — create task branches, work safely, open/review/merge PRs and clean up branches.
 - [Main admission policy](docs/04_platform/MAIN_BRANCH_ADMISSION_POLICY.md) — what may enter the stable branch and mandatory release gates.
 - [Preview release policy](docs/04_platform/PREVIEW_RELEASE_POLICY.md) — what belongs in Preview, how to prepare a release candidate and publish/accept it.
+- [Multi-branch comparison playbook](docs/06_history/MULTI_BRANCH_COMPARISON_PLAYBOOK.md) — compare multiple branches, select the current structural baseline and classify unique changes before integration.
 - [Old branch audit and migration](docs/06_history/BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md) — inspect historical branches and selectively move useful work into `dev`.
 - [Branch topology audit (30 Nov 2026)](docs/06_history/audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md) — current branch comparisons, PR lineage and migration recommendations.
 - [Documentation index](docs/README.md) — navigation to all project documentation sections.
