@@ -213,3 +213,15 @@ function di3BuildSupplyCorrectionTargetLotRemainingMap_(candidateRemainingLots, 
   });
   return remaining;
 }
+
+
+/** Filter historical receipt lots superseded by committed correction relations. */
+function di3FilterSupplyCorrectionSupersededLotRows_(lotRows, effectiveMap) {
+  var superseded = Object.create(null);
+  ((effectiveMap && effectiveMap.superseded_movement_ids) || []).forEach(function (id) {
+    superseded[String(id)] = true;
+  });
+  return (lotRows || []).filter(function (row) {
+    return !superseded[String(row && row[2] || "")];
+  });
+}
