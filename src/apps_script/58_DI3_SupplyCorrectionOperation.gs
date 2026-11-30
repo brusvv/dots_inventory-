@@ -575,15 +575,19 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
     currentLots.concat(replacementRows.lots),
     relationRows.concat(syntheticEvents),
     di3ReadSupplyCorrectionOperationRows_(relationRows).concat([syntheticOperation]),
-    { include_operation_id: operationId }
+    { include_operation_id: operationId, return_lines: returnGuard.return_lines || [] }
   );
+  payload.return_lot_revaluations = candidate.return_lot_revaluations || [];
+  payload.return_lot_revaluation_fingerprint = candidate.return_lot_revaluation_fingerprint || di3BuildFifoFingerprint_([]);
   payload.candidate_fifo_input_fingerprint = candidate.input_fingerprint;
   payload.candidate_fifo_preview = {
     affected_product_ids: candidate.affected_product_ids,
     superseded_movement_ids: candidate.superseded_movement_ids,
     active_replacement_movement_ids: candidate.active_replacement_movement_ids,
     movement_count: candidate.replay.movement_count,
-    allocation_count: candidate.replay.allocations.length
+    allocation_count: candidate.replay.allocations.length,
+    return_lot_revaluation_count: payload.return_lot_revaluations.length,
+    return_lot_revaluation_fingerprint: payload.return_lot_revaluation_fingerprint
   };
   return payload;
 }
