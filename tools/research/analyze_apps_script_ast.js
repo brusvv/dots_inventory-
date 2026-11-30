@@ -29,14 +29,20 @@ function collectTopLevelSymbols(sourceFile, filePath) {
         if (declaration.initializer && (ts.isArrowFunction(declaration.initializer) || ts.isFunctionExpression(declaration.initializer))) {
           kind = "function-expression";
         }
-        symbols.push({ name: declaration.name.text, kind, line: lineOf(sourceFile, declaration), node: declaration });
+        symbols.push({
+          name: declaration.name.text,
+          kind,
+          declarationKind: (statement.declarationList.flags & ts.NodeFlags.Const) ? "const" : ((statement.declarationList.flags & ts.NodeFlags.Let) ? "let" : "var"),
+          line: lineOf(sourceFile, declaration),
+          node: declaration
+        });
       }
     }
   }
   return symbols.map(item => ({ ...item, file: filePath }));
 }
 
-function analyzeSources(inputs) {
+function analyzeSources(inputs, runnerInputs = []) {
   const files = [];
   const globalSymbols = new Map();
   const duplicateGlobals = [];
@@ -75,6 +81,135 @@ function analyzeSources(inputs) {
   }
 
   const globalNames = new Set(globalSymbols.keys());
+  const globalWrites = [];
+  const memberCalls = [];
+  const dynamicDispatch = [];
+  const globalVariableKinds = [];
+  const globalDeclarations = [];
+
+  for (const [name, declarations] of globalSymbols) {
+    for (const declaration of declarations) {
+      globalDeclarations.push({
+        name,
+        file: declaration.file,
+        line: declaration.line,
+        kind: declaration.kind,
+        declarationKind: declaration.declarationKind || null
+      });
+      if (declaration.kind === "variable" || declaration.kind === "function-expression") {
+        globalVariableKinds.push({
+          name,
+          file: declaration.file,
+          line: declaration.line,
+          declarationKind: declaration.declarationKind || null,
+          initializerKind: declaration.kind
+        });
+      }
+    }
+  }
+
+  function rootIdentifier(node) {
+    let current = node;
+    while (current && (ts.isPropertyAccessExpression(current) || ts.isElementAccessExpression(current))) {
+      current = current.expression;
+    }
+    return current && ts.isIdentifier(current) ? current.text : null;
+  }
+
+  function assignmentTargets(node, output = []) {
+    if (!node) return output;
+    if (ts.isIdentifier(node)) output.push({ name: node.text, member: false });
+    else if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+      const root = rootIdentifier(node);
+      if (root) output.push({ name: root, member: true });
+    } else if (ts.isArrayLiteralExpression(node) || ts.isObjectLiteralExpression(node)) {
+      for (const element of node.elements || node.properties || []) {
+        if (ts.isShorthandPropertyAssignment(element)) output.push({ name: element.name.text, member: false });
+        else if (ts.isPropertyAssignment(element)) assignmentTargets(element.initializer, output);
+        else if (element.name && ts.isComputedPropertyName(element.name)) assignmentTargets(element.name.expression, output);
+        else if (element.expression) assignmentTargets(element.expression, output);
+        else assignmentTargets(element, output);
+      }
+    }
+    return output;
+  }
+
+  for (const file of files) {
+    const visit = (node, owner = "<top-level>") => {
+      let currentOwner = owner;
+      if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) || ts.isMethodDeclaration(node)) {
+        const name = node.name && ts.isIdentifier(node.name) ? node.name.text : "<anonymous>";
+        currentOwner = name + "@" + lineOf(file.sourceFile, node);
+      }
+
+      let writeOperator = null;
+      let targetNode = null;
+      if (ts.isBinaryExpression(node) && ts.isAssignmentOperator(node.operatorToken.kind)) {
+        writeOperator = node.operatorToken.getText(file.sourceFile);
+        targetNode = node.left;
+      } else if (ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) {
+        if (node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken) {
+          writeOperator = node.operator === ts.SyntaxKind.PlusPlusToken ? "++" : "--";
+          targetNode = node.operand;
+        }
+      } else if ((ts.isForInStatement(node) || ts.isForOfStatement(node)) && (ts.isIdentifier(node.initializer) || ts.isVariableDeclaration(node.initializer))) {
+        targetNode = ts.isVariableDeclaration(node.initializer) ? node.initializer.name : node.initializer;
+        writeOperator = ts.isForInStatement(node) ? "for-in" : "for-of";
+      }
+
+      if (targetNode) {
+        for (const target of assignmentTargets(targetNode)) {
+          if (!globalNames.has(target.name)) continue;
+          globalWrites.push({
+            name: target.name,
+            file: file.path,
+            line: lineOf(file.sourceFile, node),
+            owner: currentOwner,
+            operator: writeOperator,
+            writeKind: target.member ? "global-object-member-mutation" : "global-binding-write"
+          });
+        }
+      }
+
+      if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+        const expression = node.expression;
+        if (ts.isPropertyAccessExpression(expression)) {
+          const receiver = rootIdentifier(expression.expression);
+          if (receiver && globalNames.has(receiver)) {
+            memberCalls.push({
+              receiver,
+              method: expression.name.text,
+              file: file.path,
+              line: lineOf(file.sourceFile, node),
+              owner: currentOwner
+            });
+          }
+          if (["call", "apply", "bind"].includes(expression.name.text)) {
+            dynamicDispatch.push({
+              kind: "function-" + expression.name.text,
+              file: file.path,
+              line: lineOf(file.sourceFile, node),
+              owner: currentOwner
+            });
+          }
+        } else if (ts.isElementAccessExpression(expression)) {
+          dynamicDispatch.push({
+            kind: "computed-call",
+            file: file.path,
+            line: lineOf(file.sourceFile, node),
+            owner: currentOwner,
+            receiver: rootIdentifier(expression.expression),
+            property: expression.argumentExpression && ts.isStringLiteral(expression.argumentExpression) ? expression.argumentExpression.text : "<computed>"
+          });
+        } else if (ts.isIdentifier(expression) && ["eval", "Function"].includes(expression.text)) {
+          dynamicDispatch.push({ kind: expression.text, file: file.path, line: lineOf(file.sourceFile, node), owner: currentOwner });
+        }
+      }
+
+      ts.forEachChild(node, child => visit(child, currentOwner));
+    };
+    visit(file.sourceFile);
+  }
   const callEdges = [];
   const unresolvedCalls = new Map();
   const callbackReferences = [];
@@ -193,7 +328,7 @@ function analyzeSources(inputs) {
   }
 
   return {
-    format: "dots-inventory-apps-script-ast-audit/v1",
+    format: "dots-inventory-apps-script-ast-audit/v2",
     parser: "TypeScript compiler API",
     files: files.map(file => ({ path: file.path, bytes: file.bytes, topLevelSymbols: file.symbols.length, symbols: file.symbols.map(({ node, ...item }) => item) })),
     totals: {
@@ -206,16 +341,111 @@ function analyzeSources(inputs) {
       crossFileCallEdges: edges.filter(x => x.crossFile).length,
       callbackReferences: callbackReferences.length,
       unresolvedCallbackReferences: callbackReferences.filter(x => !x.resolved).length,
-      parseErrors: parseErrors.length
+      parseErrors: parseErrors.length,
+      globalDeclarations: globalDeclarations.length,
+      mutableGlobalBindings: globalVariableKinds.filter(x => x.declarationKind !== "const").length,
+      globalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write").length,
+      globalObjectMemberMutations: globalWrites.filter(x => x.writeKind === "global-object-member-mutation").length,
+      memberCallsOnGlobalObjects: memberCalls.length,
+      dynamicDispatchSites: dynamicDispatch.length
     },
     duplicateGlobals,
+    globalDeclarations,
+    globalVariableKinds,
+    globalWrites,
+    memberCalls,
+    dynamicDispatch,
     functionInventory,
     callEdges: edges,
     fileDependencies: [...fileEdgesMap.entries()].map(([edge, calls]) => ({ edge, calls })).sort((a,b) => b.calls-a.calls),
     callbackReferences,
     unresolvedDirectCalls: [...unresolvedCalls.values()].sort((a,b) => b.count-a.count),
-    parseErrors
+    parseErrors,
+    runnerAnalysis: analyzeRunnerSources(runnerInputs)
   };
+}
+
+function analyzeRunnerSources(inputs) {
+  const runners = [];
+  const parseErrors = [];
+  for (const input of inputs) {
+    const filePath = input.path.replace(/\\\\/g, "/");
+    const sourceFile = ts.createSourceFile(filePath, input.content, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+    for (const diagnostic of sourceFile.parseDiagnostics || []) {
+      const lc = sourceFile.getLineAndCharacterOfPosition(diagnostic.start || 0);
+      parseErrors.push({ file: filePath, line: lc.line + 1, message: ts.flattenDiagnosticMessageText(diagnostic.messageText, " ") });
+    }
+    const explicitLists = [];
+    const dynamicScans = [];
+    const readCalls = [];
+    const visit = node => {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && ts.isArrayLiteralExpression(node.initializer)) {
+        const entries = node.initializer.elements.filter(ts.isStringLiteral).map(x => x.text).filter(x => x.endsWith(".gs"));
+        if (entries.length) explicitLists.push({ variable: node.name.text, files: [...new Set(entries)], line: lineOf(sourceFile, node) });
+      }
+      if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+        const method = node.expression.name.text;
+        if (method === "readFileSync") {
+          const arg = node.arguments[0];
+          const literals = [];
+          const scan = child => {
+            if (ts.isStringLiteral(child) && child.text.endsWith(".gs")) literals.push(child.text);
+            ts.forEachChild(child, scan);
+          };
+          if (arg) scan(arg);
+          readCalls.push({ line: lineOf(sourceFile, node), pathLiterals: [...new Set(literals)], dynamic: literals.length === 0 });
+        }
+        if (method === "readdirSync") {
+          let hasGsFilter = false;
+          const parentText = node.parent && node.parent.parent ? node.parent.parent.getText(sourceFile) : "";
+          if (parentText.includes('endsWith(".gs")') || parentText.includes("endsWith('.gs')")) hasGsFilter = true;
+          if (!hasGsFilter) {
+            const nearby = node.parent && node.parent.parent && node.parent.parent.parent ? node.parent.parent.parent.getText(sourceFile) : "";
+            hasGsFilter = nearby.includes('endsWith(".gs")') || nearby.includes("endsWith('.gs')");
+          }
+          if (hasGsFilter) {
+            const arg = node.arguments[0];
+            const dirLiterals = [];
+            if (arg) {
+              const scan = child => {
+                if (ts.isStringLiteral(child)) dirLiterals.push(child.text);
+                ts.forEachChild(child, scan);
+              };
+              scan(arg);
+            }
+            dynamicScans.push({ line: lineOf(sourceFile, node), directoryLiterals: [...new Set(dirLiterals)], pattern: "*.gs" });
+          }
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sourceFile);
+    runners.push({
+      file: filePath,
+      explicitLists,
+      dynamicScans,
+      readFileCalls: readCalls,
+      staticGsPathLiterals: [...new Set(explicitLists.flatMap(x => x.files).concat(readCalls.flatMap(x => x.pathLiterals)))]
+    });
+  }
+  return {
+    runnerCount: runners.length,
+    explicitFileLists: runners.reduce((n, r) => n + r.explicitLists.length, 0),
+    dynamicDirectoryScans: runners.reduce((n, r) => n + r.dynamicScans.length, 0),
+    parseErrors,
+    runners
+  };
+}
+
+function walkRunnerFiles(dir) {
+  const result = [];
+  if (!fs.existsSync(dir)) return result;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name))) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) result.push(...walkRunnerFiles(full));
+    else if (entry.isFile() && /^run_.*\\.js$/.test(entry.name)) result.push(full);
+  }
+  return result;
 }
 
 function walkGs(dir) {
@@ -229,10 +459,10 @@ function walkGs(dir) {
 }
 
 function parseArgs(argv) {
-  const args = { sourceDir: "src/apps_script", format: "summary" };
+  const args = { sourceDir: "src/apps_script", runnerDir: "tools", format: "summary" };
   for (let i=0;i<argv.length;i++) {
     if (argv[i] === "--source-dir") args.sourceDir = argv[++i];
-    else if (argv[i] === "--format") args.format = argv[++i];
+    else if (argv[i] === "--runner-dir") args.runnerDir = argv[++i];\n    else if (argv[i] === "--format") args.format = argv[++i];
     else if (argv[i] === "--out") args.out = argv[++i];
     else if (argv[i] === "--help") args.help = true;
     else throw new Error("Unknown argument: " + argv[i]);
@@ -243,12 +473,12 @@ function parseArgs(argv) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write("Usage: node tools/research/analyze_apps_script_ast.js [--source-dir src/apps_script] [--format summary|json] [--out report.json]\n");
+    process.stdout.write("Usage: node tools/research/analyze_apps_script_ast.js [--source-dir src/apps_script] [--runner-dir tools] [--format summary|json] [--out report.json]\n");
     return;
   }
   const sourceDir = path.resolve(args.sourceDir);
   const inputs = walkGs(sourceDir).map(file => ({ path: path.relative(process.cwd(), file), content: fs.readFileSync(file, "utf8") }));
-  const report = analyzeSources(inputs);
+  const runnerInputs = walkRunnerFiles(path.resolve(args.runnerDir)).map(file => ({ path: path.relative(process.cwd(), file), content: fs.readFileSync(file, "utf8") }));\n  const report = analyzeSources(inputs, runnerInputs);
   if (args.out) fs.writeFileSync(args.out, JSON.stringify(report, null, 2) + "\n");
   if (args.format === "json") process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   else if (args.format === "summary") {
@@ -263,7 +493,7 @@ function main() {
       "Callback references: " + report.totals.callbackReferences,
       "Unresolved callback references: " + report.totals.unresolvedCallbackReferences,
       "Unresolved direct call names: " + report.unresolvedDirectCalls.length,
-      "Parse errors: " + report.totals.parseErrors,
+      "Parse errors: " + report.totals.parseErrors,\n      "Global binding writes: " + report.totals.globalBindingWrites,\n      "Global object member mutations: " + report.totals.globalObjectMemberMutations,\n      "Dynamic dispatch sites: " + report.totals.dynamicDispatchSites,\n      "Member calls on global objects: " + report.totals.memberCallsOnGlobalObjects,\n      "Test runners inspected: " + report.runnerAnalysis.runnerCount,\n      "Explicit file lists: " + report.runnerAnalysis.explicitFileLists,\n      "Dynamic *.gs directory scans: " + report.runnerAnalysis.dynamicDirectoryScans,
       "",
       "Top cross-file dependencies:",
       ...(report.fileDependencies.slice(0, 15).map(item => "  " + item.edge + ": " + item.calls)),
