@@ -1194,6 +1194,7 @@ function main() {
       "Cross-file top-level initializer references/edges: " + report.totals.crossFileTopLevelInitializerReferences + "/" + report.totals.crossFileTopLevelInitializerEdges,
       "Top-level initializer SCCs: " + report.totals.topLevelInitializerCycles,
       ...report.topLevelInitialization.stronglyConnectedComponents.map((component, index) => "  Init SCC " + (index + 1) + ": " + component.join(", ")),
+      ...report.topLevelInitialization.references.map(item => "  Init ref " + item.fromFile + ":" + item.line + " " + item.variable + " -> " + item.symbol + " (" + item.kind + ") -> " + item.toFile),
       ...report.topLevelInitialization.fileEdges.slice(0,20).map(edge => "  Init edge " + edge.edge + ": " + edge.references),
       "Production strongly connected components (size > 1): " + report.totals.productionStronglyConnectedComponents,
       ...report.dependencyGraph.productionStronglyConnectedComponents.map((component, index) => "  SCC " + (index + 1) + " (" + component.length + " files): " + component.join(", ")),
