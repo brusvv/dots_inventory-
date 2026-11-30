@@ -347,6 +347,8 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Add eight guard regression cases, including PREPARED/RETRYABLE blocking and REJECTED/no-stock allowance; execution-core suite passes 26/26 in isolated harness.
 - [x] Full GitHub Actions regression runner passes on exact commit `6a440b9b5b7eee501869d0934ebaa59fa9389e21` (all 14 quality-gate steps, Release Pipeline and package build).
 - [x] Verify source-level correction FIFO replay refreshes all lines of impacted orders, appends immutable OrderCostSnapshots, and updates V3_OrderItems/V3_Orders COGS and completed-order profit.
+- [x] Static audit fix: F-06 FULL replay recovery now rebuilds the same operation-scoped effective correction snapshot and composite input fingerprint as the original replay; superseded lot cache targets are zeroed and REMOVE-only products remain in state scope.
+- [x] Add PREPARED correction-relation/FULL recovery fingerprint and superseded-lot cache regression tests; full quality gates, Release Pipeline and package build pass on exact commit `ab298ea370fbf6e6c81dd3f7b0188b0bbfb18ed9`.
 - [ ] On a disposable workbook, reconcile multi-line order COGS/profit after correction against the new active FIFO allocations and snapshot history.
 - [ ] On a disposable workbook, verify return-before-correction is blocked without side effects and correction-before-return creates the return using corrected active dispatch allocations.
 - [ ] Obtain a recorded green GitHub Actions run for the new supply-domain regression runner.
@@ -358,4 +360,4 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [ ] Complete SC-04 recovery/failure-point acceptance and financial/order reconciliation.
 - [ ] Add and runtime-accept a user-facing correction menu/dialog only after the source/runtime gates above.
 
-**Current gate:** source port is present and focused FIFO/correction integration tests pass 18/18 in the isolated harness. Full repository CI and Apps Script runtime acceptance are not verified. Order-return-before-correction valuation remains an explicit blocker. The mutating API is not in the menu. No correction has been executed.
+**Current gate:** source port and correction-aware FIFO recovery fixes are present. Full Apps Script quality gates, Release Pipeline and package build pass on exact commit `ab298ea370fbf6e6c81dd3f7b0188b0bbfb18ed9`; the full supply-domain runner is included in quality gates. Disposable-workbook runtime acceptance, including F-06 interruption/recovery and order-return temporal cases, remains open. The mutating API is not in the menu. No correction has been executed.
