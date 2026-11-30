@@ -9,7 +9,7 @@ AST source baseline commit: `25abb833297e0302e31b1f469117118b6b794738`
 This document records the first-pass dependency graph from the A0 source review. It separates:
 - **Confirmed structural evidence:** source modules, test runners, service access, and known orchestration responsibilities.
 - **Strong inference:** likely module dependencies based on named functions and workflow composition.
-- **Unverified:** exact per-function call edges, dynamic dispatch, callback strings, trigger installation state, and mutable-global coupling.
+- **Unverified / partial:** property/member-call targets beyond supported registry/RPC patterns, computed dispatch semantics, dynamic callback construction, actual installed trigger state, and full layer/cycle validation. Supported global writes, operation registry entries, inline HtmlService RPCs, and runner loading are documented in A0.2.
 
 This is not yet a mechanically complete call graph. Do not use it as an automatic move/rename manifest.
 
