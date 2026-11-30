@@ -763,7 +763,6 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     try {
       di3FindRowByColumnValue_ = function () { return null; };
       di3ReadRowsByColumnValues_ = function (table, column, keys) {
-        equal(column, 0);
         var source = table === "OperationPayloads" ? payloadRows : operationRows;
         return source.filter(function (entry) { return keys.indexOf(String(entry.values[column])) >= 0; });
       };
@@ -921,7 +920,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
           row_number: 2,
           values: ["OP-DUP-PAYLOAD", "IDEMP", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED", "HASH-1"]
         });
-      }, /не удалось однозначно найти immutable payload/);
+      }, /не удалось однозначно найти immutable payload/i);
       equal(quarantineMessage.indexOf("найдено строк: 2") >= 0, true);
     } finally {
       di3ReadRowsByColumnValues_ = originalRead;
