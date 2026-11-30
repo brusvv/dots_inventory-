@@ -758,7 +758,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       actor: di3GetActorEmail_,
       moneyReady: di3AssertMoneyMinorUnitsReady_
     };
-    var payloadRows = [], operationRows = [], appendOperations = 0;
+    var payloadRows = [], operationRows = [], appendOperations = 0, uuid = 0;
     var persistPayload = false, persistOperation = true;
     try {
       di3FindRowByColumnValue_ = function () { return null; };
@@ -781,7 +781,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
           });
         }
       };
-      di3MakeUuid_ = function () { return "OP-REGISTER"; };
+      di3MakeUuid_ = function () { uuid++; return "OP-REGISTER-" + uuid; };
       di3GetActorEmail_ = function () { return "actor@example.test"; };
       di3AssertMoneyMinorUnitsReady_ = function () { return true; };
       var spec = {
@@ -801,10 +801,10 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
 
       persistOperation = true;
       var registered = di3RegisterPreparedOperation_(spec);
-      equal(registered.values[0], "OP-REGISTER");
+      equal(registered.values[0], "OP-REGISTER-3");
       equal(registered.values[5], "PREPARED");
       equal(operationRows.length, 1);
-      equal(payloadRows.length, 2, "a previous orphan payload is harmless; the new operation has its own verified payload");
+      equal(payloadRows.length, 3, "previous orphan payloads are harmless; the new operation has its own verified payload");
     } finally {
       di3FindRowByColumnValue_ = originals.findByKey;
       di3ReadRowsByColumnValues_ = originals.readRows;
