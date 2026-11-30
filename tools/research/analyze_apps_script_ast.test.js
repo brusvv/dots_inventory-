@@ -142,3 +142,25 @@ test("separates production and test dependency edges and detects production stro
   assert.deepEqual(report.dependencyGraph.productionStronglyConnectedComponents[0], ["a.gs", "b.gs"]);
   assert.deepEqual(report.dependencyGraph.representativeProductionCycles[0].path, ["a.gs", "b.gs", "a.gs"]);
 });
+
+test("tracks cross-file top-level initializer dependencies but skips deferred function bodies", () => {
+  const report = analyzeSources([
+    { path: "a.gs", content: 'var copied = sharedValue; var built = buildShared(); var deferred = function () { hiddenCall(); };' },
+    { path: "b.gs", content: 'var sharedValue = 1; function buildShared() { return 2; } function hiddenCall() {}' }
+  ]);
+  assert.equal(report.topLevelInitialization.initializers.length, 3);
+  assert.equal(report.topLevelInitialization.references.length, 2);
+  assert.ok(report.topLevelInitialization.references.some(item => item.symbol === "sharedValue" && item.kind === "symbol-reference"));
+  assert.ok(report.topLevelInitialization.references.some(item => item.symbol === "buildShared" && item.kind === "direct-call"));
+  assert.ok(!report.topLevelInitialization.references.some(item => item.symbol === "hiddenCall"));
+  assert.equal(report.topLevelInitialization.fileEdges.length, 1);
+});
+
+test("detects cycles among cross-file top-level initializer references", () => {
+  const report = analyzeSources([
+    { path: "a.gs", content: "var first = second;" },
+    { path: "b.gs", content: "var second = first;" }
+  ]);
+  assert.equal(report.topLevelInitialization.stronglyConnectedComponents.length, 1);
+  assert.deepEqual(report.topLevelInitialization.stronglyConnectedComponents[0], ["a.gs", "b.gs"]);
+});
