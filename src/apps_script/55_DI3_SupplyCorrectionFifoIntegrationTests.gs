@@ -372,6 +372,14 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     equal(result[0][14], 1234);
     equal(result[1][9], 9);
     equal(JSON.stringify([fixture.returnLot, unrelated]), before, "source lot rows must remain unchanged");
+    var repeated = di3ApplySupplyCorrectionReturnLotValuations_(result, revaluation.records);
+    equal(repeated[0][9], 6.17, "verified overlay must be idempotent");
+    var tampered = fixture.returnLot.slice();
+    tampered[9] = 6.17;
+    tampered[14] = 1234;
+    throws(function () {
+      di3ApplySupplyCorrectionReturnLotValuations_([tampered], revaluation.records);
+    }, /physical event-time cost differs/);
   });
 
   test("ORDER_RETURN revaluation preserves FREE and UNKNOWN cost semantics", function () {
