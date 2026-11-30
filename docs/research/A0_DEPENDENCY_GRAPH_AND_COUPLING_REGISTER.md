@@ -195,6 +195,10 @@ These file lists should become executable dependency specifications or be replac
 - [ ] Fail CI on dependency cycles or forbidden layer edges (not implemented yet).
 - [ ] Validate the graph against test runner file lists and runtime entrypoint behavior.
 
-## 8. Relationship to Supply Correction research
+## 8. A0.2 continuation
+
+The AST pass was extended to global writes, dynamic dispatch, operation-handler registry values, embedded HtmlService RPCs, and the 11 test runners. Detailed evidence and the nested-source blockers are recorded in [A0.2 — Global state, dynamic dispatch and test-runner audit](./A0_2_GLOBAL_STATE_AND_TEST_RUNNER_AUDIT.md).
+
+## 9. Relationship to Supply Correction research
 
 The existing `SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md` is not changed by this graph. The Supply Correction source modules are not present in the inspected `dev` tree, so their edges must be added only during the separate selective-port analysis. Any new conclusion about that plan belongs in a separate research document.
