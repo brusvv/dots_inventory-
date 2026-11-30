@@ -2,7 +2,7 @@
 
 This playbook is for branches that have aged, diverged, contain mixed experiments, or may include useful work that is not in `dev`. Its purpose is to recover useful changes without blindly merging an old source tree into the current application.
 
-For the latest repository-wide snapshot, see [BRANCH_TOPOLOGY_AUDIT_2026-11-30.md](audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md). Re-run comparisons before acting; branch SHAs and ahead/behind counts are time-dependent.
+For comparisons involving multiple candidate branches and selection of a structural baseline, start with [MULTI_BRANCH_COMPARISON_PLAYBOOK.md](MULTI_BRANCH_COMPARISON_PLAYBOOK.md). For the latest repository-wide snapshot, see [BRANCH_TOPOLOGY_AUDIT_2026-11-30.md](audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md). Re-run comparisons before acting; branch SHAs and ahead/behind counts are time-dependent.
 
 **Default rule: audit first, classify second, migrate selectively, validate on a migration branch, then PR into `dev`. Do not delete the source branch until the migration is verified.**
 
