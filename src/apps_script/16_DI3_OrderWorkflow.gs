@@ -652,6 +652,13 @@ function di3ResolveOrderFifoSnapshotStatus_(bucket) {
   return "PENDING";
 }
 
+function di3NormalizeOrderProjectionRow_(row) {
+  return (row || []).map(function (value) {
+    if (value instanceof Date) return { __date__: value.toISOString() };
+    return value == null ? "" : value;
+  });
+}
+
 function di3AssertOrderProjectionRowsPersisted_(tableName, keyColumnIndex, expectedRows, label) {
   var rows = expectedRows || [];
   if (!rows.length) return 0;
@@ -671,7 +678,7 @@ function di3AssertOrderProjectionRowsPersisted_(tableName, keyColumnIndex, expec
     var expected = entry.values;
     var id = String(expected[keyColumnIndex]);
     var actual = actualById[id];
-    if (!actual || di3BuildFifoFingerprint_(actual) !== di3BuildFifoFingerprint_(expected)) {
+    if (!actual || JSON.stringify(di3NormalizeOrderProjectionRow_(actual)) !==\n        JSON.stringify(di3NormalizeOrderProjectionRow_(expected))) {
       throw new Error((label || tableName) + ": не подтверждена сохранённая строка " + id + ". Повторный запуск безопасно продолжит с подтверждённых данных.");
     }
   });
