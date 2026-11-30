@@ -109,6 +109,19 @@ jobs:
           Конфигурация часового пояса в исходниках: Europe/Moscow.
           Текущая ветка: ${SOURCE_BRANCH}.
           EOF
+          APP_GS_COUNT="$(find "$ROOT/Apps_Script" -type f -name "*.gs" | wc -l)"
+          QA_TEST_COUNT="$(find "$ROOT/QA_Tools/Apps_Script_Tests" -type f -name "*.gs" | wc -l)"
+          [[ "$APP_GS_COUNT" -eq 1 ]]
+          [[ "$QA_TEST_COUNT" -eq 12 ]]
+          [[ -f "$ROOT/Runtime_Probes/Installer_Fixtures/47_DI3_GitHubInstallLifecycleProbe.gs" ]]
+          if find "$ROOT/Apps_Script" -type f \( -name "*Tests.gs" -o -name "*Test.gs" \) | grep -q .; then
+            echo "Test modules leaked into Apps_Script production bundle" >&2
+            exit 1
+          fi
+          if [[ -f "$ROOT/Apps_Script/47_DI3_GitHubInstallLifecycleProbe.gs" ]]; then
+            echo "D-09 runtime probe leaked into Apps_Script production bundle" >&2
+            exit 1
+          fi
           find "$ROOT" -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > "$ROOT/SHA256SUMS.txt"
           zip -qr "DotsInventory_v4_install.zip" "$ROOT"
           sha256sum "DotsInventory_v4_install.zip" > "DotsInventory_v4_install.zip.sha256"
