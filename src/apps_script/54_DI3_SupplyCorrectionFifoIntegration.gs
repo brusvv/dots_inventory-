@@ -1,4 +1,54 @@
 /**
+ * Preserve the original receipt's deterministic FIFO ordering identity for
+ * replacement movements/lots. Persisted movement_id/lot_id values remain
+ * unique and immutable; aliases exist only on in-memory snapshot copies.
+ */
+function di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, effectiveMap) {
+  var sourceByReplacement = Object.create(null);
+  (effectiveMap && effectiveMap.relations || []).forEach(function (relation) {
+    if (relation.source_movement_id && relation.replacement_movement_id) {
+      sourceByReplacement[String(relation.replacement_movement_id)] = String(relation.source_movement_id);
+    }
+  });
+  var lotIdByMovement = Object.create(null);
+  (lotRows || []).forEach(function (row) {
+    lotIdByMovement[String(row[2] || "")] = String(row[0] || "");
+  });
+  function rootMovementId(movementId) {
+    var current = String(movementId || "");
+    var visited = Object.create(null);
+    while (sourceByReplacement[current]) {
+      if (visited[current]) throw new Error("Supply correction FIFO order aliases contain a cycle at " + current + ".");
+      visited[current] = true;
+      current = sourceByReplacement[current];
+    }
+    return current;
+  }
+  var aliases = Object.create(null);
+  Object.keys(sourceByReplacement).forEach(function (replacementId) {
+    var rootId = rootMovementId(replacementId);
+    var rootLotId = lotIdByMovement[rootId];
+    if (!rootLotId) throw new Error("Supply correction FIFO order alias has no original lot for movement " + rootId + ".");
+    aliases[replacementId] = { movement_id: rootId, lot_id: rootLotId };
+  });
+  var orderedLedger = (ledgerRows || []).map(function (row) {
+    var copy = row.slice();
+    if (row._di3RowNumber != null) copy._di3RowNumber = row._di3RowNumber;
+    var alias = aliases[String(row[0] || "")];
+    if (alias) copy._di3FifoOrderMovementId = alias.movement_id;
+    return copy;
+  });
+  var orderedLots = (lotRows || []).map(function (row) {
+    var copy = row.slice();
+    if (row._di3RowNumber != null) copy._di3RowNumber = row._di3RowNumber;
+    var alias = aliases[String(row[2] || "")];
+    if (alias) copy._di3FifoOrderLotId = alias.lot_id;
+    return copy;
+  });
+  return { ledger_rows: orderedLedger, lot_rows: orderedLots };
+}
+
+/**
  * Dots Inventory v3 — correction-aware immutable FIFO input snapshot.
  *
  * Applies only committed correction relations (or the exact pending operation
@@ -104,6 +154,11 @@ function di3BuildSupplyCorrectionEffectiveFifoSnapshot_(ledgerRows, detailRows, 
   var effectiveLots = allLots.filter(function (row) {
     return !!retained[String(row[2] || "")];
   });
+  // Keep replacement receipts at the same deterministic FIFO tie-break position
+  // as their superseded source receipt, without mutating the persisted source rows.
+  var ordered = di3ApplySupplyCorrectionFifoOrderAliases_(effectiveLedger, effectiveLots, effectiveMap);
+  effectiveLedger = ordered.ledger_rows;
+  effectiveLots = ordered.lot_rows;
 
   // Fail closed if any effective inbound ledger row has no corresponding lot;
   // the FIFO planner performs the same check, but this makes the snapshot
