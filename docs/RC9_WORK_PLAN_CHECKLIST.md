@@ -449,3 +449,14 @@ Current compare against `main` (after this source/test and documentation work): 
 - [x] Exact source/test commit `9b705ec983f8f0788120026284f9b8e768795216`: Apps Script quality gates, Release pipeline checks and installation package build all PASS.
 - [ ] On a disposable restored workbook, inject lost writes into allocation append and lot remaining updates; verify the first retry restores/rebuilds safely and persistent integrity failures enter quarantine without advancing cursor.
 - [ ] Verify full interruption matrix for PRODUCT and FULL replay, including failure after COMMITTED event but before FifoAllocationRuns COMMITTED status.
+
+
+
+### Follow-up source audit — F-06 final commit retry windows (2026-11-30)
+
+- [x] Revalidate active allocation and lot fingerprints when resuming a replay whose latest event is already `COMMITTED`; do not append duplicate COMMITTED events.
+- [x] Permit safe empty-tail resume for a unique pending non-operation PRODUCT_SET run after cursor advance, preserving its original scope and replay ID.
+- [x] Add regression for committed-event projection mismatch/idempotency and non-operation empty-tail resume; FIFO/StockCore suite passes 57/57.
+- [x] Exact source/test commit `28cc47b0bbffe2bb7b72968a8a7933dbd60549ff`: Apps Script quality gates, Release pipeline checks and installation package build all PASS.
+- [ ] On a disposable restored workbook, interrupt after cursor write, after COMMITTED replay event, and before FifoAllocationRuns COMMITTED status; verify operation-backed and non-operation runs resume without duplicate allocation/archive/order snapshot rows.
+- [ ] Verify that any active projection mismatch on already-COMMITTED replay is detected on resume and cannot be silently accepted.
