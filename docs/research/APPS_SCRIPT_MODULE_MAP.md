@@ -1,0 +1,274 @@
+# Apps Script module map and dependency architecture
+
+Date: 2026-11-30  
+Status: proposed target architecture; file assignments are provisional pending function-level A0 analysis.
+
+## 1. Architectural goal
+
+Move from a flat set of Apps Script files to a layered, modular source tree with explicit responsibility and dependency direction. The refactor must separate business rules from spreadsheet I/O, UI, platform adapters, tests, and operational probes.
+
+Do not equate moving a file with modularizing its behavior. Several existing files contain multiple responsibilities and must be decomposed by function.
+
+## 2. Proposed source tree
+
+```text
+src/
+  apps_script/
+    core/
+      config/
+      identity/
+      money/
+      dates/
+    domain/
+      catalog/
+      supplies/
+      stock/
+      fifo/
+      orders/
+      returns/
+      finance/
+      supply-correction/
+    application/
+      operations/
+      commands/
+      events/
+      recovery/
+      catalog/
+      supplies/
+      stock/
+      fifo/
+      orders/
+      returns/
+    infrastructure/
+      repositories/
+      schema/
+      locking/
+      backup/
+      settings/
+      google-sheets/
+    presentation/
+      catalog/
+      supplies/
+      orders/
+      warehouse/
+      finance/
+      fifo/
+      dialogs/
+      menus/
+      shared/
+    platform/
+      apps-script/
+      github/
+      deployment/
+    entrypoints/
+
+  contracts/
+    schemas/
+    operations/
+    events/
+
+tests/
+  unit/
+  integration/
+  regression/
+  architecture/
+  recovery/
+  concurrency/
+  fixtures/
+  runtime/
+
+runtime/
+  probes/
+    active/
+    needs_refactor/
+    archived/
+  acceptance/
+
+tools/
+  build/
+  validation/
+  testing/
+  migration/
+  release/
+
+docs/
+  01_project/
+  02_architecture/
+  03_domain/
+  04_platform/
+  05_quality/
+  06_operations/
+  07_history/
+  research/
+```
+
+The exact folder granularity may change after A0. Avoid creating empty abstraction layers without a concrete responsibility.
+
+## 3. Layer responsibilities and allowed dependencies
+
+| Layer | Responsibility | May depend on |
+|---|---|---|
+| Core | Pure primitives: money, identity/value helpers, date/time rules, configuration contracts | Core |
+| Domain | Entities, invariants, deterministic business rules, FIFO/order/supply calculations | Core and domain contracts |
+| Application | Use cases, orchestration, operation lifecycle, idempotency, commands/events, recovery coordination | Core, Domain, application ports |
+| Infrastructure | Repositories, Google Sheets adapters, schema, locks, backup, settings persistence | Core, Domain contracts, application ports |
+| Presentation | Menus, workspaces, dialogs, dashboard rendering, user input/output | Application use cases, read models |
+| Platform | Apps Script, GitHub API, deployment adapters, platform-specific entrypoint glue | Infrastructure and Application |
+| Entrypoints | Thin stable public Apps Script functions, triggers and menu handlers | Presentation and Application |
+
+The table is a dependency policy, not a claim that the current source already complies.
+
+### 3.1 Direction rules
+
+- Core must not import or call domain, infrastructure, presentation, or platform code.
+- Domain must not depend on Google Sheets APIs, UI services, GitHub, or storage adapters.
+- Application coordinates domain behavior and ports; it must not render dialogs or directly manipulate UI.
+- Infrastructure implements persistence and external-system ports; it must not own business decisions.
+- Presentation gathers input and displays results; it must not independently implement FIFO or financial rules.
+- Platform adapters isolate Apps Script and GitHub-specific APIs from core business logic.
+- Entrypoints remain thin and stable for existing menu functions, triggers, and externally invoked Apps Script functions.
+- Cross-layer calls should be explicit; avoid hidden dependencies through mutable globals.
+
+## 4. Provisional file-to-module map
+
+### Core and infrastructure
+
+| Current file | Proposed destination / treatment |
+|---|---|
+| `00_DI3_AppConfig.gs` | `core/config/`; split pure config from platform-specific reads if present |
+| `00_DI3_SchemaRegistry.gs` | `infrastructure/schema/` and schema contracts |
+| `00_DI3_GitHubStartup.gs` | `platform/apps-script/` |
+| `28_DI3_InstallationPreflight.gs` | `application/setup/` plus schema/infrastructure adapters |
+| `29_DI3_SettingsRepository.gs` | `infrastructure/settings/` |
+| `30_DI3_MoneyCore.gs` | `core/money/` |
+| `32_DI3_BackupRestore.gs` | `infrastructure/backup/` + application recovery use cases |
+| `33_DI3_SchemaVersioning.gs` | `infrastructure/schema/` + migration contracts |
+| `21_DI3_ReleaseDiagnostics.gs` | `platform/deployment/` |
+
+### Product catalog
+
+| Current file | Proposed destination / treatment |
+|---|---|
+| `01_DI3_ProductIdentity.gs` | `domain/catalog/identity/` or `core/identity/` after purity review |
+| `02_DI3_ProductsRepository.gs` | `infrastructure/repositories/products/` |
+| `03_DI3_PackVariants.gs` | Split pack-variant invariants into `domain/catalog/pack-variants/`; persistence into repository |
+| `10_DI3_ProductCatalog.gs` | Split application use cases, read models, and presentation UI |
+
+### Supplies
+
+| Current file | Proposed destination / treatment |
+|---|---|
+| `11_DI3_SupplyDomain.gs` | Split pure supply rules into `domain/supplies/`; move reads/writes into infrastructure/application |
+| `12_DI3_SupplyReceiving.gs` | `application/supplies/receiving/`; split sheet adapters and UI handlers |
+| `34_DI3_HistoricalSupply.gs` | `application/supplies/historical/` with repository ports |
+| `36_DI3_SupplyFullEdit.gs` | Split validation/domain policy, application commands, persistence, and UI |
+
+### Stock and FIFO
+
+| Current file | Proposed destination / treatment |
+|---|---|
+| `07_DI3_StockCore.gs` | Separate stock invariants and calculations from ledger/repository writes |
+| `08_DI3_WarehouseManager.gs` | Presentation workspace plus application stock commands |
+| `19_DI3_WarehouseViews.gs` | `presentation/warehouse/views/` |
+| `20_DI3_FifoHistoryWorkspace.gs` | `presentation/fifo/` with FIFO read model |
+| `24_DI3_IncrementalFifo.gs` | Split deterministic FIFO domain/replay from execution, persistence, and read models |
+
+### Orders, returns, and finance
+
+| Current file | Proposed destination / treatment |
+|---|---|
+| `15_DI3_OrderDomain.gs` | Split order/return/finance policy into domain modules; separate storage |
+| `16_DI3_OrderWorkflow.gs` | Application order and return use cases |
+| `17_DI3_OrderWorkspace.gs` | Presentation order workspace |
+| `31_DI3_FinanceDashboard.gs` | Presentation dashboard + finance read model; calculations remain in domain |
+| `30_DI3_MoneyCore.gs` | Shared integer money and rounding primitives |
+
+### Operations, recovery, and coordination
+
+| Current file | Proposed destination / treatment |
+|---|---|
+| `23_DI3_PeriodGuard.gs` | Application period guards / domain policy depending on purity |
+| `26_DI3_EventDispatcher.gs` | `application/events/` |
+| `27_DI3_OperationExecutor.gs` | `application/operations/` with repository/lock ports |
+| `04_DI3_Setup.gs` | Inspect and split into setup use cases, infrastructure, and entrypoints |
+| `22_DI3_MenuAndFilterUtils.gs` | Split menus into presentation; move genuinely generic utilities to core/presentation/shared |
+
+The operation subsystem should be decomposed around registry, executor, journal, idempotency, immutable payload, locking, read-back verification, recovery, and quarantine responsibilities.
+
+### GitHub deployment and updater
+
+| Current file | Proposed destination / treatment |
+|---|---|
+| `43_DI3_GitHubDeploymentManager.gs` | `platform/github/` adapters plus application deployment use cases |
+| `44_DI3_GitHubInstallPreview.gs` | Application preview orchestration + presentation |
+| `45_DI3_GitHubConfirmedInstaller.gs` | Application install use case + platform adapter |
+| `46_DI3_GitHubCodeRollback.gs` | Application rollback orchestration + platform adapter |
+| `47_DI3_GitHubInstallLifecycleProbe.gs` | Move to `runtime/probes/` or tests; never production bundle |
+
+## 5. Test and probe separation
+
+Test-named files currently in Apps Script source must leave the production source tree:
+
+| Current file | Proposed test location |
+|---|---|
+| `05_DI3_CoreTests.gs` | `tests/unit/core/` |
+| `09_DI3_StockCoreTests.gs` | `tests/unit/stock-fifo/` |
+| `13_DI3_CatalogAndSupplyTests.gs` | `tests/unit/catalog-supplies/` |
+| `14_DI3_SupplyReceivingTests.gs` | `tests/integration/supplies/` |
+| `18_DI3_OrderTests.gs` | `tests/unit/orders/` |
+| `35_DI3_HistoricalSupplyTests.gs` | `tests/unit/supplies/` |
+| `37_DI3_SupplyFullEditTests.gs` | `tests/unit/supplies/` |
+| `38_DI3_WarehouseDashboardTests.gs` | `tests/integration/warehouse/` |
+| `39_DI3_SupplyWorkspaceUxTests.gs` | `tests/regression/supplies/` |
+| `40_DI3_CatalogOrderUxTests.gs` | `tests/regression/catalog-orders/` |
+| `41_DI3_SystemSafetyUxTests.gs` | `tests/recovery/` |
+| `42_DI3_FinanceSchemaTests.gs` | `tests/integration/finance/` |
+
+`47_DI3_GitHubInstallLifecycleProbe.gs` is a runtime lifecycle probe, not ordinary production code. Keep runtime probes in a separate tree and require a disposable project/workbook for mutation-capable acceptance.
+
+## 6. Supply Correction reference modules
+
+The compare-preview branch includes these additional files, absent from the inspected `dev` tree:
+
+| Feature file | Proposed destination |
+|---|---|
+| `48_DI3_SupplyCorrection.gs` | `domain/supply-correction/audit/` and application validation |
+| `49_DI3_SupplyCorrectionTests.gs` | `tests/unit/supply-correction/` |
+| `50_DI3_SupplyCorrectionRelations.gs` | `domain/supply-correction/relations/` |
+| `51_DI3_SupplyCorrectionRelationTests.gs` | `tests/integration/supply-correction/` |
+| `52_DI3_SupplyCorrectionFifoPreview.gs` | `application/supply-correction/preview/` |
+| `53_DI3_SupplyCorrectionFifoPreviewTests.gs` | `tests/unit/fifo/` |
+| `54_DI3_SupplyCorrectionFifoIntegration.gs` | Shared FIFO effective-event overlay / correction adapter |
+| `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | `tests/integration/fifo/` |
+| `56_DI3_SupplyCorrectionExecutionCore.gs` | `application/supply-correction/execution/` |
+| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | `tests/recovery/supply-correction/` |
+| `58_DI3_SupplyCorrectionOperation.gs` | `application/supply-correction/operations/` |
+| `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Application/read-model projection |
+| `60_DI3_SupplyCorrectionPackVariantTests.gs` | `tests/integration/catalog/` |
+| `61_DI3_SupplyCorrectionRuntimeProbe.gs` | `runtime/probes/` |
+
+Correction must not become a second FIFO engine. The intended boundary is that correction produces a validated effective event view/overlay consumed by shared deterministic FIFO replay.
+
+The separate [Supply Correction port plan](./SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md) records why the compare-preview branch is a reference implementation, not a branch to merge wholesale.
+
+## 7. Build and runtime organization
+
+Recommended generated artifacts:
+- `dist/apps-script/DI3_Bundle.gs` — production deployment artifact;
+- `dist/apps-script/bundle-manifest.json` — module provenance, hashes, ordering, and build metadata;
+- `dist/test/` — isolated test bundles/fixtures;
+- `dist/release/` — release manifest and package staging.
+
+Generated `dist/` should normally not be committed unless a release policy explicitly requires checked-in artifacts. Source maps or source-to-bundle line mappings should be retained for diagnostics.
+
+## 8. Required A0 proof before moving files
+
+Generate a function-level map with:
+- global symbol definitions and references;
+- call graph and file-to-file dependency graph;
+- entrypoint, trigger, menu, dialog callback inventory;
+- all reads/writes to sheets and services;
+- global initialization order and hidden state;
+- cycles and layer-boundary violations.
+
+Only then finalize the split of mixed files and create extraction tasks.
