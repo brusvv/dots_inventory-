@@ -86,3 +86,24 @@ test("does not mistake locally shadowed names for global writes", () => {
   assert.equal(report.globalWrites.filter(write => write.name === "state").length, 1);
   assert.ok(report.globalWrites[0].owner.startsWith("realGlobalWrite@"));
 });
+
+test("maps schema tables, table helper calls, ranges and Apps Script services", () => {
+  const report = analyzeSources([
+    {
+      path: "storage.gs",
+      content: [
+        'var DI3_TABLE_SCHEMAS = Object.freeze({ Products: [], StockLedger: [] });',
+        'function readProducts() { di3ReadTableValues_("Products"); var ss = SpreadsheetApp.getActiveSpreadsheet(); var sheet = ss.getSheetByName("Products"); return sheet.getRange("A1:B2").getValues(); }',
+        'function appendLedger() { di3AppendTableRows_("StockLedger", []); var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("StockLedger"); sheet.getRange(2, 1, 1, 3).setValues([[1, 2, 3]]); }'
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.spreadsheetAccess.schemaTables, ["Products", "StockLedger"]);
+  assert.ok(report.spreadsheetAccess.tableUsage.some(item => item.table === "Products" && item.readsOrLookups === 1));
+  assert.ok(report.spreadsheetAccess.tableUsage.some(item => item.table === "StockLedger" && item.writesOrUpdates === 1));
+  assert.equal(report.spreadsheetAccess.sheetLookupCalls.length, 2);
+  assert.equal(report.spreadsheetAccess.rangeCalls.length, 2);
+  assert.ok(report.spreadsheetAccess.sheetMethodCalls.some(item => item.method === "getValues" && item.operation === "read"));
+  assert.ok(report.spreadsheetAccess.sheetMethodCalls.some(item => item.method === "setValues" && item.operation === "write-or-format"));
+  assert.ok(report.spreadsheetAccess.serviceUsage.some(item => item.service === "SpreadsheetApp"));
+});
