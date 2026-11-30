@@ -13,6 +13,12 @@ on:
       - feature/order-product-lifecycle-compare-preview
     paths:
       - "src/apps_script/**"
+      - "runtime/probes/**"
+      - "staging/historical-supply-batch-import/**"
+      - "tools/tests/**"
+      - "tools/run_core_domain_tests.js"
+      - "tools/run_historical_supply_batch_import_tests.js"
+      - "tools/check_syntax.sh"
       - "tools/build_release_manifest.js"
       - "tools/test_release_manifest.js"
       - "tools/build_project_docs.js"
@@ -75,6 +81,8 @@ jobs:
             fi
             echo "::endgroup::"
           }
+          run_suite "Core foundation/catalog/supply/full edit" node tools/run_core_domain_tests.js
+          run_suite "Historical supply batch staging" node tools/run_historical_supply_batch_import_tests.js
           run_suite "FIFO replay" node tools/run_fifo_replay_tests.js
           run_suite "Order Domain" node tools/run_order_domain_tests.js
           run_suite "Supply Workspace UX" node tools/run_supply_workspace_ux_tests.js
