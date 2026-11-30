@@ -32,6 +32,8 @@ jobs:
         run: node --test tools/tests/audit_apps_script_snapshot.test.js
       - name: Core foundation, catalog, supply and full-edit tests
         run: node tools/run_core_domain_tests.js
+      - name: Historical supply batch staging validation
+        run: node tools/run_historical_supply_batch_import_tests.js
       - name: FIFO replay and sequence tests
         run: node tools/run_fifo_replay_tests.js
       - name: Order domain tests
