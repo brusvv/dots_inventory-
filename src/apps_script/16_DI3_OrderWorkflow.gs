@@ -678,7 +678,8 @@ function di3AssertOrderProjectionRowsPersisted_(tableName, keyColumnIndex, expec
     var expected = entry.values;
     var id = String(expected[keyColumnIndex]);
     var actual = actualById[id];
-    if (!actual || JSON.stringify(di3NormalizeOrderProjectionRow_(actual)) !==\n        JSON.stringify(di3NormalizeOrderProjectionRow_(expected))) {
+    if (!actual || JSON.stringify(di3NormalizeOrderProjectionRow_(actual)) !==
+        JSON.stringify(di3NormalizeOrderProjectionRow_(expected))) {
       throw new Error((label || tableName) + ": не подтверждена сохранённая строка " + id + ". Повторный запуск безопасно продолжит с подтверждённых данных.");
     }
   });
