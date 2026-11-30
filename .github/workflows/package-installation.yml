@@ -78,7 +78,7 @@ jobs:
           DOTS INVENTORY v4 — ПАКЕТ КАНДИДАТА ИСХОДНИКОВ ДЛЯ УСТАНОВКИ
           
           Состав:
-          - Apps_Script/ — production-only candidate bundle: DI3_Bundle.gs, bundle-manifest.json и source-map.json. Собран из 38 application-модулей.
+          - Apps_Script/ — production-only candidate bundle: DI3_Bundle.gs, bundle-manifest.json и source-map.json. Собран из 39 application-модулей.
           - QA_Tools/Apps_Script_Tests/ — 12 Apps Script тестовых модулей. НЕ копировать в production Apps Script проект.
           - QA_Tools/ — локальные проверки, AST-аудит, builder и Node regression runners.
           - Runtime_Probes/ — runtime probes и отдельный D-09 Installer_Fixtures/ файл. НЕ копировать в production проект.
