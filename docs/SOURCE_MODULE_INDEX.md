@@ -55,14 +55,14 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 
 | `48_DI3_SupplyCorrection.gs` | SC-01 read-only audit of original receipt-to-ledger/detail/lot/FIFO mapping; read-only product index for correction preview |
 | `49_DI3_SupplyCorrectionTests.gs` | SC-01 source-audit regression tests |
-| `50_DI3_SupplyCorrectionRelations.gs` | SC-02 append-only correction relation journal and effective relation resolver |
-| `51_DI3_SupplyCorrectionRelationTests.gs` | SC-02 relation lifecycle and integrity tests |
+| `50_DI3_SupplyCorrectionRelations.gs` | SC-02 append-only correction relation journal; verifies every requested event and global sequence uniqueness after append before advancing |
+| `51_DI3_SupplyCorrectionRelationTests.gs` | SC-02 relation lifecycle/integrity tests, including partial append detection and retry (16 cases) |
 | `52_DI3_SupplyCorrectionFifoPreview.gs` | SC-03 candidate FIFO preview and effective event snapshot |
 | `53_DI3_SupplyCorrectionFifoPreviewTests.gs` | SC-03 candidate preview tests |
 | `54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO stream integration for REPLACE / REMOVE / ADD; replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity without mutating persisted rows |
 | `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO stream, source-order aliases, correction fingerprint and operation-scoped FULL replay recovery regressions |
-| `56_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 correction execution prerequisites, staged write/recovery helpers |
-| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, return guard and retry-safe supply-register refresh regression tests (27 cases; 8 return-guard cases) |
+| `56_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 staged source rows and correction cost history; verifies every ProductCostHistory source_key and payload row after append |
+| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, return guard, retry-safe register refresh and partial cost-history append recovery tests (29 cases; 8 return-guard cases) |
 | `58_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview, explicit mutating entry point and fail-closed ORDER_RETURN source-lot preflight |
 | `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction |
 | `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests |
