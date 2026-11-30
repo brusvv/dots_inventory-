@@ -19,6 +19,9 @@ Dots Inventory is a Google Sheets + Google Apps Script application for product c
 
 - `src/apps_script/` — Apps Script source modules.
 - `runtime/probes/` — temporary runtime probes. Read [RUNTIME_PROBES.md](docs/04_platform/runtime/RUNTIME_PROBES.md) before using any probe; some are mutating or hold ScriptLock.
+- `staging/` — unfinished current-version utilities that are not part of the production Apps Script source set.
+- `retired/` — superseded code and diagnostic experiments retained only for historical reference; never copy into production without revalidation.
+- `legacy/` — reserved for compatibility tests/adapters for explicitly supported older versions; currently contains only its policy README.
 - `tools/` — local syntax checks, Node regression runners, release validation and packaging.
 - `docs/` — roadmap, acceptance plans, architecture and patch history.
 - `reports/` — source provenance, inventories, checksums and static-validation evidence.
@@ -37,8 +40,10 @@ Run from repository root:
 
 ```bash
 bash tools/check_syntax.sh
+node tools/run_core_domain_tests.js
 node tools/run_fifo_replay_tests.js
 node tools/run_order_domain_tests.js
+node tools/run_historical_supply_batch_import_tests.js
 node tools/run_supply_workspace_ux_tests.js
 node tools/run_catalog_order_ux_tests.js
 node tools/run_system_safety_ux_tests.js
