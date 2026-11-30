@@ -396,3 +396,12 @@ Repeated correction of a previously corrected supply remains unsupported and blo
 - [ ] Run PeriodGuard/correction interaction and partial-write recovery on a disposable restored workbook after separate approval for writes.
 
 Current compare against `main`: feature branch is 213 commits ahead and 2 commits behind; it remains unmerged. Review and reconcile the changed main baseline before any merge. No live workbook/runtime operation was performed.
+
+
+### Follow-up source audit — PackVariants projection (2026-11-30)
+
+- [x] Read back `PackVariants` after correction reconciliation and verify every affected product's expected `is_current` flag before the operation can commit.
+- [x] Add regression for a write call that returns without persisting the current-flag updates; reconciliation now fails closed.
+- [x] Extend PackVariants correction projection suite to 20 source cases.
+- [ ] Confirm full CI on the exact source/test commit containing this read-back change.
+- [ ] Verify interrupted/partial PackVariants writes and retry on a disposable restored workbook.
