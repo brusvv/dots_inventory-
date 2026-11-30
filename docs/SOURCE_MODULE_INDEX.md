@@ -64,8 +64,8 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `56_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 staged source rows and correction cost history; verifies every ProductCostHistory source_key and payload row after append |
 | `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, return guard, retry-safe register refresh, partial cost-history append recovery, repeated-correction guard and terminal preview-state and PeriodGuard regressions (33 cases; 8 return-guard cases) |
 | `58_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview, explicit mutating entry point and fail-closed ORDER_RETURN source-lot preflight; checks the original receipt period on preview and every recovery attempt |
-| `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction |
-| `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests |
+| `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction; read back and verify every affected flag before operation commit |
+| `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests, including fail-closed read-back verification (20 cases) |
 | `61_DI3_SupplyCorrectionRuntimeProbe.gs` | All-sheet read-only preview runtime probe; does not commit corrections |
 
 Additional local tools: `tools/run_supply_domain_tests.js` runs supply lifecycle, full-edit and SC-01–SC-04 source regression suites; `tools/run_finance_schema_tests.js` runs the Finance schema suite; `tools/run_github_deployment_manager_tests.js` runs the D-03–D-06 updater/backup/preview/install/rollback source regression suite. `tools/run_order_domain_tests.js`, `tools/run_supply_workspace_ux_tests.js`, `tools/run_system_safety_ux_tests.js`, `tools/run_catalog_order_ux_tests.js` and `tools/run_warehouse_dashboard_tests.js` are source-only regression runners.
