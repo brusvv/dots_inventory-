@@ -1,7 +1,7 @@
 # ORDER_RETURN lot-cost revaluation — source design
 
 Status: **SOURCE IMPLEMENTED — RUNTIME GATED**  
-Branch: `feature/order-product-lifecycle-compare-preview`  
+Branch: `feature/supply-correction-dev-port`  
 Baseline reviewed: `7eb2d3b17cbfb8a206c4059ffeb9d965685ce17a`  
 Date: 2026-11-30
 
