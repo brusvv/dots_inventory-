@@ -1296,36 +1296,41 @@ function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, de
   var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
     ? di3ReadSupplyCorrectionEffectiveMovementMap_(operationId)
     : { relations: [], fingerprint: "" };
-  var ledgerRows = Array.isArray(allLedgerRows) ? allLedgerRows : di3ReadTableValues_("StockLedger");
-  var replayLedgerRows = ledgerRows;
-  var replayDetailRows = detailRows;
-  var replayLotRows = lotRows || [];
   var physicalLotRows = lotRows || [];
-  var correctionSnapshot = null;
-
+  var allSourceLotRows = null;
   if ((correctionMap.relations || []).length) {
-    correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
-      ledgerRows, detailRows, lotRows || [], correctionMap
-    );
-    replayLedgerRows = correctionSnapshot.ledger_rows;
-    replayDetailRows = correctionSnapshot.detail_rows;
-    replayLotRows = correctionSnapshot.lot_rows;
-    var physicalOrdered = di3ApplySupplyCorrectionFifoOrderAliases_(
-      replayLedgerRows, correctionSnapshot.all_lot_rows,
-      correctionMap, correctionSnapshot.all_lot_rows
+    allSourceLotRows = di3ReadTableValues_("StockLots");
+    var orderedProductLots = di3ApplySupplyCorrectionFifoOrderAliases_(
+      allLedgerRows || [], physicalLotRows, correctionMap, allSourceLotRows
     );
     physicalLotRows = di3ApplySupplyCorrectionReturnLotValuations_(
-      physicalOrdered.lot_rows, correctionMap.return_lot_revaluations || []
+      orderedProductLots.lot_rows, correctionMap.return_lot_revaluations || []
     );
   }
 
-  // Tail planning uses derived return costs and root-lot tie-break aliases too;
-  // otherwise a normal incremental sale could consume a stale return layer.
+  // Tail planning must see both the corrected cost overlay and the immutable
+  // root-lot tie-break identity, or a later ordinary sale could consume stale
+  // return cost / a replacement layer in a different same-time order.
   var plan = di3BuildFifoTailPlanForProduct_(
     productId, tailLedgerRows, detailRows, physicalLotRows, activeAllocationRows, stateRows
   );
   if (plan.mode === "NO_NEW_EVENTS") return { mode: plan.mode, movements_replayed: 0, allocations_created: 0, allocations_replaced: 0, lots_updated: 0, movement_costs: {} };
   if (plan.mode === "PRODUCT_REPLAY_REQUIRED") {
+    var replayLedgerRows = Array.isArray(allLedgerRows) ? allLedgerRows : di3ReadTableValues_("StockLedger");
+    var replayDetailRows = detailRows;
+    var replayLotRows = physicalLotRows;
+    var correctionSnapshot = null;
+    if ((correctionMap.relations || []).length) {
+      var fullLedgerRows = di3ReadTableValues_("StockLedger");
+      var fullDetailRows = di3ReadTableValues_("StockMovementDetails");
+      allSourceLotRows = allSourceLotRows || di3ReadTableValues_("StockLots");
+      correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+        fullLedgerRows, fullDetailRows, allSourceLotRows, correctionMap
+      );
+      replayLedgerRows = correctionSnapshot.ledger_rows;
+      replayDetailRows = correctionSnapshot.detail_rows;
+      replayLotRows = correctionSnapshot.lot_rows;
+    }
     var replay = di3BuildProductFifoReplayPlan_(
       productId, replayLedgerRows, replayDetailRows, replayLotRows
     );
