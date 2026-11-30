@@ -33,18 +33,6 @@ function di3EnsureStockCoreSchemas_() {
   return created;
 }
 
-function di3ToDate_(value, fieldName) {
-  var date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
-  if (isNaN(date.getTime())) throw new Error((fieldName || "Дата") + ": некорректная дата и время.");
-  return date;
-}
-
-function di3ToMillis_(value) {
-  if (value instanceof Date) return value.getTime();
-  var date = new Date(value);
-  return isNaN(date.getTime()) ? 0 : date.getTime();
-}
-
 function di3GetProductPublicCodeMap_() {
   var map = {};
   var spreadsheet = di3GetSpreadsheet_();
