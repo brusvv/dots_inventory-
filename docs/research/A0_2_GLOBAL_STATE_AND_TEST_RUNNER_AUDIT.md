@@ -64,7 +64,9 @@ The AST pass found:
 - 209 calls through property access where the receiver resolves to a top-level global symbol;
 - 0 parser errors in the 48 Apps Script source files.
 
-These are audit signals, not 239 unresolved application dependencies. Many member calls are expected Apps Script service calls or object methods. Direct identifier-call edges remain the separately reported 2,791 total / 1,743 cross-file edges.
+The 30 dynamic-dispatch sites classify as 26 `.call` and 4 `.apply`; this pass found no computed-call, `eval`, or `Function` site in the inspected source snapshot. The 209 global-receiver member calls are largely property methods on global constants/objects such as `DI3_TABLE_SCHEMAS`, `DI3_CORE_TABLE_NAMES`, and `DI3_ORDER_ALLOWED_TRANSITIONS`, not 209 additional cross-file function dependencies.
+
+These are audit signals, not 239 unresolved application dependencies. Direct identifier-call edges remain the separately reported 2,791 total / 1,743 cross-file edges.
 
 Do not infer that the absence of a direct identifier edge means a dependency does not exist. Property calls, computed names, and callbacks passed through variables need separate treatment.
 
@@ -162,5 +164,7 @@ This pass did not:
 - connect to or change a live Google Sheet or deployed Apps Script project;
 - execute the C06 two-execution probe;
 - modify or replace the existing Supply Correction port/retirement plan.
+
+The complete quality-gate run for this baseline passed: [GitHub Actions run 46512497455](https://github.com/brusvv/dots_inventory-/actions/runs/46512497455). Its `apps-script-ast-audit` artifact contains the machine-readable symbol, write, dispatch, callback, and runner report.
 
 CI ran the existing Node test suites and generated the AST report. CI success does not replace runtime acceptance in a disposable Google Sheets / Apps Script copy.
