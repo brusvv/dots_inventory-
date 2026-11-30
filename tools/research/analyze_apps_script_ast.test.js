@@ -140,4 +140,5 @@ test("separates production and test dependency edges and detects production stro
   assert.equal(report.dependencyGraph.applicationToTestEdges.length, 0);
   assert.equal(report.dependencyGraph.productionStronglyConnectedComponents.length, 1);
   assert.deepEqual(report.dependencyGraph.productionStronglyConnectedComponents[0], ["a.gs", "b.gs"]);
+  assert.deepEqual(report.dependencyGraph.representativeProductionCycles[0].path, ["a.gs", "b.gs", "a.gs"]);
 });
