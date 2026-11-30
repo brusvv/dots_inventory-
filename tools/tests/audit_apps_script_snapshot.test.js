@@ -117,7 +117,7 @@ test("snapshot audit rejects unsupported report formats", () => {
 
 test("runtime source audit probe collects read-only metadata and disables OAuth redirects", () => {
   const vm = require("node:vm");
-  const probePath = path.join(__dirname, "../../runtime/probes/DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs");
+  const probePath = path.join(__dirname, "../../runtime/probes/active/DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs");
   const probeSource = fs.readFileSync(probePath, "utf8");
   const calls = [];
   const projectBody = JSON.stringify({
