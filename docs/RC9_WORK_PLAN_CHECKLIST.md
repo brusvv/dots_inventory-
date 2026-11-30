@@ -340,7 +340,10 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Add a dedicated supply-domain regression runner and include it in quality gates.
 - [ ] Verify quality gates and release/package pipeline on the exact current branch HEAD.
 - [x] Static audit fix: historical FIFO valuation now blocks on stale correction/FIFO fingerprint and excludes superseded source lots; regression test added.
-- [x] JavaScript parse check: 18/18 changed Apps Script modules parsed successfully (source syntax only; not regression-test or GAS runtime evidence).
+- [x] Static audit fix: replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity in full replay and historical valuation; source rows remain immutable.
+- [x] Focused FIFO/correction integration suite: 18/18 PASS in an isolated 8-module harness using deterministic stubs for payload hashing/date conversion; not a substitute for the full repository runner.
+- [x] Focused JavaScript parse check: six touched modules parsed successfully; the original transplant's 18-module parse check remains recorded above.
+- [ ] Verify order-return compatibility in both temporal orders. Correction-before-return must use corrected dispatch allocations; return-before-correction requires an archived/recoverable revaluation of existing ORDER_RETURN lots (currently unresolved).
 - [ ] Obtain a recorded green GitHub Actions run for the new supply-domain regression runner.
 - [ ] Review exact source diff against the current main baseline; remove unrelated legacy-branch changes.
 - [ ] Run SC-01 source audit on a restored disposable workbook.
@@ -350,4 +353,4 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [ ] Complete SC-04 recovery/failure-point acceptance and financial/order reconciliation.
 - [ ] Add and runtime-accept a user-facing correction menu/dialog only after the source/runtime gates above.
 
-**Current gate:** source port is present; CI and Apps Script runtime acceptance are not yet verified. The mutating API is not in the menu. No correction has been executed.
+**Current gate:** source port is present and focused FIFO/correction integration tests pass 18/18 in the isolated harness. Full repository CI and Apps Script runtime acceptance are not verified. Order-return-before-correction valuation remains an explicit blocker. The mutating API is not in the menu. No correction has been executed.
