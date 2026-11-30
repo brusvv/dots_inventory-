@@ -652,6 +652,32 @@ function main() {
       "Test runners inspected: " + report.runnerAnalysis.runnerCount,
       "Explicit file lists: " + report.runnerAnalysis.explicitFileLists,
       "Dynamic *.gs directory scans: " + report.runnerAnalysis.dynamicDirectoryScans,
+      "Mutable global bindings (var/let/function-expression): " + report.totals.mutableGlobalBindings,
+      "Operation registry handlers: " + report.totals.operationRegistryHandlers,
+      "Unresolved operation registry handlers: " + report.totals.unresolvedOperationRegistryHandlers,
+      "Embedded google.script.run calls: " + report.totals.htmlRpcCalls,
+      "Unresolved embedded RPC calls: " + report.totals.unresolvedHtmlRpcCalls,
+      "Runner parse errors: " + report.totals.runnerParseErrors,
+      "",
+      "Most frequently written global bindings:",
+      ...(() => {
+        const counts = new Map();
+        for (const write of report.globalWrites.filter(x => x.writeKind === "global-binding-write")) counts.set(write.name, (counts.get(write.name) || 0) + 1);
+        return [...counts.entries()].sort((a,b) => b[1]-a[1]).slice(0,20).map(([name,count]) => "  " + name + ": " + count);
+      })(),
+      "",
+      "Test runner loading strategy:",
+      ...report.runnerAnalysis.runners.map(r => {
+        const explicit = r.explicitLists.reduce((n,x) => n + x.files.length, 0);
+        const dynamic = r.dynamicScans.map(x => x.directoryLiterals.join("/")).join(", ");
+        return "  " + r.file + ": explicit=" + explicit + ", dynamic=" + (dynamic || "none");
+      }),
+      "",
+      "Operation handler registry entries:",
+      ...report.operationHandlers.map(x => "  " + x.operationType + " -> " + x.handler + " (" + (x.resolved ? "resolved" : "UNRESOLVED") + ")"),
+      "",
+      "Embedded HtmlService RPCs:",
+      ...report.htmlRpcCalls.map(x => "  " + x.method + " (" + (x.resolved ? "resolved" : "UNRESOLVED") + ") @ " + x.file + ":" + x.line),
       "",
       "Top cross-file dependencies:",
       ...(report.fileDependencies.slice(0, 15).map(item => "  " + item.edge + ": " + item.calls)),
