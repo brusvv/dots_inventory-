@@ -1396,11 +1396,39 @@ function di3PreflightFifoForProducts_(candidateLedgerRows, candidateDetailRows, 
   (productIds || []).forEach(function (id) { if (id && newProductIds[String(id)]) newProductIds[String(id)] = true; });
   var stateRows = di3ReadTableValues_("FifoProductState");
   var activeAllocations = di3ReadTableValues_("StockAllocations");
+  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
+    ? di3ReadSupplyCorrectionEffectiveMovementMap_()
+    : { relations: [], fingerprint: "" };
+  var preflightLotRows = candidateLotRows || [];
+  var allSourceLots = null;
+  if ((correctionMap.relations || []).length) {
+    allSourceLots = di3ReadTableValues_("StockLots");
+    (candidateLotRows || []).forEach(function (candidateLot) {
+      if (!allSourceLots.some(function (row) { return String(row[0]) === String(candidateLot[0]); })) {
+        allSourceLots.push(candidateLot.slice());
+      }
+    });
+    var orderedPreflightLots = di3ApplySupplyCorrectionFifoOrderAliases_(
+      candidateLedgerRows, preflightLotRows, correctionMap, allSourceLots
+    );
+    preflightLotRows = di3ApplySupplyCorrectionReturnLotValuations_(
+      orderedPreflightLots.lot_rows, correctionMap.return_lot_revaluations || []
+    );
+  }
   Object.keys(newProductIds).forEach(function (productId) {
     var tailRows = newRows.filter(function (row) { return String(row[3]) === productId; });
-    var plan = di3BuildFifoTailPlanForProduct_(productId, tailRows, candidateDetailRows, candidateLotRows, activeAllocations, stateRows);
+    var plan = di3BuildFifoTailPlanForProduct_(productId, tailRows, candidateDetailRows, preflightLotRows, activeAllocations, stateRows);
     if (plan.mode === "PRODUCT_REPLAY_REQUIRED") {
-      di3BuildProductFifoReplayPlan_(productId, candidateLedgerRows, candidateDetailRows, candidateLotRows);
+      if ((correctionMap.relations || []).length) {
+        var correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+          ledgerRows, detailRows, allSourceLots, correctionMap
+        );
+        di3BuildProductFifoReplayPlan_(
+          productId, correctionSnapshot.ledger_rows, correctionSnapshot.detail_rows, correctionSnapshot.lot_rows
+        );
+      } else {
+        di3BuildProductFifoReplayPlan_(productId, candidateLedgerRows, candidateDetailRows, preflightLotRows);
+      }
     }
   });
   return { products_checked: Object.keys(newProductIds).length, tail_movements_checked: newRows.length };
