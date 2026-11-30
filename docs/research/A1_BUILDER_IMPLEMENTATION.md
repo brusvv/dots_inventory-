@@ -9,7 +9,7 @@ Status: builder skeleton implemented; candidate build and package workflow pass 
 ## 1. Implemented files
 
 - `tools/package.json` — shared pinned TypeScript 5.8.3 dependency for research and build tools.
-- `tools/build/source-manifest.json` — explicit legacy source manifest with 35 application modules and two top-level initializer dependencies.
+- `tools/build/source-manifest.json` — explicit legacy source manifest with 36 application modules and two top-level initializer dependencies.
 - `tools/build/build_apps_script.js` — deterministic bundle builder.
 - `tools/build/build_apps_script.test.js` — builder regression tests.
 - `tools/build/README.md` — local usage and transition constraints.
@@ -22,13 +22,13 @@ No production `.gs` file was moved or edited in this stage.
 
 ## 2. Source manifest
 
-The manifest currently contains exactly 35 application candidates. It explicitly excludes:
+The manifest currently contains exactly 36 application candidates. It explicitly excludes:
 - 12 Apps Script test modules (file names ending in `Tests.gs`);
 - `47_DI3_GitHubInstallLifecycleProbe.gs` (D-09 runtime fixture);
 - `runtime/probes/`;
 - `staging/`.
 
-The source set is checked against the repository tree. If a new `.gs` file appears in `src/apps_script` and is not classified in the manifest/exclusions, the build fails rather than silently omitting it.
+The initial 35-file source set has been extended with the extracted `00_DI3_TimeZoneDiagnostics.gs` adapter, bringing the current candidate set to 36 application modules. The source set is checked against the repository tree. If a new `.gs` file appears in `src/apps_script` and is not classified in the manifest/exclusions, the build fails rather than silently omitting it.
 
 The manifest uses `legacy-explicit` order. The function dependency graph still contains two production SCCs, so this first builder does not attempt to topologically sort functions/files. It does validate the two acyclic top-level initializer constraints:
 
@@ -62,7 +62,7 @@ The builder intentionally does not enforce function-call SCCs or strict layer ru
 
 ### Candidate bundle
 
-The CI candidate contains 35 application modules:
+The CI candidate contains 36 application modules:
 
 | Property | Value |
 |---|---:|
@@ -111,3 +111,8 @@ This implementation changed tooling, CI and package assembly on the feature bran
 - run setup, schema migration or FIFO rebuild;
 - modify inventory data;
 - merge the feature branch into `dev`.
+
+
+## A1.1 — Break the AppConfig/SchemaRegistry foundation cycle
+
+The first production-source extraction has moved `di3PreflightTimeZoneConfig_()` and `di3ShowTimeZoneConfiguration()` from `00_DI3_AppConfig.gs` into `00_DI3_TimeZoneDiagnostics.gs`. `AppConfig` no longer calls `di3GetSpreadsheet_()` from SchemaRegistry. The system-safety runner now loads the diagnostics adapter explicitly. The source manifest includes 36 application modules. The updated AST/CI result will determine whether the 27-file SCC shrinks as expected; no live Apps Script project or spreadsheet has been changed.
