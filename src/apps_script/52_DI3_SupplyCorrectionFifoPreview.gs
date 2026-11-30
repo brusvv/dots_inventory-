@@ -101,6 +101,14 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
   var scopedLots = (lotRows || []).filter(function (row) {
     return !!retainedMovementIds[String(row[2] || "")];
   });
+  // Candidate preview must use the same immutable root FIFO tie-break aliases
+  // as FULL replay and historical valuation. The helper clones rows, preserving
+  // the caller's source snapshot.
+  var orderedCandidate = di3ApplySupplyCorrectionFifoOrderAliases_(
+    scopedLedger, scopedLots, effectiveMap, lotRows || []
+  );
+  scopedLedger = orderedCandidate.ledger_rows;
+  scopedLots = orderedCandidate.lot_rows;
 
   // Pass A calculates the corrected dispatch allocations while existing
   // ORDER_RETURN lots still carry their event-time cost snapshot.
