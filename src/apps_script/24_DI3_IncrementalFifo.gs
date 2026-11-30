@@ -1145,6 +1145,25 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
   if (!state && productLots.some(function (row) { return !newInboundIds[String(row[2])]; })) {
     return { mode: "PRODUCT_REPLAY_REQUIRED", reason: "MISSING_PRODUCT_STATE", events: events };
   }
+  // Product state persists the physical last_movement_id, while correction-aware
+  // full replay sorts a replacement receipt by its inherited root movement ID.
+  // If the watermark itself is such a replacement, a same-timestamp tail event
+  // cannot be safely classified by the physical ID alone. Force a product replay
+  // rather than risk accepting an event on the wrong side of the canonical order.
+  if (state) {
+    var lastMovementId = String(state[3] || "");
+    var lastMovementIsCorrectionReplacement = productLots.some(function (row) {
+      return String(row[2] || "") === lastMovementId &&
+        String(row._di3FifoOrderLotId || "") !== "" &&
+        String(row._di3FifoOrderLotId) !== String(row[0] || "");
+    });
+    if (lastMovementIsCorrectionReplacement && events.some(function (event) {
+      return di3ToMillis_(event.effective_at) === di3ToMillis_(state[1]) &&
+        di3ToMillis_(event.recorded_at) === di3ToMillis_(state[2]);
+    })) {
+      return { mode: "PRODUCT_REPLAY_REQUIRED", reason: "CORRECTION_TIE_BREAK_WATERMARK", events: events };
+    }
+  }
   if (state && events.some(function (event) { return di3CompareEventToState_(event, state) < 0; })) {
     return { mode: "PRODUCT_REPLAY_REQUIRED", reason: "BACKDATED_EVENT", events: events };
   }
