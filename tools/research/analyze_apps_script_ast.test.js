@@ -191,7 +191,7 @@ test("audits top-level expression statements, class static fields and static blo
         "  static { initializeStatic(sharedValue); }",
         "  value = deferredInstanceValue();",
         "};"
-      ].join("\\n")
+      ].join("\n")
     },
     { path: "b.gs", content: "var sharedValue = 1; function buildConfig() {} function initializeStatic() {} function deferredInstanceValue() {}" }
   ]);
@@ -203,7 +203,7 @@ test("audits top-level expression statements, class static fields and static blo
   assert.ok(report.topLevelInitialization.references.some(item => item.symbol === "sharedValue" && item.initializerKind === "expression-statement"));
   assert.ok(report.topLevelInitialization.references.some(item => item.symbol === "buildConfig" && item.initializerKind === "class-static-field"));
   assert.ok(report.topLevelInitialization.references.some(item => item.symbol === "initializeStatic" && item.initializerKind === "class-static-block"));
-  assert.equal(report.totals.topLevelVariableInitializers, 1);
+  assert.equal(report.totals.topLevelVariableInitializers, 2);
   assert.equal(report.totals.topLevelExecutableInitializers, 3);
   assert.equal(report.totals.topLevelSideEffectfulInitializers, 3);
 });
