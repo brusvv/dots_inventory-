@@ -673,7 +673,7 @@ function main() {
       "Dynamic dispatch sites: " + report.totals.dynamicDispatchSites,
       "Member calls on global objects: " + report.totals.memberCallsOnGlobalObjects,
       "Test runners inspected: " + report.runnerAnalysis.runnerCount,
-      "Explicit file lists: " + report.runnerAnalysis.explicitFileLists,
+      "Static .gs arrays/lists detected (may include fixtures): " + report.runnerAnalysis.explicitFileLists,
       "Dynamic *.gs directory scans: " + report.runnerAnalysis.dynamicDirectoryScans,
       "Mutable global bindings (var/let/function-expression): " + report.totals.mutableGlobalBindings,
       "Application mutable global bindings: " + report.totals.applicationMutableGlobalBindings,
@@ -697,7 +697,7 @@ function main() {
       ...report.runnerAnalysis.runners.map(r => {
         const explicit = r.explicitLists.reduce((n,x) => n + x.files.length, 0);
         const dynamic = r.dynamicScans.map(x => x.directoryLiterals.join("/")).join(", ");
-        return "  " + r.file + ": explicit=" + explicit + ", dynamic=" + (dynamic || "none");
+        return "  " + r.file + ": literal .gs array entries=" + explicit + ", dynamic scan=" + (dynamic || "none");
       }),
       "",
       "Operation handler registry entries:",
@@ -705,6 +705,20 @@ function main() {
       "",
       "Embedded HtmlService RPCs:",
       ...report.htmlRpcCalls.map(x => "  " + x.method + " (" + (x.resolved ? "resolved" : "UNRESOLVED") + ") @ " + x.file + ":" + x.line),
+      "",
+      "Dynamic dispatch kinds:",
+      ...(() => {
+        const counts = new Map();
+        for (const item of report.dynamicDispatch) counts.set(item.kind, (counts.get(item.kind) || 0) + 1);
+        return [...counts.entries()].sort((a,b) => b[1]-a[1]).map(([kind,count]) => "  " + kind + ": " + count);
+      })(),
+      "",
+      "Most common global-object member receivers:",
+      ...(() => {
+        const counts = new Map();
+        for (const item of report.memberCalls) counts.set(item.receiver, (counts.get(item.receiver) || 0) + 1);
+        return [...counts.entries()].sort((a,b) => b[1]-a[1]).slice(0,20).map(([name,count]) => "  " + name + ": " + count);
+      })(),
       "",
       "Top cross-file dependencies:",
       ...(report.fileDependencies.slice(0, 15).map(item => "  " + item.edge + ": " + item.calls)),
