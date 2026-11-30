@@ -42,6 +42,50 @@ function collectTopLevelSymbols(sourceFile, filePath) {
   return symbols.map(item => ({ ...item, file: filePath }));
 }
 
+function stronglyConnectedComponents(nodes, edges) {
+  const adjacency = new Map(nodes.map(node => [node, []]));
+  for (const edge of edges) {
+    if (adjacency.has(edge.from) && adjacency.has(edge.to)) adjacency.get(edge.from).push(edge.to);
+  }
+  let index = 0;
+  const stack = [];
+  const onStack = new Set();
+  const indices = new Map();
+  const lowLinks = new Map();
+  const components = [];
+
+  function connect(node) {
+    indices.set(node, index);
+    lowLinks.set(node, index);
+    index++;
+    stack.push(node);
+    onStack.add(node);
+
+    for (const next of adjacency.get(node) || []) {
+      if (!indices.has(next)) {
+        connect(next);
+        lowLinks.set(node, Math.min(lowLinks.get(node), lowLinks.get(next)));
+      } else if (onStack.has(next)) {
+        lowLinks.set(node, Math.min(lowLinks.get(node), indices.get(next)));
+      }
+    }
+
+    if (lowLinks.get(node) === indices.get(node)) {
+      const component = [];
+      let current;
+      do {
+        current = stack.pop();
+        onStack.delete(current);
+        component.push(current);
+      } while (current !== node);
+      components.push(component.sort());
+    }
+  }
+
+  for (const node of nodes) if (!indices.has(node)) connect(node);
+  return components;
+}
+
 function analyzeSources(inputs, runnerInputs = []) {
   const files = [];
   const globalSymbols = new Map();
@@ -450,13 +494,35 @@ function analyzeSources(inputs, runnerInputs = []) {
   }
   const edges = [...uniqueEdges.values()];
   const fileEdgesMap = new Map();
+  const dependencyEdgeCounts = new Map();
   for (const edge of edges.filter(x => x.crossFile)) {
-    const fromFile = edge.from.split("::")[0];
+    const fromFile = edge.file;
     const toFile = globalSymbols.get(edge.to).find(x => x.file !== fromFile)?.file;
     if (!toFile) continue;
     const key = fromFile + " -> " + toFile;
     fileEdgesMap.set(key, (fileEdgesMap.get(key) || 0) + 1);
+    const value = dependencyEdgeCounts.get(key) || {
+      from: fromFile,
+      to: toFile,
+      calls: 0,
+      fromKind: isTestSource(fromFile) ? "test" : "application",
+      toKind: isTestSource(toFile) ? "test" : "application"
+    };
+    value.calls++;
+    dependencyEdgeCounts.set(key, value);
   }
+
+  const dependencyEdges = [...dependencyEdgeCounts.values()];
+  const applicationFiles = files.map(file => file.path).filter(file => !isTestSource(file));
+  const testFiles = files.map(file => file.path).filter(isTestSource);
+  const applicationFileEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "application");
+  const testToApplicationEdges = dependencyEdges.filter(edge => edge.fromKind === "test" && edge.toKind === "application");
+  const applicationToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "test");
+  const testToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "test" && edge.toKind === "test");
+  const productionComponents = stronglyConnectedComponents(applicationFiles, applicationFileEdges.map(edge => ({ from: edge.from, to: edge.to })));
+  const productionCycles = productionComponents.filter(component =>
+    component.length > 1 || applicationFileEdges.some(edge => edge.from === component[0] && edge.to === component[0])
+  );
 
   const sheetRangeBindings = [];
   const rangeOperationCalls = [];
@@ -795,6 +861,16 @@ function analyzeSources(inputs, runnerInputs = []) {
     functionInventory,
     callEdges: edges,
     fileDependencies: [...fileEdgesMap.entries()].map(([edge, calls]) => ({ edge, calls })).sort((a,b) => b.calls-a.calls),
+    dependencyGraph: {
+      applicationFiles,
+      testFiles,
+      dependencyEdges,
+      applicationFileEdges,
+      testToApplicationEdges,
+      applicationToTestEdges,
+      testToTestEdges,
+      productionCycles
+    },
     callbackReferences,
     unresolvedDirectCalls: [...unresolvedCalls.values()].sort((a,b) => b.count-a.count),
     parseErrors,
