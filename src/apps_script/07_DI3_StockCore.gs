@@ -428,18 +428,6 @@ function di3GetLatestFifoAllocationRun_() {
   return latest;
 }
 
-function di3UpdateFifoRunStatus_(rowNumber, status, committedAt, errorText, allocationCount) {
-  var row = Number(rowNumber);
-  if (!Number.isInteger(row) || row < 2) throw new Error("Некорректный номер FIFO run: " + rowNumber);
-  var sheet = di3GetSheetOrThrow_("FifoAllocationRuns");
-  var current = sheet.getRange(row, 3, 1, 8).getValues()[0];
-  current[0] = String(status || "");
-  current[3] = committedAt || "";
-  if (allocationCount != null) current[5] = Number(allocationCount);
-  current[7] = errorText || "";
-  sheet.getRange(row, 3, 1, 8).setValues([current]);
-}
-
 function di3GetActiveRunAllocations_() {
   // StockAllocations is now a compact active projection. Historical run metadata remains in FifoAllocationRuns.
   var run = di3GetLatestFifoAllocationRun_();
@@ -516,26 +504,6 @@ function di3BuildProductValuation_(productId, lotRows, allocationRows) {
     cost_coverage_pct: totalQuantity > 0 ? knownQuantity / totalQuantity * 100 : 100,
     valuation_status: status, lots: lots
   };
-}
-
-function di3GetPendingStockOperations_() {
-  var stockOperationTypes = ["MANUAL_STOCK_MOVEMENT", "SUPPLY_RECEIVE", "ORDER_DISPATCH", "ORDER_RETURN", "STOCK_ADJUSTMENT"];
-  var rows = di3ReadRowsByColumnValuesViaTextFinder_("Operations", 5, ["PREPARED", "RETRYABLE", "QUARANTINED"]);
-  return rows.filter(function (match) {
-    var row = match.values;
-    return stockOperationTypes.indexOf(String(row[2])) !== -1;
-  }).map(function (match) {
-    var row = match.values;
-    return { operation_id: String(row[0]), idempotency_key: String(row[1]), operation_type: String(row[2]),
-      document_type: String(row[3]), document_id: String(row[4]), status: String(row[5]), error: String(row[9] || "") };
-  });
-}
-
-function di3AssertNoPendingStockOperations_() {
-  var pending = di3GetPendingStockOperations_();
-  if (pending.length) {
-    throw new Error("Есть незавершённые складские операции (" + pending.length + "). Сначала запусти восстановление складских операций.");
-  }
 }
 
 function di3GetProductFifoValuation(productId) {
@@ -889,14 +857,6 @@ function di3GetProductFifoValuationHistory(productId, days) {
   return result;
 }
 
-function di3FindRowByFirstColumn_(sheetName, key) {
-  return di3ReadRowByColumnValue_(sheetName, 0, key);
-}
-
-function di3FindRowByColumnValue_(sheetName, columnIndexZeroBased, value) {
-  return di3ReadRowByColumnValue_(sheetName, columnIndexZeroBased, value);
-}
-
 function di3SetOperationStatus_(operationRowNumber, status, committedAt, errorText) {
   var rowNumber = Number(operationRowNumber);
   if (!Number.isInteger(rowNumber) || rowNumber < 2) {
@@ -958,12 +918,6 @@ function di3BuildManualMovementCommand_(command) {
     unit_sale_price: salePrice == null ? "" : salePrice,
     source_module: "WAREHOUSE_MANAGER"
   };
-}
-
-function di3BuildManualOperationPayloadHash_(payload) {
-  var canonical = JSON.stringify(payload);
-  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, canonical, Utilities.Charset.UTF_8);
-  return bytes.map(function (b) { return (b < 0 ? b + 256 : b).toString(16).padStart(2, "0"); }).join("");
 }
 
 function di3NextMovementDisplayCode_(existingRows) {
