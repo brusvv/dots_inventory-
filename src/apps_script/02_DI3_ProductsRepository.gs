@@ -1,8 +1,3 @@
-/** Generates internal opaque IDs. UUIDs are never shown in the user-facing sheets. */
-function di3MakeUuid_() {
-  return Utilities.getUuid();
-}
-
 /** Products repository for the clean-start v3 application. */
 function di3LoadProductsIndex_() {
   var rows = di3ReadTableValues_("Products");
