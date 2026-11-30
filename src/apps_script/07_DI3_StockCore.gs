@@ -857,20 +857,6 @@ function di3GetProductFifoValuationHistory(productId, days) {
   return result;
 }
 
-function di3SetOperationStatus_(operationRowNumber, status, committedAt, errorText) {
-  var rowNumber = Number(operationRowNumber);
-  if (!Number.isInteger(rowNumber) || rowNumber < 2) {
-    throw new Error("Некорректный номер строки операции: " + operationRowNumber);
-  }
-  var sheet = di3GetSheetOrThrow_("Operations");
-  // Preserve payload hash, started_at and actor with one read instead of four RPCs.
-  var current = sheet.getRange(rowNumber, 6, 1, 6).getValues()[0];
-  current[0] = String(status || "");
-  current[3] = committedAt || "";
-  current[4] = errorText || "";
-  sheet.getRange(rowNumber, 6, 1, 6).setValues([current]);
-}
-
 function di3BuildManualMovementCommand_(command) {
   var direction = String(command.direction || "").toUpperCase();
   if (direction !== "IN" && direction !== "OUT") throw new Error("Тип движения должен быть IN или OUT.");
