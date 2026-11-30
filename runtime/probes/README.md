@@ -2,19 +2,37 @@
 
 Runtime probes are temporary diagnostic programs for a bound Apps Script test project. They are not production modules and are not part of the normal Node/CI test suites.
 
-## Folders
+## Current folders
 
 | Folder | Meaning | Rule |
 |---|---|---|
-| [active/](active/) | Probes aligned with the current source contract. | May be used for their stated scope, with the safety preconditions in the probe and [runtime instructions](../../docs/04_platform/runtime/RUNTIME_PROBES.md). |
-| [needs_refactor/](needs_refactor/) | Useful probes whose assumptions or implementation are not yet valid for the current RC9/v4 baseline. | Do not run as current acceptance tests. Refactor, validate, then move to `active/`. |
+| [active/](active/) | Probes reviewed against the current v4/RC9 source contract. | May be used for their stated scope only, with the safety preconditions in the probe and [runtime instructions](../../docs/04_platform/runtime/RUNTIME_PROBES.md). |
+| [needs_refactor/](needs_refactor/) | Useful probes whose assumptions or implementation are not yet valid for the current v4/RC9 baseline. | Do not run as current acceptance tests. Refactor, validate, then move to `active/`. |
+
+### Active inventory
+
+- `DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs` — source/backup snapshot inspection.
+- `DI3_C06_LOCK_CONTENTION_PROBE.gs` — controlled two-execution ScriptLock test.
+- `DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs` — in-memory money rounding vectors.
+- `DI3_GRID_SAFETY_RUNTIME_PROBE.gs` — temporary-sheet grid compaction and frozen-pane integration check (**mutating test copy only**).
+- `DI3_WarehouseChartRuntimeProbe.gs` — temporary-sheet chart rendering check (**mutating test copy only**).
+- `DI3_WarehouseDashboardOrderDiagnosticsProbe.gs` — read-only comparison of current dashboard source rows and runtime chart builder (test copy only; may log business values).
+
+### Needs-refactor inventory
+
+- `DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs` — RC8 fault-injection assumptions.
+- `DI3_C08_READ_RUNTIME_PROBE.gs` — RC8 TextFinder/read-path assumptions.
+- `DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs` — RC8 cancellation/fault-injection assumptions.
+- `DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs` — schema v2 / RC8 migration assumptions.
+- `DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs` — v3/RC8 register layout assumptions.
 
 ## Other lifecycle outcomes
 
 Do not create folders pre-emptively. Add them only when an actual asset qualifies:
 
-- **legacy** — tests intentionally retained for a still-supported older release, schema or compatibility path. Document the exact target version.
+- **legacy** — tests intentionally retained to support a still-supported older release, schema or compatibility path. Document the exact target version.
 - **retired** — no longer used for supported validation, but worth preserving as historical evidence.
+- **staging** — useful unfinished work with a planned route to promotion; it is not part of production source.
 - **discard** — not a storage folder. After checking references, CI/workflow usage, replacement coverage and historical value, record the reason and delete the file.
 - **review required** — a temporary triage state when it is not yet clear whether an asset should be refactored, kept as legacy, retired or discarded.
 
