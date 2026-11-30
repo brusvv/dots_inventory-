@@ -659,12 +659,14 @@ function analyzeSources(inputs, runnerInputs = []) {
     spreadsheetAccess: {
       schemaTables: [...schemaTables].sort(),
       tableHelperCalls,
-      tableUsage: [...tableUsageCounts.values()].sort((a,b) => b.calls-a.calls),\n      testTableUsage: [...testTableUsageCounts.values()].sort((a,b) => b.calls-a.calls),
+      tableUsage: [...tableUsageCounts.values()].sort((a,b) => b.calls-a.calls),
+      testTableUsage: [...testTableUsageCounts.values()].sort((a,b) => b.calls-a.calls),
       sheetLookupCalls,
       rangeCalls,
       sheetMethodCalls,
       serviceCalls,
-      serviceUsage: [...serviceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls),\n      testServiceUsage: [...testServiceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls)
+      serviceUsage: [...serviceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls),
+      testServiceUsage: [...testServiceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls)
     },
     functionInventory,
     callEdges: edges,
