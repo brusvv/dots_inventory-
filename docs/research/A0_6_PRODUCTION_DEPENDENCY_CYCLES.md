@@ -125,7 +125,7 @@ Evidence:
 - [x] Confirm the AppConfig/SchemaRegistry foundation cycle from source call sites.
 - [x] Confirm the GitHub Preview/Installer two-file cycle.
 - [ ] Trace all edges inside the 27-file SCC to identify additional cycle-breaking seams.
-- [ ] Define file-to-layer assignments and forbidden dependency directions.
+- [x] Draft provisional file-to-layer assignments and candidate forbidden dependency directions; see [A0.7](./A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md).
 - [ ] Implement the first low-risk cycle break on a feature branch with regression coverage.
 - [ ] Re-run the graph and confirm the expected SCC reduction.
 - [ ] Only then finalize deterministic build ordering.
