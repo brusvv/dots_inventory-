@@ -1080,6 +1080,49 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }
   });
 
+  test("runtime prerequisite audit permits only the exact unprocessed replacement tail for pending correction recovery", function () {
+    var names = DI3_CORE_TABLE_NAMES.slice();
+    var headers = Object.create(null);
+    names.forEach(function (name) { headers[name] = DI3_TABLE_SCHEMAS[name].slice(); });
+    var meta = {
+      fifo_state_version: DI3_FIFO_STATE_VERSION,
+      fifo_ledger_sequence_cursor: 100
+    };
+    var index = {
+      max_sequence: 102,
+      rows: [
+        { movement_id: "MOVE-A", product_id: "P1", sequence: 101 },
+        { movement_id: "MOVE-B", product_id: "P2", sequence: 102 }
+      ]
+    };
+    var expected = [
+      { movement_id: "MOVE-A", product_id: "P1", ledger_sequence: 101 },
+      { movement_id: "MOVE-B", product_id: "P2", ledger_sequence: 102 }
+    ];
+    var normal = di3BuildSupplyCorrectionPrerequisiteAudit_(names, headers, meta, index);
+    equal(normal.status, "BLOCKED", "ordinary preflight must reject a lagging FIFO cursor");
+    var recovery = di3BuildSupplyCorrectionPrerequisiteAudit_(names, headers, meta, index, {
+      allow_pending_fifo_tail: true, expected_tail_movements: expected
+    });
+    equal(recovery.status, "READY", "exact immutable replacement tail may be resumed");
+    var foreignTail = di3BuildSupplyCorrectionPrerequisiteAudit_(names, headers, meta, {
+      max_sequence: 102,
+      rows: [
+        { movement_id: "MOVE-A", product_id: "P1", sequence: 101 },
+        { movement_id: "FOREIGN", product_id: "P2", sequence: 102 }
+      ]
+    }, { allow_pending_fifo_tail: true, expected_tail_movements: expected });
+    equal(foreignTail.status, "BLOCKED", "foreign tail event must remain blocked");
+    var wrongSequence = di3BuildSupplyCorrectionPrerequisiteAudit_(names, headers, meta, index, {
+      allow_pending_fifo_tail: true,
+      expected_tail_movements: [
+        { movement_id: "MOVE-A", product_id: "P1", ledger_sequence: 101 },
+        { movement_id: "MOVE-B", product_id: "P2", ledger_sequence: 999 }
+      ]
+    });
+    equal(wrongSequence.status, "BLOCKED", "payload sequence mismatch must remain blocked");
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction execution core tests failed: " + JSON.stringify(failed));
   return report;
