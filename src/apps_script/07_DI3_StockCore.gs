@@ -441,6 +441,23 @@ function di3UpdateFifoRunStatus_(rowNumber, status, committedAt, errorText, allo
   if (allocationCount != null) current[5] = Number(allocationCount);
   current[7] = errorText || "";
   sheet.getRange(row, 3, 1, 8).setValues([current]);
+
+  // A run is the durable recovery gate. Never trust a successful setValues()
+  // return before confirming that the status transition actually persisted.
+  var verified = sheet.getRange(row, 3, 1, 8).getValues()[0];
+  var expectedCommittedAt = current[3] instanceof Date
+    ? current[3].getTime() : String(current[3] == null ? "" : current[3]);
+  var actualCommittedAt = verified[3] instanceof Date
+    ? verified[3].getTime() : String(verified[3] == null ? "" : verified[3]);
+  if (String(verified[0] || "") !== String(current[0] || "") ||
+      actualCommittedAt !== expectedCommittedAt ||
+      Number(verified[5] || 0) !== Number(current[5] || 0) ||
+      String(verified[7] || "") !== String(current[7] || "")) {
+    var error = new Error("FifoAllocationRuns: не удалось подтвердить сохранение статуса " +
+      String(current[0]) + " для строки " + row + ".");
+    error.di3FifoReplayIntegrity = true;
+    throw error;
+  }
 }
 
 function di3GetActiveRunAllocations_() {
