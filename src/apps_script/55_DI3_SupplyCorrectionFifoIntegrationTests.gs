@@ -267,6 +267,51 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     }, /не совпадает с исходной датой приёмки/);
   });
 
+  test("FULL replay recovery rebuilds the operation-scoped effective correction input", function () {
+    var date = "2026-01-02T09:00:00Z";
+    var rows = [ledger("SRC", "P1", 10, date), ledger("REPL", "P1", 12, date, date)];
+    var details = [detail("SRC", "IN"), detail("REPL", "IN")];
+    var lots = [lot("LOT-SRC", "P1", "SRC", 10), lot("LOT-REPL", "P1", "REPL", 12, 8, date, date)];
+    var preparedRelation = relation(1, "REL-1", "REPLACE", "SRC", "REPL", "P1", "P1", "OP-1");
+    preparedRelation[6] = "PREPARED";
+    var pendingOperation = operation("OP-1");
+    pendingOperation[5] = "PREPARED";
+    var map = di3BuildSupplyCorrectionEffectiveMovementMap_(
+      [preparedRelation], [pendingOperation], { include_operation_id: "OP-1" }
+    );
+    var recovery = di3BuildFifoFullReplayRecoveryInput_(rows, details, lots, map);
+    equal(recovery.snapshot.ledger_rows.length, 1);
+    equal(recovery.snapshot.ledger_rows[0][0], "REPL");
+    equal(recovery.snapshot.detail_rows.length, 1);
+    equal(recovery.snapshot.detail_rows[0][0], "REPL");
+    equal(recovery.snapshot.lot_rows.length, 1);
+    equal(recovery.snapshot.lot_rows[0][0], "LOT-REPL");
+    equal(recovery.snapshot.all_lot_rows.length, 2);
+    equal(recovery.snapshot.superseded_movement_ids.join(","), "SRC");
+    var expected = di3BuildFifoFingerprint_({
+      replay_input: di3BuildFifoReplayInputFingerprint_(
+        null, recovery.snapshot.ledger_rows, recovery.snapshot.detail_rows, recovery.snapshot.lot_rows
+      ),
+      supply_correction_relation_fingerprint: map.fingerprint
+    });
+    equal(recovery.input_fingerprint, expected);
+    equal(recovery.product_ids.join(","), "P1");
+  });
+
+  test("FULL replay recovery source path uses effective relation map and zeroes superseded lot cache", function () {
+    var source = di3RecoverPendingFifoReplaysForRun_.toString();
+    equal(source.indexOf("di3ReadSupplyCorrectionEffectiveMovementMap_(context.operation_id)") >= 0, true);
+    equal(source.indexOf("di3BuildFifoFullReplayRecoveryInput_(") >= 0, true);
+    equal(source.indexOf("di3BuildSupplyCorrectionTargetLotRemainingMap_(") >= 0, true);
+    var remaining = di3BuildSupplyCorrectionTargetLotRemainingMap_(
+      [{ lot_id: "LOT-REPL", remaining_quantity: 7 }],
+      [lot("LOT-SRC", "P1", "SRC", 10), lot("LOT-REPL", "P1", "REPL", 12, 8)],
+      ["SRC"]
+    );
+    equal(remaining["LOT-SRC"], 0);
+    equal(remaining["LOT-REPL"], 7);
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction FIFO integration tests failed: " + JSON.stringify(failed));
   return report;
