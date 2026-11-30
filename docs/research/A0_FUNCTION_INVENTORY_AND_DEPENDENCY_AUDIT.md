@@ -5,7 +5,7 @@ Repository: `brusvv/dots_inventory-`
 Branch audited: `dev`  
 AST source baseline commit: `25abb833297e0302e31b1f469117118b6b794738`  
 Inspected tree SHA: `77c42e0b6628ef5b15b0714f4085b5bbf794ee67`  
-Status: AST inventory and first-pass direct-call graph completed for all 48 Apps Script files; dynamic/member dispatch and global mutation analysis remain open.
+Status: AST inventory and first-pass direct-call graph completed for all 48 Apps Script files. Supported global-write, operation-registry, HtmlService RPC, and test-runner checks are documented in A0.2; full semantic dependency resolution remains open.
 
 ## 1. Executive result
 
