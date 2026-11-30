@@ -434,6 +434,6 @@ Current compare against `main` (after this source/test and documentation work): 
 - [x] Verify FifoAllocationRuns status, committed timestamp, allocation count and error text after every status write.
 - [x] Add lost-write-acknowledgement regressions for cursor and run-status persistence; FIFO/StockCore suite increased to 55/55.
 - [x] Confirm operation-backed empty-tail recovery can reuse its saved scope after cursor advance (existing regression retained).
-- [x] Exact source/test commit `aa977227119a1aad216e5c42fd0bacedf31c8fba`: Apps Script quality gates, Release pipeline checks and installation package build all PASS.
+- [x] Final exact source/test commit `61421020200b7b7dcf10caf072d1cee29226bdfc` (including the zero-cursor missing-value guard and corrected lost-write fixture): Apps Script quality gates, Release pipeline checks and installation package build all PASS.
 - [ ] On a disposable restored workbook, interrupt after cursor write and between replay COMMITTED event / run status update; verify recovery end-to-end without duplicate allocations, cost snapshots or ledger movements.
 - [ ] Keep ORDER_RETURN correction guard enabled and repeated-correction guard in place until runtime acceptance is approved and completed.
