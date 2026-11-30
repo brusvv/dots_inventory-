@@ -469,3 +469,16 @@ Current topology at `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`: this branch is 2
 - [x] Compare current working branch against `dev`: 261 ahead / 148 behind; merge base is `3d26c7a13dc64e480fc9dc54282eed3e67e1e51d`.
 - [x] Confirm the two commits unique to main are documentation-only and net to no tree change.
 - [ ] Do not merge either baseline into this work branch. Before promotion, selectively migrate audited changes to a fresh feature branch from current `dev`, following the repository branch migration playbook.
+
+### Follow-up source audit — SUPPLY_CORRECTION operation registration and journal (2026-11-30)
+
+- [x] Verify immutable OperationPayloads row after append, including exact serialized payload, parseability and operation payload hash, before publishing Operations/PREPARED.
+- [x] Verify exactly one complete Operations row after append; a missing/lost operation write is not reported as successful registration.
+- [x] Verify exactly one complete OperationAttempts/STARTED row before the domain handler can perform business writes.
+- [x] Verify the complete OperationAttempts finished envelope after update; a lost/partial audit write is surfaced without downgrading a durable COMMITTED operation.
+- [x] Add regressions for lost payload append, lost Operations append, orphan payload retry, lost attempt-start append and lost attempt-finish write.
+- [x] Exact source/test commit `5ea02429e7019cf75868d441254b5556da51de51`: Apps Script quality gates (71/71 syntax; FIFO 57/57; order 27/27; Supply Workspace UX 17/17; supply domain/correction 207/207, SC-04 38/38; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), Release Pipeline and Package Build all PASS.
+- [ ] On a disposable restored workbook, interrupt after payload append but before Operations append; verify no PREPARED row is published without a verified payload and orphan payloads do not block a fresh retry.
+- [ ] On a disposable restored workbook, interrupt after OperationAttempts/STARTED append and after attempt finish write; verify the handler never runs without a verified STARTED row, stale resolution remains safe, and finished journal records are not duplicated.
+- [ ] Continue testing immutable payload corruption, duplicate operation/payload keys, and status-write acknowledgement loss against a disposable workbook.
+- [ ] Keep live workbook and real inventory data untouched until explicit runtime-acceptance approval.
