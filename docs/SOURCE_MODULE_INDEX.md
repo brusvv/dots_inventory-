@@ -28,7 +28,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `21_DI3_ReleaseDiagnostics.gs` | Release diagnostics |
 | `22_DI3_MenuAndFilterUtils.gs` | Menus, filters and shared UI helpers |
 | `23_DI3_PeriodGuard.gs`
-| `24_DI3_IncrementalFifo.gs` | Product-scoped incremental FIFO, durable replay/recovery, allocation/lot snapshots, product-state and ledger-cursor read-back verification | | Financial period guard; pending `SUPPLY_CORRECTION` operations block period close |
+| `24_DI3_IncrementalFifo.gs` | Product-scoped incremental FIFO, durable replay/recovery, allocation/lot snapshots, active allocation/lot projection read-back, product-state and ledger-cursor verification | | Financial period guard; pending `SUPPLY_CORRECTION` operations block period close |
 | `24_DI3_IncrementalFifo.gs` | Incremental/full FIFO projections, F-06 archive/recovery; verifies FIFO run-record persistence, replay event persistence, active allocation/lot target fingerprints before COMMITTED, and FifoProductState target rows after upsert |
 | `25_DI3_GridSafetyTests.gs` | Grid safety tests |
 | `26_DI3_EventDispatcher.gs` | Unified event dispatcher |
