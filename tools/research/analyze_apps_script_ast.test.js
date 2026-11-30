@@ -107,3 +107,22 @@ test("maps schema tables, table helper calls, ranges and Apps Script services", 
   assert.ok(report.spreadsheetAccess.sheetMethodCalls.some(item => item.method === "setValues" && item.operation === "write-or-format"));
   assert.ok(report.spreadsheetAccess.serviceUsage.some(item => item.service === "SpreadsheetApp"));
 });
+
+test("links local sheet aliases to range reads and writes", () => {
+  const report = analyzeSources([
+    {
+      path: "range_aliases.gs",
+      content: [
+        'function readProducts() { var ss = SpreadsheetApp.getActiveSpreadsheet(); var sheet = ss.getSheetByName("Products"); var range = sheet.getRange("A1:B2"); return range.getValues(); }',
+        'function updateLedger() { var sheet = di3GetSheetOrThrow_("StockLedger"); sheet.getRange(2, 1, 1, 3).setValues([[1, 2, 3]]); }',
+        'function readDirect() { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Products").getRange("C1").getValue(); }'
+      ].join("\n")
+    }
+  ]);
+  assert.equal(report.spreadsheetAccess.sheetRangeBindings.length, 3);
+  assert.equal(report.spreadsheetAccess.rangeOperationCalls.length, 3);
+  const products = report.spreadsheetAccess.rangeOperationsBySheet.find(item => item.sheetTarget === "Products");
+  const ledger = report.spreadsheetAccess.rangeOperationsBySheet.find(item => item.sheetTarget === "StockLedger");
+  assert.deepEqual(products, { sheetTarget: "Products", reads: 2, writesOrFormats: 0, calls: 2 });
+  assert.deepEqual(ledger, { sheetTarget: "StockLedger", reads: 0, writesOrFormats: 1, calls: 1 });
+});
