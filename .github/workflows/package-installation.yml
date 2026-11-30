@@ -60,7 +60,7 @@ jobs:
           ROOT="DotsInventory_v4_install"
           mkdir -p "$ROOT/Apps_Script" "$ROOT/Runtime_Probes" "$ROOT/Project_Docs" "$ROOT/QA_Tools"
           cp src/apps_script/*.gs "$ROOT/Apps_Script/"
-          cp runtime/probes/*.gs "$ROOT/Runtime_Probes/"
+          cp -R runtime/probes/. "$ROOT/Runtime_Probes/"
           cp README.md "$ROOT/README_SOURCE.md"
           cp -R dist/project-docs/. "$ROOT/Project_Docs/"
           cp -R tools/. "$ROOT/QA_Tools/"
