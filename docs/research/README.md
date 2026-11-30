@@ -8,7 +8,7 @@ Status: architecture research and planning only. No production source, Google Sh
 ## Current implementation
 
 - [A1 builder implementation](./A1_BUILDER_IMPLEMENTATION.md) — feature branch candidate builder, explicit production manifest, CI artifact and separated package contents.
-- [A1.6 executable initializer audit](./A1_6_EXECUTABLE_INITIALIZER_AUDIT.md) — expanded AST coverage for top-level expressions and class static initialization, with CI evidence.
+- [A1.6 executable initializer audit](./A1_6_EXECUTABLE_INITIALIZER_AUDIT.md) — expanded AST coverage for top-level expressions and class static initialization, with CI evidence.\n- [A1.7 bundle integrity audit](./A1_7_BUNDLE_INTEGRITY_AUDIT.md) — reproducible outputs, source-map round trips, SHA-256 verification and internal size budget.
 - [A0.10 source audit reconciliation](./A0_10_SOURCE_AUDIT_RECONCILIATION_AND_NEXT_GATES.md) — exact-HEAD source/report discrepancies and next safe gates.
 
 ## Purpose
