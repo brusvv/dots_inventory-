@@ -1644,7 +1644,8 @@ function di3SetFifoLedgerSequenceCursor_(sequence) {
   // replay will read. Advancing it is therefore a commit boundary, not a
   // best-effort cache write.
   var verified = di3GetAppMetaValue_("fifo_ledger_sequence_cursor");
-  if (Number(verified) !== sequence || !Number.isSafeInteger(Number(verified))) {
+  if (verified === "" || verified === null || verified === undefined ||
+      !Number.isSafeInteger(Number(verified)) || Number(verified) !== sequence) {
     throw di3FifoReplayIntegrityError_("Не удалось подтвердить сохранение fifo_ledger_sequence_cursor: ожидалось " +
       sequence + ", прочитано " + String(verified) + ".");
   }
