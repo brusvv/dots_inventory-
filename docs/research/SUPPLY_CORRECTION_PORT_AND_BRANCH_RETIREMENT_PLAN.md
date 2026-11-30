@@ -199,3 +199,34 @@ The safe next sequence is:
 7. Only then delete the old branch, if no remaining reference needs it.
 
 No branch was deleted, no PR was merged, no source/runtime code was changed, and no spreadsheet or stock data was touched during this audit.
+
+
+## 8. Port progress — feature/supply-correction-dev-port
+
+Port branch created on 2026-11-30 from exact dev base `407eb91b6881767ae10be2a9de9df9bfed69a425`. The source branches remain unchanged.
+
+### Ported from compare-preview
+
+- SC modules 48–61, including source audit, relations, FIFO preview/integration, execution core, operation handler, pack-variant projection, tests and read-only runtime probe.
+- Current SC implementation spec, runtime acceptance runbook and ORDER_RETURN lot-cost revaluation design.
+- Schema Registry 00, StockCore 07, SupplyReceiving 12, Incremental FIFO 24 and OperationExecutor 27, using the selected compare-preview versions.
+- StockCore regression suite 09 and system-safety regression suite 41, including correction-aware FIFO and recovery assertions.
+- Added `tools/run_supply_domain_tests.js` and wired it into the Apps Script Quality Gates workflow.
+
+### Ported from fifo-replay after file-level comparison
+
+- PackVariants 03: batch resolver `di3GetOrCreatePackVariants_()`.
+- SupplyDomain 11: operation-local supply form/catalogue snapshot, read-only preview path, batched lookup/summary reads and validation reuse.
+- SupplyReceiving 12: exact status-history event matching and receipt identity validation.
+- Catalog/Supply tests 13 and SupplyReceiving tests 14: unique regression cases for those changes.
+- SupplyFullEdit 36 and tests 37: lightweight read-only audit snapshots, form snapshot reuse, financial preview and batched item projection with ownership/duplicate guards.
+
+### Not yet accepted
+
+- Exact-head CI has not yet been run on this port branch.
+- The complete current-dev regression suite still needs to be run and any conflicts fixed.
+- Runtime acceptance on a disposable restored workbook has not been performed.
+- Repeated correction of one supply remains blocked; committed affected ORDER_RETURN remains gated until runtime acceptance.
+- The unique supply changes were transplanted as source files after comparing function/test differences, but still require full regression and review against the target workbook schema before merge.
+
+No deployment, Apps Script execution, spreadsheet mutation, PR merge or source-branch deletion has been performed.
