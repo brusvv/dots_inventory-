@@ -1204,6 +1204,15 @@ function di3ApplySupplyCorrectionOperation_(operationRecord, payload) {
  * Read-only correction preview. It runs the exact candidate FIFO calculation
  * but does not register an operation or write any workbook sheet.
  */
+function di3ResolveSupplyCorrectionPreviewOperationStatus_(operationStatus) {
+  var status = String(operationStatus || "");
+  if (status === "COMMITTED") return "ALREADY_COMMITTED";
+  if (status === "PREPARED" || status === "RETRYABLE") return "RESUME_AVAILABLE";
+  if (status === "REJECTED") return "REJECTED";
+  if (status === "QUARANTINED") return "QUARANTINED";
+  return "BLOCKED";
+}
+
 function di3PreviewSupplyCorrection(supplyId, correctionSpec) {
   return di3WithLock_(function () {
     // Strictly read-only: missing schemas block the preview instead of being created here.
@@ -1220,7 +1229,8 @@ function di3PreviewSupplyCorrection(supplyId, correctionSpec) {
         throw new Error("Этот correction_id уже использован с другим набором исправлений.");
       }
       return {
-        status: String(existing.values[5]) === "COMMITTED" ? "ALREADY_COMMITTED" : "RESUME_AVAILABLE",
+        status: di3ResolveSupplyCorrectionPreviewOperationStatus_(existing.values[5]),
+        operation_status: String(existing.values[5] || ""),
         read_only: true,
         operation_id: String(existing.values[0]),
         correction_id: correctionId,
