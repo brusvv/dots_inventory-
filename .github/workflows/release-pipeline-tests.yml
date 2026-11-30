@@ -5,14 +5,11 @@ on:
     branches:
       - dev
       - main
-      - feature/github-runtime-acceptance
-      - feature/github-code-rollback
-      - feature/github-install-preview
-      - feature/github-deployment-manager
-      - feature/github-release-pipeline
-      - feature/github-preview-releases
-      - feature/order-product-lifecycle-audit
-      - feature/order-product-lifecycle-compare-preview
+      - "feature/**"
+      - "fix/**"
+      - "release/**"
+      - "hotfix/**"
+      - "test/**"
     paths:
       - "src/apps_script/**"
       - "runtime/probes/**"
