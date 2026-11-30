@@ -1025,11 +1025,15 @@ function analyzeSources(inputs, runnerInputs = []) {
     dependencyGraph: {
       applicationFiles,
       testFiles,
+      probeFiles,
       dependencyEdges,
       applicationFileEdges,
       testToApplicationEdges,
       applicationToTestEdges,
       testToTestEdges,
+      probeToApplicationEdges,
+      applicationToProbeEdges,
+      probeToTestEdges,
       productionStronglyConnectedComponents,
       representativeProductionCycles
     },
