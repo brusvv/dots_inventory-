@@ -80,10 +80,18 @@ function di3AssertPeriodOpen_(effectiveAt, operationLabel) {
   return { allowed: true, period_key: di3GetPeriodKey_(date), locked_through: latest.period_key };
 }
 
+function di3GetPeriodCloseBlockingOperationTypes_() {
+  return [
+    "MANUAL_STOCK_MOVEMENT", "SUPPLY_RECEIVE", "SUPPLY_CORRECTION",
+    "ORDER_DISPATCH", "ORDER_RETURN", "STOCK_ADJUSTMENT"
+  ];
+}
+
 function di3AssertNoPendingOperationsBeforePeriodClose_() {
+  var blockingTypes = di3GetPeriodCloseBlockingOperationTypes_();
   var rows = di3ReadTableValues_("Operations");
   var pending = rows.filter(function (row) {
-    return ["MANUAL_STOCK_MOVEMENT", "SUPPLY_RECEIVE", "ORDER_DISPATCH", "ORDER_RETURN", "STOCK_ADJUSTMENT"].indexOf(String(row[2])) !== -1 &&
+    return blockingTypes.indexOf(String(row[2])) !== -1 &&
       ["PREPARED", "RETRYABLE", "QUARANTINED"].indexOf(String(row[5])) !== -1;
   });
   if (pending.length) throw new Error("Нельзя закрыть период: есть незавершённые складские операции (" + pending.length + "). Сначала восстанови их.");
