@@ -1372,3 +1372,22 @@ No live workbook/runtime or stock/FIFO operation was performed. The remaining in
 At working branch HEAD `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`, GitHub compare reports this feature branch 261 commits ahead / 2 behind `main`, and 261 ahead / 148 behind `dev`; the merge base with both is `3d26c7a13dc64e480fc9dc54282eed3e67e1e51d`. The two commits unique to `main` add and then remove the same branch-topology audit document; the current `main` tree SHA equals the merge-base tree SHA, so there is no net content delta to reconcile from `main`.
 
 The repository branch-topology audit identifies `dev` as the integration baseline and `main` as Stable. This long-running feature branch is therefore a source-audit workspace, not a promotion candidate. Do not merge `dev` wholesale into it or merge this branch directly into `main`. After the source audit and required disposable-workbook runtime gates, selectively migrate reviewed modules, dependencies, tests and documentation onto a fresh feature branch from the then-current `dev`. No branch merge, rebase, force-update or deletion was performed.
+### Follow-up source audit — SUPPLY_CORRECTION final commit markers (2026-11-30)
+
+The recovery audit traced the correction handler after its operation-backed FULL FIFO replay:
+
+1. Reuse exactly one COMMITTED FIFO run by operation_id; verify the final replay event, active allocation/lot target fingerprints, and the F-06 source archive. A second replay is not started.
+2. Ensure replacement ledger/detail/lot rows and the corrected supply document by immutable before/after snapshots with read-back.
+3. Ensure ProductCostHistory rows by stable source_key, including duplicate/content checks and read-back.
+4. Ensure relation PREPARED/COMMITTED events idempotently; the relation journal verifies appended rows and sequence uniqueness.
+5. Rebuild the effective movement map, persist its fingerprint, reconcile PackVariants with read-back, then refresh supply UI projections.
+6. The shared executor performs the final Operations status transition only after the domain handler returns.
+
+Two missing read-back boundaries were found and hardened:
+
+- di3SetOperationStatus_() previously trusted the Operations range write. It now verifies the complete status envelope (status, payload hash, started/committed timestamps, error and initiator) before returning. This prevents a silently lost COMMITTED write from being reported as a successful operation. If a write persisted but its acknowledgement was lost, the executor's existing durable-state reread still recognizes COMMITTED and does not downgrade it.
+- The correction-specific effective movement-map fingerprint write now has an explicit read-back gate. If AppMeta does not retain the expected fingerprint, the operation remains pending and can retry the same committed FIFO replay and idempotent downstream steps.
+
+Added deterministic regressions for both lost-write cases. SC-04 execution-core suite increased from 33 to 35 cases. The preceding exact commit b151489edf335de5336dac013193f04387172ed9 passed all three workflows; CI for the final source/test commit 4638476c7fd52267f2649b46bdaebae4af7446a1 is being checked separately before this checkpoint is treated as green.
+
+This is source-level evidence only. It does not prove Google Sheets multi-range atomicity or actual interruption recovery. Disposable-workbook runtime acceptance remains NOT RUN; no live workbook, Apps Script runtime, supply, stock or FIFO data was changed. The ORDER_RETURN guard remains enabled, and repeated correction remains blocked until correction-chain source hydration is implemented.
