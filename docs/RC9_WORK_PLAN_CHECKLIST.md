@@ -437,3 +437,15 @@ Current compare against `main` (after this source/test and documentation work): 
 - [x] Final exact source/test commit `61421020200b7b7dcf10caf072d1cee29226bdfc` (including the zero-cursor missing-value guard and corrected lost-write fixture): Apps Script quality gates, Release pipeline checks and installation package build all PASS.
 - [ ] On a disposable restored workbook, interrupt after cursor write and between replay COMMITTED event / run status update; verify recovery end-to-end without duplicate allocations, cost snapshots or ledger movements.
 - [ ] Keep ORDER_RETURN correction guard enabled and repeated-correction guard in place until runtime acceptance is approved and completed.
+
+
+
+### Follow-up source audit — FIFO active projection read-back (2026-11-30)
+
+- [x] Read back affected active `StockAllocations` after replay replacement and compare the complete target allocation fingerprint.
+- [x] Read back affected physical `StockLots` after replay replacement and compare remaining-quantity fingerprints.
+- [x] Fail closed with a FIFO integrity error before product state, cursor, replay event or run commit can advance when either projection differs.
+- [x] Add regressions for acknowledged-but-missing allocation append and acknowledged-but-stale lot cache; FIFO/StockCore suite passes 56/56.
+- [x] Exact source/test commit `9b705ec983f8f0788120026284f9b8e768795216`: Apps Script quality gates, Release pipeline checks and installation package build all PASS.
+- [ ] On a disposable restored workbook, inject lost writes into allocation append and lot remaining updates; verify the first retry restores/rebuilds safely and persistent integrity failures enter quarantine without advancing cursor.
+- [ ] Verify full interruption matrix for PRODUCT and FULL replay, including failure after COMMITTED event but before FifoAllocationRuns COMMITTED status.
