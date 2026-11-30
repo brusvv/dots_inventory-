@@ -495,3 +495,15 @@ Current topology at `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`: this branch is 2
 - [ ] On a disposable restored workbook, create deliberately duplicated journal identities and verify that recovery/manual release remains blocked without changing stock, ledger, lots, allocations or operation status.
 - [ ] On a disposable restored workbook, interrupt manual quarantine release after the MANUAL_REOPEN append and before the status transition; verify that a missing/unreadable review row cannot move the operation to RETRYABLE.
 - [ ] Keep live workbook and real inventory data untouched until explicit runtime-acceptance approval.
+
+### Follow-up source audit — executor lock boundary and recovery identity gate (2026-11-30)
+
+- [x] Enforce ScriptLock inside `di3ExecutePreparedOperation_()`, then reload the unique durable operation row after lock acquisition rather than trusting the caller's snapshot.
+- [x] Require exactly one Operations row for operation_id and exactly one idempotency_key row resolving to that same operation before handler execution.
+- [x] Enforce ScriptLock inside `di3RecoverPreparedOperations_()`; nested callers reuse the current execution's lock depth.
+- [x] Pre-count all Operations identities before recovery and block duplicate/missing operation IDs or idempotency keys even when no attempt is incomplete.
+- [x] Add regressions for stale snapshots, duplicate executor identities and recovery with duplicate identities but no incomplete attempts.
+- [x] Exact source/test commit `ebbaac7e49945cfeace37effaa70f020a172055b`: Apps Script quality gates (71/71 syntax; FIFO 57/57; order 27/27; Supply Workspace UX 17/17; supply domain/correction 215/215; SC-04 46/46; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), Release Pipeline and Package Build all PASS.
+- [ ] On a disposable restored workbook, start two simultaneous executions against the same PREPARED operation and verify only one handler enters the mutation path; the second must observe the persisted terminal/pending state after acquiring ScriptLock.
+- [ ] On a disposable restored workbook, verify duplicate operation/idempotency identities remain blocked when no STARTED attempt exists.
+- [ ] Keep live workbook and real inventory data untouched until explicit runtime-acceptance approval.
