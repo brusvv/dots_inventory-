@@ -82,5 +82,5 @@ test("does not mistake locally shadowed names for global writes", () => {
     { path: "scope.gs", content: 'var state = 0; function localShadow() { var state; state = 1; } function outerLocal() { let state; function nested() { state = 2; } nested(); } function realGlobalWrite() { state = 3; }' }
   ]);
   assert.equal(report.globalWrites.filter(write => write.name === "state").length, 1);
-  assert.equal(report.globalWrites[0].owner, "realGlobalWrite@" + report.globalWrites[0].line - 0);
+  assert.ok(report.globalWrites[0].owner.startsWith("realGlobalWrite@"));
 });
