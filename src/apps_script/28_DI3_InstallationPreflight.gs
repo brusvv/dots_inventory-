@@ -56,16 +56,6 @@ function di3PreflightHeaderRow_(sheet, row, width) {
   return values.map(di3NormalizeHeader_);
 }
 
-function di3PreflightHasBodyValues_(sheet, startColumn, width) {
-  var lastRow = sheet.getLastRow();
-  var available = Math.min(width, sheet.getMaxColumns() - startColumn + 1);
-  if (lastRow < 2 || available <= 0) return false;
-  var values = sheet.getRange(2, startColumn, lastRow - 1, available).getValues();
-  return values.some(function (row) {
-    return row.some(function (value) { return value !== "" && value != null; });
-  });
-}
-
 function di3PreflightCoreSchemas_() {
   var ss = di3GetSpreadsheet_();
   var issues = [];
