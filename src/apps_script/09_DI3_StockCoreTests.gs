@@ -1318,6 +1318,58 @@ function di3RunStockCoreUnitTests() {
     }
   });
 
+  test("FIFO run creation fails closed when the appended run record is not persisted", function () {
+    var originals = {
+      read: di3ReadRowsByColumnValue_, append: di3AppendTableRows_,
+      getSheet: di3GetSheetOrThrow_, noConflicts: di3AssertNoConflictingPendingFifoRuns_,
+      uuid: di3MakeUuid_, fingerprint: di3BuildFifoFingerprint_
+    };
+    var store = [], appendCalls = 0, uuid = 0;
+    try {
+      di3ReadRowsByColumnValue_ = function (table, column, value) {
+        equal(table, "FifoAllocationRuns");
+        return store.map(function (values, index) { return { row_number: index + 2, values: values.slice() }; })
+          .filter(function (match) { return String(match.values[column]) === String(value); });
+      };
+      di3AppendTableRows_ = function (table, rows) {
+        equal(table, "FifoAllocationRuns");
+        appendCalls++;
+        if (appendCalls > 1) store = store.concat(rows.map(function (row) { return row.slice(); }));
+      };
+      di3GetSheetOrThrow_ = function (table) {
+        equal(table, "FifoAllocationRuns");
+        return { getLastRow: function () { return store.length + 1; } };
+      };
+      di3AssertNoConflictingPendingFifoRuns_ = function () { return true; };
+      di3MakeUuid_ = function () { uuid++; return "RUN-" + uuid; };
+      di3BuildFifoFingerprint_ = function (value) { return JSON.stringify(value); };
+      var rejected = false;
+      try {
+        di3CreateFifoRun_("TEST", 1, 0, 1, {
+          operation_id: "OP-1", scope_type: "FULL", scope_json: "FULL",
+          input_fingerprint: "INPUT-FP", full_replay: true
+        });
+      } catch (error) { rejected = !!error.di3FifoReplayIntegrity; }
+      equal(rejected, true);
+      equal(store.length, 0);
+      var run = di3CreateFifoRun_("TEST", 1, 0, 1, {
+        operation_id: "OP-1", scope_type: "FULL", scope_json: "FULL",
+        input_fingerprint: "INPUT-FP", full_replay: true
+      });
+      equal(store.length, 1);
+      equal(run.run_id, "RUN-2");
+      equal(run.row_number, 2);
+      equal(store[0][14], "INPUT-FP");
+    } finally {
+      di3ReadRowsByColumnValue_ = originals.read;
+      di3AppendTableRows_ = originals.append;
+      di3GetSheetOrThrow_ = originals.getSheet;
+      di3AssertNoConflictingPendingFifoRuns_ = originals.noConflicts;
+      di3MakeUuid_ = originals.uuid;
+      di3BuildFifoFingerprint_ = originals.fingerprint;
+    }
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Stock Core tests failed: " + JSON.stringify(failures));
   return report;
