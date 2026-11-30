@@ -895,18 +895,18 @@ function main() {
       "",
       "Spreadsheet/table access inventory:",
       "  Schema tables: " + report.spreadsheetAccess.schemaTables.length,
-      "  Recognized table-helper calls: " + report.spreadsheetAccess.tableHelperCalls.length,
-      "  getSheetByName calls: " + report.spreadsheetAccess.sheetLookupCalls.length,
+      "  Recognized table-helper calls: " + report.spreadsheetAccess.tableHelperCalls.length + " (application=" + report.totals.applicationTableHelperCalls + ", test=" + report.totals.testTableHelperCalls + ")",
+      "  getSheetByName calls: " + report.spreadsheetAccess.sheetLookupCalls.length + " (application=" + report.totals.applicationSheetLookups + ", test=" + report.totals.testSheetLookups + ")",
       "  Schema table names: " + report.spreadsheetAccess.schemaTables.join(", "),
-      "  getRange calls: " + report.spreadsheetAccess.rangeCalls.length + " (A1 literals=" + report.totals.staticA1RangeCalls + ", numeric=" + report.totals.numericRangeCalls + ")",
-      "  Sheet read/write/format methods: " + report.spreadsheetAccess.sheetMethodCalls.length + " (reads=" + report.totals.sheetReadCalls + ", writes/formats=" + report.totals.sheetWriteOrFormatCalls + ")",
-      "  Apps Script service calls: " + report.spreadsheetAccess.serviceCalls.length,
+      "  getRange calls: " + report.spreadsheetAccess.rangeCalls.length + " (application=" + report.totals.applicationGetRangeCalls + ", test=" + report.totals.testGetRangeCalls + ", A1 literals=" + report.totals.staticA1RangeCalls + ", numeric=" + report.totals.numericRangeCalls + ")",
+      "  Sheet read/write/format methods: " + report.spreadsheetAccess.sheetMethodCalls.length + " (application=" + report.totals.applicationSheetReadWriteMethodCalls + ", test=" + report.totals.testSheetReadWriteMethodCalls + ", reads=" + report.totals.sheetReadCalls + ", writes/formats=" + report.totals.sheetWriteOrFormatCalls + ")",
+      "  Apps Script service calls: " + report.spreadsheetAccess.serviceCalls.length + " (application=" + report.totals.applicationServiceCalls + ", test=" + report.totals.testServiceCalls + ")",
       "  Top schema-table helper targets:",
       ...report.spreadsheetAccess.tableUsage.slice(0,25).map(x => "  " + x.table + ": " + x.calls + " (read/lookup=" + x.readsOrLookups + ", write/update=" + x.writesOrUpdates + ")"),
       "  Sheet lookup targets:",
       ...(() => {
         const counts = new Map();
-        for (const item of report.spreadsheetAccess.sheetLookupCalls) counts.set(item.sheetExpression, (counts.get(item.sheetExpression) || 0) + 1);
+        for (const item of report.spreadsheetAccess.sheetLookupCalls.filter(x => x.sourceKind === "application")) counts.set(item.sheetExpression, (counts.get(item.sheetExpression) || 0) + 1);
         return [...counts.entries()].sort((a,b) => b[1]-a[1]).slice(0,25).map(([name,count]) => "  " + name + ": " + count);
       })(),
       "  Service usage:",
