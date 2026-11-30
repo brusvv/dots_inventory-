@@ -189,12 +189,17 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, detailMatches, l
       throw new Error("Supply correction return guard: missing/duplicate Operations or immutable payload for " + operationId + ".");
     }
     var operation = operations[0];
-    if (String(operation[2]) !== "ORDER_RETURN" || String(operation[5]) !== "COMMITTED") {
-      throw new Error("Supply correction return guard: linked ORDER_RETURN operation " + operationId + " is not COMMITTED.");
+    if (String(operation[2]) !== "ORDER_RETURN" || String(operation[3]) !== "ORDER" || String(operation[5]) !== "COMMITTED") {
+      throw new Error("Supply correction return guard: linked ORDER_RETURN operation " + operationId + " has an invalid type/document or is not COMMITTED.");
     }
     var payload;
     try { payload = JSON.parse(String(payloadRows[0][1] || "")); }
     catch (error) { throw new Error("Supply correction return guard: invalid ORDER_RETURN payload " + operationId + "."); }
+    if (!payload || !String(payload.order_id || "") ||
+        String(operation[1]) !== "ORDER_RETURN:" + String(payload.order_id) ||
+        String(operation[4]) !== String(payload.order_id)) {
+      throw new Error("Supply correction return guard: ORDER_RETURN operation/document identity mismatch for " + operationId + ".");
+    }
     var actualHash = di3BuildOperationPayloadHash_("ORDER_RETURN", payload);
     if (!String(operation[6] || "") || actualHash !== String(operation[6])) {
       throw new Error("Supply correction return guard: ORDER_RETURN payload hash mismatch for " + operationId + ".");
