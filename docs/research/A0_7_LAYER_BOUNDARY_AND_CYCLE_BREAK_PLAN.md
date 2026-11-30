@@ -147,7 +147,7 @@ Do not attempt to dissolve the entire 27-file SCC in one change. Re-run the grap
 
 ## 6. A0.8 / A1 readiness
 
-A1 can begin with a builder skeleton and source discovery, but deterministic topological ordering and strict layer enforcement must remain non-blocking until the first cycle breaks are implemented. During transition:
+A1 can begin with a builder skeleton and source discovery. The top-level initializer order constraints are documented in [A0.8](./A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md). Deterministic topological ordering of the full function graph and strict layer enforcement must remain non-blocking until the first runtime dependency cycles are broken. During transition:
 - use an explicit legacy-compatible module order as a temporary compatibility manifest;
 - fail on duplicate globals, missing source files, test/probe inclusion, and nondeterministic output;
 - report SCCs and candidate layer violations as warnings;
