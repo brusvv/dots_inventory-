@@ -327,7 +327,8 @@ function analyzeSources(inputs, runnerInputs = []) {
             line: lineOf(file.sourceFile, node),
             owner: currentOwner,
             receiver: rootIdentifier(expression.expression),
-            property: expression.argumentExpression && ts.isStringLiteral(expression.argumentExpression) ? expression.argumentExpression.text : "<computed>"
+            property: expression.argumentExpression && ts.isStringLiteral(expression.argumentExpression) ? expression.argumentExpression.text : "<computed>",
+            sourceKind: isTestSource(fn.file) ? "test" : "application"
           });
         } else if (ts.isIdentifier(expression) && ["eval", "Function"].includes(expression.text)) {
           dynamicDispatch.push({ kind: expression.text, file: file.path, line: lineOf(file.sourceFile, node), owner: currentOwner });
@@ -1006,6 +1007,8 @@ function main() {
         for (const item of report.dynamicDispatch) counts.set(item.kind, (counts.get(item.kind) || 0) + 1);
         return [...counts.entries()].sort((a,b) => b[1]-a[1]).map(([kind,count]) => "  " + kind + ": " + count);
       })(),
+      "Dynamic dispatch sites:",
+      ...report.dynamicDispatch.map(item => "  " + item.file + ":" + item.line + " " + item.kind + " target=" + (item.targetExpression || (item.receiver ? item.receiver + "[" + item.property + "]" : "<n/a>")) + " owner=" + item.owner),
       "",
       "Most common global-object member receivers:",
       ...(() => {
