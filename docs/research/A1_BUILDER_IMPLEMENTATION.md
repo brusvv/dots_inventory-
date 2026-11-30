@@ -9,7 +9,7 @@ Status: builder skeleton implemented; candidate build and package workflow pass 
 ## 1. Implemented files
 
 - `tools/package.json` — shared pinned TypeScript 5.8.3 dependency for research and build tools.
-- `tools/build/source-manifest.json` — explicit legacy source manifest with 37 application modules and two top-level initializer dependencies.
+- `tools/build/source-manifest.json` — explicit legacy source manifest with 38 application modules and two top-level initializer dependencies.
 - `tools/build/build_apps_script.js` — deterministic bundle builder.
 - `tools/build/build_apps_script.test.js` — builder regression tests.
 - `tools/build/README.md` — local usage and transition constraints.
@@ -22,13 +22,13 @@ No production `.gs` file was moved or edited in this stage.
 
 ## 2. Source manifest
 
-The manifest currently contains exactly 37 application candidates. It explicitly excludes:
+The manifest currently contains exactly 38 application candidates. It explicitly excludes:
 - 12 Apps Script test modules (file names ending in `Tests.gs`);
 - `47_DI3_GitHubInstallLifecycleProbe.gs` (D-09 runtime fixture);
 - `runtime/probes/`;
 - `staging/`.
 
-The initial 35-file source set has been extended with the extracted `00_DI3_TimeZoneDiagnostics.gs` adapter, bringing the current candidate set to 37 application modules. The source set is checked against the repository tree. If a new `.gs` file appears in `src/apps_script` and is not classified in the manifest/exclusions, the build fails rather than silently omitting it.
+The initial 35-file source set has been extended with the extracted `00_DI3_TimeZoneDiagnostics.gs` adapter, bringing the current candidate set to 38 application modules. The source set is checked against the repository tree. If a new `.gs` file appears in `src/apps_script` and is not classified in the manifest/exclusions, the build fails rather than silently omitting it.
 
 The manifest uses `legacy-explicit` order. The function dependency graph still contains two production SCCs, so this first builder does not attempt to topologically sort functions/files. It does validate the two acyclic top-level initializer constraints:
 
@@ -62,7 +62,7 @@ The builder intentionally does not enforce function-call SCCs or strict layer ru
 
 ### Candidate bundle
 
-The CI candidate contains 37 application modules:
+The CI candidate contains 38 application modules:
 
 | Property | Value |
 |---|---:|
@@ -115,9 +115,14 @@ This implementation changed tooling, CI and package assembly on the feature bran
 
 ## A1.1 — Break the AppConfig/SchemaRegistry foundation cycle
 
-The first production-source extraction has moved `di3PreflightTimeZoneConfig_()` and `di3ShowTimeZoneConfiguration()` from `00_DI3_AppConfig.gs` into `00_DI3_TimeZoneDiagnostics.gs`. `AppConfig` no longer calls `di3GetSpreadsheet_()` from SchemaRegistry. The system-safety runner now loads the diagnostics adapter explicitly. The source manifest includes 37 application modules. The updated AST/CI result will determine whether the 27-file SCC shrinks as expected; no live Apps Script project or spreadsheet has been changed.
+The first production-source extraction has moved `di3PreflightTimeZoneConfig_()` and `di3ShowTimeZoneConfiguration()` from `00_DI3_AppConfig.gs` into `00_DI3_TimeZoneDiagnostics.gs`. `AppConfig` no longer calls `di3GetSpreadsheet_()` from SchemaRegistry. The system-safety runner now loads the diagnostics adapter explicitly. The source manifest includes 38 application modules. The updated AST/CI result will determine whether the 27-file SCC shrinks as expected; no live Apps Script project or spreadsheet has been changed.
 
 
 ## A1.2 — Extract pure DateCore and break the SchemaRegistry/StockCore edge
 
 `di3ToDate_()` and `di3ToMillis_()` were moved from `07_DI3_StockCore.gs` into `00_DI3_DateCore.gs`. These helpers depend only on JavaScript `Date` and are now shared by StockCore and SchemaRegistry without making SchemaRegistry depend on the stock domain. Explicit Node runners that load SchemaRegistry/StockCore now load DateCore first; the core suite includes conversion tests. The production source manifest now contains 37 modules. CI will verify whether this removes the SchemaRegistry ↔ StockCore cycle.
+
+
+## A1.3 — Move explicit money/FIFO migration orchestration out of MoneyCore
+
+`di3RunMoneyMinorUnitsMigration()` was moved from `30_DI3_MoneyCore.gs` into `30_DI3_MoneyMigration.gs`. The user-confirmed migration workflow still performs its preflight, pending-operation guard, verified backup, schema preparation, FIFO rebuild and integrity diagnostics; only its ownership changed. The Node runners that load MoneyCore now load MoneyMigration separately. This removes the MoneyCore → StockCore edge from the pure money module; CI will confirm the resulting SCC graph and regression behavior.
