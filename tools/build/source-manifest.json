@@ -1,0 +1,177 @@
+{
+  "format": "dots-inventory-apps-script-source-manifest/v1",
+  "sourceRoot": "src/apps_script",
+  "output": {
+    "bundleFileName": "DI3_Bundle.gs",
+    "manifestFileName": "bundle-manifest.json",
+    "sourceMapFileName": "source-map.json"
+  },
+  "orderStrategy": "legacy-explicit",
+  "expectedModuleCount": 35,
+  "modules": [
+    {
+      "path": "src/apps_script/00_DI3_AppConfig.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/00_DI3_GitHubStartup.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/00_DI3_SchemaRegistry.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/01_DI3_ProductIdentity.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/02_DI3_ProductsRepository.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/03_DI3_PackVariants.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/04_DI3_Setup.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/07_DI3_StockCore.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/08_DI3_WarehouseManager.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/10_DI3_ProductCatalog.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/11_DI3_SupplyDomain.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/12_DI3_SupplyReceiving.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/15_DI3_OrderDomain.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/16_DI3_OrderWorkflow.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/17_DI3_OrderWorkspace.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/19_DI3_WarehouseViews.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/20_DI3_FifoHistoryWorkspace.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/21_DI3_ReleaseDiagnostics.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/22_DI3_MenuAndFilterUtils.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/23_DI3_PeriodGuard.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/24_DI3_IncrementalFifo.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/26_DI3_EventDispatcher.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/27_DI3_OperationExecutor.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/28_DI3_InstallationPreflight.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/29_DI3_SettingsRepository.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/30_DI3_MoneyCore.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/31_DI3_FinanceDashboard.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/32_DI3_BackupRestore.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/33_DI3_SchemaVersioning.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/34_DI3_HistoricalSupply.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/36_DI3_SupplyFullEdit.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/43_DI3_GitHubDeploymentManager.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/44_DI3_GitHubInstallPreview.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/45_DI3_GitHubConfirmedInstaller.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/46_DI3_GitHubCodeRollback.gs",
+      "role": "application"
+    }
+  ],
+  "initializerDependencies": [
+    {
+      "before": "src/apps_script/00_DI3_AppConfig.gs",
+      "after": "src/apps_script/29_DI3_SettingsRepository.gs",
+      "symbol": "DI3_APP_CONFIG"
+    },
+    {
+      "before": "src/apps_script/11_DI3_SupplyDomain.gs",
+      "after": "src/apps_script/36_DI3_SupplyFullEdit.gs",
+      "symbol": "DI3_SUPPLY_STATUS"
+    }
+  ],
+  "exclusions": {
+    "testFilePattern": "(?:Tests|Test)\\.gs$",
+    "runtimeProbeFiles": [
+      "src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs"
+    ],
+    "runtimeProbeRoots": [
+      "runtime/probes"
+    ],
+    "stagingRoots": [
+      "staging"
+    ]
+  }
+}
