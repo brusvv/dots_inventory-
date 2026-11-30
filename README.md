@@ -40,6 +40,7 @@ bash tools/check_syntax.sh
 node tools/run_fifo_replay_tests.js
 node tools/run_order_domain_tests.js
 node tools/run_supply_workspace_ux_tests.js
+node tools/run_supply_domain_tests.js
 node tools/run_catalog_order_ux_tests.js
 node tools/run_system_safety_ux_tests.js
 node tools/run_warehouse_dashboard_tests.js
