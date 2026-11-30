@@ -120,7 +120,7 @@ At minimum, cover:
 - REMOVE of a product that has other received lots and historical sales;
 - replacement with a different pack variant, including a 40-unit pack;
 - discount/shipping allocation and fractional per-unit cost;
-- return linked to an affected dispatch;
+- return linked to an affected dispatch, in both orders: (a) correction before return, which must use the corrected active dispatch allocations; (b) return before correction, which must revalue the returned `ORDER_RETURN` lot to the corrected dispatch cost through an archived/recoverable projection (currently NOT ACCEPTED; stop if not implemented);
 - closed financial period/PeriodGuard;
 - duplicate request with identical correction ID and identical payload;
 - same correction ID with changed payload (must reject);
