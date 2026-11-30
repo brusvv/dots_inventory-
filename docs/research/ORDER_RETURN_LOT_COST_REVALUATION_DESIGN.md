@@ -155,7 +155,7 @@ Runtime tests must inspect both the immutable event-time cost and the effective 
 Implemented on `feature/order-product-lifecycle-compare-preview`:
 
 - `52_DI3_SupplyCorrectionFifoPreview.gs`: candidate preview now applies root FIFO ordering aliases and performs Pass A / Pass B return-lot valuation proof. It rejects ambiguous lot mapping, changed allocation quantity, invalid chronology and differing Pass A/Pass B dispatch allocation fingerprints.
-- `54_DI3_SupplyCorrectionFifoIntegration.gs`: builds immutable revaluation records, applies valuation only to cloned lot rows, preserves row-number/FIFO aliases, reads and verifies committed or exact-operation pending revaluation payloads, and applies the overlay to effective FIFO snapshots.
+- `54_DI3_SupplyCorrectionFifoIntegration.gs`: builds immutable revaluation records, applies valuation only to cloned lot rows, preserves row-number/FIFO aliases, reads and verifies committed or exact-operation pending revaluation payloads, and applies the overlay to effective FIFO snapshots. The overlay also verifies the persisted lot still matches its immutable ORDER_RETURN event-time cost; an idempotent second application is accepted only when a source-allocation fingerprint marker is present.
 - `58_DI3_SupplyCorrectionOperation.gs`: discovers and validates persisted ORDER_RETURN lots and includes candidate revaluation records/fingerprint in the immutable correction payload. The final production guard still blocks committed affected returns until runtime acceptance.
 - `24_DI3_IncrementalFifo.gs`: FULL replay, FULL and PRODUCT recovery, ordinary incremental tail, PRODUCT replay, and all three FIFO preflight entry points use correction-aware effective costs and root FIFO lot ordering. Recovery fingerprints include the correction-aware product input.
 - `07_DI3_StockCore.gs`: product valuation, inventory valuation summary, warehouse dashboard and historical FIFO valuation apply the same effective return-lot cost overlay.
@@ -163,6 +163,7 @@ Implemented on `feature/order-product-lifecycle-compare-preview`:
 
 Focused isolated source harness results on this branch:
 - StockCore/FIFO: **51/51 PASS**.
+- Supply-correction FIFO preview: **7/7 PASS**.
 - Supply-correction FIFO integration: **31/31 PASS**.
 - Supply-correction execution core: **29/29 PASS**.
 
