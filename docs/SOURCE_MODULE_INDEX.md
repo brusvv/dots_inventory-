@@ -16,7 +16,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `09_DI3_StockCoreTests.gs` | Stock core tests |
 | `10_DI3_ProductCatalog.gs` | Product catalogue and product form |
 | `11_DI3_SupplyDomain.gs` | Supply domain and supply form |
-| `12_DI3_SupplyReceiving.gs` | Supply stage transitions and receipt |
+| `12_DI3_SupplyReceiving.gs` | Supply stage transitions, receipt/cancellation and recovery dispatch; register refresh writes target rows before stale-row cleanup to preserve user-entered next-stage dates/times on retry |
 | `13_DI3_CatalogAndSupplyTests.gs` | Catalog/supply tests |
 | `14_DI3_SupplyReceivingTests.gs` | Receiving tests |
 | `15_DI3_OrderDomain.gs` | Order domain, buyer/seller commission payer split, percent input normalization and additive V3_Orders schema migration |
@@ -62,7 +62,7 @@ The base `.gs` modules came from the supplied `40.rar`. The current working tree
 | `54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO stream integration for REPLACE / REMOVE / ADD; replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity without mutating persisted rows |
 | `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO stream, source-order aliases, correction fingerprint and operation-scoped FULL replay recovery regressions |
 | `56_DI3_SupplyCorrectionExecutionCore.gs` | SC-04 correction execution prerequisites, staged write/recovery helpers |
-| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, recovery and returned-source-lot guard tests (26 cases; 8 return-guard cases) |
+| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | SC-04 execution core, return guard and retry-safe supply-register refresh regression tests (27 cases; 8 return-guard cases) |
 | `58_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview, explicit mutating entry point and fail-closed ORDER_RETURN source-lot preflight |
 | `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction |
 | `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests |
