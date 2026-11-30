@@ -343,7 +343,8 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Static audit fix: replacement movements/lots inherit the root receipt's in-memory FIFO tie-break identity in full replay and historical valuation; source rows remain immutable.
 - [x] Focused FIFO/correction integration suite: 18/18 PASS in an isolated 8-module harness using deterministic stubs for payload hashing/date conversion; not a substitute for the full repository runner.
 - [x] Focused JavaScript parse check: six touched modules parsed successfully; the original transplant's 18-module parse check remains recorded above.
-- [ ] Verify order-return compatibility in both temporal orders. Correction-before-return must use corrected dispatch allocations; return-before-correction requires an archived/recoverable revaluation of existing ORDER_RETURN lots (currently unresolved).
+- [x] Implement source-level fail-closed guard for return-before-correction: if an immutable ORDER_RETURN payload references an affected source lot, block before operation registration/writes; verify operation/payload integrity and never parse StockLots.note.
+- [ ] On a disposable workbook, verify return-before-correction is blocked without side effects and correction-before-return creates the return using corrected active dispatch allocations.
 - [ ] Obtain a recorded green GitHub Actions run for the new supply-domain regression runner.
 - [ ] Review exact source diff against the current main baseline; remove unrelated legacy-branch changes.
 - [ ] Run SC-01 source audit on a restored disposable workbook.
