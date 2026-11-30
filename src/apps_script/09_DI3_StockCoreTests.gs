@@ -1209,6 +1209,67 @@ function di3RunStockCoreUnitTests() {
     equal(threw, true);
   });
 
+  test("FIFO ledger cursor write is read-back verified before replay can advance", function () {
+    var originalGet = di3GetAppMetaValue_;
+    var originalSet = di3SetAppMetaValue_;
+    var saved = 0, dropWrite = false;
+    try {
+      di3SetAppMetaValue_ = function (key, value) {
+        equal(key, "fifo_ledger_sequence_cursor");
+        if (!dropWrite) saved = value;
+      };
+      di3GetAppMetaValue_ = function (key) {
+        equal(key, "fifo_ledger_sequence_cursor");
+        return saved;
+      };
+      di3SetFifoLedgerSequenceCursor_(17);
+      equal(saved, 17);
+
+      dropWrite = true;
+      var rejected = false;
+      try { di3SetFifoLedgerSequenceCursor_(18); }
+      catch (error) { rejected = !!error.di3FifoReplayIntegrity && /cursor/.test(error.message); }
+      equal(rejected, true);
+      equal(saved, 17);
+    } finally {
+      di3GetAppMetaValue_ = originalGet;
+      di3SetAppMetaValue_ = originalSet;
+    }
+  });
+
+  test("FIFO run status transition is read-back verified before run is treated as committed", function () {
+    var originalGetSheet = di3GetSheetOrThrow_;
+    var stored = ["PREPARED", "reason", new Date(0), "", 0, 0, "", ""];
+    var persist = true;
+    try {
+      di3GetSheetOrThrow_ = function (name) {
+        equal(name, "FifoAllocationRuns");
+        return {
+          getRange: function (row, column, height, width) {
+            equal(row, 2); equal(column, 3); equal(height, 1); equal(width, 8);
+            return {
+              getValues: function () { return [stored.slice()]; },
+              setValues: function (rows) { if (persist) stored = rows[0].slice(); }
+            };
+          }
+        };
+      };
+      di3UpdateFifoRunStatus_(2, "COMMITTED", new Date(1234), "", 9);
+      equal(stored[0], "COMMITTED");
+      equal(stored[3].getTime(), 1234);
+      equal(stored[5], 9);
+
+      persist = false;
+      var rejected = false;
+      try { di3UpdateFifoRunStatus_(2, "FAILED", "", "simulated lost write", 10); }
+      catch (error) { rejected = !!error.di3FifoReplayIntegrity && /статуса/.test(error.message); }
+      equal(rejected, true);
+      equal(stored[0], "COMMITTED");
+    } finally {
+      di3GetSheetOrThrow_ = originalGetSheet;
+    }
+  });
+
   test("N-02 FIFO quarantine resolution requires owner attestation and appends audit without projection writes", function () {
     var originals = {
       withLock: di3WithLock_, normalize: di3NormalizeText_,
