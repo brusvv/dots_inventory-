@@ -476,6 +476,8 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   if (!Number.isFinite(effectiveAt.getTime()) || !Number.isFinite(originalRecordedAt.getTime())) {
     throw new Error("В исходном receipt payload некорректны received_at/recorded_at.");
   }
+  // Preview and initial registration must respect the same closed-period boundary as recovery.
+  di3AssertSupplyCorrectionPeriodOpen_({ received_at: effectiveAt.toISOString() });
   // Reserve a contiguous append identity block under ScriptLock. This also
   // rejects a concurrent/unresolved FIFO replay before any operation is stored.
   var ledgerSequences = di3AllocateLedgerSequenceBlock_(plan.lines.length);
@@ -1124,6 +1126,14 @@ function di3FindCommittedSupplyCorrectionFifoRun_(operationId, payload) {
   };
 }
 
+function di3AssertSupplyCorrectionPeriodOpen_(payload) {
+  var receivedAt = new Date(payload && payload.received_at || "");
+  if (!Number.isFinite(receivedAt.getTime())) {
+    throw new Error("SUPPLY_CORRECTION: received_at отсутствует или некорректен для PeriodGuard.");
+  }
+  return di3AssertPeriodOpen_(receivedAt, "Исправление поставки");
+}
+
 function di3ApplySupplyCorrectionOperation_(operationRecord, payload) {
   var operationId = String(operationRecord.values[0] || "");
   if (!payload || Number(payload.schema_version) !== 1 ||
@@ -1148,6 +1158,8 @@ function di3ApplySupplyCorrectionOperation_(operationRecord, payload) {
   });
 
   di3AssertSupplyCorrectionImmutableSource_(operationId, payload);
+  // Re-check on every recovery attempt: the period may have been closed since preparation.
+  di3AssertSupplyCorrectionPeriodOpen_(payload);
   di3AssertSupplyCorrectionDocumentProjectionReady_(payload);
   var replacementWrite = di3EnsureSupplyCorrectionSourceRows_(operationId, payload);
   di3EnsureSupplyCorrectionRelationStage_(payload.relations, operationId, "PREPARED");
