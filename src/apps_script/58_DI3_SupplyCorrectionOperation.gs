@@ -321,7 +321,10 @@ function di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceLines) {
   var ledgers = movementIds.length ? di3ReadRowsByColumnValues_("StockLedger", 0, movementIds) : [];
   var details = movementIds.length ? di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds) : [];
   var orderItems = itemIds.length ? di3ReadRowsByColumnValues_("V3_OrderItems", 0, itemIds) : [];
-  var report = di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operations, payloads, ledgers, details, orderItems);
+  var returnLots = returnLotIds.length ? di3ReadRowsByColumnValues_("StockLots", 0, returnLotIds) : [];
+  var report = di3BuildSupplyCorrectionReturnedLotGuard_(
+    sourceLines, operations, payloads, ledgers, details, orderItems, returnLots
+  );
   if (report.status === "BLOCKED") {
     var lots = report.conflicts.map(function (item) { return item.source_lot_id; }).filter(function (id, index, all) { return all.indexOf(id) === index; });
     throw new Error("Исправление поставки заблокировано: есть незавершённые ORDER_RETURN операции по затронутым FIFO-партиям. Сначала заверши или отклони возврат. Партии: " + lots.join(", ") + ".");
