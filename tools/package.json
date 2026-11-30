@@ -1,0 +1,12 @@
+{
+  "name": "dots-inventory-tooling",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Build, validation and research tools for Dots Inventory.",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}
