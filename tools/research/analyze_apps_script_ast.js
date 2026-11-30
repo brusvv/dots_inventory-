@@ -632,6 +632,16 @@ function analyzeSources(inputs, runnerInputs = []) {
     dynamicDispatch,
     operationHandlers,
     htmlRpcCalls,
+    spreadsheetAccess: {
+      schemaTables: [...schemaTables].sort(),
+      tableHelperCalls,
+      tableUsage: [...tableUsageCounts.values()].sort((a,b) => b.calls-a.calls),
+      sheetLookupCalls,
+      rangeCalls,
+      sheetMethodCalls,
+      serviceCalls,
+      serviceUsage: [...serviceUsageCounts.entries()].map(([service,calls]) => ({ service, calls })).sort((a,b) => b.calls-a.calls)
+    },
     functionInventory,
     callEdges: edges,
     fileDependencies: [...fileEdgesMap.entries()].map(([edge, calls]) => ({ edge, calls })).sort((a,b) => b.calls-a.calls),
