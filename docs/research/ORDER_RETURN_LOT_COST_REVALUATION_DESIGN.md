@@ -46,7 +46,7 @@ The candidate dispatch allocation is resolved by:
 - the exact product;
 - the effective lot whose in-memory FIFO ordering alias resolves to the same root lot as `source_lot_id`.
 
-The replacement lot may have a new persisted `lot_id` and `movement_id`. The lookup must use the correction-chain root alias established by `di3ApplySupplyCorrectionFifoOrderAliases_()`, not string parsing, display text or `StockLots.note`.
+The replacement lot may have a new persisted `lot_id` and `movement_id`. The lookup must use the correction-chain root alias established by `di3ApplySupplyCorrectionFifoOrderAliases_()`, not string parsing, display text or `StockLots.note`. The returned lot's `unit_cost` must be recomputed as `total_cost_minor / 100 / quantity`, matching the existing ORDER_RETURN payload builder; do not copy the source lot's nominal unit cost when cent-level allocation makes the exact average differ. Preserve the original dispatch allocation's own unit cost inside `source_allocation_fingerprint`.
 
 A return line is revaluable only when the mapping is unambiguous:
 - exactly one effective lot maps to the source root;
