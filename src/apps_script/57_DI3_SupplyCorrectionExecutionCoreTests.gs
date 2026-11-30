@@ -316,7 +316,8 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
   test("return guard permits REJECTED return only when it has no persisted stock rows", function () {
     var sourceLines = [{ movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }];
     var operation = ["RETURN-OP-1", "ORDER_RETURN:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "REJECTED", "HASH-1"];
-    var payload = { order_id: "ORDER-1", lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1 }] };
+    var payload = { order_id: "ORDER-1", lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1,
+        unit_cost: 10, cost_status: "KNOWN", total_cost_minor: 1000 }] };
     var item = ["ITEM-1", "ORDER-1", 1, "P1", "Product", 1, 10, 10, 0, 0, "UNKNOWN", "DISPATCH-1"];
     var originalHash = di3BuildOperationPayloadHash_;
     try {
