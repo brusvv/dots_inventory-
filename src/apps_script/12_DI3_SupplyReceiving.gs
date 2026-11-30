@@ -818,9 +818,11 @@ function di3GetSupplyRegisterEffectiveDates_(sheet) {
   rows.forEach(function (row) {
     var supplyId = row[idIndex];
     if (!supplyId) return;
-    result[String(supplyId)] = current14
-      ? { date: row[12] || "", time: String(row[13] || "") }
-      : di3SplitRegisterEffectiveInput_(row[dateIndex] || "");
+    if (!Object.prototype.hasOwnProperty.call(result, String(supplyId))) {
+      result[String(supplyId)] = current14
+        ? { date: row[12] || "", time: String(row[13] || "") }
+        : di3SplitRegisterEffectiveInput_(row[dateIndex] || "");
+    }
   });
   return result;
 }
@@ -903,9 +905,14 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
   });
   var oldCount = Math.max(0, sheet.getLastRow() - 3);
   di3EnsureSheetCapacity_(sheet, Math.max(3, 3 + rows.length), DI3_SUPPLY_REGISTER_HEADERS.length);
-  if (oldCount) sheet.getRange(4, 1, oldCount, DI3_SUPPLY_REGISTER_HEADERS.length).clearContent();
   if (rows.length) {
+    // Persist the complete target projection before clearing stale trailing rows.
+    // A retry can then recover user-entered date/time values by immutable supply_id.
     sheet.getRange(4, 1, rows.length, DI3_SUPPLY_REGISTER_HEADERS.length).setValues(rows);
+    if (oldCount > rows.length) {
+      sheet.getRange(4 + rows.length, 1, oldCount - rows.length,
+        DI3_SUPPLY_REGISTER_HEADERS.length).clearContent();
+    }
     sheet.getRange(4, 1, rows.length, 1).setNumberFormat("dd.mm.yyyy hh:mm");
     sheet.getRange(4, 4, rows.length, 1).setNumberFormat("dd.mm.yyyy");
     sheet.getRange(4, 5, rows.length, 3).setNumberFormat("dd.mm.yyyy hh:mm");
@@ -922,6 +929,7 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
     var filterRange = sheet.getRange(3, 1, rows.length + 1, DI3_SUPPLY_REGISTER_HEADERS.length);
     if (filter) di3SetFilterRangePreservingCriteria_(sheet, filterRange); else filterRange.createFilter();
   } else {
+    if (oldCount) sheet.getRange(4, 1, oldCount, DI3_SUPPLY_REGISTER_HEADERS.length).clearContent();
     sheet.getBandings().forEach(function (banding) { banding.remove(); });
     var emptyFilter = sheet.getFilter();
     if (emptyFilter && typeof emptyFilter.remove === "function") emptyFilter.remove();
