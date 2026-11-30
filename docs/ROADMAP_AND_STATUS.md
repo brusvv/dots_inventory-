@@ -1165,3 +1165,23 @@ Implemented on `feature/github-preview-releases`: Stable tags are restricted to 
 - Added a runtime-probe regression test and a backup metadata/folder negative test. Snapshot auditor: 8/8 PASS; Release Pipeline: 57/57 Deployment Manager tests PASS. CI on HEAD `4aae90b` is green for Release Pipeline, Apps Script quality gates and package build.
 - Safety clarification: executing the probe function is read-only, but adding/removing the temporary probe file is a project-code write. Do not insert it into Dots beta 4 or any live project without separate explicit approval. No live Apps Script, Drive, Sheets, Script Properties, deployments or triggers were changed.
 - N-02 remains deferred and was not run.
+
+
+## SUPPLY_CORRECTION — selective transplant status (2026-11-30)
+
+The SC-01–SC-04 implementation from PR #11 is being selectively ported into `feature/order-product-lifecycle-compare-preview`; the old branch is not merged and no new branch is created. The transplant keeps the current module `47_DI3_GitHubInstallLifecycleProbe.gs` intact and renumbers the correction modules to 48–61.
+
+Current source changes in this branch:
+- Added correction modules 48–61, including source audit, append-only relation journal, candidate FIFO preview/integration, staged correction operation, PackVariants reconciliation and read-only all-sheet runtime probe.
+- Added `SupplyCorrectionEvents` to the schema registry.
+- Registered `SUPPLY_CORRECTION` in the shared operation handler and pending-stock-operation classification.
+- Integrated correction-aware effective FIFO snapshots/full replay and filtered superseded source movements from stock valuation/dashboard/history views.
+- Added `tools/run_supply_domain_tests.js` and wired it into the Apps Script quality-gates workflow.
+- Added the implementation specification and disposable-workbook runtime acceptance runbook under `docs/research/`.
+- Added a dedicated read-only product-index helper for correction preview; it does not allocate public product codes.
+
+Status is **SOURCE PORTED / CI NOT YET VERIFIED / RUNTIME NOT RUN**. The correction command is not exposed in the user menu. No spreadsheet, Apps Script runtime, Drive backup, schema migration, stock movement, FIFO rebuild or received supply was changed. Do not call `di3CorrectReceivedSupply()` until the disposable-workbook preview and separately approved failure/recovery acceptance are complete.
+
+Known implementation limitations retained from PR #11: a second correction of the same supply is blocked pending correction-chain source hydration; SC-04 interruption acceptance at every write boundary remains outstanding; the runtime preview probe has not been run against a restored disposable workbook. N-02 fault injection remains deferred and is not authorized by this transplant.
+
+Detailed design: [SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md](research/SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md). Runtime runbook: [SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md](research/SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md).
