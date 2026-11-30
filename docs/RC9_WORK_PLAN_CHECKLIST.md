@@ -465,7 +465,7 @@ Current topology at `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`: this branch is 2
 
 ### Repository topology checkpoint (2026-11-30)
 
-- [x] Compare current working branch against `main`: 261 ahead / 2 behind; main's current tree is identical to the merge-base tree after its add/remove audit-document commits.
+- [x] Compare current working branch against `main`: 295 ahead / 2 behind (latest comparison 2026-11-30); main's current tree remains identical to the merge-base tree after its add/remove audit-document commits.
 - [x] Compare current working branch against `dev`: 261 ahead / 148 behind; merge base is `3d26c7a13dc64e480fc9dc54282eed3e67e1e51d`.
 - [x] Confirm the two commits unique to main are documentation-only and net to no tree change.
 - [ ] Do not merge either baseline into this work branch. Before promotion, selectively migrate audited changes to a fresh feature branch from current `dev`, following the repository branch migration playbook.
