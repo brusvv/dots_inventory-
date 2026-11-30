@@ -403,13 +403,17 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     } finally { di3BuildOperationPayloadHash_ = originalHash; }
   });
 
-  test("runtime return guard uses read-only repository lookups and blocks affected lots", function () {
+  test("runtime return guard uses read-only lookups and returns affected lots for candidate revaluation", function () {
     var originalFind = di3ReadRowsByColumnValue_;
     var originalFindMany = di3ReadRowsByColumnValues_;
     var originalHash = di3BuildOperationPayloadHash_;
     var calls = [];
     var operation = ["RETURN-OP-1", "ORDER_RETURN:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "COMMITTED", "HASH-1"];
-    var payload = { order_id: "ORDER-1", lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1 }] };
+    var returnedAt = new Date("2026-01-02T10:00:00Z");
+    var recordedAt = new Date("2026-01-02T10:01:00Z");
+    var payload = { order_id: "ORDER-1", returned_at: returnedAt.toISOString(), recorded_at: recordedAt.toISOString(),
+      lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", lot_id: "RETURN-LOT-1",
+        original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1 }] };
     try {
       di3ReadRowsByColumnValue_ = function (table, column, value) {
         calls.push(["one", table, column, value]);
@@ -421,15 +425,18 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
         if (table === "StockLedger") return [{ values: ["RETURN-MOVE-1", "RETURN-OP-1", "KEY", "P1", "ORDER_RETURN", "ORDER-1", 1] }];
         if (table === "StockMovementDetails") return [{ values: ["RETURN-MOVE-1", "MOV-1", "IN", "ORDER_RETURN", "", "", "KNOWN", "DISPATCH-1"] }];
         if (table === "V3_OrderItems") return [{ values: ["ITEM-1", "ORDER-1", 1, "P1", "Product", 1, 10, 10, 0, 0, "UNKNOWN", "DISPATCH-1"] }];
+        if (table === "StockLots") return [{ values: ["RETURN-LOT-1", "P1", "RETURN-MOVE-1", "ORDER_RETURN", "ORDER-1", "PV1",
+          returnedAt, recordedAt, 1, 10, "KNOWN", "RUB", "return", 1, 1000] }];
         return [];
       };
       di3BuildOperationPayloadHash_ = function () { return "HASH-1"; };
-      throws(function () {
-        di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_([
-          { movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }
-        ]);
-      }, /Партии:/);
-      equal(calls.map(function (call) { return call[1]; }).join(","), "Operations,OperationPayloads,StockLedger,StockMovementDetails,V3_OrderItems");
+      var report = di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_([
+        { movement_id: "SUPPLY-MOVE-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }
+      ]);
+      equal(report.status, "READY");
+      equal(report.return_lines.length, 1);
+      equal(report.return_lines[0].lot_id, "RETURN-LOT-1");
+      equal(calls.map(function (call) { return call[1]; }).join(","), "Operations,OperationPayloads,StockLedger,StockMovementDetails,V3_OrderItems,StockLots");
     } finally {
       di3ReadRowsByColumnValue_ = originalFind;
       di3ReadRowsByColumnValues_ = originalFindMany;
