@@ -433,14 +433,8 @@ function di3UpgradeSupplyPlanningDatesSchema_() {
 
 /** Create missing v3 tables, or initialize a completely empty existing sheet. */
 function di3EnsureCoreFoundationSchemas_(allowPlannedSchemaMigrations) {
-  // Existing-workbook schema upgrades run only from the setup path, after Dry Run and a verified backup.
-  // Ordinary application calls may initialize missing tables but must not silently migrate a live book.
-  // Additive schema upgrades only. These functions validate the existing header prefix before appending.
-  if (typeof di3UpgradeOrderSettlementSchema_ === "function") di3UpgradeOrderSettlementSchema_();
-  if (typeof di3UpgradeStockLotsSchema_ === "function") di3UpgradeStockLotsSchema_();
-  if (typeof di3UpgradeStockLotsMoneySchema_ === "function") di3UpgradeStockLotsMoneySchema_();
-  if (typeof di3UpgradeStockAllocationsMoneySchema_ === "function") di3UpgradeStockAllocationsMoneySchema_();
-  if (allowPlannedSchemaMigrations === true && typeof di3UpgradeSupplyPlanningDatesSchema_ === "function") di3UpgradeSupplyPlanningDatesSchema_();
+  // This helper only ensures base tables. Existing-workbook migrations are dispatched
+  // explicitly by setup after Dry Run and a verified backup; ordinary calls never migrate.
   var ss = di3GetSpreadsheet_();
   var created = [];
   DI3_CORE_TABLE_NAMES.forEach(function (name) {
