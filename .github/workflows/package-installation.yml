@@ -74,7 +74,7 @@ jobs:
           cp README.md "$ROOT/README_SOURCE.md"
           cp -R dist/project-docs/. "$ROOT/Project_Docs/"
           cp -R tools/. "$ROOT/QA_Tools/"
-          cat > "$ROOT/INSTALLATION_RU.txt" <<'EOF'
+          cat > "$ROOT/INSTALLATION_RU.txt" <<EOF
           DOTS INVENTORY v4 — ПАКЕТ КАНДИДАТА ИСХОДНИКОВ ДЛЯ УСТАНОВКИ
           
           Состав:
@@ -107,7 +107,7 @@ jobs:
           - Кодовые CI-тесты не заменяют runtime-приёмку в Google Sheets.
           
           Конфигурация часового пояса в исходниках: Europe/Moscow.
-          Текущая ветка: \${SOURCE_BRANCH}.
+          Текущая ветка: ${SOURCE_BRANCH}.
           EOF
           find "$ROOT" -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > "$ROOT/SHA256SUMS.txt"
           zip -qr "DotsInventory_v4_install.zip" "$ROOT"
