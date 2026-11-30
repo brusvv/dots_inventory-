@@ -7,126 +7,126 @@ const crypto = require("node:crypto");
 
 const DOCUMENTS = [
   {
-    source: "MENU_STRUCTURE_CURRENT.md",
+    source: "03_workstreams/ux/MENU_STRUCTURE_CURRENT.md",
     target: "01_User_Guide/MENU_STRUCTURE_CURRENT.md",
     title: "Current application menu",
     audience: "Owner and operators",
     note: "Source-based menu inventory. Actual availability and behavior remain enforced by handlers; runtime UI acceptance is separate."
   },
   {
-    source: "SUPPLY_MENU_CURRENT.md",
+    source: "03_workstreams/supplies/SUPPLY_MENU_CURRENT.md",
     target: "01_User_Guide/SUPPLY_MENU_CURRENT.md",
     title: "Supply workspace menu",
     audience: "Owner and operators",
     note: "Describes supply workflows and form-protection behavior in source; does not prove installation in a live workbook."
   },
   {
-    source: "SOURCE_MODULE_INDEX.md",
+    source: "02_architecture/SOURCE_MODULE_INDEX.md",
     target: "02_Engineering_Reference/SOURCE_MODULE_INDEX.md",
     title: "Apps Script module index",
     audience: "Maintainers",
     note: "Code map inferred from the repository source. Use it as navigation, not as a substitute for reading the current implementation."
   },
   {
-    source: "GITHUB_RELEASE_PIPELINE.md",
+    source: "04_platform/github_updater/GITHUB_RELEASE_PIPELINE.md",
     target: "03_Release_and_Operations/GITHUB_RELEASE_PIPELINE.md",
     title: "GitHub release and update pipeline",
     audience: "Maintainers",
     note: "Explains Stable/Preview, pinned manifests, installation safeguards and the separation between source installation and data migration. Recheck dated status statements against the selected release."
   },
   {
-    source: "GITHUB_RUNTIME_ACCEPTANCE.md",
+    source: "04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md",
     target: "03_Release_and_Operations/GITHUB_RUNTIME_ACCEPTANCE.md",
     title: "Apps Script runtime acceptance runbook",
     audience: "Authorized maintainers",
     note: "A procedure, not proof of acceptance. Its status and PR/release references are historical snapshots and must be refreshed before execution."
   },
   {
-    source: "INSTALLED_APPS_SCRIPT_AUDIT.md",
+    source: "05_quality/audits/INSTALLED_APPS_SCRIPT_AUDIT.md",
     target: "03_Release_and_Operations/INSTALLED_APPS_SCRIPT_AUDIT.md",
     title: "Installed Apps Script source audit",
     audience: "Authorized maintainers",
     note: "Contains operational safety guidance. Runtime snapshots and identifiers must remain private; temporary probe insertion requires explicit approval."
   },
   {
-    source: "F02_HISTORICAL_SALES_DESIGN.md",
+    source: "03_workstreams/orders_sales/F02_HISTORICAL_SALES_DESIGN.md",
     target: "04_Technical_Specifications/F02_HISTORICAL_SALES_DESIGN.md",
     title: "F-02 historical sales",
     audience: "Maintainers",
     note: "Design and implementation history. Source/CI status is not runtime acceptance."
   },
   {
-    source: "CLEAN_BASELINE_SCHEMA_VERSIONING_DESIGN.md",
+    source: "02_architecture/CLEAN_BASELINE_SCHEMA_VERSIONING_DESIGN.md",
     target: "04_Technical_Specifications/CLEAN_BASELINE_SCHEMA_VERSIONING_DESIGN.md",
     title: "Clean baseline and schema versioning",
     audience: "Maintainers",
     note: "Design record with branch-specific progress notes. Verify current branch implementation and schema contract before using it to change a workbook."
   },
   {
-    source: "F06_FIFO_ALLOCATION_ARCHIVE_IMPLEMENTATION_SPEC.md",
+    source: "03_workstreams/fifo/F06_FIFO_ALLOCATION_ARCHIVE_IMPLEMENTATION_SPEC.md",
     target: "04_Technical_Specifications/F06_FIFO_ALLOCATION_ARCHIVE_IMPLEMENTATION_SPEC.md",
     title: "F-06 FIFO allocation archive",
     audience: "Maintainers",
     note: "Implementation specification and progress history. Runtime fault-injection and workbook acceptance are distinct from source/CI results."
   },
   {
-    source: "F07_STABLE_LEDGER_SEQUENCE_IMPLEMENTATION_SPEC.md",
+    source: "03_workstreams/fifo/F07_STABLE_LEDGER_SEQUENCE_IMPLEMENTATION_SPEC.md",
     target: "04_Technical_Specifications/F07_STABLE_LEDGER_SEQUENCE_IMPLEMENTATION_SPEC.md",
     title: "F-07 stable ledger sequence",
     audience: "Maintainers",
     note: "Implementation specification and progress history. Not a manual migration guide; its compatibility warnings must be observed."
   },
   {
-    source: "OPERATION_DATE_TIME_UX_DESIGN.md",
+    source: "03_workstreams/ux/OPERATION_DATE_TIME_UX_DESIGN.md",
     target: "04_Technical_Specifications/OPERATION_DATE_TIME_UX_DESIGN.md",
     title: "Operational date/time contract",
     audience: "Maintainers",
     note: "Describes the confirmed date/time input contract. Runtime acceptance remains a separate gate."
   },
   {
-    source: "F19_FIFO_REPLAY_RECOVERY_TESTS.md",
+    source: "05_quality/test-plans/F19_FIFO_REPLAY_RECOVERY_TESTS.md",
     target: "05_Testing_and_Acceptance/F19_FIFO_REPLAY_RECOVERY_TESTS.md",
     title: "F-19 FIFO replay and recovery regression tests",
     audience: "Maintainers and testers",
     note: "Describes pure source-level tests and their limits; it does not simulate Google Sheets interruption or Apps Script runtime behavior."
   },
   {
-    source: "F20_OPERATION_IDENTITY_AUDIT.md",
+    source: "06_history/audits/F20_OPERATION_IDENTITY_AUDIT.md",
     target: "05_Testing_and_Acceptance/F20_OPERATION_IDENTITY_AUDIT.md",
     title: "F-20 operation identity audit",
     audience: "Maintainers",
     note: "Audit findings and proposed contract. Treat recommendations as proposals unless confirmed by the current source."
   },
   {
-    source: "C01_F09_PERFORMANCE_AUDIT_AND_BENCHMARK_PLAN.md",
+    source: "05_quality/audits/C01_F09_PERFORMANCE_AUDIT_AND_BENCHMARK_PLAN.md",
     target: "05_Testing_and_Acceptance/C01_F09_PERFORMANCE_AUDIT_AND_BENCHMARK_PLAN.md",
     title: "Performance audit and benchmark plan",
     audience: "Maintainers and testers",
     note: "Measurement plan and source observations, not measured runtime benchmarks."
   },
   {
-    source: "GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md",
+    source: "04_platform/github_updater/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md",
     target: "05_Testing_and_Acceptance/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md",
     title: "GitHub branch selector acceptance",
     audience: "Authorized maintainers and testers",
     note: "Acceptance procedure and evidence boundary for branch selection, preview, backup, install and rollback; runtime acceptance must be checked against current evidence."
   },
   {
-    source: "GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md",
+    source: "04_platform/github_updater/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md",
     target: "05_Testing_and_Acceptance/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md",
     title: "N11 ScriptLock runtime test",
     audience: "Authorized maintainers and testers",
     note: "Disposable-project lock-contention test procedure and recorded observations; do not run against production."
   },
   {
-    source: "GITHUB_SOURCE_BACKUP_RETENTION.md",
+    source: "04_platform/github_updater/GITHUB_SOURCE_BACKUP_RETENTION.md",
     target: "03_Release_and_Operations/GITHUB_SOURCE_BACKUP_RETENTION.md",
     title: "Apps Script source backup retention",
     audience: "Maintainers",
     note: "Explains backup purpose labels, retention policy and the strict conditions for moving excess successful-install backups to Drive trash."
   },
   {
-    source: "GITHUB_UPDATER_STARTUP.md",
+    source: "04_platform/github_updater/GITHUB_UPDATER_STARTUP.md",
     target: "03_Release_and_Operations/GITHUB_UPDATER_STARTUP.md",
     title: "GitHub updater startup",
     audience: "Owners and operators",
