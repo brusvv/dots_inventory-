@@ -324,6 +324,69 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     } finally { di3BuildOperationPayloadHash_ = originalHash; }
   });
 
+  test("return guard detects a partial return among multiple source lots", function () {
+    var sourceLines = [
+      { movement_id: "DISPATCH-1", lot_id: "LOT-SOURCE-1", product_id: "P1" },
+      { movement_id: "DISPATCH-2", lot_id: "LOT-SOURCE-2", product_id: "P1" }
+    ];
+    var operation = ["RETURN-OP-1", "ORDER_RETURN:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "COMMITTED", "HASH-1"];
+    var payload = { order_id: "ORDER-1", lines: [
+      { movement_id: "RETURN-MOVE-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1 },
+      { movement_id: "RETURN-MOVE-2", original_dispatch_movement_id: "DISPATCH-2", source_lot_id: "OTHER-LOT", product_id: "P1", quantity: 3 }
+    ] };
+    var ledgers = [
+      { values: ["RETURN-MOVE-1", "RETURN-OP-1", "KEY-1", "P1", "ORDER_RETURN", "ORDER-1", 1] },
+      { values: ["RETURN-MOVE-2", "RETURN-OP-1", "KEY-2", "P1", "ORDER_RETURN", "ORDER-1", 3] }
+    ];
+    var details = [
+      { values: ["RETURN-MOVE-1", "MOV-1", "IN", "ORDER_RETURN", "", "", "KNOWN", "DISPATCH-1"] },
+      { values: ["RETURN-MOVE-2", "MOV-2", "IN", "ORDER_RETURN", "", "", "KNOWN", "DISPATCH-2"] }
+    ];
+    var originalHash = di3BuildOperationPayloadHash_;
+    try {
+      di3BuildOperationPayloadHash_ = function () { return "HASH-1"; };
+      var report = di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, [{ values: operation }],
+        [{ values: ["RETURN-OP-1", JSON.stringify(payload)] }], ledgers, details);
+      equal(report.status, "BLOCKED");
+      equal(report.conflicts.length, 1);
+      equal(report.conflicts[0].source_lot_id, "LOT-SOURCE-1");
+      equal(report.conflicts[0].quantity, 1);
+    } finally { di3BuildOperationPayloadHash_ = originalHash; }
+  });
+
+  test("runtime return guard uses read-only repository lookups and blocks affected lots", function () {
+    var originalFind = di3ReadRowsByColumnValue_;
+    var originalFindMany = di3ReadRowsByColumnValues_;
+    var originalHash = di3BuildOperationPayloadHash_;
+    var calls = [];
+    var operation = ["RETURN-OP-1", "ORDER_RETURN:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "COMMITTED", "HASH-1"];
+    var payload = { order_id: "ORDER-1", lines: [{ movement_id: "RETURN-MOVE-1", original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1 }] };
+    try {
+      di3ReadRowsByColumnValue_ = function (table, column, value) {
+        calls.push(["one", table, column, value]);
+        return table === "Operations" ? [{ values: operation }] : [];
+      };
+      di3ReadRowsByColumnValues_ = function (table, column, values) {
+        calls.push(["many", table, column, values]);
+        if (table === "OperationPayloads") return [{ values: ["RETURN-OP-1", JSON.stringify(payload)] }];
+        if (table === "StockLedger") return [{ values: ["RETURN-MOVE-1", "RETURN-OP-1", "KEY", "P1", "ORDER_RETURN", "ORDER-1", 1] }];
+        if (table === "StockMovementDetails") return [{ values: ["RETURN-MOVE-1", "MOV-1", "IN", "ORDER_RETURN", "", "", "KNOWN", "DISPATCH-1"] }];
+        return [];
+      };
+      di3BuildOperationPayloadHash_ = function () { return "HASH-1"; };
+      throws(function () {
+        di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_([
+          { movement_id: "DISPATCH-1", lot_id: "LOT-SOURCE-1", product_id: "P1" }
+        ]);
+      }, /Pартии|Партии/);
+      equal(calls.map(function (call) { return call[1]; }).join(","), "Operations,OperationPayloads,StockLedger,StockMovementDetails");
+    } finally {
+      di3ReadRowsByColumnValue_ = originalFind;
+      di3ReadRowsByColumnValues_ = originalFindMany;
+      di3BuildOperationPayloadHash_ = originalHash;
+    }
+  });
+
   test("correction request fingerprint is stable and changes with financial inputs", function () {
     var base = {
       correction_id: "CORR-1", reason: "Correct receipt",
