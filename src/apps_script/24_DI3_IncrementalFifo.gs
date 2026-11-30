@@ -1124,8 +1124,8 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
     var remaining = Number(row[13]);
     remainingByLot[String(row[0])] = remaining;
     if (remaining > 0) availableLots.push({
-      lot_id: String(row[0]), product_id: String(productId),
-      effective_at: row[6], recorded_at: row[7], remaining_quantity: remaining,
+      lot_id: String(row[0]), fifo_order_lot_id: String(row._di3FifoOrderLotId || row[0]),
+      product_id: String(productId), effective_at: row[6], recorded_at: row[7], remaining_quantity: remaining,
       initial_quantity: Number(row[8]), consumed_quantity: Number(row[8]) - remaining,
       unit_cost: row[9] === "" || row[9] == null ? null : Number(row[9]),
       total_cost_minor: di3MoneyGetLotTotalCostMinor_(row),
@@ -1139,7 +1139,7 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
       if (byEffective) return byEffective;
       var byRecorded = di3ToMillis_(a.recorded_at) - di3ToMillis_(b.recorded_at);
       if (byRecorded) return byRecorded;
-      return String(a.lot_id).localeCompare(String(b.lot_id));
+      return String(a.fifo_order_lot_id || a.lot_id).localeCompare(String(b.fifo_order_lot_id || b.lot_id));
     });
   }
   sortLots();
@@ -1152,7 +1152,8 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
       // If remaining_quantity is already populated, a previous attempt already applied this receipt.
       var alreadyApplied = lotRow[13] !== "" && lotRow[13] != null && Number.isFinite(Number(lotRow[13]));
       var lot = {
-        lot_id: lotId, product_id: String(productId), effective_at: lotRow[6], recorded_at: lotRow[7],
+        lot_id: lotId, fifo_order_lot_id: String(lotRow._di3FifoOrderLotId || lotId),
+        product_id: String(productId), effective_at: lotRow[6], recorded_at: lotRow[7],
         remaining_quantity: alreadyApplied ? Number(lotRow[13]) : Number(lotRow[8]),
         initial_quantity: Number(lotRow[8]),
         consumed_quantity: alreadyApplied ? Number(lotRow[8]) - Number(lotRow[13]) : 0,
@@ -1260,45 +1261,83 @@ function di3ReplaceFifoProjectionSafely_(predicate, newAllocationRows, lotRows, 
 }
 
 function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, detailRows, lotRows, activeAllocationRows, stateRows, allLedgerRows, operationId, runCreatedAt) {
-  var plan = di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, lotRows, activeAllocationRows, stateRows);
+  var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_(operationId);
+  var ledgerRows = Array.isArray(allLedgerRows) ? allLedgerRows : di3ReadTableValues_("StockLedger");
+  var replayLedgerRows = ledgerRows;
+  var replayDetailRows = detailRows;
+  var replayLotRows = lotRows || [];
+  var physicalLotRows = lotRows || [];
+  var correctionSnapshot = null;
+
+  if ((correctionMap.relations || []).length) {
+    correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+      ledgerRows, detailRows, lotRows || [], correctionMap
+    );
+    replayLedgerRows = correctionSnapshot.ledger_rows;
+    replayDetailRows = correctionSnapshot.detail_rows;
+    replayLotRows = correctionSnapshot.lot_rows;
+    var physicalOrdered = di3ApplySupplyCorrectionFifoOrderAliases_(
+      replayLedgerRows, correctionSnapshot.all_lot_rows,
+      correctionMap, correctionSnapshot.all_lot_rows
+    );
+    physicalLotRows = di3ApplySupplyCorrectionReturnLotValuations_(
+      physicalOrdered.lot_rows, correctionMap.return_lot_revaluations || []
+    );
+  }
+
+  // Tail planning uses derived return costs and root-lot tie-break aliases too;
+  // otherwise a normal incremental sale could consume a stale return layer.
+  var plan = di3BuildFifoTailPlanForProduct_(
+    productId, tailLedgerRows, detailRows, physicalLotRows, activeAllocationRows, stateRows
+  );
   if (plan.mode === "NO_NEW_EVENTS") return { mode: plan.mode, movements_replayed: 0, allocations_created: 0, allocations_replaced: 0, lots_updated: 0, movement_costs: {} };
   if (plan.mode === "PRODUCT_REPLAY_REQUIRED") {
-    var ledgerRows = Array.isArray(allLedgerRows) ? allLedgerRows : di3ReadTableValues_("StockLedger");
-    var replay = di3BuildProductFifoReplayPlan_(productId, ledgerRows, detailRows, lotRows);
+    var replay = di3BuildProductFifoReplayPlan_(
+      productId, replayLedgerRows, replayDetailRows, replayLotRows
+    );
     var replayId = operationId ? "OP:" + String(operationId) + ":PRODUCT:" + String(productId) : "RUN:" + String(runId) + ":PRODUCT:" + String(productId);
     var allocationRows = di3BuildFifoAllocationRows_(runId, replay.allocations, replayId);
+    var productPhysicalLots = physicalLotRows.filter(function (row) { return String(row[1]) === String(productId); });
     var remainingFromReplay = {};
-    replay.remaining_lots.forEach(function (lot) { remainingFromReplay[String(lot.lot_id)] = Number(lot.remaining_quantity); });
-    (lotRows || []).filter(function (row) { return String(row[1]) === String(productId); }).forEach(function (row) {
-      if (!Object.prototype.hasOwnProperty.call(remainingFromReplay, String(row[0]))) remainingFromReplay[String(row[0])] = Number(row[8]);
-    });
-    // Pass the full sheet row set: di3UpdateLotRemainingRows_ maps array indexes to physical row numbers.
-    // The remaining map itself contains only this product's lot IDs, so other products stay untouched.
+    if (correctionSnapshot) {
+      remainingFromReplay = di3BuildSupplyCorrectionTargetLotRemainingMap_(
+        replay.remaining_lots, productPhysicalLots, correctionSnapshot.superseded_movement_ids
+      );
+    } else {
+      replay.remaining_lots.forEach(function (lot) { remainingFromReplay[String(lot.lot_id)] = Number(lot.remaining_quantity); });
+      productPhysicalLots.forEach(function (row) {
+        if (!Object.prototype.hasOwnProperty.call(remainingFromReplay, String(row[0]))) {
+          remainingFromReplay[String(row[0])] = Number(row[8]);
+        }
+      });
+    }
     var replayContext = {
       replay_id: replayId,
       fifo_run_id: String(runId),
       operation_id: String(operationId || ""),
       scope_type: "PRODUCT",
       scope_json: JSON.stringify([String(productId)]),
-      input_fingerprint: di3BuildFifoReplayInputFingerprint_(productId, ledgerRows, detailRows, lotRows),
+      input_fingerprint: di3BuildCorrectionAwareProductFifoReplayInputFingerprint_(
+        productId, replayLedgerRows, replayDetailRows, replayLotRows, correctionMap
+      ),
       reason: "PRODUCT_REPLAY:" + String(plan.reason || "REPLAY"),
       archived_at: runCreatedAt,
       target_rows: allocationRows,
       target_remaining: remainingFromReplay,
-      lot_rows: lotRows || []
+      lot_rows: productPhysicalLots
     };
     var replaceResult = di3ReplaceFifoProjectionSafely_(function (row) { return String(row[4]) === String(productId); },
-      allocationRows, lotRows || [], remainingFromReplay, productId, replayContext);
+      allocationRows, productPhysicalLots, remainingFromReplay, productId, replayContext);
     return {
       mode: "PRODUCT_REPLAY", replay_reason: plan.reason, movements_replayed: replay.movement_count,
       allocations_created: allocationRows.length, allocations_replaced: replaceResult.allocations_removed,
-      lots_updated: (lotRows || []).filter(function (row) { return String(row[1]) === String(productId); }).length,
+      lots_updated: productPhysicalLots.length,
       movement_costs: replay.movement_costs
     };
   }
   var rowsToWrite = di3BuildFifoAllocationRows_(runId, plan.allocations);
   if (rowsToWrite.length) di3AppendTableRows_("StockAllocations", rowsToWrite);
-  var updated = di3UpdateLotRemainingRows_(lotRows, plan.remaining_by_lot);
+  var updated = di3UpdateLotRemainingRows_(physicalLotRows, plan.remaining_by_lot);
   return {
     mode: "INCREMENTAL", movements_replayed: plan.events.length,
     allocations_created: rowsToWrite.length, allocations_replaced: 0,
