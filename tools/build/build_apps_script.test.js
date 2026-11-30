@@ -57,7 +57,13 @@ test("builds a deterministic production-only bundle with explicit initializer or
     const second = buildBundle({ repoRoot: fixture.root, manifestPath: fixture.manifestPath, outDir: "dist/second" });
     const firstBundle = fs.readFileSync(path.join(fixture.root, "dist/first/DI3_Bundle.gs"), "utf8");
     const secondBundle = fs.readFileSync(path.join(fixture.root, "dist/second/DI3_Bundle.gs"), "utf8");
+    const firstManifest = fs.readFileSync(path.join(fixture.root, "dist/first/bundle-manifest.json"), "utf8");
+    const secondManifest = fs.readFileSync(path.join(fixture.root, "dist/second/bundle-manifest.json"), "utf8");
+    const firstSourceMap = fs.readFileSync(path.join(fixture.root, "dist/first/source-map.json"), "utf8");
+    const secondSourceMap = fs.readFileSync(path.join(fixture.root, "dist/second/source-map.json"), "utf8");
     assert.equal(firstBundle, secondBundle);
+    assert.equal(firstManifest, secondManifest);
+    assert.equal(firstSourceMap, secondSourceMap);
     assert.ok(firstBundle.includes("function readA()"));
     assert.ok(firstBundle.includes("function useA()"));
     assert.ok(!firstBundle.includes("testOnly"));
