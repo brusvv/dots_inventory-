@@ -322,7 +322,13 @@ function di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceLines) {
   var report = di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operations, payloads, ledgers, details, orderItems);
   if (report.status === "BLOCKED") {
     var lots = report.conflicts.map(function (item) { return item.source_lot_id; }).filter(function (id, index, all) { return all.indexOf(id) === index; });
-    throw new Error("Исправление поставки заблокировано: исходные FIFO-партии уже участвовали в фактическом возврате. Переоценка существующих ORDER_RETURN партий пока не поддерживается. Партии: " + lots.join(", ") + ".");
+    throw new Error("Исправление поставки заблокировано: есть незавершённые ORDER_RETURN операции по затронутым FIFO-партиям. Сначала заверши или отклони возврат. Партии: " + lots.join(", ") + ".");
+  }
+  // Candidate mapping is source-tested, but committed revaluation is not yet
+  // wired into FULL/PRODUCT replay recovery and all stock read models. Keep the
+  // production correction path fail-closed until that integration is complete.
+  if (report.return_lines.length) {
+    throw new Error("Исправление поставки пока заблокировано: найден завершённый ORDER_RETURN по затронутой партии. Кандидат переоценки подготовлен на уровне исходников, но ещё не подключён ко всем FIFO replay/recovery/read-model путям.");
   }
   return report;
 }
