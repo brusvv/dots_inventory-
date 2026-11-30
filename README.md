@@ -11,6 +11,7 @@
 - [Main admission policy](docs/04_platform/MAIN_BRANCH_ADMISSION_POLICY.md) — what may enter the stable branch and mandatory release gates.
 - [Preview release policy](docs/04_platform/PREVIEW_RELEASE_POLICY.md) — what belongs in Preview, how to prepare a release candidate and publish/accept it.
 - [Old branch audit and migration](docs/06_history/BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md) — inspect historical branches and selectively move useful work into `dev`.
+- [Branch topology audit (30 Nov 2026)](docs/06_history/audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md) — current branch comparisons, PR lineage and migration recommendations.
 - [Documentation index](docs/README.md) — navigation to all project documentation sections.
 - [Runtime acceptance](docs/04_platform/runtime/INSTALLATION_AND_RUNTIME_ACCEPTANCE.md) · [Runtime probes](docs/04_platform/runtime/RUNTIME_PROBES.md) — safe test environment and probe classification.
 - [GitHub release pipeline](docs/04_platform/github_updater/GITHUB_RELEASE_PIPELINE.md) · [Updater startup](docs/04_platform/github_updater/GITHUB_UPDATER_STARTUP.md) · [Updater runtime acceptance](docs/04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md) · [Source backup retention](docs/04_platform/github_updater/GITHUB_SOURCE_BACKUP_RETENTION.md).
