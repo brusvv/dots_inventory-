@@ -100,6 +100,12 @@ function analyzeSources(inputs) {
   for (const fn of functionNodes) {
     const fnId = fn.file + "::" + fn.name + "@" + fn.line;
     functionInventory.push({ id: fnId, name: fn.name, file: fn.file, line: fn.line });
+    const localFunctionNames = new Set();
+    const collectLocalFunctions = (node) => {
+      if (node !== fn.node && ts.isFunctionDeclaration(node) && node.name) localFunctionNames.add(node.name.text);
+      ts.forEachChild(node, collectLocalFunctions);
+    };
+    if (fn.node.body) collectLocalFunctions(fn.node.body);
     const visit = (node) => {
       if (node !== fn.node && (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node))) {
         // Nested functions are traversed independently only when they are assigned a stable local name.
@@ -114,7 +120,7 @@ function analyzeSources(inputs) {
               const line = lineOf(fn.sourceFile, child);
               if (globalNames.has(target)) {
                 callEdges.push({ from: nestedId, to: target, file: fn.file, line, crossFile: globalSymbols.get(target).some(x => x.file !== fn.file) });
-              } else addUnresolved(target, fn.file, line);
+              } else if (!localFunctionNames.has(target)) addUnresolved(target, fn.file, line);
             }
             ts.forEachChild(child, nestedVisit);
           };
@@ -128,7 +134,7 @@ function analyzeSources(inputs) {
           const target = node.expression.text;
           if (globalNames.has(target)) {
             callEdges.push({ from: fnId, to: target, file: fn.file, line, crossFile: globalSymbols.get(target).some(x => x.file !== fn.file) });
-          } else addUnresolved(target, fn.file, line);
+          } else if (!localFunctionNames.has(target)) addUnresolved(target, fn.file, line);
         }
 
         const expr = node.expression;
@@ -237,14 +243,14 @@ function parseArgs(argv) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write("Usage: node tools/research/analyze_apps_script_ast.js [--source-dir src/apps_script] [--format summary|json] [--out report.json]\\n");
+    process.stdout.write("Usage: node tools/research/analyze_apps_script_ast.js [--source-dir src/apps_script] [--format summary|json] [--out report.json]\n");
     return;
   }
   const sourceDir = path.resolve(args.sourceDir);
   const inputs = walkGs(sourceDir).map(file => ({ path: path.relative(process.cwd(), file), content: fs.readFileSync(file, "utf8") }));
   const report = analyzeSources(inputs);
-  if (args.out) fs.writeFileSync(args.out, JSON.stringify(report, null, 2) + "\\n");
-  if (args.format === "json") process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+  if (args.out) fs.writeFileSync(args.out, JSON.stringify(report, null, 2) + "\n");
+  if (args.format === "json") process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   else if (args.format === "summary") {
     process.stdout.write([
       "Apps Script AST audit",
@@ -257,14 +263,14 @@ function main() {
       "Callback references: " + report.totals.callbackReferences,
       "Unresolved callback references: " + report.totals.unresolvedCallbackReferences,
       "Parse errors: " + report.totals.parseErrors
-    ].join("\\n") + "\\n");
+    ].join("\n") + "\n");
   } else throw new Error("Unsupported format: " + args.format);
   if (report.totals.parseErrors) process.exitCode = 1;
 }
 
 if (require.main === module) {
   try { main(); } catch (error) {
-    process.stderr.write(String(error.stack || error) + "\\n");
+    process.stderr.write(String(error.stack || error) + "\n");
     process.exitCode = 1;
   }
 }
