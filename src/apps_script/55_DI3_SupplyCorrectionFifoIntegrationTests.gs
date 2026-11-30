@@ -95,6 +95,15 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     equal(di3FifoEventCompare_(other, replacement) < 0, true);
   });
 
+  test("historical FIFO lot comparator uses original lot identity when timestamps tie", function () {
+    var date = new Date("2026-01-02T09:00:00Z");
+    var replacement = { lot_id: "AAA-NEW", fifo_order_lot_id: "ZZZ-ORIGINAL",
+      effective_at: date, recorded_at: date };
+    var other = { lot_id: "MMM-OTHER", effective_at: date, recorded_at: date };
+    equal(di3FifoLotCompare_(replacement, other) > 0, true);
+    equal(di3FifoLotCompare_(other, replacement) < 0, true);
+  });
+
   test("F-06 target lot cache zeros superseded lots after preserving them in source snapshot", function () {
     var result = di3BuildSupplyCorrectionTargetLotRemainingMap_(
       [{ lot_id: "LOT-REPL", remaining_quantity: 7 }],
