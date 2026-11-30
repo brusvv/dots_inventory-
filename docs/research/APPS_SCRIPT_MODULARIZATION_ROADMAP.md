@@ -21,7 +21,7 @@ Tasks:
 - Identify mutable global state, file initialization dependencies, and hidden ordering assumptions.
 - Run the existing test suites and record exact baseline output.
 
-**Exit gate:** source/function map, dependency graph, entrypoint register, service-access matrix, cycle list, and reproducible baseline test report exist.
+**Exit gate:** source/function map, dependency graph, entrypoint register, service-access matrix, cycle list, and reproducible baseline test report exist. The current A0 evidence is documented in [A0.0–A0.7 research](./README.md); the production graph still contains two SCCs, so cycle-breaking must precede strict topological/layer enforcement.
 
 ## A1 — Build infrastructure
 
@@ -30,7 +30,7 @@ Tasks:
 Tasks:
 - Introduce Node.js 24 package scripts and locked tooling only where needed.
 - Implement source discovery across nested production directories.
-- Define deterministic dependency/order metadata rather than relying on alphabetical filename order.
+- Define deterministic dependency/order metadata rather than relying on alphabetical filename order. Until the production SCCs are reduced, use an explicit legacy-compatible load order and keep cycle/layer findings non-blocking.
 - Build the initial Apps Script artifact.
 - Emit module provenance, hashes, and source-to-output mapping.
 - Add duplicate global symbol, unresolved dependency, cycle, forbidden layer dependency, and unexpected-file checks.
