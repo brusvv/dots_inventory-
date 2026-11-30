@@ -560,7 +560,7 @@ function analyzeSources(inputs, runnerInputs = []) {
 
   const dependencyEdges = [...dependencyEdgeCounts.values()];
   const applicationFiles = files.map(file => file.path).filter(file => sourceKindForFile(file) === "application");
-  const testFiles = files.map(file => file.path).filter(isTestSource);
+  const testFiles = files.map(file => file.path).filter(isTestSource);\n  const probeFiles = files.map(file => file.path).filter(file => sourceKindForFile(file) === "probe");
   const applicationFileEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "application");
   const testToApplicationEdges = dependencyEdges.filter(edge => edge.fromKind === "test" && edge.toKind === "application");
   const applicationToTestEdges = dependencyEdges.filter(edge => edge.fromKind === "application" && edge.toKind === "test");
