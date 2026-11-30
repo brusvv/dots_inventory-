@@ -361,6 +361,7 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Add FIFO run-record persistence regression; FIFO replay runner passes 49/49 and supply-domain runner 186/186. All three workflows pass on exact source/test commit `045aeb3697855ac493eb4c6f0d45daa355989cce`.
 - [ ] On a disposable workbook, reconcile multi-line order COGS/profit after correction against the new active FIFO allocations and snapshot history.
 - [ ] On a disposable workbook, verify return-before-correction is blocked without side effects and correction-before-return creates the return using corrected active dispatch allocations.
+- [ ] Implement and source-test the [ORDER_RETURN lot-cost revaluation design](./research/ORDER_RETURN_LOT_COST_REVALUATION_DESIGN.md). Keep the current return-before-correction guard until exact lot mapping, two-pass replay, read-model overlays and recovery fingerprints are implemented and verified.
 - [ ] Obtain a recorded green GitHub Actions run for the new supply-domain regression runner.
 - [ ] Review exact source diff against the current main baseline; remove unrelated legacy-branch changes.
 - [ ] Run SC-01 source audit on a restored disposable workbook.
