@@ -7,6 +7,7 @@ const files = [
   "src/apps_script/00_DI3_DateCore.gs",
   "src/apps_script/00_DI3_AppConfig.gs",
   "src/apps_script/00_DI3_SchemaRegistry.gs",
+  "src/apps_script/00_DI3_OperationState.gs",
   "src/apps_script/00_DI3_TimeZoneDiagnostics.gs",
   "src/apps_script/07_DI3_StockCore.gs",
   "src/apps_script/24_DI3_IncrementalFifo.gs",
