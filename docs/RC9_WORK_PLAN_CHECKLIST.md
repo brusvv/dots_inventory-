@@ -1,8 +1,8 @@
 # Dots Inventory v4 — RC9 work plan and acceptance checklist
 
-Last updated: 2026-11-28  
-Working branch: `feature/github-preview-releases`  
-Branch HEAD at update: `e75ecf814aff7cbc07c08b9462e47c5f948c7a06`
+Last updated: 2026-11-30  
+Working branch: `feature/order-product-lifecycle-compare-preview`  
+Branch HEAD at update: `22ed78fa6af060da3253958d196eeb6e3537c5fc`
 
 > This is the execution checklist. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes.
 
