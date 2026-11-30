@@ -2,6 +2,10 @@
 
 This section indexes test strategy, executable test entry points, acceptance plans, audits and performance evidence. Test code itself is not stored here.
 
+## Test lifecycle and status
+
+- [TEST_LIFECYCLE_AND_STATUS.md](TEST_LIFECYCLE_AND_STATUS.md) — canonical lifecycle labels, execution-result vocabulary and initial classification of current test suites/runtime probes. Check this before running a temporary probe or treating a test as current.
+
 ## Test plans — `test-plans/`
 
 - [F19_FIFO_REPLAY_RECOVERY_TESTS.md](test-plans/F19_FIFO_REPLAY_RECOVERY_TESTS.md) — FIFO replay/recovery regression scenarios.

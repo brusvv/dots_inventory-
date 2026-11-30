@@ -32,6 +32,7 @@ Local tooling includes `tools/check_syntax.sh`, `tools/test_project_docs.js`, `t
 
 - [INSTALLATION_AND_RUNTIME_ACCEPTANCE.md](runtime/INSTALLATION_AND_RUNTIME_ACCEPTANCE.md) — installation and runtime acceptance.
 - [RUNTIME_PROBES.md](runtime/RUNTIME_PROBES.md) — diagnostic probes and safety notes.
+- [Test lifecycle and status](../05_quality/TEST_LIFECYCLE_AND_STATUS.md) — identifies which probes are current versus requiring refresh.
 
 Executable probes live in `runtime/probes/`; application modules and Apps Script tests in `src/apps_script/`; Node harnesses in `tools/`. Probes may mutate data or acquire ScriptLock: inspect their safety classification before execution.
 

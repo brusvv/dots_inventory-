@@ -1,0 +1,101 @@
+# Test lifecycle and status
+
+## Purpose
+
+This document separates three questions that must not be collapsed into one label:
+
+1. **Lifecycle:** is this test still maintained and valid for the current source?
+2. **Execution result:** what happened the last time it ran?
+3. **Acceptance evidence:** what environment and behavior did the run actually verify?
+
+A test can be ACTIVE and still have a last result of FAIL or NOT_RUN. A test can have passed months ago and now be REVIEW_REQUIRED because its assumptions no longer match the current schema or source. “Executed” is not a lifecycle state.
+
+## Canonical lifecycle labels
+
+| Lifecycle | Meaning | May be used as a current gate? |
+|---|---|---|
+| `ACTIVE` | Maintained, aligned with the current source contract, and intended for routine regression/acceptance. | Yes, within its stated scope. |
+| `REVIEW_REQUIRED` | Existing test/probe may still be useful, but its assumptions, expected schema, APIs or safety instructions need revalidation. | No, not until reviewed and reclassified. |
+| `DEPRECATED` | A named replacement exists; this test should no longer be used for new validation. | No. Keep only for migration/traceability until removed. |
+| `RETIRED` | No longer part of supported validation; retained only as historical evidence or archived source. | No. |
+
+Do not use “completed” or “executed” to mean obsolete. In Russian, use “выполнен” for a run, “устарел / выведен из эксплуатации” for lifecycle, and “актуальный” for ACTIVE.
+
+## Execution-result labels
+
+Execution result belongs to an individual run, not to the test's permanent lifecycle.
+
+| Result | Meaning |
+|---|---|
+| `NOT_RUN` | No run evidence is recorded for the relevant source revision/environment. |
+| `PASS` | All assertions passed in the recorded run. |
+| `FAIL` | One or more assertions failed. |
+| `BLOCKED` | The run could not validly start or continue because a prerequisite was missing. |
+| `SKIPPED` | The test was intentionally not executed; record why. |
+
+A PASS must always identify the exact commit/source revision, command or probe, environment, timestamp/run link, and scope. Never carry a PASS forward to a different source revision without rerunning or explicitly documenting why the evidence remains applicable.
+
+## Acceptance-evidence classes
+
+Keep these separate in reports and the RC9 checklist:
+
+- Static syntax/source checks.
+- Local Node regression tests and mocked tests.
+- Apps Script unit-test functions.
+- Live Apps Script / Google Sheets runtime probes.
+- Disposable-workbook integration and fault-injection tests.
+- Visual/manual acceptance (for example, Dashboard rendering).
+
+A Node test passing does not prove that Apps Script services, installed triggers, Drive backup/restore, concurrent executions or actual spreadsheet rendering work.
+
+## Current repository test suites
+
+The following are the current maintained source-level suites and validation entry points in `dev`. Their lifecycle is ACTIVE; their latest run result must be taken from the RC9 checklist and the CI run for the exact commit, not inferred from this table.
+
+| Area | Entry point | Main coverage |
+|---|---|---|
+| Syntax | `bash tools/check_syntax.sh` | Apps Script source syntax. |
+| FIFO | `node tools/run_fifo_replay_tests.js` | Stock Core / FIFO replay regression. |
+| Orders | `node tools/run_order_domain_tests.js` | Order domain rules. |
+| Supplies | `node tools/run_historical_supply_tests.js` | Historical supply unit coverage. |
+| Supply workspace | `node tools/run_supply_workspace_ux_tests.js` | Supply form/workspace behavior. |
+| Catalog and orders UX | `node tools/run_catalog_order_ux_tests.js` | Product/catalog and order workspace UX. |
+| System safety | `node tools/run_system_safety_ux_tests.js` | Operation/recovery and safety UX. |
+| Warehouse dashboard | `node tools/run_warehouse_dashboard_tests.js` | Dashboard source-level regression. |
+| Finance | `node tools/run_finance_schema_tests.js` | Finance schema and calculation contracts. |
+| GitHub updater | `node tools/run_github_deployment_manager_tests.js` | Release, backup, preview, installer and rollback behavior. |
+| Git tree preflight | `node tools/test_github_branch_tree_preflight.js` | Branch tree validation and fail-closed download preflight. |
+| Runtime source audit | `node --test tools/tests/audit_apps_script_snapshot.test.js` | Snapshot auditor and read-only runtime source-audit probe contract. |
+| Release manifest | `node tools/test_release_manifest.js` | Release manifest validation. |
+| Release tag policy | `bash tools/test_release_tag_policy.sh` | Release tag policy. |
+
+Apps Script test modules are kept alongside application source in `src/apps_script/`: `05_DI3_CoreTests.gs`, `09_DI3_StockCoreTests.gs`, `13_DI3_CatalogAndSupplyTests.gs`, `14_DI3_SupplyReceivingTests.gs`, `18_DI3_OrderTests.gs`, `25_DI3_GridSafetyTests.gs`, `35_DI3_HistoricalSupplyTests.gs`, `37_DI3_SupplyFullEditTests.gs`, and `38`–`42` test modules. They are not a separate legacy folder. Whether a given function was run locally, in Apps Script, or through a VM runner must be established from the runner/CI evidence.
+
+## Runtime probe inventory
+
+Runtime probes are temporary diagnostic assets, not production modules. Read [RUNTIME_PROBES.md](../04_platform/runtime/RUNTIME_PROBES.md) before use. The current classification is:
+
+| Probe | Lifecycle | Safety / reason |
+|---|---|---|
+| `DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs` | `ACTIVE` | Read-only inspection once installed, but adding/removing the temporary file is a project source write. Use only on an approved disposable target. Paired with the active snapshot auditor tests. |
+| `DI3_C06_LOCK_CONTENTION_PROBE.gs` | `ACTIVE` | Controlled two-execution ScriptLock probe; runtime acceptance remains a separate pending gate. Test copy only. |
+| `DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs` | `ACTIVE` | Read-only/in-memory money rounding vectors; verify against current Money Core before each planned acceptance batch. |
+| `DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs` | `REVIEW_REQUIRED` | Mutating fault injection. Header and prerequisite messages still identify an RC8 bundle; revalidate operation handlers, write boundaries and recovery expectations against current v4/RC9 before use. |
+| `DI3_C08_READ_RUNTIME_PROBE.gs` | `REVIEW_REQUIRED` | Read-only TextFinder benchmark, but its contract and comments explicitly refer to RC8 read paths. Revalidate schema keys, fallback thresholds and current repository implementation before comparing results. |
+| `DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs` | `REVIEW_REQUIRED` | Permanently cancels two test supplies and injects failures. RC8-specific preconditions and cancellation semantics must be reconciled with current supply lifecycle and RC9 scope. |
+| `DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs` | `REVIEW_REQUIRED` | Its assertions explicitly expect schema version 2 and RC8 migration keys, while current project baseline is v4. It will produce misleading results on the current baseline until rewritten. |
+| `DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs` | `REVIEW_REQUIRED` | Its header says v3/RC8 and it expects a 13-column register; current `DI3_SUPPLY_REGISTER_HEADERS` contains 14 columns. Refresh before use. |
+
+**Execution rule:** do not run a `REVIEW_REQUIRED` probe as a current RC9 acceptance test. First update it against current source, run static/syntax checks, review whether it mutates business data, then reclassify it as ACTIVE. For mutating probes, require a disposable restored workbook, a verified backup and separate explicit approval for the exact operation.
+
+## CI coverage note
+
+The current `.github/workflows/quality-gates.yml` push trigger lists `main`, `feature/order-product-lifecycle-audit` and `feature/order-product-lifecycle-compare-preview`; its pull-request targets are `main` and `feature/github-runtime-acceptance`. It does **not** currently list `dev` as a push or pull-request target. Therefore do not assume every change pushed to `dev` automatically runs this quality-gates workflow. This is a workflow configuration observation, not a claim that the tests themselves are stale.
+
+## Source of truth for run results
+
+- [RC9 work plan and acceptance checklist](../01_project/RC9_WORK_PLAN_CHECKLIST.md) — current status, exact commits, CI links and pending runtime gates.
+- [Roadmap and status](../01_project/ROADMAP_AND_STATUS.md) — priorities and project-level state.
+- [Runtime probe instructions](../04_platform/runtime/RUNTIME_PROBES.md) — probe behavior and safety constraints.
+
+Update lifecycle here only when a test is replaced, its assumptions change, or it is formally retired. Record individual run outcomes in the RC9 checklist/evidence log rather than flipping the lifecycle label after every run.

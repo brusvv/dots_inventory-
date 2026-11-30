@@ -1,5 +1,7 @@
 # Installation and runtime acceptance notes
 
+> **Historical-material warning:** this file preserves dated patch instructions and acceptance notes from earlier v3 / RC8 and pre-consolidation snapshots. Some test totals, schema assumptions and module replacement lists below are historical, not the current RC9 baseline. Before running anything, use [RC9_WORK_PLAN_CHECKLIST.md](../../01_project/RC9_WORK_PLAN_CHECKLIST.md) for current status and [TEST_LIFECYCLE_AND_STATUS.md](../../05_quality/TEST_LIFECYCLE_AND_STATUS.md) for test/probe lifecycle. Do not execute an older instruction merely because it remains in this archive.
+
 ## Important
 
 This repository snapshot is a source export, not a fully bound clasp project. The original RAR did not include `appsscript.json` or `.clasp.json`. Do not invent a Script ID or deploy target.

@@ -1,5 +1,7 @@
 # Runtime probes — safety classification
 
+> This file describes probe behavior and safety. Its lifecycle status is tracked in [TEST_LIFECYCLE_AND_STATUS.md](../../05_quality/TEST_LIFECYCLE_AND_STATUS.md). Probes marked REVIEW_REQUIRED must not be executed against RC9 until refreshed and re-reviewed.
+
 | File | Safety | Purpose / warning |
 |---|---|---|
 | `DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs` | **MUTATING** | Performs real test operations and injects post-write faults to test recovery. Requires isolated disposable copy, recent backup and explicit test-only parameters. It is not a production module. |
