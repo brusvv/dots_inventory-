@@ -418,7 +418,8 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     var recordedAt = new Date("2026-01-02T10:01:00Z");
     var payload = { order_id: "ORDER-1", returned_at: returnedAt.toISOString(), recorded_at: recordedAt.toISOString(),
       lines: [{ order_item_id: "ITEM-1", movement_id: "RETURN-MOVE-1", lot_id: "RETURN-LOT-1",
-        original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1 }] };
+        original_dispatch_movement_id: "DISPATCH-1", source_lot_id: "LOT-SOURCE-1", product_id: "P1", quantity: 1,
+        unit_cost: 10, cost_status: "KNOWN", total_cost_minor: 1000 }] };
     try {
       di3ReadRowsByColumnValue_ = function (table, column, value) {
         calls.push(["one", table, column, value]);
