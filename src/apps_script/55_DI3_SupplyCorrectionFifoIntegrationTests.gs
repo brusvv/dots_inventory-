@@ -86,6 +86,22 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     equal(Object.prototype.hasOwnProperty.call(replacementLot, "_di3FifoOrderLotId"), false);
   });
 
+  test("multi-step replacement chain keeps the root receipt FIFO ordering identity", function () {
+    var date = "2026-01-02T09:00:00Z";
+    var rows = [ledger("SRC", "P1", 10, date), ledger("MID", "P1", 10, date), ledger("FINAL", "P1", 10, date)];
+    var details = [detail("SRC", "IN"), detail("MID", "IN"), detail("FINAL", "IN")];
+    var lots = [lot("LOT-SRC", "P1", "SRC", 10), lot("LOT-MID", "P1", "MID", 10), lot("LOT-FINAL", "P1", "FINAL", 10)];
+    var relations = [
+      relation(1, "REL-1", "REPLACE", "SRC", "MID", "P1", "P1", "OP-1"),
+      relation(2, "REL-2", "REPLACE", "MID", "FINAL", "P1", "P1", "OP-2")
+    ];
+    var result = snapshot(rows, details, lots, relations, [operation("OP-1"), operation("OP-2")]);
+    equal(result.ledger_rows.length, 1);
+    equal(result.ledger_rows[0][0], "FINAL");
+    equal(result.ledger_rows[0]._di3FifoOrderMovementId, "SRC");
+    equal(result.lot_rows[0]._di3FifoOrderLotId, "LOT-SRC");
+  });
+
   test("FIFO event comparator uses original movement identity when timestamps tie", function () {
     var date = new Date("2026-01-02T09:00:00Z");
     var replacement = { movement_id: "AAA-NEW", fifo_order_movement_id: "ZZZ-ORIGINAL",
