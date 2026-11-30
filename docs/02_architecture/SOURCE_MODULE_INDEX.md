@@ -33,7 +33,6 @@ The base `.gs` modules originated from the supplied `40.rar`; current source fac
 | `22_DI3_MenuAndFilterUtils.gs` | Menus, filters and shared UI helpers |
 | `23_DI3_PeriodGuard.gs` | Financial period guard |
 | `24_DI3_IncrementalFifo.gs` | Incremental/full FIFO projections, F-06 archive/recovery; verifies FIFO run-record persistence, replay event persistence and active allocation/lot target fingerprints before COMMITTED |
-| — | Grid safety runtime probe was moved out of the production source set to `runtime/probes/active/DI3_GRID_SAFETY_RUNTIME_PROBE.gs`; it creates and deletes a temporary real Sheets tab and is not a unit-test module. |
 | `26_DI3_EventDispatcher.gs` | Unified event dispatcher |
 | `27_DI3_OperationExecutor.gs` | Operation registry, immutable payload, retry/recovery; 45,000-character fail-closed payload-size guard |
 | `28_DI3_InstallationPreflight.gs` | Installation preflight, including V3_Orders v2→v3 migration validation |
