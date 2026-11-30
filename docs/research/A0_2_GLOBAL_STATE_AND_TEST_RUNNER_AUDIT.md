@@ -146,7 +146,7 @@ Eleven `tools/run_*.js` runners were inspected. Nine use explicit source lists o
 
 The static table/range/service inventory is recorded separately in [A0.3 — Spreadsheet access and storage-boundary audit](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md). The remaining work is to connect those call sites through local aliases and helper layers to concrete tables and use cases.
 
-## 8. A0.3 follow-up checklist
+## 8. A0.4 follow-up checklist
 
 - [x] Inventory mutable global declarations and direct global binding writes.
 - [x] Exclude locally shadowed names from the global-write count.
