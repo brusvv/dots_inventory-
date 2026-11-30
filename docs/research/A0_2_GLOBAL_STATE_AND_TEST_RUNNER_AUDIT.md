@@ -154,7 +154,7 @@ The static table/range/service inventory is recorded separately in [A0.3](./A0_3
 - [x] Inspect embedded `google.script.run` server calls.
 - [x] Inspect all 11 `tools/run_*.js` test runners.
 - [x] Identify the non-recursive test/build paths that would break on nested source.
-- [ ] Classify the 30 dynamic-dispatch sites by actual target and safety impact.
+- [x] Classify the 30 dynamic-dispatch sites by actual target and safety impact; see [A0.5](./A0_5_DYNAMIC_DISPATCH_CLASSIFICATION.md).
 - [x] Inventory schema tables, sheet lookups, ranges, sheet methods, and direct service calls (A0.3).
 - [ ] Complete per-use-case table/range mapping with branch-sensitive and interprocedural dataflow.
 - [ ] Convert runner file lists into a versioned/generated manifest and verify the loaded source set.
