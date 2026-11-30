@@ -41,6 +41,7 @@ function di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, effectiv
   var orderedLots = (lotRows || []).map(function (row) {
     var copy = row.slice();
     if (row._di3RowNumber != null) copy._di3RowNumber = row._di3RowNumber;
+    if (row._di3ReturnLotRevaluationFingerprint != null) copy._di3ReturnLotRevaluationFingerprint = row._di3ReturnLotRevaluationFingerprint;
     var alias = aliases[String(row[2] || "")];
     if (alias) copy._di3FifoOrderLotId = alias.lot_id;
     return copy;
@@ -580,6 +581,7 @@ function di3ApplySupplyCorrectionReturnLotValuations_(lotRows, revaluationRecord
     if (row._di3RowNumber != null) copy._di3RowNumber = row._di3RowNumber;
     if (row._di3FifoOrderLotId != null) copy._di3FifoOrderLotId = row._di3FifoOrderLotId;
     if (row._di3FifoOrderMovementId != null) copy._di3FifoOrderMovementId = row._di3FifoOrderMovementId;
+    if (row._di3ReturnLotRevaluationFingerprint != null) copy._di3ReturnLotRevaluationFingerprint = row._di3ReturnLotRevaluationFingerprint;
     var record = byLotId[String(row[0] || "")];
     if (!record) return copy;
     var lotId = String(row[0]);
@@ -614,11 +616,14 @@ function di3ApplySupplyCorrectionReturnLotValuations_(lotRows, revaluationRecord
     var targetTotalCostMinor = record.total_cost_minor == null ? null : Number(record.total_cost_minor);
     var rawMatchesOriginal = String(row[10] || "") === String(record.original_cost_status || "") &&
       rawUnitCost === originalUnitCost && rawTotalCostMinor === originalTotalCostMinor;
-    var rawAlreadyRevalued = String(row[10] || "") === status &&
+    var hasVerifiedOverlayMarker = String(row._di3ReturnLotRevaluationFingerprint || "") ===
+      String(record.source_allocation_fingerprint || "");
+    var rawAlreadyRevalued = hasVerifiedOverlayMarker && String(row[10] || "") === status &&
       rawUnitCost === targetUnitCost && rawTotalCostMinor === targetTotalCostMinor;
     if (!rawMatchesOriginal && !rawAlreadyRevalued) {
       throw new Error("ORDER_RETURN revaluation overlay: physical event-time cost differs from immutable return snapshot for " + lotId + ".");
     }
+    copy._di3ReturnLotRevaluationFingerprint = String(record.source_allocation_fingerprint || "");
     copy[9] = status === "UNKNOWN" ? "" : Number(record.unit_cost);
     copy[10] = status;
     copy[14] = record.total_cost_minor == null ? "" : Number(record.total_cost_minor);
