@@ -1,6 +1,6 @@
 # ORDER_RETURN lot-cost revaluation — source design
 
-Status: **DESIGN ONLY — NOT IMPLEMENTED**  
+Status: **SOURCE IMPLEMENTED — RUNTIME GATED**  
 Branch: `feature/order-product-lifecycle-compare-preview`  
 Baseline reviewed: `7eb2d3b17cbfb8a206c4059ffeb9d965685ce17a`  
 Date: 2026-11-30
@@ -104,7 +104,7 @@ On recovery, rebuild the same two-pass candidate from the immutable correction p
 
 ## 6. Integration points
 
-The implementation is incomplete until every path uses the same derived valuation:
+Source integration now routes the same derived valuation through the following paths:
 
 1. `52_DI3_SupplyCorrectionFifoPreview.gs`: calculate the two-pass candidate and return the revaluation list/fingerprint.
 2. `58_DI3_SupplyCorrectionOperation.gs`: replace the blanket committed-return block with (a) a guard for nonterminal return operations and (b) candidate proof of every committed return in affected products; store the final revaluation list in the immutable correction payload.
@@ -114,7 +114,7 @@ The implementation is incomplete until every path uses the same derived valuatio
 6. `16_DI3_OrderWorkflow.gs`: a return created after correction must continue to capture the corrected active dispatch allocation, as it does now. The immutable return payload remains an event-time snapshot.
 7. All preview/recovery/read paths must fail closed if an expected overlay is missing, duplicated, has a wrong hash, or does not match the dispatch/return linkage.
 
-Do not add a user-facing menu command until source tests and disposable-workbook runtime acceptance are complete.
+Do not remove the production fail-closed guard or add a user-facing menu command until the exact source head passes full CI and disposable-workbook runtime acceptance.
 
 ## 7. Required source regressions
 
@@ -136,16 +136,34 @@ Do not add a user-facing menu command until source tests and disposable-workbook
 
 ## 8. Runtime acceptance changes
 
-The current acceptance rule remains in force until the implementation above is merged into this branch and its source tests pass:
+The source implementation is present in this branch, but the production guard remains deliberately fail-closed:
 
-- return before correction: currently BLOCKED;
-- correction before return: supported by current source path, but still requires disposable-workbook verification;
-- revaluation of already-created return lots: currently unsupported.
+- return before correction: still BLOCKED by `di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_` until runtime acceptance;
+- correction before return: supported by the existing dispatch-allocation capture path, but still requires disposable-workbook verification;
+- revaluation of already-created return lots: implemented in candidate/replay/read-model source paths, but not yet enabled for mutation.
 
-After implementation, replace the first case with:
+After exact-head CI and separate runtime approval, the guard may be changed to allow only proven one-to-one mappings:
 - return before correction + one-to-one replacement mapping: PASS only if the returned lot effective cost equals the corrected dispatch allocation and downstream FIFO/valuation/COGS reconcile;
 - ambiguous or non-one-to-one mapping: BLOCKED with no workbook side effects.
 
 Runtime tests must inspect both the immutable event-time cost and the effective revalued cost, then confirm the next sale consumes the revalued layer. Run every mutating/failure-injection case only on a restored disposable workbook with a verified backup and separate approval.
 
-**No working workbook, production data or Apps Script runtime was used for this design. No supply correction, FIFO rebuild, deployment or merge is authorized by this document.**
+**No working workbook, production data or Apps Script runtime was used for this implementation. No supply correction, FIFO rebuild, deployment or merge is authorized by this document.**
+
+## 9. Source implementation update — 2026-11-30
+
+Implemented on `feature/order-product-lifecycle-compare-preview`:
+
+- `52_DI3_SupplyCorrectionFifoPreview.gs`: candidate preview now applies root FIFO ordering aliases and performs Pass A / Pass B return-lot valuation proof. It rejects ambiguous lot mapping, changed allocation quantity, invalid chronology and differing Pass A/Pass B dispatch allocation fingerprints.
+- `54_DI3_SupplyCorrectionFifoIntegration.gs`: builds immutable revaluation records, applies valuation only to cloned lot rows, preserves row-number/FIFO aliases, reads and verifies committed or exact-operation pending revaluation payloads, and applies the overlay to effective FIFO snapshots.
+- `58_DI3_SupplyCorrectionOperation.gs`: discovers and validates persisted ORDER_RETURN lots and includes candidate revaluation records/fingerprint in the immutable correction payload. The final production guard still blocks committed affected returns until runtime acceptance.
+- `24_DI3_IncrementalFifo.gs`: FULL replay, FULL and PRODUCT recovery, ordinary incremental tail, PRODUCT replay, and all three FIFO preflight entry points use correction-aware effective costs and root FIFO lot ordering. Recovery fingerprints include the correction-aware product input.
+- `07_DI3_StockCore.gs`: product valuation, inventory valuation summary, warehouse dashboard and historical FIFO valuation apply the same effective return-lot cost overlay.
+- `09_DI3_StockCoreTests.gs` and `55_DI3_SupplyCorrectionFifoIntegrationTests.gs`: regressions cover incremental consumption of a revalued return lot, candidate two-pass replay, immutable source rows, replacement root mapping, FREE/UNKNOWN semantics, exact pending-operation payload scope, chronology and fail-closed ambiguous mappings.
+
+Focused isolated source harness results on this branch:
+- StockCore/FIFO: **51/51 PASS**.
+- Supply-correction FIFO integration: **31/31 PASS**.
+- Supply-correction execution core: **29/29 PASS**.
+
+These were executed by compiling the fetched source modules in an isolated V8 harness with deterministic `Utilities` stubs. They are not the full repository Node runner, GitHub Actions, Google Apps Script runtime or disposable-workbook acceptance. Exact-head full CI and all runtime acceptance remain open.
