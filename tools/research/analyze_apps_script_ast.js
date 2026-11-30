@@ -862,7 +862,11 @@ function analyzeSources(inputs, runnerInputs = []) {
     let found = false;
     const visit = node => {
       if (found) return;
-      if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) || ts.isMethodDeclaration(node)) return;
+      if (
+        ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) ||
+        ts.isArrowFunction(node) || ts.isMethodDeclaration(node) ||
+        ts.isClassDeclaration(node) || ts.isClassExpression(node)
+      ) return;
       if (
         ts.isCallExpression(node) || ts.isNewExpression(node) ||
         (ts.isBinaryExpression(node) && ts.isAssignmentOperator(node.operatorToken.kind)) ||
