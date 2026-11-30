@@ -548,6 +548,56 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }
   });
 
+
+  test("second correction remains blocked until correction-chain source hydration", function () {
+    var originals = {
+      getSupply: di3GetSupplyById_,
+      normalizeStatus: di3NormalizeSupplyStatus_,
+      returnGuard: di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_,
+      getReceipt: di3GetSupplyReceiptOperation_,
+      findPayload: di3FindRowByFirstColumn_,
+      payloadHash: di3BuildOperationPayloadHash_,
+      readByColumn: di3ReadRowsByColumnValue_
+    };
+    try {
+      di3GetSupplyById_ = function (supplyId) {
+        return { supply_id: supplyId, supply_number: "SUP-1", status: "Получена" };
+      };
+      di3NormalizeSupplyStatus_ = function () { return DI3_SUPPLY_STATUS.RECEIVED; };
+      di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_ = function () {
+        return { status: "READY", return_lines: [] };
+      };
+      di3GetSupplyReceiptOperation_ = function () {
+        return { values: ["RECEIPT-OP", "", "SUPPLY_RECEIVE", "SUPPLY", "SUP-1", "COMMITTED", "RECEIPT-HASH"] };
+      };
+      di3FindRowByFirstColumn_ = function () {
+        return { values: ["RECEIPT-OP", JSON.stringify({
+          received_at: date, recorded_at: date
+        })] };
+      };
+      di3BuildOperationPayloadHash_ = function () { return "RECEIPT-HASH"; };
+      di3ReadRowsByColumnValue_ = function (tableName) {
+        return tableName === "SupplyCorrectionEvents" ? [{ values: ["EXISTING-CORRECTION"] }] : [];
+      };
+      throws(function () {
+        di3BuildSupplyCorrectionOperationPayload_("SUP-1", {
+          correction_id: "CORR-2", reason: "second correction", lines: []
+        }, {
+          status: "READY",
+          source_map: { source_lines: [{ movement_id: "SOURCE-MOVEMENT" }] }
+        }, "OP-2");
+      }, /Повторная коррекция пока заблокирована до реализации выбора текущих эффективных строк/);
+    } finally {
+      di3GetSupplyById_ = originals.getSupply;
+      di3NormalizeSupplyStatus_ = originals.normalizeStatus;
+      di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_ = originals.returnGuard;
+      di3GetSupplyReceiptOperation_ = originals.getReceipt;
+      di3FindRowByFirstColumn_ = originals.findPayload;
+      di3BuildOperationPayloadHash_ = originals.payloadHash;
+      di3ReadRowsByColumnValue_ = originals.readByColumn;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction execution core tests failed: " + JSON.stringify(failed));
   return report;
