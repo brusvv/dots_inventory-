@@ -1364,3 +1364,11 @@ Added regressions for already-COMMITTED projection mismatch/idempotency and non-
 Exact source/test commit: `28cc47b0bbffe2bb7b72968a8a7933dbd60549ff`. All three workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46366745582), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46366745627), and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46366745563). Quality gates: syntax 71/71 modules; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply-domain/correction 202/202; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4.
 
 No live workbook/runtime or stock/FIFO operation was performed. The remaining interruption matrix still requires a disposable restored workbook and explicit approval for writes.
+
+
+
+### Repository topology checkpoint (2026-11-30)
+
+At working branch HEAD `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`, GitHub compare reports this feature branch 261 commits ahead / 2 behind `main`, and 261 ahead / 148 behind `dev`; the merge base with both is `3d26c7a13dc64e480fc9dc54282eed3e67e1e51d`. The two commits unique to `main` add and then remove the same branch-topology audit document; the current `main` tree SHA equals the merge-base tree SHA, so there is no net content delta to reconcile from `main`.
+
+The repository branch-topology audit identifies `dev` as the integration baseline and `main` as Stable. This long-running feature branch is therefore a source-audit workspace, not a promotion candidate. Do not merge `dev` wholesale into it or merge this branch directly into `main`. After the source audit and required disposable-workbook runtime gates, selectively migrate reviewed modules, dependencies, tests and documentation onto a fresh feature branch from the then-current `dev`. No branch merge, rebase, force-update or deletion was performed.
