@@ -110,7 +110,11 @@ function analyzeSources(inputs, runnerInputs = []) {
     }
   }
 
-  function isTestSource(filePath) {\n    return /(?:Tests|Test)\\.gs$/i.test(filePath);\n  }\n\n  function rootIdentifier(node) {
+  function isTestSource(filePath) {
+    return /(?:Tests|Test)\.gs$/i.test(filePath);
+  }
+
+  function rootIdentifier(node) {
     let current = node;
     while (current && (ts.isPropertyAccessExpression(current) || ts.isElementAccessExpression(current))) {
       current = current.expression;
@@ -289,7 +293,8 @@ function analyzeSources(inputs, runnerInputs = []) {
             line: lineOf(file.sourceFile, node),
             owner: currentOwner,
             operator: writeOperator,
-            writeKind: target.member ? "global-object-member-mutation" : "global-binding-write",\n            sourceKind: isTestSource(file.path) ? "test" : "application"
+            writeKind: target.member ? "global-object-member-mutation" : "global-binding-write",
+            sourceKind: isTestSource(file.path) ? "test" : "application"
           });
         }
       }
@@ -666,7 +671,11 @@ function main() {
       "Test runners inspected: " + report.runnerAnalysis.runnerCount,
       "Explicit file lists: " + report.runnerAnalysis.explicitFileLists,
       "Dynamic *.gs directory scans: " + report.runnerAnalysis.dynamicDirectoryScans,
-      "Mutable global bindings (var/let/function-expression): " + report.totals.mutableGlobalBindings,\n      "Application mutable global bindings: " + report.totals.applicationMutableGlobalBindings,\n      "Test-file mutable global bindings: " + report.totals.testMutableGlobalBindings,\n      "Application global binding writes: " + report.totals.applicationGlobalBindingWrites,\n      "Test-file global binding writes: " + report.totals.testGlobalBindingWrites,
+      "Mutable global bindings (var/let/function-expression): " + report.totals.mutableGlobalBindings,
+      "Application mutable global bindings: " + report.totals.applicationMutableGlobalBindings,
+      "Test-file mutable global bindings: " + report.totals.testMutableGlobalBindings,
+      "Application global binding writes: " + report.totals.applicationGlobalBindingWrites,
+      "Test-file global binding writes: " + report.totals.testGlobalBindingWrites,
       "Operation registry handlers: " + report.totals.operationRegistryHandlers,
       "Unresolved operation registry handlers: " + report.totals.unresolvedOperationRegistryHandlers,
       "Embedded google.script.run calls: " + report.totals.htmlRpcCalls,
