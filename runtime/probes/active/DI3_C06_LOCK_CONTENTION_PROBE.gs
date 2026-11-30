@@ -25,6 +25,22 @@ function di3TmpC06LockProbeKey_(probeId) {
   return "DI3_TMP_C06_LOCK_PROBE_" + id;
 }
 
+/**
+ * A marker remains briefly after the holder releases ScriptLock so the holder
+ * can clean it up safely. A release-requested marker is therefore not evidence
+ * that the critical section is still active.
+ */
+function di3TmpC06IsMarkerActive_(marker, expectedProbeId, nowMs) {
+  if (!marker || typeof marker !== "object") return false;
+  var expectedId = String(expectedProbeId || "");
+  if (!expectedId || String(marker.probe_id || "") !== expectedId || !String(marker.token || "")) return false;
+  if (marker.release_requested_at_ms != null) return false;
+  var startedAt = Number(marker.started_at_ms);
+  var now = Number(nowMs);
+  if (!Number.isFinite(startedAt) || !Number.isFinite(now) || startedAt <= 0 || now < startedAt) return false;
+  return now - startedAt <= 120000;
+}
+
 function di3TmpC06HoldScriptLock(durationMs, probeId, confirmation) {
   if (String(confirmation || "") !== "TEST_COPY_ONLY") {
     throw new Error('Для тестовой блокировки явно передай "TEST_COPY_ONLY".');
@@ -117,7 +133,7 @@ function di3TmpC06ProbeContendedLock(probeId, confirmation) {
       var raw = properties.getProperty(key);
       var marker = null;
       try { marker = raw ? JSON.parse(raw) : null; } catch (ignoreMarker) {}
-      activeMarkerPresent = !!(marker && Date.now() - Number(marker.started_at_ms || 0) <= 120000);
+      activeMarkerPresent = di3TmpC06IsMarkerActive_(marker, probeId, Date.now());
       return {
         acquired: true,
         active_marker_present: activeMarkerPresent,
