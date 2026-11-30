@@ -81,6 +81,15 @@ function di3RunCoreFoundationUnitTests() {
     truthy(typeof di3SetAppMetaValue_ === "function", "di3SetAppMetaValue_ must be loaded with SchemaRegistry");
   });
 
+  test("DateCore converts dates without depending on stock or spreadsheet services", function () {
+    var source = new Date("2026-01-02T03:04:05.000Z");
+    var converted = di3ToDate_(source, "Дата");
+    equal(converted.getTime(), source.getTime());
+    equal(di3ToMillis_(source), source.getTime());
+    equal(di3ToMillis_("not-a-date"), 0);
+    throws(function () { di3ToDate_("not-a-date", "Дата"); }, /некорректная дата/);
+  });
+
   test("existing-workbook schema migrations require the explicit setup coordinator", function () {
     var calls = [];
     var originalOrder = di3UpgradeOrderSettlementSchema_;
