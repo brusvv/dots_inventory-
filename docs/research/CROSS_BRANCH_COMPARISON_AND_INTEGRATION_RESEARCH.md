@@ -419,3 +419,6 @@ The source inventory is now sufficiently precise to begin a **review-only functi
 5. Produce a final file/function disposition matrix with all items classified; then create a fresh integration branch from the latest dev SHA.
 
 No source branch was modified, no branch was deleted, no PR was merged, and no Apps Script runtime probe or spreadsheet mutation was performed during this revalidation.
+
+
+**Documentation-only follow-up after the frozen comparison:** the report and its navigation links were committed to `dev` in subsequent documentation commits; the latest observed `dev` HEAD is `adf2ba8403a00e8e658471c33cb9824e26d4cefb`. These follow-up commits update research indexes only and do not alter the production source snapshot used for the topology and source-blob comparisons above. The ahead/behind figures in section B intentionally remain tied to the frozen comparison baseline `b68804bae0472803ab3c808b699f3637835aca23`, not recalculated against this later docs-only HEAD.
