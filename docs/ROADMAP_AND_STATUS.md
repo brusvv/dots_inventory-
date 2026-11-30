@@ -1335,3 +1335,17 @@ Both writers now read their values back and fail closed on mismatch. Cursor veri
 Final exact source/test commit after tightening the zero-cursor missing-value guard and correcting its lost-write test fixture: `61421020200b7b7dcf10caf072d1cee29226bdfc`. All three workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46366183668), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46366183669), and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46366183714). Quality gates: syntax 71/71 modules; FIFO/StockCore 55/55; order domain 27/27; Supply Workspace UX 17/17; supply-domain/correction 202/202 across 12 suites; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4. Release pipeline and package build passed.
 
 This is source-level evidence only. It does not prove that Google Sheets writes are atomic or that a live execution interruption is recovered correctly. Disposable-workbook runtime acceptance remains open; no live workbook or Apps Script runtime was touched.
+
+
+
+### Follow-up source audit — FIFO active projection read-back before replay commit (2026-11-30)
+
+The next F-06 review found a gap between the durable `PREPARED` event and the later `COMMITTED` fingerprint check. The normal replay writer could return after `StockAllocations` append and `StockLots` remaining-quantity updates without verifying those writes. The later commit check did detect a mismatch, but on the first execution it only left the run FAILED with a PREPARED event; the recovery path did not necessarily classify the same lost-write condition as an integrity failure at the point of mutation.
+
+Added `di3AssertFifoProjectionReadBack_()` and wired it into `di3ReplaceFifoProjectionSafely_()`. After replay replacement, it reads the affected active allocation rows and physical lot rows back and compares their complete allocation fingerprint and lot remaining-quantity fingerprint against the target snapshot. A mismatch raises a FIFO integrity error before product state, global cursor, replay COMMITTED event or run COMMITTED status can advance. On recovery, the same mismatch is handled by the existing fail-closed quarantine path rather than silently completing the replay.
+
+Added regressions for both cases where a write call acknowledges but does not persist: missing active allocation rows and stale physical lot remaining quantities. FIFO/StockCore suite is now 56/56.
+
+Exact source/test commit: `9b705ec983f8f0788120026284f9b8e768795216`. All three workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46366527884), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46366527862), and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46366527896). Quality gates: syntax 71/71 modules; FIFO/StockCore 56/56; order domain 27/27; Supply Workspace UX 17/17; supply-domain/correction 202/202; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4.
+
+This remains source-level verification. No live Google Sheets execution, partial-write injection, stock movement or FIFO operation was performed. Disposable-workbook runtime acceptance remains open.
