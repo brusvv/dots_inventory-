@@ -132,6 +132,10 @@ The append-only stages now also perform mandatory post-write read-back:
 
 Deterministic source tests emulate a batch append persisting only its first row, assert that the first attempt fails closed, and verify that retry completes the missing row without duplicating the first. This does not emulate Google Sheets service behavior or replace the disposable-workbook failure-injection cases.
 
+F-06 replay commit has an additional hard gate: before `COMMITTED`, the code must re-read active StockAllocations and StockLots for the exact replay scope (FULL or PRODUCT/PRODUCT_SET), rebuild both target fingerprints, and match the PREPARED event. A mismatch must leave the replay PREPARED/failed and must not append COMMITTED. After appending any FifoReplayEvents event, the event row itself is re-read and checked for exact sequence, event type and full-row fingerprint.
+
+The deterministic FIFO test suite covers an event append that returns without persisting the row and a target allocation fingerprint mismatch that must block COMMITTED. The full FIFO replay runner passes 48/48. This remains source-level evidence; on a disposable workbook, inject interruption between allocation replacement and lot-cache update, after lot-cache update but before product-state write, after target projections but before replay COMMITTED, and after replay COMMITTED but before FIFO run status. For every point, verify actual allocation/lot fingerprints, event lifecycle and retry outcome.
+
 ## 6. Financial and stock acceptance cases
 
 At minimum, cover:
