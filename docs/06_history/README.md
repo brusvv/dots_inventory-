@@ -2,6 +2,10 @@
 
 This section preserves dated implementation notes, historical context snapshots, audits and engineering decisions for traceability. Historical records are not automatically current requirements.
 
+## Branch audit and migration
+
+- [BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md](BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md) — procedure for comparing old branches with `dev`, classifying files/commits, selectively migrating useful work and deciding whether a branch is safe to delete.
+
 ## Historical audits — `audits/`
 
 - [F20_OPERATION_IDENTITY_AUDIT.md](audits/F20_OPERATION_IDENTITY_AUDIT.md) — operation identity and safety audit.
