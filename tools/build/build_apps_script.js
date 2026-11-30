@@ -93,11 +93,11 @@ function buildBundle(options = {}) {
       "Manifest does not match the application source set.",
       missing.length ? "Missing: " + missing.join(", ") : "",
       unexpected.length ? "Unexpected: " + unexpected.join(", ") : ""
-    ].filter(Boolean).join("\\n"));
+    ].filter(Boolean).join("\n"));
   }
 
   const modules = manifest.modules.map(module => {
-    const content = fs.readFileSync(safeResolve(repoRoot, module.path), "utf8").replace(/\\r\\n/g, "\\n");
+    const content = fs.readFileSync(safeResolve(repoRoot, module.path), "utf8").replace(/\r\n/g, "\n");
     return {
       path: module.path,
       content,
@@ -124,7 +124,7 @@ function buildBundle(options = {}) {
       "Manifest initializer dependencies do not match AST evidence.",
       undeclared.length ? "Undeclared: " + undeclared.join(", ") : "",
       stale.length ? "No longer observed: " + stale.join(", ") : ""
-    ].filter(Boolean).join("\\n"));
+    ].filter(Boolean).join("\n"));
   }
 
   const positions = new Map(modulePaths.map((file, index) => [file, index]));
@@ -154,7 +154,7 @@ function buildBundle(options = {}) {
   for (const module of modules) {
     lines.push("// ===== BEGIN SOURCE: " + module.path + " | SHA256: " + module.sha256 + " =====");
     const startLine = lines.length + 1;
-    const sourceLines = module.content.split("\\n");
+    const sourceLines = module.content.split("\n");
     lines.push(...sourceLines);
     const endLine = lines.length;
     lines.push("// ===== END SOURCE: " + module.path + " =====", "");
@@ -166,7 +166,7 @@ function buildBundle(options = {}) {
       endLine
     });
   }
-  const bundleContent = lines.join("\\n") + "\\n";
+  const bundleContent = lines.join("\n") + "\n";
   const bundleBytes = Buffer.byteLength(bundleContent, "utf8");
   const bundleHash = sha256(bundleContent);
 
@@ -192,8 +192,8 @@ function buildBundle(options = {}) {
 
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, manifest.output.bundleFileName), bundleContent, "utf8");
-  fs.writeFileSync(path.join(outDir, manifest.output.manifestFileName), JSON.stringify(bundleManifest, null, 2) + "\\n", "utf8");
-  fs.writeFileSync(path.join(outDir, manifest.output.sourceMapFileName), JSON.stringify(sourceMapDocument, null, 2) + "\\n", "utf8");
+  fs.writeFileSync(path.join(outDir, manifest.output.manifestFileName), JSON.stringify(bundleManifest, null, 2) + "\n", "utf8");
+  fs.writeFileSync(path.join(outDir, manifest.output.sourceMapFileName), JSON.stringify(sourceMapDocument, null, 2) + "\n", "utf8");
 
   return {
     outDir,
@@ -220,7 +220,7 @@ function parseArgs(argv) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write("Usage: node tools/build/build_apps_script.js [--manifest tools/build/source-manifest.json] [--out-dir dist/apps-script]\\n");
+    process.stdout.write("Usage: node tools/build/build_apps_script.js [--manifest tools/build/source-manifest.json] [--out-dir dist/apps-script]\n");
     return;
   }
   const result = buildBundle(args);
@@ -231,12 +231,12 @@ function main() {
     "Bytes: " + result.bundleBytes,
     "SHA-256: " + result.bundleSha256,
     "Initializer dependencies: " + result.initializerDependencies.length
-  ].join("\\n") + "\\n");
+  ].join("\n") + "\n");
 }
 
 if (require.main === module) {
   try { main(); } catch (error) {
-    process.stderr.write(String(error.stack || error) + "\\n");
+    process.stderr.write(String(error.stack || error) + "\n");
     process.exitCode = 1;
   }
 }
