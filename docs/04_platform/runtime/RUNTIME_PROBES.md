@@ -1,16 +1,17 @@
 # Runtime probes — safety classification
 
-> This file describes probe behavior and safety. Its lifecycle status is tracked in [TEST_LIFECYCLE_AND_STATUS.md](../../05_quality/TEST_LIFECYCLE_AND_STATUS.md). Probes marked REVIEW_REQUIRED must not be executed against RC9 until refreshed and re-reviewed.
+> This file describes probe behavior and safety. Lifecycle and folder policy are tracked in [TEST_LIFECYCLE_AND_STATUS.md](../../05_quality/TEST_LIFECYCLE_AND_STATUS.md) and the [runtime probes index](../../../../runtime/probes/README.md). Probes in `needs_refactor/` must not be executed as RC9 acceptance tests until refreshed and re-reviewed.
 
-| File | Safety | Purpose / warning |
-|---|---|---|
-| `DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs` | **MUTATING** | Performs real test operations and injects post-write faults to test recovery. Requires isolated disposable copy, recent backup and explicit test-only parameters. It is not a production module. |
-| `DI3_C06_LOCK_CONTENTION_PROBE.gs` | Controlled lock test | Requires a shared probe ID and `TEST_COPY_ONLY`. Session A holds ScriptLock and writes a temporary ScriptProperties marker; Session B calls production `di3WithLock_()`. Expected results are `CONTENDED` or `ACQUIRED_AFTER_RELEASE`; `OVERLAP_DETECTED` is a failure. It does not touch business tables, but temporarily blocks mutations. Test copy only. |
-| `DI3_C08_READ_RUNTIME_PROBE.gs` | Read-only | Measures TextFinder/read-path behavior. Recommended `sample_keys: 5` and `sample_keys: 30`; save full report. |
-| `DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs` | Read-only / in-memory | Checks numeric rounding vectors; no sheet data changes. |
-| `DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs` | **MUTATING** | Permanently cancels two specified unreceived test supplies in the test copy to test recovery/history repair. Never use real supplies. |
-| `DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs` | Read-only | Checks supply/catalog runtime integrity and selector behavior. |
-| `DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs` | Read-only | Checks form mode, register, edit/cancel invariants. |
+| Probe path | Lifecycle | Safety | Purpose / warning |
+|---|---|---|---|
+| [active/DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs](../../../../runtime/probes/active/DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs) | ACTIVE | Read-only after installation | Audits Apps Script project source and bootstrap backup. Adding/removing the temporary probe file is still a project source write; use only on an approved test project. |
+| [active/DI3_C06_LOCK_CONTENTION_PROBE.gs](../../../../runtime/probes/active/DI3_C06_LOCK_CONTENTION_PROBE.gs) | ACTIVE | Controlled lock test | Two independent executions test ScriptLock contention. Uses a temporary ScriptProperties marker; does not touch business tables, but temporarily blocks mutations. Test copy only. |
+| [active/DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs](../../../../runtime/probes/active/DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs) | ACTIVE | Read-only / in-memory | Checks numeric rounding vectors; no sheet data changes. Verify against current Money Core before each planned acceptance batch. |
+| [needs_refactor/DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs](../../../../runtime/probes/needs_refactor/DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs) | NEEDS_REFACTOR | **MUTATING** | Performs real test operations and injects post-write faults. Header and preconditions still refer to an RC8 bundle; refresh handlers, write boundaries and recovery expectations first. |
+| [needs_refactor/DI3_C08_READ_RUNTIME_PROBE.gs](../../../../runtime/probes/needs_refactor/DI3_C08_READ_RUNTIME_PROBE.gs) | NEEDS_REFACTOR | Read-only | TextFinder/read-path benchmark. Contract and comments refer to RC8 paths; revalidate schema keys, fallback thresholds and current implementation before use. |
+| [needs_refactor/DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs](../../../../runtime/probes/needs_refactor/DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs) | NEEDS_REFACTOR | **MUTATING** | Permanently cancels two specified unreceived test supplies and injects failures. Reconcile old preconditions and cancellation semantics with current RC9 before use. |
+| [needs_refactor/DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs](../../../../runtime/probes/needs_refactor/DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs) | NEEDS_REFACTOR | Read-only | Checks supply/catalog integrity and selector behavior, but expects schema v2 / RC8 migration keys. Rewrite for v4 before use. |
+| [needs_refactor/DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs](../../../../runtime/probes/needs_refactor/DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs) | NEEDS_REFACTOR | Read-only | Checks form mode, register, edit/cancel invariants, but expects a 13-column register while current headers contain 14 columns. Refresh before use. |
 
 Only add a probe to a test Apps Script project when running that exact test. Remove temporary probe files after saving the evidence. Save the complete JSON, not a truncated screenshot.
 
@@ -19,7 +20,7 @@ Only add a probe to a test Apps Script project when running that exact test. Rem
 
 Run only on a restored disposable workbook and bound Apps Script project.
 
-1. Start Session A:
+1. Start Session A (probe file: `runtime/probes/active/DI3_C06_LOCK_CONTENTION_PROBE.gs`):
    di3TmpC06HoldScriptLock(25000, "C06-TEST-001", "TEST_COPY_ONLY")
 2. While Session A is sleeping, start Session B in another independent Apps Script execution:
    di3TmpC06ProbeContendedLock("C06-TEST-001", "TEST_COPY_ONLY")
