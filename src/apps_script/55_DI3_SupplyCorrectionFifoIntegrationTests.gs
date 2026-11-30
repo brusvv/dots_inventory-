@@ -111,6 +111,27 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     equal(di3FifoEventCompare_(other, replacement) < 0, true);
   });
 
+  test("full FIFO replay keeps a replacement receipt before same-time dispatch at its original tie-break position", function () {
+    var date = new Date("2026-01-02T09:00:00Z");
+    var replacementLedger = ledger("ZZZ-REPLACEMENT", "P1", 5, date, date);
+    replacementLedger._di3FifoOrderMovementId = "AAA-SOURCE";
+    var saleLedger = ["MMM-SALE", "OP-SALE", "EV-SALE", "P1", "ORDER", "ORDER-1", -5,
+      date, date, "", "", "", 2];
+    var replacementLot = lot("LOT-NEW", "P1", "ZZZ-REPLACEMENT", 5, 10, date, date);
+    replacementLot._di3FifoOrderLotId = "LOT-OLD";
+    var saleDetail = ["MMM-SALE", "MOV-MMM-SALE", "OUT", "ORDER_DISPATCH", 0, 50, "KNOWN", "", "test", "", "ORDER"];
+    var plan = di3BuildFifoReplayPlan_(
+      [replacementLedger, saleLedger],
+      [detail("ZZZ-REPLACEMENT", "IN"), saleDetail],
+      [replacementLot],
+      null
+    );
+    equal(plan.allocations.length, 1);
+    equal(plan.allocations[0].movement_id, "MMM-SALE");
+    equal(plan.allocations[0].lot_id, "LOT-NEW");
+    equal(plan.allocations[0].quantity, 5);
+  });
+
   test("historical FIFO lot comparator uses original lot identity when timestamps tie", function () {
     var date = new Date("2026-01-02T09:00:00Z");
     var replacement = { lot_id: "AAA-NEW", fifo_order_lot_id: "ZZZ-ORIGINAL",
