@@ -344,6 +344,7 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Focused FIFO/correction integration suite: 18/18 PASS in an isolated 8-module harness using deterministic stubs for payload hashing/date conversion; not a substitute for the full repository runner.
 - [x] Focused JavaScript parse check: six touched modules parsed successfully; the original transplant's 18-module parse check remains recorded above.
 - [x] Implement source-level fail-closed guard for return-before-correction: if an immutable ORDER_RETURN payload references an affected source lot, block before operation registration/writes; verify operation/payload integrity and never parse StockLots.note.
+- [x] Add six guard regression cases; execution-core suite passes 24/24 in an isolated 10-module harness (full repository runner/CI still pending).
 - [ ] On a disposable workbook, verify return-before-correction is blocked without side effects and correction-before-return creates the return using corrected active dispatch allocations.
 - [ ] Obtain a recorded green GitHub Actions run for the new supply-domain regression runner.
 - [ ] Review exact source diff against the current main baseline; remove unrelated legacy-branch changes.
