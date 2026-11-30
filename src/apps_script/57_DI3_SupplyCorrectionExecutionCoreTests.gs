@@ -795,7 +795,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
 
       persistPayload = true;
       persistOperation = false;
-      throws(function () { di3RegisterPreparedOperation_(spec); }, /Operations OP-REGISTER/);
+      throws(function () { di3RegisterPreparedOperation_(spec); }, /не удалось однозначно подтвердить создание записи Operations/);
       equal(payloadRows.length, 1);
       equal(operationRows.length, 0, "lost operation-row write must not be reported as registered");
 
@@ -851,7 +851,7 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
       di3GetActorEmail_ = function () { return "actor@example.test"; };
       di3GetSheetOrThrow_ = function (name) { equal(name, "OperationAttempts"); return fakeSheet; };
       var operation = { values: ["OP-1", "", "SUPPLY_CORRECTION", "", "", "PREPARED"] };
-      throws(function () { di3StartOperationAttempt_(operation); }, /не удалось однозначно подтвердить запись попытки/);
+      throws(function () { di3StartOperationAttempt_(operation); }, /Не удалось однозначно подтвердить запись попытки//);
       equal(stored.length, 0, "missing attempt append must be detected before handler execution");
 
       persistStart = true;
