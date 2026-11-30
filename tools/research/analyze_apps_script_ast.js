@@ -118,6 +118,59 @@ function analyzeSources(inputs, runnerInputs = []) {
     return current && ts.isIdentifier(current) ? current.text : null;
   }
 
+  function collectBindingNames(node, output = new Set()) {
+    if (!node) return output;
+    if (ts.isIdentifier(node)) output.add(node.text);
+    else if (ts.isObjectBindingPattern(node) || ts.isArrayBindingPattern(node)) {
+      for (const element of node.elements) {
+        if (ts.isBindingElement(element)) collectBindingNames(element.name, output);
+      }
+    }
+    return output;
+  }
+
+  const functionLocalNames = new WeakMap();
+  function getFunctionLocalNames(fnNode) {
+    if (functionLocalNames.has(fnNode)) return functionLocalNames.get(fnNode);
+    const names = new Set();
+    if (fnNode.name && ts.isIdentifier(fnNode.name)) names.add(fnNode.name.text);
+    for (const parameter of fnNode.parameters || []) collectBindingNames(parameter.name, names);
+    const scan = child => {
+      if (child !== fnNode.body && (
+        ts.isFunctionDeclaration(child) ||
+        ts.isFunctionExpression(child) ||
+        ts.isArrowFunction(child) ||
+        ts.isMethodDeclaration(child)
+      )) {
+        if (ts.isFunctionDeclaration(child) && child.name) names.add(child.name.text);
+        return;
+      }
+      if (ts.isVariableDeclaration(child)) collectBindingNames(child.name, names);
+      if (ts.isClassDeclaration(child) && child.name) names.add(child.name.text);
+      if (ts.isCatchClause(child) && child.variableDeclaration) collectBindingNames(child.variableDeclaration.name, names);
+      ts.forEachChild(child, scan);
+    };
+    if (fnNode.body) scan(fnNode.body);
+    functionLocalNames.set(fnNode, names);
+    return names;
+  }
+
+  function isShadowedByLocal(node, name) {
+    let current = node.parent;
+    while (current) {
+      if (
+        ts.isFunctionDeclaration(current) ||
+        ts.isFunctionExpression(current) ||
+        ts.isArrowFunction(current) ||
+        ts.isMethodDeclaration(current)
+      ) {
+        if (getFunctionLocalNames(current).has(name)) return true;
+      }
+      current = current.parent;
+    }
+    return false;
+  }
+
   function assignmentTargets(node, output = []) {
     if (!node) return output;
     if (ts.isIdentifier(node)) output.push({ name: node.text, member: false });
@@ -229,7 +282,7 @@ function analyzeSources(inputs, runnerInputs = []) {
 
       if (targetNode) {
         for (const target of assignmentTargets(targetNode)) {
-          if (!globalNames.has(target.name)) continue;
+          if (!globalNames.has(target.name) || isShadowedByLocal(node, target.name)) continue;
           globalWrites.push({
             name: target.name,
             file: file.path,
