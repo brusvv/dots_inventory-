@@ -1506,21 +1506,54 @@ function di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candid
   if (candidateDetailRow && !detailRows.some(function (row) { return String(row[0]) === String(candidateDetailRow[0]); })) {
     detailRows.push(candidateDetailRow.slice());
   }
+  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
+    ? di3ReadSupplyCorrectionEffectiveMovementMap_()
+    : { relations: [], fingerprint: "" };
+  var fullCorrectionLedger = null, fullCorrectionDetails = null, fullCorrectionLots = null;
+  if ((correctionMap.relations || []).length) {
+    fullCorrectionLedger = di3ReadTableValues_("StockLedger");
+    if (!fullCorrectionLedger.some(function (row) { return String(row[0]) === String(candidate[0]); })) {
+      fullCorrectionLedger.push(candidate.slice());
+    }
+    fullCorrectionDetails = di3ReadTableValues_("StockMovementDetails");
+    if (candidateDetailRow && !fullCorrectionDetails.some(function (row) { return String(row[0]) === String(candidateDetailRow[0]); })) {
+      fullCorrectionDetails.push(candidateDetailRow.slice());
+    }
+    fullCorrectionLots = di3ReadTableValues_("StockLots");
+    if (candidateLotRow && !fullCorrectionLots.some(function (row) { return String(row[0]) === String(candidateLotRow[0]); })) {
+      fullCorrectionLots.push(candidateLotRow.slice());
+    }
+    var orderedPreflightLots = di3ApplySupplyCorrectionFifoOrderAliases_(
+      fullCorrectionLedger, productLots, correctionMap, fullCorrectionLots
+    );
+    productLots = di3ApplySupplyCorrectionReturnLotValuations_(
+      orderedPreflightLots.lot_rows, correctionMap.return_lot_revaluations || []
+    );
+  }
   // Only allocations belonging to this movement can indicate a partial retry.
   var allocations = di3ReadTaggedRowsByColumnValue_("StockAllocations", 2, candidate[0]);
   var stateRows = di3ReadTaggedRowsByColumnValue_("FifoProductState", 0, productId);
   var tailPlan = di3BuildFifoTailPlanForProduct_(productId, [candidate], detailRows, productLots, allocations, stateRows);
   if (tailPlan.mode === "PRODUCT_REPLAY_REQUIRED") {
-    var productLedgerRows = di3ReadTaggedRowsByColumnValue_("StockLedger", 3, productId);
-    if (!productLedgerRows.some(function (row) { return String(row[0]) === String(candidate[0]); })) {
-      productLedgerRows.push(candidate);
+    if ((correctionMap.relations || []).length) {
+      var correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+        fullCorrectionLedger, fullCorrectionDetails, fullCorrectionLots, correctionMap
+      );
+      di3BuildProductFifoReplayPlan_(
+        productId, correctionSnapshot.ledger_rows, correctionSnapshot.detail_rows, correctionSnapshot.lot_rows
+      );
+    } else {
+      var productLedgerRows = di3ReadTaggedRowsByColumnValue_("StockLedger", 3, productId);
+      if (!productLedgerRows.some(function (row) { return String(row[0]) === String(candidate[0]); })) {
+        productLedgerRows.push(candidate);
+      }
+      var movementIds = productLedgerRows.map(function (row) { return String(row[0]); });
+      var allDetails = di3ReadTaggedRowsByColumnValues_("StockMovementDetails", 0, movementIds);
+      if (candidateDetailRow && !allDetails.some(function (row) { return String(row[0]) === String(candidateDetailRow[0]); })) {
+        allDetails.push(candidateDetailRow.slice());
+      }
+      di3BuildProductFifoReplayPlan_(productId, productLedgerRows, allDetails, productLots);
     }
-    var movementIds = productLedgerRows.map(function (row) { return String(row[0]); });
-    var allDetails = di3ReadTaggedRowsByColumnValues_("StockMovementDetails", 0, movementIds);
-    if (candidateDetailRow && !allDetails.some(function (row) { return String(row[0]) === String(candidateDetailRow[0]); })) {
-      allDetails.push(candidateDetailRow.slice());
-    }
-    di3BuildProductFifoReplayPlan_(productId, productLedgerRows, allDetails, productLots);
   }
   return { status: "READY", mode: tailPlan.mode, product_id: String(productId) };
 }
