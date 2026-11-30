@@ -15,7 +15,9 @@ try {
   fs.mkdirSync(docsDir, { recursive: true });
 
   for (const item of DOCUMENTS) {
-    fs.writeFileSync(path.join(docsDir, item.source), "# " + item.source + "\nTest fixture.\n", "utf8");
+    const sourcePath = path.join(docsDir, item.source);
+    fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
+    fs.writeFileSync(sourcePath, "# " + item.source + "\nTest fixture.\n", "utf8");
   }
   fs.writeFileSync(path.join(docsDir, "ROADMAP_AND_STATUS.md"), "must not be bundled", "utf8");
   fs.mkdirSync(path.join(docsDir, "private"), { recursive: true });
