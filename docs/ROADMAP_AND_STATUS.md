@@ -1413,3 +1413,18 @@ Added regressions for lost payload append, lost Operations append, harmless orph
 Exact source/test commit: 5ea02429e7019cf75868d441254b5556da51de51. All three workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46368781590) PASS (syntax 71/71 modules; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply-domain/correction 207/207, including SC-04 execution core 38/38; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46368781528) PASS, and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46368781512) PASS.
 
 Source-level verification only. Disposable-workbook runtime acceptance remains NOT RUN; no live workbook or stock/FIFO data was changed.
+
+### Follow-up source audit — operation identity, stale recovery and manual quarantine release (2026-11-30)
+
+The shared operation executor now fails closed on ambiguous journal identities:
+
+- Registration reads all Operations rows matching an idempotency key and refuses duplicates instead of selecting the first match.
+- Immutable payload verification requires exactly one OperationPayloads row for the operation ID. Missing, duplicate, malformed or hash-mismatched payloads are quarantined; no arbitrary payload row is selected.
+- Stale recovery groups journal rows by operation ID and refuses to auto-resolve duplicate Operations identities, duplicate attempt IDs, orphan attempts, malformed attempt envelopes, or multiple incomplete attempts for one operation. Ambiguous cases are returned in the waiting list with a reason; no attempt is auto-finished and no operation status is changed.
+- Manual quarantine release now requires exactly one Operations row, rejects malformed/duplicate attempt identities, verifies the immutable payload, checks the new review ID is unused, appends the MANUAL_REOPEN audit row and reads back its complete envelope before changing the operation to RETRYABLE. A lost review-row write therefore leaves the operation quarantined.
+
+Added regressions for duplicate idempotency keys, duplicate immutable payload rows, duplicate operation/attempt identities, multiple incomplete attempts, duplicate operation identity during manual release, and lost manual-review audit append. SC-04 execution-core suite increased from 38 to 43 cases.
+
+Exact source/test commit: 279a94fd9dcd76d491af84011023e303e05aaed6. All workflows passed: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46369749921) PASS (syntax 71/71; FIFO/StockCore 57/57; order domain 27/27; Supply Workspace UX 17/17; supply domain/correction 212/212, including SC-04 execution core 43/43; historical supply 12/12; catalog/order UX 19/19; system safety 40/40; warehouse dashboard 11/11; finance schema 4/4; snapshot auditor 8/8), [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46369749856) PASS, and [installation package build](https://github.com/brusvv/dots_inventory-/actions/runs/46369749886) PASS.
+
+Source-level verification only. Disposable-workbook runtime acceptance remains NOT RUN; no live workbook, Apps Script production project, stock, supply or FIFO data was changed. The ORDER_RETURN retroactive cost-revaluation guard remains enabled, and repeated correction remains blocked pending correction-chain source hydration.
