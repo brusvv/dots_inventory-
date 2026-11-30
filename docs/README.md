@@ -8,6 +8,7 @@ Open the section that matches your task. Each major section has one navigation R
 - [Platform](04_platform/README.md) — GitHub updater, CI/CD, installation and runtime.
 - [Quality](05_quality/README.md) — test plans, audits, local runners and acceptance evidence.
 - [History](06_history/README.md) — multi-branch comparison, historical audits, snapshots, solved engineering work and UX patch records.
+  - [Multi-branch comparison playbook](06_history/MULTI_BRANCH_COMPARISON_PLAYBOOK.md) — select a structural baseline and reconcile unique changes across branches.
 
 ## Documentation conventions
 
