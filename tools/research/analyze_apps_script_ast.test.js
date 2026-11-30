@@ -127,7 +127,7 @@ test("links local sheet aliases to range reads and writes", () => {
   assert.deepEqual(ledger, { sheetTarget: "StockLedger", reads: 0, writesOrFormats: 1, calls: 1 });
 });
 
-test("separates production and test dependency edges and detects file cycles", () => {
+test("separates production and test dependency edges and detects production strongly connected components", () => {
   const report = analyzeSources([
     { path: "a.gs", content: "function alpha() { beta(); }" },
     { path: "b.gs", content: "function beta() { alpha(); }" },
@@ -138,6 +138,6 @@ test("separates production and test dependency edges and detects file cycles", (
   assert.equal(report.dependencyGraph.applicationFileEdges.length, 2);
   assert.equal(report.dependencyGraph.testToApplicationEdges.length, 1);
   assert.equal(report.dependencyGraph.applicationToTestEdges.length, 0);
-  assert.equal(report.dependencyGraph.productionCycles.length, 1);
-  assert.deepEqual(report.dependencyGraph.productionCycles[0], ["a.gs", "b.gs"]);
+  assert.equal(report.dependencyGraph.productionStronglyConnectedComponents.length, 1);
+  assert.deepEqual(report.dependencyGraph.productionStronglyConnectedComponents[0], ["a.gs", "b.gs"]);
 });
