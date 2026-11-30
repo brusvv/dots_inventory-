@@ -1260,6 +1260,35 @@ function di3RestoreLotRemainingSnapshot_(lotRows) {
 }
 
 /** Replaces one FIFO projection after a durable source snapshot and PREPARED event. */
+function di3AssertFifoProjectionReadBack_(predicate, expectedAllocationRows, lotRows, remainingByLotId, productId, replayId) {
+  var actualAllocationRows = (productId
+    ? di3ReadTaggedRowsByColumnValue_("StockAllocations", 4, productId)
+    : di3ReadTableValues_("StockAllocations")).filter(predicate).map(function (row) {
+      return row.slice(0, 14);
+    });
+  var expectedAllocations = (expectedAllocationRows || []).map(function (row) { return row.slice(0, 14); });
+  var actualAllocationFingerprint = di3BuildFifoAllocationSnapshotFingerprint_(actualAllocationRows);
+  var expectedAllocationFingerprint = di3BuildFifoAllocationSnapshotFingerprint_(expectedAllocations);
+  if (actualAllocationFingerprint !== expectedAllocationFingerprint) {
+    throw di3FifoReplayIntegrityError_("FIFO replay " + String(replayId || "") +
+      ": active StockAllocations read-back does not match the target snapshot.");
+  }
+
+  var actualLotRows = productId
+    ? di3ReadTaggedRowsByColumnValue_("StockLots", 1, productId)
+    : di3ReadTableValues_("StockLots");
+  var actualLotFingerprint = di3BuildFifoFingerprint_(
+    di3BuildFifoLotCacheSnapshot_(actualLotRows, null, productId)
+  );
+  var expectedLotFingerprint = di3BuildFifoFingerprint_(
+    di3BuildFifoLotCacheSnapshot_(lotRows || [], remainingByLotId || {}, productId)
+  );
+  if (actualLotFingerprint !== expectedLotFingerprint) {
+    throw di3FifoReplayIntegrityError_("FIFO replay " + String(replayId || "") +
+      ": active StockLots remaining-quantity read-back does not match the target snapshot.");
+  }
+}
+
 function di3ReplaceFifoProjectionSafely_(predicate, newAllocationRows, lotRows, remainingByLotId, productId, replayContext) {
   var previousRows = (productId
     ? di3ReadTaggedRowsByColumnValue_("StockAllocations", 4, productId)
@@ -1277,6 +1306,13 @@ function di3ReplaceFifoProjectionSafely_(predicate, newAllocationRows, lotRows, 
     removed = di3DeleteStockAllocationRows_(predicate, productId);
     if (newAllocationRows && newAllocationRows.length) di3AppendTableRows_("StockAllocations", newAllocationRows);
     di3UpdateLotRemainingRows_(lotRows, remainingByLotId || {});
+    // PREPARED replay events are the recovery contract. Verify the active
+    // allocation and physical lot projections before allowing the caller to
+    // advance product state, the global cursor or COMMITTED markers.
+    if (replayContext) {
+      di3AssertFifoProjectionReadBack_(predicate, newAllocationRows, lotRows,
+        remainingByLotId || {}, productId, replayContext.replay_id);
+    }
     return { allocations_removed: removed, allocations_written: (newAllocationRows || []).length,
       replay_id: replayContext ? replayContext.replay_id : "" };
   } catch (writeError) {
