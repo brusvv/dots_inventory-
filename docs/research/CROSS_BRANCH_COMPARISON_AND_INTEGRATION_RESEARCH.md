@@ -786,3 +786,65 @@ Create a dedicated SC-only runner using the same complete-source loading and det
 This is a source review and patch plan only. No PR #17 source file, branch ref, PR metadata or workflow was modified in this pass. No CI workflow was triggered and no Apps Script runtime test or spreadsheet mutation was performed.
 
 PR #17 must remain Draft until the function-level additions above are integrated, exact-head CI is green, and the disposable-workbook acceptance runbook has been completed. The runtime runbook explicitly does not authorize a live correction or merge by itself.
+
+
+---
+
+## Integration implementation status — PR #17 hardening port (30 November 2026)
+
+The selected compare-preview improvements have now been applied to the existing PR #17 branch `feature/supply-correction-dev-port`. This was a selective function-level port; neither `dev` source nor the original compare-preview branch was modified.
+
+### 1. Applied commits
+
+| Commit | Change |
+|---|---|
+| `7d8d57fa146df3c9a635d22a9f9bad73ecacf237` | Order FIFO projection read-back helper, three persistence checkpoints and regression test |
+| `887cd36a232f7337b717d91da566497929638c43` | OperationExecutor lock boundary, durable operation reread, duplicate identity guards and locked recovery |
+| `0ec9e3e2857247d3d8a9b558adf18c62426e048c` | Three executor/recovery regression tests; extended stale recovery test with duplicate idempotency case; preserved port-only runtime prerequisite test |
+| `aa2b66bd196147848046bc998779ec6acc7b130e` | C-06 release-request-aware marker predicate adapted into `runtime/probes/active/DI3_C06_LOCK_CONTENTION_PROBE.gs` |
+| `2354324850b7a9df62b8ffc857c308b4a2942a7a` | C-06 marker and nested ScriptLock/flush/error-release regression tests |
+| `fd77d6edbb40644188f174ae2f4719a5a43a9c1f` | Added SC-only test runner with six unique Supply Correction suites |
+| `556fd67129818f5e1b8db66d0446589e7388e3da` | Quality Gates now invokes SC-only runner; existing core, historical and workspace runners and branch filters retained |
+| `00b99280ec77bd498e84fcfb74903070ebc9d5bf` | Updated implementation-spec branch provenance |
+| `d99b6bef3cf25bf4c3e6ccc68741d0bdf60e5a30` | Updated ORDER_RETURN design branch provenance; current PR head |
+
+The executor source was taken from the compare-preview implementation because its function inventory is a strict superset of the port version; the port-specific Supply Correction test was preserved rather than replacing the entire test file. The C-06 code was adapted to the active probe path rather than adding the old root-level probe.
+
+### 2. Exact-head CI result
+
+PR #17 is still OPEN / DRAFT on `dev`. Current PR head: `d99b6bef3cf25bf4c3e6ccc68741d0bdf60e5a30`. Changed files: 39; commits: 55.
+
+All three GitHub Actions workflows completed successfully on that exact HEAD:
+
+- [Apps Script Quality Gates — run 46482705646](https://github.com/brusvv/dots_inventory-/actions/runs/46482705646) — PASS.
+- [Release Pipeline checks — run 46482705661](https://github.com/brusvv/dots_inventory-/actions/runs/46482705661) — PASS.
+- [Package Dots Inventory v4 — run 46482705985](https://github.com/brusvv/dots_inventory-/actions/runs/46482705985) — PASS.
+
+Quality Gates job `source-and-regression-tests` completed all steps successfully. Selected exact output:
+- Apps Script syntax: **75 .gs files PASS**.
+- Order domain: **27/27 PASS**.
+- Supply Correction-only runner: **137/137 PASS**:
+  - source audit 15;
+  - relations 16;
+  - FIFO preview 7;
+  - FIFO integration 32;
+  - execution core 47;
+  - pack variants 20.
+- System Safety UX: **42/42 PASS**.
+- Historical supply: 12/12; catalog/order UX: 19/19; warehouse dashboard: 11/11; finance schema: 4/4.
+- The existing core, FIFO, snapshot auditor, historical batch and Supply Workspace suites also passed in the same job.
+
+The new SC-only runner is now the CI entry point, so the five previously duplicated suite calls have been removed from the aggregate workflow. `run_supply_domain_tests.js` remains available as a local all-in-one runner.
+
+### 3. Remaining release gates
+
+Source CI is now green for the exact PR head, but this is not runtime acceptance.
+
+Still required on a restored disposable workbook and separate Apps Script project:
+1. Run the C-06 two-session lock contention probe and record both session outputs.
+2. Run the SC-01–SC-04 runtime acceptance sequence, beginning with read-only preview.
+3. Inject failures at the documented SC-04 and F-06 persistence boundaries; verify recovery, FIFO/lot/allocation fingerprints, financial projections and audit journals.
+4. Test supported ORDER_RETURN correction/revaluation cases. The production guard that blocks affected committed returns remains in place until the runtime gate passes.
+5. Keep repeated correction of the same supply blocked until correction-chain hydration and its acceptance are implemented.
+
+No live workbook was accessed or mutated. No supply correction was executed. PR #17 remains Draft and has not been merged.
