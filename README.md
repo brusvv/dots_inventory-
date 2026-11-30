@@ -1,9 +1,21 @@
 # Dots Inventory v4 — RC9
 
-**Repository branch:** `feature/github-preview-releases`  
+**Integration branch:** `dev` · **Stable branch:** `main`  
 **Handoff:** [PROJECT_CONTEXT_FOR_NEW_CHAT.md](PROJECT_CONTEXT_FOR_NEW_CHAT.md)  
 **Current roadmap/status:** [docs/01_project/ROADMAP_AND_STATUS.md](docs/01_project/ROADMAP_AND_STATUS.md)  
 **Executable acceptance checklist:** [docs/01_project/RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)
+
+## Branch and release guides
+
+- [Branch workflow](docs/04_platform/GIT_BRANCH_WORKFLOW.md) — create task branches, work safely, open/review/merge PRs and clean up branches.
+- [Main admission policy](docs/04_platform/MAIN_BRANCH_ADMISSION_POLICY.md) — what may enter the stable branch and mandatory release gates.
+- [Preview release policy](docs/04_platform/PREVIEW_RELEASE_POLICY.md) — what belongs in Preview, how to prepare a release candidate and publish/accept it.
+- [Old branch audit and migration](docs/06_history/BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md) — inspect historical branches and selectively move useful work into `dev`.
+- [Documentation index](docs/README.md) — navigation to all project documentation sections.
+- [Runtime acceptance](docs/04_platform/runtime/INSTALLATION_AND_RUNTIME_ACCEPTANCE.md) · [Runtime probes](docs/04_platform/runtime/RUNTIME_PROBES.md) — safe test environment and probe classification.
+- [GitHub release pipeline](docs/04_platform/github_updater/GITHUB_RELEASE_PIPELINE.md) · [Updater startup](docs/04_platform/github_updater/GITHUB_UPDATER_STARTUP.md) · [Updater runtime acceptance](docs/04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md) · [Source backup retention](docs/04_platform/github_updater/GITHUB_SOURCE_BACKUP_RETENTION.md).
+- [Test lifecycle and status](docs/05_quality/TEST_LIFECYCLE_AND_STATUS.md) — lifecycle labels and evidence states.
+
 
 Dots Inventory is a Google Sheets + Google Apps Script application for product catalogue, purchasing/supplies, stock, FIFO costing, orders, returns and finance. This repository is the source snapshot for current v4 / RC9 work. Inspect `src/apps_script/` before making changes.
 
