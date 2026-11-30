@@ -552,3 +552,53 @@ The current PR #17 changed-file list includes the port branch's 35 files. It doe
 - Complete disposable Apps Script/workbook runtime acceptance before closing the Draft gate or merging mutation-capable Supply Correction code.
 
 No PR metadata, branch ref or source file was modified during this PR discovery.
+
+
+---
+
+## Probe-path and shared receiving/period-guard correction
+
+A final path-aware check corrected two details in the earlier C-06 and SupplyReceiving summaries.
+
+### 1. C-06 probe is already in dev, under the active probe lifecycle folder
+
+The current dev probe is:
+
+`runtime/probes/active/DI3_C06_LOCK_CONTENTION_PROBE.gs`
+
+Blob SHA: `f2dd1d5a0f95406afa24d1898fc47e52f51fddfc`.
+
+It already writes `release_requested_at_ms` in Session A's `finally` block, but Session B currently decides marker activity using only the marker's age. Therefore a release-requested marker can still be misclassified as active during the short interval between writing the release request and removing the marker.
+
+The compare-preview change adds `di3TmpC06IsMarkerActive_()` and uses it from Session B. However, compare-preview stores that probe at the older root path `runtime/probes/DI3_C06_LOCK_CONTENTION_PROBE.gs`. The current repository lifecycle uses `runtime/probes/active/`.
+
+**Correct port:** transplant the helper and call site into the existing dev file at `runtime/probes/active/DI3_C06_LOCK_CONTENTION_PROBE.gs`. Do not add a second root-level probe or move the active probe back to the old layout. Preserve the active probe's current documentation and safety contract.
+
+### 2. F-14 test coverage: distinguish the three layers
+
+- Current dev already has a structural test for the two-session ScriptLock probe and its no-business-data-touch boundary.
+- Current dev does **not** contain the compare-preview test named `F-14 ScriptLock helper serializes nested work, flushes before release and releases after errors`. That deterministic test is an additional regression candidate; the underlying `di3WithLock_()` implementation is already part of the current code path.
+- Compare-preview also adds five deterministic tests for `di3TmpC06IsMarkerActive_()`; these belong with the active-probe path correction above.
+
+The earlier phrase suggesting that nested-lock behavior was already tested in dev was too broad. Only the two-session probe structural test was confirmed in dev.
+
+### 3. SupplyReceiving and PeriodGuard shared additions already carried by PR #17
+
+The current port branch `12_DI3_SupplyReceiving.gs` includes both port-specific guards and retry-safe register refresh behavior:
+
+- `di3SupplyStatusHistoryEventMatches_()` and `di3ValidateSupplyReceiptLineIdentities_()` are port-only additions.
+- The retry-safe register refresh logic is present in port and compare-preview: preserve the first row for a duplicate `supply_id` while a retry may see old and new rows, write the complete target projection before clearing stale trailing rows, then clear the stale tail. This behavior is absent from the inspected dev snapshot.
+- Both feature branches also include `SUPPLY_CORRECTION` in batch recovery and expose the correction recovery result.
+- Both feature branches add `SUPPLY_CORRECTION` to PeriodGuard's blocking operation types via `di3GetPeriodCloseBlockingOperationTypes_()`; current dev lacks this helper/type.
+
+Thus PR #17 already carries these shared changes. They should not be re-ported from compare-preview. Keep them in the PR #17 integration review and preserve the port-only identity/history checks alongside them.
+
+### 4. Corrected C-06 and F-14 disposition
+
+| Item | Current dev | Feature addition | Disposition |
+|---|---|---|---|
+| Two-session probe concept and structural test | Present | Existing base | KEEP |
+| Active C-06 probe | Present under `runtime/probes/active/`, but has age-only marker test | Compare-preview adds release-request-aware predicate | PORT into existing active path |
+| Deterministic marker predicate cases | Absent | 5 tests in compare-preview | PORT |
+| Nested lock/flush/error-release regression | Not found in dev | 1 test in compare-preview | PORT test; preserve current lock implementation unless source diff shows otherwise |
+| Batch recovery of `SUPPLY_CORRECTION` | Absent | Shared in port and compare-preview | Already included in PR #17 |
