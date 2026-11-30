@@ -121,3 +121,8 @@ The complete quality-gate run passed: [GitHub Actions run 46517229825](https://g
 ## 7. Safety boundary
 
 This is a repository/source-package audit only. No `.gs` module was moved or deleted, no installation ZIP was altered manually, no live Apps Script project was changed, and no spreadsheet/runtime probe was executed.
+
+
+## A1 implementation follow-up
+
+The source-role split is now reflected in the candidate builder and installation package on `feature/apps-script-modular-architecture`: only the 35 application candidates enter `Apps_Script/`; 12 Apps Script tests are placed under `QA_Tools/Apps_Script_Tests/`; the D-09 fixture is placed under `Runtime_Probes/Installer_Fixtures/`. See [A1_BUILDER_IMPLEMENTATION.md](./A1_BUILDER_IMPLEMENTATION.md). Runtime acceptance of the single-file candidate remains open.
