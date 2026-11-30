@@ -1640,6 +1640,14 @@ function di3SetFifoLedgerSequenceCursor_(sequence) {
   sequence = Number(sequence);
   if (!Number.isSafeInteger(sequence) || sequence < 0) throw new Error("Некорректный fifo_ledger_sequence_cursor.");
   di3SetAppMetaValue_("fifo_ledger_sequence_cursor", sequence);
+  // The cursor controls which immutable ledger events the next incremental
+  // replay will read. Advancing it is therefore a commit boundary, not a
+  // best-effort cache write.
+  var verified = di3GetAppMetaValue_("fifo_ledger_sequence_cursor");
+  if (Number(verified) !== sequence || !Number.isSafeInteger(Number(verified))) {
+    throw di3FifoReplayIntegrityError_("Не удалось подтвердить сохранение fifo_ledger_sequence_cursor: ожидалось " +
+      sequence + ", прочитано " + String(verified) + ".");
+  }
 }
 
 function di3BuildFifoProductStateRows_(productIds, ledgerRows, lotRows) {
