@@ -115,7 +115,7 @@ function buildBundle(options = {}) {
     throw new Error("Top-level initializer dependency cycle detected");
   }
 
-  const actualDependencies = new Set(ast.topLevelInitialization.references.map(item => item.fromFile + "->" + item.toFile));
+  const actualDependencies = new Set(ast.topLevelInitialization.references.map(item => item.toFile + "->" + item.fromFile));
   const declaredDependencies = new Set((manifest.initializerDependencies || []).map(item => item.before + "->" + item.after));
   const undeclared = [...actualDependencies].filter(edge => !declaredDependencies.has(edge));
   const stale = [...declaredDependencies].filter(edge => !actualDependencies.has(edge));
