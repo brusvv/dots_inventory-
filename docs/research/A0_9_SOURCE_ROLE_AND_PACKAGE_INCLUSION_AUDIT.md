@@ -8,6 +8,8 @@ Status: source roles and package inclusion statically verified; relocation and p
 
 ## 1. Verified source-role split
 
+Earlier A0 runs were executed before the D-09 role was classified separately. A0.9 reattributes that one file from the non-test/application bucket to the runtime-probe bucket; it does not change source contents, total file counts, or the observed dependency/SCC results.
+
 The 48 files under `src/apps_script` are not all production application modules:
 
 | Role | Count | Identification |
