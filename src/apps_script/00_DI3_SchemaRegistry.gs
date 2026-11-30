@@ -387,6 +387,16 @@ function di3UpgradeStockLotsSchema_() {
 }
 
 /** Add planning dates to the known 18-column Supplies schema without moving existing data. */
+function di3PreflightHasBodyValues_(sheet, startColumn, width) {
+  var lastRow = sheet.getLastRow();
+  var available = Math.min(width, sheet.getMaxColumns() - startColumn + 1);
+  if (lastRow < 2 || available <= 0) return false;
+  var values = sheet.getRange(2, startColumn, lastRow - 1, available).getValues();
+  return values.some(function (row) {
+    return row.some(function (value) { return value !== "" && value != null; });
+  });
+}
+
 function di3UpgradeSupplyPlanningDatesSchema_() {
   var sheet = di3GetSpreadsheet_().getSheetByName("V3_Supplies");
   if (!sheet || sheet.getLastRow() === 0) return { upgraded: false, reason: "SHEET_NOT_CREATED_OR_EMPTY" };
