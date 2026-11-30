@@ -160,7 +160,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       if (ts.isNoSubstitutionTemplateLiteral(node) || ts.isStringLiteral(node)) {
         const raw = node.text;
         if (raw.includes("google.script.run")) {
-          const scriptBlocks = [...raw.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          const scriptBlocks = [...raw.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
           for (let scriptIndex = 0; scriptIndex < scriptBlocks.length; scriptIndex++) {
             const scriptSource = ts.createSourceFile(
               file.path + "#inline-script-" + scriptIndex,
