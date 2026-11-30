@@ -617,6 +617,22 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     }
   });
 
+  test("incremental FIFO forces product replay for same-time tail events after a corrected replacement watermark", function () {
+    var date = new Date("2026-01-02T09:00:00Z");
+    var correctedLastLot = lot("LOT-REPLACEMENT", "P1", "ZZZ-REPLACEMENT", 5, 8, date, date);
+    correctedLastLot._di3FifoOrderLotId = "AAA-SOURCE-LOT";
+    correctedLastLot[13] = 5;
+    var sameTimeTailLedger = ledger("MMM-LATER", "P1", 1, date, date);
+    var sameTimeTailLot = lot("LOT-LATER", "P1", "MMM-LATER", 1, 9, date, date);
+    var state = [["P1", date, date, "ZZZ-REPLACEMENT", 1, 1]];
+    var plan = di3BuildFifoTailPlanForProduct_(
+      "P1", [sameTimeTailLedger], [detail("MMM-LATER", "IN")],
+      [correctedLastLot, sameTimeTailLot], [], state
+    );
+    equal(plan.mode, "PRODUCT_REPLAY_REQUIRED");
+    equal(plan.reason, "CORRECTION_TIE_BREAK_WATERMARK");
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction FIFO integration tests failed: " + JSON.stringify(failed));
   return report;
