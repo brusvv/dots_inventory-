@@ -454,11 +454,19 @@ function di3ResolveStaleOperationAttempts_(operationTypes, nowValue) {
   var policy = di3GetOperationRecoveryPolicy_();
   var operations = di3ReadTableValues_("Operations");
   var operationRowsById = Object.create(null);
+  var operationRowsByIdempotencyKey = Object.create(null);
   operations.forEach(function (row, index) {
     var id = String(row[0] || "");
-    if (!id) return;
-    if (!operationRowsById[id]) operationRowsById[id] = [];
-    operationRowsById[id].push({ row_number: index + 2, values: row });
+    var idempotencyKey = String(row[1] || "");
+    var record = { row_number: index + 2, values: row };
+    if (id) {
+      if (!operationRowsById[id]) operationRowsById[id] = [];
+      operationRowsById[id].push(record);
+    }
+    if (idempotencyKey) {
+      if (!operationRowsByIdempotencyKey[idempotencyKey]) operationRowsByIdempotencyKey[idempotencyKey] = [];
+      operationRowsByIdempotencyKey[idempotencyKey].push(record);
+    }
   });
 
   var attemptRows = di3ReadTableValues_("OperationAttempts");
@@ -499,6 +507,15 @@ function di3ResolveStaleOperationAttempts_(operationTypes, nowValue) {
     if (operationMatches.length !== 1) {
       waiting.push({ operation_id: operationId, attempt_ids: pendingAttempts.map(function (x) { return String(x.values[0] || ""); }),
         reason: operationMatches.length ? "DUPLICATE_OPERATION_ID" : "ORPHAN_OPERATION_ATTEMPT" });
+      return;
+    }
+    var operationIdempotencyKey = String(operationMatches[0].values[1] || "");
+    var idempotencyMatches = operationIdempotencyKey
+      ? (operationRowsByIdempotencyKey[operationIdempotencyKey] || []) : [];
+    if (!operationIdempotencyKey || idempotencyMatches.length !== 1 ||
+        String(idempotencyMatches[0].values[0] || "") !== operationId) {
+      waiting.push({ operation_id: operationId, attempt_ids: pendingAttempts.map(function (x) { return String(x.values[0] || ""); }),
+        reason: operationIdempotencyKey ? "DUPLICATE_IDEMPOTENCY_KEY" : "MISSING_IDEMPOTENCY_KEY" });
       return;
     }
     if (duplicateAttemptIds[operationId]) {
@@ -581,6 +598,34 @@ function di3FormatOperationError_(error) {
 }
 
 function di3ExecutePreparedOperation_(operationRecord) {
+  if (!operationRecord || !operationRecord.values) throw new Error("Не передана запись операции для исполнения.");
+  var requestedOperationId = String(operationRecord.values[0] || "");
+  if (!requestedOperationId) throw new Error("Нельзя исполнить операцию без operation_id.");
+
+  // The executor is a public mutation boundary: acquire ScriptLock even when a
+  // caller forgot to do so, then discard any stale caller snapshot and resolve
+  // the unique durable operation and idempotency identities under the lock.
+  return di3WithLock_(function () {
+    var operationMatches = di3ReadRowsByColumnValues_("Operations", 0, [requestedOperationId]);
+    if (!operationMatches || operationMatches.length !== 1) {
+      throw new Error("Исполнение заблокировано: для operation_id " + requestedOperationId +
+        " найдено строк Operations: " + (operationMatches ? operationMatches.length : 0) + ". Требуется ровно одна запись.");
+    }
+    var latestRecord = operationMatches[0];
+    var latestValues = latestRecord.values || latestRecord;
+    var idempotencyKey = String(latestValues[1] || "");
+    if (!idempotencyKey) throw new Error("Исполнение заблокировано: у операции отсутствует idempotency_key.");
+    var idempotencyMatches = di3ReadRowsByColumnValues_("Operations", 1, [idempotencyKey]);
+    if (!idempotencyMatches || idempotencyMatches.length !== 1 ||
+        String((idempotencyMatches[0].values || idempotencyMatches[0])[0] || "") !== requestedOperationId) {
+      throw new Error("Исполнение заблокировано: idempotency_key операции " + requestedOperationId +
+        " не уникален в Operations (найдено строк: " + (idempotencyMatches ? idempotencyMatches.length : 0) + ").");
+    }
+    return di3ExecutePreparedOperationLocked_(di3BuildOperationRecord_(latestRecord.row_number, latestValues));
+  });
+}
+
+function di3ExecutePreparedOperationLocked_(operationRecord) {
   if (!operationRecord || !operationRecord.values) throw new Error("Не передана запись операции для исполнения.");
   var operationId = String(operationRecord.values[0] || "");
   var operationType = String(operationRecord.values[2] || "");
@@ -703,6 +748,12 @@ function di3MarkOperationErrorDisposition_(error, disposition) {
 }
 
 function di3RecoverPreparedOperations_(operationTypes) {
+  return di3WithLock_(function () {
+    return di3RecoverPreparedOperationsLocked_(operationTypes);
+  });
+}
+
+function di3RecoverPreparedOperationsLocked_(operationTypes) {
   var allowed = {};
   (operationTypes || []).forEach(function (type) { allowed[String(type)] = true; });
   var staleReport = di3ResolveStaleOperationAttempts_(operationTypes, new Date());
@@ -710,12 +761,31 @@ function di3RecoverPreparedOperations_(operationTypes) {
   var attemptStats = di3GetOperationAttemptStats_();
   var incompleteByOperation = Object.create(null);
   attemptStats.incomplete.forEach(function (item) { incompleteByOperation[item.operation_id] = item; });
+  var operationIdCounts = Object.create(null);
+  var idempotencyKeyCounts = Object.create(null);
+  rows.forEach(function (row) {
+    var id = String(row[0] || "");
+    var key = String(row[1] || "");
+    if (id) operationIdCounts[id] = (operationIdCounts[id] || 0) + 1;
+    if (key) idempotencyKeyCounts[key] = (idempotencyKeyCounts[key] || 0) + 1;
+  });
   var results = [];
   rows.forEach(function (row, index) {
     var operationId = String(row[0] || "");
+    var idempotencyKey = String(row[1] || "");
     var type = String(row[2] || "");
     var status = String(row[5] || "");
     if (!allowed[type] || DI3_OPERATION_PENDING_STATUSES.indexOf(status) === -1) return;
+    if (!operationId || operationIdCounts[operationId] !== 1) {
+      results.push({ operation_id: operationId, status: "BLOCKED", operation_status: status,
+        reason: operationId ? "DUPLICATE_OPERATION_ID" : "MISSING_OPERATION_ID" });
+      return;
+    }
+    if (!idempotencyKey || idempotencyKeyCounts[idempotencyKey] !== 1) {
+      results.push({ operation_id: operationId, status: "BLOCKED", operation_status: status,
+        reason: idempotencyKey ? "DUPLICATE_IDEMPOTENCY_KEY" : "MISSING_IDEMPOTENCY_KEY" });
+      return;
+    }
     if (incompleteByOperation[operationId]) {
       results.push({ operation_id: operationId, status: "WAITING_FOR_STALE_ATTEMPT",
         operation_status: status, attempt_id: incompleteByOperation[operationId].attempt_id,
