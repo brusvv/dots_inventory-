@@ -20,15 +20,16 @@ The graph does not yet include all property/member calls, computed dispatch, dyn
 
 | Metric | Result |
 |---|---:|
-| Application source files | 36 |
+| Application source files | 35 |
 | Test source files | 12 |
+| Runtime probe source files | 1 |
 | Production file-pair dependency edges | 222 |
 | Test → application file-pair edges | 26 |
 | Application → test file-pair edges | 0 |
 | Test → test file-pair edges | 0 |
 | Production SCCs with more than one file | 2 |
 
-The absence of application-to-test edges is a useful boundary result: direct application calls do not resolve to functions declared in the 12 test files. The 26 test-to-application edges are expected test dependencies.
+The absence of application-to-test and application-to-probe edges is a useful boundary result: direct application calls do not resolve to functions declared in the 12 test files. The 26 test-to-application edges are expected test dependencies. The D-09 probe has no direct application/test dependency edge in this graph.
 
 ## 3. Production strongly connected components
 
