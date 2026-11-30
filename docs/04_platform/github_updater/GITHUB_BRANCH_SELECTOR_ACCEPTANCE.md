@@ -279,7 +279,7 @@ GitHub Actions run #69: **success**; Git tree preflight/integrity fixtures: 9 te
 3. Завершить N11-C и cleanup helper только после сохранения доказательств.
 4. Отдельно пройти оставшиеся D-09 runtime-сценарии: branch movement/pinning, reset к Stable/Preview, старые/неполные updater ветки, полный Preview → verified backup → NO/YES → exact read-back.
 
-Production RC8, production Apps Script и рабочие данные не использовать. PR #10 остаётся Draft и не объединяется до отдельной приёмки.
+Production RC8, production Apps Script и рабочие данные не использовать. PR #10 закрыт без merge (проверено 2026-11-30); его описание содержит устаревшую формулировку Draft/open. Закрытие PR не означает завершение runtime acceptance: D-09 остаётся PARTIAL / NOT ACCEPTED.
 
 ## 7K. D-09-N12 — raw source credential and redirect isolation
 
