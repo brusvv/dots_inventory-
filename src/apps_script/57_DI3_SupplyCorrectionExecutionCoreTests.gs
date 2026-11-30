@@ -978,6 +978,108 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }
   });
 
+
+  test("manual quarantine release rejects duplicate operation identities", function () {
+    var originals = {
+      lock: di3WithLock_,
+      normalize: di3NormalizeText_,
+      read: di3ReadRowsByColumnValues_,
+      append: di3AppendTableRows_,
+      setStatus: di3SetOperationStatus_
+    };
+    var writes = 0;
+    try {
+      di3WithLock_ = function (callback) { return callback(); };
+      di3NormalizeText_ = function (value) { return String(value || ""); };
+      di3ReadRowsByColumnValues_ = function (table, column, keys) {
+        equal(table, "Operations"); equal(column, 0); equal(keys[0], "OP-DUP");
+        return [
+          { row_number: 2, values: ["OP-DUP", "IDEMP-1", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "QUARANTINED"] },
+          { row_number: 3, values: ["OP-DUP", "IDEMP-2", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "QUARANTINED"] }
+        ];
+      };
+      di3AppendTableRows_ = function () { writes++; };
+      di3SetOperationStatus_ = function () { writes++; };
+      throws(function () {
+        di3RequeueQuarantinedOperation("OP-DUP", "RESUME_AFTER_RECONCILIATION",
+          "Manual review completed for duplicated operation record.");
+      }, /найдено строк Operations: 2/);
+      equal(writes, 0, "ambiguous operation identity must not append audit or change status");
+    } finally {
+      di3WithLock_ = originals.lock;
+      di3NormalizeText_ = originals.normalize;
+      di3ReadRowsByColumnValues_ = originals.read;
+      di3AppendTableRows_ = originals.append;
+      di3SetOperationStatus_ = originals.setStatus;
+    }
+  });
+
+  test("manual quarantine release verifies its audit row before changing operation status", function () {
+    var originals = {
+      lock: di3WithLock_,
+      normalize: di3NormalizeText_,
+      read: di3ReadRowsByColumnValues_,
+      attempts: di3GetOperationAttemptRows_,
+      registry: di3GetOperationHandlerRegistry_,
+      verifyPayload: di3ReadVerifiedOperationPayload_,
+      actor: di3SettingsActor_,
+      uuid: di3MakeUuid_,
+      append: di3AppendTableRows_,
+      setStatus: di3SetOperationStatus_
+    };
+    var storedReview = [], persistReview = false, statusCalls = 0;
+    try {
+      di3WithLock_ = function (callback) { return callback(); };
+      di3NormalizeText_ = function (value) { return String(value || ""); };
+      di3ReadRowsByColumnValues_ = function (table, column, keys) {
+        if (table === "Operations") {
+          equal(column, 0); equal(keys[0], "OP-1");
+          return [{ row_number: 2, values: ["OP-1", "IDEMP-1", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "QUARANTINED", "HASH-1"] }];
+        }
+        equal(table, "OperationAttempts"); equal(column, 0);
+        return storedReview.length && keys.indexOf(String(storedReview[0][0])) >= 0
+          ? [{ row_number: 2, values: storedReview[0].slice() }] : [];
+      };
+      di3GetOperationAttemptRows_ = function () { return []; };
+      di3GetOperationHandlerRegistry_ = function () { return { SUPPLY_CORRECTION: function () {} }; };
+      di3ReadVerifiedOperationPayload_ = function () { return { correction_id: "CORR-1" }; };
+      di3SettingsActor_ = function () { return "actor@example.test"; };
+      di3MakeUuid_ = function () { return "REVIEW-1"; };
+      di3AppendTableRows_ = function (table, rows) {
+        equal(table, "OperationAttempts");
+        if (persistReview) storedReview.push(rows[0].slice());
+      };
+      di3SetOperationStatus_ = function () { statusCalls++; };
+
+      throws(function () {
+        di3RequeueQuarantinedOperation("OP-1", "RESUME_AFTER_RECONCILIATION",
+          "Verified ledger, details, lots, allocations and source document.");
+      }, /Не удалось однозначно подтвердить запись ручной сверки/);
+      equal(statusCalls, 0, "status must remain quarantined if the review row is not durable");
+
+      persistReview = true;
+      var result = di3RequeueQuarantinedOperation("OP-1", "RESUME_AFTER_RECONCILIATION",
+        "Verified ledger, details, lots, allocations and source document.");
+      equal(result.status, "REQUEUED");
+      equal(result.review_id, "REVIEW-1");
+      equal(statusCalls, 1);
+      equal(storedReview.length, 1);
+      equal(storedReview[0][5], "MANUAL_REOPEN");
+      equal(storedReview[0][8], "REQUEUE_REQUESTED");
+    } finally {
+      di3WithLock_ = originals.lock;
+      di3NormalizeText_ = originals.normalize;
+      di3ReadRowsByColumnValues_ = originals.read;
+      di3GetOperationAttemptRows_ = originals.attempts;
+      di3GetOperationHandlerRegistry_ = originals.registry;
+      di3ReadVerifiedOperationPayload_ = originals.verifyPayload;
+      di3SettingsActor_ = originals.actor;
+      di3MakeUuid_ = originals.uuid;
+      di3AppendTableRows_ = originals.append;
+      di3SetOperationStatus_ = originals.setStatus;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply correction execution core tests failed: " + JSON.stringify(failed));
   return report;
