@@ -467,7 +467,7 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     var saleAt = new Date("2026-01-02T11:00:00Z");
     var sourceLedger = ledger("AAA-SOURCE", "P1", 10, receiptAt, receiptAt);
     var replacementLedger = ledger("ZZZ-REPLACEMENT", "P1", 10, receiptAt, receiptAt);
-    var dispatchLedger = ["MMM-DISPATCH", "ORDER-OP", "ORDER-EVENT", "P1", "ORDER", "ORDER-1", -2,
+    var dispatchLedger = ["MMM-DISPATCH", "ORDER-OP", "ORDER-EVENT", "P1", "ORDER", "ORDER-1", -10,
       dispatchAt, dispatchAt, "", "", "", 2];
     var returnLedger = ["RETURN-MOVE", "RETURN-OP", "RETURN-EVENT", "P1", "ORDER_RETURN", "ORDER-1", 2,
       returnAt, returnAt, "", "", "", 3];
@@ -475,7 +475,7 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
       saleAt, saleAt, "", "", "", 4];
     var sourceLot = lot("SOURCE-LOT", "P1", "AAA-SOURCE", 10, 10, receiptAt, receiptAt);
     var replacementLot = lot("REPLACEMENT-LOT", "P1", "ZZZ-REPLACEMENT", 10, 5, receiptAt, receiptAt);
-    var returnLot = lot("RETURN-LOT", "P1", "RETURN-MOVE", 2, 10, returnAt, returnAt);
+    var returnLot = lot("RETURN-LOT", "P1", "RETURN-MOVE", 10, 10, returnAt, returnAt);
     returnLot[3] = "ORDER_RETURN";
     returnLot[4] = "ORDER-1";
     var dispatchDetail = ["MMM-DISPATCH", "MOV-DISPATCH", "OUT", "ORDER_DISPATCH", "", "", "KNOWN", "", "", "", "ORDER"];
@@ -487,7 +487,7 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
       return_operation_id: "RETURN-OP", order_id: "ORDER-1", order_item_id: "ITEM-1",
       movement_id: "RETURN-MOVE", lot_id: "RETURN-LOT",
       original_dispatch_movement_id: "MMM-DISPATCH",
-      source_lot_id: "SOURCE-LOT", product_id: "P1", quantity: 2
+      source_lot_id: "SOURCE-LOT", product_id: "P1", quantity: 10
     }];
     var sourceBefore = JSON.stringify({
       ledger: [sourceLedger, replacementLedger, dispatchLedger, returnLedger, saleLedger],
@@ -502,7 +502,7 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     );
     equal(candidate.replay.allocations.length, 2);
     equal(candidate.return_lot_revaluations.length, 1);
-    equal(candidate.return_lot_revaluations[0].total_cost_minor, 1000);
+    equal(candidate.return_lot_revaluations[0].total_cost_minor, 5000);
     equal(candidate.return_lot_revaluations[0].unit_cost, 5);
     var saleAllocation = candidate.replay.allocations.filter(function (row) {
       return row.movement_id === "SALE-MOVE";
