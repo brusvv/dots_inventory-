@@ -23,9 +23,14 @@ function di3RunSystemSafetyUxUnitTests() {
   });
   test("recovery confirmation explains eligible, waiting, unsupported and quarantined operations", function () {
     var source = di3BuildRecoverPendingOperationsConfirmationText_.toString();
-    ["PREPARED/RETRYABLE", "eligible", "handler_available", "retry_ready", "unsupported", "quarantined", "движения склада", "idempotency"].forEach(function (fragment) {
+    ["PREPARED/RETRYABLE", "eligible", "handler_available", "retry_ready", "unsupported", "quarantined", "движения склада", "исправления поставок", "idempotency"].forEach(function (fragment) {
       includes(source, fragment);
     });
+  });
+  test("batch recovery resumes SUPPLY_CORRECTION and returns its recovery report", function () {
+    var source = di3RecoverAllPendingOperations.toString();
+    includes(source, 'di3RecoverPreparedOperations_(["SUPPLY_CORRECTION"])');
+    includes(source, "supply_corrections: supplyCorrections");
   });
   test("recovery counts only registered and currently eligible operations as ready", function () {
     var source = di3BuildRecoverPendingOperationsConfirmationText_.toString();
