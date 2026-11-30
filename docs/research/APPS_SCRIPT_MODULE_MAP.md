@@ -272,3 +272,8 @@ Generate a function-level map with:
 - cycles and layer-boundary violations.
 
 Only then finalize the split of mixed files and create extraction tasks.
+
+
+### A1 extraction note
+
+`00_DI3_TimeZoneDiagnostics.gs` is the first extracted presentation/platform adapter. It owns the read-only timezone preflight and menu-facing timezone report; `00_DI3_AppConfig.gs` retains the shared configuration and timezone accessors. See [A1 builder implementation](./A1_BUILDER_IMPLEMENTATION.md).
