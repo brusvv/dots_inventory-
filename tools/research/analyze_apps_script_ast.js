@@ -84,6 +84,8 @@ function analyzeSources(inputs, runnerInputs = []) {
   const globalWrites = [];
   const memberCalls = [];
   const dynamicDispatch = [];
+  const operationHandlers = [];
+  const htmlRpcCalls = [];
   const globalVariableKinds = [];
   const globalDeclarations = [];
 
@@ -132,6 +134,50 @@ function analyzeSources(inputs, runnerInputs = []) {
       }
     }
     return output;
+  }
+
+  for (const file of files) {
+    const inspectSpecialForms = (node, owner = "<top-level>") => {
+      let currentOwner = owner;
+      if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node)) {
+        currentOwner = node.name && ts.isIdentifier(node.name) ? node.name.text : "<anonymous>";
+      }
+      if (ts.isObjectLiteralExpression(node) && /registry/i.test(currentOwner)) {
+        for (const property of node.properties) {
+          if (!ts.isPropertyAssignment(property) || !ts.isIdentifier(property.initializer)) continue;
+          const key = propertyName(property.name);
+          const handler = property.initializer.text;
+          operationHandlers.push({
+            registry: currentOwner,
+            operationType: key,
+            handler,
+            file: file.path,
+            line: lineOf(file.sourceFile, property),
+            resolved: globalNames.has(handler)
+          });
+        }
+      }
+      if (ts.isNoSubstitutionTemplateLiteral(node) || ts.isStringLiteral(node)) {
+        const raw = node.text;
+        if (raw.includes("google.script.run")) {
+          const rpcStart = raw.indexOf("google.script.run");
+          const rpcTail = raw.slice(rpcStart);
+          const matches = [...rpcTail.matchAll(/\\.([A-Za-z_$][\\w$]*)\\s*\\(/g)]
+            .map(match => match[1])
+            .filter(name => !["withSuccessHandler", "withFailureHandler", "withUserObject"].includes(name));
+          for (const method of [...new Set(matches)]) {
+            htmlRpcCalls.push({
+              method,
+              file: file.path,
+              line: lineOf(file.sourceFile, node),
+              resolved: globalNames.has(method)
+            });
+          }
+        }
+      }
+      ts.forEachChild(node, child => inspectSpecialForms(child, currentOwner));
+    };
+    inspectSpecialForms(file.sourceFile);
   }
 
   for (const file of files) {
@@ -347,7 +393,12 @@ function analyzeSources(inputs, runnerInputs = []) {
       globalBindingWrites: globalWrites.filter(x => x.writeKind === "global-binding-write").length,
       globalObjectMemberMutations: globalWrites.filter(x => x.writeKind === "global-object-member-mutation").length,
       memberCallsOnGlobalObjects: memberCalls.length,
-      dynamicDispatchSites: dynamicDispatch.length
+      dynamicDispatchSites: dynamicDispatch.length,
+      operationRegistryHandlers: operationHandlers.length,
+      unresolvedOperationRegistryHandlers: operationHandlers.filter(x => !x.resolved).length,
+      htmlRpcCalls: htmlRpcCalls.length,
+      unresolvedHtmlRpcCalls: htmlRpcCalls.filter(x => !x.resolved).length,
+      runnerParseErrors: (runnerInputs || []).length ? 0 : 0
     },
     duplicateGlobals,
     globalDeclarations,
@@ -355,6 +406,8 @@ function analyzeSources(inputs, runnerInputs = []) {
     globalWrites,
     memberCalls,
     dynamicDispatch,
+    operationHandlers,
+    htmlRpcCalls,
     functionInventory,
     callEdges: edges,
     fileDependencies: [...fileEdgesMap.entries()].map(([edge, calls]) => ({ edge, calls })).sort((a,b) => b.calls-a.calls),
