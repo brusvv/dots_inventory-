@@ -3,6 +3,8 @@ name: Package Dots Inventory v4 installation bundle
 on:
   push:
     branches:
+      - dev
+      - main
       - feature/github-preview-releases
       - feature/order-product-lifecycle-audit
       - feature/order-product-lifecycle-compare-preview
@@ -15,7 +17,7 @@ on:
       - ".github/workflows/package-installation.yml"
   pull_request:
     branches:
-      - feature/github-runtime-acceptance
+      - dev
       - main
     paths:
       - "src/apps_script/**"
@@ -45,6 +47,8 @@ jobs:
           SOURCE_COMMIT: ${{ github.sha }}
         run: node tools/build_project_docs.js
       - name: Assemble installation bundle
+        env:
+          SOURCE_BRANCH: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
@@ -91,7 +95,7 @@ jobs:
           - Кодовые CI-тесты не заменяют runtime-приёмку в Google Sheets.
           
           Конфигурация часового пояса в исходниках: Europe/Moscow.
-          Текущая ветка: feature/github-preview-releases.
+          Текущая ветка: ${SOURCE_BRANCH}.
           EOF
           find "$ROOT" -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > "$ROOT/SHA256SUMS.txt"
           zip -qr "DotsInventory_v4_install.zip" "$ROOT"
