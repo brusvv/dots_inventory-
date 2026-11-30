@@ -327,3 +327,23 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 | Date | Target | Source/test state | Result | Evidence |
 |---|---|---|---|---|
 | 2026-11-28 | GitHub source branch | `57327687990979594ed69aa7ee88cb7f6b132738` | PASS — Release Pipeline, Apps Script quality gates, package build; includes rollback backup reread after YES and unavailable-backup fail-closed test | [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46084515885), [Quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46084515883), [Package](https://github.com/brusvv/dots_inventory-/actions/runs/46084515887) |
+
+
+## SUPPLY_CORRECTION — selective source transplant (2026-11-30)
+
+- [x] Keep the current lifecycle/Preview branch; do not create a new branch or merge the divergent PR #11 branch.
+- [x] Preserve module 47 (GitHub install lifecycle probe); place correction modules in 48–61.
+- [x] Port SC-01 source audit, SC-02 append-only relation journal, SC-03 candidate FIFO preview/effective stream, and SC-04 staged operation source.
+- [x] Add schema, operation-handler, pending-operation, FIFO replay and stock-view integration points.
+- [x] Add a read-only correction preview product index that does not allocate public product codes.
+- [x] Add a dedicated supply-domain regression runner and include it in quality gates.
+- [ ] Verify quality gates and release/package pipeline on the exact current branch HEAD.
+- [ ] Review exact source diff against the current main baseline; remove unrelated legacy-branch changes.
+- [ ] Run SC-01 source audit on a restored disposable workbook.
+- [ ] Run SC-02/SC-03 relation and candidate FIFO cases on disposable fixtures.
+- [ ] Run SC-04 all-sheet read-only preview probe and verify workbook unchanged.
+- [ ] Obtain separate explicit approval before any mutating correction or failure-injection test.
+- [ ] Complete SC-04 recovery/failure-point acceptance and financial/order reconciliation.
+- [ ] Add and runtime-accept a user-facing correction menu/dialog only after the source/runtime gates above.
+
+**Current gate:** source port is present; CI and Apps Script runtime acceptance are not yet verified. The mutating API is not in the menu. No correction has been executed.
