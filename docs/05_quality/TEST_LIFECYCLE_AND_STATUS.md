@@ -15,11 +15,15 @@ A test can be ACTIVE and still have a last result of FAIL or NOT_RUN. A test can
 | Lifecycle | Meaning | May be used as a current gate? |
 |---|---|---|
 | `ACTIVE` | Maintained, aligned with the current source contract, and intended for routine regression/acceptance. | Yes, within its stated scope. |
-| `REVIEW_REQUIRED` | Existing test/probe may still be useful, but its assumptions, expected schema, APIs or safety instructions need revalidation. | No, not until reviewed and reclassified. |
+| `NEEDS_REFACTOR` | The test has continuing value, but its implementation or assumptions must be updated before it can validate the current source. | No, until refactored and revalidated. |
+| `REVIEW_REQUIRED` | Its future value or correct classification is not yet established; inspect before deciding whether to refactor, keep as legacy, retire or discard. | No. |
+| `LEGACY` | Intentionally retained to validate a still-supported older release/schema or a compatibility path. | Only for that explicitly named legacy target, never as an RC9 gate. |
 | `DEPRECATED` | A named replacement exists; this test should no longer be used for new validation. | No. Keep only for migration/traceability until removed. |
 | `RETIRED` | No longer part of supported validation; retained only as historical evidence or archived source. | No. |
 
-Do not use “completed” or “executed” to mean obsolete. In Russian, use “выполнен” for a run, “устарел / выведен из эксплуатации” for lifecycle, and “актуальный” for ACTIVE.
+Use `NEEDS_REFACTOR` when the test is known to be worth preserving and updating; use `REVIEW_REQUIRED` when its future is not yet decided. `LEGACY` is not a synonym for obsolete: it is reserved for tests that still serve an explicit older-version support or compatibility purpose. Do not use “completed” or “executed” to mean obsolete. In Russian, use “выполнен” for a run, “устарел / выведен из эксплуатации” for lifecycle, and “актуальный” for ACTIVE.
+
+`DISCARD` is a deletion decision, not a storage folder or normal lifecycle. Use it only after checking references, CI/workflow usage, replacement coverage and historical value. Record the reason, then delete the file; do not accumulate a permanent `discard/` junk drawer. `RETIRED` is the right place when historical value remains.
 
 ## Execution-result labels
 
@@ -77,16 +81,16 @@ Runtime probes are temporary diagnostic assets, not production modules. Read [RU
 
 | Probe | Lifecycle | Safety / reason |
 |---|---|---|
-| `DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs` | `ACTIVE` | Read-only inspection once installed, but adding/removing the temporary file is a project source write. Use only on an approved disposable target. Paired with the active snapshot auditor tests. |
-| `DI3_C06_LOCK_CONTENTION_PROBE.gs` | `ACTIVE` | Controlled two-execution ScriptLock probe; runtime acceptance remains a separate pending gate. Test copy only. |
-| `DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs` | `ACTIVE` | Read-only/in-memory money rounding vectors; verify against current Money Core before each planned acceptance batch. |
-| `DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs` | `REVIEW_REQUIRED` | Mutating fault injection. Header and prerequisite messages still identify an RC8 bundle; revalidate operation handlers, write boundaries and recovery expectations against current v4/RC9 before use. |
-| `DI3_C08_READ_RUNTIME_PROBE.gs` | `REVIEW_REQUIRED` | Read-only TextFinder benchmark, but its contract and comments explicitly refer to RC8 read paths. Revalidate schema keys, fallback thresholds and current repository implementation before comparing results. |
-| `DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs` | `REVIEW_REQUIRED` | Permanently cancels two test supplies and injects failures. RC8-specific preconditions and cancellation semantics must be reconciled with current supply lifecycle and RC9 scope. |
-| `DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs` | `REVIEW_REQUIRED` | Its assertions explicitly expect schema version 2 and RC8 migration keys, while current project baseline is v4. It will produce misleading results on the current baseline until rewritten. |
-| `DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs` | `REVIEW_REQUIRED` | Its header says v3/RC8 and it expects a 13-column register; current `DI3_SUPPLY_REGISTER_HEADERS` contains 14 columns. Refresh before use. |
+| [`active/DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs`](../../../../runtime/probes/active/DI3_APPS_SCRIPT_SOURCE_AUDIT_PROBE.gs) | `ACTIVE` | Read-only inspection once installed, but adding/removing the temporary file is a project source write. Use only on an approved disposable target. Paired with the active snapshot auditor tests. |
+| [`active/DI3_C06_LOCK_CONTENTION_PROBE.gs`](../../../../runtime/probes/active/DI3_C06_LOCK_CONTENTION_PROBE.gs) | `ACTIVE` | Controlled two-execution ScriptLock probe; runtime acceptance remains a separate pending gate. Test copy only. |
+| [`active/DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs`](../../../../runtime/probes/active/DI3_C10_MONEY_RANGE_RUNTIME_PROBE.gs) | `ACTIVE` | Read-only/in-memory money rounding vectors; verify against current Money Core before each planned acceptance batch. |
+| [`needs_refactor/DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs`](../../../../runtime/probes/needs_refactor/DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs) | `NEEDS_REFACTOR` | Mutating fault injection. Header and prerequisite messages still identify an RC8 bundle; revalidate operation handlers, write boundaries and recovery expectations against current v4/RC9 before use. |
+| [`needs_refactor/DI3_C08_READ_RUNTIME_PROBE.gs`](../../../../runtime/probes/needs_refactor/DI3_C08_READ_RUNTIME_PROBE.gs) | `NEEDS_REFACTOR` | Read-only TextFinder benchmark, but its contract and comments explicitly refer to RC8 read paths. Revalidate schema keys, fallback thresholds and current repository implementation before comparing results. |
+| [`needs_refactor/DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs`](../../../../runtime/probes/needs_refactor/DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs) | `NEEDS_REFACTOR` | Permanently cancels two test supplies and injects failures. RC8-specific preconditions and cancellation semantics must be reconciled with current supply lifecycle and RC9 scope. |
+| [`needs_refactor/DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs`](../../../../runtime/probes/needs_refactor/DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs) | `NEEDS_REFACTOR` | Its assertions explicitly expect schema version 2 and RC8 migration keys, while current project baseline is v4. It will produce misleading results on the current baseline until rewritten. |
+| [`needs_refactor/DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs`](../../../../runtime/probes/needs_refactor/DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs) | `NEEDS_REFACTOR` | Its header says v3/RC8 and it expects a 13-column register; current `DI3_SUPPLY_REGISTER_HEADERS` contains 14 columns. Refresh before use. |
 
-**Execution rule:** do not run a `REVIEW_REQUIRED` probe as a current RC9 acceptance test. First update it against current source, run static/syntax checks, review whether it mutates business data, then reclassify it as ACTIVE. For mutating probes, require a disposable restored workbook, a verified backup and separate explicit approval for the exact operation.
+**Execution rule:** do not run `NEEDS_REFACTOR` or `REVIEW_REQUIRED` probes as current RC9 acceptance tests. Refactor a `NEEDS_REFACTOR` probe against current source, run static/syntax checks, review whether it mutates business data, then reclassify it as ACTIVE. For `REVIEW_REQUIRED`, first decide whether it deserves refactoring, legacy retention, retirement or deletion. For mutating probes, require a disposable restored workbook, a verified backup and separate explicit approval for the exact operation.
 
 ## CI coverage note
 
