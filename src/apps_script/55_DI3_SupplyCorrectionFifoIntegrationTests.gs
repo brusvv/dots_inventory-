@@ -70,6 +70,31 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     equal(result.affected_product_ids.join(","), "P1");
   });
 
+  test("REPLACE preserves source FIFO tie-break identities without mutating persisted rows", function () {
+    var date = "2026-01-02T09:00:00Z";
+    var sourceLedger = ledger("SRC", "P1", 10, date);
+    var replacementLedger = ledger("REPL", "P1", 10, date, date);
+    var sourceLot = lot("LOT-SRC", "P1", "SRC", 10);
+    var replacementLot = lot("LOT-REPL", "P1", "REPL", 10, 10, date, date);
+    var result = snapshot([sourceLedger, replacementLedger],
+      [detail("SRC", "IN"), detail("REPL", "IN")],
+      [sourceLot, replacementLot],
+      [relation(1, "REL-1", "REPLACE", "SRC", "REPL", "P1", "P1", "OP-1")], [operation("OP-1")]);
+    equal(result.ledger_rows[0]._di3FifoOrderMovementId, "SRC");
+    equal(result.lot_rows[0]._di3FifoOrderLotId, "LOT-SRC");
+    equal(Object.prototype.hasOwnProperty.call(replacementLedger, "_di3FifoOrderMovementId"), false);
+    equal(Object.prototype.hasOwnProperty.call(replacementLot, "_di3FifoOrderLotId"), false);
+  });
+
+  test("FIFO event comparator uses original movement identity when timestamps tie", function () {
+    var date = new Date("2026-01-02T09:00:00Z");
+    var replacement = { movement_id: "AAA-NEW", fifo_order_movement_id: "ZZZ-ORIGINAL",
+      effective_at: date, recorded_at: date };
+    var other = { movement_id: "MMM-OTHER", effective_at: date, recorded_at: date };
+    equal(di3FifoEventCompare_(replacement, other) > 0, true);
+    equal(di3FifoEventCompare_(other, replacement) < 0, true);
+  });
+
   test("F-06 target lot cache zeros superseded lots after preserving them in source snapshot", function () {
     var result = di3BuildSupplyCorrectionTargetLotRemainingMap_(
       [{ lot_id: "LOT-REPL", remaining_quantity: 7 }],
