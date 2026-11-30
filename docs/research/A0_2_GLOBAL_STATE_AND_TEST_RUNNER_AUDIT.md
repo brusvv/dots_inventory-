@@ -142,7 +142,11 @@ Eleven `tools/run_*.js` runners were inspected. Nine use explicit source lists o
 - Separate test modules from the production source bundle; the current full-tree runners rely on shared global context and intentional stubbing.
 - Treat dynamic-dispatch and member-call findings as review queues, not automatic dependency edges.
 
-## 7. A0.3 follow-up checklist
+## 7. A0.3 continuation
+
+The static table/range/service inventory is recorded separately in [A0.3 — Spreadsheet access and storage-boundary audit](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md). The remaining work is to connect those call sites through local aliases and helper layers to concrete tables and use cases.
+
+## 8. A0.3 follow-up checklist
 
 - [x] Inventory mutable global declarations and direct global binding writes.
 - [x] Exclude locally shadowed names from the global-write count.
@@ -156,7 +160,7 @@ Eleven `tools/run_*.js` runners were inspected. Nine use explicit source lists o
 - [ ] Add production-vs-test dependency graph separation and architecture-layer checks.
 - [ ] Verify installed triggers and HtmlService callbacks against a disposable Apps Script project.
 
-## 8. Safety boundary
+## 9. Safety boundary
 
 This pass did not:
 - edit production `.gs` application modules;
