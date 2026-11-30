@@ -11,15 +11,18 @@ This folder records the repository analysis and the proposed deep modularization
 
 ## Documents
 
-1. [A0 function inventory and dependency audit](./A0_FUNCTION_INVENTORY_AND_DEPENDENCY_AUDIT.md) — function declarations, service footprint, entrypoint candidates, and first-pass findings.\n2. [A0 dependency graph and coupling register](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md) — responsibility-level graph, coupling hotspots, and graph completion checklist.\n3. [Repository baseline and source inventory](./APPS_SCRIPT_REPOSITORY_BASELINE.md) — branch scope, source counts, observed build/test constraints, and facts to verify.
-2. [Module map and dependency architecture](./APPS_SCRIPT_MODULE_MAP.md) — proposed target structure, file-to-domain mapping, layer boundaries, and migration cautions.
-3. [Architecture invariants](./APPS_SCRIPT_ARCHITECTURE_INVARIANTS.md) — business and technical rules that a refactor must preserve.
-4. [Modularization roadmap](./APPS_SCRIPT_MODULARIZATION_ROADMAP.md) — staged A0–A10 plan and acceptance gates.
-5. [Apps Script build specification](./APPS_SCRIPT_BUILD_SPEC.md) — source layout, deterministic bundle, test isolation, and validation strategy.
-6. [Release Manifest v2 specification](./RELEASE_MANIFEST_V2_SPEC.md) — deployment contract and updater migration requirements.
+1. [A0 function inventory and dependency audit](./A0_FUNCTION_INVENTORY_AND_DEPENDENCY_AUDIT.md) — function declarations, service footprint, entrypoint candidates, and first-pass findings.
+2. [A0 dependency graph and coupling register](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md) — responsibility-level graph, coupling hotspots, and graph completion checklist.
+3. [Repository baseline and source inventory](./APPS_SCRIPT_REPOSITORY_BASELINE.md) — branch scope, source counts, observed build/test constraints, and facts to verify.
+4. [Module map and dependency architecture](./APPS_SCRIPT_MODULE_MAP.md) — proposed target structure, file-to-domain mapping, layer boundaries, and migration cautions.
+5. [Architecture invariants](./APPS_SCRIPT_ARCHITECTURE_INVARIANTS.md) — business and technical rules that a refactor must preserve.
+6. [Modularization roadmap](./APPS_SCRIPT_MODULARIZATION_ROADMAP.md) — staged A0–A10 plan and acceptance gates.
+7. [Apps Script build specification](./APPS_SCRIPT_BUILD_SPEC.md) — source layout, deterministic bundle, test isolation, and validation strategy.
+8. [Release Manifest v2 specification](./RELEASE_MANIFEST_V2_SPEC.md) — deployment contract and updater migration requirements.
 
 Existing related research:
-- [Supply Correction port and branch retirement plan](./SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md)
+- [Supply Correction port and branch retirement plan](./SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md) — preserved as-is; do not edit in place.
+- [Cross-branch comparison and integration research](./CROSS_BRANCH_COMPARISON_AND_INTEGRATION_RESEARCH.md) — separate branch comparison record.
 
 ## Reading rules
 
