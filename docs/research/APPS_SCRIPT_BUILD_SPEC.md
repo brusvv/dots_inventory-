@@ -156,3 +156,8 @@ The snapshot auditor must compare the installed project against the deployment a
 ## A0 static dependency evidence
 
 The A0.0–A0.8 audits are indexed in [research README](./README.md). In particular, [A0.8 top-level initializer order](./A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md) identifies the two cross-file variable-initializer dependencies that a deterministic bundle must honor. The production function-call graph still has two SCCs; use an explicit legacy-compatible order during the first builder phase rather than requiring a full topological function graph before refactoring.
+
+
+## A1 implementation status
+
+The first candidate builder is implemented on `feature/apps-script-modular-architecture`. See [A1_BUILDER_IMPLEMENTATION.md](./A1_BUILDER_IMPLEMENTATION.md) for the source manifest, validation rules, CI evidence, candidate size/hash, package separation and runtime-acceptance limitations.
