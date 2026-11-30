@@ -107,7 +107,7 @@ On recovery, rebuild the same two-pass candidate from the immutable correction p
 Source integration now routes the same derived valuation through the following paths:
 
 1. `52_DI3_SupplyCorrectionFifoPreview.gs`: calculate the two-pass candidate and return the revaluation list/fingerprint.
-2. `58_DI3_SupplyCorrectionOperation.gs`: replace the blanket committed-return block with (a) a guard for nonterminal return operations and (b) candidate proof of every committed return in affected products; store the final revaluation list in the immutable correction payload.
+2. `58_DI3_SupplyCorrectionOperation.gs`: validate nonterminal return operations and persisted committed return lots, collect affected committed return lines, pass them into candidate proof, and store the final revaluation list/fingerprint in the immutable correction payload. The final wrapper guard still blocks committed affected returns until exact-head CI and disposable-workbook runtime acceptance are accepted; after that gate, candidate proof becomes the allow/deny decision.
 3. `50_DI3_SupplyCorrectionRelations.gs` / `54_DI3_SupplyCorrectionFifoIntegration.gs`: resolve correction payload revaluation overlays for the exact committed/pending correction and apply them to cloned effective lot rows.
 4. `24_DI3_IncrementalFifo.gs`: full replay, F-06 recovery and incremental product replay must receive the same effective return-lot overlay.
 5. `07_DI3_StockCore.gs`: product valuation, warehouse dashboard, inventory summary and historical FIFO valuation must use the same overlay. A read model must not report the raw stale StockLots cost while FIFO replay uses a revalued cost.
