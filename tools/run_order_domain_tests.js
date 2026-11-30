@@ -8,6 +8,7 @@ const context = vm.createContext({
   isNaN, parseInt, parseFloat
 });
 const files = [
+  "src/apps_script/00_DI3_DateCore.gs",
   "src/apps_script/00_DI3_SchemaRegistry.gs",
   "src/apps_script/02_DI3_ProductsRepository.gs",
   "src/apps_script/30_DI3_MoneyCore.gs",
