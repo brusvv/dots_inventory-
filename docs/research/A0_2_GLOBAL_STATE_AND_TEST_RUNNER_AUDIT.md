@@ -9,6 +9,8 @@ Status: static A0.2 pass completed; runtime trigger installation and actual Apps
 
 ## 1. Scope and method
 
+**Source-role correction:** the original A0.2 parser run treated all 36 non-test files as application source. A0.9 reclassified `47_DI3_GitHubInstallLifecycleProbe.gs` as a runtime probe. The underlying 48-file parse and write counts are unchanged; role-specific counts below apply the corrected 35/12/1 split.
+
 This pass extends the TypeScript Compiler API audit to cover:
 - top-level mutable bindings and assignment/update expressions;
 - lexical shadowing, to avoid counting local variables as global writes;
