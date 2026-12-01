@@ -1,0 +1,187 @@
+/**
+ * Temporary one-file installer for the Dots Inventory GitHub Updater.
+ * Add as 00_DI3_GitHubBootstrap.gs to an existing bound project and run di3GitHubBootstrap().
+ * It preserves appsscript.json and all unrelated files; it removes itself only after verified install.
+ */
+var DI3_GITHUB_BOOTSTRAP_CONFIG = Object.freeze({
+  REPOSITORY: "brusvv/dots_inventory-",
+  SOURCE_BRANCH: "feature/github-updater-menu-folder",
+  TOKEN_PROPERTY: "DI3_GITHUB_READ_TOKEN",
+  TEMP_FILE_NAME: "00_DI3_GitHubBootstrap",
+  BACKUP_PREFIX: "DotsInventory_GitHubBootstrap_Source_",
+  MAX_BACKUP_BYTES: 10000000
+});
+
+function di3GitHubBootstrap() {
+  var ui=SpreadsheetApp.getUi();
+  var prompt=ui.prompt("Dots Inventory · GitHub Bootstrap",
+    "Вставь GitHub PAT. Для публичного репозитория поле можно оставить пустым; для приватного нужен Contents: Read. Вводимый токен виден в prompt. После успешной установки он сохраняется в Script Properties.",
+    ui.Button.OK_CANCEL);
+  if(prompt.getSelectedButton()!==ui.Button.OK)return {status:"CANCELLED"};
+  var supplied=String(prompt.getResponseText()||"").trim();
+  if(supplied&&(supplied.length<20||supplied.length>512||/\s/.test(supplied))){ui.alert("GitHub Bootstrap","Некорректный формат token. Ничего не сохранено.",ui.ButtonSet.OK);return {status:"INVALID_TOKEN"};}
+  var backupUrl="",writeStarted=false,installVerified=false;
+  try{
+    if(!SpreadsheetApp.getActiveSpreadsheet())throw new Error("Запусти Bootstrap из Apps Script-проекта, привязанного к Google Sheets.");
+    var scriptId=String(ScriptApp.getScriptId()||"");
+    if(!scriptId)throw new Error("Не удалось определить Script ID.");
+    var props=PropertiesService.getScriptProperties();
+    var token=supplied||String(props.getProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY)||"");
+    var oauth=ScriptApp.getOAuthToken();
+    if(!oauth)throw new Error("Не получен OAuth token Apps Script.");
+    var source=di3GitHubBootstrapResolve_(token);
+    var initial=di3GitHubBootstrapRead_(scriptId,oauth);
+    di3GitHubBootstrapCheckProject_(initial.files);
+    var staged=di3GitHubBootstrapBuild_(initial.files,source.modules);
+    var initialFp=di3GitHubBootstrapFingerprint_(initial.files);
+    var stagedFp=di3GitHubBootstrapFingerprint_(staged.files);
+    var backup=di3GitHubBootstrapBackup_(scriptId,initial.files,source);
+    backupUrl=backup.url;
+    var message=["Ветка: "+source.branch,"Commit: "+source.commit,
+      "Файлов из bootstrapModules: "+source.modules.length,
+      "Добавлено: "+staged.added+" · обновлено: "+staged.changed,
+      "Удаление остальных файлов: нет","","Проверенная резервная копия: "+backup.url,
+      "Будут выполнены установка с read-back и отдельное удаление временного Bootstrap с повторной проверкой.",
+      "appsscript.json, остальные файлы и данные таблицы сохраняются.","Продолжить?"].join("\n");
+    if(ui.alert("GitHub Bootstrap · подтверждение",message,ui.ButtonSet.YES_NO)!==ui.Button.YES)return {status:"CANCELLED",write_performed:false,backup:backup};
+    di3GitHubBootstrapAssertBranch_(token,source.branch,source.commit);
+    var before=di3GitHubBootstrapRead_(scriptId,oauth);
+    if(di3GitHubBootstrapFingerprint_(before.files)!==initialFp)throw new Error("Проект изменился после резервного копирования. Запись отменена.");
+    writeStarted=true;
+    di3GitHubBootstrapWrite_(scriptId,oauth,staged.files);
+    var afterInstall=di3GitHubBootstrapRead_(scriptId,oauth);
+    if(di3GitHubBootstrapFingerprint_(afterInstall.files)!==stagedFp)throw new Error("Read-back после установки не совпал. Не запускай Bootstrap повторно; проверь проект и backup.");
+    installVerified=true;
+    var finalFiles=staged.files.filter(function(f){return !(f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name)===DI3_GITHUB_BOOTSTRAP_CONFIG.TEMP_FILE_NAME);});
+    if(finalFiles.length===staged.files.length)throw new Error("Временный файл Bootstrap не найден; он оставлен.");
+    var beforeRemove=di3GitHubBootstrapRead_(scriptId,oauth);
+    if(di3GitHubBootstrapFingerprint_(beforeRemove.files)!==stagedFp)throw new Error("Проект изменился после установки. Updater проверен, Bootstrap оставлен.");
+    di3GitHubBootstrapWrite_(scriptId,oauth,finalFiles);
+    var afterRemove=di3GitHubBootstrapRead_(scriptId,oauth);
+    if(di3GitHubBootstrapFingerprint_(afterRemove.files)!==di3GitHubBootstrapFingerprint_(finalFiles))throw new Error("Updater установлен, но удаление Bootstrap не прошло read-back проверку.");
+    if(supplied)props.setProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY,supplied);
+    props.setProperty("DI3_GITHUB_BOOTSTRAP_INSTALLED_COMMIT",source.commit);
+    props.setProperty("DI3_GITHUB_BOOTSTRAP_INSTALLED_BRANCH",source.branch);
+    ui.alert("GitHub Bootstrap · готово","Updater установлен и проверен.\nCommit: "+source.commit+"\nМодулей: "+source.modules.length+"\nВременный файл удалён.\nРезервная копия: "+backup.url+"\n\nОбнови таблицу и открой Dev → Обновление скриптов.",ui.ButtonSet.OK);
+    return {status:"BOOTSTRAPPED_AND_VERIFIED",write_performed:true,script_id:scriptId,commit:source.commit,module_count:source.modules.length,backup_url:backup.url,bootstrap_removed:true,token_saved:Boolean(supplied)};
+  }catch(error){
+    var msg=error&&error.message?String(error.message):"Неизвестная ошибка Bootstrap.";
+    if(backupUrl)msg+="\n\nРезервная копия: "+backupUrl;
+    msg+=writeStarted?(installVerified?"\n\nUpdater прошёл первую проверку. Не повторяй установку до проверки текущего проекта.":"\n\nРезультат записи не подтверждён. Не повторяй установку до проверки текущего проекта."):"\n\nЗапись исходников не начиналась.";
+    try{ui.alert("GitHub Bootstrap · остановлен",msg,ui.ButtonSet.OK);}catch(ignoreUi){}
+    return {status:writeStarted?"WRITE_RESULT_REQUIRES_CHECK":"BLOCKED",write_performed:writeStarted?"UNKNOWN_OR_PARTIAL":false,backup_url:backupUrl||null,error:msg};
+  }
+}
+
+function di3GitHubBootstrapResolve_(token){
+  var c=DI3_GITHUB_BOOTSTRAP_CONFIG,branchPath=c.SOURCE_BRANCH.split("/").map(encodeURIComponent).join("/");
+  var ref=di3GitHubBootstrapJson_("https://api.github.com/repos/"+c.REPOSITORY+"/git/ref/heads/"+branchPath,token);
+  var commit=String(ref&&ref.object&&ref.object.sha||"");
+  if(!/^[0-9a-f]{40}$/i.test(commit))throw new Error("GitHub не вернул полный commit SHA.");
+  var tree=di3GitHubBootstrapJson_("https://api.github.com/repos/"+c.REPOSITORY+"/git/trees/"+commit+"?recursive=1",token);
+  if(!tree||tree.truncated||!Array.isArray(tree.tree))throw new Error("Git tree отсутствует или усечён.");
+  var byPath={};tree.tree.forEach(function(e){if(e&&e.path)byPath[e.path]=e;});
+  var manifestPath="tools/build/source-manifest.json",manifestEntry=byPath[manifestPath];
+  if(!manifestEntry||manifestEntry.type!=="blob"||manifestEntry.mode!=="100644")throw new Error("В Git tree отсутствует source-manifest.json.");
+  var manifestText=di3GitHubBootstrapRaw_("https://raw.githubusercontent.com/"+c.REPOSITORY+"/"+commit+"/"+manifestPath,token);
+  di3GitHubBootstrapAssertBlob_(manifestText,manifestEntry.sha,manifestPath);
+  var manifest=JSON.parse(manifestText);
+  if(manifest.format!=="dots-inventory-apps-script-source-manifest/v1"||manifest.sourceRoot!=="src/apps_script"||!Array.isArray(manifest.bootstrapModules))throw new Error("Неподдерживаемый source manifest.");
+  var required=[
+    "src/apps_script/00_DI3_AppConfig.gs","src/apps_script/22_DI3_MenuAndFilterUtils.gs",
+    "src/apps_script/github_updater/00_DI3_GitHubStartup.gs",
+    "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs",
+    "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs",
+    "src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs",
+    "src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs",
+    "src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs",
+    "src/apps_script/github_updater/47_DI3_GitHubTokenSettings.gs",
+    "src/apps_script/github_updater/48_DI3_GitHubDiagnostics.gs"];
+  required.forEach(function(p){if(manifest.bootstrapModules.indexOf(p)<0)throw new Error("В bootstrapModules отсутствует "+p);});
+  var names={},modules=manifest.bootstrapModules.map(function(p){
+    p=String(p||"").replace(/\\/g,"/");
+    if(p.indexOf("src/apps_script/")!==0||!p.endsWith(".gs")||p.split("/").some(function(x){return !x||x==="."||x==="..";}))throw new Error("Недопустимый путь bootstrap module: "+p);
+    var name=p.substring(p.lastIndexOf("/")+1),key=name.toLowerCase();
+    if(names[key])throw new Error("Повтор basename в bootstrapModules: "+name);names[key]=true;
+    var entry=byPath[p];if(!entry||entry.type!=="blob"||entry.mode!=="100644")throw new Error("Нет обычного Git blob для "+p);
+    var text=di3GitHubBootstrapRaw_("https://raw.githubusercontent.com/"+c.REPOSITORY+"/"+commit+"/"+p.split("/").map(encodeURIComponent).join("/"),token);
+    di3GitHubBootstrapAssertBlob_(text,entry.sha,p);
+    return {name:name,source:text,source_path:p};
+  });
+  return {branch:c.SOURCE_BRANCH,commit:commit,modules:modules};
+}
+function di3GitHubBootstrapAssertBranch_(token,branch,commit){
+  var p=branch.split("/").map(encodeURIComponent).join("/");
+  var r=di3GitHubBootstrapJson_("https://api.github.com/repos/"+DI3_GITHUB_BOOTSTRAP_CONFIG.REPOSITORY+"/git/ref/heads/"+p,token);
+  if(String(r&&r.object&&r.object.sha||"")!==commit)throw new Error("Ветка GitHub изменилась во время Bootstrap. Повтори запуск после проверки нового commit.");
+}
+function di3GitHubBootstrapRaw_(url,token){
+  var h={Accept:"text/plain"};if(token)h.Authorization="Bearer "+token;
+  var r=UrlFetchApp.fetch(url,{method:"get",headers:h,muteHttpExceptions:true,followRedirects:false});
+  if(r.getResponseCode()!==200)throw new Error("GitHub raw source недоступен (HTTP "+r.getResponseCode()+"). Проверь token и доступ к репозиторию.");
+  return r.getContentText();
+}
+function di3GitHubBootstrapJson_(url,token){
+  var h={Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};if(token)h.Authorization="Bearer "+token;
+  var r=UrlFetchApp.fetch(url,{method:"get",headers:h,muteHttpExceptions:true,followRedirects:false});
+  if(r.getResponseCode()!==200)throw new Error("GitHub API недоступен (HTTP "+r.getResponseCode()+"). Проверь token и доступ к репозиторию.");
+  try{return JSON.parse(r.getContentText());}catch(e){throw new Error("GitHub API вернул некорректный JSON.");}
+}
+function di3GitHubBootstrapAssertBlob_(source,expected,label){
+  var size=Utilities.newBlob(source).getBytes().length,payload="blob "+size+"\u0000"+source;
+  var digest=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_1,payload,Utilities.Charset.UTF_8);
+  if(di3GitHubBootstrapHex_(digest).toLowerCase()!==String(expected||"").toLowerCase())throw new Error("Git blob SHA-1 не совпал: "+label);
+}
+function di3GitHubBootstrapHex_(bytes){return bytes.map(function(b){var n=b<0?b+256:b;return ("0"+n.toString(16)).slice(-2);}).join("");}
+function di3GitHubBootstrapSha256_(source){return di3GitHubBootstrapHex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,source,Utilities.Charset.UTF_8));}
+function di3GitHubBootstrapRead_(scriptId,oauth){
+  var url="https://script.googleapis.com/v1/projects/"+encodeURIComponent(scriptId)+"/content";
+  var r=UrlFetchApp.fetch(url,{method:"get",headers:{Authorization:"Bearer "+oauth,Accept:"application/json"},muteHttpExceptions:true,followRedirects:false});
+  if(r.getResponseCode()!==200)throw new Error("Apps Script API projects.getContent вернул HTTP "+r.getResponseCode()+". Проверь включение API и scopes.");
+  var data=JSON.parse(r.getContentText());if(!Array.isArray(data.files))throw new Error("Apps Script API не вернул files[].");
+  return {files:data.files};
+}
+function di3GitHubBootstrapCheckProject_(files){
+  var manifests=files.filter(function(f){return f&&f.type==="JSON"&&di3GitHubBootstrapName_(f.name)==="appsscript";});
+  if(manifests.length!==1)throw new Error("Нужен ровно один фактический appsscript.json. Bootstrap не создаёт и не заменяет его.");
+  var m=JSON.parse(String(manifests[0].source||"")),s=Array.isArray(m.oauthScopes)?m.oauthScopes:[];
+  ["https://www.googleapis.com/auth/script.projects","https://www.googleapis.com/auth/script.external_request","https://www.googleapis.com/auth/script.storage"].forEach(function(x){if(s.indexOf(x)<0)throw new Error("Добавь OAuth scope в appsscript.json: "+x);});
+  if(s.indexOf("https://www.googleapis.com/auth/drive")<0&&s.indexOf("https://www.googleapis.com/auth/drive.file")<0)throw new Error("Добавь OAuth scope https://www.googleapis.com/auth/drive.file (или drive) для резервной копии.");
+  var seen={};files.forEach(function(f){var k=String(f.type)+":"+di3GitHubBootstrapName_(f.name).toLowerCase();if(seen[k])throw new Error("Дублирующийся файл проекта: "+f.name);seen[k]=true;});
+}
+function di3GitHubBootstrapBuild_(current,modules){
+  var files=current.map(function(f){return JSON.parse(JSON.stringify(f));}),added=0,changed=0;
+  modules.forEach(function(m){
+    var name=di3GitHubBootstrapName_(m.name),matches=files.filter(function(f){return f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name).toLowerCase()===name.toLowerCase();});
+    if(matches.length>1)throw new Error("Несколько SERVER_JS файлов с именем "+name);
+    if(name==="00_DI3_AppConfig"&&matches.length){if(String(matches[0].source||"").indexOf("GITHUB_RELEASE")<0)throw new Error("Текущий AppConfig не содержит GITHUB_RELEASE. Автозамена запрещена, чтобы не потерять настройки.");return;}
+    if(name==="22_DI3_MenuAndFilterUtils"&&matches.length){var s=String(matches[0].source||"");if(s.indexOf("di3GitHubStartup")<0||s.indexOf("di3SelectGitHubSourceBranch")<0)throw new Error("Текущее меню не содержит GitHub Updater. Автозамена меню запрещена.");return;}
+    if(matches.length){if(String(matches[0].source||"")!==m.source){matches[0].source=m.source;changed++;}}
+    else{files.push({name:name,type:"SERVER_JS",source:m.source});added++;}
+  });
+  var temp=files.filter(function(f){return f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name)===DI3_GITHUB_BOOTSTRAP_CONFIG.TEMP_FILE_NAME;});
+  if(temp.length!==1)throw new Error("Создай файл с точным именем 00_DI3_GitHubBootstrap.gs.");
+  return {files:files,added:added,changed:changed};
+}
+function di3GitHubBootstrapName_(n){return String(n||"").replace(/\.gs$/i,"");}
+function di3GitHubBootstrapFingerprint_(files){
+  var normalized=files.map(function(f){return {name:String(f.name||""),type:String(f.type||""),source:String(f.source||"")};});
+  normalized.sort(function(a,b){var x=a.type+":"+a.name,y=b.type+":"+b.name;return x<y?-1:x>y?1:0;});
+  return di3GitHubBootstrapSha256_(JSON.stringify(normalized));
+}
+function di3GitHubBootstrapBackup_(scriptId,files,source){
+  var saved=files.map(function(f){var s=String(f.source||"");return {name:f.name,type:f.type,source:s,size_bytes:Utilities.newBlob(s).getBytes().length,sha256:di3GitHubBootstrapSha256_(s)};});
+  var body=JSON.stringify({format:"dots-inventory-bootstrap-source-backup/v1",status:"VERIFIED_PENDING_INSTALL",script_id:scriptId,created_at:new Date().toISOString(),source_branch:source.branch,source_commit:source.commit,file_count:saved.length,files:saved});
+  if(Utilities.newBlob(body).getBytes().length>DI3_GITHUB_BOOTSTRAP_CONFIG.MAX_BACKUP_BYTES)throw new Error("Размер резервной копии превышает допустимый лимит.");
+  var name=DI3_GITHUB_BOOTSTRAP_CONFIG.BACKUP_PREFIX+Utilities.formatDate(new Date(),"UTC","yyyyMMdd_HHmmss")+".json";
+  var file=DriveApp.createFile(name,body,MimeType.PLAIN_TEXT);
+  if(file.getBlob().getDataAsString()!==body)throw new Error("Drive backup не прошёл точную read-back проверку.");
+  var hash=di3GitHubBootstrapSha256_(body);
+  file.setDescription("Dots Inventory GitHub Bootstrap backup; SHA-256="+hash+"; Script ID="+scriptId);
+  return {id:file.getId(),url:file.getUrl(),sha256:hash,file_count:saved.length};
+}
+function di3GitHubBootstrapWrite_(scriptId,oauth,files){
+  var url="https://script.googleapis.com/v1/projects/"+encodeURIComponent(scriptId)+"/content";
+  var r=UrlFetchApp.fetch(url,{method:"put",contentType:"application/json",headers:{Authorization:"Bearer "+oauth,Accept:"application/json"},payload:JSON.stringify({files:files}),muteHttpExceptions:true,followRedirects:false});
+  if(r.getResponseCode()!==200)throw new Error("Apps Script API projects.updateContent вернул HTTP "+r.getResponseCode()+". Результат записи требует проверки.");
+}

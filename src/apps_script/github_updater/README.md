@@ -2,7 +2,7 @@
 
 Подсистема GitHub Updater отвечает за получение проверенного исходного кода Dots Inventory из GitHub, предварительное сравнение с целевым Apps Script-проектом, резервное копирование исходников, подтверждённую установку и откат кода.
 
-Одноразовый первоначальный Bootstrap находится отдельно в tools/bootstrap/ и не является частью обычного release payload.
+Одноразовый первоначальный Bootstrap описан в [tools/bootstrap/README.md](../../../tools/bootstrap/README.md) и [GITHUB_BOOTSTRAP.md](../../../docs/04_platform/github_updater/GITHUB_BOOTSTRAP.md). Он не является частью обычного release payload.
 
 ## Состав модулей
 
