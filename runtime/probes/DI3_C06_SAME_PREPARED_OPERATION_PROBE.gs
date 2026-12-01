@@ -198,10 +198,14 @@ function di3TmpC06SamePreparedReport() {
     attempts: (attempts || []).map(function (item) {
       var v = item.values || item;
       return { attempt_id: v[0], attempt_number: v[2], execution_mode: v[5],
-        result_status: v[8], finished_at_present: !!v[7] };
+        started_at: v[6] instanceof Date ? v[6].toISOString() : String(v[6] || ""),
+        finished_at: v[7] instanceof Date ? v[7].toISOString() : String(v[7] || ""),
+        result_status: v[8], error_class: v[9], error_message: v[10],
+        finished_at_present: !!v[7] };
     }),
     handler_call_count: Number(props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_CALLS") || "0"),
-    handler_started: props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_STARTED") === operationId,
+    handler_started: props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_STARTED") ===
+      props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "RUN_ID"),
     handler_finished: !!props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_FINISHED_AT"),
     run_id: props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "RUN_ID"),
     role_a: readRoleResult_("A"),
