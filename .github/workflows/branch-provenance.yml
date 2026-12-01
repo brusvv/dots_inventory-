@@ -1,0 +1,59 @@
+name: Branch provenance
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate-provenance:
+    name: Validate branch provenance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR description
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const body = pr.body || "";
+            const errors = [];
+
+            if (!/^## Branch provenance\s*$/m.test(body)) {
+              errors.push("Add a '## Branch provenance' section to the PR description.");
+            }
+
+            const fields = [
+              ["Base ref", /^-\s*\*\*Base ref:\*\*\s*`([^\`]+)`\s*$/m],
+              ["Base commit", /^-\s*\*\*Base commit:\*\*\s*`([0-9a-f]{40})`\s*$/mi],
+              ["Created at (UTC)", /^-\s*\*\*Created at \(UTC\):\*\*\s*`(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)`\s*$/m],
+              ["Purpose / task ID", /^-\s*\*\*Purpose \/ task ID:\*\*\s*(?!<short description>)(.+\S)\s*$/m],
+            ];
+
+            for (const [label, pattern] of fields) {
+              if (!pattern.test(body)) errors.push(`Missing or invalid '${label}' field.`);
+            }
+
+            const baseCommit = body.match(fields[1][1])?.[1];
+            if (baseCommit && !/^[0-9a-f]{40}$/i.test(baseCommit)) {
+              errors.push("Base commit must be a full 40-character hexadecimal SHA.");
+            }
+
+            const createdAt = body.match(fields[2][1])?.[1];
+            if (createdAt && Number.isNaN(Date.parse(createdAt))) {
+              errors.push("Created at must be a valid UTC timestamp in YYYY-MM-DDTHH:MM:SSZ format.");
+            }
+
+            if (errors.length) {
+              core.setFailed([
+                "Branch provenance validation failed:",
+                ...errors.map(error => `- ${error}`),
+                "",
+                "Use the repository pull request template and record the same origin in docs/06_history/BRANCH_PROVENANCE.md."
+              ].join("\n"));
+              return;
+            }
+
+            core.info(`Branch provenance fields are present for ${pr.head.ref}.`);
