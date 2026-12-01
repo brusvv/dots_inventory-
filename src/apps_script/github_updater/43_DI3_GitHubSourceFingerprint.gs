@@ -23,7 +23,7 @@ function di3AppsScriptFilesFingerprint_(files) {
     var bk = b.type.toLowerCase() + "|" + b.name.toLowerCase();
     return ak < bk ? -1 : ak > bk ? 1 : 0;
   });
-  return di3Sha256Hex_(JSON.stringify(normalized));
+  return di3GetGitHubSha256Hex(JSON.stringify(normalized));
 }
 
 /** Public fingerprint API for updater workflow modules. */
