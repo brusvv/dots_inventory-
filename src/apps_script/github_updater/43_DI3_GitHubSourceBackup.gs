@@ -85,7 +85,7 @@ function di3CreateAppsScriptSourceBackup(projectSnapshot, options) {
     throw new Error("Source backup остановлен: переданный snapshot не относится к текущему Apps Script проекту.");
   }
   var spreadsheetId = "";
-  try { spreadsheetId = di3GetSpreadsheet_().getId(); } catch (ignoreSpreadsheet) {}
+  try { spreadsheetId = di3GetSpreadsheet().getId(); } catch (ignoreSpreadsheet) {}
   var envelope = di3BuildAppsScriptSourceBackupEnvelope_(project, spreadsheetId, new Date().toISOString());
   var serialized = JSON.stringify(envelope, null, 2);
   var config = di3GetGitHubDeploymentConfig();
@@ -94,8 +94,8 @@ function di3CreateAppsScriptSourceBackup(projectSnapshot, options) {
     throw new Error("Backup остановлен: размер исходников " + byteSize + " байт превышает лимит " +
       config.max_source_backup_bytes + ". Увеличь GITHUB_RELEASE.MAX_SOURCE_BACKUP_BYTES после проверки.");
   }
-  var folder = di3GetBackupFolder_();
-  var timezone = di3GetConfiguredTimeZone_();
+  var folder = di3GetBackupFolder();
+  var timezone = di3GetConfiguredTimeZone();
   var stamp = Utilities.formatDate(new Date(), timezone, "yyyyMMdd_HHmmss");
   var fileName = config.source_backup_prefix + stamp + "_" + Utilities.getUuid().replace(/-/g, "").slice(0, 8) + ".json";
   var file = folder.createFile(fileName, serialized, "application/json");
@@ -170,7 +170,7 @@ function di3PruneSuccessfulInstallSourceBackups() {
   var policy = config.source_backup_retention;
   var report = { status: "SKIPPED", enabled: policy.enabled, keep_last: policy.keep_last, scanned: 0, eligible: 0, trashed: 0, protected: 0, errors: [] };
   if (!policy.enabled || policy.keep_last === 0) { report.reason = "RETENTION_DISABLED"; return report; }
-  var folder = di3GetBackupFolder_();
+  var folder = di3GetBackupFolder();
   var files = folder.getFiles();
   var eligible = [];
   var prefix = "DI3_APPS_SCRIPT_SOURCE_BACKUP_V1:";
@@ -206,7 +206,7 @@ function di3PruneSuccessfulInstallSourceBackups() {
 /** Read-only inventory for the GitHub source-backup management menu. */
 function di3GetSourceBackupInventory_() {
   var config = di3GetGitHubDeploymentConfig();
-  var folder = di3GetBackupFolder_();
+  var folder = di3GetBackupFolder();
   var files = folder.getFiles();
   var report = { folder_url: folder.getUrl(), retention: config.source_backup_retention, total: 0, install_success: 0, manual: 0, rollback_protection: 0, pending_or_legacy: 0, total_bytes: 0, items: [] };
   var prefix = "DI3_APPS_SCRIPT_SOURCE_BACKUP_V1:";
