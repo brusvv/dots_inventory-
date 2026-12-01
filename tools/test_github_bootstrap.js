@@ -13,6 +13,15 @@ const context=vm.createContext({
 vm.runInContext(source,context,{filename:"00_DI3_GitHubBootstrap.gs",timeout:5000});
 let passed=0;function test(name,fn){fn();passed++;console.log("PASS "+name);}
 const scopes=["https://www.googleapis.com/auth/script.projects","https://www.googleapis.com/auth/script.external_request","https://www.googleapis.com/auth/script.storage","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/spreadsheets.currentonly"];
+test("fails safely with actionable message when interactive Sheets UI is unavailable",()=>{
+ context.SpreadsheetApp={getActiveSpreadsheet:()=>({}),getUi:()=>{throw new Error("Cannot call SpreadsheetApp.getUi() from this context.");}};
+ const result=context.di3GitHubBootstrap();
+ assert.equal(result.status,"BLOCKED");
+ assert.equal(result.write_performed,false);
+ assert.match(result.error,/интерактивный UI Google Sheets/);
+ assert.match(result.error,/Расширения → Apps Script/);
+ delete context.SpreadsheetApp;
+});
 test("normalizes Apps Script API file names",()=>{assert.equal(context.di3GitHubBootstrapName_("Code.gs"),"Code");assert.equal(context.di3GitHubBootstrapName_("appsscript"),"appsscript");});
 test("fingerprint is order-independent and source-sensitive",()=>{
  const a=[{name:"A",type:"SERVER_JS",source:"one"},{name:"appsscript",type:"JSON",source:"{}"}];

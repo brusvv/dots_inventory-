@@ -13,16 +13,18 @@ var DI3_GITHUB_BOOTSTRAP_CONFIG = Object.freeze({
 });
 
 function di3GitHubBootstrap() {
-  var ui=SpreadsheetApp.getUi();
-  var prompt=ui.prompt("Dots Inventory · GitHub Bootstrap",
-    "Вставь GitHub PAT. Для публичного репозитория поле можно оставить пустым; для приватного нужен Contents: Read. Вводимый токен виден в prompt. После успешной установки он сохраняется в Script Properties.",
-    ui.Button.OK_CANCEL);
-  if(prompt.getSelectedButton()!==ui.Button.OK)return {status:"CANCELLED"};
-  var supplied=String(prompt.getResponseText()||"").trim();
-  if(supplied&&(supplied.length<20||supplied.length>512||/\s/.test(supplied))){ui.alert("GitHub Bootstrap","Некорректный формат token. Ничего не сохранено.",ui.ButtonSet.OK);return {status:"INVALID_TOKEN"};}
-  var backupUrl="",writeStarted=false,installVerified=false;
+  var ui=null,backupUrl="",writeStarted=false,installVerified=false;
   try{
-    if(!SpreadsheetApp.getActiveSpreadsheet())throw new Error("Запусти Bootstrap из Apps Script-проекта, привязанного к Google Sheets.");
+    if(!SpreadsheetApp.getActiveSpreadsheet())throw new Error("Bootstrap должен запускаться из Apps Script-проекта, привязанного к целевой Google Sheets.");
+    try{ui=SpreadsheetApp.getUi();}catch(uiError){
+      throw new Error("Для Bootstrap требуется интерактивный UI Google Sheets. Открой целевую таблицу → Расширения → Apps Script и запусти di3GitHubBootstrap() из редактора связанного проекта. Не запускай его из триггера, Apps Script API, веб-приложения или standalone-проекта. Исходники ещё не изменялись.");
+    }
+    var prompt=ui.prompt("Dots Inventory · GitHub Bootstrap",
+      "Вставь GitHub PAT. Для публичного репозитория поле можно оставить пустым; для приватного нужен Contents: Read. Вводимый токен виден в prompt. После успешной установки он сохраняется в Script Properties.",
+      ui.Button.OK_CANCEL);
+    if(prompt.getSelectedButton()!==ui.Button.OK)return {status:"CANCELLED"};
+    var supplied=String(prompt.getResponseText()||"").trim();
+    if(supplied&&(supplied.length<20||supplied.length>512||/\\s/.test(supplied))){ui.alert("GitHub Bootstrap","Некорректный формат token. Ничего не сохранено.",ui.ButtonSet.OK);return {status:"INVALID_TOKEN"};}
     var scriptId=String(ScriptApp.getScriptId()||"");
     if(!scriptId)throw new Error("Не удалось определить Script ID.");
     var props=PropertiesService.getScriptProperties();
