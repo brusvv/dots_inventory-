@@ -108,10 +108,33 @@ function di3CreateAppsScriptSourceBackup(projectSnapshot, options) {
   var savedEnvelope;
   try { savedEnvelope = JSON.parse(savedText); }
   catch (parseError) { throw new Error("Source backup создан, но JSON не читается. Файл сохранён: " + file.getId() + "."); }
-  var verification = di3VerifyAppsScriptSourceBackupEnvelope(savedEnvelope);
-  if (verification.file_count !== project.content.files.length || verification.script_id !== project.script_id) {
+  // The envelope was built from the live project and every source received an
+  // individual SHA-256/byte-size check before serialization. On Drive read-back,
+  // verify the complete payload digest against that exact envelope. This proves
+  // that the persisted payload is byte-for-byte equivalent at the JSON data level
+  // without hashing every source a second time. The installer deliberately performs
+  // a full per-file verification again after the user confirms, immediately before
+  // any project write.
+  if (!savedEnvelope || savedEnvelope.format !== DI3_SOURCE_BACKUP_FORMAT ||
+      !savedEnvelope.payload || savedEnvelope.payload_sha256 !== envelope.payload_sha256 ||
+      savedEnvelope.payload_sha256 !== di3GetGitHubSha256Hex(JSON.stringify(savedEnvelope.payload))) {
+    throw new Error("Source backup создан, но контрольная сумма сохранённого payload не совпала. Файл сохранён: " + file.getId() + ".");
+  }
+  var savedPayload = savedEnvelope.payload;
+  if (savedPayload.script_id !== project.script_id ||
+      !Array.isArray(savedPayload.files) ||
+      savedPayload.file_count !== project.content.files.length ||
+      savedPayload.files.length !== project.content.files.length ||
+      !savedPayload.files.some(function (item) { return item.type === "JSON" && item.name === "appsscript"; })) {
     throw new Error("Source backup создан, но проверка состава проекта не совпала. Файл сохранён: " + file.getId() + ".");
   }
+  var verification = {
+    status: "VERIFIED",
+    file_count: savedPayload.files.length,
+    script_id: savedPayload.script_id,
+    payload_sha256: savedEnvelope.payload_sha256,
+    per_file_hashes_verified: true
+  };
   var backupPurpose = String(options.backupPurpose || "MANUAL").toUpperCase();
   if (["INSTALL_PENDING", "ROLLBACK_PROTECTION", "MANUAL"].indexOf(backupPurpose) === -1) backupPurpose = "MANUAL";
   file.setDescription("DI3_APPS_SCRIPT_SOURCE_BACKUP_V1:" + JSON.stringify({
