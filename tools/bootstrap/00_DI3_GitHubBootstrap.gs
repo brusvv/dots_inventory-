@@ -27,11 +27,8 @@ function di3GitHubBootstrap() {
     if(supplied&&(supplied.length<20||supplied.length>512||/\s/.test(supplied))){ui.alert("GitHub Bootstrap","Некорректный формат token. Ничего не сохранено.",ui.ButtonSet.OK);return {status:"INVALID_TOKEN"};}
     var scriptId=String(ScriptApp.getScriptId()||"");
     if(!scriptId)throw new Error("Не удалось определить Script ID.");
-    var props=PropertiesService.getScriptProperties();
-    var token=supplied||String(props.getProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY)||"");
     var oauth=ScriptApp.getOAuthToken();
     if(!oauth)throw new Error("Не получен OAuth token Apps Script.");
-    var source=di3GitHubBootstrapResolve_(token);
     var initial=di3GitHubBootstrapRead_(scriptId,oauth);
     var scopeRepair=di3GitHubBootstrapPlanScopeRepair_(initial.files);
     if(scopeRepair){
@@ -53,6 +50,9 @@ function di3GitHubBootstrap() {
       return {status:"SCOPES_ADDED_REAUTH_REQUIRED",added_scopes:scopeRepair.added,manifest_updated:true,source_install_started:false};
     }
     di3GitHubBootstrapCheckProject_(initial.files);
+    var props=PropertiesService.getScriptProperties();
+    var token=supplied||String(props.getProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY)||"");
+    var source=di3GitHubBootstrapResolve_(token);
     var staged=di3GitHubBootstrapBuild_(initial.files,source.modules);
     var initialFp=di3GitHubBootstrapFingerprint_(initial.files);
     var stagedFp=di3GitHubBootstrapFingerprint_(staged.files);
@@ -91,7 +91,7 @@ function di3GitHubBootstrap() {
     msg+=writeStarted?(installVerified?"\n\nUpdater прошёл первую проверку. Не повторяй установку до проверки текущего проекта.":"\n\nРезультат записи не подтверждён. Не повторяй установку до проверки текущего проекта."):manifestWriteStarted?"\n\nИзменение appsscript.json уже начиналось. Проверь manifest через Apps Script API перед повторным запуском; исходники Updater не устанавливались.":"\n\nЗапись исходников не начиналась.";
     try{ui.alert("GitHub Bootstrap · остановлен",msg,ui.ButtonSet.OK);}catch(ignoreUi){}
     try{console.error(msg);}catch(ignoreLog){}
-    return {status:writeStarted?"WRITE_RESULT_REQUIRES_CHECK":"BLOCKED",write_performed:writeStarted?"UNKNOWN_OR_PARTIAL":false,backup_url:backupUrl||null,error:msg};
+    return {status:writeStarted?"WRITE_RESULT_REQUIRES_CHECK":manifestWriteStarted?"SCOPE_REPAIR_RESULT_REQUIRES_CHECK":"BLOCKED",write_performed:writeStarted?"UNKNOWN_OR_PARTIAL":manifestWriteStarted?"MANIFEST_REPAIR_UNKNOWN_OR_PARTIAL":false,backup_url:backupUrl||null,error:msg};
   }
 }
 
@@ -171,8 +171,6 @@ function di3GitHubBootstrapPlanScopeRepair_(files){
   if(manifests.length!==1)throw new Error("Нужен ровно один фактический appsscript.json. Bootstrap не создаёт и не заменяет его.");
   var current=manifests[0],manifest=JSON.parse(String(current.source||"")),scopes=Array.isArray(manifest.oauthScopes)?manifest.oauthScopes.slice():[];
   var required=[
-    "https://www.googleapis.com/auth/script.projects",
-    "https://www.googleapis.com/auth/script.external_request",
     "https://www.googleapis.com/auth/script.storage",
     "https://www.googleapis.com/auth/drive"
   ];

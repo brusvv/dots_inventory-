@@ -65,11 +65,9 @@ test("does not rewrite a manifest when all Bootstrap scopes are already present"
  assert.equal(context.di3GitHubBootstrapPlanScopeRepair_(files),null);
 });
 test("repairs all missing required scopes while accepting broad spreadsheets scope",()=>{
- const files=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:["https://www.googleapis.com/auth/spreadsheets"]})}];
+ const files=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:["https://www.googleapis.com/auth/script.projects","https://www.googleapis.com/auth/script.external_request","https://www.googleapis.com/auth/spreadsheets"]})}];
  const plan=context.di3GitHubBootstrapPlanScopeRepair_(files);
  const manifest=JSON.parse(plan.files[0].source);
- assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/script.projects"));
- assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/script.external_request"));
  assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/script.storage"));
  assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/drive"));
  assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/spreadsheets"));
