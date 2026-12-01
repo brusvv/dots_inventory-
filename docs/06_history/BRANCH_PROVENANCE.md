@@ -47,10 +47,11 @@ Branches that existed before this register was adopted are not assigned guessed 
 ### `feature/github-updater-menu-folder`
 
 - Created at (UTC): `NOT RECOVERED`
-- Base ref: `NOT RECOVERED` (the current Git graph establishes `dev` as the common-ancestor line, but does not independently prove which ref was checked out at branch creation)
-- Common-ancestor commit with current `dev`: `695bd1536adacdeac5aef46a4a447aea8cc4481e` — [Document retrospective D-09 source role correction](https://github.com/brusvv/dots_inventory-/commit/695bd1536adacdeac5aef46a4a447aea8cc4481e), 2026-11-30T21:31:35Z
+- Base ref: `feature/apps-script-modular-architecture` (strongly indicated by current ancestry; exact branch-creation event is not independently recovered)
+- Recovered base-lineage commit: `3d5399a668d391b8da846137beefcb02f81239cd` — current merge base with `feature/apps-script-modular-architecture`
+- Relationship to `dev`: the comparison from `feature/apps-script-modular-architecture` to `dev` shows the `dev`-side changes since their common ancestor are documentation-only. This supports treating those documentation changes as synchronization, not as the task's implementation base.
 - Purpose: Isolate the GitHub updater folder/menu reorganization, token settings and diagnostics work.
 - Depends on: No separate unmerged dependency branch is established by the available evidence.
-- Intended PR target (base): `dev`
+- Intended PR target (base): `feature/apps-script-modular-architecture`
 - PR: Not opened.
-- Notes: Recovered retrospectively from the GitHub commit graph. Comparing the current branch with `dev` reports this commit as their merge base; this is reliable common-ancestor evidence, not proof of the exact branch-creation event. Do not treat the merge-base SHA as a verified branch-creation SHA.
+- Notes: The current task branch is 16 commits ahead of `feature/apps-script-modular-architecture` and 0 behind it. The common-ancestor SHA is strong graph evidence for the base lineage, but it is not proof of the exact branch-creation event or timestamp. Do not treat it as an independently verified creation record.
