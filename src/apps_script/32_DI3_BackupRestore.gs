@@ -772,3 +772,6 @@ function di3BuildRestoreDialogHtml_() {
 })();
 </script></body></html>`;
 }
+
+/** Public accessor for the shared Dots Inventory backup folder. */
+function di3GetBackupFolder() { return di3GetBackupFolder_(); }
