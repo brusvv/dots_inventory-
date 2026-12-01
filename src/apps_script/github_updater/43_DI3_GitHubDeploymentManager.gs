@@ -246,10 +246,18 @@ function di3ValidateGitHubReleaseManifest_(manifest, releaseTag) {
       if (seen[key]) issues.push("Дублирующееся имя файла: " + name + ".");
       seen[key] = true;
       if (file.type !== "SERVER_JS") issues.push(name + ": ожидался тип SERVER_JS.");
-      if (file.source_path !== "src/apps_script/" + name) issues.push(name + ": source_path не соответствует имени.");
+      var sourcePath = String(file.source_path || "");
+      var sourceRelativePath = sourcePath.indexOf("src/apps_script/") === 0
+        ? sourcePath.slice("src/apps_script/".length) : "";
+      var sourceSegments = sourceRelativePath.split("/");
+      var sourceBaseName = sourceSegments.length ? sourceSegments[sourceSegments.length - 1] : "";
+      if (!di3IsSafeGitHubSourcePath_(sourcePath) || sourceBaseName !== name) {
+        issues.push(name + ": source_path не соответствует безопасному пути и имени файла.");
+      }
       if (!/^[0-9a-f]{64}$/i.test(String(file.sha256 || ""))) issues.push(name + ": некорректный SHA-256.");
       if (!Number.isSafeInteger(Number(file.size_bytes)) || Number(file.size_bytes) < 0) issues.push(name + ": некорректный size_bytes.");
-      var expectedUrl = "https://raw.githubusercontent.com/" + repository + "/" + commit + "/src/apps_script/" + encodeURIComponent(name);
+      var expectedUrl = "https://raw.githubusercontent.com/" + repository + "/" + commit + "/" +
+        di3EncodeGitHubSourcePath_(sourceRelativePath);
       if (file.raw_url !== expectedUrl) issues.push(name + ": URL не закреплён за ожидаемым репозиторием и commit.");
     });
   }
@@ -405,34 +413,61 @@ function di3GitBlobSha1Hex_(source) {
   }).join("");
 }
 
+function di3EncodeGitHubSourcePath_(relativePath) {
+  return String(relativePath || "").split("/").map(function (segment) {
+    return encodeURIComponent(segment);
+  }).join("/");
+}
+
+function di3GetGitHubSourceBaseName_(sourcePath) {
+  var parts = String(sourcePath || "").split("/");
+  return parts[parts.length - 1] || "";
+}
+
+function di3IsSafeGitHubSourcePath_(sourcePath) {
+  var value = String(sourcePath || "");
+  if (!/^src\/apps_script\/(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.gs$/.test(value)) return false;
+  var relative = value.slice("src/apps_script/".length);
+  return relative.split("/").every(function (part) {
+    return Boolean(part) && part !== "." && part !== ".." && part.indexOf("..") === -1;
+  });
+}
+
 function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, sourceTexts) {
   branch = di3ValidateGitHubBranchName_(branch);
   commit = String(commit || "").toLowerCase();
   if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error("GitHub branch не вернул полный commit SHA.");
   if (!Array.isArray(treeEntries) || !sourceTexts || typeof sourceTexts !== "object") throw new Error("Git tree или исходники ветки неполны.");
-  var updaterSource = sourceTexts["src/apps_script/43_DI3_GitHubDeploymentManager.gs"];
+  var newUpdaterManagerPath = "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs";
+  var legacyUpdaterManagerPath = "src/apps_script/43_DI3_GitHubDeploymentManager.gs";
+  var updaterManagerPath = typeof sourceTexts[newUpdaterManagerPath] === "string"
+    ? newUpdaterManagerPath : legacyUpdaterManagerPath;
+  var updaterSource = sourceTexts[updaterManagerPath];
   var branchSelectorCapable = typeof updaterSource === "string" && /function\s+di3SelectGitHubSourceBranch\s*\(/.test(updaterSource);
+  var updaterDirectory = updaterManagerPath.slice(0, updaterManagerPath.lastIndexOf("/") + 1);
   if (branchSelectorCapable) {
-    ["43_DI3_GitHubDeploymentManager.gs", "44_DI3_GitHubInstallPreview.gs",
-      "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"].forEach(function (name) {
-      if (!treeEntries.some(function (entry) { return entry && entry.type === "blob" && entry.path === "src/apps_script/" + name; })) {
+    ["00_DI3_GitHubStartup.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubSourceFingerprint.gs",
+      "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"].forEach(function (name) {
+      if (!treeEntries.some(function (entry) { return entry && entry.type === "blob" && entry.path === updaterDirectory + name; })) {
         throw new Error("Ветка содержит branch-selector updater, но не содержит полный согласованный набор updater-модулей: " + name + ". Обновление заблокировано.");
       }
     });
   }
   var sourceFiles = treeEntries.filter(function (entry) {
-    if (!entry || !/^src\/apps_script\/[^/]+\.gs$/.test(String(entry.path || ""))) return false;
-    // Older feature branches may contain an older updater. Preserve the installed
-    // updater modules as local extras unless the branch explicitly carries this
-    // branch-selector-aware manager and can safely replace the whole manager set.
-    if (!branchSelectorCapable && /^src\/apps_script\/(4[3-6]_DI3_GitHub.*)\.gs$/.test(String(entry.path || ""))) return false;
+    var path = String(entry && entry.path || "");
+    if (path.indexOf("src/apps_script/") !== 0 || !path.toLowerCase().endsWith(".gs")) return false;
+    if (!di3IsSafeGitHubSourcePath_(path)) throw new Error("В Git tree найден небезопасный путь Apps Script исходника: " + path);
+    // Older branches without the branch-aware updater keep the currently
+    // installed updater as local extras, regardless of the folder layout.
+    if (!branchSelectorCapable && /^4[3-6]_DI3_GitHub.*\.gs$/i.test(di3GetGitHubSourceBaseName_(path))) return false;
     return true;
   });
   if (!sourceFiles.length || sourceFiles.length > 200) throw new Error("В выбранной ветке нет допустимого набора Apps Script .gs файлов (1–200).");
   sourceFiles.sort(function (a, b) { return a.path < b.path ? -1 : (a.path > b.path ? 1 : 0); });
   var files = [], seen = {};
   sourceFiles.forEach(function (entry) {
-    var name = String(entry.path).slice("src/apps_script/".length);
+    var relativePath = String(entry.path).slice("src/apps_script/".length);
+    var name = di3GetGitHubSourceBaseName_(entry.path);
     if (entry.type !== "blob" || (entry.mode !== "100644" && entry.mode !== "100755")) {
       throw new Error("Git tree entry " + name + " не является обычным файлом Apps Script.");
     }
@@ -449,7 +484,7 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
       throw new Error("Git blob SHA-1 исходника не совпадает с выбранным commit: " + name);
     }
     files.push({ name: name, type: "SERVER_JS", source_path: entry.path,
-      raw_url: "https://raw.githubusercontent.com/" + di3GetGitHubDeploymentConfig_().repository + "/" + commit + "/src/apps_script/" + encodeURIComponent(name),
+      raw_url: "https://raw.githubusercontent.com/" + di3GetGitHubDeploymentConfig_().repository + "/" + commit + "/" + di3EncodeGitHubSourcePath_(relativePath),
       size_bytes: size, sha256: di3Sha256Hex_(source) });
   });
   var configSource = sourceTexts["src/apps_script/00_DI3_AppConfig.gs"] || "";
@@ -473,20 +508,21 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
 function di3ValidateGitHubBranchTreeEntries_(treeEntries) {
   if (!Array.isArray(treeEntries)) throw new Error("Git tree выбранной ветки не содержит массив файлов.");
   var entries = treeEntries.filter(function (entry) {
-    return entry && /^src\/apps_script\/[^/]+\.gs$/.test(String(entry.path || ""));
+    var path = String(entry && entry.path || "");
+    return path.indexOf("src/apps_script/") === 0 && path.toLowerCase().endsWith(".gs");
   });
   if (!entries.length || entries.length > 200) {
-    throw new Error("В Git tree должно быть от 1 до 200 корневых Apps Script .gs файлов; загрузка остановлена до скачивания исходников.");
+    throw new Error("В Git tree должно быть от 1 до 200 Apps Script .gs файлов во всём sourceRoot; загрузка остановлена до скачивания исходников.");
   }
   var seenNames = {};
   var totalSourceBytes = 0;
   entries.forEach(function (entry) {
-    var name = String(entry.path).slice("src/apps_script/".length);
+    var name = di3GetGitHubSourceBaseName_(entry.path);
+    if (!di3IsSafeGitHubSourcePath_(entry.path)) {
+      throw new Error("Недопустимый путь Apps Script файла в Git tree: " + String(entry.path || ""));
+    }
     if (entry.type !== "blob" || (entry.mode !== "100644" && entry.mode !== "100755")) {
       throw new Error("Недопустимый тип Git tree entry для Apps Script файла " + name + "; разрешены только обычные файлы.");
-    }
-    if (!/^[A-Za-z0-9_.-]+\.gs$/.test(name) || name.indexOf("..") !== -1) {
-      throw new Error("Недопустимый путь Apps Script файла в Git tree: " + name);
     }
     var key = name.toLowerCase();
     if (seenNames[key]) throw new Error("Повторяющееся имя Apps Script файла в Git tree: " + name);
@@ -523,17 +559,20 @@ function di3GetGitHubBranchMetadata_(branch) {
     throw new Error("Git tree выбранной ветки неполон или превышает лимит GitHub API; выбор остановлен.");
   }
   var entries = di3ValidateGitHubBranchTreeEntries_(treeResult.data.tree);
-  var requiredPaths = ["src/apps_script/00_DI3_AppConfig.gs", "src/apps_script/33_DI3_SchemaVersioning.gs",
-    "src/apps_script/43_DI3_GitHubDeploymentManager.gs"];
   var byPath = {};
   entries.forEach(function (entry) { byPath[entry.path] = entry; });
+  var updaterManagerPath = byPath["src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs"]
+    ? "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs"
+    : "src/apps_script/43_DI3_GitHubDeploymentManager.gs";
+  var updaterDirectory = updaterManagerPath.slice(0, updaterManagerPath.lastIndexOf("/") + 1);
+  var requiredPaths = ["src/apps_script/00_DI3_AppConfig.gs", "src/apps_script/33_DI3_SchemaVersioning.gs", updaterManagerPath];
   requiredPaths.forEach(function (path) {
     if (!byPath[path]) throw new Error("Ветка не содержит обязательный файл " + path + ".");
   });
   var requests = requiredPaths.map(function (path) {
-    var name = path.slice("src/apps_script/".length);
+    var relativePath = path.slice("src/apps_script/".length);
     return { url: "https://raw.githubusercontent.com/" + config.repository + "/" + commit +
-      "/src/apps_script/" + encodeURIComponent(name), method: "get", headers: { Accept: "text/plain" },
+      "/" + di3EncodeGitHubSourcePath_(relativePath), method: "get", headers: { Accept: "text/plain" },
       muteHttpExceptions: true, followRedirects: false };
   });
   var responses = di3FetchGitHubRawBatch_(requests);
@@ -548,16 +587,17 @@ function di3GetGitHubBranchMetadata_(branch) {
         di3GitBlobSha1Hex_(source).toLowerCase() !== String(entry.sha).toLowerCase()) {
       throw new Error("Проверка Git tree size/blob SHA-1 не пройдена: " + entry.path + ".");
     }
-    sources[entry.path] = source;
+    sources[requiredPaths[index]] = source;
   });
-  var updaterSource = sources[requiredPaths[2]];
+  var updaterSource = sources[updaterManagerPath];
   var branchSelectorCapable = /function\s+di3SelectGitHubSourceBranch\s*\(/.test(updaterSource);
+  var updaterMatch = null;
   if (branchSelectorCapable) {
-    ["43_DI3_GitHubDeploymentManager.gs", "44_DI3_GitHubInstallPreview.gs",
-      "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"].forEach(function (name) {
-      if (!byPath["src/apps_script/" + name]) throw new Error("Ветка содержит branch-selector updater, но не содержит полный согласованный набор updater-модулей: " + name + ".");
+    ["00_DI3_GitHubStartup.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubSourceFingerprint.gs",
+      "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"].forEach(function (name) {
+      if (!byPath[updaterDirectory + name]) throw new Error("Ветка содержит branch-selector updater, но не содержит полный согласованный набор updater-модулей: " + name + ".");
     });
-    var updaterMatch = updaterSource.match(/var\s+DI3_GITHUB_UPDATER_VERSION\s*=\s*["']([^"']+)["']/);
+    updaterMatch = updaterSource.match(/var\s+DI3_GITHUB_UPDATER_VERSION\s*=\s*["']([^"']+)["']/);
     if (!updaterMatch || di3CompareUpdaterVersions_(updaterMatch[1], DI3_GITHUB_UPDATER_VERSION) < 0) {
       throw new Error("Выбранная ветка содержит более старый или неизвестный GitHub updater.");
     }
@@ -606,9 +646,9 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
   var sourceTexts = {}, sourceBytes = 0;
   stageStartedAt = Date.now();
   var sourceRequests = entries.map(function (entry) {
-    var name = String(entry.path).slice("src/apps_script/".length);
+    var relativePath = String(entry.path).slice("src/apps_script/".length);
     return { url: "https://raw.githubusercontent.com/" + config.repository + "/" + commit +
-      "/src/apps_script/" + encodeURIComponent(name), method: "get", headers: { Accept: "text/plain" },
+      "/" + di3EncodeGitHubSourcePath_(relativePath), method: "get", headers: { Accept: "text/plain" },
       muteHttpExceptions: true, followRedirects: false };
   });
   var sourceResponses;
@@ -622,7 +662,7 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
   }
   sourceResponses.forEach(function (response, index) {
     var entry = entries[index];
-    var name = String(entry.path).slice("src/apps_script/".length);
+    var name = di3GetGitHubSourceBaseName_(entry.path);
     var code = Number(response.getResponseCode());
     if (code !== 200) throw new Error("Загрузка " + name + " из выбранного commit остановлена: HTTP " + code + ".");
     var source = String(response.getContentText() == null ? "" : response.getContentText());
