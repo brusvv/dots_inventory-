@@ -21,9 +21,9 @@ const context = vm.createContext({
     setProperty: (key, value) => { properties.set(key, value); },
     deleteProperty: key => { properties.delete(key); }
   }) },
-  di3GetGitHubDeploymentConfig_: () => ({ repository: "brusvv/dots_inventory-", token_property: "DI3_GITHUB_READ_TOKEN" }),
+  di3GetGitHubDeploymentConfig: () => ({ repository: "brusvv/dots_inventory-", token_property: "DI3_GITHUB_READ_TOKEN" }),
   di3FetchGitHubJson_: () => ({ status: "OK", data: { full_name: "brusvv/dots_inventory-", private: false } }),
-  di3GetAppsScriptProjectContent_: () => ({ script_id: "script-123", content: { files: [{name:"appsscript",type:"JSON"}] } })
+  di3GetAppsScriptProjectContent: () => ({ script_id: "script-123", content: { files: [{name:"appsscript",type:"JSON"}] } })
 });
 for (const [file, name] of [
   ["src/apps_script/github_updater/47_DI3_GitHubTokenSettings.gs", "47_DI3_GitHubTokenSettings.gs"],
@@ -84,7 +84,7 @@ test("Apps Script API diagnostic is read-only and returns useful failure state",
   const ok = context.di3CheckAppsScriptApiAccessFromMenu();
   assert.equal(ok.status, "READY");
   assert.equal(ok.read_only, true);
-  context.di3GetAppsScriptProjectContent_ = () => { throw new Error("Apps Script API projects.getContent вернул HTTP 403"); };
+  context.di3GetAppsScriptProjectContent = () => { throw new Error("Apps Script API projects.getContent вернул HTTP 403"); };
   const failed = context.di3CheckAppsScriptApiAccessFromMenu();
   assert.equal(failed.status, "ERROR");
   assert.match(failed.error, /HTTP 403/);
