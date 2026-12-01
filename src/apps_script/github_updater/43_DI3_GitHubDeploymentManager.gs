@@ -572,7 +572,7 @@ function di3GetGitHubBranchMetadata_(branch) {
   var requests = requiredPaths.map(function (path) {
     var relativePath = path.slice("src/apps_script/".length);
     return { url: "https://raw.githubusercontent.com/" + config.repository + "/" + commit +
-      "/" + di3EncodeGitHubSourcePath_(relativePath), method: "get", headers: { Accept: "text/plain" },
+      "/src/apps_script/" + di3EncodeGitHubSourcePath_(relativePath), method: "get", headers: { Accept: "text/plain" },
       muteHttpExceptions: true, followRedirects: false };
   });
   var responses = di3FetchGitHubRawBatch_(requests);
@@ -648,7 +648,7 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
   var sourceRequests = entries.map(function (entry) {
     var relativePath = String(entry.path).slice("src/apps_script/".length);
     return { url: "https://raw.githubusercontent.com/" + config.repository + "/" + commit +
-      "/" + di3EncodeGitHubSourcePath_(relativePath), method: "get", headers: { Accept: "text/plain" },
+      "/src/apps_script/" + di3EncodeGitHubSourcePath_(relativePath), method: "get", headers: { Accept: "text/plain" },
       muteHttpExceptions: true, followRedirects: false };
   });
   var sourceResponses;
