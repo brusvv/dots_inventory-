@@ -86,8 +86,9 @@ function di3GitHubBootstrapResolve_(token){
   var manifestText=di3GitHubBootstrapRaw_("https://raw.githubusercontent.com/"+c.REPOSITORY+"/"+commit+"/"+manifestPath,token);
   di3GitHubBootstrapAssertBlob_(manifestText,manifestEntry.sha,manifestPath);
   var manifest=JSON.parse(manifestText);
-  if(manifest.format!=="dots-inventory-apps-script-source-manifest/v1"||manifest.sourceRoot!=="src/apps_script"||!Array.isArray(manifest.bootstrapModules)||!Array.isArray(manifest.modules))throw new Error("Неподдерживаемый source manifest.");
+  if(manifest.format!=="dots-inventory-apps-script-source-manifest/v1"||manifest.sourceRoot!=="src/apps_script"||!Array.isArray(manifest.bootstrapModules)||!Array.isArray(manifest.modules)||Number(manifest.expectedModuleCount)!==manifest.modules.length)throw new Error("Неподдерживаемый source manifest или expectedModuleCount не совпадает.");
   var declared={};manifest.modules.forEach(function(m){if(m&&m.path)declared[String(m.path)]=true;});
+  manifest.bootstrapModules.forEach(function(p){if(!declared[String(p)])throw new Error("Bootstrap module отсутствует в production modules[]: "+p);});
   var required=[
     "src/apps_script/00_DI3_AppConfig.gs","src/apps_script/22_DI3_MenuAndFilterUtils.gs",
     "src/apps_script/github_updater/00_DI3_GitHubStartup.gs",
@@ -140,6 +141,7 @@ function di3GitHubBootstrapRead_(scriptId,oauth){
   var r=UrlFetchApp.fetch(url,{method:"get",headers:{Authorization:"Bearer "+oauth,Accept:"application/json"},muteHttpExceptions:true,followRedirects:false});
   if(r.getResponseCode()!==200)throw new Error("Apps Script API projects.getContent вернул HTTP "+r.getResponseCode()+". Проверь включение API и scopes.");
   var data=JSON.parse(r.getContentText());if(!Array.isArray(data.files))throw new Error("Apps Script API не вернул files[].");
+  if(data.scriptId&&String(data.scriptId)!==String(scriptId))throw new Error("Apps Script API вернул содержимое другого Script ID.");
   return {files:data.files};
 }
 function di3GitHubBootstrapCheckProject_(files){
