@@ -6,7 +6,7 @@
  * backups. Script Properties are shared by the Apps Script project.
  */
 function di3GetGitHubTokenStatus_() {
-  var config = di3GetGitHubDeploymentConfig_();
+  var config = di3GetGitHubDeploymentConfig();
   var propertyKey = String(config.token_property || "DI3_GITHUB_READ_TOKEN").trim();
   var token = "";
   try {
@@ -19,7 +19,7 @@ function di3GetGitHubTokenStatus_() {
 
 function di3SetGitHubTokenFromMenu() {
   var ui = SpreadsheetApp.getUi();
-  var config = di3GetGitHubDeploymentConfig_();
+  var config = di3GetGitHubDeploymentConfig();
   var propertyKey = String(config.token_property || "DI3_GITHUB_READ_TOKEN").trim();
   var response = ui.prompt(
     "Dev · GitHub token",
@@ -50,9 +50,9 @@ function di3ShowGitHubTokenStatusFromMenu() {
 function di3CheckGitHubTokenAccessFromMenu() {
   var ui = SpreadsheetApp.getUi();
   var tokenStatus = di3GetGitHubTokenStatus_();
-  var config = di3GetGitHubDeploymentConfig_();
+  var config = di3GetGitHubDeploymentConfig();
   try {
-    var result = di3FetchGitHubJson_("https://api.github.com/repos/" + config.repository);
+    var result = di3FetchGitHubJson("https://api.github.com/repos/" + config.repository);
     if (!result || result.status !== "OK" || !result.data) {
       throw new Error("GitHub API не подтвердил доступ к репозиторию " + config.repository + ".");
     }
