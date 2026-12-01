@@ -12,7 +12,7 @@ const context=vm.createContext({
 });
 vm.runInContext(source,context,{filename:"00_DI3_GitHubBootstrap.gs",timeout:5000});
 let passed=0;function test(name,fn){fn();passed++;console.log("PASS "+name);}
-const scopes=["https://www.googleapis.com/auth/script.projects","https://www.googleapis.com/auth/script.external_request","https://www.googleapis.com/auth/script.storage","https://www.googleapis.com/auth/drive.file","https://www.googleapis.com/auth/spreadsheets.currentonly"];
+const scopes=["https://www.googleapis.com/auth/script.projects","https://www.googleapis.com/auth/script.external_request","https://www.googleapis.com/auth/script.storage","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/spreadsheets.currentonly"];
 test("normalizes Apps Script API file names",()=>{assert.equal(context.di3GitHubBootstrapName_("Code.gs"),"Code");assert.equal(context.di3GitHubBootstrapName_("appsscript"),"appsscript");});
 test("fingerprint is order-independent and source-sensitive",()=>{
  const a=[{name:"A",type:"SERVER_JS",source:"one"},{name:"appsscript",type:"JSON",source:"{}"}];
@@ -28,7 +28,7 @@ test("blocks missing Apps Script write scope",()=>{
  assert.throws(()=>context.di3GitHubBootstrapCheckProject_(files),/script.projects/);
 });
 test("blocks missing Drive or Sheets scope",()=>{
- const noDrive=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes.filter(x=>!x.endsWith("/drive.file"))})}];
+ const noDrive=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes.filter(x=>!x.endsWith("/drive"))})}];
  assert.throws(()=>context.di3GitHubBootstrapCheckProject_(noDrive),/auth\/drive/);
  const noSheets=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes.filter(x=>!x.endsWith("/spreadsheets.currentonly"))})}];
  assert.throws(()=>context.di3GitHubBootstrapCheckProject_(noSheets),/spreadsheets.currentonly/);
