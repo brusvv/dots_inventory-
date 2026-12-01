@@ -11,9 +11,13 @@ This section preserves dated implementation notes, historical context snapshots,
 ## Branch provenance and workflow controls
 
 - [BRANCH_PROVENANCE.md](BRANCH_PROVENANCE.md) — append-only register of the exact base ref and full commit SHA, UTC creation time, purpose and dependency for every new task/release branch. Do not reconstruct origin from a moving ref after branch creation.
-- [Git branch workflow](../04_platform/GIT_BRANCH_WORKFLOW.md) — mandatory SHA-pinned branch creation, provenance recording, PR review, merge and cleanup procedure.
+- [Git branch workflow](../04_platform/GIT_BRANCH_WORKFLOW.md) — SHA-pinned branch creation, provenance recording, dependent feature-branch PR targets, review, merge and cleanup procedure.
 - [Pull request template](../../.github/pull_request_template.md) — requires provenance fields and directs contributors to append the branch origin to the register.
 - [Branch provenance GitHub Actions check](../../.github/workflows/branch-provenance.yml) — checks that PR descriptions contain a base ref, full 40-character SHA, UTC creation timestamp and task purpose. This is a completeness/format check; the provenance register remains the auditable record.
+
+## Historical implementation reports
+
+- [GitHub Updater folder/menu reorganization](solved/GITHUB_UPDATER_FOLDER_MENU_IMPLEMENTATION.md) — scope delivered on `feature/github-updater-menu-folder`, intended PR target `feature/apps-script-modular-architecture`, CI evidence and outstanding live Apps Script acceptance.
 
 ## Historical audits — `audits/`
 
