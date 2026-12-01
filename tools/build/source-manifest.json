@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 42,
+  "expectedModuleCount": 43,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -154,6 +154,10 @@
       "role": "application"
     },
     {
+      "path": "src/apps_script/github_updater/43_DI3_GitHubSourceBackup.gs",
+      "role": "application"
+    },
+    {
       "path": "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs",
       "role": "application"
     },
@@ -211,6 +215,7 @@
     "src/apps_script/22_DI3_MenuAndFilterUtils.gs",
     "src/apps_script/github_updater/00_DI3_GitHubStartup.gs",
     "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs",
+    "src/apps_script/github_updater/43_DI3_GitHubSourceBackup.gs",
     "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs",
     "src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs",
     "src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs",
