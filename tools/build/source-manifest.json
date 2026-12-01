@@ -205,5 +205,15 @@
   "limits": {
     "maxBundleBytes": 1500000,
     "description": "Internal candidate-bundle size budget in UTF-8 bytes; this is a project policy guard, not a Google Apps Script published quota."
-  }
+  },
+  "bootstrapModules": [
+    "src/apps_script/github_updater/00_DI3_GitHubStartup.gs",
+    "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs",
+    "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs",
+    "src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs",
+    "src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs",
+    "src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs",
+    "src/apps_script/github_updater/47_DI3_GitHubTokenSettings.gs",
+    "src/apps_script/github_updater/48_DI3_GitHubDiagnostics.gs"
+  ]
 }

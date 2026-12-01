@@ -48,7 +48,7 @@ jobs:
           set -euo pipefail
           ROOT="dist/DotsInventory_release"
           mkdir -p "$ROOT/Apps_Script" "$ROOT/Project_Docs"
-          cp src/apps_script/*.gs "$ROOT/Apps_Script/"
+          node tools/copy_release_sources.js dist/release-metadata/release-manifest.json "$ROOT/Apps_Script" "$GITHUB_WORKSPACE"
           cp dist/project-docs/. "$ROOT/Project_Docs/" -R
           cp dist/release-metadata/release-manifest.json "$ROOT/"
           cp dist/release-metadata/release-manifest.sha256 "$ROOT/"

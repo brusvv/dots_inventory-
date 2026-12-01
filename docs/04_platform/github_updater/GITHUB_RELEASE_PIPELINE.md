@@ -14,6 +14,8 @@ Only production .gs files under src/apps_script are included, including nested s
 
 The manifest has a detached SHA-256 sidecar. Source checksums are in SHA256SUMS.txt. The release ZIP contains the same manifest and all source modules.
 
+The authoritative production inventory is [tools/build/source-manifest.json](../../../tools/build/source-manifest.json). The release builder validates that every declared module exists, that every production .gs under src/apps_script is declared (apart from explicit exclusions), that the expected count matches, and that flattened Apps Script filenames are unique. The builder and ZIP packager both consume this inventory; nested folders are supported and flattened by basename only at packaging time. Folder README files are documentation and are never included in the Apps Script payload. The same source manifest declares bootstrapModules, the minimal updater module set used by the one-time bootstrap.
+
 ## Release tag policy implementation
 
 The tag gate is implemented in `tools/validate_release_tag.sh` and is shared by the tag-push workflow. CI runs `tools/test_release_tag_policy.sh` against temporary local Git repositories. The tests cover Stable from main, Preview from its declared feature branch, missing source branch, a commit outside the declared branch, lightweight tags, Stable commits outside main, and unsupported prerelease suffixes. The test harness writes only inside its temporary directory.
@@ -70,7 +72,7 @@ Before downloading release source files or creating a Drive backup, the updater 
 
 The schema/timezone check is read-only and is repeated immediately before `projects.updateContent`. Any missing value or mismatch blocks installation. The updater never migrates schema or changes timezone settings. Align timezone settings deliberately before installing; do not rewrite existing dates or timestamps as part of this operation.
 
-**One-time updater bootstrap:** versions older than `0.3.0` do not know how to enforce `minimum_updater_version`. Before relying on this gate, manually update the updater modules (`00_DI3_AppConfig.gs` and the files under `src/apps_script/github_updater/`) in a disposable Apps Script project while preserving its actual `appsscript.json`. Then verify the actual manifest and spreadsheet timezone are already `Europe/Moscow`. Do not use an older updater to bootstrap this release into a production project.
+**One-time updater bootstrap:** versions older than `0.3.0` do not know how to enforce `minimum_updater_version`. The temporary one-file Bootstrap is maintained separately under `tools/bootstrap/`; it installs only the updater modules listed in source-manifest.json bootstrapModules, after checking the target project dependencies, Apps Script API permissions and a verified source backup. It preserves the target appsscript.json and removes its own temporary file only after post-write verification. Follow the dedicated bootstrap runbook; do not use an older updater to bootstrap a release into a production project.
 
 No tag or release is created by this implementation.
 ## Safety contract
