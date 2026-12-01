@@ -21,7 +21,7 @@ function di3GitHubBootstrap() {
     }
     var prompt=ui.prompt("Dots Inventory · GitHub Bootstrap",
       "Вставь GitHub PAT. Для публичного репозитория поле можно оставить пустым; для приватного нужен Contents: Read. Вводимый токен виден в prompt. После успешной установки он сохраняется в Script Properties.",
-      ui.Button.OK_CANCEL);
+      ui.ButtonSet.OK_CANCEL);
     if(prompt.getSelectedButton()!==ui.Button.OK)return {status:"CANCELLED"};
     var supplied=String(prompt.getResponseText()||"").trim();
     if(supplied&&(supplied.length<20||supplied.length>512||/\s/.test(supplied))){ui.alert("GitHub Bootstrap","Некорректный формат token. Ничего не сохранено.",ui.ButtonSet.OK);return {status:"INVALID_TOKEN"};}

@@ -22,6 +22,22 @@ test("fails safely with actionable message when interactive Sheets UI is unavail
  assert.match(result.error,/Расширения → Apps Script/);
  delete context.SpreadsheetApp;
 });
+test("uses a valid ButtonSet for the interactive PAT prompt",()=>{
+ let received=null;
+ context.SpreadsheetApp={
+  getActiveSpreadsheet:()=>({}),
+  getUi:()=>({
+   ButtonSet:{OK_CANCEL:"OK_CANCEL"},
+   Button:{OK:"OK",CANCEL:"CANCEL"},
+   prompt:(title,message,buttons)=>{received=buttons;return {getSelectedButton:()=>"CANCEL"};}
+  })
+ };
+ const result=context.di3GitHubBootstrap();
+ assert.equal(received,"OK_CANCEL");
+ assert.equal(result.status,"CANCELLED");
+ assert.equal(result.write_performed,undefined);
+ delete context.SpreadsheetApp;
+});
 test("normalizes Apps Script API file names",()=>{assert.equal(context.di3GitHubBootstrapName_("Code.gs"),"Code");assert.equal(context.di3GitHubBootstrapName_("appsscript"),"appsscript");});
 test("fingerprint is order-independent and source-sensitive",()=>{
  const a=[{name:"A",type:"SERVER_JS",source:"one"},{name:"appsscript",type:"JSON",source:"{}"}];
