@@ -1,5 +1,21 @@
 # Актуальное состояние проекта — 28.11.2026
 
+## C-06 — same-PREPARED concurrency: runtime failure recorded (2026-12-01)
+
+> **Status: BLOCKED / NOT ACCEPTED.** The isolated ScriptLock contention probe passed, but that result does not prove that the operation executor prevents duplicate handler execution for the same operation.
+
+- [x] On the disposable restored test copy, execute roles A and B against the same PREPARED synthetic C06_TEST_NOOP operation (operation_id: 04ab59cc-4104-47f3-ada7-7d10567a7ada; run_id: ebc7e0f0-4f3d-4167-b8f4-0cfc639f12fa). No business data was touched.
+- [x] Reproduced the defect: role A returned C06_NOOP_HANDLER_EXECUTED (handler call 1); role B also returned C06_NOOP_HANDLER_EXECUTED (handler call 2), instead of ALREADY_COMMITTED.
+- [x] Journal contains two completed attempts for the same operation: attempt 1 INITIAL (02:02:13.400Z–02:02:27.574Z) and attempt 2 RECOVERY (02:02:29.920Z–02:02:43.991Z). The operation ended COMMITTED; both handler events are recorded. The second handler began after the first handler and attempt had finished, so this is a sequential duplicate execution, not evidence of overlapping handler bodies.
+- [x] Reviewed the Apps Script copies supplied by the owner: di3ExecutePreparedOperation_() re-reads the operation under di3WithLock_() and the locked executor contains the COMMITTED → ALREADY_COMMITTED guard; di3WithLock_() uses LockService.getScriptLock(), tryLock(20000), outermost SpreadsheetApp.flush() and release.
+- [ ] Add temporary, non-business diagnostic tracing at the executor boundary: lock acquired, unique operation row resolved, status read under lock, status immediately before attempt creation, status after commit. Include execution/role correlation IDs and row numbers; do not log payload contents or secrets.
+- [ ] Use a fresh synthetic operation on the disposable copy to capture the trace and identify whether the second execution reads stale state, resolves a different row/project, or reaches an unexpected executor path. Do not modify the live workbook or production Apps Script.
+- [ ] Only after the trace identifies the cause, implement a narrowly scoped fix and add a regression that reproduces the observed sequential duplicate-handler case.
+- [ ] Re-run same-PREPARED two-session acceptance: exactly one attempt and one handler call; role A executes, role B returns ALREADY_COMMITTED; no business data touched.
+
+**Release implication:** C-06 remains open and blocks runtime acceptance/release sign-off for operation concurrency. Do not treat the isolated ScriptLock contention PASS as closure of C-06. Do not change business executor logic or run business operations in production while the cause is unresolved.
+
+
 > Этот блок является единственной актуальной сводкой. Более ранние записи ниже — исторический журнал; их статусы и HEAD не должны переопределять этот блок.
 
 ## GitHub updater — итоговый source-аудит 29.11.2026
