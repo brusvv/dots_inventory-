@@ -14,7 +14,7 @@ function di3BuildRollbackTargetFiles_(envelope, currentProject) {
       !Array.isArray(currentProject.content.files) || !currentProject.content.files.length) {
     throw new Error("Откат заблокирован: текущее содержимое Apps Script проекта неполное.");
   }
-  var verified = di3VerifyAppsScriptSourceBackupEnvelope_(envelope);
+  var verified = di3VerifyAppsScriptSourceBackupEnvelope(envelope);
   if (String(verified.script_id) !== String(currentProject.script_id)) {
     throw new Error("Откат заблокирован: резервная копия принадлежит другому Script ID.");
   }
@@ -36,13 +36,13 @@ function di3BuildRollbackTargetFiles_(envelope, currentProject) {
     }
     return file;
   });
-  var fingerprint = di3AppsScriptFilesFingerprint_(target);
+  var fingerprint = di3AppsScriptFilesFingerprint(target);
   return {
     format: DI3_GITHUB_ROLLBACK_FORMAT,
     status: "ROLLBACK_PREVIEW_READY",
     target_files: target,
     target_fingerprint: fingerprint,
-    backup_fingerprint: di3AppsScriptFilesFingerprint_(backupFiles),
+    backup_fingerprint: di3AppsScriptFilesFingerprint(backupFiles),
     preserved_current_manifest: true,
     target_file_count: target.length,
     restored_file_count: target.length - 1
@@ -55,7 +55,7 @@ function di3ReadVerifiedRollbackBackup_(fileId, expectedScriptId) {
   var file;
   try { file = DriveApp.getFileById(id); }
   catch (error) { throw new Error("Не удалось открыть backup в Google Drive: " + (error.message || String(error))); }
-  var config = di3GetGitHubDeploymentConfig_();
+  var config = di3GetGitHubDeploymentConfig();
   var fileName = String(file.getName() || "");
   if (fileName.indexOf(config.source_backup_prefix) !== 0) {
     throw new Error("Выбранный файл не имеет ожидаемого префикса Apps Script source backup.");
@@ -80,7 +80,7 @@ function di3ReadVerifiedRollbackBackup_(fileId, expectedScriptId) {
   var envelope;
   try { envelope = JSON.parse(file.getBlob().getDataAsString("UTF-8")); }
   catch (error) { throw new Error("Файл source backup содержит некорректный JSON."); }
-  var verified = di3VerifyAppsScriptSourceBackupEnvelope_(envelope);
+  var verified = di3VerifyAppsScriptSourceBackupEnvelope(envelope);
   if (verified.status !== "VERIFIED" || String(verified.script_id) !== String(expectedScriptId) ||
       Number(metadata.file_count) !== verified.file_count || metadata.payload_sha256 !== envelope.payload_sha256) {
     throw new Error("Файл backup не прошёл сверку с VERIFIED метаданными.");
@@ -119,21 +119,21 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
   if (prompt.getSelectedButton() !== ui.Button.OK) return { status: "CANCELLED", write_performed: false };
   var selectedId = String(prompt.getResponseText() || "").trim();
   stageStartedAt = Date.now();
-  var baseline = di3GetAppsScriptProjectContent_();
+  var baseline = di3GetAppsScriptProjectContent();
   di3RollbackMarkTiming_("baseline_project_read", stageStartedAt, timings);
   stageStartedAt = Date.now();
   var selectedBackup = di3ReadVerifiedRollbackBackup_(selectedId, baseline.script_id);
   di3RollbackMarkTiming_("selected_backup_read_verify", stageStartedAt, timings);
   stageStartedAt = Date.now();
   var rollbackPreview = di3BuildRollbackTargetFiles_(selectedBackup.envelope, baseline);
-  var baselineFingerprint = di3AppsScriptFilesFingerprint_(baseline.content.files);
+  var baselineFingerprint = di3AppsScriptFilesFingerprint(baseline.content.files);
   di3RollbackMarkTiming_("rollback_preview_build", stageStartedAt, timings);
 
   // Protect the current state as well: the user can return to it if the rollback
   // was selected incorrectly. Verify that this D-04 backup is exact.
   stageStartedAt = Date.now();
   var currentBackup = di3CreateAppsScriptSourceBackup(null, { backupPurpose: "ROLLBACK_PROTECTION" });
-  var verifiedCurrentBackup = di3ReadAndVerifyInstallBackup_(currentBackup, baseline.script_id, baselineFingerprint);
+  var verifiedCurrentBackup = di3ReadAndVerifyInstallBackup(currentBackup, baseline.script_id, baselineFingerprint);
   di3RollbackMarkTiming_("current_state_backup_create_verify", stageStartedAt, timings);
 
   var message = [
@@ -189,9 +189,9 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
   }
 
   stageStartedAt = Date.now();
-  var immediatelyBeforeWrite = di3GetAppsScriptProjectContent_();
+  var immediatelyBeforeWrite = di3GetAppsScriptProjectContent();
   if (immediatelyBeforeWrite.script_id !== baseline.script_id ||
-      di3AppsScriptFilesFingerprint_(immediatelyBeforeWrite.content.files) !== baselineFingerprint) {
+      di3AppsScriptFilesFingerprint(immediatelyBeforeWrite.content.files) !== baselineFingerprint) {
     throw new Error("Откат отменён: проект изменился после создания резервной копии. Повтори операцию.");
   }
   di3RollbackMarkTiming_("pre_write_project_recheck", stageStartedAt, timings);
@@ -199,7 +199,7 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
   var updateResult;
   try {
     stageStartedAt = Date.now();
-    updateResult = di3UpdateAppsScriptProjectContent_(baseline.script_id, rollbackPreview.target_files);
+    updateResult = di3UpdateAppsScriptProjectContent(baseline.script_id, rollbackPreview.target_files);
     di3RollbackMarkTiming_("projects_update_content", stageStartedAt, timings);
   } catch (updateError) {
     var updateFailure = { status: "ROLLBACK_RESULT_UNCERTAIN", write_performed: "UNKNOWN",
@@ -212,7 +212,7 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
 
   var after;
   stageStartedAt = Date.now();
-  try { after = di3GetAppsScriptProjectContent_();
+  try { after = di3GetAppsScriptProjectContent();
     di3RollbackMarkTiming_("post_write_project_read", stageStartedAt, timings); }
   catch (readError) {
     var readFailure = { status: "ROLLBACK_VERIFICATION_UNAVAILABLE", write_performed: true,
@@ -224,7 +224,7 @@ function di3RollbackAppsScriptCodeWithConfirmation() {
   }
   var verification;
   stageStartedAt = Date.now();
-  try { verification = di3AssertAppsScriptContentMatches_(rollbackPreview.target_files, after.content.files);
+  try { verification = di3AssertAppsScriptContentMatches(rollbackPreview.target_files, after.content.files);
     di3RollbackMarkTiming_("post_write_fingerprint_verify", stageStartedAt, timings); }
   catch (verifyError) {
     var verifyFailure = { status: "ROLLBACK_VERIFICATION_FAILED", write_performed: true,
