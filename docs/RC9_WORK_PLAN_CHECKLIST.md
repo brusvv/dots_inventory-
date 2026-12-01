@@ -534,3 +534,13 @@ Current topology at `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`: this branch is 2
 - [ ] Confirm full quality-gates CI on the updated source/test HEAD.
 - [ ] Run both two-session contention and acquire-after-release cases on a disposable restored workbook.
 - [ ] Retain execution IDs, timestamps and outputs; no business tables should be read or written by the probe.
+
+
+### C-06 isolated two-session ScriptLock runtime probe — PASS (2026-12-01)
+
+- [x] Scenario 1: Session A held ScriptLock for 25,160 ms; concurrent Session B waited 20,068 ms and returned `CONTENDED`; callback was not entered; lock depth returned to 0.
+- [x] Scenario 2: Session A held ScriptLock for 10,149 ms; concurrent Session B waited 9,531 ms and returned `ACQUIRED_AFTER_RELEASE`; callback entered only after release; active marker was false; lock depth returned to 0.
+- [x] Both sessions in both scenarios reported `business_data_touched: false`.
+- [x] Executed only in the disposable test copy; live workbook and production Apps Script project untouched.
+- [ ] Runtime-test two simultaneous executions against the same PREPARED operation; verify one handler enters and the second observes durable state after acquiring the lock.
+- [ ] Runtime-test duplicate operation/idempotency identities and stale-attempt idempotency gate on disposable data.
