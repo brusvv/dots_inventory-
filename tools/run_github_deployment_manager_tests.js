@@ -1224,7 +1224,7 @@ test("branch selector persists older and unknown updater sources with a warning;
     deleteProperty: key => { delete stored[key]; }
   }) };
   context.di3FetchGitHubJson = () => ({ status: "OK", data: [{ name: "main" }, { name: "bugfix/test" }] });
-  context.di3GetGitHubBranchMetadata = branch => ({
+  context.di3GetGitHubBranchMetadata_ = branch => ({
     status: "READY", branch, commit, target_schema_version: 4, application_time_zone: "Europe/Moscow",
     metadata_file_count: 3, tree_file_count: 20,
     updater_version: compatibility.updater_version,
@@ -1255,6 +1255,7 @@ test("branch selector persists older and unknown updater sources with a warning;
     delete context.PropertiesService;
     delete context.di3FetchGitHubJson;
     delete context.di3GetGitHubBranchManifest_;
+    delete context.di3GetGitHubBranchMetadata_;
   }
 });
 
