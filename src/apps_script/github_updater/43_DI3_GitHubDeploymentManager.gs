@@ -256,7 +256,7 @@ function di3ValidateGitHubReleaseManifest_(manifest, releaseTag) {
       }
       if (!/^[0-9a-f]{64}$/i.test(String(file.sha256 || ""))) issues.push(name + ": некорректный SHA-256.");
       if (!Number.isSafeInteger(Number(file.size_bytes)) || Number(file.size_bytes) < 0) issues.push(name + ": некорректный size_bytes.");
-      var expectedUrl = "https://raw.githubusercontent.com/" + repository + "/" + commit + "/" +
+      var expectedUrl = "https://raw.githubusercontent.com/" + repository + "/" + commit + "/src/apps_script/" +
         di3EncodeGitHubSourcePath_(sourceRelativePath);
       if (file.raw_url !== expectedUrl) issues.push(name + ": URL не закреплён за ожидаемым репозиторием и commit.");
     });
