@@ -530,7 +530,7 @@ Current topology at `3cda44413dc6a720c6a96a4aa49fde8eb54c8159`: this branch is 2
 - [x] Prevent a release-requested Script Properties marker from being misclassified as an active lock after Session A releases ScriptLock.
 - [x] Validate probe ID, token, timestamp and marker age before treating the marker as active.
 - [x] Add five deterministic marker-state regression cases.
-- [x] Pure helper checks: 5/5 PASS.
+- [ ] Standalone local helper check was not independently run; marker-state cases are covered by the Apps Script regression suite.
 - [ ] Confirm full quality-gates CI on the updated source/test HEAD.
 - [ ] Run both two-session contention and acquire-after-release cases on a disposable restored workbook.
 - [ ] Retain execution IDs, timestamps and outputs; no business tables should be read or written by the probe.
