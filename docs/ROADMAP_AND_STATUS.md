@@ -1478,3 +1478,15 @@ The two-session ScriptLock probe had a diagnostic race: Session A intentionally 
 - [ ] Keep live workbook and inventory data untouched.
 
 This change only affects the temporary diagnostic probe and its source regression. It does not change the production ScriptLock helper or any business data. The real two-session runtime test remains NOT RUN.
+
+
+### C-06 two-session ScriptLock runtime acceptance — PASS (2026-12-01)
+
+Executed on the separate disposable Google Sheets copy, using the temporary probe module only. No business tables were read or written; both sessions explicitly reported `business_data_touched: false`.
+
+- [x] Scenario 1 — 25-second lock holder with concurrent waiter: Session A returned `LOCK_HELD_AND_RELEASED` (25,160 ms held); Session B returned `CONTENDED` after 20,068 ms, with `callback_entered: false` and `lock_depth_after_call: 0`.
+- [x] Scenario 2 — 10-second lock holder with concurrent waiter: Session A returned `LOCK_HELD_AND_RELEASED` (10,149 ms held); Session B returned `ACQUIRED_AFTER_RELEASE` after 9,531 ms, with `callback_entered: true`, `active_marker_present: false` and `lock_depth_after_call: 0`.
+- [x] Both scenarios reported `business_data_touched: false`.
+- [x] The probe's two-session contention and acquire-after-release paths are now runtime-verified on the disposable copy.
+
+This confirms the shared ScriptLock contention behavior in the isolated probe. It does not replace the separate runtime acceptance for two simultaneous executions against the same PREPARED business operation, duplicate journal identities, or stale-attempt recovery. Those remain pending. The live workbook and production Apps Script project were not used.
