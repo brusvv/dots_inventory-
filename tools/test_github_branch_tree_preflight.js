@@ -8,7 +8,7 @@ const vm = require("node:vm");
 const crypto = require("node:crypto");
 
 const root = path.resolve(__dirname, "..");
-const source = fs.readFileSync(path.join(root, "src/apps_script/43_DI3_GitHubDeploymentManager.gs"), "utf8");
+const source = fs.readFileSync(path.join(root, "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs"), "utf8");
 const context = vm.createContext({
   console, Date, JSON, Math, Number, String, Object, Array, RegExp, Error, isNaN,
   parseInt, parseFloat,

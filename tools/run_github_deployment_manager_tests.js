@@ -27,11 +27,11 @@ const context = vm.createContext({
   di3GetScriptTimeZone_: () => runtimeState.script_time_zone,
   di3GetSpreadsheet_: () => ({ getSpreadsheetTimeZone: () => runtimeState.spreadsheet_time_zone })
 });
-for (const file of ["43_DI3_GitHubSourceFingerprint.gs", "43_DI3_GitHubDeploymentManager.gs", "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"]) {
-  const source = fs.readFileSync(path.join(root, "src/apps_script", file), "utf8");
+for (const file of ["43_DI3_GitHubSourceFingerprint.gs", "43_DI3_GitHubDeploymentManager.gs", "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs", "47_DI3_GitHubTokenSettings.gs", "48_DI3_GitHubDiagnostics.gs"]) {
+  const source = fs.readFileSync(path.join(root, "src/apps_script/github_updater", file), "utf8");
   vm.runInContext(source, context, { filename: file, timeout: 5000 });
 }
-const startupSource = fs.readFileSync(path.join(root, "src/apps_script", "00_DI3_GitHubStartup.gs"), "utf8");
+const startupSource = fs.readFileSync(path.join(root, "src/apps_script/github_updater", "00_DI3_GitHubStartup.gs"), "utf8");
 vm.runInContext(startupSource, context, { filename: "00_DI3_GitHubStartup.gs", timeout: 5000 });
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log("PASS " + name); }

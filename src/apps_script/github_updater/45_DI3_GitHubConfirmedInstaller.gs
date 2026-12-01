@@ -331,7 +331,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
       "\nРезервная копия: " + verifiedBackup.url +
       "\n\nНикакое развёртывание или изменение данных таблицы не выполнялось.\n" +
       (metadataWarning ? "\nВнимание: исходники проверены, но metadata Script Properties не сохранена: " + metadataWarning + "\n" : "") +
-    "Время этапов (мс): " + JSON.stringify(timings), ui.ButtonSet.OK);
+    "Подробные технические замеры доступны в журнале выполнения Apps Script.", ui.ButtonSet.OK);
   } catch (ignoreSuccessAlert) {}
   timings.total_before_release = Date.now() - installStartedAt;
   result.timings_ms = timings;
