@@ -1054,7 +1054,7 @@ test("final branch guard rejects a moved HEAD and accepts the exact Preview comm
     getProperty: key => key === "DI3_GITHUB_SELECTED_BRANCH" ? branch :
       (key === "DI3_GITHUB_SELECTED_COMMIT" ? expected : null)
   }) };
-  context.di3GetGitHubDeploymentConfig = () => ({ repository: "brusvv/dots_inventory-" });
+  context.di3GetGitHubDeploymentConfig_ = () => ({ repository: "brusvv/dots_inventory-" });
   context.di3FetchGitHubJson = () => ({ status: "OK", data: { name: branch, commit: { sha: head } } });
   try {
     assert.throws(() => vm.runInContext(
@@ -1223,7 +1223,7 @@ test("branch selector persists older and unknown updater sources with a warning;
     deleteProperty: key => { delete stored[key]; }
   }) };
   context.di3FetchGitHubJson = () => ({ status: "OK", data: [{ name: "main" }, { name: "bugfix/test" }] });
-  context.di3GetGitHubBranchMetadata_ = branch => ({
+  context.di3GetGitHubBranchMetadata = branch => ({
     status: "READY", branch, commit, target_schema_version: 4, application_time_zone: "Europe/Moscow",
     metadata_file_count: 3, tree_file_count: 20,
     updater_version: compatibility.updater_version,
@@ -1543,7 +1543,7 @@ test("fast branch tree diff compares local Git blob SHA-1 without remote source 
       size: Buffer.byteLength("function added() {}"), sha: gitBlob("function added() {}") }
   ];
   context.di3GitBlobSha1Hex_ = gitBlob;
-  context.di3NormalizeAppsScriptApiFileName_ = file => file.type === "SERVER_JS" && !/\\.gs$/i.test(file.name) ? file.name + ".gs" : file.name;
+  context.di3NormalizeAppsScriptApiFileName = file => file.type === "SERVER_JS" && !/\\.gs$/i.test(file.name) ? file.name + ".gs" : file.name;
   context.Utilities = { newBlob: value => ({ getBytes: () => Buffer.from(String(value), "utf8") }) };
   try {
     const projectFiles = [
@@ -1564,7 +1564,7 @@ test("fast branch tree diff compares local Git blob SHA-1 without remote source 
     assert.equal(diff.summary.release_files, 3);
   } finally {
     delete context.di3GitBlobSha1Hex_;
-    delete context.di3NormalizeAppsScriptApiFileName_;
+    delete context.di3NormalizeAppsScriptApiFileName;
     delete context.Utilities;
   }
 });
@@ -1573,10 +1573,10 @@ test("branch update check uses lightweight metadata/tree path and refreshes sele
   const commit = "9".repeat(40);
   const stored = {};
   const original = {
-    selection: context.di3GetSelectedGitHubBranchSelection_,
-    metadata: context.di3GetGitHubBranchMetadata_,
-    project: context.di3GetAppsScriptProjectContent,
-    config: context.di3GetGitHubDeploymentConfig,
+    selection: context.di3GetSelectedGitHubBranchSelection,
+    metadata: context.di3GetGitHubBranchMetadata,
+    project: context.di3GetAppsScriptProjectContent_,
+    config: context.di3GetGitHubDeploymentConfig_,
     props: context.PropertiesService,
     ui: context.SpreadsheetApp,
     full: context.di3GetLatestGitHubReleaseManifest_
@@ -1587,12 +1587,12 @@ test("branch update check uses lightweight metadata/tree path and refreshes sele
   const source = "function unchanged() {}";
   const tree = [{ path: "src/apps_script/01_unchanged.gs", type: "blob", mode: "100644",
     size: Buffer.byteLength(source), sha: gitBlob(source) }];
-  context.di3GetSelectedGitHubBranchSelection_ = () => ({ branch: "feature/fast-check", commit: "8".repeat(40) });
+  context.di3GetSelectedGitHubBranchSelection = () => ({ branch: "feature/fast-check", commit: "8".repeat(40) });
   context.di3GetGitHubBranchMetadata_ = branch => ({
     status: "READY", branch, commit, target_schema_version: 4,
     application_time_zone: "Europe/Moscow", tree_entries: tree
   });
-  context.di3GetAppsScriptProjectContent = () => ({ script_id: "script-fast", content: { files: [
+  context.di3GetAppsScriptProjectContent_ = () => ({ script_id: "script-fast", content: { files: [
     { name: "01_unchanged", type: "SERVER_JS", source },
     { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
   ] } });
@@ -1603,7 +1603,7 @@ test("branch update check uses lightweight metadata/tree path and refreshes sele
   }) };
   context.di3GetLatestGitHubReleaseManifest_ = () => { fullResolverCalled = true; throw new Error("full resolver must not run"); };
   context.SpreadsheetApp = { getUi: () => ({ alert: () => {}, ButtonSet: { OK: "OK" } }) };
-  context.di3GetGitHubSourceLabel_ = () => "GitHub branch";
+  context.di3GetGitHubSourceLabel = () => "GitHub branch";
   context.di3GitBlobSha1Hex_ = gitBlob;
   context.di3NormalizeAppsScriptApiFileName_ = file => file.type === "SERVER_JS" && !/\\.gs$/i.test(file.name) ? file.name + ".gs" : file.name;
   context.Utilities = { newBlob: value => ({ getBytes: () => Buffer.from(String(value), "utf8") }) };
@@ -1616,14 +1616,14 @@ test("branch update check uses lightweight metadata/tree path and refreshes sele
     assert.equal(fullResolverCalled, false);
     assert.equal(result.write_performed, false);
   } finally {
-    context.di3GetSelectedGitHubBranchSelection_ = original.selection;
-    context.di3GetGitHubBranchMetadata_ = original.metadata;
-    context.di3GetAppsScriptProjectContent = original.project;
-    context.di3GetGitHubDeploymentConfig = original.config;
+    context.di3GetSelectedGitHubBranchSelection = original.selection;
+    context.di3GetGitHubBranchMetadata = original.metadata;
+    context.di3GetAppsScriptProjectContent_ = original.project;
+    context.di3GetGitHubDeploymentConfig_ = original.config;
     context.PropertiesService = original.props;
     context.SpreadsheetApp = original.ui;
     context.di3GetLatestGitHubReleaseManifest_ = original.full;
-    delete context.di3GetGitHubSourceLabel_;
+    delete context.di3GetGitHubSourceLabel;
     delete context.di3GitBlobSha1Hex_;
     delete context.di3NormalizeAppsScriptApiFileName_;
     delete context.Utilities;
