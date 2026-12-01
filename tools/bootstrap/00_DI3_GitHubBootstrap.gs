@@ -13,7 +13,7 @@ var DI3_GITHUB_BOOTSTRAP_CONFIG = Object.freeze({
 });
 
 function di3GitHubBootstrap() {
-  var ui=null,backupUrl="",writeStarted=false,installVerified=false;
+  var ui=null,backupUrl="",manifestWriteStarted=false,writeStarted=false,installVerified=false;
   try{
     if(!SpreadsheetApp.getActiveSpreadsheet())throw new Error("Bootstrap должен запускаться из Apps Script-проекта, привязанного к целевой Google Sheets.");
     try{ui=SpreadsheetApp.getUi();}catch(uiError){
@@ -33,6 +33,25 @@ function di3GitHubBootstrap() {
     if(!oauth)throw new Error("Не получен OAuth token Apps Script.");
     var source=di3GitHubBootstrapResolve_(token);
     var initial=di3GitHubBootstrapRead_(scriptId,oauth);
+    var scopeRepair=di3GitHubBootstrapPlanScopeRepair_(initial.files);
+    if(scopeRepair){
+      manifestWriteStarted=true;
+      di3GitHubBootstrapWrite_(scriptId,oauth,scopeRepair.files);
+      var scopeAfter=di3GitHubBootstrapRead_(scriptId,oauth);
+      if(di3GitHubBootstrapFingerprint_(scopeAfter.files)!==scopeRepair.fingerprint)throw new Error("OAuth scope repair не прошёл read-back проверку. Проверь appsscript.json; исходники Updater не устанавливались.");
+      var scopeMessage=[
+        "Bootstrap автоматически добавил в appsscript.json следующие OAuth scopes:",
+        scopeRepair.added.map(function(x){return "• "+x;}).join("\n"),
+        "",
+        "Manifest сохранён и проверен через Apps Script API.",
+        "Теперь повторно запусти di3GitHubBootstrap() из редактора Apps Script.",
+        "Google должен запросить новые разрешения — подтверди их, чтобы продолжить установку.",
+        "",
+        "Исходники GitHub Updater не устанавливались и не изменялись."
+      ].join("\n");
+      ui.alert("GitHub Bootstrap · требуется авторизация",scopeMessage,ui.ButtonSet.OK);
+      return {status:"SCOPES_ADDED_REAUTH_REQUIRED",added_scopes:scopeRepair.added,manifest_updated:true,source_install_started:false};
+    }
     di3GitHubBootstrapCheckProject_(initial.files);
     var staged=di3GitHubBootstrapBuild_(initial.files,source.modules);
     var initialFp=di3GitHubBootstrapFingerprint_(initial.files);
@@ -69,7 +88,7 @@ function di3GitHubBootstrap() {
   }catch(error){
     var msg=error&&error.message?String(error.message):"Неизвестная ошибка Bootstrap.";
     if(backupUrl)msg+="\n\nРезервная копия: "+backupUrl;
-    msg+=writeStarted?(installVerified?"\n\nUpdater прошёл первую проверку. Не повторяй установку до проверки текущего проекта.":"\n\nРезультат записи не подтверждён. Не повторяй установку до проверки текущего проекта."):"\n\nЗапись исходников не начиналась.";
+    msg+=writeStarted?(installVerified?"\n\nUpdater прошёл первую проверку. Не повторяй установку до проверки текущего проекта.":"\n\nРезультат записи не подтверждён. Не повторяй установку до проверки текущего проекта."):manifestWriteStarted?"\n\nИзменение appsscript.json уже начиналось. Проверь manifest через Apps Script API перед повторным запуском; исходники Updater не устанавливались.":"\n\nЗапись исходников не начиналась.";
     try{ui.alert("GitHub Bootstrap · остановлен",msg,ui.ButtonSet.OK);}catch(ignoreUi){}
     try{console.error(msg);}catch(ignoreLog){}
     return {status:writeStarted?"WRITE_RESULT_REQUIRES_CHECK":"BLOCKED",write_performed:writeStarted?"UNKNOWN_OR_PARTIAL":false,backup_url:backupUrl||null,error:msg};
@@ -146,6 +165,29 @@ function di3GitHubBootstrapRead_(scriptId,oauth){
   var data=JSON.parse(r.getContentText());if(!Array.isArray(data.files))throw new Error("Apps Script API не вернул files[].");
   if(data.scriptId&&String(data.scriptId)!==String(scriptId))throw new Error("Apps Script API вернул содержимое другого Script ID.");
   return {files:data.files};
+}
+function di3GitHubBootstrapPlanScopeRepair_(files){
+  var manifests=files.filter(function(f){return f&&f.type==="JSON"&&di3GitHubBootstrapName_(f.name)==="appsscript";});
+  if(manifests.length!==1)throw new Error("Нужен ровно один фактический appsscript.json. Bootstrap не создаёт и не заменяет его.");
+  var current=manifests[0],manifest=JSON.parse(String(current.source||"")),scopes=Array.isArray(manifest.oauthScopes)?manifest.oauthScopes.slice():[];
+  var required=[
+    "https://www.googleapis.com/auth/script.projects",
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.storage",
+    "https://www.googleapis.com/auth/drive"
+  ];
+  required.forEach(function(scope){if(scopes.indexOf(scope)<0)scopes.push(scope);});
+  if(scopes.indexOf("https://www.googleapis.com/auth/spreadsheets")<0&&scopes.indexOf("https://www.googleapis.com/auth/spreadsheets.currentonly")<0){
+    scopes.push("https://www.googleapis.com/auth/spreadsheets.currentonly");
+  }
+  var before=Array.isArray(manifest.oauthScopes)?manifest.oauthScopes:[];
+  var added=scopes.filter(function(scope){return before.indexOf(scope)<0;});
+  if(!added.length)return null;
+  manifest.oauthScopes=scopes;
+  var updated=files.map(function(f){return {name:String(f.name||""),type:String(f.type||""),source:String(f.source||"")};});
+  var target=updated.filter(function(f){return f.type==="JSON"&&di3GitHubBootstrapName_(f.name)==="appsscript";})[0];
+  target.source=JSON.stringify(manifest,null,2);
+  return {files:updated,added:added,fingerprint:di3GitHubBootstrapFingerprint_(updated)};
 }
 function di3GitHubBootstrapCheckProject_(files){
   var manifests=files.filter(function(f){return f&&f.type==="JSON"&&di3GitHubBootstrapName_(f.name)==="appsscript";});

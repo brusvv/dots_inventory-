@@ -44,6 +44,37 @@ test("fingerprint is order-independent and source-sensitive",()=>{
  const b=[a[1],a[0]];assert.equal(context.di3GitHubBootstrapFingerprint_(a),context.di3GitHubBootstrapFingerprint_(b));
  assert.notEqual(context.di3GitHubBootstrapFingerprint_(a),context.di3GitHubBootstrapFingerprint_([{...a[0],source:"two"},a[1]]));
 });
+test("plans missing OAuth scopes without dropping existing manifest settings or scopes",()=>{
+ const original={timeZone:"Europe/Moscow",dependencies:{},exceptionLogging:"STACKDRIVER",oauthScopes:["https://www.googleapis.com/auth/script.projects","https://www.googleapis.com/auth/script.projects.readonly","https://www.googleapis.com/auth/script.external_request","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/spreadsheets","https://www.googleapis.com/auth/script.container.ui","https://www.googleapis.com/auth/script.scriptapp"],runtimeVersion:"V8"};
+ const files=[{name:"appsscript",type:"JSON",source:JSON.stringify(original)},{name:"Code",type:"SERVER_JS",source:"keep me"}];
+ const plan=context.di3GitHubBootstrapPlanScopeRepair_(files);
+ assert.ok(plan);
+ assert.deepEqual(Array.from(plan.added),["https://www.googleapis.com/auth/script.storage"]);
+ const updated=JSON.parse(plan.files.find(f=>f.type==="JSON").source);
+ assert.equal(updated.timeZone,"Europe/Moscow");
+ assert.equal(updated.runtimeVersion,"V8");
+ assert.equal(updated.exceptionLogging,"STACKDRIVER");
+ assert.ok(updated.oauthScopes.includes("https://www.googleapis.com/auth/script.projects.readonly"));
+ assert.ok(updated.oauthScopes.includes("https://www.googleapis.com/auth/script.container.ui"));
+ assert.ok(updated.oauthScopes.includes("https://www.googleapis.com/auth/script.scriptapp"));
+ assert.ok(updated.oauthScopes.includes("https://www.googleapis.com/auth/script.storage"));
+ assert.equal(plan.files.find(f=>f.name==="Code").source,"keep me");
+});
+test("does not rewrite a manifest when all Bootstrap scopes are already present",()=>{
+ const files=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes})}];
+ assert.equal(context.di3GitHubBootstrapPlanScopeRepair_(files),null);
+});
+test("repairs all missing required scopes while accepting broad spreadsheets scope",()=>{
+ const files=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:["https://www.googleapis.com/auth/spreadsheets"]})}];
+ const plan=context.di3GitHubBootstrapPlanScopeRepair_(files);
+ const manifest=JSON.parse(plan.files[0].source);
+ assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/script.projects"));
+ assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/script.external_request"));
+ assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/script.storage"));
+ assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/drive"));
+ assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/spreadsheets"));
+ assert.ok(!manifest.oauthScopes.includes("https://www.googleapis.com/auth/spreadsheets.currentonly"));
+});
 test("checks manifest and all required OAuth scopes",()=>{
  const files=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes})},{name:"Code",type:"SERVER_JS",source:""}];
  assert.doesNotThrow(()=>context.di3GitHubBootstrapCheckProject_(files));

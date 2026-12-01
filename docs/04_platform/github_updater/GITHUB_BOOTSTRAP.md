@@ -8,16 +8,13 @@
 
 1. Целевой Apps Script привязан к Google Sheets и содержит основное приложение.
 2. В Google Cloud project включён Google Apps Script API.
-3. В фактическом appsscript.json присутствуют scopes:
-   - https://www.googleapis.com/auth/script.projects
-   - https://www.googleapis.com/auth/script.external_request
-   - https://www.googleapis.com/auth/script.storage
-   - https://www.googleapis.com/auth/drive (DriveApp.createFile требует именно этот scope)
-   - https://www.googleapis.com/auth/spreadsheets.currentonly или https://www.googleapis.com/auth/spreadsheets
+3. В фактическом appsscript.json уже доступен scope https://www.googleapis.com/auth/script.projects, необходимый для чтения и обновления manifest через Apps Script API.
 4. Реальный appsscript.json сохраняется и не заменяется репозиторным файлом.
 5. Для приватного репозитория нужен fine-grained GitHub PAT с Contents: Read.
 
-Scopes добавляются вручную до запуска: .gs-файл не может расширить собственный manifest до авторизации. При выключенном API или недостающих scopes Bootstrap остановится до записи исходников.
+При первом запуске Bootstrap автоматически проверяет обязательные scopes. Если каких-то не хватает, он добавляет их в фактический appsscript.json, не удаляя существующие scopes и не меняя остальные настройки, проверяет запись повторным чтением и показывает объявление со списком изменений. Затем Bootstrap останавливается: нужно повторно запустить функцию и подтвердить новые разрешения Google. Исходники Updater до повторной авторизации не устанавливаются.
+
+Scope script.projects должен быть добавлен заранее: без него Apps Script API не позволит Bootstrap прочитать и изменить manifest.
 
 ## Порядок запуска
 
