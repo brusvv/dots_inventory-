@@ -12,6 +12,18 @@
 - `main` и `dev` на момент аудита не защищены branch protection. Рекомендации и точные SHA: [Branch topology audit](../06_history/audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md).
 
 
+## C-06 — same-PREPARED operation idempotency
+
+**Status: HISTORICAL RUNTIME FAILURE PRESERVED / CURRENT TARGET BRANCH NOT YET RETESTED.** The previous disposable-copy test from the compare-preview workstream showed duplicate sequential handler execution for one synthetic PREPARED operation. Both roles returned `C06_NOOP_HANDLER_EXECUTED`; two attempts and two handler calls were recorded, while role B was expected to return `ALREADY_COMMITTED`. The handler bodies did not overlap and no business data was touched.
+
+- Operation ID: `04ab59cc-4104-47f3-ada7-7d10567a7ada`.
+- Run ID: `ebc7e0f0-4f3d-4167-b8f4-0cfc639f12fa`.
+- The historical record does not identify the exact tested source SHA. It must not be treated as proof of a defect in the current `feature/supply-correction-dev-port` HEAD, whose executor/recovery code differs.
+- The isolated probe is preserved at `runtime/probes/active/DI3_C06_SAME_PREPARED_OPERATION_PROBE.gs`. It is restricted to a restored disposable workbook: synthetic `C06_TEST_NOOP`, temporary Script Properties, and the three operation journal sheets only.
+- Required next evidence: rerun on a fresh disposable workbook using the exact target-branch SHA; expect one attempt/handler call and `ALREADY_COMMITTED` from role B. If it fails, trace the executor boundary before changing business logic.
+
+Do not treat the separate ScriptLock contention PASS as closure of same-PREPARED idempotency. Do not run this probe against production.
+
 ## GitHub updater — итоговый source-аудит 29.11.2026
 
 - Проверенный source/test snapshot: `d90f88c324b68e96844556868af61d2b9b5b3b37` (исторический аудит 29.11; не считать текущим HEAD `dev`).
