@@ -53,3 +53,7 @@ function di3GetScriptTimeZone_() {
     return "";
   }
 }
+
+/** Public timezone accessors for cross-module workflows. */
+function di3GetConfiguredTimeZone() { return di3GetConfiguredTimeZone_(); }
+function di3GetScriptTimeZone() { return di3GetScriptTimeZone_(); }
