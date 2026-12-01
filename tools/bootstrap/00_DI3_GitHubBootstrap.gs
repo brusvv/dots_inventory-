@@ -54,6 +54,18 @@ function di3GitHubBootstrap() {
     var token=supplied||String(props.getProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY)||"");
     var source=di3GitHubBootstrapResolve_(token);
     var menuDecision=di3GitHubBootstrapAskMenuOverwrite_(ui,initial.files,source.modules);
+    if(menuDecision.prompted&&!menuDecision.overwrite){
+      var menuDeclineMessage=[
+        "Установка GitHub Updater отменена.",
+        "Существующий файл 22_DI3_MenuAndFilterUtils.gs и остальные файлы проекта оставлены без изменений.",
+        "",
+        "Рекомендуем в этой ситуации обновить скрипты вручную с учётом текущих изменений меню либо перенести данные в новую версию таблицы и выполнить миграцию.",
+        "",
+        "Резервная копия не создавалась, запись исходников не начиналась."
+      ].join("\n");
+      ui.alert("GitHub Bootstrap · установка отменена",menuDeclineMessage,ui.ButtonSet.OK);
+      return {status:"CANCELLED_MENU_PRESERVED",write_performed:false,menu_preserved:true,backup_created:false};
+    }
     var staged=di3GitHubBootstrapBuild_(initial.files,source.modules,{overwriteMenu:menuDecision.overwrite});
     var initialFp=di3GitHubBootstrapFingerprint_(initial.files);
     var stagedFp=di3GitHubBootstrapFingerprint_(staged.files);
@@ -214,7 +226,7 @@ function di3GitHubBootstrapAskMenuOverwrite_(ui,current,modules){
     "В проекте уже есть файл 22_DI3_MenuAndFilterUtils.gs, и он отличается от версии GitHub.\n\n"+
       "Перезаписать существующий файл меню версией из GitHub?\n\n"+
       "Да — заменить файл целиком. Текущие локальные изменения меню будут сохранены только в резервной копии.\n"+
-      "Нет — оставить меню без изменений и продолжить установку остальных модулей. Команды Updater останутся в том состоянии, в котором они сейчас находятся.",
+      "Нет — отменить Bootstrap целиком. Меню и остальные файлы проекта останутся без изменений; установка не начнётся.",
     ui.ButtonSet.YES_NO
   );
   return {prompted:true,overwrite:answer===ui.Button.YES,existing:true};
