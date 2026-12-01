@@ -50,7 +50,7 @@ function di3ReadAndVerifyInstallBackup(backup, expectedScriptId, expectedFingerp
     throw new Error("Метаданные Drive source backup не совпадают с проверенным содержимым проекта; установка заблокирована.");
   }
   var parents = file.getParents();
-  var expectedFolderId = di3GetBackupFolder_().getId();
+  var expectedFolderId = di3GetBackupFolder().getId();
   var inExpectedFolder = false;
   while (parents.hasNext()) {
     if (String(parents.next().getId()) === String(expectedFolderId)) inExpectedFolder = true;
