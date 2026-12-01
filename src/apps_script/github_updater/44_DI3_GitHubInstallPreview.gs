@@ -17,7 +17,7 @@ function di3FetchPinnedGitHubSource_(manifestFile) {
   if (code !== 200) throw new Error("Загрузка " + manifestFile.name + " остановлена: HTTP " + code + ". Перенаправления не принимаются.");
   var source = String(response.getContentText() == null ? "" : response.getContentText());
   var size = Utilities.newBlob(source).getBytes().length;
-  var hash = di3Sha256Hex_(source);
+  var hash = di3GetGitHubSha256Hex(source);
   if (size !== Number(manifestFile.size_bytes) || hash.toLowerCase() !== String(manifestFile.sha256 || "").toLowerCase()) {
     throw new Error("Проверка SHA-256/размера исходника не пройдена: " + manifestFile.name + ".");
   }
@@ -76,7 +76,7 @@ function di3FetchPinnedGitHubSources_(manifestFiles, options) {
       var size = Utilities.newBlob(source).getBytes().length;
       totalBytes += size;
       if (size !== Number(manifestFile.size_bytes) ||
-          di3Sha256Hex_(source).toLowerCase() !== String(manifestFile.sha256 || "").toLowerCase()) {
+          di3GetGitHubSha256Hex(source).toLowerCase() !== String(manifestFile.sha256 || "").toLowerCase()) {
         throw new Error("Проверка SHA-256/размера исходника не пройдена: " + manifestFile.name + ".");
       }
       downloaded.push({
@@ -144,7 +144,7 @@ function di3BuildGitHubInstallPreview_(manifest, projectFiles, downloadedFiles, 
       }
     } else {
       var actualSize = Utilities.newBlob(downloaded.source).getBytes().length;
-      var actualHash = di3Sha256Hex_(downloaded.source);
+      var actualHash = di3GetGitHubSha256Hex(downloaded.source);
       if (actualSize !== Number(manifestFile.size_bytes) || actualHash.toLowerCase() !== String(manifestFile.sha256).toLowerCase()) {
         throw new Error("Install preview: повторная проверка исходника не пройдена: " + normalizedName + ".");
       }
@@ -164,7 +164,7 @@ function di3BuildGitHubInstallPreview_(manifest, projectFiles, downloadedFiles, 
         throw new Error("Install preview: метаданные ранее проверенного нового исходника не совпадают с manifest: " + manifestFile.name + ".");
       }
     } else if (Utilities.newBlob(downloaded.source).getBytes().length !== Number(manifestFile.size_bytes) ||
-        di3Sha256Hex_(downloaded.source).toLowerCase() !== String(manifestFile.sha256).toLowerCase()) {
+        di3GetGitHubSha256Hex(downloaded.source).toLowerCase() !== String(manifestFile.sha256).toLowerCase()) {
       throw new Error("Install preview: повторная проверка нового исходника не пройдена: " + manifestFile.name + ".");
     }
     var apiName = manifestFile.name.replace(/\.gs$/i, "");
@@ -205,7 +205,7 @@ function di3PrepareGitHubInstallPreview(options) {
   options = options || {};
   var previewStartedAt = Date.now();
   var releaseStartedAt = Date.now();
-  var releaseResult = di3GetLatestGitHubReleaseManifest_();
+  var releaseResult = di3GetLatestGitHubReleaseManifest();
   var releaseResolutionMs = Date.now() - releaseStartedAt;
   if (releaseResult.status !== "READY") {
     var noRelease = { status: "NO_RELEASE", message: releaseResult.message, write_performed: false };
@@ -213,8 +213,8 @@ function di3PrepareGitHubInstallPreview(options) {
     return noRelease;
   }
   var projectReadStartedAt = Date.now();
-  var project = di3GetAppsScriptProjectContent_();
-  var compatibility = di3GetGitHubInstallCompatibilityReport_(releaseResult.manifest, project.content.files);
+  var project = di3GetAppsScriptProjectContent();
+  var compatibility = di3GetGitHubInstallCompatibilityReport(releaseResult.manifest, project.content.files);
   var projectReadAndCompatibilityMs = Date.now() - projectReadStartedAt;
   if (compatibility.status !== "READY") throw new Error("Установка GitHub-релиза заблокирована проверкой совместимости:\n• " + compatibility.issues.join("\n• "));
   var downloaded = [], totalBytes = 0;
@@ -231,7 +231,7 @@ function di3PrepareGitHubInstallPreview(options) {
     totalBytes = batchResult.total_bytes;
   }
   var sourceDownloadMs = Date.now() - sourceDownloadStartedAt;
-  if (totalBytes > di3GetGitHubDeploymentConfig_().max_source_backup_bytes) throw new Error("Install preview остановлен: общий размер исходников превышает настроенный лимит.");
+  if (totalBytes > di3GetGitHubDeploymentConfig().max_source_backup_bytes) throw new Error("Install preview остановлен: общий размер исходников превышает настроенный лимит.");
   var buildStartedAt = Date.now();
   var preview = di3BuildGitHubInstallPreview_(releaseResult.manifest, project.content.files, downloaded, {
     sourceIntegrityVerified: releaseResult.source_integrity_verified === true
@@ -239,7 +239,7 @@ function di3PrepareGitHubInstallPreview(options) {
   var previewBuildMs = Date.now() - buildStartedAt;
   preview.release = releaseResult.release; preview.project_id = project.script_id; preview.downloaded_bytes = totalBytes;
   preview.compatibility = compatibility;
-  preview.source_project_fingerprint = di3AppsScriptFilesFingerprint_(project.content.files);
+  preview.source_project_fingerprint = di3AppsScriptFilesFingerprint(project.content.files);
   preview.timings_ms = {
     release_resolution: releaseResolutionMs,
     project_read_and_compatibility: projectReadAndCompatibilityMs,
@@ -248,7 +248,7 @@ function di3PrepareGitHubInstallPreview(options) {
     total: Date.now() - previewStartedAt
   };
   var lines = [
-    "Источник: " + di3GetGitHubSourceLabel_(preview.release_channel) + (preview.source_branch ? " · ветка: " + preview.source_branch : ""),
+    "Источник: " + di3GetGitHubSourceLabel(preview.release_channel) + (preview.source_branch ? " · ветка: " + preview.source_branch : ""),
     "Релиз: " + preview.release_tag, "Commit: " + preview.commit,
     "Целевая схема релиза: v" + preview.target_schema_version, "Часовой пояс релиза: " + preview.target_time_zone,
     "Файлов в полном наборе: " + preview.summary.target_file_count,
