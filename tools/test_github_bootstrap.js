@@ -87,7 +87,7 @@ test("blocks missing Drive or Sheets scope",()=>{
  const noSheets=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes.filter(x=>!x.endsWith("/spreadsheets.currentonly"))})}];
  assert.throws(()=>context.di3GitHubBootstrapCheckProject_(noSheets),/spreadsheets.currentonly/);
 });
-test("preserves an existing menu when the operator answers No and installs other updater modules",()=>{
+test("build keeps the existing menu when overwrite is declined (caller must cancel before writes)",()=>{
  const current=[
   {name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes}),serverId:"ignored-readonly-field"},
   {name:"00_DI3_AppConfig",type:"SERVER_JS",source:"var DI3_APP_CONFIG={GITHUB_RELEASE:{}};"},
@@ -110,6 +110,18 @@ test("preserves an existing menu when the operator answers No and installs other
  assert.equal(byName["43_DI3_GitHubDeploymentManager"].source,"new updater");
  assert.ok(byName["00_DI3_GitHubBootstrap"]);
  assert.equal(Object.prototype.hasOwnProperty.call(result.files[0],"serverId"),false,"read-only API metadata must be stripped before updateContent");
+});
+test("removes the temporary bootstrap before the single final project write",()=>{
+ const files=[
+  {name:"appsscript",type:"JSON",source:"{}"},
+  {name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temporary"},
+  {name:"00_DI3_AppConfig",type:"SERVER_JS",source:"config"},
+  {name:"LocalHelper",type:"SERVER_JS",source:"keep"}
+ ];
+ const result=context.di3GitHubBootstrapFinalize_(files);
+ assert.deepEqual(Array.from(result.map(f=>f.name)),["appsscript","00_DI3_AppConfig","LocalHelper"]);
+ assert.ok(files.some(f=>f.name==="00_DI3_GitHubBootstrap"),"input is not mutated");
+ assert.throws(()=>context.di3GitHubBootstrapFinalize_(files.filter(f=>f.name!=="00_DI3_GitHubBootstrap")),/ровно один временный файл/);
 });
 test("overwrites an existing menu only when the operator explicitly answers Yes",()=>{
  const current=[
