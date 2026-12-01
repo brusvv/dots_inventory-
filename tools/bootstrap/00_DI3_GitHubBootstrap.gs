@@ -53,7 +53,8 @@ function di3GitHubBootstrap() {
     var props=PropertiesService.getScriptProperties();
     var token=supplied||String(props.getProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY)||"");
     var source=di3GitHubBootstrapResolve_(token);
-    var staged=di3GitHubBootstrapBuild_(initial.files,source.modules);
+    var menuDecision=di3GitHubBootstrapAskMenuOverwrite_(ui,initial.files,source.modules);
+    var staged=di3GitHubBootstrapBuild_(initial.files,source.modules,{overwriteMenu:menuDecision.overwrite});
     var initialFp=di3GitHubBootstrapFingerprint_(initial.files);
     var stagedFp=di3GitHubBootstrapFingerprint_(staged.files);
     var backup=di3GitHubBootstrapBackup_(scriptId,initial.files,source);
@@ -61,6 +62,8 @@ function di3GitHubBootstrap() {
     var message=["Ветка: "+source.branch,"Commit: "+source.commit,
       "Файлов из bootstrapModules: "+source.modules.length,
       "Добавлено: "+staged.added+" · обновлено: "+staged.changed,
+      "Меню: "+(staged.menu_overwritten?"заменено по твоему согласию":staged.menu_preserved?"сохранено без изменений":"установлено"),
+      staged.menu_preserved?"В меню не появятся команды Updater; остальные модули будут установлены.":"",
       "Удаление остальных файлов: нет","","Проверенная резервная копия: "+backup.url,
       "Будут выполнены установка с read-back и отдельное удаление временного Bootstrap с повторной проверкой.",
       "appsscript.json, остальные файлы и данные таблицы сохраняются.","Продолжить?"].join("\n");
@@ -83,8 +86,10 @@ function di3GitHubBootstrap() {
     if(supplied)props.setProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY,supplied);
     props.setProperty("DI3_GITHUB_BOOTSTRAP_INSTALLED_COMMIT",source.commit);
     props.setProperty("DI3_GITHUB_BOOTSTRAP_INSTALLED_BRANCH",source.branch);
-    ui.alert("GitHub Bootstrap · готово","Updater установлен и проверен.\nCommit: "+source.commit+"\nМодулей: "+source.modules.length+"\nВременный файл удалён.\nРезервная копия: "+backup.url+"\n\nОбнови таблицу и открой Dev → Обновление скриптов.",ui.ButtonSet.OK);
-    return {status:"BOOTSTRAPPED_AND_VERIFIED",write_performed:true,script_id:scriptId,commit:source.commit,module_count:source.modules.length,backup_url:backup.url,bootstrap_removed:true,token_saved:Boolean(supplied)};
+    var successMessage="Updater установлен и проверен.\nCommit: "+source.commit+"\nМодулей: "+source.modules.length+"\nВременный файл удалён.\nРезервная копия: "+backup.url;
+    successMessage+=staged.menu_preserved?"\n\nСуществующее меню оставлено без изменений. Команды GitHub Updater в меню не добавлены.":"\n\nОбнови таблицу и открой Dev → Обновление скриптов.";
+    ui.alert("GitHub Bootstrap · готово",successMessage,ui.ButtonSet.OK);
+    return {status:"BOOTSTRAPPED_AND_VERIFIED",write_performed:true,script_id:scriptId,commit:source.commit,module_count:source.modules.length,backup_url:backup.url,bootstrap_removed:true,token_saved:Boolean(supplied),menu_preserved:staged.menu_preserved};
   }catch(error){
     var msg=error&&error.message?String(error.message):"Неизвестная ошибка Bootstrap.";
     if(backupUrl)msg+="\n\nРезервная копия: "+backupUrl;
@@ -196,19 +201,45 @@ function di3GitHubBootstrapCheckProject_(files){
   if(s.indexOf("https://www.googleapis.com/auth/spreadsheets")<0&&s.indexOf("https://www.googleapis.com/auth/spreadsheets.currentonly")<0)throw new Error("Добавь OAuth scope https://www.googleapis.com/auth/spreadsheets.currentonly (или spreadsheets) для доступа к связанной таблице.");
   var seen={};files.forEach(function(f){var k=String(f.type)+":"+di3GitHubBootstrapName_(f.name).toLowerCase();if(seen[k])throw new Error("Дублирующийся файл проекта: "+f.name);seen[k]=true;});
 }
-function di3GitHubBootstrapBuild_(current,modules){
-  var files=current.map(function(f){return {name:String(f.name||""),type:String(f.type||""),source:String(f.source||"")};}),added=0,changed=0;
+function di3GitHubBootstrapAskMenuOverwrite_(ui,current,modules){
+  var menuModule=modules.filter(function(m){return di3GitHubBootstrapName_(m.name)==="22_DI3_MenuAndFilterUtils";})[0];
+  if(!menuModule)throw new Error("В GitHub source manifest отсутствует модуль меню 22_DI3_MenuAndFilterUtils.gs.");
+  var existing=current.filter(function(f){return f&&f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name)==="22_DI3_MenuAndFilterUtils";});
+  if(existing.length>1)throw new Error("В Apps Script найдено несколько файлов 22_DI3_MenuAndFilterUtils.gs.");
+  if(!existing.length||String(existing[0].source||"")===String(menuModule.source||"")){
+    return {prompted:false,overwrite:false,existing:Boolean(existing.length)};
+  }
+  var answer=ui.alert(
+    "GitHub Bootstrap · существующее меню",
+    "В проекте уже есть файл 22_DI3_MenuAndFilterUtils.gs, и он отличается от версии GitHub.\n\n"+
+      "Перезаписать существующий файл меню версией из GitHub?\n\n"+
+      "Да — заменить файл целиком. Текущие локальные изменения меню будут сохранены только в резервной копии.\n"+
+      "Нет — оставить меню без изменений и продолжить установку остальных модулей. Команды GitHub Updater в меню при этом не появятся.",
+    ui.ButtonSet.YES_NO
+  );
+  return {prompted:true,overwrite:answer===ui.Button.YES,existing:true};
+}
+
+function di3GitHubBootstrapBuild_(current,modules,options){
+  options=options||{};
+  var files=current.map(function(f){return {name:String(f.name||""),type:String(f.type||""),source:String(f.source||"")};}),added=0,changed=0,menuPreserved=false,menuOverwritten=false;
   modules.forEach(function(m){
     var name=di3GitHubBootstrapName_(m.name),matches=files.filter(function(f){return f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name).toLowerCase()===name.toLowerCase();});
     if(matches.length>1)throw new Error("Несколько SERVER_JS файлов с именем "+name);
     if(name==="00_DI3_AppConfig"&&matches.length){if(String(matches[0].source||"").indexOf("GITHUB_RELEASE")<0)throw new Error("Текущий AppConfig не содержит GITHUB_RELEASE. Автозамена запрещена, чтобы не потерять настройки.");return;}
-    if(name==="22_DI3_MenuAndFilterUtils"&&matches.length){var s=String(matches[0].source||"");if(s.indexOf("di3GitHubStartup")<0||s.indexOf("di3SelectGitHubSourceBranch")<0)throw new Error("Текущее меню не содержит GitHub Updater. Автозамена меню запрещена.");return;}
+    if(name==="22_DI3_MenuAndFilterUtils"&&matches.length){
+      if(String(matches[0].source||"")!==String(m.source||"")){
+        if(options.overwriteMenu){matches[0].source=m.source;changed++;menuOverwritten=true;}
+        else{menuPreserved=true;}
+      }
+      return;
+    }
     if(matches.length){if(String(matches[0].source||"")!==m.source){matches[0].source=m.source;changed++;}}
     else{files.push({name:name,type:"SERVER_JS",source:m.source});added++;}
   });
   var temp=files.filter(function(f){return f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name)===DI3_GITHUB_BOOTSTRAP_CONFIG.TEMP_FILE_NAME;});
   if(temp.length!==1)throw new Error("Создай файл с точным именем 00_DI3_GitHubBootstrap.gs.");
-  return {files:files,added:added,changed:changed};
+  return {files:files,added:added,changed:changed,menu_preserved:menuPreserved,menu_overwritten:menuOverwritten};
 }
 function di3GitHubBootstrapName_(n){return String(n||"").replace(/\.gs$/i,"");}
 function di3GitHubBootstrapFingerprint_(files){

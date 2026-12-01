@@ -87,11 +87,11 @@ test("blocks missing Drive or Sheets scope",()=>{
  const noSheets=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes.filter(x=>!x.endsWith("/spreadsheets.currentonly"))})}];
  assert.throws(()=>context.di3GitHubBootstrapCheckProject_(noSheets),/spreadsheets.currentonly/);
 });
-test("stages updater while preserving existing config, menu and local files",()=>{
+test("preserves an existing menu when the operator answers No and installs other updater modules",()=>{
  const current=[
   {name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes}),serverId:"ignored-readonly-field"},
   {name:"00_DI3_AppConfig",type:"SERVER_JS",source:"var DI3_APP_CONFIG={GITHUB_RELEASE:{}};"},
-  {name:"22_DI3_MenuAndFilterUtils",type:"SERVER_JS",source:"di3GitHubStartup di3SelectGitHubSourceBranch"},
+  {name:"22_DI3_MenuAndFilterUtils",type:"SERVER_JS",source:"legacy menu without updater"},
   {name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temporary"},
   {name:"LocalHelper",type:"SERVER_JS",source:"keep"}
  ];
@@ -101,8 +101,8 @@ test("stages updater while preserving existing config, menu and local files",()=
   {name:"43_DI3_GitHubDeploymentManager.gs",source:"new updater"},
   {name:"48_DI3_GitHubDiagnostics.gs",source:"new diagnostics"}
  ];
- const result=context.di3GitHubBootstrapBuild_(current,modules);
- assert.equal(result.added,2);assert.equal(result.changed,0);
+ const result=context.di3GitHubBootstrapBuild_(current,modules,{overwriteMenu:false});
+ assert.equal(result.added,2);assert.equal(result.changed,0);assert.equal(result.menu_preserved,true);
  const byName=Object.fromEntries(result.files.map(f=>[f.name,f]));
  assert.equal(byName["00_DI3_AppConfig"].source,current[1].source);
  assert.equal(byName["22_DI3_MenuAndFilterUtils"].source,current[2].source);
@@ -110,6 +110,35 @@ test("stages updater while preserving existing config, menu and local files",()=
  assert.equal(byName["43_DI3_GitHubDeploymentManager"].source,"new updater");
  assert.ok(byName["00_DI3_GitHubBootstrap"]);
  assert.equal(Object.prototype.hasOwnProperty.call(result.files[0],"serverId"),false,"read-only API metadata must be stripped before updateContent");
+});
+test("overwrites an existing menu only when the operator explicitly answers Yes",()=>{
+ const current=[
+  {name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temporary"},
+  {name:"22_DI3_MenuAndFilterUtils",type:"SERVER_JS",source:"legacy menu"}
+ ];
+ const modules=[{name:"22_DI3_MenuAndFilterUtils.gs",source:"repository menu"}];
+ const preserved=context.di3GitHubBootstrapBuild_(current,modules,{overwriteMenu:false});
+ assert.equal(preserved.files.find(f=>f.name==="22_DI3_MenuAndFilterUtils").source,"legacy menu");
+ const replaced=context.di3GitHubBootstrapBuild_(current,modules,{overwriteMenu:true});
+ assert.equal(replaced.files.find(f=>f.name==="22_DI3_MenuAndFilterUtils").source,"repository menu");
+ assert.equal(replaced.menu_overwritten,true);
+});
+test("asks before replacing a different existing menu and honors No",()=>{
+ const current=[{name:"22_DI3_MenuAndFilterUtils",type:"SERVER_JS",source:"legacy menu"}];
+ const modules=[{name:"22_DI3_MenuAndFilterUtils.gs",source:"repository menu"}];
+ let answer="NO",prompted=0;
+ const ui={ButtonSet:{YES_NO:"YES_NO"},Button:{YES:"YES",NO:"NO"},alert:(title,message,buttons)=>{prompted++;assert.equal(buttons,"YES_NO");assert.match(message,/Перезаписать существующий файл меню/);return answer;}};
+ const no=context.di3GitHubBootstrapAskMenuOverwrite_(ui,current,modules);
+ assert.equal(prompted,1);assert.equal(no.prompted,true);assert.equal(no.overwrite,false);
+ answer="YES";
+ const yes=context.di3GitHubBootstrapAskMenuOverwrite_(ui,current,modules);
+ assert.equal(yes.overwrite,true);
+});
+test("does not ask when the menu is absent or already matches GitHub",()=>{
+ const modules=[{name:"22_DI3_MenuAndFilterUtils.gs",source:"same"}];
+ const ui={alert:()=>{throw new Error("unexpected prompt");}};
+ assert.equal(context.di3GitHubBootstrapAskMenuOverwrite_(ui,[],modules).prompted,false);
+ assert.equal(context.di3GitHubBootstrapAskMenuOverwrite_(ui,[{name:"22_DI3_MenuAndFilterUtils",type:"SERVER_JS",source:"same"}],modules).prompted,false);
 });
 test("updates existing updater modules but rejects duplicate identities",()=>{
  const current=[{name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temp"},{name:"43_DI3_GitHubDeploymentManager",type:"SERVER_JS",source:"old"}];
