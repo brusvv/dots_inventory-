@@ -9,18 +9,18 @@
 var DI3_GITHUB_INSTALL_FORMAT = "dots-inventory-confirmed-install/v1";
 
 function di3VerifyInstallBackupMatches_(envelope, expectedScriptId, expectedFingerprint) {
-  var verified = di3VerifyAppsScriptSourceBackupEnvelope_(envelope);
+  var verified = di3VerifyAppsScriptSourceBackupEnvelope(envelope);
   if (String(verified.script_id) !== String(expectedScriptId)) {
     throw new Error("Резервная копия относится к другому Script ID; установка заблокирована.");
   }
-  var backupFingerprint = di3AppsScriptFilesFingerprint_(envelope.payload.files);
+  var backupFingerprint = di3AppsScriptFilesFingerprint(envelope.payload.files);
   if (backupFingerprint !== expectedFingerprint) {
     throw new Error("Содержимое резервной копии не совпадает с исходным проектом; установка заблокирована.");
   }
   return { status: "VERIFIED", script_id: verified.script_id, file_count: verified.file_count, fingerprint: backupFingerprint };
 }
 
-function di3ReadAndVerifyInstallBackup_(backup, expectedScriptId, expectedFingerprint) {
+function di3ReadAndVerifyInstallBackup(backup, expectedScriptId, expectedFingerprint) {
   if (!backup || backup.status !== "VERIFIED" || !backup.file_id) {
     throw new Error("Установка заблокирована: резервная копия Apps Script не подтверждена.");
   }
@@ -32,7 +32,7 @@ function di3ReadAndVerifyInstallBackup_(backup, expectedScriptId, expectedFinger
   try { envelope = JSON.parse(text); }
   catch (error) { throw new Error("Source backup в Drive содержит некорректный JSON; установка заблокирована."); }
   var verified = di3VerifyInstallBackupMatches_(envelope, expectedScriptId, expectedFingerprint);
-  var config = di3GetGitHubDeploymentConfig_();
+  var config = di3GetGitHubDeploymentConfig();
   var fileName = String(file.getName() || "");
   if (fileName !== String(backup.file_name || "") || fileName.indexOf(config.source_backup_prefix) !== 0) {
     throw new Error("Имя файла резервной копии изменилось или не соответствует префиксу; установка заблокирована.");
@@ -59,16 +59,16 @@ function di3ReadAndVerifyInstallBackup_(backup, expectedScriptId, expectedFinger
   return { file_id: backup.file_id, file_name: fileName, url: file.getUrl(), verification: verified };
 }
 
-function di3AssertAppsScriptContentMatches_(expectedFiles, actualFiles) {
-  var expected = di3AppsScriptFilesFingerprint_(expectedFiles);
-  var actual = di3AppsScriptFilesFingerprint_(actualFiles);
+function di3AssertAppsScriptContentMatches(expectedFiles, actualFiles) {
+  var expected = di3AppsScriptFilesFingerprint(expectedFiles);
+  var actual = di3AppsScriptFilesFingerprint(actualFiles);
   if (expected !== actual) {
     throw new Error("Проверка после записи не пройдена: фактический набор файлов Apps Script отличается от подготовленного. Резервная копия сохранена; автоматический откат не выполнялся.");
   }
   return { status: "VERIFIED", file_count: actualFiles.length, fingerprint: actual };
 }
 
-function di3UpdateAppsScriptProjectContent_(scriptId, files) {
+function di3UpdateAppsScriptProjectContent(scriptId, files) {
   if (!scriptId || !Array.isArray(files) || !files.length) throw new Error("projects.updateContent: Script ID или полный набор файлов отсутствует.");
   var token = "";
   try { token = String(ScriptApp.getOAuthToken() || ""); }
@@ -118,8 +118,8 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
 
   // Capture a fresh baseline and ensure it is exactly the project used by preview.
   stageStartedAt = Date.now();
-  var baseline = di3GetAppsScriptProjectContent_();
-  var baselineFingerprint = di3AppsScriptFilesFingerprint_(baseline.content.files);
+  var baseline = di3GetAppsScriptProjectContent();
+  var baselineFingerprint = di3AppsScriptFilesFingerprint(baseline.content.files);
   di3MarkInstallStage_("baseline_read_and_fingerprint", stageStartedAt);
   if (baseline.script_id !== preview.project_id || baselineFingerprint !== preview.source_project_fingerprint) {
     throw new Error("Проект изменился после предварительного просмотра. Повтори preview; резервная копия и установка не выполнялись.");
@@ -131,13 +131,13 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   var backup = di3CreateAppsScriptSourceBackup(baseline, { suppressUi: true, backupPurpose: "INSTALL_PENDING" });
   di3MarkInstallStage_("backup_create_and_self_verify", stageStartedAt);
   stageStartedAt = Date.now();
-  var verifiedBackup = di3ReadAndVerifyInstallBackup_(backup, baseline.script_id, baselineFingerprint);
+  var verifiedBackup = di3ReadAndVerifyInstallBackup(backup, baseline.script_id, baselineFingerprint);
   di3MarkInstallStage_("backup_reopen_and_verify", stageStartedAt);
 
   var ui = SpreadsheetApp.getUi();
   var changedNames = preview.diff.added.concat(preview.diff.changed);
   var message = [
-    "Источник: " + di3GetGitHubSourceLabel_(preview.release_channel) + (preview.source_branch ? " · ветка: " + preview.source_branch : ""),
+    "Источник: " + di3GetGitHubSourceLabel(preview.release_channel) + (preview.source_branch ? " · ветка: " + preview.source_branch : ""),
     "Релиз: " + preview.release_tag,
     "Commit: " + preview.commit,
     "Проект: " + baseline.script_id,
@@ -210,15 +210,15 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   // Last-moment concurrency guard: do not overwrite edits made while the dialog
   // was open, and do not proceed if the project identity changed.
   stageStartedAt = Date.now();
-  var immediatelyBeforeWrite = di3GetAppsScriptProjectContent_();
+  var immediatelyBeforeWrite = di3GetAppsScriptProjectContent();
   di3MarkInstallStage_("final_project_read", stageStartedAt);
   if (immediatelyBeforeWrite.script_id !== baseline.script_id ||
-      di3AppsScriptFilesFingerprint_(immediatelyBeforeWrite.content.files) !== baselineFingerprint) {
+      di3AppsScriptFilesFingerprint(immediatelyBeforeWrite.content.files) !== baselineFingerprint) {
     throw new Error("Установка отменена: Apps Script проект изменился после подтверждения резервной копии. Повтори preview и подтверждение.");
   }
 
   stageStartedAt = Date.now();
-  var finalCompatibility = di3GetGitHubInstallCompatibilityReport_({ target_schema_version: preview.target_schema_version, application_time_zone: preview.target_time_zone }, immediatelyBeforeWrite.content.files);
+  var finalCompatibility = di3GetGitHubInstallCompatibilityReport({ target_schema_version: preview.target_schema_version, application_time_zone: preview.target_time_zone }, immediatelyBeforeWrite.content.files);
   di3MarkInstallStage_("final_compatibility_check", stageStartedAt);
   if (finalCompatibility.status !== "READY") throw new Error("Установка отменена: совместимость схемы или часовых поясов изменилась после подтверждения:\n• " + finalCompatibility.issues.join("\n• "));
 
@@ -226,14 +226,14 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   // Recheck its live HEAD immediately before the write; never install a stale Preview.
   if (preview.release_channel === "branch") {
     stageStartedAt = Date.now();
-    di3AssertGitHubBranchHeadUnchanged_(preview.source_branch, preview.commit);
+    di3AssertGitHubBranchHeadUnchanged(preview.source_branch, preview.commit);
     di3MarkInstallStage_("final_branch_head_check", stageStartedAt);
   }
 
   var updateResult;
   try {
     stageStartedAt = Date.now();
-    updateResult = di3UpdateAppsScriptProjectContent_(baseline.script_id, preview.target_files);
+    updateResult = di3UpdateAppsScriptProjectContent(baseline.script_id, preview.target_files);
     di3MarkInstallStage_("projects_update_content", stageStartedAt);
   } catch (updateError) {
     di3MarkInstallStage_("projects_update_content", stageStartedAt);
@@ -254,7 +254,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   var after;
   try {
     stageStartedAt = Date.now();
-    after = di3GetAppsScriptProjectContent_();
+    after = di3GetAppsScriptProjectContent();
     di3MarkInstallStage_("post_write_project_read", stageStartedAt);
   } catch (readAfterError) {
     var readFailure = {
@@ -279,7 +279,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   var verification;
   try {
     stageStartedAt = Date.now();
-    verification = di3AssertAppsScriptContentMatches_(preview.target_files, after.content.files);
+    verification = di3AssertAppsScriptContentMatches(preview.target_files, after.content.files);
     di3MarkInstallStage_("post_write_fingerprint_verify", stageStartedAt);
   }
   catch (verifyError) {
@@ -302,8 +302,8 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   }
   var retentionReport = null;
   try {
-    di3MarkSourceBackupInstallSucceeded_(verifiedBackup);
-    retentionReport = di3PruneSuccessfulInstallSourceBackups_();
+    di3MarkSourceBackupInstallSucceeded(verifiedBackup);
+    retentionReport = di3PruneSuccessfulInstallSourceBackups();
   } catch (retentionError) {
     retentionReport = { status: "FAILED", error: retentionError.message || String(retentionError) };
     try { Logger.log("DI3_SOURCE_BACKUP_RETENTION_WARNING " + JSON.stringify(retentionReport)); } catch (ignoreRetentionLog) {}
@@ -348,11 +348,11 @@ function di3InstallLatestGitHubReleaseFromMenu() {
 
 /** Public install primitives used by the rollback workflow. */
 function di3ReadAndVerifyInstallBackup(backup, expectedScriptId, expectedFingerprint) {
-  return di3ReadAndVerifyInstallBackup_(backup, expectedScriptId, expectedFingerprint);
+  return di3ReadAndVerifyInstallBackup(backup, expectedScriptId, expectedFingerprint);
 }
 function di3AssertAppsScriptContentMatches(expectedFiles, actualFiles) {
-  return di3AssertAppsScriptContentMatches_(expectedFiles, actualFiles);
+  return di3AssertAppsScriptContentMatches(expectedFiles, actualFiles);
 }
 function di3UpdateAppsScriptProjectContent(scriptId, files) {
-  return di3UpdateAppsScriptProjectContent_(scriptId, files);
+  return di3UpdateAppsScriptProjectContent(scriptId, files);
 }
