@@ -22,10 +22,10 @@ const context = vm.createContext({
   },
   DI3_APP_CONFIG: { TIME_ZONE: "Europe/Moscow", GITHUB_RELEASE: { REPOSITORY: "brusvv/dots_inventory-" } },
   DI3_SCHEMA_VERSION: 4,
-  di3GetSchemaVersion_: () => runtimeState.workbook_schema_version,
-  di3GetConfiguredTimeZone_: () => runtimeState.config_time_zone,
-  di3GetScriptTimeZone_: () => runtimeState.script_time_zone,
-  di3GetSpreadsheet_: () => ({ getSpreadsheetTimeZone: () => runtimeState.spreadsheet_time_zone })
+  di3GetSchemaVersion: () => runtimeState.workbook_schema_version,
+  di3GetConfiguredTimeZone: () => runtimeState.config_time_zone,
+  di3GetScriptTimeZone: () => runtimeState.script_time_zone,
+  di3GetSpreadsheet: () => ({ getSpreadsheetTimeZone: () => runtimeState.spreadsheet_time_zone })
 });
 for (const file of ["43_DI3_GitHubSourceFingerprint.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubBranchSelector.gs", "43_DI3_GitHubSourceBackup.gs", "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs", "47_DI3_GitHubTokenSettings.gs", "48_DI3_GitHubDiagnostics.gs"]) {
   const source = fs.readFileSync(path.join(root, "src/apps_script/github_updater", file), "utf8");
@@ -601,7 +601,7 @@ function configureInstallerHarness(answer, outcome) {
   };
   context.di3CreateAppsScriptSourceBackup = (_baseline, options) => { capturedBackupSnapshot = _baseline; capturedBackupOptions = options || null; return backup; };
   context.DriveApp = { getFileById: () => verifiedFile };
-  context.di3GetBackupFolder_ = () => ({ getId: () => "backup-folder-123" });
+  context.di3GetBackupFolder = () => ({ getId: () => "backup-folder-123" });
   context.SpreadsheetApp = { getUi: () => ({
     alert: (...args) => { alerts.push(args); return answer; },
     Button: { YES: "YES", NO: "NO", OK: "OK" },
@@ -916,13 +916,13 @@ test("rollback final fingerprint guard blocks concurrent project edits and relea
 test("installer rejects Drive backup metadata that differs from verified payload", () => {
   const h = configureInstallerHarness("NO", "metadata-mismatch");
   try { assert.throws(() => vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context), /метаданные Drive source backup не совпадают/i); assert.equal(h.updateCalls, 0); }
-  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder_", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
 });
 
 test("installer rejects source backup moved outside configured backup folder", () => {
   const h = configureInstallerHarness("NO", "wrong-folder");
   try { assert.throws(() => vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context), /находится вне папки резервных копий/); assert.equal(h.updateCalls, 0); }
-  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder_", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
 });
 
 test("rollback reopens the selected backup after YES before updateContent", () => {
