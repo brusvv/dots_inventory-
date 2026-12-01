@@ -484,7 +484,7 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
       throw new Error("Git blob SHA-1 исходника не совпадает с выбранным commit: " + name);
     }
     files.push({ name: name, type: "SERVER_JS", source_path: entry.path,
-      raw_url: "https://raw.githubusercontent.com/" + di3GetGitHubDeploymentConfig_().repository + "/" + commit + "/" + di3EncodeGitHubSourcePath_(relativePath),
+      raw_url: "https://raw.githubusercontent.com/" + di3GetGitHubDeploymentConfig_().repository + "/" + commit + "/src/apps_script/" + di3EncodeGitHubSourcePath_(relativePath),
       size_bytes: size, sha256: di3Sha256Hex_(source) });
   });
   var configSource = sourceTexts["src/apps_script/00_DI3_AppConfig.gs"] || "";
