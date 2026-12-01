@@ -12,7 +12,7 @@
    - https://www.googleapis.com/auth/script.projects
    - https://www.googleapis.com/auth/script.external_request
    - https://www.googleapis.com/auth/script.storage
-   - https://www.googleapis.com/auth/drive.file (или drive, если он уже используется).
+   - https://www.googleapis.com/auth/drive (DriveApp.createFile требует именно этот scope).
    - https://www.googleapis.com/auth/spreadsheets.currentonly (или spreadsheets, если он уже используется).
 4. Сохрани manifest. Не заменяй его файлом из репозитория.
 5. Создай в Apps Script файл с точным именем 00_DI3_GitHubBootstrap.gs.

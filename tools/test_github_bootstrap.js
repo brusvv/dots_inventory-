@@ -29,13 +29,13 @@ test("blocks missing Apps Script write scope",()=>{
 });
 test("blocks missing Drive or Sheets scope",()=>{
  const noDrive=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes.filter(x=>!x.endsWith("/drive.file"))})}];
- assert.throws(()=>context.di3GitHubBootstrapCheckProject_(noDrive),/drive.file/);
+ assert.throws(()=>context.di3GitHubBootstrapCheckProject_(noDrive),/auth\/drive/);
  const noSheets=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes.filter(x=>!x.endsWith("/spreadsheets.currentonly"))})}];
  assert.throws(()=>context.di3GitHubBootstrapCheckProject_(noSheets),/spreadsheets.currentonly/);
 });
 test("stages updater while preserving existing config, menu and local files",()=>{
  const current=[
-  {name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes})},
+  {name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes}),serverId:"ignored-readonly-field"},
   {name:"00_DI3_AppConfig",type:"SERVER_JS",source:"var DI3_APP_CONFIG={GITHUB_RELEASE:{}};"},
   {name:"22_DI3_MenuAndFilterUtils",type:"SERVER_JS",source:"di3GitHubStartup di3SelectGitHubSourceBranch"},
   {name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temporary"},
@@ -55,6 +55,7 @@ test("stages updater while preserving existing config, menu and local files",()=
  assert.equal(byName["LocalHelper"].source,"keep");
  assert.equal(byName["43_DI3_GitHubDeploymentManager"].source,"new updater");
  assert.ok(byName["00_DI3_GitHubBootstrap"]);
+ assert.equal(Object.prototype.hasOwnProperty.call(result.files[0],"serverId"),false,"read-only API metadata must be stripped before updateContent");
 });
 test("updates existing updater modules but rejects duplicate identities",()=>{
  const current=[{name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temp"},{name:"43_DI3_GitHubDeploymentManager",type:"SERVER_JS",source:"old"}];

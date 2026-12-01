@@ -147,12 +147,12 @@ function di3GitHubBootstrapCheckProject_(files){
   if(manifests.length!==1)throw new Error("Нужен ровно один фактический appsscript.json. Bootstrap не создаёт и не заменяет его.");
   var m=JSON.parse(String(manifests[0].source||"")),s=Array.isArray(m.oauthScopes)?m.oauthScopes:[];
   ["https://www.googleapis.com/auth/script.projects","https://www.googleapis.com/auth/script.external_request","https://www.googleapis.com/auth/script.storage"].forEach(function(x){if(s.indexOf(x)<0)throw new Error("Добавь OAuth scope в appsscript.json: "+x);});
-  if(s.indexOf("https://www.googleapis.com/auth/drive")<0&&s.indexOf("https://www.googleapis.com/auth/drive.file")<0)throw new Error("Добавь OAuth scope https://www.googleapis.com/auth/drive.file (или drive) для резервной копии.");
+  if(s.indexOf("https://www.googleapis.com/auth/drive")<0)throw new Error("DriveApp.createFile требует OAuth scope https://www.googleapis.com/auth/drive. Добавь его в appsscript.json.");
   if(s.indexOf("https://www.googleapis.com/auth/spreadsheets")<0&&s.indexOf("https://www.googleapis.com/auth/spreadsheets.currentonly")<0)throw new Error("Добавь OAuth scope https://www.googleapis.com/auth/spreadsheets.currentonly (или spreadsheets) для доступа к связанной таблице.");
   var seen={};files.forEach(function(f){var k=String(f.type)+":"+di3GitHubBootstrapName_(f.name).toLowerCase();if(seen[k])throw new Error("Дублирующийся файл проекта: "+f.name);seen[k]=true;});
 }
 function di3GitHubBootstrapBuild_(current,modules){
-  var files=current.map(function(f){return JSON.parse(JSON.stringify(f));}),added=0,changed=0;
+  var files=current.map(function(f){return {name:String(f.name||""),type:String(f.type||""),source:String(f.source||"")};}),added=0,changed=0;
   modules.forEach(function(m){
     var name=di3GitHubBootstrapName_(m.name),matches=files.filter(function(f){return f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name).toLowerCase()===name.toLowerCase();});
     if(matches.length>1)throw new Error("Несколько SERVER_JS файлов с именем "+name);
