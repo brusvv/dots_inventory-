@@ -50,6 +50,19 @@ function di3TmpC06SamePreparedCreate(confirmation) {
   };
 }
 
+/** Editor-friendly entry points: select these function names in Apps Script. */
+function di3TmpC06SamePreparedCreateTestOperation() {
+  return di3TmpC06SamePreparedCreate("CREATE_C06_NOOP_TEST_OPERATION");
+}
+
+function di3TmpC06SamePreparedRunA() {
+  return di3TmpC06SamePreparedRun("A", "RUN_C06_NOOP_TEST");
+}
+
+function di3TmpC06SamePreparedRunB() {
+  return di3TmpC06SamePreparedRun("B", "RUN_C06_NOOP_TEST");
+}
+
 /**
  * Run role A or B in two separate Apps Script executions.
  * B captures the PREPARED snapshot first, waits for A's handler-start marker,
