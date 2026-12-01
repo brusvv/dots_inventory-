@@ -199,3 +199,144 @@ The safe next sequence is:
 7. Only then delete the old branch, if no remaining reference needs it.
 
 No branch was deleted, no PR was merged, no source/runtime code was changed, and no spreadsheet or stock data was touched during this audit.
+
+
+## 8. Port progress — feature/supply-correction-dev-port
+
+Port branch created on 2026-11-30 from exact dev base `407eb91b6881767ae10be2a9de9df9bfed69a425`. The source branches remain unchanged.
+
+### Ported from compare-preview
+
+- SC modules 48–61, including source audit, relations, FIFO preview/integration, execution core, operation handler, pack-variant projection, tests and read-only runtime probe.
+- Current SC implementation spec, runtime acceptance runbook and ORDER_RETURN lot-cost revaluation design.
+- Schema Registry 00, StockCore 07, SupplyReceiving 12, Incremental FIFO 24 and OperationExecutor 27, using the selected compare-preview versions.
+- StockCore regression suite 09 and system-safety regression suite 41, including correction-aware FIFO and recovery assertions.
+- Added `tools/run_supply_domain_tests.js` and wired it into the Apps Script Quality Gates workflow.
+
+### Ported from fifo-replay after file-level comparison
+
+- PackVariants 03: batch resolver `di3GetOrCreatePackVariants_()`.
+- SupplyDomain 11: operation-local supply form/catalogue snapshot, read-only preview path, batched lookup/summary reads and validation reuse.
+- SupplyReceiving 12: exact status-history event matching and receipt identity validation.
+- Catalog/Supply tests 13 and SupplyReceiving tests 14: unique regression cases for those changes.
+- SupplyFullEdit 36 and tests 37: lightweight read-only audit snapshots, form snapshot reuse, financial preview and batched item projection with ownership/duplicate guards.
+
+### Not yet accepted
+
+- Exact-head CI has not yet been run on this port branch.
+- The complete current-dev regression suite still needs to be run and any conflicts fixed.
+- Runtime acceptance on a disposable restored workbook has not been performed.
+- Repeated correction of one supply remains blocked; committed affected ORDER_RETURN remains gated until runtime acceptance.
+- The unique supply changes were transplanted as source files after comparing function/test differences, but still require full regression and review against the target workbook schema before merge.
+
+No deployment, Apps Script execution, spreadsheet mutation, PR merge or source-branch deletion has been performed.
+
+
+## 9. CI results — source commit 73081f59298e9314e650b95d30953405c88e82e2
+
+The first CI attempt exposed two integration mismatches and was not accepted:
+- the supply workspace UX assertion still expected a row-number-based clear, while the implementation correctly re-finds the register row by immutable supply_id;
+- the new SC execution-core test exposed that the supply-register projection was still clearing old rows before writing the replacement rows, and the current PeriodGuard did not yet include SUPPLY_CORRECTION in the period-close blocking type list.
+
+Both were fixed without weakening the tests:
+- updated the UX assertion to require immutable-ID lookup and prohibit stale selected.row_number use;
+- changed register refresh to write the target projection first, clear stale trailing rows afterwards, and preserve the first occurrence of each supply_id when recovering dates from an interrupted refresh;
+- added SUPPLY_CORRECTION to PeriodGuard's blocking operation types.
+
+The exact source commit `73081f59298e9314e650b95d30953405c88e82e2` then passed all three GitHub Actions workflows:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Apps Script Quality Gates | 945 / `46371596047` | PASS |
+| Release Pipeline checks | 1072 / `46371596067` | PASS |
+| Package Dots Inventory v4 installation bundle | 842 / `46371596018` | PASS |
+
+Quality Gates evidence:
+- Apps Script syntax: 75 modules passed.
+- Snapshot auditor: 8/8.
+- Core foundation: 13/13.
+- Catalog and supply domain: 21/21.
+- Supply receiving: 22/22.
+- Supply full edit: 39/39.
+- Historical supply batch staging: 11/11.
+- FIFO replay and sequence: 57/57.
+- Order domain: 26/26.
+- Supply Workspace UX: 17/17.
+- Supply domain and correction runner: 243/243.
+- Historical supply: 12/12.
+- Catalog and order UX: 19/19.
+- System safety and operation: 40/40.
+- Warehouse dashboard: 11/11.
+- Finance schema: 4/4.
+
+Some suites are deliberately exercised by more than one aggregate runner; the per-suite PASS results above are the authoritative report. The CI is source-level evidence only. It does not constitute Apps Script runtime acceptance or authorize any mutation in a live workbook.
+
+PR #17 remains a draft against dev. Do not merge until a separate code review and disposable-workbook runtime acceptance are complete.
+
+
+## 10. Fresh reconciliation against current dev — 2026-12-01
+
+This section supersedes earlier statements in §§8–9 where they describe the current branch position or say that exact-head CI has not yet been run. Historical snapshots remain unchanged.
+
+### 10.1 Ref and PR snapshot
+
+| Ref / item | Exact observed state |
+|---|---|
+| `dev` HEAD | `12016de2f07441b12ce06df4fc88e1512602e92e` |
+| `feature/supply-correction-dev-port` HEAD | `d99b6bef3cf25bf4c3e6ccc68741d0bdf60e5a30` |
+| Recorded creation base in this audit | `407eb91b6881767ae10be2a9de9df9bfed69a425` |
+| PR #17 | Open, Draft, base `dev`, head `feature/supply-correction-dev-port`; mergeable=true |
+| PR #17 diff | 39 files, 10,073 additions, 293 deletions; 55 commits |
+| Current compare (dev → feature) | diverged; feature ahead 55 / behind 168; compare merge-base `bb89cf595e08be0744533e9c1a8d883d325f0370` |
+| Current compare (recorded creation base → dev) | dev ahead 170 / behind 0 |
+| Current compare (recorded creation base → feature) | feature ahead 57 / behind 0 |
+
+The 168-behind count is commit-history divergence, not 168 missing application modules. The reverse file comparison from the shared comparison point lists primarily branch-governance, architecture/research and provenance documentation on dev; the PR's 39-file side is the Supply Correction/shared-supply implementation and its tests/workflow. Do not interpret ahead/behind counts as a file-level port checklist.
+
+There is a history nuance to preserve: the port plan records creation from dev at `407eb91...`; PR #17 metadata records base SHA `bb89cf5...` at PR creation, and the current compare endpoint reports that same SHA as the merge base. Keep both facts in the audit record; do not rewrite the original branch provenance or guess that one SHA is a typo. The repository's provenance register currently contains only its policy/template, not a per-branch entry for this branch. Recover/append the entry from the recorded audit evidence before branch retirement.
+
+### 10.2 What is actually in the current PR
+
+The 39 changed paths divide into:
+
+- **Supply Correction implementation:** modules 48–61 (14 files), including source audit, append-only relations, effective FIFO stream, replay/integration, execution/recovery, pack-variant projection, tests and read-only runtime probe.
+- **Shared integration modules:** 00, 03, 07, 11, 12, 16, 23, 24, 27 and 36.
+- **Regression coverage:** 09, 13, 14, 18, 37, 39 and 41.
+- **Build/CI:** Quality Gates plus `run_supply_correction_tests.js` and `run_supply_domain_tests.js`.
+- **Documentation:** implementation spec, runtime acceptance, ORDER_RETURN revaluation design and this port/retirement record.
+- **Separate diagnostic artifact:** `runtime/probes/active/DI3_C06_LOCK_CONTENTION_PROBE.gs`; this is not a Supply Correction dependency and needs an explicit keep/move/drop decision before PR scope is finalized.
+
+The current dev Quality Gates already contain the architecture AST audit and its tests; the PR adds the dedicated Supply Correction test runner. Preserve the current dev workflow and transplant only the runner integration. Do not replace the whole workflow file with the older branch copy.
+
+### 10.3 Current-source comparisons and important deltas
+
+- `07_DI3_StockCore.gs` is byte-identical between this port branch and `feature/order-product-lifecycle-compare-preview` (blob `01be98...`). The correction-aware event/lot ordering, projection filters, return valuation overlay and Operation status read-back are therefore the selected source implementation.
+- `27_DI3_OperationExecutor.gs` is also byte-identical to compare-preview (blob `48b7f95...`). It contains the operation payload/attempt/recovery hardening previously ported; it has not been independently proven by the failed same-PREPARED runtime scenario described below.
+- `24_DI3_IncrementalFifo.gs` in this port branch contains the correction-aware watermark tie guard that is absent from the current compare-preview file: when the persisted watermark points to a replacement lot and an incoming event has the same effective/recorded timestamps, the tail planner returns `PRODUCT_REPLAY_REQUIRED / CORRECTION_TIE_BREAK_WATERMARK`. The corresponding regression is present in module 55. Keep this port-branch fix; do not replace module 24 with the compare-preview copy.
+- The current PR review history records the original watermark concern and its follow-up fix at compare-preview HEAD `736a6d...`; the port branch additionally retains the guard in its own module 24/55 pair. Review and test the exact port HEAD, not only the source branch's earlier CI result.
+- The feature port's `27_DI3_OperationExecutor.gs` is identical to compare-preview, while the separate `DI3_C06_SAME_PREPARED_OPERATION_PROBE.gs` and its failed runtime evidence are not present in this PR. In the source branch, two sequential calls against one PREPARED operation produced two completed attempts (INITIAL and RECOVERY) and two handler calls; role B did not return ALREADY_COMMITTED. No business data was touched. This is a known unresolved runtime acceptance risk for the shared executor and must be carried into this PR's release gate. The passing ScriptLock contention probe is not a substitute for same-PREPARED idempotency acceptance.
+
+### 10.4 CI evidence status
+
+The PR description reports source commit `ca85bfdddcdb2a22230c131df7b6a43ad64dbd5f` with Quality Gates #961, Release Pipeline #1095 and Package Build #866 passing. It separately reports documentation commit `d616ad2865c4df8a4bee2fdf3b1d9d32dd802ef2` and explicitly says no new workflow run was reported for that docs-only commit.
+
+The current branch HEAD is now `d99b6bef3cf25bf4c3e6ccc68741d0bdf60e5a30`, later than those recorded evidence SHAs. Therefore **exact-current-HEAD CI is NOT VERIFIED by the evidence inspected in this comparison**. Before merge, run all required workflows on the exact current head (or after the dev-update integration commit) and record those run URLs/SHA. CI remains source-level evidence only.
+
+The runtime acceptance document remains `NOT RUN`. No correction has been accepted in a disposable workbook, no live supply has been changed, and repeated correction remains blocked. The affected committed ORDER_RETURN path remains runtime-gated.
+
+### 10.5 Recommended single-branch integration path
+
+**Target of truth: `dev`.** The feature branch remains a temporary port/review branch only. Do not merge the 55-commit branch as-is while it is 168 commits behind, and do not cherry-pick or copy the whole branch history into dev.
+
+Recommended sequence:
+
+1. Preserve the current refs and PR #17 exactly as they are; do not delete, force-push, rebase or merge anything during this analysis stage.
+2. Update the existing port branch with the current `dev` (prefer a normal merge of dev into the task branch over rewriting its 55-commit history). Resolve only genuine overlapping documentation/workflow conflicts, keeping dev's newer branch-governance/AST infrastructure and the feature branch's Supply Correction behavior. If the merge reveals broad source conflicts or unrelated content, stop and create a clean integration branch from the current dev instead of forcing a wholesale resolution.
+3. Re-run the full file-level compare after the dev update. The final PR must contain only the intended Supply Correction/shared-supply changes plus their tests, runner, and required documentation. Explicitly decide the C-06 probe artifact; do not silently mix it into the feature scope.
+4. Review the shared high-risk modules against the merged dev baseline, especially 00 (schema/setup), 07/24 (FIFO and watermark), 12/16 (receiving/order), 23 (PeriodGuard), 27 (operation executor/recovery), 36 (full supply edit), and workflow/package inclusion. Keep dev's later unrelated fixes; reconcile behavior rather than replacing whole files.
+5. Add the unresolved C-06 same-PREPARED runtime failure to the PR checklist and do not mark concurrency accepted. Keep repeated supply correction and affected ORDER_RETURN guarded.
+6. Run syntax, all domain/regression suites, Quality Gates, Release Pipeline and Package Build on the exact final PR head. Review the resulting diff and PR checks independently.
+7. Complete the disposable-workbook acceptance runbook on that exact source commit, including read-only preview, correction scenarios, interruption/recovery, FIFO/financial/order reconciliation and the relevant same-PREPARED executor test. Mutating correction tests require separate explicit approval and a fresh verified disposable restore.
+8. Only after source review and required runtime gates pass, merge PR #17 into dev. Verify the merge commit and post-merge CI on dev. Then update the roadmap and retire the temporary port branch only after the old fifo-replay branch's separate unique-change audit is complete.
+
+**Current recommendation: PARTIALLY READY FOR DEV INTEGRATION, NOT READY TO MERGE.** The functional port is substantially present and the branch contains the important FIFO watermark tie fix, but the branch must first absorb current dev governance/docs safely, pass exact-head CI, and clear the explicit runtime gates. The intended end state is one integration line in `dev`; do not promote this feature branch to a second long-lived integration branch.

@@ -49,7 +49,11 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     equal(DI3_SUPPLY_REGISTER_HEADERS[13], "Время следующего этапа (HH:mm)");
     includes(di3GetSelectedSupplyRegisterRow_.toString(), "di3BuildEffectiveDateTime_");
     includes(di3RefreshSupplyRegister.toString(), "input.time");
-    includes(di3TransitionSelectedSupply_.toString(), "getRange(selected.row_number, 13, 1, 2).clearContent()");
+    var transition = di3TransitionSelectedSupply_.toString();
+    includes(transition, "selected.supply_id");
+    includes(transition, "targetRow");
+    includes(transition, "getRange(targetRow, 13, 1, 2).clearContent()");
+    equal(transition.indexOf("selected.row_number") === -1, true);
   });
 
   test("discard confirmation is requested for dirty forms unless an internal caller explicitly bypasses it", function () {

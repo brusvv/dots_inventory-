@@ -652,6 +652,40 @@ function di3ResolveOrderFifoSnapshotStatus_(bucket) {
   return "PENDING";
 }
 
+function di3NormalizeOrderProjectionRow_(row) {
+  return (row || []).map(function (value) {
+    if (value instanceof Date) return { __date__: value.toISOString() };
+    return value == null ? "" : value;
+  });
+}
+
+function di3AssertOrderProjectionRowsPersisted_(tableName, keyColumnIndex, expectedRows, label) {
+  var rows = expectedRows || [];
+  if (!rows.length) return 0;
+  var ids = rows.map(function (entry) { return String(entry.values[keyColumnIndex] || ""); });
+  if (ids.some(function (id) { return !id; }) || new Set(ids).size !== ids.length) {
+    throw new Error((label || tableName) + ": пустой или повторный ключ в ожидаемой проекции.");
+  }
+  var matches = di3ReadRowsByColumnValues_(tableName, keyColumnIndex, ids);
+  var actualById = Object.create(null);
+  matches.forEach(function (match) {
+    var row = match && match.values;
+    var id = String(row && row[keyColumnIndex] || "");
+    if (!id || actualById[id]) throw new Error((label || tableName) + ": повторная или пустая строка при read-back " + id + ".");
+    actualById[id] = row;
+  });
+  rows.forEach(function (entry) {
+    var expected = entry.values;
+    var id = String(expected[keyColumnIndex]);
+    var actual = actualById[id];
+    if (!actual || JSON.stringify(di3NormalizeOrderProjectionRow_(actual)) !==
+        JSON.stringify(di3NormalizeOrderProjectionRow_(expected))) {
+      throw new Error((label || tableName) + ": не подтверждена сохранённая строка " + id + ". Повторный запуск безопасно продолжит с подтверждённых данных.");
+    }
+  });
+  return rows.length;
+}
+
 function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds) {
   var orderSheet = di3GetSpreadsheet_().getSheetByName("V3_Orders");
   var itemSheet = di3GetSpreadsheet_().getSheetByName("V3_OrderItems");
@@ -810,8 +844,16 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
   });
 
   // Append immutable cost snapshots before updating the mutable current projections.
-  if (snapshotsToAppend.length) di3AppendTableRows_("OrderCostSnapshots", snapshotsToAppend);
+  // A partial append is detected here; retry reads the persisted latest versions
+  // and appends only the still-missing snapshots.
+  if (snapshotsToAppend.length) {
+    di3AppendTableRows_("OrderCostSnapshots", snapshotsToAppend);
+    di3AssertOrderProjectionRowsPersisted_("OrderCostSnapshots", 0, snapshotsToAppend.map(function (row) {
+      return { values: row };
+    }), "OrderCostSnapshots");
+  }
   di3ApplyContiguousRowUpdates_("V3_OrderItems", itemUpdates);
+  di3AssertOrderProjectionRowsPersisted_("V3_OrderItems", 0, itemUpdates, "V3_OrderItems FIFO cost projection");
 
   var orderKeys = Object.keys(costsByOrder);
   var orderMatches = affectedProductSet
@@ -840,6 +882,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
     }
   });
   di3ApplyContiguousRowUpdates_("V3_Orders", orderUpdates);
+  di3AssertOrderProjectionRowsPersisted_("V3_Orders", 0, orderUpdates, "V3_Orders FIFO financial projection");
   return { orders: orderUpdates.length, items: itemUpdates.length, snapshots: snapshotsToAppend.length };
 }
 
