@@ -9,6 +9,7 @@ const crypto = require("node:crypto");
 
 const root = path.resolve(__dirname, "..");
 const source = fs.readFileSync(path.join(root, "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs"), "utf8");
+const branchSelectorSource = fs.readFileSync(path.join(root, "src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs"), "utf8");
 const context = vm.createContext({
   console, Date, JSON, Math, Number, String, Object, Array, RegExp, Error, isNaN,
   parseInt, parseFloat,
@@ -23,6 +24,7 @@ const context = vm.createContext({
   }
 });
 vm.runInContext(source, context, { filename: "43_DI3_GitHubDeploymentManager.gs", timeout: 5000 });
+vm.runInContext(branchSelectorSource, context, { filename: "43_DI3_GitHubBranchSelector.gs", timeout: 5000 });
 
 const branch = "test/n04-tree-fixtures";
 const commit = "a".repeat(40);
