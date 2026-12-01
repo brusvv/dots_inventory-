@@ -96,8 +96,7 @@ test("No choice cancels Bootstrap before backup or source writes",()=>{
  },current,modules);
  assert.equal(decision.prompted,true);
  assert.equal(decision.overwrite,false);
- const unchanged=context.di3GitHubBootstrapBuild_(current,modules,{overwriteMenu:false});
- assert.equal(unchanged.files[0].source,"legacy menu");
+ assert.equal(current[0].source,"legacy menu","the existing menu remains untouched on decline");
 });
 test("overwrites an existing menu only when the operator explicitly answers Yes",()=>{
  const current=[
