@@ -115,7 +115,11 @@ function di3CreateAppsScriptSourceBackup(projectSnapshot, options) {
   }
   var spreadsheetId = "";
   try { spreadsheetId = di3GetSpreadsheet().getId(); } catch (ignoreSpreadsheet) {}
+  var backupTimings = {};
+  var backupStageStartedAt = Date.now();
   var envelope = di3BuildAppsScriptSourceBackupEnvelope_(project, spreadsheetId, new Date().toISOString());
+  backupTimings.envelope_build_ms = Date.now() - backupStageStartedAt;
+  backupStageStartedAt = Date.now();
   var serialized = JSON.stringify(envelope, null, 2);
   var config = di3GetGitHubDeploymentConfig();
   var byteSize = Utilities.newBlob(serialized).getBytes().length;
@@ -127,7 +131,11 @@ function di3CreateAppsScriptSourceBackup(projectSnapshot, options) {
   var timezone = di3GetConfiguredTimeZone();
   var stamp = Utilities.formatDate(new Date(), timezone, "yyyyMMdd_HHmmss");
   var fileName = config.source_backup_prefix + stamp + "_" + Utilities.getUuid().replace(/-/g, "").slice(0, 8) + ".json";
+  backupTimings.serialization_and_preflight_ms = Date.now() - backupStageStartedAt;
+  backupStageStartedAt = Date.now();
   var file = folder.createFile(fileName, serialized, "application/json");
+  backupTimings.drive_create_ms = Date.now() - backupStageStartedAt;
+  backupStageStartedAt = Date.now();
   var savedText = "";
   try { savedText = file.getBlob().getDataAsString("UTF-8"); }
   catch (readError) {
@@ -145,6 +153,8 @@ function di3CreateAppsScriptSourceBackup(projectSnapshot, options) {
     throw new Error("Source backup создан, но read-back не прошёл проверку. Файл сохранён: " +
       file.getId() + ". " + (verificationError.message || String(verificationError)));
   }
+  backupTimings.drive_readback_and_digest_verify_ms = Date.now() - backupStageStartedAt;
+  backupStageStartedAt = Date.now();
   var backupPurpose = String(options.backupPurpose || "MANUAL").toUpperCase();
   if (["INSTALL_PENDING", "ROLLBACK_PROTECTION", "MANUAL"].indexOf(backupPurpose) === -1) backupPurpose = "MANUAL";
   file.setDescription("DI3_APPS_SCRIPT_SOURCE_BACKUP_V1:" + JSON.stringify({
@@ -157,6 +167,11 @@ function di3CreateAppsScriptSourceBackup(projectSnapshot, options) {
   }));
   try { PropertiesService.getScriptProperties().setProperty("DI3_LAST_SOURCE_BACKUP_FILE_ID", file.getId()); }
   catch (ignoreLastBackupProperty) {}
+  backupTimings.drive_metadata_and_properties_ms = Date.now() - backupStageStartedAt;
+  backupTimings.total_ms = Object.keys(backupTimings).reduce(function (sum, key) {
+    return sum + (Number(backupTimings[key]) || 0);
+  }, 0);
+  try { Logger.log("DI3_SOURCE_BACKUP_TIMING " + JSON.stringify(backupTimings)); } catch (ignoreBackupTimingLog) {}
   var result = {
     status: "VERIFIED",
     file_id: file.getId(),
