@@ -25,3 +25,8 @@ function di3AppsScriptFilesFingerprint_(files) {
   });
   return di3Sha256Hex_(JSON.stringify(normalized));
 }
+
+/** Public fingerprint API for updater workflow modules. */
+function di3AppsScriptFilesFingerprint(files) {
+  return di3AppsScriptFilesFingerprint_(files);
+}
