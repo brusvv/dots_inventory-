@@ -53,6 +53,14 @@ test("compares strict updater semantic versions", () => {
   assert.equal(vm.runInContext("di3CompareUpdaterVersions_('0.1.9', '0.2.0')", context), -1);
   assert.throws(() => vm.runInContext("di3CompareUpdaterVersions_('0.2', '0.1.0')", context), /Некорректная версия updater/);
 });
+test("classifies older, current, newer, legacy and malformed branch updater versions without blocking selection", () => {
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(false, '')", context), "LEGACY_PRESERVED");
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(true, '')", context), "UNKNOWN");
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(true, 'not-a-version')", context), "UNKNOWN");
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(true, '0.2.9')", context), "OLDER");
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(true, '0.3.0')", context), "CURRENT");
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(true, '0.3.1')", context), "NEWER");
+});
 test("rejects noncanonical Stable tag suffixes", () => {
   const m = validManifest(); m.git_tag = "dots-inventory-v4.0.0-beta.1";
   assert.throws(() => vm.runInContext("di3ValidateGitHubReleaseManifest_(" + JSON.stringify(m) + ", " + JSON.stringify(m.git_tag) + ")", context), /стабильный тег|Некорректный GitHub release tag/);
@@ -1131,14 +1139,16 @@ test("fails closed when GitHub branch count exceeds the 1,000-entry selector lim
   }
 });
 
-test("branch selector persists the exact selected commit and reset restores configured channel", () => {
+test("branch selector persists older and unknown updater sources with a warning; reset restores channel", () => {
   const stored = {};
   const commit = "6".repeat(40);
+  const alerts = [];
+  let compatibility = { updater_version: "0.2.9", updater_compatibility: "OLDER" };
   const ui = {
     ButtonSet: { OK_CANCEL: "OK_CANCEL", OK: "OK" },
     Button: { OK: "OK", CANCEL: "CANCEL" },
     prompt: () => ({ getSelectedButton: () => "OK", getResponseText: () => "main" }),
-    alert: () => {}
+    alert: (...args) => alerts.push(args)
   };
   context.SpreadsheetApp = { getUi: () => ui };
   context.PropertiesService = { getScriptProperties: () => ({
@@ -1149,15 +1159,26 @@ test("branch selector persists the exact selected commit and reset restores conf
   context.di3FetchGitHubJson_ = () => ({ status: "OK", data: [{ name: "main" }, { name: "bugfix/test" }] });
   context.di3GetGitHubBranchMetadata_ = branch => ({
     status: "READY", branch, commit, target_schema_version: 4, application_time_zone: "Europe/Moscow",
-    metadata_file_count: 3, tree_file_count: 20
+    metadata_file_count: 3, tree_file_count: 20,
+    updater_version: compatibility.updater_version,
+    updater_compatibility: compatibility.updater_compatibility
   });
   try {
-    const selected = vm.runInContext("di3SelectGitHubSourceBranch()", context);
-    assert.equal(selected.status, "SELECTED");
-    assert.equal(selected.branch, "main");
-    assert.equal(selected.commit, commit);
+    const selectedOlder = vm.runInContext("di3SelectGitHubSourceBranch()", context);
+    assert.equal(selectedOlder.status, "SELECTED");
+    assert.equal(selectedOlder.branch, "main");
+    assert.equal(selectedOlder.commit, commit);
     assert.equal(stored.DI3_GITHUB_SELECTED_BRANCH, "main");
     assert.equal(stored.DI3_GITHUB_SELECTED_COMMIT, commit);
+    assert.ok(alerts.some(args => String(args[1]).includes("старее установленного")));
+
+    compatibility = { updater_version: "", updater_compatibility: "UNKNOWN" };
+    const selectedUnknown = vm.runInContext("di3SelectGitHubSourceBranch()", context);
+    assert.equal(selectedUnknown.status, "SELECTED");
+    assert.equal(stored.DI3_GITHUB_SELECTED_BRANCH, "main");
+    assert.equal(stored.DI3_GITHUB_SELECTED_COMMIT, commit);
+    assert.ok(alerts.some(args => String(args[1]).includes("неизвестную версию")));
+
     const cleared = vm.runInContext("di3ClearGitHubSourceBranchSelection()", context);
     assert.equal(cleared.status, "CLEARED");
     assert.equal(stored.DI3_GITHUB_SELECTED_BRANCH, undefined);
