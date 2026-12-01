@@ -67,12 +67,27 @@ If using the Apps Script API instead of the editor, remember that `projects.upda
 
 ### Gate 3 — Read-only smoke checks
 
-- Run only already-reviewed read-only diagnostics against the disposable spreadsheet.
-- Verify that required sheets, headers and schema metadata are detected.
-- Confirm diagnostics do not write to sheets, alter stock, rebuild FIFO, create/cancel supplies or modify order state.
-- Capture execution logs and before/after sheet checks.
+The current branch source was reviewed for the first safe diagnostic entrypoints. Use this sequence on the disposable spreadsheet only:
 
-The exact read-only entrypoints must be selected from the current source and reviewed immediately before execution. This runbook intentionally does not guess function names or authorize a broad setup function.
+1. Run `di3DryRunInstallation()` from the Apps Script editor. This is the underlying read-only function; it returns a structured report and does not create sheets, write cells, change the spreadsheet timezone, install triggers or mutate document properties.
+2. If the returned report is structurally complete, run the menu wrapper `di3RunInstallationDryRun()`. It calls the same preflight and displays a toast; it does not apply the reported planned changes.
+3. Optionally run `di3ShowTimeZoneConfiguration()`. Its preflight compares configured, script and spreadsheet time zones and reports any planned synchronization; it does not synchronize the spreadsheet timezone.
+4. Save the returned reports and Apps Script execution logs. Compare sheet names, dimensions, values and timezone before/after. A non-empty `planned_changes` array is a report only, not permission to apply those changes.
+
+Source review references at the time this runbook was updated:
+
+- `src/apps_script/28_DI3_InstallationPreflight.gs` — `di3DryRunInstallation()` and `di3RunInstallationDryRun()`; source blob `a78f98f6c586e0d8473599fdbf1fef07e8caaf06`.
+- `src/apps_script/00_DI3_TimeZoneDiagnostics.gs` — `di3PreflightTimeZoneConfig_()` and `di3ShowTimeZoneConfiguration()`; source blob `2ebf8265acbd55bc1d673a3a6e643faf48f447a4`.
+- `src/apps_script/22_DI3_MenuAndFilterUtils.gs` — menu definitions in `di3BuildMenus_()`; source blob `b29f75f2d2cc7e89fc9fb18e9d9ea193e5cce56a`.
+
+**Do not run `setupDotsInventoryV3()` or `di3SetupV3CatalogAndWarehouseWorkspaces()` as a smoke test.** The setup path creates/updates workspaces, may create a backup, synchronizes timezone, runs schema migrations, ensures metadata/settings, initializes FIFO state and changes workbook layout. A successful Dry Run does not authorize setup.
+
+Also do not run menu commands that refresh/rebuild projections or forms during this gate: commands named “Обновить…”, supply/order create/edit/advance/cancel actions, warehouse movement submission, trigger repair, operation recovery, money-unit migration, FIFO integrity repair/rebuild, backup/restore, or GitHub install/rollback. Some may look like harmless UI refreshes but write to sheets or project state.
+
+The broader `di3RunInstallationDiagnostics()` function is documented in its source as read-only, but it traverses additional operational checks (including FIFO integrity, operation recovery reports and installed triggers). It is **not part of this first-pass smoke sequence** until those nested diagnostic helpers are individually reviewed for side effects and runtime cost. Do not substitute `di3LogSheetGridReport()`: it calls the broader diagnostics function.
+
+For the initial UI check, verify that the expected top-level menus are visible after opening/reloading the disposable spreadsheet. Inspect menu labels only; do not click operational commands during this gate. `di3BuildMenus_()` is the menu-construction function, not a setup function to invoke manually.
+
 
 ### Gate 4 — Controlled UI checks
 
