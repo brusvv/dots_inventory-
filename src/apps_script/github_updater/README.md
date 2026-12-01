@@ -21,6 +21,16 @@
 
 Фактический набор и порядок production-файлов задаются [tools/build/source-manifest.json](../../../tools/build/source-manifest.json), а не этой таблицей.
 
+## Публичный межмодульный API
+
+Внутренние функции с суффиксом `_` вызываются только внутри своего файла. Для взаимодействия модулей используются следующие фасады:
+
+- Deployment Manager: `di3GetGitHubDeploymentConfig()`, `di3GetGitHubSha256Hex(value)`, `di3GetGitHubInstallCompatibilityReport(manifest, files)`, `di3GetGitHubSourceLabel(channel)`, `di3GetLatestGitHubReleaseManifest()`, `di3GetAppsScriptProjectContent()`, `di3AssertGitHubBranchHeadUnchanged(branch, commit)`, `di3VerifyAppsScriptSourceBackupEnvelope(envelope)`, `di3FetchGitHubJson(url)`, `di3MarkSourceBackupInstallSucceeded(backup)`, `di3PruneSuccessfulInstallSourceBackups()`.
+- Source Fingerprint: `di3AppsScriptFilesFingerprint(files)`.
+- Confirmed Installer: `di3ReadAndVerifyInstallBackup(backup, scriptId, fingerprint)`, `di3AssertAppsScriptContentMatches(expected, actual)`, `di3UpdateAppsScriptProjectContent(scriptId, files)`.
+
+Фасады намеренно имеют явные имена и узкие сигнатуры. Не вызывай helper с завершающим подчёркиванием из соседнего модуля; если нужен новый сценарий, добавь публичный фасад у владельца или перенеси функцию к правильному владельцу.
+
 ## Зависимости
 
 ### Внешние модули приложения
