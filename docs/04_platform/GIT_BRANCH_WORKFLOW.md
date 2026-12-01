@@ -39,21 +39,9 @@ git log -1 --oneline
 
 The working tree must be clean before switching branches. Do not hide unrelated edits in a new branch.
 
-Create the task branch:
+Create and publish the task branch only after completing the mandatory provenance capture in §2A below. Use the captured full SHA as the branch start point; do not create from a moving ref and attempt to reconstruct the origin afterward.
 
-```bash
-git switch -c feature/short-task-name
-```
-
-Publish it:
-
-```bash
-git push -u origin feature/short-task-name
-```
-
-In GitHub UI, the equivalent is: open the branch selector, select `dev` as the starting point, create the new branch, then confirm that the branch page shows the expected base commit.
-
-Record the starting `dev` SHA in the task notes or PR description when the task is large, risky or likely to last several days.
+In GitHub UI, select the intended base branch, note its exact current commit SHA before creating the branch, then create the branch from that commit. Immediately record the same provenance in the register and PR description.
 
 ## 2A. Record branch provenance (mandatory)
 
