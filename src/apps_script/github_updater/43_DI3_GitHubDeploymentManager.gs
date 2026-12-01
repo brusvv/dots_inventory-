@@ -69,15 +69,15 @@ function di3BuildGitHubInstallCompatibilityReport_(manifest, context) {
 /** Read-only compatibility gate. No schema, timezone, date or project data is changed. */
 function di3GetGitHubInstallCompatibilityReport_(manifest, projectFiles) {
   var context = { read_errors: [] };
-  try { context.workbook_schema_version = di3GetSchemaVersion_(); }
+  try { context.workbook_schema_version = di3GetSchemaVersion(); }
   catch (error) { context.read_errors.push("Не удалось прочитать версию схемы таблицы: " + (error.message || String(error))); }
   try { context.code_schema_version = Number(DI3_SCHEMA_VERSION); }
   catch (error) { context.read_errors.push("Не удалось прочитать DI3_SCHEMA_VERSION: " + (error.message || String(error))); }
-  try { context.config_time_zone = di3GetConfiguredTimeZone_(); }
+  try { context.config_time_zone = di3GetConfiguredTimeZone(); }
   catch (error) { context.read_errors.push("Некорректный DI3_APP_CONFIG.TIME_ZONE: " + (error.message || String(error))); }
-  try { context.script_time_zone = di3GetScriptTimeZone_(); }
+  try { context.script_time_zone = di3GetScriptTimeZone(); }
   catch (error) { context.read_errors.push("Не удалось прочитать часовой пояс Apps Script: " + (error.message || String(error))); }
-  try { context.spreadsheet_time_zone = di3GetSpreadsheet_().getSpreadsheetTimeZone(); }
+  try { context.spreadsheet_time_zone = di3GetSpreadsheet().getSpreadsheetTimeZone(); }
   catch (error) { context.read_errors.push("Не удалось прочитать часовой пояс Google Sheets: " + (error.message || String(error))); }
   var manifests = (projectFiles || []).filter(function (file) { return file && file.type === "JSON" && file.name === "appsscript"; });
   if (manifests.length !== 1) {
