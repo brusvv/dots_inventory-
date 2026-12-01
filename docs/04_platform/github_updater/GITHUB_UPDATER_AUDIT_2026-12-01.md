@@ -65,3 +65,22 @@ The following cannot be proven by CI:
 - exact end-to-end install and rollback on a disposable Script ID.
 
 Use the current [runtime acceptance runbook](GITHUB_RUNTIME_ACCEPTANCE.md) and [performance procedure](GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md). Do not test these paths in production. Record `DI3_INSTALL_TIMING` before/after; do not treat source-level call-count reduction as measured elapsed-time improvement.
+
+## Follow-up from live installation timing (2026-12-01)
+
+Observed successful install: 28.037 s total; `total_before_release` 25.906 s. The measured stages included Preview 6.615 s, backup create/self-verify 4.912 s, backup reopen/verify 1.626 s, confirmation wait 2.303 s, final project read 0.842 s, compatibility 0.224 s, branch HEAD 0.536 s, updateContent 3.771 s, post-write read 0.707 s and fingerprint 0.194 s. The visible stage sum did not reconcile with total_before_release; metadata persistence, retention and success-dialog time were not separately measured.
+
+### Backup read-back optimization
+
+- Backup construction still computes per-file SHA-256 and byte size before serialization.
+- The immediate Drive read-back now verifies the complete serialized payload digest against the exact in-memory envelope and validates Script ID, file count and appsscript.json presence. This avoids recalculating all per-file SHA-256 values immediately after save.
+- The full per-file SHA-256/size verification remains in `di3ReadAndVerifyInstallBackup()` after the user confirmation, before project write. This second read is intentional: it detects backup changes during the confirmation wait and validates Drive metadata, filename and parent folder.
+- Added regression coverage for successful read-back digest verification and tampered persisted payload rejection.
+
+### More precise timing
+
+- Added `DI3_SOURCE_BACKUP_TIMING` with envelope build, serialization/preflight, Drive create, Drive read-back/digest verification, and Drive metadata/Script Properties stages.
+- Added install timing stages for metadata persistence, backup retention and success dialog.
+- Added `unattributed_ms` so the final stage sum can be reconciled against `total_before_release` without counting nested Preview detail twice.
+
+CI for commit `e93925975d26987af5347956ae34f2eb32fd3dff`: Apps Script quality gates PASS, release pipeline PASS, installation package PASS. Real Apps Script runtime timing after this change is still pending.
