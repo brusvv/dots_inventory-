@@ -39,21 +39,42 @@ git log -1 --oneline
 
 The working tree must be clean before switching branches. Do not hide unrelated edits in a new branch.
 
-Create the task branch:
+Create and publish the task branch only after completing the mandatory provenance capture in §2A below. Use the captured full SHA as the branch start point; do not create from a moving ref and attempt to reconstruct the origin afterward.
+
+In GitHub UI, select the intended base branch, note its exact current commit SHA before creating the branch, then create the branch from that commit. Immediately record the same provenance in the register and PR description.
+
+## 2A. Record branch provenance (mandatory)
+
+A branch name and its current HEAD are not enough to explain where work originated. Record the immutable starting point at the moment the branch is created.
+
+Immediately before creation, capture the full 40-character SHA of the actual base ref:
 
 ```bash
-git switch -c feature/short-task-name
-```
-
-Publish it:
-
-```bash
+git fetch origin --prune
+git switch dev
+git pull --ff-only origin dev
+BASE_BRANCH=dev
+BASE_SHA=$(git rev-parse "origin/${BASE_BRANCH}")
+printf 'base_branch=%s\nbase_sha=%s\ncreated_at_utc=%s\n' \
+  "$BASE_BRANCH" "$BASE_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+git switch -c feature/short-task-name "$BASE_SHA"
 git push -u origin feature/short-task-name
 ```
 
-In GitHub UI, the equivalent is: open the branch selector, select `dev` as the starting point, create the new branch, then confirm that the branch page shows the expected base commit.
+Use the equivalent exact SHA when the approved base is a tag, release branch or dependency branch. Do not use a moving branch name alone as the provenance record.
 
-Record the starting `dev` SHA in the task notes or PR description when the task is large, risky or likely to last several days.
+Append an entry to [BRANCH_PROVENANCE.md](../06_history/BRANCH_PROVENANCE.md) with:
+
+- new branch name;
+- base branch/tag and full base commit SHA;
+- creation timestamp in UTC;
+- purpose / task ID;
+- dependency branch and exact SHA, if the task intentionally builds on unmerged work;
+- PR URL when available.
+
+Copy the same information into the PR description. If a branch is rebased later, keep its original creation provenance unchanged and add a separate note describing the rebase target and commit. Never replace the original base SHA with the latest `dev` SHA.
+
+For branches that existed before this rule, do not guess. Recover the origin only from reliable GitHub/repository evidence; otherwise write `NOT RECOVERED`.
 
 ## 3. Work only within the task branch
 
