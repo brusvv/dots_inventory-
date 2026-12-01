@@ -585,16 +585,16 @@ function configureInstallerHarness(answer, outcome) {
   let capturedBackupOptions = null;
   context.di3PrepareGitHubInstallPreview = () => ({
     status: "PREVIEW_READY", summary: { removed: 0, target_file_count: 2, added: 0, changed: 1, unchanged: 1, preserved_unmanaged: 0, preserved_non_server: 1 },
-    project_id: "script-123", source_project_fingerprint: fingerprint,
+    project_id: "script-123", source_project_fingerprint: fingerprint, source_project_snapshot: project,
     release_channel: "stable", release_tag: "dots-inventory-v4.0.0", commit: "a".repeat(40),
     diff: { added: [], changed: ["Code.gs"] }, target_files: targetFiles,
     target_schema_version: 4, target_time_zone: "Europe/Moscow"
   });
   context.di3GetAppsScriptProjectContent = () => {
     readCount++;
-    if (outcome === "concurrent-change" && readCount >= 2) return { script_id: "script-123", content: { files: [installFile("Code", "SERVER_JS", "function concurrentEdit() {}\\n"), files[1]] } };
-    if (outcome === "readback-unavailable" && readCount >= 3) throw new Error("read-back unavailable");
-    if (outcome === "readback-mismatch" && readCount >= 3) {
+    if (outcome === "concurrent-change" && readCount >= 1) return { script_id: "script-123", content: { files: [installFile("Code", "SERVER_JS", "function concurrentEdit() {}\\n"), files[1]] } };
+    if (outcome === "readback-unavailable" && readCount >= 2) throw new Error("read-back unavailable");
+    if (outcome === "readback-mismatch" && readCount >= 2) {
       return { script_id: "script-123", content: { files: [installFile("Code", "SERVER_JS", "function wrong() {}\n"), files[1]] } };
     }
     return project;
@@ -636,7 +636,7 @@ test("installer NO cancellation preserves verified backup and never calls update
     assert.equal(result.write_performed, false);
     assert.equal(result.backup.file_id, h.backup.file_id);
     assert.equal(h.updateCalls, 0);
-    assert.equal(h.readCount, 1);
+    assert.equal(h.readCount, 0, "NO must not trigger an additional Apps Script API read");
     assert.equal(h.lockAcquireCount, 0);
     assert.equal(h.lockReleaseCount, 0);
   } finally {
@@ -730,7 +730,7 @@ test("installer classifies uncertain update result and does not retry", () => {
     assert.equal(result.status, "UPDATE_RESULT_UNCERTAIN");
     assert.equal(result.write_performed, "UNKNOWN");
     assert.equal(h.updateCalls, 1);
-    assert.equal(h.readCount, 2);
+    assert.equal(h.readCount, 1);
   } finally {
     for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
   }
@@ -743,7 +743,7 @@ test("installer distinguishes accepted write with unavailable post-write read-ba
     assert.equal(result.status, "POST_WRITE_VERIFICATION_UNAVAILABLE");
     assert.equal(result.write_performed, true);
     assert.equal(h.updateCalls, 1);
-    assert.equal(h.readCount, 3);
+    assert.equal(h.readCount, 2);
   } finally {
     for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
   }
