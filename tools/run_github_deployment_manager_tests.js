@@ -1553,7 +1553,7 @@ test("fast branch tree diff compares local Git blob SHA-1 without remote source 
       { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
     ];
     const diff = vm.runInContext(
-      "di3BuildGitHubBranchTreeDiff_(" + JSON.stringify(tree) + "," + JSON.stringify(projectFiles) + ")",
+      "di3BuildGitHubBranchTreeDiff(" + JSON.stringify(tree) + "," + JSON.stringify(projectFiles) + ")",
       context
     );
     assert.deepEqual(Array.from(diff.added), ["03_added.gs"]);
