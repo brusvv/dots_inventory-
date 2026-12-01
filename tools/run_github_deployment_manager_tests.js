@@ -342,6 +342,72 @@ test("refuses redirects while downloading a pinned release source", () => {
 });
 
 
+test("downloads pinned release sources in bounded parallel batches and verifies every file", () => {
+  const sources = ["function a() {}\\n", "function b() {}\\n", "function c() {}\\n"];
+  const files = sources.map((source, index) => ({
+    name: String(index + 1).padStart(2, "0") + "_Module.gs",
+    raw_url: "https://raw.githubusercontent.com/brusvv/dots_inventory-/" + "a".repeat(40) +
+      "/src/apps_script/" + String(index + 1).padStart(2, "0") + "_Module.gs",
+    size_bytes: Buffer.byteLength(source),
+    sha256: crypto.createHash("sha256").update(source).digest("hex")
+  }));
+  const requestsSeen = [];
+  context.UrlFetchApp = {
+    fetchAll: requests => {
+      requestsSeen.push(requests);
+      return requests.map((request, index) => ({
+        getResponseCode: () => 200,
+        getContentText: () => sources[files.findIndex(file => file.raw_url === request.url)]
+      }));
+    }
+  };
+  try {
+    const result = vm.runInContext("di3FetchPinnedGitHubSources_(" + JSON.stringify(files) + ", { batchSize: 2 })", context);
+    assert.equal(result.files.length, 3);
+    assert.equal(result.total_bytes, sources.reduce((sum, source) => sum + Buffer.byteLength(source), 0));
+    assert.deepEqual(requestsSeen.map(batch => batch.length), [2, 1]);
+    assert.ok(requestsSeen.flat().every(request => request.followRedirects === false));
+    assert.ok(requestsSeen.flat().every(request => request.muteHttpExceptions === true));
+    assert.deepEqual(result.files.map(file => file.name), files.map(file => file.name));
+  } finally { delete context.UrlFetchApp; }
+});
+test("rejects a failed HTTP response in a pinned source batch", () => {
+  const code = "function a() {}\\n";
+  const file = { name: "01_Module.gs", raw_url: "https://raw.githubusercontent.com/brusvv/dots_inventory-/a/01_Module.gs",
+    size_bytes: Buffer.byteLength(code), sha256: crypto.createHash("sha256").update(code).digest("hex") };
+  context.UrlFetchApp = { fetchAll: () => [{ getResponseCode: () => 302, getContentText: () => "" }] };
+  try {
+    assert.throws(() => vm.runInContext("di3FetchPinnedGitHubSources_(" + JSON.stringify([file]) + ")", context),
+      /HTTP 302.*Перенаправления не принимаются/);
+  } finally { delete context.UrlFetchApp; }
+});
+test("rejects a tampered source in a pinned source batch", () => {
+  const expected = "function a() {}\\n", tampered = "function evil() {}\\n";
+  const file = { name: "01_Module.gs", raw_url: "https://raw.githubusercontent.com/brusvv/dots_inventory-/a/01_Module.gs",
+    size_bytes: Buffer.byteLength(expected), sha256: crypto.createHash("sha256").update(expected).digest("hex") };
+  context.UrlFetchApp = { fetchAll: () => [{ getResponseCode: () => 200, getContentText: () => tampered }] };
+  try {
+    assert.throws(() => vm.runInContext("di3FetchPinnedGitHubSources_(" + JSON.stringify([file]) + ")", context),
+      /Проверка SHA-256\/размера исходника не пройдена/);
+  } finally { delete context.UrlFetchApp; }
+});
+test("falls back to sequential fetch when fetchAll is unavailable", () => {
+  const code = "function a() {}\\n";
+  const file = { name: "01_Module.gs", raw_url: "https://raw.githubusercontent.com/brusvv/dots_inventory-/a/01_Module.gs",
+    size_bytes: Buffer.byteLength(code), sha256: crypto.createHash("sha256").update(code).digest("hex") };
+  let calls = 0;
+  context.UrlFetchApp = { fetch: (_url, options) => {
+    calls++;
+    assert.equal(options.followRedirects, false);
+    return { getResponseCode: () => 200, getContentText: () => code };
+  } };
+  try {
+    const result = vm.runInContext("di3FetchPinnedGitHubSources_(" + JSON.stringify([file]) + ")", context);
+    assert.equal(calls, 1);
+    assert.equal(result.files.length, 1);
+  } finally { delete context.UrlFetchApp; }
+});
+
 test("fingerprints complete Apps Script files independent of API order", () => {
   const a = [installFile("Code", "SERVER_JS", "function a() {}\\n"), installFile("appsscript", "JSON", '{"timeZone":"Europe/Moscow"}')];
   const b = [a[1], a[0]];
