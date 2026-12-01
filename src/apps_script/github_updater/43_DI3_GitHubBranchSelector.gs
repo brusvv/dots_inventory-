@@ -174,7 +174,7 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
     if (!updaterMatch) {
       throw new Error("Ветка выбрана, но её GitHub updater имеет неизвестную версию. Preview и установка этой ветки заблокированы, чтобы не заменить текущий updater непроверенным кодом. Сначала установи согласованный актуальный набор модулей GitHub Updater.");
     }
-    if (di3CompareUpdaterVersions_(updaterMatch[1], DI3_GITHUB_UPDATER_VERSION) < 0) {
+    if (di3CompareUpdaterVersions(updaterMatch[1], DI3_GITHUB_UPDATER_VERSION) < 0) {
       throw new Error("Ветка выбрана, но содержит GitHub updater версии " + updaterMatch[1] +
         ", которая старее установленной версии " + DI3_GITHUB_UPDATER_VERSION +
         ". Preview и установка заблокированы во избежание downgrade. Сначала обнови GitHub Updater отдельно, затем повтори Preview.");
@@ -229,7 +229,7 @@ function di3ClassifyGitHubUpdaterCompatibility_(branchSelectorCapable, version) 
   var normalized = String(version || "").trim();
   if (!normalized) return "UNKNOWN";
   try {
-    var comparison = di3CompareUpdaterVersions_(normalized, DI3_GITHUB_UPDATER_VERSION);
+    var comparison = di3CompareUpdaterVersions(normalized, DI3_GITHUB_UPDATER_VERSION);
     return comparison < 0 ? "OLDER" : (comparison === 0 ? "CURRENT" : "NEWER");
   } catch (ignoreInvalidVersion) {
     return "UNKNOWN";
@@ -374,7 +374,7 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
   var manifest = di3BuildGitHubBranchManifestFromSources_(branch, commit, entries, sourceTexts);
   stageTimings.manifest_build_ms = Date.now() - stageStartedAt;
   stageStartedAt = Date.now();
-  var validation = di3ValidateGitHubReleaseManifest_(manifest, manifest.git_tag);
+  var validation = di3ValidateGitHubReleaseManifest(manifest, manifest.git_tag);
   stageTimings.manifest_validation_ms = Date.now() - stageStartedAt;
   // Reuse these exact commit-pinned, Git-blob-verified bytes in install preview.
   // This avoids downloading every branch source a second time in module 44.
@@ -483,6 +483,11 @@ function di3GetGitHubBranchManifest(branch, pinnedCommit) {
  * hashes of the already-read local Apps Script sources; no full remote source
  * download or SHA-256 manifest construction is needed for this read-only check.
  */
+
+function di3ValidateGitHubBranchName(branch) { return di3ValidateGitHubBranchName_(branch); }
+function di3EncodeGitHubSourcePath(path) { return di3EncodeGitHubSourcePath_(path); }
+function di3IsSafeGitHubSourcePath(path) { return di3IsSafeGitHubSourcePath_(path); }
+
 function di3BuildGitHubBranchTreeDiff(treeEntries, projectFiles) {
   if (!Array.isArray(treeEntries) || !Array.isArray(projectFiles)) {
     throw new Error("Git tree или содержимое Apps Script проекта отсутствует.");
