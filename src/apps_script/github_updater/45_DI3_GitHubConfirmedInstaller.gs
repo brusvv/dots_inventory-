@@ -290,6 +290,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   }
 
   var metadataWarning = null;
+  stageStartedAt = Date.now();
   try {
     PropertiesService.getScriptProperties().setProperties({
       DI3_INSTALLED_RELEASE_TAG: String(preview.release_tag || ""),
@@ -300,7 +301,9 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     metadataWarning = metadataError && metadataError.message ? String(metadataError.message) : String(metadataError);
     try { Logger.log("DI3_INSTALL_METADATA_WARNING " + JSON.stringify({ warning: metadataWarning, source_write_verified: true })); } catch (ignoreMetadataLog) {}
   }
+  di3MarkInstallStage_("metadata_persist", stageStartedAt);
   var retentionReport = null;
+  stageStartedAt = Date.now();
   try {
     di3MarkSourceBackupInstallSucceeded(verifiedBackup);
     retentionReport = di3PruneSuccessfulInstallSourceBackups();
@@ -308,6 +311,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     retentionReport = { status: "FAILED", error: retentionError.message || String(retentionError) };
     try { Logger.log("DI3_SOURCE_BACKUP_RETENTION_WARNING " + JSON.stringify(retentionReport)); } catch (ignoreRetentionLog) {}
   }
+  di3MarkInstallStage_("backup_retention", stageStartedAt);
   var result = {
     status: "INSTALLED_AND_VERIFIED",
     write_performed: true,
@@ -325,6 +329,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     api_update_time: updateResult.updateTime || null,
     verification: verification
   };
+  stageStartedAt = Date.now();
   try {
     ui.alert("GitHub · установка проверена", "Исходники релиза установлены и повторно сверены с Apps Script API.\n" +
       "Релиз: " + result.release_tag + "\nФайлов: " + result.file_count +
@@ -333,7 +338,12 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
       (metadataWarning ? "\nВнимание: исходники проверены, но metadata Script Properties не сохранена: " + metadataWarning + "\n" : "") +
     "Подробные технические замеры доступны в журнале выполнения Apps Script.", ui.ButtonSet.OK);
   } catch (ignoreSuccessAlert) {}
+  di3MarkInstallStage_("success_dialog_wait", stageStartedAt);
   timings.total_before_release = Date.now() - installStartedAt;
+  timings.unattributed_ms = Math.max(0, timings.total_before_release -
+    Object.keys(timings).reduce(function (sum, key) {
+      return key === "preview_detail" ? sum : sum + (Number(timings[key]) || 0);
+    }, 0));
   result.timings_ms = timings;
   try { Logger.log("DI3_INSTALL_TIMING " + JSON.stringify({ status: result.status, write_performed: result.write_performed, timings_ms: timings })); } catch (ignoreFinalTimingLog) {}
   return result;
