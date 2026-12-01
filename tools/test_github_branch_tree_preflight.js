@@ -210,7 +210,7 @@ test("nested updater manifest flattens Apps Script names but retains pinned repo
     "src/apps_script/33_DI3_SchemaVersioning.gs": "var DI3_SCHEMA_VERSION = 4;\n",
     "src/apps_script/github_updater/00_DI3_GitHubStartup.gs": "function di3GitHubStartup() {}\n",
     "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs":
-      'var DI3_GITHUB_UPDATER_VERSION = "0.2.0"; function di3SelectGitHubSourceBranch() {}\n',
+      'var DI3_GITHUB_UPDATER_VERSION = "0.3.0"; function di3SelectGitHubSourceBranch() {}\n',
     "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs": "function di3AppsScriptFilesFingerprint_() {}\n",
     "src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs": "function di3PrepareGitHubInstallPreview() {}\n",
     "src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs": "function di3InstallLatestGitHubReleaseWithConfirmation() {}\n",
@@ -241,7 +241,7 @@ test("branch metadata locates the updater manager and complete module set inside
     "src/apps_script/33_DI3_SchemaVersioning.gs": "var DI3_SCHEMA_VERSION = 4;\n",
     "src/apps_script/github_updater/00_DI3_GitHubStartup.gs": "function di3GitHubStartup() {}\n",
     "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs":
-      'var DI3_GITHUB_UPDATER_VERSION = "0.2.0"; function di3SelectGitHubSourceBranch() {}\n',
+      'var DI3_GITHUB_UPDATER_VERSION = "0.3.0"; function di3SelectGitHubSourceBranch() {}\n',
     "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs": "function fingerprint() {}\n",
     "src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs": "function preview() {}\n",
     "src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs": "function install() {}\n",

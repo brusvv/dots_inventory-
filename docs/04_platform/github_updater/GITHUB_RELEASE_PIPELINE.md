@@ -64,13 +64,13 @@ Preview is intended for a disposable restored spreadsheet and a separate Apps Sc
 ### Mandatory compatibility gates before installation
 
 Before downloading release source files or creating a Drive backup, the updater checks that:
-- the release `minimum_updater_version` is valid strict MAJOR.MINOR.PATCH and does not exceed the running updater version (`0.2.0`);
+- the release `minimum_updater_version` is valid strict MAJOR.MINOR.PATCH and does not exceed the running updater version (`0.3.0`);
 - the workbook's `_AppMeta.schema_version`, the currently installed code's `DI3_SCHEMA_VERSION`, and the release `target_schema_version` are identical;
 - `DI3_APP_CONFIG.TIME_ZONE`, the actual target `appsscript.json` `timeZone`, `Session.getScriptTimeZone()`, the spreadsheet timezone, and the release `application_time_zone` are identical.
 
 The schema/timezone check is read-only and is repeated immediately before `projects.updateContent`. Any missing value or mismatch blocks installation. The updater never migrates schema or changes timezone settings. Align timezone settings deliberately before installing; do not rewrite existing dates or timestamps as part of this operation.
 
-**One-time updater bootstrap:** versions older than `0.2.0` do not know how to enforce `minimum_updater_version`. Before relying on this gate, manually update the updater modules (`00_DI3_AppConfig.gs` and the files under `src/apps_script/github_updater/`) in a disposable Apps Script project while preserving its actual `appsscript.json`. Then verify the actual manifest and spreadsheet timezone are already `Europe/Moscow`. Do not use an older updater to bootstrap this release into a production project.
+**One-time updater bootstrap:** versions older than `0.3.0` do not know how to enforce `minimum_updater_version`. Before relying on this gate, manually update the updater modules (`00_DI3_AppConfig.gs` and the files under `src/apps_script/github_updater/`) in a disposable Apps Script project while preserving its actual `appsscript.json`. Then verify the actual manifest and spreadsheet timezone are already `Europe/Moscow`. Do not use an older updater to bootstrap this release into a production project.
 
 No tag or release is created by this implementation.
 ## Safety contract

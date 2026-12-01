@@ -71,7 +71,7 @@ test("rejects Preview from unsupported source branches and noncanonical tags", (
   }
 });
 test("rejects a release requiring a newer updater", () => {
-  const m = validManifest(); m.minimum_updater_version = "0.2.1";
+  const m = validManifest(); m.minimum_updater_version = "0.3.1";
   assert.throws(() => vm.runInContext("di3ValidateGitHubReleaseManifest_(" + JSON.stringify(m) + ", 'dots-inventory-v4.0.0')", context), /минимальную версию updater/);
 });
 test("rejects missing minimum updater version", () => {
@@ -1073,7 +1073,7 @@ test("branch-selector-capable source cannot replace only part of the updater mod
     "src/apps_script/00_DI3_AppConfig.gs": 'var DI3_APP_CONFIG = Object.freeze({ TIME_ZONE: "Europe/Moscow" });',
     "src/apps_script/33_DI3_SchemaVersioning.gs": "var DI3_SCHEMA_VERSION = 4;",
     "src/apps_script/43_DI3_GitHubDeploymentManager.gs":
-      'var DI3_GITHUB_UPDATER_VERSION = "0.2.0"; function di3SelectGitHubSourceBranch() {}',
+      'var DI3_GITHUB_UPDATER_VERSION = "0.3.0"; function di3SelectGitHubSourceBranch() {}',
     "src/apps_script/44_DI3_GitHubInstallPreview.gs": "function preview() {}",
     "src/apps_script/45_DI3_GitHubConfirmedInstaller.gs": "function install() {}"
   };

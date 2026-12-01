@@ -12,7 +12,7 @@
 var DI3_GITHUB_RELEASE_FORMAT = "dots-inventory-release/v1";
 var DI3_SOURCE_BACKUP_FORMAT = "dots-inventory-appsscript-source-backup/v1";
 var DI3_GITHUB_API_VERSION = "2022-11-28";
-var DI3_GITHUB_UPDATER_VERSION = "0.2.0";
+var DI3_GITHUB_UPDATER_VERSION = "0.3.0";
 
 /** Compare strict numeric MAJOR.MINOR.PATCH versions. Returns -1, 0 or 1. */
 function di3CompareUpdaterVersions_(left, right) {
