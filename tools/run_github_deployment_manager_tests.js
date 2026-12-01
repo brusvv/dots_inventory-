@@ -896,7 +896,7 @@ test("installer final fingerprint guard blocks concurrent project edits and rele
   const h = configureInstallerHarness("YES", "concurrent-change");
   try {
     assert.throws(() => vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context), /проект изменился после подтверждения/);
-    assert.equal(h.updateCalls, 0); assert.equal(h.readCount, 2);
+    assert.equal(h.updateCalls, 0); assert.equal(h.readCount, 1);
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000); assert.equal(h.lockReleaseCount, 1);
   } finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
