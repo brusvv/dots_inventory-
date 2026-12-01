@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, "..");
 const properties = new Map();
 const uiState = { promptText: "", promptButton: "OK", alertButton: "YES", alerts: [] };
 const ui = {
-  Button: { OK: "OK", CANCEL: "CANCEL" },
+  Button: { OK: "OK", CANCEL: "CANCEL", YES: "YES", NO: "NO" },
   ButtonSet: { OK: "OK", YES_NO: "YES_NO" },
   prompt: () => ({ getSelectedButton: () => uiState.promptButton, getResponseText: () => uiState.promptText }),
   alert: (...args) => { uiState.alerts.push(args); return uiState.alertButton; }

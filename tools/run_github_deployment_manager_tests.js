@@ -1379,8 +1379,8 @@ test("startup fails closed when updater modules are missing", () => {
 
 test("confirmed installer preview suppresses only the redundant intermediate dialog", () => {
   // The earlier startup test removes its stubbed global; reload the real Preview module for this focused test.
-  vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script", "43_DI3_GitHubSourceFingerprint.gs"), "utf8"), context, { filename: "43_DI3_GitHubSourceFingerprint.gs", timeout: 5000 });
-  vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script", "44_DI3_GitHubInstallPreview.gs"), "utf8"), context, { filename: "44_DI3_GitHubInstallPreview.gs", timeout: 5000 });
+  vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script/github_updater", "43_DI3_GitHubSourceFingerprint.gs"), "utf8"), context, { filename: "43_DI3_GitHubSourceFingerprint.gs", timeout: 5000 });
+  vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script/github_updater", "44_DI3_GitHubInstallPreview.gs"), "utf8"), context, { filename: "44_DI3_GitHubInstallPreview.gs", timeout: 5000 });
   const originalRelease = context.di3GetLatestGitHubReleaseManifest_;
   const originalProject = context.di3GetAppsScriptProjectContent_;
   const originalCompatibility = context.di3GetGitHubInstallCompatibilityReport_;
@@ -1427,7 +1427,7 @@ test("confirmed installer preview suppresses only the redundant intermediate dia
     const standalone = vm.runInContext("di3PrepareGitHubInstallPreview()", context);
     assert.equal(standalone.status, "PREVIEW_READY");
     assert.equal(alerts.length, 1, "standalone Preview must retain its informational alert");
-    const installerSource = fs.readFileSync(path.join(root, "src/apps_script", "45_DI3_GitHubConfirmedInstaller.gs"), "utf8");
+    const installerSource = fs.readFileSync(path.join(root, "src/apps_script/github_updater", "45_DI3_GitHubConfirmedInstaller.gs"), "utf8");
     assert.match(installerSource, /di3PrepareGitHubInstallPreview\(\{\s*suppressUi:\s*true\s*\}\)/);
   } finally {
     context.di3GetLatestGitHubReleaseManifest_ = originalRelease;
