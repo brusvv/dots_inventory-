@@ -22,7 +22,7 @@ const context = vm.createContext({
     deleteProperty: key => { properties.delete(key); }
   }) },
   di3GetGitHubDeploymentConfig: () => ({ repository: "brusvv/dots_inventory-", token_property: "DI3_GITHUB_READ_TOKEN" }),
-  di3FetchGitHubJson_: () => ({ status: "OK", data: { full_name: "brusvv/dots_inventory-", private: false } }),
+  di3FetchGitHubJson: () => ({ status: "OK", data: { full_name: "brusvv/dots_inventory-", private: false } }),
   di3GetAppsScriptProjectContent: () => ({ script_id: "script-123", content: { files: [{name:"appsscript",type:"JSON"}] } })
 });
 for (const [file, name] of [
