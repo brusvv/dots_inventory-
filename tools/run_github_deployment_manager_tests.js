@@ -365,7 +365,7 @@ test("downloads pinned release sources in bounded parallel batches and verifies 
     const result = vm.runInContext("di3FetchPinnedGitHubSources_(" + JSON.stringify(files) + ", { batchSize: 2 })", context);
     assert.equal(result.files.length, 3);
     assert.equal(result.total_bytes, sources.reduce((sum, source) => sum + Buffer.byteLength(source), 0));
-    assert.deepEqual(requestsSeen.map(batch => batch.length), [2, 1]);
+    assert.equal(JSON.stringify(requestsSeen.map(batch => batch.length)), JSON.stringify([2, 1]));
     assert.ok(requestsSeen.flat().every(request => request.followRedirects === false));
     assert.ok(requestsSeen.flat().every(request => request.muteHttpExceptions === true));
     assert.equal(JSON.stringify(result.files.map(file => file.name)), JSON.stringify(files.map(file => file.name)));
