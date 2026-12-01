@@ -582,7 +582,7 @@ function configureInstallerHarness(answer, outcome) {
   let readCount = 0, updateCalls = 0, alerts = [];
   let lockAcquireCount = 0, lockReleaseCount = 0, lockWaitMs = null;
   let selectedBackupReadCount = 0, selectedBackupMode = "normal";
-  let capturedBackupOptions = null;
+  let capturedBackupOptions = null, capturedBackupSnapshot = null;
   context.di3PrepareGitHubInstallPreview = () => ({
     status: "PREVIEW_READY", summary: { removed: 0, target_file_count: 2, added: 0, changed: 1, unchanged: 1, preserved_unmanaged: 0, preserved_non_server: 1 },
     project_id: "script-123", source_project_fingerprint: fingerprint, source_project_snapshot: project,
@@ -599,7 +599,7 @@ function configureInstallerHarness(answer, outcome) {
     }
     return project;
   };
-  context.di3CreateAppsScriptSourceBackup = (_baseline, options) => { capturedBackupOptions = options || null; return backup; };
+  context.di3CreateAppsScriptSourceBackup = (_baseline, options) => { capturedBackupSnapshot = _baseline; capturedBackupOptions = options || null; return backup; };
   context.DriveApp = { getFileById: () => verifiedFile };
   context.di3GetBackupFolder_ = () => ({ getId: () => "backup-folder-123" });
   context.SpreadsheetApp = { getUi: () => ({
@@ -625,7 +625,7 @@ function configureInstallerHarness(answer, outcome) {
   }) };
   return { get readCount() { return readCount; }, get updateCalls() { return updateCalls; },
     get lockAcquireCount() { return lockAcquireCount; }, get lockReleaseCount() { return lockReleaseCount; }, get lockWaitMs() { return lockWaitMs; }, alerts, backup,
-    get capturedBackupOptions() { return capturedBackupOptions; } };
+    get capturedBackupOptions() { return capturedBackupOptions; }, get capturedBackupSnapshot() { return capturedBackupSnapshot; }, project };
 }
 
 test("installer NO cancellation preserves verified backup and never calls updateContent", () => {
@@ -668,6 +668,7 @@ test("installer releases script lock after a successful verified install", () =>
     const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
     assert.equal(result.status, "INSTALLED_AND_VERIFIED");
     assert.deepEqual(JSON.parse(JSON.stringify(h.capturedBackupOptions)), { suppressUi: true, backupPurpose: "INSTALL_PENDING" });
+    assert.equal(h.capturedBackupSnapshot, h.project, "backup must reuse the exact snapshot read by Preview");
     assert.equal(result.metadata_persisted, true);
     assert.equal(h.updateCalls, 1);
     assert.equal(h.lockAcquireCount, 1);
