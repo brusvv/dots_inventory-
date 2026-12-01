@@ -244,6 +244,15 @@ Status: runtime acceptance pending. No destructive operation has been approved.
 - [ ] F-14: two independent GAS sessions prove concurrency behavior.
 - [ ] C-01: FIFO load tests at 500 / 1,000 / 2,000 movements.
 - [ ] C-06: concurrent mutation and lock behavior.
+
+### C-06 — same-PREPARED operation idempotency (historical runtime failure; target retest pending)
+
+- [x] Preserve the isolated two-session diagnostic probe at `runtime/probes/active/DI3_C06_SAME_PREPARED_OPERATION_PROBE.gs`. It uses a synthetic `C06_TEST_NOOP` operation; its handler writes only temporary Script Properties. The operation journal writes are limited to `Operations`, `OperationPayloads` and `OperationAttempts`. Run only on a restored disposable workbook; never run in production.
+- [x] Preserve the prior disposable-copy result from the compare-preview workstream: operation `04ab59cc-4104-47f3-ada7-7d10567a7ada`, run `ebc7e0f0-4f3d-4167-b8f4-0cfc639f12fa`. Role A and role B both returned `C06_NOOP_HANDLER_EXECUTED`; handler call count was 2 and two attempts were recorded. Role B was expected to return `ALREADY_COMMITTED`. The two handler bodies ran sequentially, not concurrently. No business data was touched.
+- [!] The historical evidence does not record the exact source commit used by the test. It is not proof that the current `feature/supply-correction-dev-port` HEAD has the same defect; its operation executor and recovery code have since diverged.
+- [ ] Repeat the probe on a fresh restored disposable workbook with the exact target-branch source SHA recorded. Expected: one attempt, one handler call, role A executes, role B returns `ALREADY_COMMITTED`, operation remains `COMMITTED`, and no business data is touched.
+- [ ] If the target-branch retest fails, capture executor-boundary tracing before changing business logic. Do not infer the cause from the historical run alone.
+
 - [ ] C-08: TextFinder behavior and bounds.
 - [ ] C-09: UNKNOWN/FREE inventory cases.
 - [ ] C-10: Money Core boundaries.
