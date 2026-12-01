@@ -439,9 +439,9 @@ test("requires the verified source backup to match the exact pre-install project
 });
 test("post-write verification accepts only an exact complete file set", () => {
   const expected = [installFile("Code", "SERVER_JS", "function x() {}\\n"), installFile("appsscript", "JSON", '{}')];
-  assert.equal(vm.runInContext("di3AssertAppsScriptContentMatches_(" + JSON.stringify(expected) + ", " + JSON.stringify(expected) + ")", context).status, "VERIFIED");
+  assert.equal(vm.runInContext("di3AssertAppsScriptContentMatches(" + JSON.stringify(expected) + ", " + JSON.stringify(expected) + ")", context).status, "VERIFIED");
   const changed = [expected[0], installFile("appsscript", "JSON", '{"timeZone":"UTC"}')];
-  assert.throws(() => vm.runInContext("di3AssertAppsScriptContentMatches_(" + JSON.stringify(expected) + ", " + JSON.stringify(changed) + ")", context), /отличается от подготовленного/);
+  assert.throws(() => vm.runInContext("di3AssertAppsScriptContentMatches(" + JSON.stringify(expected) + ", " + JSON.stringify(changed) + ")", context), /отличается от подготовленного/);
 });
 
 
