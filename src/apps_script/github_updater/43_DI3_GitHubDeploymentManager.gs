@@ -486,71 +486,6 @@ function di3BuildGitHubSourceDiff_(manifest, projectFiles) {
   };
 }
 
-/**
- * Fast branch update comparison. Git tree blob SHA-1 values are compared with
- * hashes of the already-read local Apps Script sources; no full remote source
- * download or SHA-256 manifest construction is needed for this read-only check.
- */
-function di3BuildGitHubBranchTreeDiff(treeEntries, projectFiles) {
-  if (!Array.isArray(treeEntries) || !Array.isArray(projectFiles)) {
-    throw new Error("Git tree или содержимое Apps Script проекта отсутствует.");
-  }
-  var remoteByName = {};
-  treeEntries.forEach(function (entry) {
-    var name = di3GetGitHubSourceBaseName_(entry.path);
-    remoteByName[name] = entry;
-  });
-  var localByName = {};
-  projectFiles.forEach(function (file) {
-    var name = di3NormalizeAppsScriptApiFileName_(file);
-    if (!name) throw new Error("В Apps Script API найден файл без имени.");
-    if (file.type === "SERVER_JS") {
-      if (localByName[name]) throw new Error("В Apps Script API обнаружены дублирующиеся SERVER_JS файлы: " + name + ".");
-      localByName[name] = file;
-    }
-  });
-  var added = [], changed = [], unchanged = [];
-  Object.keys(remoteByName).sort().forEach(function (name) {
-    var remote = remoteByName[name];
-    var local = localByName[name];
-    if (!local) {
-      added.push(name);
-      return;
-    }
-    var source = String(local.source == null ? "" : local.source);
-    var localSize = Utilities.newBlob(source).getBytes().length;
-    var localBlobSha = di3GitBlobSha1Hex_(source);
-    if (localSize !== Number(remote.size) || localBlobSha.toLowerCase() !== String(remote.sha).toLowerCase()) {
-      changed.push({ name: name, local_git_blob_sha1: localBlobSha, release_git_blob_sha1: remote.sha });
-    } else {
-      unchanged.push(name);
-    }
-  });
-  var remoteNames = {};
-  Object.keys(remoteByName).forEach(function (name) { remoteNames[name] = true; });
-  var preservedUnmanaged = Object.keys(localByName).filter(function (name) { return !remoteNames[name]; }).sort();
-  var nonServerFiles = projectFiles.filter(function (file) { return file.type !== "SERVER_JS"; }).map(function (file) {
-    return { name: String(file.name || ""), type: String(file.type || "") };
-  });
-  return {
-    added: added,
-    changed: changed,
-    unchanged: unchanged,
-    preserved_unmanaged_server_js: preservedUnmanaged,
-    preserved_non_server_files: nonServerFiles,
-    manifest_preserved: nonServerFiles.some(function (file) { return file.type === "JSON" && file.name === "appsscript"; }),
-    summary: {
-      release_files: treeEntries.length,
-      local_server_js_files: Object.keys(localByName).length,
-      added: added.length,
-      changed: changed.length,
-      unchanged: unchanged.length,
-      preserved_unmanaged: preservedUnmanaged.length,
-      non_server_files_preserved: nonServerFiles.length
-    }
-  };
-}
-
 function di3CheckGitHubRelease() {
   var selectedBranch = di3GetSelectedGitHubBranchSelection();
   var releaseResult;
@@ -647,3 +582,6 @@ function di3GetLatestGitHubReleaseManifest() { return di3GetLatestGitHubReleaseM
 function di3GetAppsScriptProjectContent() { return di3GetAppsScriptProjectContent_(); }
 function di3FetchGitHubJson(url) { return di3FetchGitHubJson_(url); }
 function di3FetchGitHubRawBatch(requests) { return di3FetchGitHubRawBatch_(requests); }
+function di3NormalizeAppsScriptApiFileName(file) {
+  return di3NormalizeAppsScriptApiFileName_(file);
+}
