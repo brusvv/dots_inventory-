@@ -757,7 +757,7 @@ test("installer distinguishes accepted write with mismatched post-write files", 
     assert.equal(result.write_performed, true);
     assert.match(result.error, /отличается от подготовленного/);
     assert.equal(h.updateCalls, 1);
-    assert.equal(h.readCount, 3);
+    assert.equal(h.readCount, 2);
   } finally {
     for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
   }
@@ -1055,7 +1055,7 @@ test("final branch guard rejects a moved HEAD and accepts the exact Preview comm
       (key === "DI3_GITHUB_SELECTED_COMMIT" ? expected : null)
   }) };
   context.di3GetGitHubDeploymentConfig = () => ({ repository: "brusvv/dots_inventory-" });
-  context.di3FetchGitHubJson_ = () => ({ status: "OK", data: { name: branch, commit: { sha: head } } });
+  context.di3FetchGitHubJson = () => ({ status: "OK", data: { name: branch, commit: { sha: head } } });
   try {
     assert.throws(() => vm.runInContext(
       "di3AssertGitHubBranchHeadUnchanged_(" + JSON.stringify(branch) + "," + JSON.stringify(expected) + ")", context
@@ -1069,7 +1069,7 @@ test("final branch guard rejects a moved HEAD and accepts the exact Preview comm
   } finally {
     delete context.PropertiesService;
     delete context.di3GetGitHubDeploymentConfig;
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
   }
 });
 
@@ -1164,7 +1164,7 @@ test("branch-selector-capable source cannot replace only part of the updater mod
 
 test("loads paginated GitHub branch lists beyond the first 100 entries", () => {
   const requested = [];
-  context.di3FetchGitHubJson_ = url => {
+  context.di3FetchGitHubJson = url => {
     requested.push(url);
     const pageMatch = String(url).match(/[?&]page=(\d+)/);
     const page = pageMatch ? Number(pageMatch[1]) : 0;
@@ -1181,13 +1181,13 @@ test("loads paginated GitHub branch lists beyond the first 100 entries", () => {
     assert.ok(requested[0].endsWith("?per_page=100&page=1"));
     assert.ok(requested[1].endsWith("?per_page=100&page=2"));
   } finally {
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
   }
 });
 
 test("fails closed when GitHub branch count exceeds the 1,000-entry selector limit", () => {
   let requestedPages = 0;
-  context.di3FetchGitHubJson_ = url => {
+  context.di3FetchGitHubJson = url => {
     const pageMatch = String(url).match(/[?&]page=(\d+)/);
     const page = pageMatch ? Number(pageMatch[1]) : 0;
     requestedPages++;
@@ -1201,7 +1201,7 @@ test("fails closed when GitHub branch count exceeds the 1,000-entry selector lim
     assert.throws(() => vm.runInContext("di3GetGitHubBranchNames_()", context), /более 1 000 веток/);
     assert.equal(requestedPages, 11);
   } finally {
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
   }
 });
 
@@ -1222,7 +1222,7 @@ test("branch selector persists older and unknown updater sources with a warning;
     setProperties: values => Object.assign(stored, values),
     deleteProperty: key => { delete stored[key]; }
   }) };
-  context.di3FetchGitHubJson_ = () => ({ status: "OK", data: [{ name: "main" }, { name: "bugfix/test" }] });
+  context.di3FetchGitHubJson = () => ({ status: "OK", data: [{ name: "main" }, { name: "bugfix/test" }] });
   context.di3GetGitHubBranchMetadata_ = branch => ({
     status: "READY", branch, commit, target_schema_version: 4, application_time_zone: "Europe/Moscow",
     metadata_file_count: 3, tree_file_count: 20,
@@ -1252,7 +1252,7 @@ test("branch selector persists older and unknown updater sources with a warning;
   } finally {
     delete context.SpreadsheetApp;
     delete context.PropertiesService;
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
     delete context.di3GetGitHubBranchManifest_;
   }
 });
@@ -1272,7 +1272,7 @@ test("resolves a branch to one pinned commit and preflights the Git tree before 
   }));
   const apiCalls = [];
   let rawFetchCount = 0;
-  context.di3FetchGitHubJson_ = url => {
+  context.di3FetchGitHubJson = url => {
     apiCalls.push(url);
     if (url.endsWith("/branches/" + encodeURIComponent(branch))) {
       return { status: "OK", data: { name: branch, commit: { sha: commit } } };
@@ -1309,7 +1309,7 @@ test("resolves a branch to one pinned commit and preflights the Git tree before 
     assert.equal(rawFetchCount, 0);
     entries[0].mode = originalMode;
   } finally {
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
     delete context.UrlFetchApp;
   }
 });
@@ -1328,7 +1328,7 @@ test("a pinned branch snapshot never follows a later moving branch HEAD", () => 
     sha: crypto.createHash("sha1").update("blob " + Buffer.byteLength(source) + String.fromCharCode(0) + source, "utf8").digest("hex")
   }));
   const apiCalls = [];
-  context.di3FetchGitHubJson_ = url => {
+  context.di3FetchGitHubJson = url => {
     apiCalls.push(url);
     if (url.endsWith("/git/commits/" + pinnedCommit)) {
       return { status: "OK", data: { sha: pinnedCommit, tree: { sha: treeSha } } };
@@ -1355,7 +1355,7 @@ test("a pinned branch snapshot never follows a later moving branch HEAD", () => 
     assert.ok(apiCalls.some(url => url.endsWith("/git/commits/" + pinnedCommit)));
     assert.ok(!apiCalls.some(url => url.includes("/branches/")));
   } finally {
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
     delete context.UrlFetchApp;
   }
 });
