@@ -41,3 +41,16 @@ Branches that existed before this register was adopted are not assigned guessed 
 3. Create the new branch from that exact SHA.
 4. Immediately append an entry here and include the same provenance in the PR description.
 5. If the branch is created from a dependency branch rather than `dev`, record both the actual base and the dependency rationale.
+
+## Recovered legacy branch entry
+
+### `feature/github-updater-menu-folder`
+
+- Created at (UTC): `NOT RECOVERED`
+- Base ref: `NOT RECOVERED` (the current Git graph establishes `dev` as the common-ancestor line, but does not independently prove which ref was checked out at branch creation)
+- Common-ancestor commit with current `dev`: `695bd1536adacdeac5aef46a4a447aea8cc4481e` — [Document retrospective D-09 source role correction](https://github.com/brusvv/dots_inventory-/commit/695bd1536adacdeac5aef46a4a447aea8cc4481e), 2026-11-30T21:31:35Z
+- Purpose: Isolate the GitHub updater folder/menu reorganization, token settings and diagnostics work.
+- Depends on: No separate unmerged dependency branch is established by the available evidence.
+- Intended PR target (base): `dev`
+- PR: Not opened.
+- Notes: Recovered retrospectively from the GitHub commit graph. Comparing the current branch with `dev` reports this commit as their merge base; this is reliable common-ancestor evidence, not proof of the exact branch-creation event. Do not treat the merge-base SHA as a verified branch-creation SHA.
