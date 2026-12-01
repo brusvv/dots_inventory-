@@ -542,6 +542,23 @@ function di3ValidateGitHubBranchTreeEntries_(treeEntries) {
   return entries;
 }
 
+/**
+ * Classify a branch's updater without making branch selection depend on a
+ * parseable updater version. Unknown/malformed versions remain selectable;
+ * the Preview manifest builder is the strict compatibility gate.
+ */
+function di3ClassifyGitHubUpdaterCompatibility_(branchSelectorCapable, version) {
+  if (!branchSelectorCapable) return "LEGACY_PRESERVED";
+  var normalized = String(version || "").trim();
+  if (!normalized) return "UNKNOWN";
+  try {
+    var comparison = di3CompareUpdaterVersions_(normalized, DI3_GITHUB_UPDATER_VERSION);
+    return comparison < 0 ? "OLDER" : (comparison === 0 ? "CURRENT" : "NEWER");
+  } catch (ignoreInvalidVersion) {
+    return "UNKNOWN";
+  }
+}
+
 /** Resolve branch metadata without downloading the full Apps Script source set. */
 function di3GetGitHubBranchMetadata_(branch) {
   var config = di3GetGitHubDeploymentConfig_();
@@ -604,11 +621,8 @@ function di3GetGitHubBranchMetadata_(branch) {
     });
     updaterMatch = updaterSource.match(/var\s+DI3_GITHUB_UPDATER_VERSION\s*=\s*["']([^"']+)["']/);
   }
-  var updaterVersion = updaterMatch ? updaterMatch[1] : "";
-  var updaterCompatibility = !branchSelectorCapable ? "LEGACY_PRESERVED" :
-    (!updaterMatch ? "UNKNOWN" :
-      (di3CompareUpdaterVersions_(updaterVersion, DI3_GITHUB_UPDATER_VERSION) < 0 ? "OLDER" :
-        (di3CompareUpdaterVersions_(updaterVersion, DI3_GITHUB_UPDATER_VERSION) === 0 ? "CURRENT" : "NEWER")));
+  var updaterVersion = updaterMatch ? String(updaterMatch[1] || "").trim() : "";
+  var updaterCompatibility = di3ClassifyGitHubUpdaterCompatibility_(branchSelectorCapable, updaterVersion);
   var timezoneMatch = sources[requiredPaths[0]].match(/^\s*var\s+DI3_APP_CONFIG\s*=\s*Object\.freeze\s*\(\s*\{\s*TIME_ZONE\s*:\s*["']([^"']+)["']/m);
   var schemaMatch = sources[requiredPaths[1]].match(/^\s*var\s+DI3_SCHEMA_VERSION\s*=\s*([0-9]+)\s*;/m);
   if (!timezoneMatch || !schemaMatch) throw new Error("Ветка не содержит достоверные DI3_APP_CONFIG.TIME_ZONE и DI3_SCHEMA_VERSION.");
