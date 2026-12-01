@@ -1598,7 +1598,7 @@ test("branch update check uses lightweight metadata/tree path and refreshes sele
     { name: "01_unchanged", type: "SERVER_JS", source },
     { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
   ] } });
-  context.di3GetGitHubDeploymentConfig = () => ({ repository: "brusvv/dots_inventory-" });
+  context.di3GetGitHubDeploymentConfig = () => ({ repository: "brusvv/dots_inventory-", release_channel: "stable" });
   context.PropertiesService = { getScriptProperties: () => ({
     getProperty: () => null,
     setProperty: (key, value) => { stored[key] = value; }
