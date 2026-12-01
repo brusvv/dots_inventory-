@@ -116,13 +116,13 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   if (!preview || preview.status !== "PREVIEW_READY") return { status: "BLOCKED", reason: "PREVIEW_NOT_READY", preview: preview || null };
   if (preview.summary.removed !== 0) throw new Error("Установка заблокирована: preview содержит удаления файлов.");
 
-  // Capture a fresh baseline and ensure it is exactly the project used by preview.
-  stageStartedAt = Date.now();
-  var baseline = di3GetAppsScriptProjectContent();
-  var baselineFingerprint = di3AppsScriptFilesFingerprint(baseline.content.files);
-  di3MarkInstallStage_("baseline_read_and_fingerprint", stageStartedAt);
-  if (baseline.script_id !== preview.project_id || baselineFingerprint !== preview.source_project_fingerprint) {
-    throw new Error("Проект изменился после предварительного просмотра. Повтори preview; резервная копия и установка не выполнялись.");
+  // Reuse the exact snapshot already read by Preview. The final read below,
+  // after explicit YES and immediately before updateContent, detects any drift.
+  var baseline = preview.source_project_snapshot;
+  var baselineFingerprint = preview.source_project_fingerprint;
+  if (!baseline || !baseline.content || !Array.isArray(baseline.content.files) ||
+      baseline.script_id !== preview.project_id || !baselineFingerprint) {
+    throw new Error("Preview не содержит проверенный snapshot Apps Script проекта. Установка остановлена.");
   }
 
   // The existing D-04 routine writes a source snapshot, reads it back and verifies
