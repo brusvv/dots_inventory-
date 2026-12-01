@@ -135,14 +135,15 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   di3MarkInstallStage_("backup_reopen_and_verify", stageStartedAt);
 
   var ui = SpreadsheetApp.getUi();
-  var changedNames = preview.diff.added.concat(preview.diff.changed);
+  var addedNames = preview.diff.added || [];
+  var changedNames = preview.diff.changed || [];
   var message = [
     "Источник: " + di3GetGitHubSourceLabel(preview.release_channel) + (preview.source_branch ? " · ветка: " + preview.source_branch : ""),
     "Релиз: " + preview.release_tag,
     "Commit: " + preview.commit,
     "Проект: " + baseline.script_id,
     "Файлов в полном наборе: " + preview.summary.target_file_count,
-    "Новых: " + preview.summary.added + " · изменённых: " + preview.summary.changed +
+    "Новых файлов: " + preview.summary.added + " · существующих изменено: " + preview.summary.changed +
       " · без изменений: " + preview.summary.unchanged,
     "Сохранено локальных модулей: " + preview.summary.preserved_unmanaged,
     "Сохранено файлов других типов: " + preview.summary.preserved_non_server,
@@ -151,12 +152,18 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     "Проверенная резервная копия: " + verifiedBackup.file_name,
     "Drive: " + verifiedBackup.url,
     "",
-    "Подтверждение заменит ПОЛНОСТЬЮ всё содержимое проекта Apps Script указанным набором файлов.",
+    "Установщик синхронизирует полный набор файлов проекта Apps Script с Preview.",
+    "Новые файлы из GitHub будут СОЗДАНЫ в Apps Script автоматически; существующие файлы будут обновлены.",
+    "Локальные SERVER_JS, которых нет в manifest, и файлы других типов будут сохранены.",
     "После записи будет выполнено повторное чтение и сравнение каждого файла.",
     "Развёртывания версий, миграции схемы, setup и перестройка FIFO не запускаются.",
     "",
-    "Файлы к добавлению/замене:",
-    changedNames.length ? changedNames.slice(0, 30).join("\n") : "Нет — исходники уже совпадают.",
+    "НОВЫЕ ФАЙЛЫ — будут созданы:",
+    addedNames.length ? addedNames.slice(0, 30).join("\n") : "Нет новых файлов.",
+    addedNames.length > 30 ? "… и ещё " + (addedNames.length - 30) + " файлов." : "",
+    "",
+    "СУЩЕСТВУЮЩИЕ ФАЙЛЫ — будут обновлены:",
+    changedNames.length ? changedNames.slice(0, 30).join("\n") : "Нет изменённых файлов.",
     changedNames.length > 30 ? "… и ещё " + (changedNames.length - 30) + " файлов." : "",
     "",
     "Продолжить установку?"
