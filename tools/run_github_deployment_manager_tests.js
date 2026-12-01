@@ -1430,7 +1430,10 @@ test("parallel raw-source fetches are bounded to batches of 25 and preserve requ
 test("startup entry point is read-only and reports updater readiness", () => {
   const stored = {
     DI3_GITHUB_SELECTED_BRANCH: "feature/startup",
-    DI3_GITHUB_SELECTED_COMMIT: "a".repeat(40)
+    DI3_GITHUB_SELECTED_COMMIT: "a".repeat(40),
+    DI3_INSTALLED_RELEASE_TAG: "branch:feature/installed@bbbbbbbbbbbb",
+    DI3_INSTALLED_RELEASE_COMMIT: "b".repeat(40),
+    DI3_INSTALLED_RELEASE_BRANCH: "feature/installed"
   };
   const alerts = [];
   context.SpreadsheetApp = {
@@ -1454,7 +1457,14 @@ test("startup entry point is read-only and reports updater readiness", () => {
     assert.equal(result.spreadsheet_id, "sheet-123");
     assert.equal(result.selected_branch, "feature/startup");
     assert.equal(result.selected_commit, "a".repeat(40));
+    assert.equal(result.installed_release_tag, "branch:feature/installed@bbbbbbbbbbbb");
+    assert.equal(result.installed_release_commit, "b".repeat(40));
+    assert.equal(result.installed_release_branch, "feature/installed");
+    assert.equal(result.installed_metadata_status, "AVAILABLE");
     assert.equal(alerts.length, 1);
+    assert.match(String(alerts[0][1]), /Последняя установленная версия:/);
+    assert.match(String(alerts[0][1]), /feature\/installed/);
+    assert.match(String(alerts[0][1]), /bbbbbbbbbbbb/);
   } finally {
     delete context.SpreadsheetApp;
     delete context.ScriptApp;
