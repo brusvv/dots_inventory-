@@ -248,6 +248,22 @@ test("builds and verifies a source backup including appsscript.json", () => {
   assert.equal(verified.status, "VERIFIED");
   assert.equal(verified.file_count, 2);
 });
+test("verifies Drive backup read-back by matching the exact payload digest", () => {
+  const project = { script_id: "script-123", content: { files: [
+    { name: "Code", type: "SERVER_JS", source: "function x() {}\\n" },
+    { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
+  ] } };
+  const envelope = vm.runInContext("di3BuildAppsScriptSourceBackupEnvelope_(" + JSON.stringify(project) + ", 'sheet-123', '2026-12-01T00:00:00.000Z')", context);
+  const saved = JSON.parse(JSON.stringify(envelope));
+  const verified = vm.runInContext("di3VerifyAppsScriptSourceBackupReadback_(" +
+    JSON.stringify(saved) + ", " + JSON.stringify(envelope) + ", 'script-123', 2)", context);
+  assert.equal(verified.status, "VERIFIED");
+  assert.equal(verified.file_count, 2);
+  assert.equal(verified.per_file_hashes_verified, true);
+  saved.payload.files[0].source = "function tampered() {}\\n";
+  assert.throws(() => vm.runInContext("di3VerifyAppsScriptSourceBackupReadback_(" +
+    JSON.stringify(saved) + ", " + JSON.stringify(envelope) + ", 'script-123', 2)", context), /контрольная сумма/);
+});
 test("detects tampered source backup payload", () => {
   const project = { script_id: "script-123", content: { files: [
     { name: "Code", type: "SERVER_JS", source: "function x() {}\n" },
