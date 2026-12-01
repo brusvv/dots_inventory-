@@ -1,0 +1,154 @@
+/**
+ * C-06 same-PREPARED operation concurrency probe.
+ *
+ * SAFETY: synthetic C06_TEST_NOOP operation only. The temporary handler writes
+ * Script Properties and sleeps; it does not touch Products, stock, FIFO, orders,
+ * supplies or business documents. Journal writes are limited to Operations,
+ * OperationPayloads and OperationAttempts in a disposable spreadsheet.
+ *
+ * Paste this file into the disposable test copy only. Do not run in production.
+ */
+var DI3_TMP_C06_SAME_PREPARED_PREFIX = "DI3_TMP_C06_SAME_PREPARED_";
+var DI3_TMP_C06_SAME_PREPARED_TYPE = "C06_TEST_NOOP";
+
+function di3TmpC06SamePreparedCreate(confirmation) {
+  if (String(confirmation || "") !== "CREATE_C06_NOOP_TEST_OPERATION") {
+    throw new Error("Для создания тестовой операции передай CREATE_C06_NOOP_TEST_OPERATION.");
+  }
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ["Operations", "OperationPayloads", "OperationAttempts"].forEach(function (name) {
+    if (!ss.getSheetByName(name)) throw new Error("Нет системного листа " + name + ". Ничего не создано.");
+  });
+
+  var props = PropertiesService.getScriptProperties();
+  var existingId = props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "OPERATION_ID");
+  if (existingId) throw new Error("Тестовая операция уже зарегистрирована: " + existingId + ". Не создавай вторую.");
+
+  var probeId = di3MakeUuid_();
+  var spec = {
+    idempotency_key: "C06_NOOP_" + probeId,
+    operation_type: DI3_TMP_C06_SAME_PREPARED_TYPE,
+    document_type: "C06_PROBE",
+    document_id: probeId,
+    payload: { probe_id: probeId, purpose: "same_prepared_concurrency_no_business_side_effects" }
+  };
+  var record = di3RegisterPreparedOperation_(spec);
+  if (String(record.values[5] || "") !== "PREPARED") {
+    throw new Error("Операция создана, но не находится в PREPARED: " + record.values[5]);
+  }
+  props.setProperties({
+    DI3_TMP_C06_SAME_PREPARED_OPERATION_ID: String(record.values[0]),
+    DI3_TMP_C06_SAME_PREPARED_PROBE_ID: probeId,
+    DI3_TMP_C06_SAME_PREPARED_HANDLER_CALLS: "0"
+  });
+  return {
+    status: "PREPARED_CREATED",
+    operation_id: String(record.values[0]),
+    operation_type: DI3_TMP_C06_SAME_PREPARED_TYPE,
+    document_type: "C06_PROBE",
+    business_data_touched: false
+  };
+}
+
+/**
+ * Run role A or B in two separate Apps Script executions.
+ * B captures the PREPARED snapshot first, waits for A's handler-start marker,
+ * then calls the real executor with that deliberately stale snapshot.
+ */
+function di3TmpC06SamePreparedRun(role, confirmation) {
+  if (String(confirmation || "") !== "RUN_C06_NOOP_TEST") {
+    throw new Error("Для запуска передай RUN_C06_NOOP_TEST.");
+  }
+  role = String(role || "").toUpperCase();
+  if (role !== "A" && role !== "B") throw new Error("Роль должна быть A или B.");
+
+  var props = PropertiesService.getScriptProperties();
+  var operationId = props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "OPERATION_ID");
+  if (!operationId) throw new Error("Сначала создай тестовую PREPARED операцию.");
+  var matches = di3ReadRowsByColumnValues_("Operations", 0, [operationId]);
+  if (!matches || matches.length !== 1) throw new Error("Для тестовой операции найдено строк: " + (matches ? matches.length : 0));
+  var snapshot = di3BuildOperationRecord_(matches[0].row_number, matches[0].values || matches[0]);
+  if (String(snapshot.values[5] || "") !== "PREPARED") {
+    throw new Error("Снимок должен быть PREPARED до начала обеих сессий; найдено: " + snapshot.values[5]);
+  }
+
+  if (role === "B") {
+    var deadline = Date.now() + 20000;
+    while (props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_STARTED") !== operationId &&
+           Date.now() < deadline) {
+      Utilities.sleep(200);
+    }
+    if (props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_STARTED") !== operationId) {
+      throw new Error("Сессия B не увидела старт обработчика A за 20 секунд; executor не вызван.");
+    }
+  }
+
+  // Apps Script executions have isolated globals. Override only this execution's
+  // registry function and restore it in finally; production handler map is unchanged.
+  var originalRegistry = di3GetOperationHandlerRegistry_;
+  var handler = function (operationRecord, payload) {
+    if (String(operationRecord.values[0] || "") !== operationId ||
+        String(payload.probe_id || "") !== props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "PROBE_ID")) {
+      throw new Error("C06 NOOP handler received an unexpected operation or payload.");
+    }
+    var calls = Number(props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_CALLS") || "0") + 1;
+    props.setProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_CALLS", String(calls));
+    props.setProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_STARTED", operationId);
+    props.setProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_STARTED_AT", new Date().toISOString());
+    Utilities.sleep(12000);
+    props.setProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_FINISHED_AT", new Date().toISOString());
+    return { status: "C06_NOOP_HANDLER_EXECUTED", handler_call_count: calls };
+  };
+
+  try {
+    di3GetOperationHandlerRegistry_ = function () {
+      var registry = originalRegistry();
+      registry[DI3_TMP_C06_SAME_PREPARED_TYPE] = handler;
+      return registry;
+    };
+    var result = di3ExecutePreparedOperation_(snapshot);
+    return {
+      role: role,
+      result: result,
+      operation_id: operationId,
+      supplied_snapshot_status: String(snapshot.values[5] || ""),
+      business_data_touched: false
+    };
+  } finally {
+    di3GetOperationHandlerRegistry_ = originalRegistry;
+  }
+}
+
+/** Read-only final report for this isolated probe. */
+function di3TmpC06SamePreparedReport() {
+  var props = PropertiesService.getScriptProperties();
+  var operationId = props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "OPERATION_ID");
+  if (!operationId) throw new Error("Тестовая операция не зарегистрирована.");
+  var operations = di3ReadRowsByColumnValues_("Operations", 0, [operationId]);
+  var payloads = di3ReadRowsByColumnValues_("OperationPayloads", 0, [operationId]);
+  var attempts = di3ReadRowsByColumnValues_("OperationAttempts", 1, [operationId]);
+  var row = operations && operations.length === 1 ? (operations[0].values || operations[0]) : null;
+  return {
+    operation_id: operationId,
+    operation_rows_found: operations ? operations.length : 0,
+    operation_status: row ? String(row[5] || "") : null,
+    payload_rows_found: payloads ? payloads.length : 0,
+    attempt_count: attempts ? attempts.length : 0,
+    attempts: (attempts || []).map(function (item) {
+      var v = item.values || item;
+      return { attempt_id: v[0], attempt_number: v[2], execution_mode: v[5],
+        result_status: v[8], finished_at_present: !!v[7] };
+    }),
+    handler_call_count: Number(props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_CALLS") || "0"),
+    handler_started: props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_STARTED") === operationId,
+    handler_finished: !!props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_FINISHED_AT"),
+    business_data_touched: false,
+    expected: {
+      operation_status: "COMMITTED",
+      attempt_count: 1,
+      handler_call_count: 1,
+      role_a: "C06_NOOP_HANDLER_EXECUTED",
+      role_b: "ALREADY_COMMITTED"
+    }
+  };
+}
