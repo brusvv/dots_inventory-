@@ -494,8 +494,13 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
   if (!timezoneMatch || !schemaMatch) throw new Error("Ветка не содержит достоверные DI3_APP_CONFIG.TIME_ZONE и DI3_SCHEMA_VERSION; установка заблокирована.");
   if (branchSelectorCapable) {
     var updaterMatch = updaterSource.match(/var\s+DI3_GITHUB_UPDATER_VERSION\s*=\s*["']([^"']+)["']/);
-    if (!updaterMatch || di3CompareUpdaterVersions_(updaterMatch[1], DI3_GITHUB_UPDATER_VERSION) < 0) {
-      throw new Error("Выбранная ветка содержит более старый или неизвестный GitHub updater; возможен downgrade механизма обновления.");
+    if (!updaterMatch) {
+      throw new Error("Ветка выбрана, но её GitHub updater имеет неизвестную версию. Preview и установка этой ветки заблокированы, чтобы не заменить текущий updater непроверенным кодом. Сначала установи согласованный актуальный набор модулей GitHub Updater.");
+    }
+    if (di3CompareUpdaterVersions_(updaterMatch[1], DI3_GITHUB_UPDATER_VERSION) < 0) {
+      throw new Error("Ветка выбрана, но содержит GitHub updater версии " + updaterMatch[1] +
+        ", которая старее установленной версии " + DI3_GITHUB_UPDATER_VERSION +
+        ". Preview и установка заблокированы во избежание downgrade. Сначала обнови GitHub Updater отдельно, затем повтори Preview.");
     }
   }
   return { format: DI3_GITHUB_RELEASE_FORMAT, git_tag: "branch:" + branch + "@" + commit.slice(0, 12),
@@ -598,15 +603,17 @@ function di3GetGitHubBranchMetadata_(branch) {
       if (!byPath[updaterDirectory + name]) throw new Error("Ветка содержит branch-selector updater, но не содержит полный согласованный набор updater-модулей: " + name + ".");
     });
     updaterMatch = updaterSource.match(/var\s+DI3_GITHUB_UPDATER_VERSION\s*=\s*["']([^"']+)["']/);
-    if (!updaterMatch || di3CompareUpdaterVersions_(updaterMatch[1], DI3_GITHUB_UPDATER_VERSION) < 0) {
-      throw new Error("Выбранная ветка содержит более старый или неизвестный GitHub updater.");
-    }
   }
+  var updaterVersion = updaterMatch ? updaterMatch[1] : "";
+  var updaterCompatibility = !branchSelectorCapable ? "LEGACY_PRESERVED" :
+    (!updaterMatch ? "UNKNOWN" :
+      (di3CompareUpdaterVersions_(updaterVersion, DI3_GITHUB_UPDATER_VERSION) < 0 ? "OLDER" :
+        (di3CompareUpdaterVersions_(updaterVersion, DI3_GITHUB_UPDATER_VERSION) === 0 ? "CURRENT" : "NEWER")));
   var timezoneMatch = sources[requiredPaths[0]].match(/^\s*var\s+DI3_APP_CONFIG\s*=\s*Object\.freeze\s*\(\s*\{\s*TIME_ZONE\s*:\s*["']([^"']+)["']/m);
   var schemaMatch = sources[requiredPaths[1]].match(/^\s*var\s+DI3_SCHEMA_VERSION\s*=\s*([0-9]+)\s*;/m);
   if (!timezoneMatch || !schemaMatch) throw new Error("Ветка не содержит достоверные DI3_APP_CONFIG.TIME_ZONE и DI3_SCHEMA_VERSION.");
   return { status: "READY", branch: branch, commit: commit, target_schema_version: Number(schemaMatch[1]),
-    application_time_zone: timezoneMatch[1], updater_version: updaterMatch ? updaterMatch[1] : "",
+    application_time_zone: timezoneMatch[1], updater_version: updaterVersion, updater_compatibility: updaterCompatibility,
     metadata_file_count: requiredPaths.length, tree_file_count: entries.length, tree_entries: entries };
 }
 
@@ -745,10 +752,17 @@ function di3SelectGitHubSourceBranch() {
     DI3_GITHUB_SELECTED_BRANCH: selected,
     DI3_GITHUB_SELECTED_COMMIT: result.commit
   });
+  var updaterWarning = "";
+  if (result.updater_compatibility === "OLDER" || result.updater_compatibility === "UNKNOWN") {
+    updaterWarning = "\n\nВНИМАНИЕ: ветка сохранена как источник, но её GitHub Updater " +
+      (result.updater_compatibility === "OLDER" ? "старее установленного (" + result.updater_version + ")." : "имеет неизвестную версию.") +
+      " При запуске Preview установка будет заблокирована, чтобы не заменить текущий updater более старым или непроверенным кодом. Сначала потребуется отдельно обновить согласованный набор модулей GitHub Updater.";
+  }
   ui.alert("GitHub · источник выбран", "Ветка: " + selected + "\nCommit: " + result.commit +
     "\nСхема: v" + result.target_schema_version + "\nЧасовой пояс: " + result.application_time_zone +
-    "\n\nПроверка, preview и установка будут использовать этот commit ветки. Это не опубликованный Stable/Preview релиз.",
-    ui.ButtonSet.OK);
+    (result.updater_version ? "\nGitHub Updater в ветке: " + result.updater_version : "") +
+    "\n\nПроверка, preview и установка будут использовать этот commit ветки. Это не опубликованный Stable/Preview релиз." +
+    updaterWarning, ui.ButtonSet.OK);
   return { status: "SELECTED", branch: selected, commit: result.commit };
 }
 

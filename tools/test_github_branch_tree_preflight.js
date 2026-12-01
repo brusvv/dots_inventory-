@@ -235,6 +235,52 @@ test("nested updater manifest flattens Apps Script names but retains pinned repo
   assert.equal(validation.status, "VALID");
 });
 
+test("branch selection metadata accepts an older updater and marks it for preview-time blocking", () => {
+  const nested = {
+    "src/apps_script/00_DI3_AppConfig.gs": 'var DI3_APP_CONFIG = Object.freeze({ TIME_ZONE: "Europe/Moscow" });\n',
+    "src/apps_script/33_DI3_SchemaVersioning.gs": "var DI3_SCHEMA_VERSION = 4;\n",
+    "src/apps_script/github_updater/00_DI3_GitHubStartup.gs": "function di3GitHubStartup() {}\n",
+    "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs":
+      'var DI3_GITHUB_UPDATER_VERSION = "0.2.0"; function di3SelectGitHubSourceBranch() {}\n',
+    "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs": "function fingerprint() {}\n",
+    "src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs": "function preview() {}\n",
+    "src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs": "function install() {}\n",
+    "src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs": "function rollback() {}\n"
+  };
+  const tree = Object.entries(nested).map(([filePath, body]) => entry(filePath, body));
+  const originalJson = context.di3FetchGitHubJson_;
+  const originalRaw = context.di3FetchGitHubRawBatch_;
+  const olderCommit = "e".repeat(40);
+  const olderTreeSha = "f".repeat(40);
+  context.di3FetchGitHubJson_ = url => {
+    if (url.endsWith("/branches/" + encodeURIComponent(branch))) {
+      return { status: "OK", data: { name: branch, commit: { sha: olderCommit } } };
+    }
+    if (url.endsWith("/git/commits/" + olderCommit)) {
+      return { status: "OK", data: { sha: olderCommit, tree: { sha: olderTreeSha } } };
+    }
+    if (url.endsWith("/git/trees/" + olderTreeSha + "?recursive=1")) {
+      return { status: "OK", data: { tree, truncated: false } };
+    }
+    throw new Error("Unexpected URL " + url);
+  };
+  context.di3FetchGitHubRawBatch_ = requests => requests.map(request => {
+    const relative = request.url.split("/src/apps_script/")[1].split("/").map(decodeURIComponent).join("/");
+    const body = nested["src/apps_script/" + relative];
+    return { getResponseCode: () => body == null ? 404 : 200, getContentText: () => body || "" };
+  });
+  try {
+    const result = vm.runInContext("di3GetGitHubBranchMetadata_(" + JSON.stringify(branch) + ")", context);
+    assert.equal(result.status, "READY");
+    assert.equal(result.commit, olderCommit);
+    assert.equal(result.updater_version, "0.2.0");
+    assert.equal(result.updater_compatibility, "OLDER");
+  } finally {
+    context.di3FetchGitHubJson_ = originalJson;
+    context.di3FetchGitHubRawBatch_ = originalRaw;
+  }
+});
+
 test("branch metadata locates the updater manager and complete module set inside github_updater", () => {
   const nested = {
     "src/apps_script/00_DI3_AppConfig.gs": 'var DI3_APP_CONFIG = Object.freeze({ TIME_ZONE: "Europe/Moscow" });\n',
