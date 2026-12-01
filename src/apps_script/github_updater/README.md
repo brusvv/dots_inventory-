@@ -13,7 +13,7 @@
 | 00_DI3_GitHubStartup.gs | Read-only стартовая диагностика уже установленного updater. Не является первоначальным установщиком. |
 | 43_DI3_GitHubDeploymentManager.gs | GitHub API, чтение release manifest, проверка версии, чтение Apps Script project content, резервное копирование исходников и общие функции Deployment Manager. |
 | 43_DI3_GitHubSourceFingerprint.gs | SHA-256 / Git blob fingerprint и сравнение содержимого Apps Script-проекта. |
-| 44_DI3_GitHubInstallPreview.gs | Проверка и загрузка закреплённых исходников, построение read-only Preview и diff. |
+| 44_DI3_GitHubInstallPreview.gs | Проверка и пакетная загрузка закреплённых исходников (fetchAll, ограниченные batch), построение read-only Preview и diff. |
 | 45_DI3_GitHubConfirmedInstaller.gs | Отдельное подтверждение, финальные guards, запись через Apps Script API и read-back verification. |
 | 46_DI3_GitHubCodeRollback.gs | Проверенный откат кода из резервной копии. |
 | 47_DI3_GitHubTokenSettings.gs | Добавление, проверка, просмотр статуса и удаление GitHub token в Script Properties. |
