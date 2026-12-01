@@ -395,3 +395,6 @@ function di3EnsureSchemaVersioning_(backup) {
     installation_path: "LEGACY_UPGRADE", schema_version: finalVersion,
     migrations_count: di3GetSchemaMigrationRows_().length, changed: changed };
 }
+
+/** Public read-only schema version accessor for cross-module compatibility checks. */
+function di3GetSchemaVersion() { return di3GetSchemaVersion_(); }
