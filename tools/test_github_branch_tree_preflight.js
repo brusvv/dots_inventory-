@@ -193,4 +193,91 @@ test("branch source without canonical timezone or schema declarations is rejecte
     baseSources["src/apps_script/33_DI3_SchemaVersioning.gs"] = originalSchema;
   }
 });
+
+test("nested Apps Script source folders are accepted and duplicate basenames across folders are rejected", () => {
+  const tree = validTree();
+  tree.push(entry("src/apps_script/github_updater/00_DI3_GitHubStartup.gs", "function startup() {}\n"));
+  const accepted = vm.runInContext("di3ValidateGitHubBranchTreeEntries_(" + JSON.stringify(tree) + ")", context);
+  assert.equal(accepted.length, tree.length);
+  const duplicate = tree.concat([entry("src/apps_script/another/00_DI3_GitHubStartup.gs", "function duplicate() {}\n")]);
+  assert.throws(() => vm.runInContext("di3ValidateGitHubBranchTreeEntries_(" + JSON.stringify(duplicate) + ")", context),
+    /Повторяющееся имя Apps Script файла/);
+});
+
+test("nested updater manifest flattens Apps Script names but retains pinned repository paths", () => {
+  const nested = {
+    "src/apps_script/00_DI3_AppConfig.gs": 'var DI3_APP_CONFIG = Object.freeze({ TIME_ZONE: "Europe/Moscow" });\n',
+    "src/apps_script/33_DI3_SchemaVersioning.gs": "var DI3_SCHEMA_VERSION = 4;\n",
+    "src/apps_script/github_updater/00_DI3_GitHubStartup.gs": "function di3GitHubStartup() {}\n",
+    "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs":
+      'var DI3_GITHUB_UPDATER_VERSION = "0.2.0"; function di3SelectGitHubSourceBranch() {}\n',
+    "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs": "function di3AppsScriptFilesFingerprint_() {}\n",
+    "src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs": "function di3PrepareGitHubInstallPreview() {}\n",
+    "src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs": "function di3InstallLatestGitHubReleaseWithConfirmation() {}\n",
+    "src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs": "function di3RollbackAppsScriptCodeWithConfirmation() {}\n"
+  };
+  const entries = Object.entries(nested).map(([filePath, body]) => entry(filePath, body));
+  const manifest = vm.runInContext(
+    "di3BuildGitHubBranchManifestFromSources_(" + JSON.stringify(branch) + "," +
+      JSON.stringify(commit) + "," + JSON.stringify(entries) + "," + JSON.stringify(nested) + ")",
+    context
+  );
+  const managerFile = manifest.files.find(file => file.name === "43_DI3_GitHubDeploymentManager.gs");
+  assert.ok(managerFile);
+  assert.equal(managerFile.source_path, "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs");
+  assert.equal(managerFile.raw_url,
+    "https://raw.githubusercontent.com/brusvv/dots_inventory-/" + commit +
+    "/src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs");
+  const validation = vm.runInContext(
+    "di3ValidateGitHubReleaseManifest_(" + JSON.stringify(manifest) + "," + JSON.stringify(manifest.git_tag) + ")",
+    context
+  );
+  assert.equal(validation.status, "VALID");
+});
+
+test("branch metadata locates the updater manager and complete module set inside github_updater", () => {
+  const nested = {
+    "src/apps_script/00_DI3_AppConfig.gs": 'var DI3_APP_CONFIG = Object.freeze({ TIME_ZONE: "Europe/Moscow" });\n',
+    "src/apps_script/33_DI3_SchemaVersioning.gs": "var DI3_SCHEMA_VERSION = 4;\n",
+    "src/apps_script/github_updater/00_DI3_GitHubStartup.gs": "function di3GitHubStartup() {}\n",
+    "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs":
+      'var DI3_GITHUB_UPDATER_VERSION = "0.2.0"; function di3SelectGitHubSourceBranch() {}\n',
+    "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs": "function fingerprint() {}\n",
+    "src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs": "function preview() {}\n",
+    "src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs": "function install() {}\n",
+    "src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs": "function rollback() {}\n"
+  };
+  const tree = Object.entries(nested).map(([filePath, body]) => entry(filePath, body));
+  const originalJson = context.di3FetchGitHubJson_;
+  const originalRaw = context.di3FetchGitHubRawBatch_;
+  const nestedCommit = "c".repeat(40);
+  const nestedTreeSha = "d".repeat(40);
+  context.di3FetchGitHubJson_ = url => {
+    if (url.endsWith("/branches/" + encodeURIComponent(branch))) {
+      return { status: "OK", data: { name: branch, commit: { sha: nestedCommit } } };
+    }
+    if (url.endsWith("/git/commits/" + nestedCommit)) {
+      return { status: "OK", data: { sha: nestedCommit, tree: { sha: nestedTreeSha } } };
+    }
+    if (url.endsWith("/git/trees/" + nestedTreeSha + "?recursive=1")) {
+      return { status: "OK", data: { tree, truncated: false } };
+    }
+    throw new Error("Unexpected URL " + url);
+  };
+  context.di3FetchGitHubRawBatch_ = requests => requests.map(request => {
+    const relative = request.url.split("/src/apps_script/")[1].split("/").map(decodeURIComponent).join("/");
+    const body = nested["src/apps_script/" + relative];
+    return { getResponseCode: () => body == null ? 404 : 200, getContentText: () => body || "" };
+  });
+  try {
+    const result = vm.runInContext("di3GetGitHubBranchMetadata_(" + JSON.stringify(branch) + ")", context);
+    assert.equal(result.status, "READY");
+    assert.equal(result.commit, nestedCommit);
+    assert.equal(result.tree_file_count, tree.length);
+  } finally {
+    context.di3FetchGitHubJson_ = originalJson;
+    context.di3FetchGitHubRawBatch_ = originalRaw;
+  }
+});
+
 process.stdout.write("\n" + passed + " Git tree preflight fixture tests passed.\n");

@@ -933,7 +933,7 @@ function di3BuildGitHubBranchTreeDiff_(treeEntries, projectFiles) {
   }
   var remoteByName = {};
   treeEntries.forEach(function (entry) {
-    var name = String(entry.path || "").slice("src/apps_script/".length);
+    var name = di3GetGitHubSourceBaseName_(entry.path);
     remoteByName[name] = entry;
   });
   var localByName = {};
