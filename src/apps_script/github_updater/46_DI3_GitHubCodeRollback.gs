@@ -71,7 +71,7 @@ function di3ReadVerifiedRollbackBackup_(fileId, expectedScriptId) {
     throw new Error("Метаданные backup не подтверждают VERIFIED статус для текущего Script ID.");
   }
   var parents = file.getParents();
-  var expectedFolderId = di3GetBackupFolder_().getId();
+  var expectedFolderId = di3GetBackupFolder().getId();
   var inExpectedFolder = false;
   while (parents.hasNext()) {
     if (String(parents.next().getId()) === String(expectedFolderId)) inExpectedFolder = true;
