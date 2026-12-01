@@ -120,13 +120,19 @@ function di3TmpC06SamePreparedRun(role, confirmation) {
       return registry;
     };
     var result = di3ExecutePreparedOperation_(snapshot);
-    return {
+    var runReport = {
       role: role,
       result: result,
       operation_id: operationId,
       supplied_snapshot_status: String(snapshot.values[5] || ""),
       business_data_touched: false
     };
+    props.setProperty(
+      DI3_TMP_C06_SAME_PREPARED_PREFIX + "RESULT_" + role,
+      JSON.stringify(runReport)
+    );
+    Logger.log("C06 role " + role + ": " + JSON.stringify(runReport));
+    return runReport;
   } finally {
     di3GetOperationHandlerRegistry_ = originalRegistry;
   }
@@ -141,7 +147,12 @@ function di3TmpC06SamePreparedReport() {
   var payloads = di3ReadRowsByColumnValues_("OperationPayloads", 0, [operationId]);
   var attempts = di3ReadRowsByColumnValues_("OperationAttempts", 1, [operationId]);
   var row = operations && operations.length === 1 ? (operations[0].values || operations[0]) : null;
-  return {
+  function readRoleResult_(role) {
+    var raw = props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "RESULT_" + role);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return { parse_error: String(e), raw: raw }; }
+  }
+  var report = {
     operation_id: operationId,
     operation_rows_found: operations ? operations.length : 0,
     operation_status: row ? String(row[5] || "") : null,
@@ -155,13 +166,28 @@ function di3TmpC06SamePreparedReport() {
     handler_call_count: Number(props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_CALLS") || "0"),
     handler_started: props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_STARTED") === operationId,
     handler_finished: !!props.getProperty(DI3_TMP_C06_SAME_PREPARED_PREFIX + "HANDLER_FINISHED_AT"),
+    role_a: readRoleResult_("A"),
+    role_b: readRoleResult_("B"),
     business_data_touched: false,
     expected: {
       operation_status: "COMMITTED",
       attempt_count: 1,
       handler_call_count: 1,
-      role_a: "C06_NOOP_HANDLER_EXECUTED",
-      role_b: "ALREADY_COMMITTED"
+      role_a_result_status: "C06_NOOP_HANDLER_EXECUTED",
+      role_b_result_status: "ALREADY_COMMITTED"
     }
   };
+  report.passed = report.operation_rows_found === 1 &&
+    report.operation_status === "COMMITTED" &&
+    report.payload_rows_found === 1 &&
+    report.attempt_count === 1 &&
+    report.handler_call_count === 1 &&
+    report.handler_started && report.handler_finished &&
+    !!report.role_a && !!report.role_a.result &&
+    report.role_a.result.status === "C06_NOOP_HANDLER_EXECUTED" &&
+    !!report.role_b && !!report.role_b.result &&
+    report.role_b.result.status === "ALREADY_COMMITTED" &&
+    report.business_data_touched === false;
+  Logger.log("C06 SAME-PREPARED REPORT: " + JSON.stringify(report, null, 2));
+  return report;
 }
