@@ -71,6 +71,7 @@ function di3GitHubBootstrap() {
     if(backupUrl)msg+="\n\nРезервная копия: "+backupUrl;
     msg+=writeStarted?(installVerified?"\n\nUpdater прошёл первую проверку. Не повторяй установку до проверки текущего проекта.":"\n\nРезультат записи не подтверждён. Не повторяй установку до проверки текущего проекта."):"\n\nЗапись исходников не начиналась.";
     try{ui.alert("GitHub Bootstrap · остановлен",msg,ui.ButtonSet.OK);}catch(ignoreUi){}
+    try{console.error(msg);}catch(ignoreLog){}
     return {status:writeStarted?"WRITE_RESULT_REQUIRES_CHECK":"BLOCKED",write_performed:writeStarted?"UNKNOWN_OR_PARTIAL":false,backup_url:backupUrl||null,error:msg};
   }
 }
