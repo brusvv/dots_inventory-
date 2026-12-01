@@ -31,10 +31,11 @@ fixture(({sourceDir,sourceManifestPath})=>{
   test("rejects Preview from main or unsupported branch",()=>{assert.throws(()=>buildManifest({...o,tag:"dots-inventory-v4.1.0-preview.1",channel:"preview",sourceBranch:"main"}),/исходная ветка/);assert.throws(()=>buildManifest({...o,tag:"dots-inventory-v4.1.0-preview.1",channel:"preview",sourceBranch:"bugfix/new"}),/исходная ветка/);});
   test("rejects stable from feature branch and channel mismatch",()=>{assert.throws(()=>buildManifest({...o,sourceBranch:"feature/work"}),/из main/);assert.throws(()=>buildManifest({...o,channel:"preview",sourceBranch:"feature/work"}),/не соответствует/);});
   test("rejects abbreviated SHA and invalid repository",()=>{assert.throws(()=>buildManifest({...o,commit:"abc"}),/полный 40-символьный/);assert.throws(()=>buildManifest({...o,repository:"bad"}),/owner\/repository/);});
-  test("rejects missing config and missing schema version",()=>{fs.unlinkSync(path.join(sourceDir,"00_DI3_AppConfig.gs"));assert.throws(()=>buildManifest(o),/не найдено|ENOENT/);});
+  test("rejects missing config and missing schema version",()=>{fs.unlinkSync(path.join(sourceDir,"00_DI3_AppConfig.gs"));assert.throws(()=>buildManifest(o),/не найден/);});
 });
 fixture(({sourceDir,sourceManifestPath})=>{
   const o={...base,sourceDir,sourceManifestPath};
+  test("rejects missing schema version",()=>{const p=path.join(sourceDir,"33_DI3_SchemaVersioning.gs");fs.writeFileSync(p,"var CURRENT_SCHEMA = 4;");assert.throws(()=>buildManifest(o),/DI3_SCHEMA_VERSION/);});
   test("rejects invalid timezone",()=>{fs.writeFileSync(path.join(sourceDir,"00_DI3_AppConfig.gs"),'var DI3_APP_CONFIG = { TIME_ZONE: "Mars/Olympus_Mons" };');assert.throws(()=>buildManifest(o),/корректным идентификатором IANA/);});
   test("rejects unlisted nested source file",()=>{fs.writeFileSync(path.join(sourceDir,"github_updater","99_Unlisted.gs"),"function x(){}");assert.throws(()=>listAppsScriptFiles(sourceDir,sourceManifestPath),/Не включены в manifest/);});
   test("rejects expected count drift",()=>{const m=JSON.parse(fs.readFileSync(sourceManifestPath,"utf8"));m.expectedModuleCount++;fs.writeFileSync(sourceManifestPath,JSON.stringify(m));assert.throws(()=>listAppsScriptFiles(sourceDir,sourceManifestPath),/expectedModuleCount/);});
