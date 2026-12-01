@@ -295,9 +295,9 @@ function di3BuildMenus_() {
     }));
     menu.addSubMenu(subMenu("Обновление скриптов", function (child) {
       child.addItem("Проверить состояние updater", "di3GitHubStartup")
-        .addItem("Проверить релиз / выбранную ветку", "di3CheckGitHubRelease")
+        .addItem("Проверить обновления", "di3CheckGitHubRelease")
         .addItem("Предварительный просмотр обновления", "di3PrepareGitHubInstallPreviewFromMenu")
-        .addItem("Установить скрипты…", "di3InstallLatestGitHubReleaseFromMenu")
+        .addItem("Установить обновления", "di3InstallLatestGitHubReleaseFromMenu")
         .addSeparator()
         .addItem("Откатить скрипты из резервной копии…", "di3RollbackAppsScriptCodeFromMenu")
         .addItem("Создать резервную копию исходников", "di3CreateAppsScriptSourceBackupFromMenu")
