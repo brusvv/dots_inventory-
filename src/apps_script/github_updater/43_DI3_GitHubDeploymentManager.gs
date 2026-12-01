@@ -487,19 +487,26 @@ function di3BuildGitHubSourceDiff_(manifest, projectFiles) {
 }
 
 function di3CheckGitHubRelease() {
+  var checkStartedAt = Date.now();
+  var checkTimings = {};
+  function markCheckStage(name, startedAt) {
+    checkTimings[name] = Date.now() - startedAt;
+  }
   var selectedBranch = di3GetSelectedGitHubBranchSelection();
   var releaseResult;
   var project;
   var diff;
   var checkManifest;
+  var stageStartedAt = Date.now();
   if (selectedBranch) {
     // Lightweight path: branch metadata + Git tree + three trusted metadata
     // files. Compare local Git blob SHA-1 values directly with the tree; do not
-    // download the full 55-file source set just to answer "is an update available?".
+    // download the full branch source set just to answer "is an update available?".
     var metadata = di3GetGitHubBranchMetadata(selectedBranch.branch);
+    markCheckStage("github_branch_metadata_tree_and_metadata_files", stageStartedAt);
+    stageStartedAt = Date.now();
     PropertiesService.getScriptProperties().setProperty("DI3_GITHUB_SELECTED_COMMIT", metadata.commit);
-    project = di3GetAppsScriptProjectContent_();
-    diff = di3BuildGitHubBranchTreeDiff(metadata.tree_entries, project.content.files);
+    markCheckStage("persist_selected_commit", stageStartedAt);
     releaseResult = {
       status: "READY",
       release: {
@@ -518,15 +525,22 @@ function di3CheckGitHubRelease() {
     checkManifest = releaseResult.manifest;
   } else {
     releaseResult = di3GetLatestGitHubReleaseManifest_();
+    markCheckStage("github_release_resolution_and_manifest_validation", stageStartedAt);
     if (releaseResult.status === "NO_RELEASE") {
       var noRelease = { status: "NO_RELEASE", message: releaseResult.message };
       try { SpreadsheetApp.getUi().alert("GitHub · обновления", noRelease.message, SpreadsheetApp.getUi().ButtonSet.OK); } catch (ignoreNoReleaseUi) {}
       return noRelease;
     }
-    project = di3GetAppsScriptProjectContent_();
-    diff = di3BuildGitHubSourceDiff_(releaseResult.manifest, project.content.files);
     checkManifest = releaseResult.manifest;
   }
+  stageStartedAt = Date.now();
+  project = di3GetAppsScriptProjectContent_();
+  markCheckStage("apps_script_project_read", stageStartedAt);
+  stageStartedAt = Date.now();
+  diff = selectedBranch
+    ? di3BuildGitHubBranchTreeDiff(releaseResult.manifest.files, project.content.files)
+    : di3BuildGitHubSourceDiff_(releaseResult.manifest, project.content.files);
+  markCheckStage("local_diff_calculation", stageStartedAt);
   var installedTag = "";
   try { installedTag = String(PropertiesService.getScriptProperties().getProperty("DI3_INSTALLED_RELEASE_TAG") || ""); }
   catch (ignoreInstalledTag) {}
@@ -562,10 +576,24 @@ function di3CheckGitHubRelease() {
   var changedNames = diff.added.concat(diff.changed.map(function (item) { return item.name; }));
   if (changedNames.length) lines.push("", "Файлы:", changedNames.slice(0, 20).join("\n") +
     (changedNames.length > 20 ? "\n… и ещё " + (changedNames.length - 20) : ""));
+  stageStartedAt = Date.now();
   try {
     SpreadsheetApp.getUi().alert("GitHub · " + (result.status === "UP_TO_DATE" ? "обновлений нет" : "доступно обновление"),
       lines.join("\n"), SpreadsheetApp.getUi().ButtonSet.OK);
   } catch (ignoreUpdateUi) {}
+  markCheckStage("result_dialog_wait", stageStartedAt);
+  checkTimings.total_ms = Date.now() - checkStartedAt;
+  result.timings_ms = checkTimings;
+  try {
+    Logger.log("DI3_GITHUB_CHECK_TIMING " + JSON.stringify({
+      status: result.status,
+      release_channel: result.release_channel,
+      branch: result.source_branch || null,
+      remote_file_count: diff.summary.release_files,
+      local_file_count: diff.summary.local_server_js_files,
+      timings_ms: checkTimings
+    }));
+  } catch (ignoreCheckTimingLog) {}
   return result;
 }
 
