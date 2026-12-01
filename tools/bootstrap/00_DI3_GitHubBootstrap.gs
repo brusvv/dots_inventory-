@@ -86,7 +86,8 @@ function di3GitHubBootstrapResolve_(token){
   var manifestText=di3GitHubBootstrapRaw_("https://raw.githubusercontent.com/"+c.REPOSITORY+"/"+commit+"/"+manifestPath,token);
   di3GitHubBootstrapAssertBlob_(manifestText,manifestEntry.sha,manifestPath);
   var manifest=JSON.parse(manifestText);
-  if(manifest.format!=="dots-inventory-apps-script-source-manifest/v1"||manifest.sourceRoot!=="src/apps_script"||!Array.isArray(manifest.bootstrapModules))throw new Error("Неподдерживаемый source manifest.");
+  if(manifest.format!=="dots-inventory-apps-script-source-manifest/v1"||manifest.sourceRoot!=="src/apps_script"||!Array.isArray(manifest.bootstrapModules)||!Array.isArray(manifest.modules))throw new Error("Неподдерживаемый source manifest.");
+  var declared={};manifest.modules.forEach(function(m){if(m&&m.path)declared[String(m.path)]=true;});
   var required=[
     "src/apps_script/00_DI3_AppConfig.gs","src/apps_script/22_DI3_MenuAndFilterUtils.gs",
     "src/apps_script/github_updater/00_DI3_GitHubStartup.gs",
@@ -147,6 +148,7 @@ function di3GitHubBootstrapCheckProject_(files){
   var m=JSON.parse(String(manifests[0].source||"")),s=Array.isArray(m.oauthScopes)?m.oauthScopes:[];
   ["https://www.googleapis.com/auth/script.projects","https://www.googleapis.com/auth/script.external_request","https://www.googleapis.com/auth/script.storage"].forEach(function(x){if(s.indexOf(x)<0)throw new Error("Добавь OAuth scope в appsscript.json: "+x);});
   if(s.indexOf("https://www.googleapis.com/auth/drive")<0&&s.indexOf("https://www.googleapis.com/auth/drive.file")<0)throw new Error("Добавь OAuth scope https://www.googleapis.com/auth/drive.file (или drive) для резервной копии.");
+  if(s.indexOf("https://www.googleapis.com/auth/spreadsheets")<0&&s.indexOf("https://www.googleapis.com/auth/spreadsheets.currentonly")<0)throw new Error("Добавь OAuth scope https://www.googleapis.com/auth/spreadsheets.currentonly (или spreadsheets) для доступа к связанной таблице.");
   var seen={};files.forEach(function(f){var k=String(f.type)+":"+di3GitHubBootstrapName_(f.name).toLowerCase();if(seen[k])throw new Error("Дублирующийся файл проекта: "+f.name);seen[k]=true;});
 }
 function di3GitHubBootstrapBuild_(current,modules){

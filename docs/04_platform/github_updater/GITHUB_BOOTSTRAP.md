@@ -13,6 +13,7 @@
    - https://www.googleapis.com/auth/script.external_request
    - https://www.googleapis.com/auth/script.storage
    - https://www.googleapis.com/auth/drive.file или https://www.googleapis.com/auth/drive
+   - https://www.googleapis.com/auth/spreadsheets.currentonly или https://www.googleapis.com/auth/spreadsheets
 4. Реальный appsscript.json сохраняется и не заменяется репозиторным файлом.
 5. Для приватного репозитория нужен fine-grained GitHub PAT с Contents: Read.
 

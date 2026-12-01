@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
+const source=fs.readFileSync(path.join(__dirname,"bootstrap","00_DI3_GitHubBootstrap.gs"),"utf8");
+const context=vm.createContext({
+  Object,String,Number,Array,JSON,RegExp,Error,Math,Date,
+  Utilities:{
+    DigestAlgorithm:{SHA_1:"SHA-1",SHA_256:"SHA-256"},Charset:{UTF_8:"UTF-8"},
+    newBlob:value=>({getBytes:()=>Array.from(Buffer.from(String(value),"utf8"))}),
+    computeDigest:(algorithm,value)=>Array.from(crypto.createHash(algorithm==="SHA-1"?"sha1":"sha256").update(String(value),"utf8").digest()).map(b=>b>127?b-256:b)
+  }
+});
+vm.runInContext(source,context,{filename:"00_DI3_GitHubBootstrap.gs",timeout:5000});
+let passed=0;function test(name,fn){fn();passed++;console.log("PASS "+name);}
+const scopes=["https://www.googleapis.com/auth/script.projects","https://www.googleapis.com/auth/script.external_request","https://www.googleapis.com/auth/script.storage","https://www.googleapis.com/auth/drive.file","https://www.googleapis.com/auth/spreadsheets.currentonly"];
+test("normalizes Apps Script API file names",()=>{assert.equal(context.di3GitHubBootstrapName_("Code.gs"),"Code");assert.equal(context.di3GitHubBootstrapName_("appsscript"),"appsscript");});
+test("fingerprint is order-independent and source-sensitive",()=>{
+ const a=[{name:"A",type:"SERVER_JS",source:"one"},{name:"appsscript",type:"JSON",source:"{}"}];
+ const b=[a[1],a[0]];assert.equal(context.di3GitHubBootstrapFingerprint_(a),context.di3GitHubBootstrapFingerprint_(b));
+ assert.notEqual(context.di3GitHubBootstrapFingerprint_(a),context.di3GitHubBootstrapFingerprint_([{...a[0],source:"two"},a[1]]));
+});
+test("checks manifest and all required OAuth scopes",()=>{
+ const files=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes})},{name:"Code",type:"SERVER_JS",source:""}];
+ assert.doesNotThrow(()=>context.di3GitHubBootstrapCheckProject_(files));
+});
+test("blocks missing Apps Script write scope",()=>{
+ const files=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes.filter(x=>!x.endsWith("/script.projects"))})}];
+ assert.throws(()=>context.di3GitHubBootstrapCheckProject_(files),/script.projects/);
+});
+test("blocks missing Drive or Sheets scope",()=>{
+ const noDrive=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes.filter(x=>!x.endsWith("/drive.file"))})}];
+ assert.throws(()=>context.di3GitHubBootstrapCheckProject_(noDrive),/drive.file/);
+ const noSheets=[{name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes.filter(x=>!x.endsWith("/spreadsheets.currentonly"))})}];
+ assert.throws(()=>context.di3GitHubBootstrapCheckProject_(noSheets),/spreadsheets.currentonly/);
+});
+test("stages updater while preserving existing config, menu and local files",()=>{
+ const current=[
+  {name:"appsscript",type:"JSON",source:JSON.stringify({oauthScopes:scopes})},
+  {name:"00_DI3_AppConfig",type:"SERVER_JS",source:"var DI3_APP_CONFIG={GITHUB_RELEASE:{}};"},
+  {name:"22_DI3_MenuAndFilterUtils",type:"SERVER_JS",source:"di3GitHubStartup di3SelectGitHubSourceBranch"},
+  {name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temporary"},
+  {name:"LocalHelper",type:"SERVER_JS",source:"keep"}
+ ];
+ const modules=[
+  {name:"00_DI3_AppConfig.gs",source:"new config"},
+  {name:"22_DI3_MenuAndFilterUtils.gs",source:"new menu"},
+  {name:"43_DI3_GitHubDeploymentManager.gs",source:"new updater"},
+  {name:"48_DI3_GitHubDiagnostics.gs",source:"new diagnostics"}
+ ];
+ const result=context.di3GitHubBootstrapBuild_(current,modules);
+ assert.equal(result.added,2);assert.equal(result.changed,0);
+ const byName=Object.fromEntries(result.files.map(f=>[f.name,f]));
+ assert.equal(byName["00_DI3_AppConfig"].source,current[1].source);
+ assert.equal(byName["22_DI3_MenuAndFilterUtils"].source,current[2].source);
+ assert.equal(byName["LocalHelper"].source,"keep");
+ assert.equal(byName["43_DI3_GitHubDeploymentManager"].source,"new updater");
+ assert.ok(byName["00_DI3_GitHubBootstrap"]);
+});
+test("updates existing updater modules but rejects duplicate identities",()=>{
+ const current=[{name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temp"},{name:"43_DI3_GitHubDeploymentManager",type:"SERVER_JS",source:"old"}];
+ const result=context.di3GitHubBootstrapBuild_(current,[{name:"43_DI3_GitHubDeploymentManager.gs",source:"new"}]);
+ assert.equal(result.changed,1);assert.equal(result.files.find(f=>f.name==="43_DI3_GitHubDeploymentManager").source,"new");
+ assert.throws(()=>context.di3GitHubBootstrapBuild_(current.concat([{...current[1]}]),[{name:"43_DI3_GitHubDeploymentManager.gs",source:"new"}]),/Несколько SERVER_JS/);
+});
+test("verifies Git blob SHA-1 over exact UTF-8 bytes",()=>{
+ const text="Привет, Dots!\n",bytes=Buffer.from(text,"utf8");
+ const sha=crypto.createHash("sha1").update(Buffer.concat([Buffer.from("blob "+bytes.length+"\0"),bytes])).digest("hex");
+ assert.doesNotThrow(()=>context.di3GitHubBootstrapAssertBlob_(text,sha,"fixture.gs"));
+ assert.throws(()=>context.di3GitHubBootstrapAssertBlob_(text,"0".repeat(40),"fixture.gs"),/Git blob SHA-1/);
+});
+console.log("\n"+passed+" GitHub Bootstrap tests passed.");
