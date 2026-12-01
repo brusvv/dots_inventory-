@@ -1051,11 +1051,12 @@ test("final branch guard rejects a moved HEAD and accepts the exact Preview comm
   const expected = "b".repeat(40);
   const moved = "c".repeat(40);
   let head = moved;
+  const originalConfig = context.di3GetGitHubDeploymentConfig;
+  context.di3GetGitHubDeploymentConfig = () => ({ repository: "brusvv/dots_inventory-", release_channel: "stable" });
   context.PropertiesService = { getScriptProperties: () => ({
     getProperty: key => key === "DI3_GITHUB_SELECTED_BRANCH" ? branch :
       (key === "DI3_GITHUB_SELECTED_COMMIT" ? expected : null)
   }) };
-  context.di3GetGitHubDeploymentConfig_ = () => ({ repository: "brusvv/dots_inventory-" });
   context.di3FetchGitHubJson = () => ({ status: "OK", data: { name: branch, commit: { sha: head } } });
   try {
     assert.throws(() => vm.runInContext(
@@ -1069,7 +1070,7 @@ test("final branch guard rejects a moved HEAD and accepts the exact Preview comm
     assert.equal(result.commit, expected);
   } finally {
     delete context.PropertiesService;
-    delete context.di3GetGitHubDeploymentConfig;
+    context.di3GetGitHubDeploymentConfig = originalConfig;
     delete context.di3FetchGitHubJson;
   }
 });
