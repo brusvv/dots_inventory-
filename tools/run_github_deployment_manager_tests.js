@@ -1210,6 +1210,8 @@ test("branch selector persists older and unknown updater sources with a warning;
   const stored = {};
   const commit = "6".repeat(40);
   const alerts = [];
+  const originalConfig = context.di3GetGitHubDeploymentConfig;
+  context.di3GetGitHubDeploymentConfig = () => ({ repository: "brusvv/dots_inventory-", release_channel: "stable" });
   let compatibility = { updater_version: "0.2.9", updater_compatibility: "OLDER" };
   const ui = {
     ButtonSet: { OK_CANCEL: "OK_CANCEL", OK: "OK" },
@@ -1256,6 +1258,7 @@ test("branch selector persists older and unknown updater sources with a warning;
     delete context.di3FetchGitHubJson;
     delete context.di3GetGitHubBranchManifest_;
     delete context.di3GetGitHubBranchMetadata_;
+    context.di3GetGitHubDeploymentConfig = originalConfig;
   }
 });
 
