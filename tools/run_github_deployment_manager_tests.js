@@ -368,7 +368,7 @@ test("downloads pinned release sources in bounded parallel batches and verifies 
     assert.deepEqual(requestsSeen.map(batch => batch.length), [2, 1]);
     assert.ok(requestsSeen.flat().every(request => request.followRedirects === false));
     assert.ok(requestsSeen.flat().every(request => request.muteHttpExceptions === true));
-    assert.deepEqual(result.files.map(file => file.name), files.map(file => file.name));
+    assert.equal(JSON.stringify(result.files.map(file => file.name)), JSON.stringify(files.map(file => file.name)));
   } finally { delete context.UrlFetchApp; }
 });
 test("rejects a failed HTTP response in a pinned source batch", () => {
