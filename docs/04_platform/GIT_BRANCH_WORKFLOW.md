@@ -1,13 +1,13 @@
 # Git branch workflow: creating branches, working, pull requests and cleanup
 
-This guide defines the standard workflow for the Dots Inventory repository. The integration branch is `dev`. A feature or fix branch is a temporary, isolated work area; it is not an alternative source of truth.
+This guide defines the standard workflow for the Dots Inventory repository. The default integration branch is `dev`. Some workstreams intentionally develop on a long-lived architectural or release feature branch; such a branch may be the approved base and PR target for dependent tasks. A task branch is an isolated work area, not an alternative source of truth.
 
 ## 1. Branch model
 
 | Branch pattern | Purpose |
 |---|---|
-| `dev` | Current integration baseline. New work branches start here and completed work returns here through a PR. |
-| `feature/<topic>` | A new capability or a substantial enhancement. |
+| `dev` | Default integration baseline for independent work. |
+| `feature/<topic>` | A new capability, substantial enhancement, or explicitly approved architectural workstream. |
 | `fix/<topic>` | A focused bug fix. |
 | `test/<topic>` | Test development, acceptance fixtures or a controlled test campaign. |
 | `docs/<topic>` | Documentation-only work. |
@@ -22,59 +22,76 @@ Examples:
 - `test/rc9-runtime-acceptance`
 - `docs/git-branch-workflow`
 
-Do not create a branch from an old feature branch just because it contains related code. Start from the current `dev`, unless the task explicitly depends on an unmerged branch. If it does, document that dependency in the PR.
+### Choosing the base and PR target
 
-## 2. Create a branch from the current dev
+Use `dev` for independent work by default. A task may instead branch from an unmerged feature/architecture branch when its implementation depends on that branch's source layout, APIs, contracts or unfinished work. In that case:
 
-Before creating a branch, inspect the working tree and update the local `dev`:
+1. The owner explicitly identifies the dependency branch as the task's base.
+2. The task branch is created from the exact current SHA of that dependency branch.
+3. Its PR targets that same dependency branch, not `dev`.
+4. The dependency branch is recorded in provenance and the PR description, including the full SHA used.
+5. The dependent PR is merged before the parent feature branch is integrated into `dev`, unless the owner explicitly chooses another integration sequence.
+
+Do not create a branch from an old feature branch merely because the subject is related. The dependency must be real and necessary. Do not target `dev` when doing so would make the PR include the entire unmerged parent feature history.
+
+## 2. Create a branch from the approved base
+
+Before creating a branch, inspect the working tree and fetch refs:
 
 ```bash
 git status --short
 git fetch origin --prune
-git switch dev
-git pull --ff-only origin dev
-git status --short
-git log -1 --oneline
+git branch -vv
 ```
 
 The working tree must be clean before switching branches. Do not hide unrelated edits in a new branch.
 
-Create and publish the task branch only after completing the mandatory provenance capture in §2A below. Use the captured full SHA as the branch start point; do not create from a moving ref and attempt to reconstruct the origin afterward.
-
-In GitHub UI, select the intended base branch, note its exact current commit SHA before creating the branch, then create the branch from that commit. Immediately record the same provenance in the register and PR description.
-
-## 2A. Record branch provenance (mandatory)
-
-A branch name and its current HEAD are not enough to explain where work originated. Record the immutable starting point at the moment the branch is created.
-
-Immediately before creation, capture the full 40-character SHA of the actual base ref:
+For the default independent-work path:
 
 ```bash
-git fetch origin --prune
 git switch dev
 git pull --ff-only origin dev
 BASE_BRANCH=dev
 BASE_SHA=$(git rev-parse "origin/${BASE_BRANCH}")
+```
+
+For an approved dependent task, use the actual dependency branch:
+
+```bash
+BASE_BRANCH=feature/parent-architecture
+git switch "${BASE_BRANCH}"
+git pull --ff-only origin "${BASE_BRANCH}"
+BASE_SHA=$(git rev-parse "origin/${BASE_BRANCH}")
+```
+
+In either case, capture the SHA and timestamp immediately before branch creation:
+
+```bash
 printf 'base_branch=%s\nbase_sha=%s\ncreated_at_utc=%s\n' \
   "$BASE_BRANCH" "$BASE_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 git switch -c feature/short-task-name "$BASE_SHA"
 git push -u origin feature/short-task-name
 ```
 
-Use the equivalent exact SHA when the approved base is a tag, release branch or dependency branch. Do not use a moving branch name alone as the provenance record.
+Use the equivalent exact SHA when the approved base is a tag or release ref. Do not use a moving branch name alone as the provenance record.
+
+## 2A. Record branch provenance (mandatory)
+
+A branch name and its current HEAD are not enough to explain where work originated. Record the immutable starting point at the moment the branch is created.
 
 Append an entry to [BRANCH_PROVENANCE.md](../06_history/BRANCH_PROVENANCE.md) with:
 
 - new branch name;
-- base branch/tag and full base commit SHA;
+- actual base branch/tag and full base commit SHA;
 - creation timestamp in UTC;
 - purpose / task ID;
 - dependency branch and exact SHA, if the task intentionally builds on unmerged work;
+- intended PR target;
 - PR URL when available.
 
 Copy the same information into the PR description. If a branch is rebased later, keep its original creation provenance unchanged and add a separate note describing the rebase target and commit. Never replace the original base SHA with the latest `dev` SHA.
 
-For branches that existed before this rule, do not guess. Recover the origin only from reliable GitHub/repository evidence; otherwise write `NOT RECOVERED`.
+For branches that existed before this rule, do not guess. Recover the origin only from reliable GitHub/repository evidence; otherwise write `NOT RECOVERED`. A common ancestor is evidence of graph lineage, but not proof of the branch-creation event or timestamp.
 
 ## 3. Work only within the task branch
 
@@ -100,34 +117,27 @@ git push
 
 Prefer adding explicit paths to `git add` over `git add .`, especially in a repository containing runtime evidence, staging assets and historical documents.
 
-## 4. Keep the branch aligned with dev
+## 4. Keep the branch aligned with its approved base
 
-First inspect how far the branches have diverged:
+First inspect how far the branches have diverged. Substitute the actual approved base, not automatically `dev`:
 
 ```bash
 git fetch origin --prune
-git rev-list --left-right --count origin/dev...HEAD
-git log --oneline --left-right origin/dev...HEAD
+BASE=origin/feature/parent-architecture
+git rev-list --left-right --count "${BASE}...HEAD"
+git log --oneline --left-right "${BASE}...HEAD"
 ```
 
-The count is `dev-only commits ... branch-only commits`. Inspect the diff before updating.
+The count is `base-only commits ... branch-only commits`. Inspect the diff before updating.
 
-For a branch used only by you, rebasing onto the latest `dev` can keep history linear:
+For a branch used only by you, rebasing onto the latest approved base can keep history linear:
 
 ```bash
-git rebase origin/dev
+git rebase "$BASE"
 git push --force-with-lease
 ```
 
-For a branch shared with another contributor, do not rebase it without agreement. Merge `dev` into the task branch instead:
-
-```bash
-git merge origin/dev
-# resolve conflicts, run checks, then:
-git push
-```
-
-Do not update a branch mechanically if it is deeply divergent. For a comparison involving multiple feature branches, first use the [MULTI_BRANCH_COMPARISON_PLAYBOOK.md](../06_history/MULTI_BRANCH_COMPARISON_PLAYBOOK.md) to select a structural baseline and classify unique changes. For the subsequent selective migration and branch-retention procedure, use [BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md](../06_history/BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md).
+For a branch shared with another contributor, do not rebase it without agreement. Merge the approved base into the task branch instead. Do not update a branch mechanically if it is deeply divergent. For a comparison involving multiple feature branches, first use the [MULTI_BRANCH_COMPARISON_PLAYBOOK.md](../06_history/MULTI_BRANCH_COMPARISON_PLAYBOOK.md) to select a structural baseline and classify unique changes. For subsequent selective migration and branch-retention procedure, use [BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md](../06_history/BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md).
 
 ## 5. Validate before opening a PR
 
@@ -155,30 +165,36 @@ Keep evidence classes separate:
 
 Passing CI does not prove live Google runtime behavior. Runtime probes must be classified and read before execution. Never run mutating probes against production. Use a restored disposable workbook and project, verified backup, and explicit approval for the exact mutating operation.
 
-Before opening a PR:
+Before opening a PR, compare against the **approved PR base**:
 
 ```bash
-git diff --check origin/dev...HEAD
-git diff --stat origin/dev...HEAD
-git diff --name-status origin/dev...HEAD
+git diff --check origin/<approved-base>...HEAD
+git diff --stat origin/<approved-base>...HEAD
+git diff --name-status origin/<approved-base>...HEAD
 ```
 
-Review every changed path. Check that no temporary debug file, stale snapshot, accidental rename or unrelated change slipped in.
+Review every changed path. Check that no temporary debug file, stale snapshot, accidental rename or unrelated change slipped in. If the task branch depends on an unmerged parent branch, do not compare it to `dev` to decide task scope; that would include parent-branch work by design.
 
 ## 6. Open the pull request
 
 Create a PR with:
 
-- **Base:** `dev`
-- **Compare/head:** the task branch
-- **Title:** concise, action-oriented, preferably with task identifier
-- **Description:** problem, implementation, files/modules changed, tests run, runtime evidence, known limitations and rollback/safety notes.
+- **Base:** the approved integration/dependency branch recorded in provenance;
+- **Compare/head:** the task branch;
+- **Title:** concise, action-oriented, preferably with task identifier;
+- **Description:** problem, implementation, files/modules changed, tests run, runtime evidence, known limitations, dependency/base SHA and rollback/safety notes.
 
 Suggested PR body:
 
 ```markdown
 ## Goal
 What problem does this change solve?
+
+## Branch lineage
+- Base / PR target:
+- Exact base commit:
+- Parent/dependency branch (if any):
+- Why this task depends on that branch:
 
 ## Changes
 - ...
@@ -215,46 +231,36 @@ Do not open a PR against `main` or another release branch unless the project own
 
 Before merging, verify:
 
-1. PR base is `dev`, head is the intended task branch.
-2. The PR contains only the intended task.
+1. PR base and head match the approved branch plan.
+2. The PR contains only the task's changes relative to that base.
 3. Every changed file has been reviewed, including renames and deletions.
 4. Required CI checks pass on the latest PR head.
 5. Review comments are resolved or explicitly dispositioned.
-6. Runtime acceptance is complete when the task requires it. If it is incomplete, keep the PR Draft or clearly blocked.
-7. No unrelated branch commits are included.
+6. Runtime acceptance is complete when the task requires it. If incomplete, keep the PR Draft or clearly blocked.
+7. No unrelated branch commits are included relative to the selected base.
 8. Documentation indexes and source/test inventories are updated where applicable.
 
-Use the repository's configured merge policy. If no policy is documented, choose a consistent merge method for the project and preserve a useful PR/commit message. Do not merge solely because CI is green when runtime acceptance or owner approval is still required.
+For a dependent task, merge its PR into the parent feature branch first. Later integrate the parent feature branch into `dev` through its own audited PR. Do not merge the parent into `dev` merely to make a child PR appear green or smaller.
+
+Use the repository's configured merge policy. Do not merge solely because CI is green when runtime acceptance or owner approval is still required.
 
 After merge:
 
 - confirm the PR says **Merged** and records the expected merge commit;
-- fetch `dev` and verify the merge commit is present;
+- fetch the target branch and verify the merge commit is present;
 - confirm the post-merge CI run is green;
-- check that the relevant files are actually present on `dev`;
+- check that the relevant files are actually present on the target branch;
 - update the roadmap/checklist and evidence records if the task changed acceptance status.
 
 ## 8. What to do with the branch after the PR
 
 ### PR merged
 
-Delete the remote task branch once the merge is verified and no further work is planned on it:
-
-```bash
-git switch dev
-git pull --ff-only origin dev
-git branch -d feature/short-task-name
-git push origin --delete feature/short-task-name
-git fetch origin --prune
-```
-
-If Git refuses local deletion because it sees unmerged commits, do not force-delete. Inspect the branch and compare it with `dev` first. GitHub's **Delete branch** button is appropriate only after the same checks.
-
-A merged PR and its commits remain visible in GitHub history. The branch name itself usually does not need to be retained.
+Delete the remote task branch once the merge is verified and no further work is planned on it. If Git refuses local deletion because it sees unmerged commits, do not force-delete. Inspect the branch and compare it with its PR base first.
 
 ### PR closed without merge
 
-Do not delete the branch automatically. First determine whether it contains useful unique commits or files. If the work is abandoned, record why and then delete it. If some work is still useful, preserve it and transfer only after a file/commit audit.
+Do not delete the branch automatically. First determine whether it contains useful unique commits or files. If work is abandoned, record why and then delete it. If some work is still useful, preserve it and transfer only after a file/commit audit.
 
 ### PR still Draft or runtime acceptance incomplete
 
@@ -262,7 +268,8 @@ Keep the branch. Record the outstanding tests, evidence and safe execution envir
 
 ## 9. Special rules for Dots Inventory
 
-- `dev` is the integration baseline used by this workflow. Always verify its live HEAD before creating a branch.
+- `dev` is the default integration baseline, not a mandatory target for every dependent task PR.
+- An unmerged feature/architecture branch may be the approved parent for dependent work; document exact base SHA and target branch.
 - Current application source belongs in `src/apps_script/`; local runners in `tools/`; runtime probes in `runtime/probes/`; unfinished current-version work in `staging/`; superseded experiments in `retired/`; historical audits in `docs/06_history/`.
 - `legacy/` is reserved for explicit compatibility code for supported older versions. It is not a general archive.
 - Test lifecycle (ACTIVE / NEEDS_REFACTOR / RETIRED etc.) is distinct from execution result (PASS / FAIL / BLOCKED / NOT_RUN).
@@ -271,12 +278,13 @@ Keep the branch. Record the outstanding tests, evidence and safe execution envir
 
 ## 10. Final checklist
 
-- [ ] Branch created from current `dev`.
+- [ ] Approved base and PR target selected (default `dev`, or documented dependency branch).
+- [ ] Exact base SHA and UTC creation time recorded, or legacy origin explicitly marked unrecovered.
 - [ ] Branch name describes one task.
 - [ ] Working tree and commits contain no unrelated files.
 - [ ] Relevant source, tests, docs and safety constraints reviewed.
 - [ ] Local checks and CI passed.
-- [ ] PR targets `dev` and describes evidence and limitations.
+- [ ] PR target and dependency lineage are correct and clearly described.
 - [ ] Runtime acceptance is complete or explicitly marked pending.
 - [ ] PR merged and post-merge CI verified.
 - [ ] Branch deleted only after merge and verification; otherwise retained with a reason.
