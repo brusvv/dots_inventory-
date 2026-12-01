@@ -338,14 +338,28 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
   };
   stageStartedAt = Date.now();
   try {
-    ui.alert("GitHub · установка проверена", "Исходники релиза установлены и повторно сверены с Apps Script API.\n" +
-      "Релиз: " + result.release_tag + "\nФайлов: " + result.file_count +
-      "\nРезервная копия: " + verifiedBackup.url +
-      "\n\nНикакое развёртывание или изменение данных таблицы не выполнялось.\n" +
-      (metadataWarning ? "\nВнимание: исходники проверены, но metadata Script Properties не сохранена: " + metadataWarning + "\n" : "") +
-    "Подробные технические замеры доступны в журнале выполнения Apps Script.", ui.ButtonSet.OK);
-  } catch (ignoreSuccessAlert) {}
-  di3MarkInstallStage_("success_dialog_wait", stageStartedAt);
+    var activeSpreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    if (activeSpreadsheet) {
+      activeSpreadsheet.toast(
+        "Релиз " + result.release_tag + " · файлов: " + result.file_count +
+          ". Исходники установлены и повторно проверены.",
+        "GitHub updater",
+        8
+      );
+    }
+  } catch (ignoreSuccessToast) {}
+  di3MarkInstallStage_("success_notification", stageStartedAt);
+  try {
+    Logger.log("DI3_INSTALL_SUCCESS " + JSON.stringify({
+      release_tag: result.release_tag,
+      commit: result.commit,
+      file_count: result.file_count,
+      backup_url: verifiedBackup.url,
+      verification: result.verification.status,
+      metadata_persisted: result.metadata_persisted,
+      metadata_warning: result.metadata_warning
+    }));
+  } catch (ignoreSuccessLog) {}
   timings.total_before_release = Date.now() - installStartedAt;
   timings.unattributed_ms = Math.max(0, timings.total_before_release -
     Object.keys(timings).reduce(function (sum, key) {
