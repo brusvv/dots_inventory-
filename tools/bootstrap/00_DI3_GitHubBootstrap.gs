@@ -54,7 +54,7 @@ function di3GitHubBootstrap() {
     var token=supplied||String(props.getProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY)||"");
     var source=di3GitHubBootstrapResolve_(token);
     var menuDecision=di3GitHubBootstrapAskMenuOverwrite_(ui,initial.files,source.modules);
-    if(menuDecision.prompted&&!menuDecision.overwrite){
+    if(di3GitHubBootstrapMenuDecisionRequiresCancel_(menuDecision)){
       ui.alert("GitHub Bootstrap · установка отменена",
         "Ты отказался от замены существующего меню. Bootstrap полностью остановлен: ни один исходник не записан, резервная копия не создавалась.\n\n"+
         "Для пустой таблицы или новой версии рекомендуем ручную миграцию меню либо установку в новую таблицу, чтобы не смешивать несовместимые версии.",
@@ -267,6 +267,7 @@ function di3GitHubBootstrapBuild_(current,modules,options){
   if(temp.length!==1)throw new Error("Создай файл с точным именем 00_DI3_GitHubBootstrap.gs.");
   return {files:files,added:added,changed:changed,menu_preserved:menuPreserved,menu_overwritten:menuOverwritten};
 }
+function di3GitHubBootstrapMenuDecisionRequiresCancel_(decision){return Boolean(decision&&decision.prompted&&!decision.overwrite);}
 function di3GitHubBootstrapFinalize_(files){
   var matches=files.filter(function(f){return f&&f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name)===DI3_GITHUB_BOOTSTRAP_CONFIG.TEMP_FILE_NAME;});
   if(matches.length!==1)throw new Error("Нужен ровно один временный файл 00_DI3_GitHubBootstrap.gs; итоговая запись отменена.");

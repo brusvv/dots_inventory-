@@ -111,6 +111,27 @@ test("build keeps the existing menu when overwrite is declined (caller must canc
  assert.ok(byName["00_DI3_GitHubBootstrap"]);
  assert.equal(Object.prototype.hasOwnProperty.call(result.files[0],"serverId"),false,"read-only API metadata must be stripped before updateContent");
 });
+test("declining a conflicting menu cancels the entire Bootstrap flow",()=>{
+ assert.equal(context.di3GitHubBootstrapMenuDecisionRequiresCancel_({prompted:true,overwrite:false}),true);
+ assert.equal(context.di3GitHubBootstrapMenuDecisionRequiresCancel_({prompted:true,overwrite:true}),false);
+ assert.equal(context.di3GitHubBootstrapMenuDecisionRequiresCancel_({prompted:false,overwrite:false}),false);
+ assert.equal(context.di3GitHubBootstrapMenuDecisionRequiresCancel_(null),false);
+});
+test("downloads raw source files through one ordered fetchAll batch",()=>{
+ let captured=null;
+ context.UrlFetchApp={fetchAll:requests=>{
+  captured=requests;
+  return requests.map((r,i)=>({getResponseCode:()=>200,getContentText:()=>"source-"+i}));
+ }};
+ const items=[{path:"a.gs",url:"https://raw/a"},{path:"b.gs",url:"https://raw/b"}];
+ assert.deepEqual(Array.from(context.di3GitHubBootstrapRawBatch_(items,"ghp_test")),["source-0","source-1"]);
+ assert.equal(captured.length,2);
+ assert.equal(captured[0].headers.Authorization,"Bearer ghp_test");
+ assert.equal(captured[1].url,"https://raw/b");
+ context.UrlFetchApp.fetchAll=()=>[{getResponseCode:()=>404,getContentText:()=>"not found"},{getResponseCode:()=>200,getContentText:()=>"ok"}];
+ assert.throws(()=>context.di3GitHubBootstrapRawBatch_(items,""),/b\.gs \(HTTP 404\)/);
+ delete context.UrlFetchApp;
+});
 test("removes the temporary bootstrap before the single final project write",()=>{
  const files=[
   {name:"appsscript",type:"JSON",source:"{}"},
