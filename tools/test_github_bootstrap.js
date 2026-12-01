@@ -129,7 +129,7 @@ test("downloads raw source files through one ordered fetchAll batch",()=>{
  assert.equal(captured[0].headers.Authorization,"Bearer ghp_test");
  assert.equal(captured[1].url,"https://raw/b");
  context.UrlFetchApp.fetchAll=()=>[{getResponseCode:()=>404,getContentText:()=>"not found"},{getResponseCode:()=>200,getContentText:()=>"ok"}];
- assert.throws(()=>context.di3GitHubBootstrapRawBatch_(items,""),/b\.gs \(HTTP 404\)/);
+ assert.throws(()=>context.di3GitHubBootstrapRawBatch_(items,""),/a\.gs \(HTTP 404\)/);
  delete context.UrlFetchApp;
 });
 test("removes the temporary bootstrap before the single final project write",()=>{
