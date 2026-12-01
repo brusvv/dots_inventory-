@@ -1471,7 +1471,7 @@ The two-session ScriptLock probe had a diagnostic race: Session A intentionally 
 - [x] Add a marker-state helper that validates probe identity, token, timestamp and age.
 - [x] Treat any marker with `release_requested_at_ms` as no longer active; Session A writes this field before releasing ScriptLock.
 - [x] Add regression cases for active, release-requested, expired, wrong-probe and malformed markers.
-- [x] Pure helper checks executed locally: 5/5 PASS.
+- [ ] Standalone local helper check was not independently run; the marker-state cases are covered by the Apps Script regression suite, while the two-session runtime behavior is recorded below.
 - [x] Source commits: [probe fix `056d79e`](https://github.com/brusvv/dots_inventory-/commit/056d79e375a9cc212da0c61cdbdd77618f464ec9), [regression `37b6bf0`](https://github.com/brusvv/dots_inventory-/commit/37b6bf0f81e7b0914afd6d1d286f1bc16aad79fa).
 - [ ] Confirm full Apps Script quality-gates workflow on the exact updated branch HEAD.
 - [ ] Run the two-session probe on a disposable restored workbook; verify both the 25-second contention path and the 5–15-second acquire-after-release path.
