@@ -24,7 +24,7 @@ function di3GitHubBootstrap() {
       ui.Button.OK_CANCEL);
     if(prompt.getSelectedButton()!==ui.Button.OK)return {status:"CANCELLED"};
     var supplied=String(prompt.getResponseText()||"").trim();
-    if(supplied&&(supplied.length<20||supplied.length>512||/\\s/.test(supplied))){ui.alert("GitHub Bootstrap","Некорректный формат token. Ничего не сохранено.",ui.ButtonSet.OK);return {status:"INVALID_TOKEN"};}
+    if(supplied&&(supplied.length<20||supplied.length>512||/\s/.test(supplied))){ui.alert("GitHub Bootstrap","Некорректный формат token. Ничего не сохранено.",ui.ButtonSet.OK);return {status:"INVALID_TOKEN"};}
     var scriptId=String(ScriptApp.getScriptId()||"");
     if(!scriptId)throw new Error("Не удалось определить Script ID.");
     var props=PropertiesService.getScriptProperties();
