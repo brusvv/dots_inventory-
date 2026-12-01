@@ -345,3 +345,14 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
 function di3InstallLatestGitHubReleaseFromMenu() {
   return di3InstallLatestGitHubReleaseWithConfirmation();
 }
+
+/** Public install primitives used by the rollback workflow. */
+function di3ReadAndVerifyInstallBackup(backup, expectedScriptId, expectedFingerprint) {
+  return di3ReadAndVerifyInstallBackup_(backup, expectedScriptId, expectedFingerprint);
+}
+function di3AssertAppsScriptContentMatches(expectedFiles, actualFiles) {
+  return di3AssertAppsScriptContentMatches_(expectedFiles, actualFiles);
+}
+function di3UpdateAppsScriptProjectContent(scriptId, files) {
+  return di3UpdateAppsScriptProjectContent_(scriptId, files);
+}
