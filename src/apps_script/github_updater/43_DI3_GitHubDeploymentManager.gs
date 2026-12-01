@@ -202,7 +202,7 @@ function di3ValidateGitHubReleaseManifest_(manifest, releaseTag) {
     issues.push("Preview должен иметь тег dots-inventory-vX.Y.Z-preview.N и source_branch из feature/*, release/* или hotfix/*.");
   }
   if (channel === "branch") {
-    try { di3ValidateGitHubBranchName_(sourceBranch); }
+    try { di3ValidateGitHubBranchName(sourceBranch); }
     catch (branchError) { issues.push(branchError.message || String(branchError)); }
   }
   if (channel !== "branch" && channel && channel !== config.release_channel) issues.push("Канал манифеста (" + channel + ") не совпадает с выбранным каналом установки (" + config.release_channel + ").");
@@ -250,13 +250,13 @@ function di3ValidateGitHubReleaseManifest_(manifest, releaseTag) {
         ? sourcePath.slice("src/apps_script/".length) : "";
       var sourceSegments = sourceRelativePath.split("/");
       var sourceBaseName = sourceSegments.length ? sourceSegments[sourceSegments.length - 1] : "";
-      if (!di3IsSafeGitHubSourcePath_(sourcePath) || sourceBaseName !== name) {
+      if (!di3IsSafeGitHubSourcePath(sourcePath) || sourceBaseName !== name) {
         issues.push(name + ": source_path не соответствует безопасному пути и имени файла.");
       }
       if (!/^[0-9a-f]{64}$/i.test(String(file.sha256 || ""))) issues.push(name + ": некорректный SHA-256.");
       if (!Number.isSafeInteger(Number(file.size_bytes)) || Number(file.size_bytes) < 0) issues.push(name + ": некорректный size_bytes.");
       var expectedUrl = "https://raw.githubusercontent.com/" + repository + "/" + commit + "/src/apps_script/" +
-        di3EncodeGitHubSourcePath_(sourceRelativePath);
+        di3EncodeGitHubSourcePath(sourceRelativePath);
       if (file.raw_url !== expectedUrl) issues.push(name + ": URL не закреплён за ожидаемым репозиторием и commit.");
     });
   }
@@ -548,7 +548,7 @@ function di3CheckGitHubRelease() {
     manifest_preserved: diff.manifest_preserved
   };
   var lines = [
-    "Источник: " + di3GetGitHubSourceLabel_(result.release_channel) + (result.source_branch ? " · ветка: " + result.source_branch : ""),
+    "Источник: " + di3GetGitHubSourceLabel(result.release_channel) + (result.source_branch ? " · ветка: " + result.source_branch : ""),
     "Релиз: " + result.release.tag_name,
     "Схема: v" + result.manifest.schema_version + " · часовой пояс: " + result.manifest.time_zone,
     "Файлов релиза: " + diff.summary.release_files,
@@ -574,6 +574,11 @@ function di3CheckGitHubRelease() {
  * Keep this surface small; other updater modules must not call suffixed helpers.
  */
 function di3GetGitHubDeploymentConfig() { return di3GetGitHubDeploymentConfig_(); }
+
+function di3CompareUpdaterVersions(left, right) { return di3CompareUpdaterVersions_(left, right); }
+function di3ValidateGitHubReleaseManifest(manifest, releaseTag) {
+  return di3ValidateGitHubReleaseManifest_(manifest, releaseTag);
+}
 function di3GetGitHubSha256Hex(value) { return di3Sha256Hex_(value); }
 function di3GetGitHubInstallCompatibilityReport(manifest, projectFiles) {
   return di3GetGitHubInstallCompatibilityReport_(manifest, projectFiles);
