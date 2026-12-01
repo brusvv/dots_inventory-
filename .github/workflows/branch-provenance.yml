@@ -52,7 +52,7 @@ jobs:
                 ...errors.map(error => `- ${error}`),
                 "",
                 "Use the repository pull request template and record the same origin in docs/06_history/BRANCH_PROVENANCE.md."
-              ].join("\\n"));
+              ].join("\n"));
               return;
             }
 
