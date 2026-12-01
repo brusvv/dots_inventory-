@@ -63,7 +63,7 @@ function di3GitHubBootstrap() {
       "Файлов из bootstrapModules: "+source.modules.length,
       "Добавлено: "+staged.added+" · обновлено: "+staged.changed,
       "Меню: "+(staged.menu_overwritten?"заменено по твоему согласию":staged.menu_preserved?"сохранено без изменений":"установлено"),
-      staged.menu_preserved?"В меню не появятся команды Updater; остальные модули будут установлены.":"",
+      staged.menu_preserved?"Содержимое меню и доступность его команд останутся прежними; остальные модули будут установлены.":"",
       "Удаление остальных файлов: нет","","Проверенная резервная копия: "+backup.url,
       "Будут выполнены установка с read-back и отдельное удаление временного Bootstrap с повторной проверкой.",
       "appsscript.json, остальные файлы и данные таблицы сохраняются.","Продолжить?"].join("\n");
@@ -87,7 +87,7 @@ function di3GitHubBootstrap() {
     props.setProperty("DI3_GITHUB_BOOTSTRAP_INSTALLED_COMMIT",source.commit);
     props.setProperty("DI3_GITHUB_BOOTSTRAP_INSTALLED_BRANCH",source.branch);
     var successMessage="Updater установлен и проверен.\nCommit: "+source.commit+"\nМодулей: "+source.modules.length+"\nВременный файл удалён.\nРезервная копия: "+backup.url;
-    successMessage+=staged.menu_preserved?"\n\nСуществующее меню оставлено без изменений. Команды GitHub Updater в меню не добавлены.":"\n\nОбнови таблицу и открой Dev → Обновление скриптов.";
+    successMessage+=staged.menu_preserved?"\n\nСуществующее меню оставлено без изменений. Доступность команд Updater в меню не менялась.":"\n\nОбнови таблицу и открой Dev → Обновление скриптов.";
     ui.alert("GitHub Bootstrap · готово",successMessage,ui.ButtonSet.OK);
     return {status:"BOOTSTRAPPED_AND_VERIFIED",write_performed:true,script_id:scriptId,commit:source.commit,module_count:source.modules.length,backup_url:backup.url,bootstrap_removed:true,token_saved:Boolean(supplied),menu_preserved:staged.menu_preserved};
   }catch(error){
@@ -214,7 +214,7 @@ function di3GitHubBootstrapAskMenuOverwrite_(ui,current,modules){
     "В проекте уже есть файл 22_DI3_MenuAndFilterUtils.gs, и он отличается от версии GitHub.\n\n"+
       "Перезаписать существующий файл меню версией из GitHub?\n\n"+
       "Да — заменить файл целиком. Текущие локальные изменения меню будут сохранены только в резервной копии.\n"+
-      "Нет — оставить меню без изменений и продолжить установку остальных модулей. Команды GitHub Updater в меню при этом не появятся.",
+      "Нет — оставить меню без изменений и продолжить установку остальных модулей. Команды Updater останутся в том состоянии, в котором они сейчас находятся.",
     ui.ButtonSet.YES_NO
   );
   return {prompted:true,overwrite:answer===ui.Button.YES,existing:true};
