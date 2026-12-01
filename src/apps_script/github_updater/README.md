@@ -11,7 +11,7 @@
 | Файл | Ответственность |
 |---|---|
 | 00_DI3_GitHubStartup.gs | Read-only стартовая диагностика уже установленного updater. Не является первоначальным установщиком. |
-| 43_DI3_GitHubDeploymentManager.gs | GitHub API, чтение release manifest, проверка версии, чтение Apps Script project content, резервное копирование исходников и общие функции Deployment Manager. |
+| 43_DI3_GitHubDeploymentManager.gs | GitHub API, выбор ветки, release manifest, проверка совместимости и чтение Apps Script project content. |\n| 43_DI3_GitHubSourceBackup.gs | Формирование, сохранение, read-back verification, retention и управление резервными копиями исходников Apps Script. |
 | 43_DI3_GitHubSourceFingerprint.gs | SHA-256 / Git blob fingerprint и сравнение содержимого Apps Script-проекта. |
 | 44_DI3_GitHubInstallPreview.gs | Проверка и пакетная загрузка закреплённых исходников (fetchAll, ограниченные batch), построение read-only Preview и diff. |
 | 45_DI3_GitHubConfirmedInstaller.gs | Отдельное подтверждение, финальные guards, запись через Apps Script API и read-back verification. |
@@ -25,7 +25,7 @@
 
 Внутренние функции с суффиксом `_` вызываются только внутри своего файла. Для взаимодействия модулей используются следующие фасады:
 
-- Deployment Manager: `di3GetGitHubDeploymentConfig()`, `di3GetGitHubSha256Hex(value)`, `di3GetGitHubInstallCompatibilityReport(manifest, files)`, `di3GetGitHubSourceLabel(channel)`, `di3GetLatestGitHubReleaseManifest()`, `di3GetAppsScriptProjectContent()`, `di3AssertGitHubBranchHeadUnchanged(branch, commit)`, `di3VerifyAppsScriptSourceBackupEnvelope(envelope)`, `di3FetchGitHubJson(url)`, `di3MarkSourceBackupInstallSucceeded(backup)`, `di3PruneSuccessfulInstallSourceBackups()`.
+- Deployment Manager: `di3GetGitHubDeploymentConfig()`, `di3GetGitHubSha256Hex(value)`, `di3GetGitHubInstallCompatibilityReport(manifest, files)`, `di3GetGitHubSourceLabel(channel)`, `di3GetLatestGitHubReleaseManifest()`, `di3GetAppsScriptProjectContent()`, `di3AssertGitHubBranchHeadUnchanged(branch, commit)`, `di3FetchGitHubJson(url)`.\n- Source Backup: `di3VerifyAppsScriptSourceBackupEnvelope(envelope)`, `di3CreateAppsScriptSourceBackup(snapshot, options)`, `di3MarkSourceBackupInstallSucceeded(backup)`, `di3PruneSuccessfulInstallSourceBackups()`, `di3ShowSourceBackupManagement()`.
 - Source Fingerprint: `di3AppsScriptFilesFingerprint(files)`.
 - Confirmed Installer: `di3ReadAndVerifyInstallBackup(backup, scriptId, fingerprint)`, `di3AssertAppsScriptContentMatches(expected, actual)`, `di3UpdateAppsScriptProjectContent(scriptId, files)`.
 
