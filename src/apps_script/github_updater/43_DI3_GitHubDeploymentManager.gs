@@ -1347,3 +1347,29 @@ function di3ShowSourceBackupManagement() {
 function di3CreateAppsScriptSourceBackupFromMenu() {
   return di3CreateAppsScriptSourceBackup();
 }
+
+/**
+ * Public cross-module API. Internal helpers above remain private by convention.
+ * Keep this surface small; other updater modules must not call suffixed helpers.
+ */
+function di3GetGitHubDeploymentConfig() { return di3GetGitHubDeploymentConfig_(); }
+function di3GetGitHubSha256Hex(value) { return di3Sha256Hex_(value); }
+function di3GetGitHubInstallCompatibilityReport(manifest, projectFiles) {
+  return di3GetGitHubInstallCompatibilityReport_(manifest, projectFiles);
+}
+function di3GetGitHubSourceLabel(channel) { return di3GetGitHubSourceLabel_(channel); }
+function di3GetLatestGitHubReleaseManifest() { return di3GetLatestGitHubReleaseManifest_(); }
+function di3GetAppsScriptProjectContent() { return di3GetAppsScriptProjectContent_(); }
+function di3AssertGitHubBranchHeadUnchanged(branch, expectedCommit) {
+  return di3AssertGitHubBranchHeadUnchanged_(branch, expectedCommit);
+}
+function di3VerifyAppsScriptSourceBackupEnvelope(envelope) {
+  return di3VerifyAppsScriptSourceBackupEnvelope_(envelope);
+}
+function di3FetchGitHubJson(url) { return di3FetchGitHubJson_(url); }
+function di3MarkSourceBackupInstallSucceeded(backup) {
+  return di3MarkSourceBackupInstallSucceeded_(backup);
+}
+function di3PruneSuccessfulInstallSourceBackups() {
+  return di3PruneSuccessfulInstallSourceBackups_();
+}
