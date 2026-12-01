@@ -22,6 +22,16 @@
 
 Dots Inventory is a Google Sheets + Google Apps Script application for product catalogue, purchasing/supplies, stock, FIFO costing, orders, returns and finance. This repository is the source snapshot for current v4 / RC9 work. Inspect `src/apps_script/` before making changes.
 
+## Branch provenance
+
+Every new task branch must record the exact branch/tag and full commit SHA it was created from, plus its UTC creation time and purpose. This provenance is captured at branch creation—not reconstructed later from a moving branch pointer.
+
+- Follow [Branch workflow](docs/04_platform/GIT_BRANCH_WORKFLOW.md).
+- Append each new branch to the [Branch provenance register](docs/06_history/BRANCH_PROVENANCE.md).
+- Include the same base ref and SHA in the pull request description.
+
+Existing branches are not assigned guessed origin data; unrecoverable history must be labelled explicitly.
+
 ## Current source facts
 
 - Schema target in source: **v4** (`DI3_SCHEMA_VERSION = 4`).
