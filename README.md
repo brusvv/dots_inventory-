@@ -15,7 +15,7 @@
 - [Branch topology audit (30 Nov 2026)](docs/06_history/audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md) — current branch comparisons, PR lineage and migration recommendations.
 - [Documentation index](docs/README.md) — navigation to all project documentation sections.
 - [Runtime acceptance](docs/04_platform/runtime/INSTALLATION_AND_RUNTIME_ACCEPTANCE.md) · [Runtime probes](docs/04_platform/runtime/RUNTIME_PROBES.md) — safe test environment and probe classification.
-- [GitHub release pipeline](docs/04_platform/github_updater/GITHUB_RELEASE_PIPELINE.md) · [Updater startup](docs/04_platform/github_updater/GITHUB_UPDATER_STARTUP.md) · [Branch selector acceptance](docs/04_platform/github_updater/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md) · [Updater runtime acceptance](docs/04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md) · [Source backup retention](docs/04_platform/github_updater/GITHUB_SOURCE_BACKUP_RETENTION.md).
+- [GitHub release pipeline](docs/04_platform/github_updater/GITHUB_RELEASE_PIPELINE.md) · [One-time GitHub Bootstrap](docs/04_platform/github_updater/GITHUB_BOOTSTRAP.md) · [Updater startup](docs/04_platform/github_updater/GITHUB_UPDATER_STARTUP.md) · [Branch selector acceptance](docs/04_platform/github_updater/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md) · [Updater runtime acceptance](docs/04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md) · [Source backup retention](docs/04_platform/github_updater/GITHUB_SOURCE_BACKUP_RETENTION.md).
 - [N11 lock-contention test](docs/04_platform/github_updater/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md) · [N11 installer performance test](docs/04_platform/github_updater/GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md) · [Quality and test lifecycle index](docs/05_quality/README.md).
 - [Test lifecycle and status](docs/05_quality/TEST_LIFECYCLE_AND_STATUS.md) — lifecycle labels and evidence states.
 
@@ -42,7 +42,7 @@ Existing branches are not assigned guessed origin data; unrecoverable history mu
 
 ## Repository layout
 
-- `src/apps_script/` — Apps Script source modules.
+- `src/apps_script/` — Apps Script source modules and [folder/module guide](src/apps_script/README.md).
 - `runtime/probes/` — temporary runtime probes. Read [RUNTIME_PROBES.md](docs/04_platform/runtime/RUNTIME_PROBES.md) before using any probe; some are mutating or hold ScriptLock.
 - `staging/` — unfinished current-version utilities that are not part of the production Apps Script source set.
 - `retired/` — superseded code and diagnostic experiments retained only for historical reference; never copy into production without revalidation.
