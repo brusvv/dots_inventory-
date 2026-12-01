@@ -6,7 +6,8 @@
  * supplies or business documents. Journal writes are limited to Operations,
  * OperationPayloads and OperationAttempts in a disposable spreadsheet.
  *
- * Paste this file into the disposable test copy only. Do not run in production.
+ * Runtime probe only: never load this file as a business module or run in production.
+ * Copy it into a restored disposable test project with the required operation sheets.
  */
 var DI3_TMP_C06_SAME_PREPARED_PREFIX = "DI3_TMP_C06_SAME_PREPARED_";
 var DI3_TMP_C06_SAME_PREPARED_TYPE = "C06_TEST_NOOP";
