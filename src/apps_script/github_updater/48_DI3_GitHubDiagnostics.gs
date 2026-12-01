@@ -7,7 +7,7 @@
 function di3CheckAppsScriptApiAccessFromMenu() {
   var ui = SpreadsheetApp.getUi();
   try {
-    var project = di3GetAppsScriptProjectContent_();
+    var project = di3GetAppsScriptProjectContent();
     var fileCount = project && project.content && Array.isArray(project.content.files)
       ? project.content.files.length : 0;
     var message = [
