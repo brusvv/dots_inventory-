@@ -238,6 +238,8 @@ function di3PrepareGitHubInstallPreview(options) {
   });
   var previewBuildMs = Date.now() - buildStartedAt;
   preview.release = releaseResult.release; preview.project_id = project.script_id; preview.downloaded_bytes = totalBytes;
+  // Reuse the exact project snapshot used for compatibility/diff; installer performs a fresh final guard before write.
+  preview.source_project_snapshot = project;
   preview.compatibility = compatibility;
   preview.source_project_fingerprint = di3AppsScriptFilesFingerprint(project.content.files);
   preview.timings_ms = {
