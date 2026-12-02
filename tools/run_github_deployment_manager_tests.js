@@ -635,7 +635,7 @@ function configureInstallerHarness(answer, outcome) {
   ];
   const realUpdateAppsScriptProjectContent = vm.runInContext("di3UpdateAppsScriptProjectContent", context);
   let apiFetchCalls = 0;
-  let readCount = 0, updateCalls = 0, alerts = [];
+  let readCount = 0, updateCalls = 0, metadataWriteCalls = 0, alerts = [];
   let lockAcquireCount = 0, lockReleaseCount = 0, lockWaitMs = null;
   let selectedBackupReadCount = 0, selectedBackupMode = "normal";
   let capturedBackupOptions = null, capturedBackupSnapshot = null;
@@ -852,10 +852,16 @@ test("installer releases script lock when post-write read-back is unavailable", 
   try {
     const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
     assert.equal(result.status, "POST_WRITE_VERIFICATION_UNAVAILABLE");
-    assert.equal(h.updateCalls, 1);
+    assert.equal(result.write_performed, true);
+    assert.equal(result.backup.file_id, h.backup.file_id);
+    assert.match(result.backup.url, /backup-file-123456/);
+    assert.equal(h.updateCalls, 1, "do not retry or automatically roll back");
+    assert.equal(h.readCount, 2, "one pre-write guard read and one failed post-write read");
+    assert.equal(h.metadataWriteCalls, 0, "success metadata must not be persisted before verification");
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
+    assert.equal(h.alerts.at(-1)[0], "GitHub · не удалось проверить результат");
   } finally {
     for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
@@ -893,9 +899,15 @@ test("installer distinguishes accepted write with mismatched post-write files", 
     const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
     assert.equal(result.status, "POST_WRITE_VERIFICATION_FAILED");
     assert.equal(result.write_performed, true);
+    assert.equal(result.backup.file_id, h.backup.file_id);
+    assert.match(result.backup.url, /backup-file-123456/);
     assert.match(result.error, /отличается от подготовленного/);
-    assert.equal(h.updateCalls, 1);
+    assert.equal(h.updateCalls, 1, "do not retry or automatically roll back");
     assert.equal(h.readCount, 2);
+    assert.equal(h.metadataWriteCalls, 0, "success metadata must not be persisted for mismatched content");
+    assert.equal(h.lockAcquireCount, 1);
+    assert.equal(h.lockReleaseCount, 1);
+    assert.equal(h.alerts.at(-1)[0], "GitHub · требуется проверка");
   } finally {
     for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
