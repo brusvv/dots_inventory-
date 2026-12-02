@@ -3,7 +3,7 @@
 **Updated:** 2 December 2026  
 **Repository:** https://github.com/brusvv/dots_inventory-  
 **Working branch:** `feature/github-updater-menu-folder`  
-**Branch HEAD used for this handoff refresh:** `b50095f76cd7769b41c9ae526bce5f1f11f92b46` (the handoff refresh itself is a subsequent documentation commit).  
+**Performance-audit source checkpoint:** `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274` (diagnostic-only instrumentation; subsequent commits may update documentation).  
 **Scope:** this handoff describes the feature branch only. Do not infer the current state of `main` or `dev` from it; neither is a target for this work.  
 **Primary execution plan:** [`docs/01_project/RC9_WORK_PLAN_CHECKLIST.md`](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)  
 **Current project status / historical decision log:** [`docs/01_project/ROADMAP_AND_STATUS.md`](docs/01_project/ROADMAP_AND_STATUS.md)
@@ -62,7 +62,7 @@ The archive `40.rar` was the provenance source for an earlier 24–25 November 2
 - RT-01…RT-08 were executed on a disposable Apps Script project and are recorded as PASS with evidence caveats in `docs/04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md`.
 - RT-09…RT-12 are **AUTOMATED HARNESS PASS / LIVE RUNTIME OPEN**. Do not describe them as live runtime acceptance.
 - The RC9 checklist was reconciled to distinguish executed runtime scenarios from automated harness coverage and remaining evidence gaps.
-- The separate Updater Performance Audit is **PLANNED / NOT RUN**. Its measurement protocol is `docs/04_platform/github_updater/GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md`; do not optimize code before a repeatable baseline and do not weaken integrity or write-safety guards.
+- The Updater Performance Audit has a CI-verified diagnostic instrumentation checkpoint `d4bb92b`: corrected `unattributed_ms`, per-batch fetch timing, source hash timing, split Preview/getContent/updateContent/backup-reverification/retention stages. 105 deployment-manager tests and 15 Git tree preflight tests passed. The live Apps Script / Drive baseline is still **NOT RUN**. Follow `docs/04_platform/github_updater/GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md`; do not optimize code before repeatable measurements or weaken integrity/write-safety guards.
 - N11 remains PARTIAL until independent A/B fingerprints and temporary-helper cleanup inventory are retained.
 - Keep this work on `feature/github-updater-menu-folder`; do not modify `main`/`dev`, merge, tag, release or publish without separate approval.
 

@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-02  
 Working branch: `feature/github-updater-menu-folder`  
-Branch HEAD at update: `e6a70cc353a22e8fdd9eda376108063595caf493`
+Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274`
 
 > This is the execution checklist. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes.
 
@@ -130,7 +130,7 @@ The disposable Apps Script project was used for RT-01…RT-08. This does not mea
 - [ ] Run the separate Updater Performance Audit only after the current documentation/status reconciliation. Capture a repeatable baseline first; do not change production code or weaken integrity/backup/fingerprint/HEAD/read-back guards before measurement.
 
 - [x] Performance Audit diagnostic instrumentation patch committed on `e6a70cc`: fixed `unattributed_ms`, added per-batch GitHub fetch, source-integrity, Apps Script get/update, Preview fingerprint, backup re-verification and retention timings.
-- [x] Instrumentation regression CI: 104 GitHub deployment-manager tests and 15 Git tree preflight tests passed; Apps Script quality gates, Release Pipeline and package build passed.
+- [x] Instrumentation regression CI: 105 GitHub deployment-manager tests and 15 Git tree preflight tests passed; Apps Script quality gates and Release Pipeline passed. Package build was still running at last check.
 - [ ] Install the instrumented source in the disposable bound Apps Script project and collect five comparable read-only timing runs.
 - [ ] Collect confirmed install / post-write / retention timings only after explicit operator approval, with a verified backup and rollback plan.
 

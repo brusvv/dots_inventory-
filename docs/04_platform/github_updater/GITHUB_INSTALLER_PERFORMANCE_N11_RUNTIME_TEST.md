@@ -29,7 +29,15 @@ Reviewed current source modules under `src/apps_script/github_updater/`:
 
 ### Diagnostic instrumentation update — 2026-12-02
 
-Commit: [e6a70cc](https://github.com/brusvv/dots_inventory-/commit/e6a70cc353a22e8fdd9eda376108063595caf493). This is an instrumentation-only change; it does not alter source selection, integrity policy, backup policy, write guards or install behavior.
+Instrumentation-only source checkpoint: [d4bb92b](https://github.com/brusvv/dots_inventory-/commit/d4bb92b535a9a16baa5a78dfe0a5f386c36c0274). The diagnostic work was introduced in `e6a70cc`, then refined in `81fd372` (OAuth/payload timing and byte-size measurement), `b5b000a` (avoid an extra per-file source traversal during getContent timing), and `d4bb92b` (regression test for updateContent timing). These changes do not alter source selection, integrity policy, backup policy, write guards or install behavior.
+
+Source blob SHAs at checkpoint `d4bb92b`:
+- `43_DI3_GitHubDeploymentManager.gs`: `e89c9bdd249bbbd9ff35927f0b5ad6843f891319`
+- `43_DI3_GitHubBranchSelector.gs`: `1901de4444e56a5d6ff7aa47ed3d30471cf5d6c8`
+- `44_DI3_GitHubInstallPreview.gs`: `9da274c50f2f95bd6c6c69e7191087a00facbb27`
+- `43_DI3_GitHubSourceBackup.gs`: `6a988d94871308fe26e3cee9e053a549ff53ca89`
+- `45_DI3_GitHubConfirmedInstaller.gs`: `a284cfdd4e72afecaec8812016b176306371e761`
+- `tools/run_github_deployment_manager_tests.js`: `eb87680adf776a0b7739713f1d9f2b5f07534dd4`
 
 **Defect found and corrected:** the previous `unattributed_ms` calculation included `total_before_release` in the sum of accounted stages, which forced the result to zero. A regression test now covers the arithmetic.
 
@@ -42,11 +50,11 @@ New/expanded timing events:
 | `DI3_APPS_SCRIPT_GET_CONTENT_TIMING` | Script ID lookup, OAuth, API request, response parse/validation, file count and source bytes |
 | Preview `timings_ms` | Project read, compatibility, source download/reuse mode, preview construction and project fingerprint separately |
 | `DI3_INSTALL_BACKUP_REVERIFY_TIMING` | Drive open/read, JSON parse, payload/per-file integrity, metadata/folder validation, file count and payload bytes |
-| `DI3_APPS_SCRIPT_UPDATE_CONTENT_TIMING` | JSON payload serialization, payload bytes, HTTP request and response parsing |
+| `DI3_APPS_SCRIPT_UPDATE_CONTENT_TIMING` | OAuth token acquisition, JSON payload serialization, payload byte-size measurement, HTTP request and response parsing |
 | `DI3_SOURCE_BACKUP_RETENTION` | Folder scan/metadata, sorting, trash phase and total retention time |
 
 Regression/CI evidence on the instrumentation commit:
-- GitHub deployment-manager: **104 tests passed**, including a regression for the corrected unattributed-time calculation and per-batch timing records.
+- GitHub deployment-manager: **105 tests passed**, including regressions for corrected unattributed-time calculation, per-batch timing records, and updateContent timing without credential leakage.
 - Git tree preflight: **15 tests passed**.
 - Apps Script quality gates: PASS.
 - Release pipeline checks: PASS.
@@ -168,7 +176,7 @@ No production-code optimization before a repeatable baseline exists. Any propose
 - [ ] Optimization proposals with quantified expected benefit and explicit safety/regression analysis.
 - [ ] If an optimization is approved: separate implementation commit, regression tests, CI evidence and repeatable before/after runtime comparison.
 
-**Current status:** diagnostic instrumentation is implemented and CI-verified on `e6a70cc353a22e8fdd9eda376108063595caf493`; live performance baseline is **NOT RUN**. The instrumented source must first be installed in the disposable bound Apps Script project. Capture at least five read-only runs and, only with explicit operator approval, a confirmed install/rollback timing run. RT-01…RT-08 runtime scenarios and RT-09…RT-12 automated harness results are documented in [GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md](GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md). Runtime acceptance remains OPEN; CI/mock tests do not replace live Apps Script / Drive evidence.
+**Current status:** diagnostic instrumentation is implemented on source checkpoint `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274`; deployment-manager tests (105), Git tree preflight tests (15), Apps Script quality gates and Release Pipeline passed. The installation package workflow was still running at the last status check. Live performance baseline is **NOT RUN**. The instrumented source must first be installed in the disposable bound Apps Script project. Capture at least five read-only runs and, only with explicit operator approval, a confirmed install/rollback timing run. RT-01…RT-08 runtime scenarios and RT-09…RT-12 automated harness results are documented in [GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md](GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md). Runtime acceptance remains OPEN; CI/mock tests do not replace live Apps Script / Drive evidence.
 
 ## 6. Related procedures
 
