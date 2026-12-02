@@ -3,7 +3,7 @@
 Дата: 2026-12-02  
 Проверяемая ветка: `feature/github-updater-menu-folder`  
 Исходный HEAD аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`  
-Статус: **IN PROGRESS — RT-01…RT-08 PASS с указанными evidence caveats; RT-09 automated harness PASS / live runtime OPEN; RT-10 automated harness PASS / live runtime OPEN; RT-11 automated harness PASS / live runtime OPEN; RT-12 OPEN**  
+Статус: **IN PROGRESS — RT-01…RT-08 PASS с указанными evidence caveats; RT-09 automated harness PASS / live runtime OPEN; RT-10 automated harness PASS / live runtime OPEN; RT-11 automated harness PASS / live runtime OPEN; RT-12 automated harness PASS / live runtime OPEN**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
 ## RT-09 — API write failure (automated harness PASS; live runtime acceptance open)
@@ -114,6 +114,34 @@ CI log:
 - [Package Dots Inventory v4 — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865698915).
 
 Статус RT-11: **AUTOMATED HARNESS PASS**. Живой runtime acceptance остаётся OPEN: фактический Apps Script проект не обновлялся в рамках этой проверки. Никакие production/Google Sheets изменения не выполнялись.
+
+## RT-12 — backup изменён или недоступен перед rollback write (automated harness PASS; live runtime acceptance open)
+
+### Execution path
+
+Проверяется `di3RollbackAppsScriptCodeWithConfirmation()` в `src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs`. Сценарий проходит первичное чтение проекта и выбранного backup, формирует rollback preview, создаёт и проверяет protective backup текущего состояния, показывает YES/NO confirmation, получает ScriptLock, затем повторно открывает выбранный backup перед финальной проверкой проекта и `projects.updateContent`.
+
+Harness подменяет Drive read результат для второго открытия выбранного backup. Реальные Drive и Apps Script API не вызываются.
+
+### Сценарии
+
+- Backup unavailable after YES: повторное открытие выбранного файла завершается ошибкой; операция fail-closed.
+- Backup changed after YES: повторное открытие возвращает тот же file ID/name/Script ID, но другой payload SHA-256; `di3AssertRollbackBackupUnchanged_` останавливает rollback до updateContent.
+
+Для обоих сценариев проверяется:
+- выбранный backup читается дважды;
+- `projects.updateContent` не вызывается;
+- ScriptLock освобождается, в том числе при исключении из post-confirmation backup recheck.
+
+Harness test commit: `78df82edbf5047c654d346927f3b5c1397b6e071`.
+
+GitHub Actions на exact commit:
+- [GitHub branch selector checks — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865987719): `PASS rollback fails closed if selected backup changes after YES and before updateContent`; `PASS rollback fails closed if selected backup becomes unavailable after YES`; `103 GitHub deployment-manager tests passed.`
+- [Apps Script quality gates — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865986158).
+- [Release pipeline checks — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865986366).
+- [Package Dots Inventory v4 — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865986157).
+
+Статус RT-12: **AUTOMATED HARNESS PASS**. Live runtime acceptance остаётся OPEN. Тест не менял реальные Drive backups или Apps Script project.
 
 ## 1. Цель и границы
 
