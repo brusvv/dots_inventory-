@@ -1828,6 +1828,23 @@ test("fast branch tree diff compares local Git blob SHA-1 without remote source 
   }
 });
 
+test("branch selector capability is detected from the dedicated selector module", () => {
+  const sources = {
+    "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs": "function deploymentManager() {}",
+    "src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs": "function di3SelectGitHubSourceBranch() {}"
+  };
+  assert.equal(vm.runInContext(
+    "di3IsGitHubBranchSelectorCapable_(" + JSON.stringify(sources) +
+      ", 'src/apps_script/github_updater/', " +
+      JSON.stringify(sources["src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs"]) + ")",
+    context
+  ), true);
+  assert.equal(vm.runInContext(
+    "di3IsGitHubBranchSelectorCapable_({}, 'src/apps_script/github_updater/', 'function legacy() {}')",
+    context
+  ), false);
+});
+
 test("legacy branch update check excludes updater files preserved by Preview", () => {
   const names = [
     "01_App.gs",
