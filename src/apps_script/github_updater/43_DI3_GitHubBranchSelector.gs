@@ -71,7 +71,7 @@ function di3AssertGitHubBranchHeadUnchanged_(branch, expectedCommit) {
   var actual = di3GetGitHubBranchHeadCommit_(branch);
   if (actual !== expected) {
     throw new Error("Ветка " + branch + " обновилась после Preview.\nПроверенный commit: " +
-      expected + "\nТекущий HEAD: " + actual + "\nУстановка не выполнялась. Запусти проверку обновлений или установку повторно.");
+      expected + "\n\nТекущий HEAD: " + actual + "\n\nУстановка не выполнялась. Запусти проверку обновлений или установку повторно.");
   }
   return { status: "UNCHANGED", branch: branch, commit: actual };
 }
