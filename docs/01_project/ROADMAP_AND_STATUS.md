@@ -2,6 +2,17 @@
 
 > Этот блок является единственной актуальной сводкой. Более ранние записи ниже — исторический журнал; их статусы и HEAD не должны переопределять этот блок.
 
+## GitHub Updater — актуальная точка 02.12.2026
+
+- Проверяемая ветка: `feature/github-updater-menu-folder`; source/test HEAD на момент аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`.
+- Выполнен source audit текущего updater flow и CI; критического дефекта, требующего остановки ветки, не обнаружено. CI на этом HEAD: Apps Script quality gates, GitHub branch selector checks, installation package и release pipeline — PASS.
+- Это не live runtime acceptance. Реальная проверка в отдельном disposable Apps Script project остаётся следующим обязательным шагом; production RC8 не использовать.
+- Installer regression test подтверждает передачу нового `SERVER_JS` модуля в `projects.updateContent` и последующий read-back в тестовом harness. Это не доказывает поведение живого Apps Script / Drive.
+- Последний наблюдавшийся успешный install: 29.144 s; update check: 7.426 s. Это единичные runtime measurements, не SLA. Не убирать backup, fingerprint/HEAD guards или post-write verification ради ускорения.
+- Создан focused runtime plan: [GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md). Он дополняет [D-07 runtime acceptance runbook](../04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md).
+- Очередь: Gate 0 (изолированная среда и baseline) → P0 RT-01…RT-05 (read-only check, backup, Preview/NO, install нового+изменённого файла, rollback) → P1 RT-06…RT-12 (fingerprint/HEAD/lock/API/read-back/preservation guards) → P2 UI, retention и повторные performance measurements.
+- До завершения P0 и применимых P1 runtime evidence статус остаётся **RUNTIME ACCEPTANCE OPEN**. CI PASS не закрывает runtime gate.
+
 ## Git branch model — проверка 30.11.2026
 
 - `dev` — текущая интеграционная ветка; snapshot HEAD на момент аудита: `79bb35067e6bfd839cd2a9c6d84606908c837259`.
