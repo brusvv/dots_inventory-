@@ -3,7 +3,7 @@
 Дата: 2026-12-02  
 Проверяемая ветка: `feature/github-updater-menu-folder`  
 Исходный HEAD аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`  
-Статус: **IN PROGRESS — RT-01…RT-03 PASS; RT-04 PARTIAL PASS (создание нового файла подтверждено; самостоятельный вызов probe ожидается)**  
+Статус: **IN PROGRESS — RT-01…RT-04 PASS WITH EVIDENCE CAVEAT**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
 ## 1. Цель и границы
@@ -77,13 +77,14 @@ PASS: `CANCELLED`, ноль `projects.updateContent` calls, project content не
 
 Второй прогон на коммите `10996c2d84f941273bdd38152e08e16a3e8f5683` проверил добавление нового файла `48_DI3_GitHubInstallNewFileProbe.gs`. Перед YES Preview показал 82 файла в полном наборе, **1 new, 0 changed, 50 unchanged**, 30 локальных модулей и 1 файл другого типа сохранены, удалений 0. Script ID подтверждён оператором как тестовый проект. Установщик завершился за 29.46 s с `DI3_INSTALL_SUCCESS`, `verification: VERIFIED`, `write_performed:true`, `file_count:82`, `metadata_persisted:true`; `projects.updateContent` — 3.032 s, post-write project read — 539 ms, fingerprint verify — 66 ms. Backup: `1mFBfpffjNu-jOvSImW_6_CGHvFKEMNxj`. Retention завершился успешно: scanned 15, eligible 11, trashed 1, protected 4, errors 0, kept 10.
 
-Оператор отдельно подтвердил: «файл создался». Это подтверждает live-создание нового `SERVER_JS` и полный post-write fingerprint/read-back на уровне установщика. Самостоятельный запуск `di3RunGitHubInstallNewFileProbe()` с ожидаемым `status: "PROBE_OK"` пока не представлен; поэтому проверка исполняемости и возвращаемого содержимого новой функции остаётся открытой.
+Оператор отдельно подтвердил: «файл создался». Это подтверждает live-создание нового `SERVER_JS` и полный post-write fingerprint/read-back на уровне установщика. Оператор дополнительно сообщил, что файл успешно выполнился. Это подтверждает, что новая функция распознана Apps Script и запуск не завершился ошибкой. Возвращаемый объект/значение (`PROBE_OK`, revision, Script ID) в сообщении не приведены, поэтому точные поля результата не считаются независимо проверенными.
 
 - [x] Подготовить отдельный новый runtime probe и исключить его из production bundle через `runtimeProbeFiles`.
 - [x] Выполнить Preview и убедиться, что новый файл показан как added, изменённых файлов нет.
 - [x] Проверить Script ID тестового проекта и подтвердить установку.
 - [x] Получить `INSTALLED_AND_VERIFIED`, успешный post-write read-back/fingerprint и backup.
-- [ ] Вручную выполнить `di3RunGitHubInstallNewFileProbe()` и сохранить результат `PROBE_OK`.
+- [x] Оператор подтвердил успешное выполнение новой probe-функции без ошибки.
+- [ ] Сохранить возвращаемый объект/значение (`PROBE_OK`, revision и Script ID), если интерфейс его показывает.
 - [ ] Сверить triggers, deployments и контрольные агрегаты таблицы с baseline; отдельные независимые before/after evidence пока не представлены.
 
 PASS: новый модуль создан, существующий модуль в предыдущем прогоне изменён на ожидаемый source, полный post-write fingerprint совпал с Preview. Для полного закрытия runtime-проверки нового файла дополнительно требуется успешный самостоятельный вызов probe и подтверждение отсутствия побочных изменений.
@@ -145,7 +146,7 @@ PASS: исходный source восстановлен и read-back fingerprint 
 - CI для указанного HEAD: Apps Script quality gates, GitHub branch selector checks, installation package и release pipeline — PASS.
 - Regression test на installer подтверждает добавление нового `SERVER_JS` файла через `projects.updateContent` и post-write read-back, но это mock/Node evidence, не live Apps Script acceptance.
 - Измеренный успешный install: 29.144 s; отдельная update check: 7.426 s. Это наблюдения конкретного прогона, не SLA.
-- Runtime acceptance начата 2026-12-02: RT-01 PASS (с оговоркой по отсутствию независимого before/after fingerprint), RT-02 PASS (backup VERIFIED/readback), RT-03 PASS по подтверждённой отмене (в логе нет write-stage), RT-04 PARTIAL PASS (изменение существующего SERVER_JS и live-создание нового SERVER_JS установлены; оба post-write read-back/fingerprint VERIFIED; самостоятельный вызов новой probe-функции и независимая проверка отсутствия побочных изменений ожидаются). RT-05…RT-12 — NOT RUN.
+- Runtime acceptance начата 2026-12-02: RT-01 PASS (с оговоркой по отсутствию независимого before/after fingerprint), RT-02 PASS (backup VERIFIED/readback), RT-03 PASS по подтверждённой отмене (в логе нет write-stage), RT-04 PASS WITH EVIDENCE CAVEAT (изменение существующего SERVER_JS и live-создание нового SERVER_JS установлены; оба post-write read-back/fingerprint VERIFIED; оператор подтвердил успешный запуск новой probe-функции без ошибки, но возвращаемый объект не приложен; независимая проверка отсутствия побочных изменений ожидается). RT-05…RT-12 — NOT RUN.
 
 ## 8. Критерий закрытия
 
