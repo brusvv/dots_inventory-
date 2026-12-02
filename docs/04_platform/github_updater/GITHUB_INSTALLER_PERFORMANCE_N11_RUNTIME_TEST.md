@@ -29,15 +29,15 @@ Reviewed current source modules under `src/apps_script/github_updater/`:
 
 ### Update-check / Preview diff parity defect — 2026-12-02
 
-A live operator report showed a mismatch: the branch update check reported five changed files while Preview and the installer reported zero. Source review found the cause in the lightweight branch-check path:
+A live operator report showed a mismatch: the branch update check reported five changed files while Preview and the installer reported zero. Source review found a capability-detection defect shared by branch metadata and manifest construction:
 
-- The full branch manifest builder intentionally excludes legacy updater modules matching `43–46_DI3_GitHub*.gs` when the selected branch's Deployment Manager does not expose `di3SelectGitHubSourceBranch`. Those modules are preserved locally and are not part of the Preview/Install target set.
-- The lightweight update check previously compared every `.gs` entry in the Git tree, including those preserved updater modules. It therefore reported them as changed even though Preview correctly excluded them.
-- The current feature branch's Deployment Manager does not contain `di3SelectGitHubSourceBranch`, so this legacy-preservation path applies.
+- The branch-aware selector is implemented in the dedicated `43_DI3_GitHubBranchSelector.gs` module.
+- Both the lightweight metadata path and the full manifest builder previously searched only `43_DI3_GitHubDeploymentManager.gs` for `di3SelectGitHubSourceBranch`. In the current repository layout, that function is in the selector module, so the code incorrectly classified the branch as a legacy updater.
+- As a result, the manifest builder excluded the five `43–46_DI3_GitHub*.gs` updater files from Preview/Install, while the lightweight tree diff still compared them and reported them as changed.
 
-**Correction committed:** `fb29b4f` adds a shared-policy filter for the metadata tree returned to the lightweight diff, so it now compares the same source set as the manifest builder. `375d8fb` adds a regression test that verifies all five legacy updater modules are excluded from the fast diff while remaining included for a branch-aware updater. This changes only comparison scope; it does not change Preview/Install target selection or write behavior.
+**Correction committed:** `2da31f5` detects branch-selector capability in the dedicated selector module (and retains compatibility with older layouts where the function may be in the manager). Metadata now fetches and validates the selector module when it exists. The existing tree filter then applies the same source-set policy to the fast check. `d0f9c66` adds regression coverage for capability detection; `375d8fb` covers legacy updater exclusion. This correction should make a branch-aware source set include the updater modules consistently in both Check and Preview.
 
-The new regression test has been added but has not yet been executed in GitHub Actions or a local test runner. Do not mark the defect closed until CI passes and the same branch is rechecked in the disposable Apps Script project.
+The tests have been added but have not yet been executed in GitHub Actions or a local test runner. Do not mark the defect closed until CI passes and the same branch is rechecked in the disposable Apps Script project.
 
 ### Diagnostic instrumentation update — 2026-12-02
 
