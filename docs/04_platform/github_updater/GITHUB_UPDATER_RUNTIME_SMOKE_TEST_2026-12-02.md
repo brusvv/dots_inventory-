@@ -3,7 +3,7 @@
 Дата: 2026-12-02  
 Проверяемая ветка: `feature/github-updater-menu-folder`  
 Исходный HEAD аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`  
-Статус: **IN PROGRESS — RT-01…RT-08 PASS с указанными evidence caveats; RT-09 automated harness PASS / live runtime OPEN; RT-10 automated harness PASS / live runtime OPEN; RT-11…RT-12 OPEN**  
+Статус: **IN PROGRESS — RT-01…RT-08 PASS с указанными evidence caveats; RT-09 automated harness PASS / live runtime OPEN; RT-10 automated harness PASS / live runtime OPEN; RT-11 automated harness PASS / live runtime OPEN; RT-12 OPEN**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
 ## RT-09 — API write failure (automated harness PASS; live runtime acceptance open)
@@ -85,6 +85,35 @@ GitHub Actions на exact commit `67ed9a43d12934bb100cfc257bff0f201363777c`:
 - [Apps Script quality gates — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865288483).
 
 Статус RT-10: **AUTOMATED HARNESS PASS**. Живой runtime fault-injection не выполнялся. После подтверждённой API-записи, но без успешного read-back, не следует запускать установку повторно или делать автоматический rollback: сначала требуется вручную выяснить фактическое состояние проекта и при необходимости восстановить его из verified backup.
+
+## RT-11 — сохранение unmanaged files (automated harness PASS; live runtime acceptance open)
+
+### Что проверяется
+
+Два слоя проверок связаны в CI:
+1. Реальный `di3BuildGitHubInstallPreview_` формирует полный target set из release-managed файлов и исходного проекта. Существующие regression tests проверяют сохранение локального unmanaged `SERVER_JS`, фактического `appsscript.json` и файлов других типов; удаления не планируются.
+2. Сквозной installer harness вызывает `di3InstallLatestGitHubReleaseWithConfirmation()` с готовым PREVIEW_READY target set, содержащим обновлённый managed `Code`, локальный `LocalOnly.gs`, локальный `Index.html` и `appsscript.json`. Write stub моделирует принятие полного набора; post-write read-back возвращает записанные файлы, после чего выполняется fingerprint verification.
+
+Важно: во втором слое PREVIEW_READY является контролируемой фикстурой, а не результатом вызова реального GitHub/Preview pipeline. Поэтому этот тест доказывает, что installer передаёт и записывает весь предоставленный ему target set без потери extras; формирование target set отдельно покрыто реальными preview-builder regression tests.
+
+### Assertions и результат
+
+На commit `7ca89a1ce4edaf213229252065fd9e193280a641`:
+- `INSTALLED_AND_VERIFIED`, `write_performed: true`, итоговая проверка содержит 4 файла;
+- `projects.updateContent` вызван ровно один раз; до и после записи выполнены две project reads;
+- `Code` обновлён до release source;
+- `LocalOnly` сохранён с исходным source и типом `SERVER_JS`;
+- `Index` сохранён с исходным HTML source и типом `HTML`;
+- фактический `appsscript.json` сохранён;
+- ScriptLock захвачен и освобождён; install metadata записаны только после успешной проверки.
+
+CI log:
+- [GitHub branch selector checks — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865698925): `PASS installer end-to-end preserves unmanaged local modules and non-server files in the complete write set`; `102 GitHub deployment-manager tests passed.`
+- [Apps Script quality gates — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865699114).
+- [Release pipeline checks — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865698828).
+- [Package Dots Inventory v4 — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865698915).
+
+Статус RT-11: **AUTOMATED HARNESS PASS**. Живой runtime acceptance остаётся OPEN: фактический Apps Script проект не обновлялся в рамках этой проверки. Никакие production/Google Sheets изменения не выполнялись.
 
 ## 1. Цель и границы
 
