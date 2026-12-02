@@ -3,7 +3,7 @@
 Дата: 2026-12-02  
 Проверяемая ветка: `feature/github-updater-menu-folder`  
 Исходный HEAD аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`  
-Статус: **IN PROGRESS — RT-01…RT-08 PASS с указанными evidence caveats; RT-09 automated harness PASS / live runtime OPEN; RT-10…RT-12 OPEN**  
+Статус: **IN PROGRESS — RT-01…RT-08 PASS с указанными evidence caveats; RT-09 automated harness PASS / live runtime OPEN; RT-10 automated harness PASS / live runtime OPEN; RT-11…RT-12 OPEN**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
 ## RT-09 — API write failure (automated harness PASS; live runtime acceptance open)
@@ -57,6 +57,34 @@ Test harness commits:
 - OAuth token failure до fetch: `UPDATE_FAILED_BEFORE_WRITE`, `write_performed: false`, ноль fetch; backup reference сохранён; ScriptLock освобождён; отображается отдельное уведомление, что запись не начиналась.
 
 Статус RT-09: **AUTOMATED HARNESS PASS**. Живой fault-injection в Apps Script намеренно не выполнялся: неопределённый ответ реального `projects.updateContent` может означать, что запись уже применена. Поэтому live runtime acceptance остаётся OPEN. При неопределённом результате не повторять установку до проверки текущего содержимого проекта.
+
+## RT-10 — post-write read-back failure/mismatch (automated harness PASS; live runtime acceptance open)
+
+### Execution path
+
+Проверки выполняются через `di3InstallLatestGitHubReleaseWithConfirmation()` в `tools/run_github_deployment_manager_tests.js`. Установщик и API-write orchestration остаются реальными для VM harness; тестовый write stub моделирует принятую запись, после чего управляемый `di3GetAppsScriptProjectContent()` имитирует сбой чтения или возвращает отличающийся набор файлов. Реальные Apps Script / Drive API не вызываются.
+
+### Проверенные сценарии
+
+- Read-back unavailable: первая project read используется для pre-write guard, updateContent вызывается один раз, вторая read (post-write) выбрасывает ошибку. Ожидается `POST_WRITE_VERIFICATION_UNAVAILABLE`, `write_performed: true`.
+- Read-back mismatch: updateContent вызывается один раз, post-write read возвращает неправильный source; fingerprint verification возвращает `POST_WRITE_VERIFICATION_FAILED`, `write_performed: true`.
+
+Оба сценария дополнительно подтверждают:
+- backup ID и URL остаются в результате;
+- нет повторного update и автоматического rollback;
+- успешные install metadata не записываются;
+- ScriptLock освобождается;
+- показывается соответствующее предупреждение оператору.
+
+Test-only change: commit `da6062d88614375e791c298a1a9c5638fa71d068` усилил assertions; commit `67ed9a43d12934bb100cfc257bff0f201363777c` добавил счётчик попыток записи Script Properties в harness.
+
+GitHub Actions на exact commit `67ed9a43d12934bb100cfc257bff0f201363777c`:
+- [GitHub branch selector checks — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865288541). В job log: `PASS installer releases script lock when post-write read-back is unavailable`; `PASS installer distinguishes accepted write with unavailable post-write read-back`; `PASS installer distinguishes accepted write with mismatched post-write files`; `101 GitHub deployment-manager tests passed.`
+- [Release pipeline checks — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865288459).
+- [Package Dots Inventory v4 — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865288507).
+- [Apps Script quality gates — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46865288483).
+
+Статус RT-10: **AUTOMATED HARNESS PASS**. Живой runtime fault-injection не выполнялся. После подтверждённой API-записи, но без успешного read-back, не следует запускать установку повторно или делать автоматический rollback: сначала требуется вручную выяснить фактическое состояние проекта и при необходимости восстановить его из verified backup.
 
 ## 1. Цель и границы
 
