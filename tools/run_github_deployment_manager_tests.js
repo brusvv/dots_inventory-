@@ -545,6 +545,43 @@ test("Apps Script projects.updateContent does not automatically forward OAuth re
   }
 });
 
+test("Apps Script projects.updateContent classifies HTTP 5xx as an explicit write error", () => {
+  let observed;
+  context.ScriptApp = { getOAuthToken: () => "oauth-secret" };
+  context.UrlFetchApp = { fetch: (_url, options) => {
+    observed = options;
+    return { getResponseCode: () => 500, getContentText: () => '{"error":{"message":"simulated backend failure"}}' };
+  } };
+  try {
+    assert.throws(() => vm.runInContext(
+      "di3UpdateAppsScriptProjectContent('script-123', [{name:'Code',type:'SERVER_JS',source:'x'}])",
+      context), /HTTP 500.*simulated backend failure/);
+    assert.equal(observed.method, "put");
+    assert.equal(observed.followRedirects, false);
+  } finally {
+    delete context.ScriptApp;
+    delete context.UrlFetchApp;
+  }
+});
+
+test("Apps Script projects.updateContent propagates transport failure without retry", () => {
+  let fetchCalls = 0;
+  context.ScriptApp = { getOAuthToken: () => "oauth-secret" };
+  context.UrlFetchApp = { fetch: () => {
+    fetchCalls++;
+    throw new Error("simulated socket timeout");
+  } };
+  try {
+    assert.throws(() => vm.runInContext(
+      "di3UpdateAppsScriptProjectContent('script-123', [{name:'Code',type:'SERVER_JS',source:'x'}])",
+      context), /projects.updateContent.*simulated socket timeout/);
+    assert.equal(fetchCalls, 1, "the API wrapper must not retry a possibly applied write");
+  } finally {
+    delete context.ScriptApp;
+    delete context.UrlFetchApp;
+  }
+});
+
 
 test("fingerprint rejects duplicate project names across file types", () => {
   const files = [installFile("Shared", "SERVER_JS", "a"), installFile("shared", "HTML", "b")];
