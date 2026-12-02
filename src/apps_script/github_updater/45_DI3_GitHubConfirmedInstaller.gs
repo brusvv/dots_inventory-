@@ -70,10 +70,19 @@ function di3AssertAppsScriptContentMatches(expectedFiles, actualFiles) {
 
 function di3UpdateAppsScriptProjectContent(scriptId, files) {
   if (!scriptId || !Array.isArray(files) || !files.length) throw new Error("projects.updateContent: Script ID или полный набор файлов отсутствует.");
+  // Failures before UrlFetchApp.fetch are known not to have sent a write request.
   var token = "";
   try { token = String(ScriptApp.getOAuthToken() || ""); }
-  catch (error) { throw new Error("Не удалось получить OAuth token для записи Apps Script: " + (error.message || String(error))); }
-  if (!token) throw new Error("OAuth token пуст; запись Apps Script запрещена.");
+  catch (error) {
+    var tokenError = new Error("Не удалось получить OAuth token для записи Apps Script: " + (error.message || String(error)));
+    tokenError.di3WritePerformed = false;
+    throw tokenError;
+  }
+  if (!token) {
+    var emptyTokenError = new Error("OAuth token пуст; запись Apps Script запрещена.");
+    emptyTokenError.di3WritePerformed = false;
+    throw emptyTokenError;
+  }
   var url = "https://script.googleapis.com/v1/projects/" + encodeURIComponent(scriptId) + "/content";
   var response;
   try {
@@ -244,17 +253,23 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     di3MarkInstallStage_("projects_update_content", stageStartedAt);
   } catch (updateError) {
     di3MarkInstallStage_("projects_update_content", stageStartedAt);
+    var writeDefinitelyNotSent = updateError && updateError.di3WritePerformed === false;
     var updateFailure = {
-      status: "UPDATE_RESULT_UNCERTAIN",
-      write_performed: "UNKNOWN",
+      status: writeDefinitelyNotSent ? "UPDATE_FAILED_BEFORE_WRITE" : "UPDATE_RESULT_UNCERTAIN",
+      write_performed: writeDefinitelyNotSent ? false : "UNKNOWN",
       backup: verifiedBackup,
       release_tag: preview.release_tag,
       error: updateError.message || String(updateError),
       timings_ms: timings
     };
-    try { ui.alert("GitHub · результат записи не подтверждён", updateFailure.error +
-      "\nНе запускай установку повторно, пока не проверишь текущее содержимое проекта.\nРезервная копия: " +
-      verifiedBackup.url, ui.ButtonSet.OK); } catch (ignoreUpdateAlert) {}
+    var updateAlertTitle = writeDefinitelyNotSent
+      ? "GitHub · запись не начиналась"
+      : "GitHub · результат записи не подтверждён";
+    var updateAlertBody = updateFailure.error + (writeDefinitelyNotSent
+      ? "\nЗапрос записи не отправлялся. Резервная копия сохранена: "
+      : "\nНе запускай установку повторно, пока не проверишь текущее содержимое проекта. Резервная копия: ") +
+      verifiedBackup.url;
+    try { ui.alert(updateAlertTitle, updateAlertBody, ui.ButtonSet.OK); } catch (ignoreUpdateAlert) {}
     return updateFailure;
   }
 
