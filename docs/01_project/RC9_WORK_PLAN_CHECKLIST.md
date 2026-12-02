@@ -1,8 +1,8 @@
 # Dots Inventory v4 — RC9 work plan and acceptance checklist
 
-Last updated: 2026-11-28  
-Working branch: `feature/github-preview-releases`  
-Branch HEAD at update: `e75ecf814aff7cbc07c08b9462e47c5f948c7a06`
+Last updated: 2026-12-02  
+Working branch: `feature/github-updater-menu-folder`  
+Branch HEAD at update: `e6a70cc353a22e8fdd9eda376108063595caf493`
 
 > This is the execution checklist. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes.
 
@@ -128,6 +128,11 @@ The disposable Apps Script project was used for RT-01…RT-08. This does not mea
 - [ ] N11 remains PARTIAL until independent A/B fingerprints and temporary-helper cleanup inventory are recorded (see section 1.4).
 - [ ] P2: UI/toast/logs and retention behavior on a separate test Drive folder.
 - [ ] Run the separate Updater Performance Audit only after the current documentation/status reconciliation. Capture a repeatable baseline first; do not change production code or weaken integrity/backup/fingerprint/HEAD/read-back guards before measurement.
+
+- [x] Performance Audit diagnostic instrumentation patch committed on `e6a70cc`: fixed `unattributed_ms`, added per-batch GitHub fetch, source-integrity, Apps Script get/update, Preview fingerprint, backup re-verification and retention timings.
+- [x] Instrumentation regression CI: 104 GitHub deployment-manager tests and 15 Git tree preflight tests passed; Apps Script quality gates, Release Pipeline and package build passed.
+- [ ] Install the instrumented source in the disposable bound Apps Script project and collect five comparable read-only timing runs.
+- [ ] Collect confirmed install / post-write / retention timings only after explicit operator approval, with a verified backup and rollback plan.
 
 Safety: do not use production RC8; do not modify `main` or `dev`, merge, tag, release or publish Preview/Stable in this work. Each write to the disposable Apps Script project requires target Script ID verification and explicit operator YES immediately before the operation.
 
