@@ -88,12 +88,12 @@ Status: **SOURCE AUDIT COMPLETE; RUNTIME ACCEPTANCE OPEN**.
 
 ### 1.5 Release governance
 
-- [ ] D-03 read-only release inspection accepted in disposable Apps Script project.
-- [ ] D-04 Drive source backup/read-back accepted.
-- [ ] D-05 preview accepted.
-- [ ] D-05 confirmed install and post-write verification accepted.
-- [ ] D-06 source rollback accepted.
-- [ ] D-07 runtime acceptance completed on disposable project/workbook.
+- [~] D-03 read-only release inspection / update check: RT-01 executed; independent before/after fingerprint and sheet aggregates remain unrecorded.
+- [x] D-04 Drive source backup/read-back: RT-02 returned `VERIFIED` with 81 files and recorded payload SHA-256.
+- [~] D-05a Preview + NO/cancel: RT-03 executed; no write stage appears in the supplied log, but a separate API write-call counter / machine `CANCELLED` record is absent.
+- [~] D-05b confirmed install and post-write verification: RT-04 returned `INSTALLED_AND_VERIFIED`; operator probe result and independent side-effect comparison remain incomplete.
+- [~] D-06 source rollback: RT-05 returned `ROLLED_BACK_AND_VERIFIED`; independent triggers / non-marker Script Properties comparison remains open.
+- [~] D-07 overall runtime acceptance: RT-01…RT-08 executed with evidence caveats; RT-09…RT-12 are automated-harness-only and live runtime acceptance remains OPEN.
 - [ ] D-08 browser bootstrap accepted separately.
 - [ ] PR review and merge decision explicitly approved.
 - [ ] Preview tag/release explicitly approved and verified.
