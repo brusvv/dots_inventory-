@@ -790,7 +790,7 @@ test("installer end-to-end classifies HTTP 500 as uncertain, preserves backup an
     assert.equal(result.backup.file_id, h.backup.file_id);
     assert.match(result.backup.url, /backup-file-123456/);
     assert.equal(h.updateCalls, 1);
-    assert.equal(h.apiFetchCalls, 1);
+    assert.equal(h.apiFetchCalls, 1, "API fetch was not reached: " + result.error);
     assert.equal(h.readCount, 1, "only the pre-write guard read is allowed; no post-write read-back");
     assert.equal(h.lockReleaseCount, 1);
     assert.equal(h.alerts.at(-1)[0], "GitHub · результат записи не подтверждён");
