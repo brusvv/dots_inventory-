@@ -1828,6 +1828,26 @@ test("fast branch tree diff compares local Git blob SHA-1 without remote source 
   }
 });
 
+test("legacy branch update check excludes updater files preserved by Preview", () => {
+  const names = [
+    "01_App.gs",
+    "43_DI3_GitHubDeploymentManager.gs",
+    "44_DI3_GitHubInstallPreview.gs",
+    "45_DI3_GitHubConfirmedInstaller.gs",
+    "46_DI3_GitHubCodeRollback.gs",
+    "43_DI3_GitHubSourceBackup.gs"
+  ];
+  const entries = names.map(name => ({ path: "src/apps_script/" + name, type: "blob" }));
+  const legacy = vm.runInContext(
+    "di3GetGitHubBranchComparableTreeEntries_(" + JSON.stringify(entries) + ", false)", context
+  );
+  assert.deepEqual(Array.from(legacy, entry => entry.path), ["src/apps_script/01_App.gs"]);
+  const current = vm.runInContext(
+    "di3GetGitHubBranchComparableTreeEntries_(" + JSON.stringify(entries) + ", true)", context
+  );
+  assert.equal(current.length, entries.length);
+});
+
 test("branch update check uses lightweight metadata/tree path and refreshes selected HEAD", () => {
   const commit = "9".repeat(40);
   const stored = {};
