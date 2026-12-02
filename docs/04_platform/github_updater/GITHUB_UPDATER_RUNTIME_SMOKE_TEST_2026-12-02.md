@@ -3,7 +3,7 @@
 Дата: 2026-12-02  
 Проверяемая ветка: `feature/github-updater-menu-folder`  
 Исходный HEAD аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`  
-Статус: **IN PROGRESS — RT-01…RT-05 PASS WITH EVIDENCE CAVEATS**  
+Статус: **IN PROGRESS — RT-01…RT-06 PASS (RT-06 с ограничением по полноте execution log)**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
 ## 1. Цель и границы
@@ -115,6 +115,16 @@ PASS: код Apps Script восстановлен и повторно свере
 | ID | Проверка | Действие | Ожидаемый результат |
 |---|---|---|---|
 | RT-06 | Project changed after Preview | Изменить тестовый source до YES | Installer прекращает работу по fingerprint mismatch; updateContent не вызывается |
+
+**Результат 2026-12-02: PASS по наблюдаемому защитному отказу; отсутствие write-stage пока не подтверждено полным execution log.** Оператор получил точное сообщение: «Установка отменена: Apps Script проект изменился после подтверждения резервной копии. Повтори preview и подтверждение». Это соответствует ветке fingerprint guard после финального чтения проекта. Перед нажатием YES был подготовлен Preview для тестового Script ID `1s44OyDq47zv2YzhIk1ITyETOHpfJeRQ-P07mqgpIr5GPHSw-3_0uZmch`, branch `feature/github-updater-menu-folder`, commit `f3f3622e18702ebf3863349745e023fc635133e8`; Preview показывал 82 файла, 1 new, 1 changed, 49 unchanged, 30 локальных модулей и 1 non-server file preserved, 0 deletions. Backup был повторно проверен; Drive file ID `1gNbeglK5hKLJ_XDobmWPEcrJMnv5gE2l`. После подготовки Preview оператор изменил исходник тестового проекта и подтвердил установку; установщик выдал ожидаемую ошибку fingerprint mismatch.
+
+- [x] Получить Preview и проверить Script ID, branch/commit, file counts и отсутствие удалений.
+- [x] Создать безвредное изменение исходника тестового проекта после Preview, но до YES.
+- [x] Подтвердить установку и получить отказ fingerprint guard.
+- [ ] Сохранить полный execution log: подтвердить, что `final_project_read` — последняя стадия перед отказом и отсутствуют `final_compatibility_check`, `final_branch_head_check`, `projects.updateContent` и `DI3_INSTALL_SUCCESS`.
+- [ ] Восстановить изменённый тестовый файл до исходного состояния и read-only проверить project fingerprint.
+
+PASS: защитный отказ на изменение проекта после Preview фактически получен. Для строгого закрытия нужны полный execution log и подтверждение восстановления тестового файла; до этого RT-06 остаётся PASS WITH EVIDENCE CAVEAT.
 | RT-07 | Branch HEAD moved | Продвинуть тестовую ветку после Preview, до install | Installer блокирует запись по HEAD mismatch; не устанавливает устаревший Preview |
 | RT-08 | Lock contention | Удерживать ScriptLock в контролируемой второй сессии | `LOCK_NOT_ACQUIRED`, `write_performed:false`; после holder lock доступен |
 | RT-09 | API write failure | На тестовом проекте вызвать контролируемый отказ до изменения удалённого project content либо использовать fault-injection harness | Нет ложного success; если результат неоднозначен — статус uncertain, никаких blind retry |
@@ -155,7 +165,7 @@ PASS: код Apps Script восстановлен и повторно свере
 - CI для указанного HEAD: Apps Script quality gates, GitHub branch selector checks, installation package и release pipeline — PASS.
 - Regression test на installer подтверждает добавление нового `SERVER_JS` файла через `projects.updateContent` и post-write read-back, но это mock/Node evidence, не live Apps Script acceptance.
 - Измеренный успешный install: 29.144 s; отдельная update check: 7.426 s. Это наблюдения конкретного прогона, не SLA.
-- Runtime acceptance начата 2026-12-02: RT-01 PASS (с оговоркой по отсутствию независимого before/after fingerprint), RT-02 PASS (backup VERIFIED/readback), RT-03 PASS по подтверждённой отмене (в логе нет write-stage), RT-04 PASS WITH EVIDENCE CAVEAT (изменение существующего SERVER_JS и live-создание нового SERVER_JS установлены; оба post-write read-back/fingerprint VERIFIED; оператор подтвердил успешный запуск новой probe-функции без ошибки, но возвращаемый объект не приложен; независимая проверка отсутствия побочных изменений ожидается). RT-05 PASS (rollback/read-back; triggers and non-marker Script Properties independent comparison still open); RT-06…RT-12 — NOT RUN.
+- Runtime acceptance начата 2026-12-02: RT-01 PASS (с оговоркой по отсутствию независимого before/after fingerprint), RT-02 PASS (backup VERIFIED/readback), RT-03 PASS по подтверждённой отмене (в логе нет write-stage), RT-04 PASS WITH EVIDENCE CAVEAT (изменение существующего SERVER_JS и live-создание нового SERVER_JS установлены; оба post-write read-back/fingerprint VERIFIED; оператор подтвердил успешный запуск новой probe-функции без ошибки, но возвращаемый объект не приложен; независимая проверка отсутствия побочных изменений ожидается). RT-05 PASS (rollback/read-back; triggers and non-marker Script Properties independent comparison still open); RT-06 PASS WITH EVIDENCE CAVEAT (live fingerprint guard вернул ожидаемый отказ после изменения source между Preview и YES; полный execution log и восстановление тестового файла ещё не приложены); RT-07…RT-12 — NOT RUN.
 
 ## 8. Критерий закрытия
 
