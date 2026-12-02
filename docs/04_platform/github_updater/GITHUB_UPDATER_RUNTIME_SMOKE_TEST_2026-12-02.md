@@ -209,7 +209,7 @@ Gate 0 не пройден — никаких записей в Apps Script proj
 **RT-07: PASS.** Полный текст runtime-ошибки содержит Preview commit `a6e500021a708961d97a32e90ab9def564c96bb2`, текущий HEAD `89b2625696052af8046d84f6ddd904873140208c` и явное подтверждение, что установка не выполнялась. Защитный сценарий успешно пройден.
 | RT-08 | Lock contention | Удерживать ScriptLock в контролируемой второй сессии | `LOCK_NOT_ACQUIRED`, `write_performed:false`; после holder lock доступен |
 
-**RT-08: PASS.** Контролируемый holder удерживал `LockService.getScriptLock()` во время подтверждения установки. Установщик вывел уведомление «Другой процесс установки уже выполняется. Запись исходников не производилась. Повтори preview после его завершения». Лог: `lock_wait: 1077 ms`, `status: LOCK_NOT_ACQUIRED`, `write_performed:false`, `total_before_exit:30150 ms`. Стадии `projects.updateContent` нет. Отдельная проверка доступности lock после завершения holder отмечена в roadmap как N11-C PASS (`LOCK_ACQUIRED` / `LOCK_RELEASED`).
+**RT-08: PASS.** Контролируемый holder удерживал `LockService.getScriptLock()` во время подтверждения установки. Установщик вывел уведомление «Другой процесс установки уже выполняется. Запись исходников не производилась. Повтори preview после его завершения». Лог: `lock_wait: 1077 ms`, `status: LOCK_NOT_ACQUIRED`, `write_performed:false`, `total_before_exit:30150 ms`. Стадии `projects.updateContent` нет. Отдельный post-holder availability probe log не представлен. `finally` release подтверждается source review и regression tests, но отдельное runtime подтверждение остаётся evidence caveat.
 | RT-09 | API write failure | На тестовом проекте вызвать контролируемый отказ до изменения удалённого project content либо использовать fault-injection harness | Нет ложного success; если результат неоднозначен — статус uncertain, никаких blind retry |
 | RT-10 | Post-write read-back unavailable/mismatch | Использовать изолированный fault-injection harness или специально контролируемую тестовую среду | Отдельный статус verification unavailable/mismatch; backup link сохранён; автоматического retry/rollback нет |
 | RT-11 | Unmanaged file preservation | Добавить локальный unmanaged `SERVER_JS` и non-server file | Preview/install сохраняют их; никаких автоматических удалений |
@@ -251,7 +251,7 @@ Gate 0 не пройден — никаких записей в Apps Script proj
 - Перед RT-07 branch HEAD: `a6e500021a708961d97a32e90ab9def564c96bb2`.
 - Последний source audit не выявил критического дефекта, требующего остановки ветки.
 - CI для предыдущего проверенного HEAD: Apps Script quality gates, GitHub branch selector checks, installation package и release pipeline — PASS.
-- Runtime acceptance: RT-01…RT-08 пройдены с указанными evidence caveats; RT-09…RT-12 не запускались. После RT-12 запланирован отдельный Performance Audit Updater; до него оптимизационные изменения не вносить.
+- Runtime acceptance: RT-01…RT-08 пройдены с указанными evidence caveats; RT-09…RT-12 имеют AUTOMATED HARNESS PASS, но live runtime acceptance OPEN. После RT-12 запланирован отдельный Performance Audit Updater; до него оптимизационные изменения не вносить.
 
 ## 8. Критерий закрытия
 
