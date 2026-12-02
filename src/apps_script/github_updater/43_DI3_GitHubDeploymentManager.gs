@@ -448,9 +448,7 @@ function di3GetAppsScriptProjectContent_() {
   apiTimings.response_parse_and_validation_ms = Date.now() - apiStageStartedAt;
   apiTimings.total_ms = Date.now() - apiStartedAt;
   apiTimings.file_count = content.files.length;
-  apiTimings.source_bytes = content.files.reduce(function (sum, file) {
-    return sum + Utilities.newBlob(String(file.source == null ? "" : file.source)).getBytes().length;
-  }, 0);
+  apiTimings.response_chars = text.length;
   try { Logger.log("DI3_APPS_SCRIPT_GET_CONTENT_TIMING " + JSON.stringify(apiTimings)); } catch (ignoreApiTimingLog) {}
   return { script_id: scriptId, content: content };
 }
