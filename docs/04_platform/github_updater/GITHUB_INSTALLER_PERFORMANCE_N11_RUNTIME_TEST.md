@@ -181,6 +181,72 @@ No production-code optimization before a repeatable baseline exists. Any propose
 - mandatory post-write read-back and fingerprint verification;
 - fail-closed behavior on uncertain API outcomes.
 
+## 4.1 Optimization backlog — candidates for code audit
+
+This backlog expands the audit scope. Items are **candidates, not confirmed bottlenecks**. First capture a baseline and attribute time/call counts; only then decide whether to implement each item.
+
+### A. GitHub API and source acquisition
+
+- [ ] **Request-count audit:** map every GitHub API request in update check, metadata resolution, manifest creation and Preview. Record calls per user action, pagination, retries and duplicate requests.
+- [ ] **Metadata reuse:** check whether branch HEAD, commit metadata, tree entries and selector-capability metadata are fetched more than once during one check/Preview session. Reuse only data pinned to the same immutable commit; never reuse stale branch HEAD as the final install guard.
+- [ ] **Tree-vs-content efficiency:** verify that the lightweight update check uses Git tree metadata and does not download raw file bodies unnecessarily. Download file contents only for the manifest/Preview stage that needs them.
+- [ ] **Changed-file-only transfer:** evaluate whether Preview can avoid fetching unchanged source bodies when trusted tree/blob identity proves they are unchanged. Preserve complete target manifest semantics and all byte/hash validation for every body that is actually used.
+- [ ] **Batch tuning:** benchmark fetchAll batch sizes 10/15/20/25 across different file counts and total bytes; record per-batch latency, failures, retries and peak response size. Keep the hard cap at 25 unless a separately reviewed platform constraint changes it.
+- [ ] **Failure handling:** inspect retry/backoff behavior for 403/429/5xx/timeouts, Retry-After, partial batch failures and duplicate retries. Ensure bounded retries and fail-closed behavior; do not silently convert incomplete downloads into an empty or legacy manifest.
+- [ ] **Payload efficiency:** inspect URL construction, headers and response parsing for avoidable work, but do not weaken commit pinning, response validation or source identity checks.
+
+### B. Manifest, diff and Preview computation
+
+- [ ] **Single-pass indexing:** inspect repeated find/some/filter calls and nested loops over local files, remote files and manifest entries. Where profiling shows cost, build maps keyed by normalized path once and reuse them.
+- [ ] **Path normalization:** audit repeated path normalization, case handling, duplicate paths and slash conversion. Normalize once at input boundaries; preserve explicit collision detection rather than silently merging names.
+- [ ] **Diff parity:** maintain one canonical source-set policy for fast check, metadata, manifest, Preview and install. Add regression cases for branch-aware and legacy layouts, missing selector modules, duplicate names, deleted files and unmanaged local files.
+- [ ] **Preview rendering cost:** separate diff computation from dialog construction/formatting. Avoid recomputing labels, sorting and summaries when the underlying manifest and local snapshot have not changed.
+- [ ] **Large-project behavior:** test 50/100/200+ source files and increasing total bytes; identify algorithmic growth and Apps Script execution-time/memory pressure, not just average latency at the current project size.
+
+### C. Hashing, serialization and memory
+
+- [ ] **Hash-pass inventory:** map every Git blob SHA-1, SHA-256 and byte-size calculation across download, manifest, Preview, backup creation, backup verification and final guards. Record count, input bytes and elapsed time per pass.
+- [ ] **Safe hash reuse:** consider reusing a digest only when it is tied to the exact immutable byte string and its lifetime is explicit. Never trust a cached digest after content mutation or use it instead of the required independent backup/read-back verification.
+- [ ] **Serialization cost:** measure JSON serialization and UTF-8 byte-size calculation separately for backup and Apps Script API payloads. Check whether payload strings or object graphs are built more than once.
+- [ ] **Memory peaks:** inspect simultaneous retention of raw GitHub responses, decoded source text, manifest objects, project snapshots and backup envelopes. Release temporary references when safe; avoid streaming/chunking changes that make integrity verification incomplete.
+- [ ] **Large-file edge cases:** test Unicode, CRLF/LF, empty files, large files and multibyte characters so byte counts and hashes remain byte-accurate.
+
+### D. Apps Script and Drive operations
+
+- [ ] **Project read deduplication:** identify duplicate projects.getContent calls within Check, Preview and install. Reuse a snapshot only for read-only computation; keep the mandatory fresh pre-write read and post-write read-back.
+- [ ] **PropertiesService access:** count property reads/writes and inspect repeated configuration lookups. Cache configuration in local variables within one execution where safe; never cache mutable lock state, branch HEAD or install authorization across executions.
+- [ ] **Drive call inventory:** count createFile, getBlob/read, metadata reads, folder scans and trash operations. Separate Drive API latency from JSON parsing and hashing.
+- [ ] **Retention scaling:** benchmark retention with growing backup-folder sizes. Consider filtering/indexing metadata and minimizing per-file calls, while preserving protected-backup rules, deterministic retention decisions and fail-safe behavior on unreadable metadata.
+- [ ] **Backup payload design:** evaluate envelope size, repeated metadata and serialization overhead. Any format change requires compatibility/migration tests and must retain payload digest, per-file hashes/sizes, source identity and read-back verification.
+- [ ] **API payload limits:** measure request/response bytes and test near practical Apps Script API limits. Fail clearly before writing if a payload is too large; do not split an atomic project update into partial writes.
+
+### E. Locking, UI and operational resilience
+
+- [ ] **Lock scope:** audit time spent while holding ScriptLock. Move only independent, read-only preparation outside the critical section where concurrency semantics allow; keep final project/branch guards and write atomicity protected. Re-run N11 contention tests after any change.
+- [ ] **Dialog wait vs backend:** report user confirmation/dialog wait separately from server/API time. Avoid presenting wall-clock UI delay as pure updater execution time.
+- [ ] **Progress and diagnostics:** inspect whether long stages provide useful progress and whether logs expose enough stage identifiers to correlate one run. Keep logs bounded and redact tokens, Script IDs and secret property values.
+- [ ] **Idempotency and uncertain outcomes:** audit timeout/error paths around projects.updateContent, backup creation and retention. Ensure a retry cannot create inconsistent state or report success without read-back verification.
+- [ ] **Cleanup paths:** verify temporary files, helper functions, locks and backup artifacts are cleaned up on success, cancellation, timeout and exceptions.
+
+### F. Prioritization rubric
+
+For each candidate, add an evidence row to the audit report:
+
+| Field | Required evidence |
+|---|---|
+| Candidate / code location | Exact file and function |
+| Baseline | Median, range, call count, bytes/files, and test scenario |
+| Contribution | Share of backend time or API calls; note nested timings |
+| Expected gain | Estimated time/call/byte reduction, with assumptions |
+| Correctness risk | Source selection, path collisions, stale data, partial state |
+| Integrity/security impact | Hashing, backup, branch pinning, lock or guard impact |
+| Validation | Regression tests, CI gates, disposable Apps Script comparison |
+| Decision | Optimize / defer / reject, with reason |
+
+Prioritize candidates by measured contribution × repeatability × achievable gain, then discount for correctness risk and implementation cost. A source-level cleanup with no measurable user-facing effect should remain deferred.
+
+**Explicit non-goals:** do not remove SHA-256/SHA-1 checks, backup read-back, pre-write backup re-verification, final project fingerprint, branch HEAD validation, shared ScriptLock, post-write read-back, or fail-closed handling merely to improve a timing number.
+
 ## 5. Completion criteria and deliverables
 
 - [ ] Baseline report with exact branch/commit, installed source SHAs, environment, file counts/bytes and backup-folder size.
