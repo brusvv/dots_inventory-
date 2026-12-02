@@ -4,13 +4,16 @@
 
 ## GitHub Updater — актуальная точка 02.12.2026
 
-- Проверяемая ветка: `feature/github-updater-menu-folder`; source/test HEAD на момент аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`.
-- Выполнен source audit текущего updater flow и CI; критического дефекта, требующего остановки ветки, не обнаружено. CI на этом HEAD: Apps Script quality gates, GitHub branch selector checks, installation package и release pipeline — PASS.
-- Это не live runtime acceptance. Реальная проверка в отдельном disposable Apps Script project остаётся следующим обязательным шагом; production RC8 не использовать.
-- Installer regression test подтверждает передачу нового `SERVER_JS` модуля в `projects.updateContent` и последующий read-back в тестовом harness. Это не доказывает поведение живого Apps Script / Drive.
-- Последний наблюдавшийся успешный install: 29.144 s; update check: 7.426 s. Это единичные runtime measurements, не SLA. Не убирать backup, fingerprint/HEAD guards или post-write verification ради ускорения.
-- Создан focused runtime plan: [GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md). Он дополняет [D-07 runtime acceptance runbook](../04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md).
-- Очередь: Gate 0 (изолированная среда и baseline) → P0 RT-01…RT-05 (read-only check, backup, Preview/NO, install нового+изменённого файла, rollback) → P1 RT-06…RT-12 (fingerprint/HEAD/lock/API/read-back/preservation guards) → P2 UI, retention и повторные performance measurements.
+- Проверяемая ветка: `feature/github-updater-menu-folder`; после документации RT-05 branch HEAD обновлён отдельным docs-коммитом.
+- Выполнен source audit текущего updater flow и CI; критического дефекта, требующего остановки ветки, не обнаружено. CI на исходном проверенном source/test HEAD прошёл; последующие изменения в этой ветке фиксировали runtime evidence и документацию.
+- Live runtime acceptance выполняется на отдельном disposable Apps Script project, не на production RC8.
+- RT-01: PASS с оговоркой — update check вернул `UP_TO_DATE`; независимые before/after fingerprint и sheet aggregates отдельно не представлены.
+- RT-02: PASS — Drive source backup `VERIFIED`, 81 файл, повторное чтение и SHA-256 подтверждены.
+- RT-03: PASS по подтверждённому оператором NO/cancel; в присланном журнале нет write-stage, но отдельного API write-call counter нет.
+- RT-04: PASS WITH EVIDENCE CAVEAT — изменённый и новый `SERVER_JS` установлены, post-write read-back/fingerprint `VERIFIED`; оператор подтвердил выполнение новой probe-функции без ошибки, но не приложил её возвращаемый объект. Независимая сверка побочных состояний не представлена.
+- RT-05: PASS — rollback завершился `ROLLED_BACK_AND_VERIFIED`, `write_performed:true`; 81 файл восстановлен и повторно сверен, текущий `appsscript.json` сохранён, RT-04 new-file probe удалена. Перед откатом создан и проверен protective backup (82 файла; SHA-256 записан в runtime smoke report). Оператор подтвердил, что данные таблицы и deployments не затронуты. Независимое сравнение triggers и прочих Script Properties остаётся открытым evidence item.
+- Подробные логи, timing breakdown и ограничения доказательств: [GitHub Updater runtime smoke test](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+- Следующая очередь: закрыть независимую сверку triggers/Script Properties для RT-05; затем P1 RT-06…RT-12 (fingerprint/HEAD/lock/API/read-back/preservation guards); затем P2 UI, retention и повторные performance measurements.
 - До завершения P0 и применимых P1 runtime evidence статус остаётся **RUNTIME ACCEPTANCE OPEN**. CI PASS не закрывает runtime gate.
 
 ## Git branch model — проверка 30.11.2026
