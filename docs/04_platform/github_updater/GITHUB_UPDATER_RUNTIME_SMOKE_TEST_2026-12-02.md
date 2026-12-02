@@ -8,22 +8,55 @@
 
 ## RT-09 — API write failure (automated harness PASS; live runtime acceptance open)
 
-На коммите `3707ec8af29720de6165b4be663d6a0b51dbb5eb` расширен `tools/run_github_deployment_manager_tests.js`: теперь два сценария проходят через реальный код `di3InstallLatestGitHubReleaseWithConfirmation()` и реальный `di3UpdateAppsScriptProjectContent()`, при этом `UrlFetchApp.fetch` подменён в VM и не обращается к Apps Script API.
+### Изменённый execution path
 
-Проверки:
-- HTTP 500: `UPDATE_RESULT_UNCERTAIN`, `write_performed: "UNKNOWN"`, один вызов API, без retry и post-write read-back; backup ID/URL возвращены, ScriptLock освобождён, показано предупреждение.
-- Transport timeout: тот же неопределённый статус; ровно один fetch, backup сохранён в результате, ScriptLock освобождён.
-- OAuth token failure до fetch: `UPDATE_FAILED_BEFORE_WRITE`, `write_performed: false`, ноль HTTP fetch, backup reference сохранён, ScriptLock освобождён; показано отдельное уведомление, что запись не начиналась.
+- Source: `src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs`
+- Test harness: `tools/run_github_deployment_manager_tests.js`
+- Основной entry point теста: `di3InstallLatestGitHubReleaseWithConfirmation()`.
+- Реальный код `di3UpdateAppsScriptProjectContent()` вызывается из VM; только внешние `ScriptApp.getOAuthToken()` и `UrlFetchApp.fetch()` заменены контролируемыми stub-ами. Ни один запрос к Apps Script API не отправляется.
 
-Для этого уточнён production source-код установщика: ошибки получения OAuth token маркируются как произошедшие до отправки запроса; ошибки после начала `UrlFetchApp.fetch` остаются неопределёнными. Commit source change: `9d102861755aeb161b66fd13c5d0f867531c7d47`.
+Последовательность сквозного теста:
+1. Harness подготавливает подтверждённый Preview, verified backup, тестовый project snapshot и ScriptLock.
+2. Installer проходит pre-write guards и получает ScriptLock.
+3. Installer вызывает API wrapper.
+4. Wrapper либо получает HTTP 500, либо transport exception, либо не может получить OAuth token до fetch.
+5. Installer возвращает классифицированный результат; проверяются backup reference, число fetch/read, уведомление и освобождение lock.
 
-GitHub Actions на exact commit `3707ec8`:
+### Source changes
+
+Commit `9d102861755aeb161b66fd13c5d0f867531c7d47`:
+- Ошибка `ScriptApp.getOAuthToken()` и пустой токен помечаются `di3WritePerformed = false`.
+- Ошибка до отправки запроса возвращает `UPDATE_FAILED_BEFORE_WRITE` и `write_performed: false`.
+- Ошибка после начала вызова `UrlFetchApp.fetch()` сохраняет консервативную классификацию `UPDATE_RESULT_UNCERTAIN` / `write_performed: "UNKNOWN"`.
+- Retry не добавлялся.
+
+Test harness commits:
+- `0f0ba4cef26af670b496592efc926e0bf272a1c2` — три end-to-end сценария.
+- `9c7ead7c38468c08027e2301cf03735fcb5d2031` — диагностическое сообщение при недостижении fetch.
+- `3707ec8af29720de6165b4be663d6a0b51dbb5eb` — получение wrapper из VM global context.
+
+### Runtime test output (GitHub Actions)
+
+На exact commit `3707ec8af29720de6165b4be663d6a0b51dbb5eb` job `branch-selector` завершился success. В логах:
+- `PASS installer end-to-end classifies HTTP 500 as uncertain, preserves backup and releases lock`
+- `PASS installer end-to-end classifies transport timeout as uncertain without retry`
+- `PASS installer marks OAuth token failure as definitely not written`
+- `101 GitHub deployment-manager tests passed.`
+- `15 Git tree preflight fixture tests passed.`
+
+Дополнительные workflow:
 - [GitHub branch selector checks — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46864480063).
 - [Release pipeline checks — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46864480091).
 - [Package Dots Inventory v4 — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46864480234).
 - [Apps Script quality gates — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46864480094).
 
-Статус RT-09: **AUTOMATED HARNESS PASS**. Живой fault-injection в Apps Script намеренно не выполнялся: неопределённый ответ реального `projects.updateContent` может означать, что запись уже применена. Поэтому RT-09 live runtime acceptance остаётся OPEN; не повторять установку при таком исходе до ручной проверки проекта.
+### Проверенные ожидания
+
+- HTTP 500: `UPDATE_RESULT_UNCERTAIN`, `write_performed: "UNKNOWN"`, один fetch, нет retry и post-write read-back; backup ID/URL присутствуют; ScriptLock освобождён; отображается предупреждение о необходимости проверить проект до повторной установки.
+- Transport timeout: тот же неопределённый статус; ровно один fetch; backup reference сохранён; ScriptLock освобождён.
+- OAuth token failure до fetch: `UPDATE_FAILED_BEFORE_WRITE`, `write_performed: false`, ноль fetch; backup reference сохранён; ScriptLock освобождён; отображается отдельное уведомление, что запись не начиналась.
+
+Статус RT-09: **AUTOMATED HARNESS PASS**. Живой fault-injection в Apps Script намеренно не выполнялся: неопределённый ответ реального `projects.updateContent` может означать, что запись уже применена. Поэтому live runtime acceptance остаётся OPEN. При неопределённом результате не повторять установку до проверки текущего содержимого проекта.
 
 ## 1. Цель и границы
 
