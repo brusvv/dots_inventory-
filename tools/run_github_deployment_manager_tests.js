@@ -633,6 +633,8 @@ function configureInstallerHarness(answer, outcome) {
     ...(outcome === "new-file" ? [installFile("NewModule", "SERVER_JS", "function createdByUpdater() { return true; }\\n")] : []),
     files[1]
   ];
+  const realUpdateAppsScriptProjectContent = context.di3UpdateAppsScriptProjectContent;
+  let apiFetchCalls = 0;
   let readCount = 0, updateCalls = 0, alerts = [];
   let lockAcquireCount = 0, lockReleaseCount = 0, lockWaitMs = null;
   let selectedBackupReadCount = 0, selectedBackupMode = "normal";
@@ -664,6 +666,18 @@ function configureInstallerHarness(answer, outcome) {
   context.di3GetGitHubInstallCompatibilityReport = () => ({ status: "READY", issues: [] });
   context.di3UpdateAppsScriptProjectContent = (_scriptId, targetFiles) => {
     updateCalls++;
+    if (["api-http-500", "api-transport-timeout", "oauth-token-failure"].includes(outcome)) {
+      context.ScriptApp = { getOAuthToken: () => {
+        if (outcome === "oauth-token-failure") throw new Error("simulated token failure");
+        return "test-oauth-token";
+      } };
+      context.UrlFetchApp = { fetch: () => {
+        apiFetchCalls++;
+        if (outcome === "api-transport-timeout") throw new Error("simulated socket timeout");
+        return { getResponseCode: () => 500, getContentText: () => '{"error":{"message":"simulated backend failure"}}' };
+      } };
+      return realUpdateAppsScriptProjectContent(_scriptId, targetFiles);
+    }
     if (outcome === "update-uncertain") throw new Error("simulated transport timeout");
     // Model the Apps Script API write so the subsequent getContent read-back
     // observes the exact files submitted to updateContent.
@@ -678,6 +692,7 @@ function configureInstallerHarness(answer, outcome) {
     releaseLock: () => { lockReleaseCount++; }
   }) };
   return { get readCount() { return readCount; }, get updateCalls() { return updateCalls; },
+    get apiFetchCalls() { return apiFetchCalls; },
     get lockAcquireCount() { return lockAcquireCount; }, get lockReleaseCount() { return lockReleaseCount; }, get lockWaitMs() { return lockWaitMs; }, alerts, backup,
     get capturedBackupOptions() { return capturedBackupOptions; }, get capturedBackupSnapshot() { return capturedBackupSnapshot; }, project };
 }
@@ -694,7 +709,7 @@ test("installer NO cancellation preserves verified backup and never calls update
     assert.equal(h.lockAcquireCount, 0);
     assert.equal(h.lockReleaseCount, 0);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -712,7 +727,7 @@ test("installer does not write when the script lock is already held", () => {
     assert.equal(h.alerts[1][0], "GitHub · установка заблокирована");
     assert.match(h.alerts[1][1], /Запись исходников не производилась/);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -729,7 +744,7 @@ test("installer releases script lock after a successful verified install", () =>
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -746,7 +761,7 @@ test("confirmed installer submits and verifies a newly created SERVER_JS module"
     assert.equal(result.verification.file_count, 3);
     assert.equal(result.verification.status, "VERIFIED");
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -762,7 +777,58 @@ test("verified source install reports Script Properties persistence failure sepa
     assert.equal(h.updateCalls, 1);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
+
+test("installer end-to-end classifies HTTP 500 as uncertain, preserves backup and releases lock", () => {
+  const h = configureInstallerHarness("YES", "api-http-500");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "UPDATE_RESULT_UNCERTAIN");
+    assert.equal(result.write_performed, "UNKNOWN");
+    assert.equal(result.backup.file_id, h.backup.file_id);
+    assert.match(result.backup.url, /backup-file-123456/);
+    assert.equal(h.updateCalls, 1);
+    assert.equal(h.apiFetchCalls, 1);
+    assert.equal(h.readCount, 1, "only the pre-write guard read is allowed; no post-write read-back");
+    assert.equal(h.lockReleaseCount, 1);
+    assert.equal(h.alerts.at(-1)[0], "GitHub · результат записи не подтверждён");
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
+
+test("installer end-to-end classifies transport timeout as uncertain without retry", () => {
+  const h = configureInstallerHarness("YES", "api-transport-timeout");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "UPDATE_RESULT_UNCERTAIN");
+    assert.equal(result.write_performed, "UNKNOWN");
+    assert.equal(result.backup.file_id, h.backup.file_id);
+    assert.equal(h.updateCalls, 1);
+    assert.equal(h.apiFetchCalls, 1, "ambiguous transport failure must never be retried");
+    assert.equal(h.readCount, 1);
+    assert.equal(h.lockReleaseCount, 1);
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
+
+test("installer marks OAuth token failure as definitely not written", () => {
+  const h = configureInstallerHarness("YES", "oauth-token-failure");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "UPDATE_FAILED_BEFORE_WRITE");
+    assert.equal(result.write_performed, false);
+    assert.equal(result.backup.file_id, h.backup.file_id);
+    assert.equal(h.updateCalls, 1);
+    assert.equal(h.apiFetchCalls, 0, "OAuth failure occurs before UrlFetchApp.fetch");
+    assert.equal(h.readCount, 1);
+    assert.equal(h.lockReleaseCount, 1);
+    assert.equal(h.alerts.at(-1)[0], "GitHub · запись не начиналась");
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -777,7 +843,7 @@ test("installer releases script lock when update result is uncertain", () => {
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -791,7 +857,7 @@ test("installer releases script lock when post-write read-back is unavailable", 
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -804,7 +870,7 @@ test("installer classifies uncertain update result and does not retry", () => {
     assert.equal(h.updateCalls, 1);
     assert.equal(h.readCount, 1);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -817,7 +883,7 @@ test("installer distinguishes accepted write with unavailable post-write read-ba
     assert.equal(h.updateCalls, 1);
     assert.equal(h.readCount, 2);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -831,7 +897,7 @@ test("installer distinguishes accepted write with mismatched post-write files", 
     assert.equal(h.updateCalls, 1);
     assert.equal(h.readCount, 2);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -894,7 +960,7 @@ test("rollback does not write when the shared script lock is already held", () =
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 0);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -908,14 +974,14 @@ test("rollback releases the shared script lock after verified restore", () => {
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
 test("rollback NO cancellation never calls updateContent", () => {
   const h = configureRollbackHarness("NO", "normal");
   try { const result = vm.runInContext("di3RollbackAppsScriptCodeWithConfirmation()", context); assert.equal(result.status, "CANCELLED"); assert.equal(result.write_performed, false); assert.equal(h.updateCalls, 0); assert.equal(h.readCount, 1); assert.equal(h.lockAcquireCount, 0); assert.equal(h.lockReleaseCount, 0); }
-  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("rollback releases the shared script lock when update result is uncertain", () => {
@@ -928,7 +994,7 @@ test("rollback releases the shared script lock when update result is uncertain",
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -942,26 +1008,26 @@ test("rollback releases the shared script lock when post-write read-back is unav
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
 test("rollback classifies uncertain update and does not retry", () => {
   const h = configureRollbackHarness("YES", "update-uncertain");
   try { const result = vm.runInContext("di3RollbackAppsScriptCodeWithConfirmation()", context); assert.equal(result.status, "ROLLBACK_RESULT_UNCERTAIN"); assert.equal(result.write_performed, "UNKNOWN"); assert.equal(h.updateCalls, 1); assert.equal(h.readCount, 2); }
-  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("rollback distinguishes unavailable post-write verification", () => {
   const h = configureRollbackHarness("YES", "readback-unavailable");
   try { const result = vm.runInContext("di3RollbackAppsScriptCodeWithConfirmation()", context); assert.equal(result.status, "ROLLBACK_VERIFICATION_UNAVAILABLE"); assert.equal(result.write_performed, true); assert.equal(h.updateCalls, 1); assert.equal(h.readCount, 3); }
-  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("rollback distinguishes mismatched post-write file set", () => {
   const h = configureRollbackHarness("YES", "readback-mismatch");
   try { const result = vm.runInContext("di3RollbackAppsScriptCodeWithConfirmation()", context); assert.equal(result.status, "ROLLBACK_VERIFICATION_FAILED"); assert.equal(result.write_performed, true); assert.match(result.error, /отличается от подготовленного/); assert.equal(h.updateCalls, 1); assert.equal(h.readCount, 3); }
-  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("installer final fingerprint guard blocks concurrent project edits and releases lock", () => {
@@ -971,7 +1037,7 @@ test("installer final fingerprint guard blocks concurrent project edits and rele
     assert.equal(h.updateCalls, 0); assert.equal(h.readCount, 1);
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000); assert.equal(h.lockReleaseCount, 1);
-  } finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
+  } finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("rollback final fingerprint guard blocks concurrent project edits and releases lock", () => {
@@ -981,19 +1047,19 @@ test("rollback final fingerprint guard blocks concurrent project edits and relea
     assert.equal(h.updateCalls, 0); assert.equal(h.readCount, 2);
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000); assert.equal(h.lockReleaseCount, 1);
-  } finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
+  } finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("installer rejects Drive backup metadata that differs from verified payload", () => {
   const h = configureInstallerHarness("NO", "metadata-mismatch");
   try { assert.throws(() => vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context), /метаданные Drive source backup не совпадают/i); assert.equal(h.updateCalls, 0); }
-  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("installer rejects source backup moved outside configured backup folder", () => {
   const h = configureInstallerHarness("NO", "wrong-folder");
   try { assert.throws(() => vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context), /находится вне папки резервных копий/); assert.equal(h.updateCalls, 0); }
-  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("rollback reopens the selected backup after YES before updateContent", () => {
@@ -1004,7 +1070,7 @@ test("rollback reopens the selected backup after YES before updateContent", () =
     assert.equal(h.selectedBackupReadCount, 2);
     assert.equal(h.updateCalls, 1);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -1016,7 +1082,7 @@ test("rollback fails closed if selected backup becomes unavailable after YES", (
     assert.equal(h.selectedBackupReadCount, 2);
     assert.equal(h.updateCalls, 0);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
