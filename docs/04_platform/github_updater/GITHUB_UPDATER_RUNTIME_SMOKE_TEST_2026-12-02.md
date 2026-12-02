@@ -3,7 +3,7 @@
 Дата: 2026-12-02  
 Проверяемая ветка: `feature/github-updater-menu-folder`  
 Исходный HEAD аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`  
-Статус: **IN PROGRESS — RT-01…RT-03 PASS; RT-04 PARTIAL PASS**  
+Статус: **IN PROGRESS — RT-01…RT-03 PASS; RT-04 PARTIAL PASS (создание нового файла подтверждено; самостоятельный вызов probe ожидается)**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
 ## 1. Цель и границы
@@ -73,20 +73,20 @@ PASS: `CANCELLED`, ноль `projects.updateContent` calls, project content не
 ### RT-04 — confirmed install: новый и существующий файл
 Выполнять только на disposable project после отдельной проверки Script ID и явного YES.
 
-**Результат 2026-12-02: PARTIAL PASS — изменение существующего файла установлено и проверено; создание нового файла live-тестом не покрыто.** Коммит `36c79f50046f88d388e18626eff06529f72e1466` изменил `47_DI3_GitHubInstallLifecycleProbe.gs` с `D09-PROBE-V2` на `D09-PROBE-V3`. Preview корректно показал 1 changed, 0 added, 56 unchanged; полный target — 81 файл, 30 локальных модулей и 1 non-server file сохранены, удалений 0. Оператор подтвердил YES. Итоговый журнал: `DI3_INSTALL_SUCCESS`, `verification: VERIFIED`, `DI3_INSTALL_TIMING.status: INSTALLED_AND_VERIFIED`, `write_performed:true`, `file_count:81`, `metadata_persisted:true`; `projects.updateContent` — 6.129 s, post-write project read — 1.274 s, fingerprint verify — 117 ms, полный измеренный pipeline — 26.987 s, Apps Script execution — 28.972 s. Backup: `14wXO87FPQUODq-t_1CskovBIEpMD4o4Y`. Установщик сообщил успешное сравнение полного post-write набора с Preview. Однако Preview показал **0 новых файлов**, поэтому требование RT-04 проверить live-создание нового `SERVER_JS` остаётся открытым. Самостоятельный запуск `di3RunGitHubInstallLifecycleProbe()` для чтения значения V3 ещё не представлен; содержание файла было включено в проверку post-write fingerprint, но отдельный вызов probe не зафиксирован.
+**Результат 2026-12-02: PARTIAL PASS — live-установка существующего и создание нового файла подтверждены; отдельный вызов новой probe-функции ещё не представлен.** Первый прогон на коммите `36c79f50046f88d388e18626eff06529f72e1466` изменил `47_DI3_GitHubInstallLifecycleProbe.gs` с `D09-PROBE-V2` на `D09-PROBE-V3`; Preview показал 1 changed, 0 added, а оператор подтвердил YES. Итог: `DI3_INSTALL_SUCCESS`, `verification: VERIFIED`, `write_performed:true`, `file_count:81`, `metadata_persisted:true`; `projects.updateContent` — 6.129 s, post-write read — 1.274 s, fingerprint verify — 117 ms. Backup: `14wXO87FPQUODq-t_1CskovBIEpMD4o4Y`.
 
-- [ ] Подготовить релизный commit, в котором один модуль добавлен, а один существующий модуль изменён; manifest и assets должны соответствовать этому commit.
-- [ ] До запуска записать точный ожидаемый target file set и hashes.
-- [ ] Выполнить Preview и проверить, что новый файл показан как added, изменённый — как changed.
-- [ ] Выполнить install с YES.
-- [ ] Зафиксировать `INSTALLED_AND_VERIFIED`, execution ID, backup ID и timing log.
-- [ ] Независимо прочитать проект после установки и сравнить полный file set (name/type/source) с target.
-- [ ] Проверить, что фактический `appsscript.json`, unmanaged/non-server files и нецелевые настройки сохранены.
-- [ ] Проверить, что spreadsheet data, schema, FIFO/stock, triggers и deployments не изменились; release metadata properties отметить отдельно.
+Второй прогон на коммите `10996c2d84f941273bdd38152e08e16a3e8f5683` проверил добавление нового файла `48_DI3_GitHubInstallNewFileProbe.gs`. Перед YES Preview показал 82 файла в полном наборе, **1 new, 0 changed, 50 unchanged**, 30 локальных модулей и 1 файл другого типа сохранены, удалений 0. Script ID подтверждён оператором как тестовый проект. Установщик завершился за 29.46 s с `DI3_INSTALL_SUCCESS`, `verification: VERIFIED`, `write_performed:true`, `file_count:82`, `metadata_persisted:true`; `projects.updateContent` — 3.032 s, post-write project read — 539 ms, fingerprint verify — 66 ms. Backup: `1mFBfpffjNu-jOvSImW_6_CGHvFKEMNxj`. Retention завершился успешно: scanned 15, eligible 11, trashed 1, protected 4, errors 0, kept 10.
 
-PASS: новый модуль реально появился, существующий изменился на ожидаемый source, полный post-write fingerprint совпал с target; побочных изменений нет.
+Оператор отдельно подтвердил: «файл создался». Это подтверждает live-создание нового `SERVER_JS` и полный post-write fingerprint/read-back на уровне установщика. Самостоятельный запуск `di3RunGitHubInstallNewFileProbe()` с ожидаемым `status: "PROBE_OK"` пока не представлен; поэтому проверка исполняемости и возвращаемого содержимого новой функции остаётся открытой.
 
-Если нет подходящего опубликованного release с новым и изменённым файлом, RT-04 остаётся BLOCKED. Не менять production или вручную подменять release manifest.
+- [x] Подготовить отдельный новый runtime probe и исключить его из production bundle через `runtimeProbeFiles`.
+- [x] Выполнить Preview и убедиться, что новый файл показан как added, изменённых файлов нет.
+- [x] Проверить Script ID тестового проекта и подтвердить установку.
+- [x] Получить `INSTALLED_AND_VERIFIED`, успешный post-write read-back/fingerprint и backup.
+- [ ] Вручную выполнить `di3RunGitHubInstallNewFileProbe()` и сохранить результат `PROBE_OK`.
+- [ ] Сверить triggers, deployments и контрольные агрегаты таблицы с baseline; отдельные независимые before/after evidence пока не представлены.
+
+PASS: новый модуль создан, существующий модуль в предыдущем прогоне изменён на ожидаемый source, полный post-write fingerprint совпал с Preview. Для полного закрытия runtime-проверки нового файла дополнительно требуется успешный самостоятельный вызов probe и подтверждение отсутствия побочных изменений.
 
 ### RT-05 — rollback
 - [ ] Выбрать backup, созданный до RT-04, и проверить тот же Script ID.
@@ -140,12 +140,12 @@ PASS: исходный source восстановлен и read-back fingerprint 
 
 ## 7. Текущая исходная точка (2026-12-02)
 
-- Проверяемый branch HEAD: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`.
+- Проверяемый branch HEAD: `10996c2d84f941273bdd38152e08e16a3e8f5683`.
 - Последний source audit не выявил критического дефекта, требующего остановки ветки.
 - CI для указанного HEAD: Apps Script quality gates, GitHub branch selector checks, installation package и release pipeline — PASS.
 - Regression test на installer подтверждает добавление нового `SERVER_JS` файла через `projects.updateContent` и post-write read-back, но это mock/Node evidence, не live Apps Script acceptance.
 - Измеренный успешный install: 29.144 s; отдельная update check: 7.426 s. Это наблюдения конкретного прогона, не SLA.
-- Runtime acceptance начата 2026-12-02: RT-01 PASS (с оговоркой по отсутствию независимого before/after fingerprint), RT-02 PASS (backup VERIFIED/readback), RT-03 PASS по подтверждённой отмене (в логе нет write-stage), RT-04 PARTIAL PASS (изменение существующего SERVER_JS установлено и post-write VERIFIED; создание нового файла live-тестом не покрыто). RT-05…RT-12 — NOT RUN.
+- Runtime acceptance начата 2026-12-02: RT-01 PASS (с оговоркой по отсутствию независимого before/after fingerprint), RT-02 PASS (backup VERIFIED/readback), RT-03 PASS по подтверждённой отмене (в логе нет write-stage), RT-04 PARTIAL PASS (изменение существующего SERVER_JS и live-создание нового SERVER_JS установлены; оба post-write read-back/fingerprint VERIFIED; самостоятельный вызов новой probe-функции и независимая проверка отсутствия побочных изменений ожидаются). RT-05…RT-12 — NOT RUN.
 
 ## 8. Критерий закрытия
 
