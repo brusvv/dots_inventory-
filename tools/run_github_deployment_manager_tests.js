@@ -1828,6 +1828,16 @@ test("fast branch tree diff compares local Git blob SHA-1 without remote source 
   }
 });
 
+test("manifest builder initializes updater directory before branch-selector detection", () => {
+  const selectorPath = path.join(root, "src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs");
+  const source = fs.readFileSync(selectorPath, "utf8");
+  const builderStart = source.indexOf("function di3BuildGitHubBranchManifestFromSources_");
+  const directoryInit = source.indexOf("var updaterDirectory =", builderStart);
+  const capabilityCheck = source.indexOf("var branchSelectorCapable =", builderStart);
+  assert.ok(builderStart >= 0 && directoryInit > builderStart && capabilityCheck > directoryInit,
+    "updaterDirectory must be initialized before selector capability detection");
+});
+
 test("branch selector capability is detected from the dedicated selector module", () => {
   const sources = {
     "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs": "function deploymentManager() {}",
