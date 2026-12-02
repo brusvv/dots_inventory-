@@ -115,6 +115,13 @@ function di3IsSafeGitHubSourcePath_(sourcePath) {
  * Legacy branches that do not ship the branch-aware updater preserve their
  * updater modules locally; those files must not be counted as remote changes.
  */
+function di3IsGitHubBranchSelectorCapable_(sourceTexts, updaterDirectory, updaterSource) {
+  sourceTexts = sourceTexts || {};
+  var selectorSource = String(sourceTexts[String(updaterDirectory || "") + "43_DI3_GitHubBranchSelector.gs"] || "");
+  return /function\s+di3SelectGitHubSourceBranch\s*\(/.test(selectorSource) ||
+    /function\s+di3SelectGitHubSourceBranch\s*\(/.test(String(updaterSource || ""));
+}
+
 function di3GetGitHubBranchComparableTreeEntries_(treeEntries, branchSelectorCapable) {
   if (!Array.isArray(treeEntries)) throw new Error("Git tree выбранной ветки отсутствует.");
   if (branchSelectorCapable) return treeEntries.slice();
@@ -133,7 +140,7 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
   var updaterManagerPath = typeof sourceTexts[newUpdaterManagerPath] === "string"
     ? newUpdaterManagerPath : legacyUpdaterManagerPath;
   var updaterSource = sourceTexts[updaterManagerPath];
-  var branchSelectorCapable = typeof updaterSource === "string" && /function\s+di3SelectGitHubSourceBranch\s*\(/.test(updaterSource);
+  var branchSelectorCapable = di3IsGitHubBranchSelectorCapable_(sourceTexts, updaterDirectory, updaterSource);
   var updaterDirectory = updaterManagerPath.slice(0, updaterManagerPath.lastIndexOf("/") + 1);
   if (branchSelectorCapable) {
     ["00_DI3_GitHubStartup.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubSourceFingerprint.gs",
@@ -288,6 +295,8 @@ function di3GetGitHubBranchMetadata_(branch) {
     : "src/apps_script/43_DI3_GitHubDeploymentManager.gs";
   var updaterDirectory = updaterManagerPath.slice(0, updaterManagerPath.lastIndexOf("/") + 1);
   var requiredPaths = ["src/apps_script/00_DI3_AppConfig.gs", "src/apps_script/33_DI3_SchemaVersioning.gs", updaterManagerPath];
+  var updaterBranchSelectorPath = updaterDirectory + "43_DI3_GitHubBranchSelector.gs";
+  if (byPath[updaterBranchSelectorPath]) requiredPaths.push(updaterBranchSelectorPath);
   requiredPaths.forEach(function (path) {
     if (!byPath[path]) throw new Error("Ветка не содержит обязательный файл " + path + ".");
   });
@@ -312,7 +321,7 @@ function di3GetGitHubBranchMetadata_(branch) {
     sources[requiredPaths[index]] = source;
   });
   var updaterSource = sources[updaterManagerPath];
-  var branchSelectorCapable = /function\s+di3SelectGitHubSourceBranch\s*\(/.test(updaterSource);
+  var branchSelectorCapable = di3IsGitHubBranchSelectorCapable_(sources, updaterDirectory, updaterSource);
   var updaterMatch = null;
   if (branchSelectorCapable) {
     ["00_DI3_GitHubStartup.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubSourceFingerprint.gs",
