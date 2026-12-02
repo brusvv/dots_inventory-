@@ -110,6 +110,19 @@ function di3IsSafeGitHubSourcePath_(sourcePath) {
   });
 }
 
+/**
+ * Keep the fast update check aligned with the full manifest builder.
+ * Legacy branches that do not ship the branch-aware updater preserve their
+ * updater modules locally; those files must not be counted as remote changes.
+ */
+function di3GetGitHubBranchComparableTreeEntries_(treeEntries, branchSelectorCapable) {
+  if (!Array.isArray(treeEntries)) throw new Error("Git tree выбранной ветки отсутствует.");
+  if (branchSelectorCapable) return treeEntries.slice();
+  return treeEntries.filter(function (entry) {
+    return !/^4[3-6]_DI3_GitHub.*\.gs$/i.test(di3GetGitHubSourceBaseName_(entry.path));
+  });
+}
+
 function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, sourceTexts) {
   branch = di3ValidateGitHubBranchName_(branch);
   commit = String(commit || "").toLowerCase();
@@ -313,9 +326,11 @@ function di3GetGitHubBranchMetadata_(branch) {
   var timezoneMatch = sources[requiredPaths[0]].match(/^\s*var\s+DI3_APP_CONFIG\s*=\s*Object\.freeze\s*\(\s*\{\s*TIME_ZONE\s*:\s*["']([^"']+)["']/m);
   var schemaMatch = sources[requiredPaths[1]].match(/^\s*var\s+DI3_SCHEMA_VERSION\s*=\s*([0-9]+)\s*;/m);
   if (!timezoneMatch || !schemaMatch) throw new Error("Ветка не содержит достоверные DI3_APP_CONFIG.TIME_ZONE и DI3_SCHEMA_VERSION.");
+  var comparableEntries = di3GetGitHubBranchComparableTreeEntries_(entries, branchSelectorCapable);
   return { status: "READY", branch: branch, commit: commit, target_schema_version: Number(schemaMatch[1]),
     application_time_zone: timezoneMatch[1], updater_version: updaterVersion, updater_compatibility: updaterCompatibility,
-    metadata_file_count: requiredPaths.length, tree_file_count: entries.length, tree_entries: entries };
+    metadata_file_count: requiredPaths.length, tree_file_count: entries.length,
+    comparable_file_count: comparableEntries.length, tree_entries: comparableEntries };
 }
 
 function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
