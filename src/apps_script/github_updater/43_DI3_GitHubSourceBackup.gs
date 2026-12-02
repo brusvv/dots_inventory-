@@ -214,6 +214,8 @@ function di3MarkSourceBackupInstallSucceeded(backup) {
 
 /** Keep only the newest N verified successful-install snapshots for this Script ID. */
 function di3PruneSuccessfulInstallSourceBackups() {
+  var retentionStartedAt = Date.now();
+  var retentionTimings = {};
   var config = di3GetGitHubDeploymentConfig();
   var policy = config.source_backup_retention;
   var report = { status: "SKIPPED", enabled: policy.enabled, keep_last: policy.keep_last, scanned: 0, eligible: 0, trashed: 0, protected: 0, errors: [] };
@@ -223,6 +225,7 @@ function di3PruneSuccessfulInstallSourceBackups() {
   var eligible = [];
   var prefix = "DI3_APPS_SCRIPT_SOURCE_BACKUP_V1:";
   var scriptId = String(ScriptApp.getScriptId() || "");
+  var scanStartedAt = Date.now();
   while (files.hasNext()) {
     var file = files.next(); report.scanned++;
     try {
@@ -239,12 +242,19 @@ function di3PruneSuccessfulInstallSourceBackups() {
       report.errors.push({ file_id: String(file.getId()), error: error.message || String(error) });
     }
   }
+  retentionTimings.folder_scan_and_metadata_ms = Date.now() - scanStartedAt;
+  var sortStartedAt = Date.now();
   eligible.sort(function(a,b){ return b.created-a.created || b.id.localeCompare(a.id); });
+  retentionTimings.sort_ms = Date.now() - sortStartedAt;
   report.eligible = eligible.length;
+  var trashStartedAt = Date.now();
   eligible.slice(policy.keep_last).forEach(function(item){
     try { item.file.setTrashed(true); report.trashed++; }
     catch(error){ report.errors.push({file_id:item.id,error:error.message||String(error)}); }
   });
+  retentionTimings.trash_ms = Date.now() - trashStartedAt;
+  retentionTimings.total_ms = Date.now() - retentionStartedAt;
+  report.timings_ms = retentionTimings;
   report.status = report.errors.length ? "COMPLETED_WITH_ERRORS" : "COMPLETED";
   report.kept = Math.min(eligible.length, policy.keep_last);
   try { Logger.log("DI3_SOURCE_BACKUP_RETENTION " + JSON.stringify(report)); } catch(ignoreLog) {}

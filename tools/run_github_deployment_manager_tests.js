@@ -6,6 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
 const root = path.resolve(__dirname, "..");
+const loggerEntries = [];
 const runtimeState = {
   workbook_schema_version: 4,
   config_time_zone: "Europe/Moscow",
@@ -14,7 +15,7 @@ const runtimeState = {
 };
 const context = vm.createContext({
   console, Date, JSON, Math, Number, String, Object, Array, RegExp, Error, isNaN,
-  parseInt, parseFloat, Utilities: {
+  parseInt, parseFloat, Logger: { log: message => loggerEntries.push(String(message)) }, Utilities: {
     DigestAlgorithm: { SHA_256: "SHA-256", SHA_1: "SHA-1" },
     Charset: { UTF_8: "UTF-8" },
     computeDigest: (algorithm, value) => Array.from(crypto.createHash(algorithm === "SHA-1" ? "sha1" : "sha256").update(String(value), "utf8").digest()).map((b) => b > 127 ? b - 256 : b),
@@ -35,6 +36,11 @@ const startupSource = fs.readFileSync(path.join(root, "src/apps_script/github_up
 vm.runInContext(startupSource, context, { filename: "00_DI3_GitHubStartup.gs", timeout: 5000 });
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log("PASS " + name); }
+test("calculates installer unattributed time without subtracting the total from itself", () => {
+  const timings = { preview: 100, backup_create_and_self_verify: 30, preview_detail: { total: 80 }, total_before_release: 200 };
+  assert.equal(vm.runInContext("di3CalculateInstallUnattributedMs_(200, " + JSON.stringify(timings) + ")", context), 70);
+  assert.equal(vm.runInContext("di3CalculateInstallUnattributedMs_(100, { preview: 120 })", context), 0);
+});
 function validManifest() {
   const code = "function alpha() { return 1; }\n";
   const hash = crypto.createHash("sha256").update(code).digest("hex");
@@ -1606,6 +1612,11 @@ test("parallel raw-source fetches are bounded to batches of 25 and preserve requ
     assert.equal(responses.length, 61);
     assert.equal(responses[0].url, requests[0].url);
     assert.equal(responses[60].url, requests[60].url);
+    const timingRecords = loggerEntries.filter(line => line.startsWith("DI3_GITHUB_FETCH_BATCH_TIMING ")).slice(-3)
+      .map(line => JSON.parse(line.slice("DI3_GITHUB_FETCH_BATCH_TIMING ".length)));
+    assert.deepEqual(timingRecords.map(item => item.request_count), [25, 25, 11]);
+    assert.deepEqual(timingRecords.map(item => item.batch_index), [1, 2, 3]);
+    assert.ok(timingRecords.every(item => item.fetch_elapsed_ms >= 0 && item.response_count === item.request_count));
   } finally {
     delete context.UrlFetchApp;
   }

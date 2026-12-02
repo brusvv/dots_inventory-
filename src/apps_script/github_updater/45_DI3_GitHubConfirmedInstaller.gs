@@ -8,6 +8,15 @@
  */
 var DI3_GITHUB_INSTALL_FORMAT = "dots-inventory-confirmed-install/v1";
 
+function di3CalculateInstallUnattributedMs_(totalMs, stageTimings) {
+  var accountedMs = Object.keys(stageTimings || {}).reduce(function (sum, key) {
+    if (key === "preview_detail" || key === "total_before_release" || key === "unattributed_ms") return sum;
+    var value = Number(stageTimings[key]);
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
+  return Math.max(0, (Number(totalMs) || 0) - accountedMs);
+}
+
 function di3VerifyInstallBackupMatches_(envelope, expectedScriptId, expectedFingerprint) {
   var verified = di3VerifyAppsScriptSourceBackupEnvelope(envelope);
   if (String(verified.script_id) !== String(expectedScriptId)) {
@@ -21,17 +30,27 @@ function di3VerifyInstallBackupMatches_(envelope, expectedScriptId, expectedFing
 }
 
 function di3ReadAndVerifyInstallBackup(backup, expectedScriptId, expectedFingerprint) {
+  var backupVerifyStartedAt = Date.now();
+  var backupVerifyTimings = {};
+  var backupVerifyStageStartedAt = Date.now();
   if (!backup || backup.status !== "VERIFIED" || !backup.file_id) {
     throw new Error("Установка заблокирована: резервная копия Apps Script не подтверждена.");
   }
   var file;
   try { file = DriveApp.getFileById(String(backup.file_id)); }
   catch (error) { throw new Error("Не удалось повторно открыть source backup в Drive: " + (error.message || String(error))); }
+  backupVerifyTimings.drive_open_ms = Date.now() - backupVerifyStageStartedAt;
+  backupVerifyStageStartedAt = Date.now();
   var text = file.getBlob().getDataAsString("UTF-8");
+  backupVerifyTimings.drive_read_ms = Date.now() - backupVerifyStageStartedAt;
+  backupVerifyStageStartedAt = Date.now();
   var envelope;
   try { envelope = JSON.parse(text); }
   catch (error) { throw new Error("Source backup в Drive содержит некорректный JSON; установка заблокирована."); }
+  backupVerifyTimings.json_parse_ms = Date.now() - backupVerifyStageStartedAt;
+  backupVerifyStageStartedAt = Date.now();
   var verified = di3VerifyInstallBackupMatches_(envelope, expectedScriptId, expectedFingerprint);
+  backupVerifyTimings.payload_and_file_integrity_ms = Date.now() - backupVerifyStageStartedAt;
   var config = di3GetGitHubDeploymentConfig();
   var fileName = String(file.getName() || "");
   if (fileName !== String(backup.file_name || "") || fileName.indexOf(config.source_backup_prefix) !== 0) {
@@ -49,6 +68,7 @@ function di3ReadAndVerifyInstallBackup(backup, expectedScriptId, expectedFingerp
       Number(metadata.file_count) !== verified.file_count || metadata.payload_sha256 !== envelope.payload_sha256) {
     throw new Error("Метаданные Drive source backup не совпадают с проверенным содержимым проекта; установка заблокирована.");
   }
+  backupVerifyStageStartedAt = Date.now();
   var parents = file.getParents();
   var expectedFolderId = di3GetBackupFolder().getId();
   var inExpectedFolder = false;
@@ -56,6 +76,11 @@ function di3ReadAndVerifyInstallBackup(backup, expectedScriptId, expectedFingerp
     if (String(parents.next().getId()) === String(expectedFolderId)) inExpectedFolder = true;
   }
   if (!inExpectedFolder) throw new Error("Source backup находится вне папки резервных копий Dots Inventory; установка заблокирована.");
+  backupVerifyTimings.metadata_and_folder_check_ms = Date.now() - backupVerifyStageStartedAt;
+  backupVerifyTimings.total_ms = Date.now() - backupVerifyStartedAt;
+  backupVerifyTimings.file_count = verified.file_count;
+  backupVerifyTimings.payload_bytes = Utilities.newBlob(text).getBytes().length;
+  try { Logger.log("DI3_INSTALL_BACKUP_REVERIFY_TIMING " + JSON.stringify(backupVerifyTimings)); } catch (ignoreBackupVerifyLog) {}
   return { file_id: backup.file_id, file_name: fileName, url: file.getUrl(), verification: verified };
 }
 
@@ -83,13 +108,20 @@ function di3UpdateAppsScriptProjectContent(scriptId, files) {
     emptyTokenError.di3WritePerformed = false;
     throw emptyTokenError;
   }
+  var writeTimings = {};
+  var writeStartedAt = Date.now();
+  var writeStageStartedAt = Date.now();
+  var payload = JSON.stringify({ files: files });
+  writeTimings.payload_serialization_ms = Date.now() - writeStageStartedAt;
+  writeTimings.payload_bytes = Utilities.newBlob(payload).getBytes().length;
+  writeStageStartedAt = Date.now();
   var url = "https://script.googleapis.com/v1/projects/" + encodeURIComponent(scriptId) + "/content";
   var response;
   try {
     response = UrlFetchApp.fetch(url, {
       method: "put",
       contentType: "application/json",
-      payload: JSON.stringify({ files: files }),
+      payload: payload,
       headers: { Authorization: "Bearer " + token, Accept: "application/json" },
       muteHttpExceptions: true,
       // Never forward the OAuth bearer token through an automatic redirect.
@@ -99,14 +131,21 @@ function di3UpdateAppsScriptProjectContent(scriptId, files) {
     throw new Error("Вызов Apps Script API projects.updateContent завершился ошибкой. Source backup сохранён. " +
       (error.message || String(error)));
   }
+  writeTimings.http_request_ms = Date.now() - writeStageStartedAt;
+  writeStageStartedAt = Date.now();
   var code = Number(response.getResponseCode());
   var body = String(response.getContentText() || "");
   if (code !== 200) {
     throw new Error("Apps Script API projects.updateContent вернул HTTP " + code +
       ". Source backup сохранён; проверь проект перед повторной попыткой. Ответ: " + body.slice(0, 700));
   }
-  try { return JSON.parse(body); }
-  catch (error) { throw new Error("projects.updateContent вернул HTTP 200, но некорректный JSON. Source backup сохранён; требуется ручная проверка."); }
+  try {
+    var parsedResponse = JSON.parse(body);
+    writeTimings.response_parse_ms = Date.now() - writeStageStartedAt;
+    writeTimings.total_ms = Date.now() - writeStartedAt;
+    try { Logger.log("DI3_APPS_SCRIPT_UPDATE_CONTENT_TIMING " + JSON.stringify(writeTimings)); } catch (ignoreWriteTimingLog) {}
+    return parsedResponse;
+  } catch (error) { throw new Error("projects.updateContent вернул HTTP 200, но некорректный JSON. Source backup сохранён; требуется ручная проверка."); }
 }
 
 function di3InstallLatestGitHubReleaseWithConfirmation() {
@@ -376,10 +415,7 @@ function di3InstallLatestGitHubReleaseWithConfirmation() {
     }));
   } catch (ignoreSuccessLog) {}
   timings.total_before_release = Date.now() - installStartedAt;
-  timings.unattributed_ms = Math.max(0, timings.total_before_release -
-    Object.keys(timings).reduce(function (sum, key) {
-      return key === "preview_detail" ? sum : sum + (Number(timings[key]) || 0);
-    }, 0));
+  timings.unattributed_ms = di3CalculateInstallUnattributedMs_(timings.total_before_release, timings);
   result.timings_ms = timings;
   try { Logger.log("DI3_INSTALL_TIMING " + JSON.stringify({ status: result.status, write_performed: result.write_performed, timings_ms: timings })); } catch (ignoreFinalTimingLog) {}
   return result;

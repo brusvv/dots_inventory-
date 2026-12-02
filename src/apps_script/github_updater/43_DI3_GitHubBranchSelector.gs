@@ -142,6 +142,7 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
   if (!sourceFiles.length || sourceFiles.length > 200) throw new Error("В выбранной ветке нет допустимого набора Apps Script .gs файлов (1–200).");
   sourceFiles.sort(function (a, b) { return a.path < b.path ? -1 : (a.path > b.path ? 1 : 0); });
   var files = [], seen = {};
+  var integrityTimings = { byte_size_ms: 0, git_blob_sha1_ms: 0, sha256_ms: 0, file_count: 0 };
   sourceFiles.forEach(function (entry) {
     var relativePath = String(entry.path).slice("src/apps_script/".length);
     var name = di3GetGitHubSourceBaseName_(entry.path);
@@ -154,16 +155,25 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
     seen[key] = true;
     if (typeof sourceTexts[entry.path] !== "string") throw new Error("Не удалось получить исходник " + entry.path);
     var source = sourceTexts[entry.path];
+    var integrityStageStartedAt = Date.now();
     var size = Utilities.newBlob(source).getBytes().length;
+    integrityTimings.byte_size_ms += Date.now() - integrityStageStartedAt;
     if (Number(entry.size) !== size) throw new Error("Размер исходника не совпадает с Git tree: " + name);
-    if (!/^[0-9a-f]{40}$/i.test(String(entry.sha || "")) ||
-        di3GitBlobSha1Hex_(source).toLowerCase() !== String(entry.sha).toLowerCase()) {
+    integrityStageStartedAt = Date.now();
+    var gitBlobSha1 = di3GitBlobSha1Hex_(source).toLowerCase();
+    integrityTimings.git_blob_sha1_ms += Date.now() - integrityStageStartedAt;
+    if (!/^[0-9a-f]{40}$/i.test(String(entry.sha || "")) || gitBlobSha1 !== String(entry.sha).toLowerCase()) {
       throw new Error("Git blob SHA-1 исходника не совпадает с выбранным commit: " + name);
     }
+    integrityStageStartedAt = Date.now();
+    var sourceSha256 = di3GetGitHubSha256Hex(source);
+    integrityTimings.sha256_ms += Date.now() - integrityStageStartedAt;
+    integrityTimings.file_count++;
     files.push({ name: name, type: "SERVER_JS", source_path: entry.path,
       raw_url: "https://raw.githubusercontent.com/" + di3GetGitHubDeploymentConfig().repository + "/" + commit + "/src/apps_script/" + di3EncodeGitHubSourcePath_(relativePath),
-      size_bytes: size, sha256: di3GetGitHubSha256Hex(source) });
+      size_bytes: size, sha256: sourceSha256 });
   });
+  try { Logger.log("DI3_GITHUB_SOURCE_INTEGRITY_TIMING " + JSON.stringify(integrityTimings)); } catch (ignoreIntegrityTimingLog) {}
   var configSource = sourceTexts["src/apps_script/00_DI3_AppConfig.gs"] || "";
   var schemaSource = sourceTexts["src/apps_script/33_DI3_SchemaVersioning.gs"] || "";
   var timezoneMatch = configSource.match(/^\s*var\s+DI3_APP_CONFIG\s*=\s*Object\.freeze\s*\(\s*\{\s*TIME_ZONE\s*:\s*["']([^"']+)["']/m);

@@ -214,8 +214,10 @@ function di3PrepareGitHubInstallPreview(options) {
   }
   var projectReadStartedAt = Date.now();
   var project = di3GetAppsScriptProjectContent();
+  var projectReadMs = Date.now() - projectReadStartedAt;
+  var compatibilityStartedAt = Date.now();
   var compatibility = di3GetGitHubInstallCompatibilityReport(releaseResult.manifest, project.content.files);
-  var projectReadAndCompatibilityMs = Date.now() - projectReadStartedAt;
+  var compatibilityMs = Date.now() - compatibilityStartedAt;
   if (compatibility.status !== "READY") throw new Error("Установка GitHub-релиза заблокирована проверкой совместимости:\n• " + compatibility.issues.join("\n• "));
   var downloaded = [], totalBytes = 0;
   var sourceDownloadStartedAt = Date.now();
@@ -241,12 +243,17 @@ function di3PrepareGitHubInstallPreview(options) {
   // Reuse the exact project snapshot used for compatibility/diff; installer performs a fresh final guard before write.
   preview.source_project_snapshot = project;
   preview.compatibility = compatibility;
+  var fingerprintStartedAt = Date.now();
   preview.source_project_fingerprint = di3AppsScriptFilesFingerprint(project.content.files);
+  var projectFingerprintMs = Date.now() - fingerprintStartedAt;
   preview.timings_ms = {
     release_resolution: releaseResolutionMs,
-    project_read_and_compatibility: projectReadAndCompatibilityMs,
+    project_read: projectReadMs,
+    compatibility: compatibilityMs,
     source_download: sourceDownloadMs,
+    source_download_mode: Array.isArray(releaseResult.source_files) ? "branch_manifest_reuse" : "release_fetch",
     preview_build: previewBuildMs,
+    project_fingerprint: projectFingerprintMs,
     total: Date.now() - previewStartedAt
   };
   var lines = [

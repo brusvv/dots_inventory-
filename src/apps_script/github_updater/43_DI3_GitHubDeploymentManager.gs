@@ -160,14 +160,28 @@ function di3FetchGitHubRawBatch_(requests) {
   // Keep concurrency bounded; Apps Script still overlaps network I/O within
   // each batch without creating one oversized 200-request burst.
   var batchSize = 25;
+  var batchCount = Math.ceil(requests.length / batchSize);
   for (var offset = 0; offset < requests.length; offset += batchSize) {
     var batch = requests.slice(offset, offset + batchSize);
-    var result = typeof UrlFetchApp.fetchAll === "function"
+    var batchStartedAt = Date.now();
+    var usedFetchAll = typeof UrlFetchApp.fetchAll === "function";
+    var result = usedFetchAll
       ? UrlFetchApp.fetchAll(batch)
       : batch.map(function (request) { return UrlFetchApp.fetch(request.url, request); });
+    var fetchElapsedMs = Date.now() - batchStartedAt;
     if (!Array.isArray(result) || result.length !== batch.length) {
       throw new Error("HTTP batch вернул неполный набор ответов.");
     }
+    try {
+      Logger.log("DI3_GITHUB_FETCH_BATCH_TIMING " + JSON.stringify({
+        batch_index: Math.floor(offset / batchSize) + 1,
+        batch_count: batchCount,
+        request_count: batch.length,
+        response_count: result.length,
+        transport: usedFetchAll ? "fetchAll" : "sequential_fallback",
+        fetch_elapsed_ms: fetchElapsedMs
+      }));
+    } catch (ignoreBatchTimingLog) {}
     Array.prototype.push.apply(responses, result);
   }
   return responses;
@@ -380,13 +394,19 @@ function di3GetLatestGitHubReleaseManifest_() {
     manifest: manifest, validation: validation };
 }
 function di3GetAppsScriptProjectContent_() {
+  var apiStartedAt = Date.now();
+  var apiTimings = {};
+  var apiStageStartedAt = Date.now();
   var scriptId = "";
   try { scriptId = String(ScriptApp.getScriptId() || "").trim(); }
   catch (error) { throw new Error("Не удалось получить Script ID текущего проекта Apps Script: " + (error.message || String(error))); }
   if (!scriptId) throw new Error("Apps Script API: текущий Script ID пуст.");
+  apiTimings.script_id_ms = Date.now() - apiStageStartedAt;
+  apiStageStartedAt = Date.now();
   var token = "";
   try { token = ScriptApp.getOAuthToken(); }
   catch (error) { throw new Error("Не удалось получить OAuth token. Проверь авторизацию Apps Script API и scope script.projects. " + (error.message || String(error))); }
+  apiTimings.oauth_token_ms = Date.now() - apiStageStartedAt;
   var url = "https://script.googleapis.com/v1/projects/" + encodeURIComponent(scriptId) + "/content";
   var response;
   try {
@@ -401,6 +421,8 @@ function di3GetAppsScriptProjectContent_() {
     throw new Error("Не удалось вызвать Apps Script API. Включи Google Apps Script API и проверь scopes script.projects и script.external_request. " +
       (error.message || String(error)));
   }
+  apiTimings.http_request_ms = Date.now() - apiStageStartedAt;
+  apiStageStartedAt = Date.now();
   var code = Number(response.getResponseCode());
   var text = String(response.getContentText() || "");
   if (code !== 200) {
@@ -423,6 +445,13 @@ function di3GetAppsScriptProjectContent_() {
   if (!hasManifest) {
     throw new Error("Apps Script API не вернул appsscript.json. Неполное содержимое проекта нельзя сравнивать или резервировать.");
   }
+  apiTimings.response_parse_and_validation_ms = Date.now() - apiStageStartedAt;
+  apiTimings.total_ms = Date.now() - apiStartedAt;
+  apiTimings.file_count = content.files.length;
+  apiTimings.source_bytes = content.files.reduce(function (sum, file) {
+    return sum + Utilities.newBlob(String(file.source == null ? "" : file.source)).getBytes().length;
+  }, 0);
+  try { Logger.log("DI3_APPS_SCRIPT_GET_CONTENT_TIMING " + JSON.stringify(apiTimings)); } catch (ignoreApiTimingLog) {}
   return { script_id: scriptId, content: content };
 }
 
