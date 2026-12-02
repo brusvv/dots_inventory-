@@ -593,6 +593,7 @@ function configureInstallerHarness(answer, outcome) {
   };
   const targetFiles = [
     installFile("Code", "SERVER_JS", "function released() {}\n"),
+    ...(outcome === "new-file" ? [installFile("NewModule", "SERVER_JS", "function createdByUpdater() { return true; }\\n")] : []),
     files[1]
   ];
   let readCount = 0, updateCalls = 0, alerts = [];
@@ -603,7 +604,7 @@ function configureInstallerHarness(answer, outcome) {
     status: "PREVIEW_READY", summary: { removed: 0, target_file_count: 2, added: 0, changed: 1, unchanged: 1, preserved_unmanaged: 0, preserved_non_server: 1 },
     project_id: "script-123", source_project_fingerprint: fingerprint, source_project_snapshot: project,
     release_channel: "stable", release_tag: "dots-inventory-v4.0.0", commit: "a".repeat(40),
-    diff: { added: [], changed: ["Code.gs"] }, target_files: targetFiles,
+    diff: { added: outcome === "new-file" ? ["NewModule.gs"] : [], changed: ["Code.gs"] }, target_files: targetFiles,
     target_schema_version: 4, target_time_zone: "Europe/Moscow"
   });
   context.di3GetAppsScriptProjectContent = () => {
@@ -690,6 +691,23 @@ test("installer releases script lock after a successful verified install", () =>
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
+  }
+});
+
+test("confirmed installer submits and verifies a newly created SERVER_JS module", () => {
+  const h = configureInstallerHarness("YES", "new-file");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "INSTALLED_AND_VERIFIED");
+    assert.equal(result.write_performed, true);
+    assert.equal(h.updateCalls, 1);
+    const created = h.project.content.files.find(file => file.name === "NewModule" && file.type === "SERVER_JS");
+    assert.ok(created, "new module must be included in the complete projects.updateContent payload");
+    assert.match(created.source, /createdByUpdater/);
+    assert.equal(result.verification.file_count, 3);
+    assert.equal(result.verification.status, "VERIFIED");
   } finally {
     for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService"]) delete context[key];
   }
