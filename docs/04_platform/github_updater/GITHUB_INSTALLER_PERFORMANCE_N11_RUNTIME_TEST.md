@@ -1,46 +1,152 @@
-# Installer performance and N11 runtime acceptance
+# GitHub Updater — performance audit plan and N11 runtime evidence
 
-This document records source-level updater performance changes and points to the runtime acceptance procedures present in this feature branch:
+**Updated:** 2026-12-02  
+**Working branch:** `feature/github-updater-menu-folder`  
+**Scope:** measurement and safe optimization of the GitHub Updater; this document does not authorize production changes.
 
-- [D-09 branch-selector acceptance](GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md)
+This file keeps its historical path so existing links continue to work. N11 lock-contention acceptance and the separate performance audit are related but distinct work items.
+
+## 1. Current implementation baseline (source review)
+
+Reviewed current source modules under `src/apps_script/github_updater/`:
+
+- `43_DI3_GitHubBranchSelector.gs`
+- `43_DI3_GitHubDeploymentManager.gs`
+- `43_DI3_GitHubSourceBackup.gs`
+- `44_DI3_GitHubInstallPreview.gs`
+- `45_DI3_GitHubConfirmedInstaller.gs`
+- `46_DI3_GitHubCodeRollback.gs`
+- `43_DI3_GitHubSourceFingerprint.gs`
+
+### Already implemented — do not reimplement without evidence
+
+1. **Bounded parallel source download.** Preview uses `UrlFetchApp.fetchAll()` in batches (default 20, hard maximum 25); the Deployment Manager raw-source helper also caps batches at 25. A sequential fallback is retained where `fetchAll` is unavailable.
+2. **Immutable source identity and integrity.** Branch source is pinned to a resolved commit. Git tree/blob identity, byte size and SHA-256 are checked. Preview revalidates the downloaded content against manifest size/SHA-256. These checks are security/correctness controls, not disposable performance overhead.
+3. **Snapshot reuse.** Preview retains the Apps Script project snapshot/fingerprint used to build the diff. The confirmed installer reuses that snapshot for the backup/baseline rather than issuing a duplicate project read solely to reconstruct it.
+4. **Mandatory final guards.** After explicit YES, the installer still reads the project again, verifies project identity/fingerprint and selected branch HEAD, then calls `projects.updateContent`. Post-write read-back and full fingerprint verification remain mandatory.
+5. **Backup integrity.** Backup creation hashes the file sources and serialized payload. Immediate Drive read-back verifies the serialized payload digest and key metadata. After confirmation, the installer reopens the backup and performs full per-file SHA-256/size verification before writing. Do not remove or weaken this second verification.
+6. **Timing instrumentation.** Source exposes `DI3_INSTALL_TIMING` and `DI3_SOURCE_BACKUP_TIMING` stage logs. The audit must use these actual events and identify any unattributed interval.
+
+### Initial hypotheses to measure, not assumed defects
+
+- GitHub raw-source transfer and Apps Script `fetchAll` batch latency.
+- Time spent calculating Git blob SHA-1, SHA-256 and byte sizes, including repeated verification passes.
+- Project `getContent` latency and full fingerprint calculation.
+- Backup envelope construction/serialization, Drive create, immediate read-back and post-confirmation reopen/full verification.
+- `projects.updateContent` and post-write `getContent`.
+- Backup-folder inventory/retention scan as the folder grows.
+- Repeated `PropertiesService` reads and array scans / `.some()` lookups. With roughly 58 source files, treat these as low-priority until profiling demonstrates a material cost.
+
+## 2. Existing timing evidence — historical, not a fresh baseline
+
+The following measurements are preserved as observations from different runs. They are **not directly comparable** and must not be combined into one synthetic total.
+
+| Run / stage | Recorded time | Interpretation |
+|---|---:|---|
+| 2026-12-01 successful install, total | 28.037 s | Historical full install |
+| 2026-12-01 `total_before_release` | 25.906 s | Stage sum did not reconcile; unattributed time remained |
+| Preview | 6.615 s | Historical stage |
+| Backup create + self-verify | 4.912 s | Historical stage |
+| Backup reopen + verify | 1.626 s | Historical stage |
+| Final project read | 0.842 s | Historical stage |
+| Branch HEAD guard | 0.536 s | Historical stage |
+| `projects.updateContent` | 3.771 s | Historical stage |
+| Post-write read-back | 0.707 s | Historical stage |
+| 2026-12-02 RT-01 update check | 10.931 s Apps Script execution | Internal total 9.666 s included 5.432 s result-dialog wait; not a pure backend duration |
+| 2026-12-02 RT-02 backup | 3.615 s internal backup timing | 81 files; verified read-back |
+| 2026-12-02 RT-03 Preview | 5.269 s | Preview-only scenario |
+| 2026-12-02 RT-03 backup create / reopen | 3.591 s / 1.147 s | Cancelled-install path; not a successful write |
+
+The 2026-12-01 run also recorded compatibility 0.224 s and metadata/retention/success-dialog instrumentation was subsequently expanded. The old stage sum did not reconcile with `total_before_release`; the newer `unattributed_ms` must be included in future reports.
+
+A prior report described approximately 58 remote files taking around 7 seconds. Treat that as a historical operator observation until the exact run, file count, byte count, batch count and timing events are captured again.
+
+## 3. N11 runtime acceptance — separate open item
+
+- N11-A: controlled installer lock contention returned `LOCK_NOT_ACQUIRED`, `write_performed:false`; independent before/after project fingerprint remains pending.
+- N11-B: controlled rollback lock contention returned `LOCK_NOT_ACQUIRED`, `write_performed:false`; independent before/after project fingerprint remains pending.
+- N11-C: post-holder ScriptLock availability probe passed.
+- Overall N11: **PARTIAL / NOT CLOSED** until A/B fingerprints and temporary-helper cleanup inventory are recorded.
+
+Do not remove the temporary N11 helper until the evidence and cleanup record are complete. See [GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md](GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md).
+
+## 4. Performance audit procedure
+
+### Phase A — freeze the baseline
+
+- [ ] Confirm the exact branch HEAD and source module SHAs; record the Apps Script source version installed in the disposable test project.
+- [ ] Use a restored disposable workbook and a separate bound Apps Script Script ID. Never use production RC8, production Apps Script or production business data.
+- [ ] Record source manifest/commit, remote file count, local file count, unmanaged file count, total source bytes, backup file count and backup-folder size.
+- [ ] Capture initial project fingerprint, file inventory, `appsscript.json`, timezone, trigger/deployment inventory and Script Properties key names only (never secret values).
+- [ ] Confirm a verified backup and a dedicated test Drive folder before any write test.
+- [ ] Capture at least five comparable read-only runs for update check, Preview, project read/fingerprint and backup read/verification where safe. Record median, min/max and variability.
+- [ ] Capture confirmed-install timings only on a disposable project with explicit operator approval; restore the same baseline between trials. Keep human confirmation wait separate from backend time.
+
+### Phase B — collect stage-level measurements
+
+| Stage | Required measurements |
+|---|---|
+| GitHub resolution | API calls, branch/commit resolution, Git tree request, pagination count, elapsed time |
+| Source download | file count, total bytes, batch size/count, `fetchAll` elapsed time per batch, sequential fallback use, HTTP failures |
+| Source integrity | Git blob SHA-1 time, SHA-256 time, byte-size checks, manifest construction time |
+| Apps Script read | `projects.getContent` elapsed time, file count/bytes, response size |
+| Preview build | compatibility, manifest mapping, target-file indexing, diff construction, fingerprint time |
+| Backup build | per-file hash time, envelope construction, JSON serialization/preflight, payload bytes |
+| Drive backup | create elapsed time, immediate read-back elapsed time, payload digest verification, metadata/Properties persistence |
+| Pre-write revalidation | backup reopen/read time, envelope/metadata checks, per-file SHA-256 and size verification |
+| Final guards | final `getContent`, project fingerprint, branch HEAD check, ScriptLock wait/acquire |
+| Install write | `projects.updateContent` elapsed time and returned status |
+| Post-write verification | post-write `getContent`, file inventory, fingerprint compare |
+| Retention | folder scan time, number of Drive files inspected, metadata reads, protected/error counts, trash operations |
+| End-to-end | total wall time, total backend time, dialog wait, and `unattributed_ms` reconciled separately |
+
+Do not double-count nested Preview stages in the top-level total. Preserve raw timing events, not just rounded summaries.
+
+### Phase C — controlled comparisons
+
+- [ ] Compare fetch batch sizes 10, 15, 20 and 25 on the same immutable commit and equivalent test environment. Do not exceed the current hard cap of 25.
+- [ ] Separate transfer time from hashing/byte-size validation time; keep all integrity checks enabled.
+- [ ] Compare Preview with different source file counts and byte sizes, not only file count.
+- [ ] Measure backup creation, immediate read-back and post-confirmation full backup verification independently.
+- [ ] Measure Drive inventory/retention at several controlled folder sizes; do not trash real backups during the audit.
+- [ ] Measure `projects.getContent`, `projects.updateContent` and post-write read-back independently; do not infer API latency from total install duration.
+- [ ] Inspect repeated PropertiesService reads and array scans only after stage timing identifies CPU/local overhead as material.
+
+### Phase D — optimization decision
+
+For each candidate, record: observed cost, repeatability, expected gain, implementation complexity, regression risk, integrity impact, test coverage and rollback plan.
+
+Priority order:
+
+1. **High:** backup and Drive read/reverification costs, because they are a substantial part of install time and must remain safe.
+2. **Medium:** GitHub source fetch batching and per-batch latency/throughput.
+3. **Low:** repeated configuration/property reads and indexed lookups in arrays, unless profiling shows unexpectedly high cost.
+4. **Low:** cosmetic loop/object-allocation changes in Preview.
+
+No production-code optimization before a repeatable baseline exists. Any proposed change must preserve:
+- commit pinning and Git tree/blob identity;
+- byte-size, SHA-1 and SHA-256 validation;
+- full backup integrity checks before write;
+- project fingerprint and branch HEAD guards;
+- shared ScriptLock behavior;
+- mandatory post-write read-back and fingerprint verification;
+- fail-closed behavior on uncertain API outcomes.
+
+## 5. Completion criteria and deliverables
+
+- [ ] Baseline report with exact branch/commit, installed source SHAs, environment, file counts/bytes and backup-folder size.
+- [ ] Raw timing log for each trial, plus median and range by stage.
+- [ ] Reconciled end-to-end timing with dialog wait and unattributed time separated.
+- [ ] Bottleneck ranking based on measured contribution, not source-level intuition.
+- [ ] Optimization proposals with quantified expected benefit and explicit safety/regression analysis.
+- [ ] If an optimization is approved: separate implementation commit, regression tests, CI evidence and repeatable before/after runtime comparison.
+
+**Current status:** performance audit is PLANNED / NOT RUN. RT-01…RT-08 runtime scenarios and RT-09…RT-12 automated harness results are documented in [GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md](GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md). Runtime acceptance remains OPEN; CI/mock tests do not replace live Apps Script / Drive evidence.
+
+## 6. Related procedures
+
 - [Runtime acceptance runbook](GITHUB_RUNTIME_ACCEPTANCE.md)
-- [GitHub release pipeline and updater contract](GITHUB_RELEASE_PIPELINE.md)
+- [Focused runtime smoke test (2026-12-02)](GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md)
+- [Branch selector acceptance](GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md)
 - [Source backup retention](GITHUB_SOURCE_BACKUP_RETENTION.md)
-
-## Source and branch status
-
-- The branch-selector implementation is present in the current `dev` source tree and has evolved beyond the historical D-09 snapshot.
-- The QA branch `test/d09-runtime-acceptance` is retained as a historical pointer at HEAD `6159f88cb920b849a358c56fce7958442e63cd5f`.
-- PR #10 is **closed without merge** as of 2026-11-30. Its body contains stale historical wording that it remains Draft/open; the live PR search returned it as closed and unmerged.
-- Do not merge the old QA branch or copy its updater modules over current `dev`.
-
-## Runtime acceptance status
-
-- N11-A: controlled installer lock-contention refusal / no-write result — PASS; independent before/after project fingerprint is pending.
-- N11-B: controlled rollback lock-contention refusal / no-write result — PASS; independent before/after project fingerprint is pending.
-- N11-C: post-holder ScriptLock availability — PASS.
-- Overall N11: **PARTIAL / NOT CLOSED** until independent fingerprints and temporary-helper cleanup inventory are recorded.
-- Overall D-09 runtime acceptance: **PARTIAL / NOT ACCEPTED** until the remaining branch movement/reset, old/incomplete updater, Preview/backup, NO/YES and exact post-write read-back scenarios are accepted in a disposable Apps Script project.
-
-## Source-level optimization recorded on 2026-12-01
-
-The updater was reviewed on `feature/github-updater-menu-folder`.
-
-- Stable/Preview release sources are now downloaded in bounded `UrlFetchApp.fetchAll()` batches (20 by default, hard maximum 25), with per-file HTTP status, byte-size and SHA-256 verification. Redirects remain disabled. A sequential fallback is retained when `fetchAll` is unavailable.
-- The confirmed installer now reuses the exact Apps Script project snapshot already read by Preview for compatibility and diff. It no longer performs a second `projects.getContent` call solely to rebuild the baseline before backup.
-- The final project read after explicit YES remains in place and is the concurrency guard immediately before `projects.updateContent`. Post-write read-back remains mandatory.
-- The source backup is built from the Preview snapshot. If the project changes while the confirmation dialog is open, the final guard detects the changed fingerprint and prevents the write.
-
-Expected source-level effect: one fewer `projects.getContent` call per confirmed installation (four reads across Preview + installer reduced to three: Preview, final pre-write guard, post-write verification). This is a call-count analysis, not a measured runtime result.
-
-The Deployment Manager was also split: the source-backup workflow and branch-selection/tree workflow now have dedicated modules. Cross-module calls use documented public APIs; a static scan on this branch found no calls from one updater module into another module's suffixed private helpers.
-
-## Runtime measurement still required
-
-On a disposable Apps Script project, capture `DI3_INSTALL_TIMING` before and after the updated source. Record at least Preview resolution/download/build, backup create/read-back, confirmation wait, final project read, branch HEAD guard, `projects.updateContent`, post-write read-back and total elapsed time. Do not compare the human confirmation wait as backend processing time. Runtime acceptance remains NOT RUN until this evidence is collected.
-
-## Evidence boundary
-
-GitHub Actions, Node regression tests and static source review are not proof of live Apps Script UI, Script Properties, Drive backup, LockService or Apps Script API behavior. All runtime work must use a restored disposable workbook and a separate Apps Script Script ID. Never use production RC8, production Apps Script or production business data for these tests.
-
-Do not claim an end-to-end installer performance improvement from source-level optimization alone. Capture a fresh runtime timing on the current installed source before reporting measured improvement.
+- [GitHub release pipeline](GITHUB_RELEASE_PIPELINE.md)
