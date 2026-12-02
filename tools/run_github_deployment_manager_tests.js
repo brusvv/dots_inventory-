@@ -978,8 +978,9 @@ function configureRollbackHarness(answer, outcome) {
     }
     return { file_id: "selected-backup-123456", file_name: "DI3_SOURCE_BACKUP_old.json",
       created_at_utc: "2026-11-27T00:00:00Z", envelope: selectedEnvelope,
-      payload_sha256: selectedEnvelope.payload_sha256, verification:{script_id:"script-123"},
-      url: "https://drive.google.com/selected" };
+      payload_sha256: selectedBackupMode === "changed-after-confirmation" && selectedBackupReadCount >= 2
+        ? "f".repeat(64) : selectedEnvelope.payload_sha256,
+      verification:{script_id:"script-123"}, url: "https://drive.google.com/selected" };
   };
   context.di3CreateAppsScriptSourceBackup = () => ({ status: "VERIFIED", file_id: "current-backup-123456", file_name: "DI3_SOURCE_BACKUP_current.json" });
   context.di3ReadAndVerifyInstallBackup = () => ({ file_id: "current-backup-123456", file_name: "DI3_SOURCE_BACKUP_current.json", url: "https://drive.google.com/current" });
@@ -1116,6 +1117,21 @@ test("rollback reopens the selected backup after YES before updateContent", () =
     assert.equal(result.status, "ROLLED_BACK_AND_VERIFIED");
     assert.equal(h.selectedBackupReadCount, 2);
     assert.equal(h.updateCalls, 1);
+  } finally {
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
+
+test("rollback fails closed if selected backup changes after YES and before updateContent", () => {
+  const h = configureRollbackHarness("YES", "normal");
+  h.selectedBackupMode = "changed-after-confirmation";
+  try {
+    assert.throws(() => vm.runInContext("di3RollbackAppsScriptCodeWithConfirmation()", context),
+      /резервная копия изменилась после подтверждения/);
+    assert.equal(h.selectedBackupReadCount, 2);
+    assert.equal(h.updateCalls, 0, "never write from a changed backup");
+    assert.equal(h.lockAcquireCount, 1);
+    assert.equal(h.lockReleaseCount, 1, "release lock on fail-closed exit");
   } finally {
     for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
