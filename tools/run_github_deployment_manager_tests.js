@@ -615,7 +615,11 @@ test("install preview rejects existing cross-type duplicate project names", () =
 function configureInstallerHarness(answer, outcome) {
   const files = [
     installFile("Code", "SERVER_JS", "function current() {}\n"),
-    installFile("appsscript", "JSON", '{"timeZone":"Europe/Moscow"}')
+    installFile("appsscript", "JSON", '{"timeZone":"Europe/Moscow"}'),
+    ...(outcome === "unmanaged-preservation" ? [
+      installFile("LocalOnly", "SERVER_JS", "function localOnly() { return 'keep'; }\n"),
+      installFile("Index", "HTML", '<main>local html</main>')
+    ] : [])
   ];
   const project = { script_id: "script-123", content: { files } };
   const fingerprint = vm.runInContext("di3AppsScriptFilesFingerprint_(" + JSON.stringify(files) + ")", context);
@@ -631,7 +635,8 @@ function configureInstallerHarness(answer, outcome) {
   const targetFiles = [
     installFile("Code", "SERVER_JS", "function released() {}\n"),
     ...(outcome === "new-file" ? [installFile("NewModule", "SERVER_JS", "function createdByUpdater() { return true; }\\n")] : []),
-    files[1]
+    files[1],
+    ...(outcome === "unmanaged-preservation" ? files.slice(2).map(file => ({ ...file })) : [])
   ];
   const realUpdateAppsScriptProjectContent = vm.runInContext("di3UpdateAppsScriptProjectContent", context);
   let apiFetchCalls = 0;
@@ -640,7 +645,10 @@ function configureInstallerHarness(answer, outcome) {
   let selectedBackupReadCount = 0, selectedBackupMode = "normal";
   let capturedBackupOptions = null, capturedBackupSnapshot = null;
   context.di3PrepareGitHubInstallPreview = () => ({
-    status: "PREVIEW_READY", summary: { removed: 0, target_file_count: 2, added: 0, changed: 1, unchanged: 1, preserved_unmanaged: 0, preserved_non_server: 1 },
+    status: "PREVIEW_READY", summary: { removed: 0,
+      target_file_count: targetFiles.length, added: outcome === "new-file" ? 1 : 0, changed: 1, unchanged: 1,
+      preserved_unmanaged: outcome === "unmanaged-preservation" ? 1 : 0,
+      preserved_non_server: outcome === "unmanaged-preservation" ? 2 : 1 },
     project_id: "script-123", source_project_fingerprint: fingerprint, source_project_snapshot: project,
     release_channel: "stable", release_tag: "dots-inventory-v4.0.0", commit: "a".repeat(40),
     diff: { added: outcome === "new-file" ? ["NewModule.gs"] : [], changed: ["Code.gs"] }, target_files: targetFiles,
@@ -697,6 +705,32 @@ function configureInstallerHarness(answer, outcome) {
     get lockAcquireCount() { return lockAcquireCount; }, get lockReleaseCount() { return lockReleaseCount; }, get lockWaitMs() { return lockWaitMs; }, alerts, backup,
     get capturedBackupOptions() { return capturedBackupOptions; }, get capturedBackupSnapshot() { return capturedBackupSnapshot; }, project };
 }
+
+test("installer end-to-end preserves unmanaged local modules and non-server files in the complete write set", () => {
+  const h = configureInstallerHarness("YES", "unmanaged-preservation");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "INSTALLED_AND_VERIFIED");
+    assert.equal(result.write_performed, true);
+    assert.equal(result.verification.file_count, 4);
+    assert.equal(h.updateCalls, 1);
+    assert.equal(h.readCount, 2);
+    assert.equal(h.lockAcquireCount, 1);
+    assert.equal(h.lockReleaseCount, 1);
+    const written = h.project.content.files;
+    assert.equal(written.length, 4);
+    assert.deepEqual(Array.from(written, file => file.name).sort(), ["Code", "Index", "LocalOnly", "appsscript"].sort());
+    assert.equal(written.find(file => file.name === "Code").source, "function released() {}\n");
+    assert.equal(written.find(file => file.name === "LocalOnly").source, "function localOnly() { return 'keep'; }\n");
+    assert.equal(written.find(file => file.name === "LocalOnly").type, "SERVER_JS");
+    assert.equal(written.find(file => file.name === "Index").source, "<main>local html</main>");
+    assert.equal(written.find(file => file.name === "Index").type, "HTML");
+    assert.equal(written.find(file => file.name === "appsscript").source, '{"timeZone":"Europe/Moscow"}');
+    assert.equal(h.metadataWriteCalls, 1);
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
 
 test("installer NO cancellation preserves verified backup and never calls updateContent", () => {
   const h = configureInstallerHarness("NO", "normal");
