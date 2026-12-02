@@ -3,7 +3,7 @@
 Дата: 2026-12-02  
 Проверяемая ветка: `feature/github-updater-menu-folder`  
 Исходный HEAD аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`  
-Статус: **PLANNED / NOT RUN**  
+Статус: **IN PROGRESS — RT-01…RT-03 PASS; RT-04 PARTIAL PASS**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
 ## 1. Цель и границы
@@ -38,6 +38,8 @@ Gate 0 не пройден — никаких записей в Apps Script proj
 ## 3. P0 — основной happy path и безопасность записи
 
 ### RT-01 — startup и read-only update check
+
+**Результат 2026-12-02: PASS (операционный результат).** `di3CheckGitHubRelease` вернул `UP_TO_DATE` для `feature/github-updater-menu-folder@5aad148e1cb1`; 57 remote files, 80 local files, 0 added/changed, 57 unchanged, 23 unmanaged local `.gs` preserved, `appsscript.json` обнаружен. Apps Script execution: 10.931 s; внутренний total: 9.666 s, включая 5.432 s ожидания result dialog. `persist_selected_commit` — ожидаемая запись служебного маркера. Полный before/after fingerprint и sheet aggregates в присланном логе отсутствуют, поэтому эти отдельные критерии не считаются независимо доказанными.
 - [ ] Открыть меню updater; проверить статус/диагностику startup.
 - [ ] Запустить проверку обновлений.
 - [ ] Зафиксировать release/branch, commit, file counts и статус.
@@ -47,6 +49,8 @@ Gate 0 не пройден — никаких записей в Apps Script proj
 PASS: проверка завершилась ожидаемым статусом; нет project content writes и изменений данных таблицы.
 
 ### RT-02 — backup create + read-back
+
+**Результат 2026-12-02: PASS.** Backup `1aA5y7werVsxnJVtF-R43SZakp3Lhg02H` создан и повторно прочитан; UI сообщил `backup VERIFIED`. 81 файл, 1,860,912 байт, `appsscript.json` включён; SHA-256 `619557c0a1bcd675110bcc06db12d8c0568939112da2c7f5b7d80d1f8445c891`. Внутренний backup timing: 3.615 s; Apps Script execution: 10.616 s. Независимый before/after project fingerprint в логе не представлен.
 - [ ] Создать source backup из меню.
 - [ ] Записать Drive file ID/URL, Script ID, file count, payload SHA-256 и размер.
 - [ ] Повторно открыть JSON из тестовой папки.
@@ -56,6 +60,8 @@ PASS: проверка завершилась ожидаемым статусо�
 PASS: backup VERIFIED и читается обратно; Apps Script project и таблица не изменены.
 
 ### RT-03 — Preview и NO
+
+**Результат 2026-12-02: PASS по подтверждённому оператором сценарию отмены; доказательства write-call представлены косвенно.** Самостоятельный Preview завершился без `projects.updateContent`: 81 target files, 0 added/changed, 50 unchanged, 30 локальных `SERVER_JS` сохранено, 1 non-server file сохранён, 0 deletions. Затем оператор запустил `di3InstallLatestGitHubReleaseFromMenu` и отменил подтверждение. Присланный execution завершился за 14.065 s; видны preview (5.269 s), backup create/self-verify (3.591 s) и backup reopen/verify (1.147 s), но нет стадий lock/final read/`projects.updateContent` и нет отдельной машинной строки `CANCELLED`. Backup до отмены создан — ожидаемое поведение. Для строгого аудита отсутствие write подтверждено отсутствием write-stage в присланном журнале, но не отдельным счётчиком API-вызовов.
 - [ ] Собрать Preview.
 - [ ] Проверить commit pinning, added/changed/unchanged/preserved counts и нулевое число удалений.
 - [ ] Проверить сохранение фактического `appsscript.json`, non-`SERVER_JS` и unmanaged local `SERVER_JS`.
@@ -66,6 +72,8 @@ PASS: `CANCELLED`, ноль `projects.updateContent` calls, project content не
 
 ### RT-04 — confirmed install: новый и существующий файл
 Выполнять только на disposable project после отдельной проверки Script ID и явного YES.
+
+**Результат 2026-12-02: PARTIAL PASS — изменение существующего файла установлено и проверено; создание нового файла live-тестом не покрыто.** Коммит `36c79f50046f88d388e18626eff06529f72e1466` изменил `47_DI3_GitHubInstallLifecycleProbe.gs` с `D09-PROBE-V2` на `D09-PROBE-V3`. Preview корректно показал 1 changed, 0 added, 56 unchanged; полный target — 81 файл, 30 локальных модулей и 1 non-server file сохранены, удалений 0. Оператор подтвердил YES. Итоговый журнал: `DI3_INSTALL_SUCCESS`, `verification: VERIFIED`, `DI3_INSTALL_TIMING.status: INSTALLED_AND_VERIFIED`, `write_performed:true`, `file_count:81`, `metadata_persisted:true`; `projects.updateContent` — 6.129 s, post-write project read — 1.274 s, fingerprint verify — 117 ms, полный измеренный pipeline — 26.987 s, Apps Script execution — 28.972 s. Backup: `14wXO87FPQUODq-t_1CskovBIEpMD4o4Y`. Установщик сообщил успешное сравнение полного post-write набора с Preview. Однако Preview показал **0 новых файлов**, поэтому требование RT-04 проверить live-создание нового `SERVER_JS` остаётся открытым. Самостоятельный запуск `di3RunGitHubInstallLifecycleProbe()` для чтения значения V3 ещё не представлен; содержание файла было включено в проверку post-write fingerprint, но отдельный вызов probe не зафиксирован.
 
 - [ ] Подготовить релизный commit, в котором один модуль добавлен, а один существующий модуль изменён; manifest и assets должны соответствовать этому commit.
 - [ ] До запуска записать точный ожидаемый target file set и hashes.
@@ -137,7 +145,7 @@ PASS: исходный source восстановлен и read-back fingerprint 
 - CI для указанного HEAD: Apps Script quality gates, GitHub branch selector checks, installation package и release pipeline — PASS.
 - Regression test на installer подтверждает добавление нового `SERVER_JS` файла через `projects.updateContent` и post-write read-back, но это mock/Node evidence, не live Apps Script acceptance.
 - Измеренный успешный install: 29.144 s; отдельная update check: 7.426 s. Это наблюдения конкретного прогона, не SLA.
-- Runtime acceptance по этому плану ещё не выполнялась. Все RT-01…RT-12 остаются NOT RUN до получения фактических логов и fingerprints.
+- Runtime acceptance начата 2026-12-02: RT-01 PASS (с оговоркой по отсутствию независимого before/after fingerprint), RT-02 PASS (backup VERIFIED/readback), RT-03 PASS по подтверждённой отмене (в логе нет write-stage), RT-04 PARTIAL PASS (изменение существующего SERVER_JS установлено и post-write VERIFIED; создание нового файла live-тестом не покрыто). RT-05…RT-12 — NOT RUN.
 
 ## 8. Критерий закрытия
 
