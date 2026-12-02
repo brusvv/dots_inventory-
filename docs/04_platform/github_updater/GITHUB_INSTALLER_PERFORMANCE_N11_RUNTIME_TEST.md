@@ -27,6 +27,18 @@ Reviewed current source modules under `src/apps_script/github_updater/`:
 5. **Backup integrity.** Backup creation hashes the file sources and serialized payload. Immediate Drive read-back verifies the serialized payload digest and key metadata. After confirmation, the installer reopens the backup and performs full per-file SHA-256/size verification before writing. Do not remove or weaken this second verification.
 6. **Timing instrumentation.** Source exposes `DI3_INSTALL_TIMING` and `DI3_SOURCE_BACKUP_TIMING` stage logs. The audit must use these actual events and identify any unattributed interval.
 
+### Update-check / Preview diff parity defect — 2026-12-02
+
+A live operator report showed a mismatch: the branch update check reported five changed files while Preview and the installer reported zero. Source review found the cause in the lightweight branch-check path:
+
+- The full branch manifest builder intentionally excludes legacy updater modules matching `43–46_DI3_GitHub*.gs` when the selected branch's Deployment Manager does not expose `di3SelectGitHubSourceBranch`. Those modules are preserved locally and are not part of the Preview/Install target set.
+- The lightweight update check previously compared every `.gs` entry in the Git tree, including those preserved updater modules. It therefore reported them as changed even though Preview correctly excluded them.
+- The current feature branch's Deployment Manager does not contain `di3SelectGitHubSourceBranch`, so this legacy-preservation path applies.
+
+**Correction committed:** `fb29b4f` adds a shared-policy filter for the metadata tree returned to the lightweight diff, so it now compares the same source set as the manifest builder. `375d8fb` adds a regression test that verifies all five legacy updater modules are excluded from the fast diff while remaining included for a branch-aware updater. This changes only comparison scope; it does not change Preview/Install target selection or write behavior.
+
+The new regression test has been added but has not yet been executed in GitHub Actions or a local test runner. Do not mark the defect closed until CI passes and the same branch is rechecked in the disposable Apps Script project.
+
 ### Diagnostic instrumentation update — 2026-12-02
 
 Instrumentation-only source checkpoint: [d4bb92b](https://github.com/brusvv/dots_inventory-/commit/d4bb92b535a9a16baa5a78dfe0a5f386c36c0274). The diagnostic work was introduced in `e6a70cc`, then refined in `81fd372` (OAuth/payload timing and byte-size measurement), `b5b000a` (avoid an extra per-file source traversal during getContent timing), and `d4bb92b` (regression test for updateContent timing). These changes do not alter source selection, integrity policy, backup policy, write guards or install behavior.
