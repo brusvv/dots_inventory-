@@ -6,6 +6,18 @@
 Статус: **IN PROGRESS — RT-01…RT-08 PASS с указанными evidence caveats; RT-09…RT-12 OPEN**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
+## RT-09 — API write failure (CI coverage complete; runtime acceptance open)
+
+На коммите `d1accc638608c72872605c828f6361e2a508a724` добавлены два теста в `tools/run_github_deployment_manager_tests.js`:
+- HTTP 500 от `projects.updateContent`: wrapper передаёт PUT, отключает redirect-following и выбрасывает диагностируемую ошибку с текстом API.
+- Transport exception (simulated socket timeout): ошибка передаётся вызывающему коду; wrapper выполняет ровно один fetch и не повторяет потенциально уже применённую запись.
+
+GitHub Actions на этом коммите завершились успешно:
+- GitHub branch selector checks — PASS (run 46863066850).
+- Package Dots Inventory v4 installation bundle — PASS (run 46863066907).
+
+Это подтверждает тесты wrapper/harness и CI, но **не** доказывает полный runtime-путь установщика при отказе записи: `UPDATE_RESULT_UNCERTAIN`, `write_performed: UNKNOWN`, сохранение backup reference и освобождение ScriptLock в живом Apps Script. RT-09 остаётся OPEN до безопасного fault-injection в изолированном тестовом окружении. Не провоцировать неопределённый ответ реальным `projects.updateContent` без отдельного recovery-плана и заранее проверенного backup.
+
 ## 1. Цель и границы
 
 Провести фактическую runtime-проверку GitHub Updater в отдельном disposable Apps Script project, не связанном с production RC8. Проверить поведение меню, Preview, Drive source backup, confirmed install, read-back, rollback и защитных условий на живых Apps Script / Drive API.
