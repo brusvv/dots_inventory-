@@ -633,7 +633,7 @@ function configureInstallerHarness(answer, outcome) {
     ...(outcome === "new-file" ? [installFile("NewModule", "SERVER_JS", "function createdByUpdater() { return true; }\\n")] : []),
     files[1]
   ];
-  const realUpdateAppsScriptProjectContent = context.di3UpdateAppsScriptProjectContent;
+  const realUpdateAppsScriptProjectContent = vm.runInContext("di3UpdateAppsScriptProjectContent", context);
   let apiFetchCalls = 0;
   let readCount = 0, updateCalls = 0, alerts = [];
   let lockAcquireCount = 0, lockReleaseCount = 0, lockWaitMs = null;
