@@ -86,6 +86,19 @@ Status: **SOURCE AUDIT COMPLETE; RUNTIME ACCEPTANCE OPEN**.
 - [ ] Remove temporary N11 helper only after final inventory/fingerprint evidence and cleanup record.
 - [ ] Formal N11 acceptance closure after all evidence above is retained.
 
+### 1.5 Release governance
+
+- [ ] D-03 read-only release inspection accepted in disposable Apps Script project.
+- [ ] D-04 Drive source backup/read-back accepted.
+- [ ] D-05 preview accepted.
+- [ ] D-05 confirmed install and post-write verification accepted.
+- [ ] D-06 source rollback accepted.
+- [ ] D-07 runtime acceptance completed on disposable project/workbook.
+- [ ] D-08 browser bootstrap accepted separately.
+- [ ] PR review and merge decision explicitly approved.
+- [ ] Preview tag/release explicitly approved and verified.
+- [ ] Stable/RC9 release explicitly approved only after all required gates pass.
+
 ### 1.6 GitHub Updater — focused runtime acceptance (2026-12-02)
 
 Status: **IN PROGRESS — RT-01…RT-08 executed with evidence caveats; RT-09…RT-12 AUTOMATED HARNESS PASS / LIVE RUNTIME OPEN.** Detailed evidence: [GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
@@ -117,19 +130,6 @@ The disposable Apps Script project was used for RT-01…RT-08. This does not mea
 - [ ] Run the separate Updater Performance Audit only after the current documentation/status reconciliation. Capture a repeatable baseline first; do not change production code or weaken integrity/backup/fingerprint/HEAD/read-back guards before measurement.
 
 Safety: do not use production RC8; do not modify `main` or `dev`, merge, tag, release or publish Preview/Stable in this work. Each write to the disposable Apps Script project requires target Script ID verification and explicit operator YES immediately before the operation.
-
-### 1.5 Release governance
-
-- [ ] D-03 read-only release inspection accepted in disposable Apps Script project.
-- [ ] D-04 Drive source backup/read-back accepted.
-- [ ] D-05 preview accepted.
-- [ ] D-05 confirmed install and post-write verification accepted.
-- [ ] D-06 source rollback accepted.
-- [ ] D-07 runtime acceptance completed on disposable project/workbook.
-- [ ] D-08 browser bootstrap accepted separately.
-- [ ] PR review and merge decision explicitly approved.
-- [ ] Preview tag/release explicitly approved and verified.
-- [ ] Stable/RC9 release explicitly approved only after all required gates pass.
 
 ## 2. R0 — test environment inventory (runtime inspection read-only; temporary probe insertion is a separately approved source write)
 
