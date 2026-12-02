@@ -1595,6 +1595,38 @@ test("preserves installed updater modules for older branches without branch sele
   assert.ok(manifest.files.every(file => !/^4[3-6]_DI3_GitHub/.test(file.name)));
 });
 
+test("confirmed updateContent reports token, payload, HTTP and response timing without logging credentials", () => {
+  const calls = [];
+  context.ScriptApp = { getOAuthToken: () => "test-oauth-secret" };
+  context.UrlFetchApp = {
+    fetch: (url, options) => {
+      calls.push({ url, options });
+      return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ updateTime: "2026-12-02T00:00:00Z" }) };
+    }
+  };
+  const logStart = loggerEntries.length;
+  try {
+    const result = vm.runInContext(
+      "di3UpdateAppsScriptProjectContent('script-123',[{name:'Code',type:'SERVER_JS',source:'function ok() {}'}])",
+      context
+    );
+    assert.equal(result.updateTime, "2026-12-02T00:00:00Z");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].options.method, "put");
+    assert.equal(calls[0].options.followRedirects, false);
+    const line = loggerEntries.slice(logStart).find(item => item.startsWith("DI3_APPS_SCRIPT_UPDATE_CONTENT_TIMING "));
+    assert.ok(line, "write timing event must be emitted");
+    const timing = JSON.parse(line.slice("DI3_APPS_SCRIPT_UPDATE_CONTENT_TIMING ".length));
+    for (const key of ["oauth_token_ms", "payload_serialization_ms", "payload_size_measure_ms", "http_request_ms", "response_parse_ms", "total_ms", "payload_bytes"]) {
+      assert.ok(Number(timing[key]) >= 0, key + " must be a non-negative timing/size");
+    }
+    assert.ok(!line.includes("test-oauth-secret"), "OAuth token must never appear in timing logs");
+  } finally {
+    delete context.ScriptApp;
+    delete context.UrlFetchApp;
+  }
+});
+
 test("parallel raw-source fetches are bounded to batches of 25 and preserve request order", () => {
   const batchSizes = [];
   context.UrlFetchApp = {
