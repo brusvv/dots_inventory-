@@ -86,6 +86,26 @@ Status: **SOURCE AUDIT COMPLETE; RUNTIME ACCEPTANCE OPEN**.
 - [ ] Remove temporary N11 helper only after final inventory/fingerprint evidence and cleanup record.
 - [ ] Formal N11 acceptance closure after all evidence above is retained.
 
+### 1.6 GitHub Updater — focused runtime acceptance (2026-12-02)
+
+Status: **PLANNED / NOT RUN**. Подробный исполняемый протокол: [GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+
+- [ ] Gate 0: подготовить disposable restored workbook и отдельный bound Apps Script Script ID; подтвердить scopes, backup folder и baseline fingerprints.
+- [ ] Gate 0: подтвердить опубликованный Release/prerelease выбранного канала; при отсутствии отметить BLOCKED, не подменять release веткой/Actions ZIP.
+- [ ] RT-01: startup и update check; подтвердить read-only project/data behavior.
+- [ ] RT-02: создать source backup, повторно прочитать его из Drive и проверить VERIFIED metadata/checksum/Script ID.
+- [ ] RT-03: Preview и NO; подтвердить CANCELLED и отсутствие projects.updateContent.
+- [ ] RT-04: на disposable project установить release с одним новым и одним изменённым SERVER_JS; проверить полный post-write file set/fingerprint.
+- [ ] RT-05: выполнить confirmed rollback и проверить восстановление source из backup.
+- [ ] RT-06…RT-08: fingerprint guard, branch HEAD movement и lock contention — fail-closed без записи.
+- [ ] RT-09…RT-10: API failure и post-write read-back failure/mismatch — через безопасный fault-injection harness; никаких blind retry.
+- [ ] RT-11…RT-12: сохранение unmanaged/non-server файлов и повторная проверка backup перед rollback write.
+- [ ] P2: UI/toast/logs, retention на отдельной тестовой папке и повторные performance measurements.
+- [ ] Для каждого сценария сохранить execution ID, timestamp/timezone, Script ID, backup ID/hash, before/after fingerprints, file inventory, triggers/deployments и PASS/FAIL/BLOCKED.
+- [ ] Закрывать runtime gate только по фактическим runtime доказательствам; CI/mock tests отдельно и не считать заменой Apps Script runtime.
+
+Safety: не использовать production RC8; не менять main/dev, не выполнять merge/tag/release и не публиковать Preview/Stable в рамках этой проверки. Каждая запись в тестовый Apps Script project требует проверки Script ID и явного YES непосредственно перед операцией.
+
 ### 1.5 Release governance
 
 - [ ] D-03 read-only release inspection accepted in disposable Apps Script project.
