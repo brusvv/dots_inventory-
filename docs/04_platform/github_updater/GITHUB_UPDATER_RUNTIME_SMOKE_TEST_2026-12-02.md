@@ -68,6 +68,8 @@ Gate 0 не пройден — никаких записей в Apps Script proj
 **RT-06: PASS.** Полный execution log подтвердил отказ с сообщением «Установка отменена: Apps Script проект изменился после подтверждения резервной копии. Повтори preview и подтверждение». Финальное чтение проекта выявило fingerprint mismatch; стадии compatibility/branch checks и `projects.updateContent` отсутствовали. Тестовый комментарий впоследствии удалён оператором.
 
 | RT-07 | Branch HEAD moved | Продвинуть тестовую ветку после Preview, до install | Installer блокирует запись по HEAD mismatch; не устанавливает устаревший Preview |
+
+**RT-07: PASS.** Полный текст runtime-ошибки содержит Preview commit `a6e500021a708961d97a32e90ab9def564c96bb2`, текущий HEAD `89b2625696052af8046d84f6ddd904873140208c` и явное подтверждение, что установка не выполнялась. Защитный сценарий успешно пройден.
 | RT-08 | Lock contention | Удерживать ScriptLock в контролируемой второй сессии | `LOCK_NOT_ACQUIRED`, `write_performed:false`; после holder lock доступен |
 | RT-09 | API write failure | На тестовом проекте вызвать контролируемый отказ до изменения удалённого project content либо использовать fault-injection harness | Нет ложного success; если результат неоднозначен — статус uncertain, никаких blind retry |
 | RT-10 | Post-write read-back unavailable/mismatch | Использовать изолированный fault-injection harness или специально контролируемую тестовую среду | Отдельный статус verification unavailable/mismatch; backup link сохранён; автоматического retry/rollback нет |
@@ -76,7 +78,7 @@ Gate 0 не пройден — никаких записей в Apps Script proj
 
 ### RT-07 — контролируемое продвижение HEAD
 
-**Статус: RUNNING.** Preview уже открыт оператором. В этот момент создан документационный коммит в этой же feature-ветке: `68ddab1919bb19c66c5bcab37d18da3d20fc8806`. Изменения касаются только этого smoke-test документа; Apps Script source, `main`, `dev` и production не затрагивались. Оператору разрешено подтвердить уже открытый Preview только после проверки, что его commit SHA отличается от нового HEAD. Ожидается отказ HEAD guard до `projects.updateContent`.
+**Результат 2026-12-02: PASS.** Preview был закреплён за commit `a6e500021a708961d97a32e90ab9def564c96bb2`. После его открытия HEAD ветки был продвинут двумя документационными коммитами; актуальный HEAD на момент подтверждения — `89b2625696052af8046d84f6ddd904873140208c`. Оператор подтвердил установку и получил точное сообщение о несовпадении проверенного commit и текущего HEAD. Сообщение явно указывает: «Установка не выполнялась». Следовательно, устаревший Preview был отклонён до записи. Изменялись только документы smoke-test; Apps Script source, `main`, `dev` и production не затрагивались.
 
 Для RT-09/RT-10 предпочтителен mock/fault-injection harness. Не провоцировать сетевую неопределённость на живом проекте, если невозможно однозначно определить, применился ли write.
 
@@ -109,7 +111,7 @@ Gate 0 не пройден — никаких записей в Apps Script proj
 - Перед RT-07 branch HEAD: `a6e500021a708961d97a32e90ab9def564c96bb2`.
 - Последний source audit не выявил критического дефекта, требующего остановки ветки.
 - CI для предыдущего проверенного HEAD: Apps Script quality gates, GitHub branch selector checks, installation package и release pipeline — PASS.
-- Runtime acceptance: RT-01…RT-06 пройдены с указанными evidence caveats; RT-07 выполняется, RT-08…RT-12 не запускались.
+- Runtime acceptance: RT-01…RT-07 пройдены с указанными evidence caveats; RT-08…RT-12 не запускались.
 
 ## 8. Критерий закрытия
 
