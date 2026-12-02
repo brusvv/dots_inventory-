@@ -3,7 +3,7 @@
 Дата: 2026-12-02  
 Проверяемая ветка: `feature/github-updater-menu-folder`  
 Исходный HEAD аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`  
-Статус: **IN PROGRESS — RT-01…RT-06 PASS (RT-06 с ограничением по полноте execution log)**  
+Статус: **IN PROGRESS — RT-01…RT-08 PASS с указанными evidence caveats; RT-09…RT-12 OPEN**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
 ## 1. Цель и границы
@@ -71,6 +71,8 @@ Gate 0 не пройден — никаких записей в Apps Script proj
 
 **RT-07: PASS.** Полный текст runtime-ошибки содержит Preview commit `a6e500021a708961d97a32e90ab9def564c96bb2`, текущий HEAD `89b2625696052af8046d84f6ddd904873140208c` и явное подтверждение, что установка не выполнялась. Защитный сценарий успешно пройден.
 | RT-08 | Lock contention | Удерживать ScriptLock в контролируемой второй сессии | `LOCK_NOT_ACQUIRED`, `write_performed:false`; после holder lock доступен |
+
+**RT-08: PASS.** Контролируемый holder удерживал `LockService.getScriptLock()` во время подтверждения установки. Установщик вывел уведомление «Другой процесс установки уже выполняется. Запись исходников не производилась. Повтори preview после его завершения». Лог: `lock_wait: 1077 ms`, `status: LOCK_NOT_ACQUIRED`, `write_performed:false`, `total_before_exit:30150 ms`. Стадии `projects.updateContent` нет. Отдельная проверка доступности lock после завершения holder отмечена в roadmap как N11-C PASS (`LOCK_ACQUIRED` / `LOCK_RELEASED`).
 | RT-09 | API write failure | На тестовом проекте вызвать контролируемый отказ до изменения удалённого project content либо использовать fault-injection harness | Нет ложного success; если результат неоднозначен — статус uncertain, никаких blind retry |
 | RT-10 | Post-write read-back unavailable/mismatch | Использовать изолированный fault-injection harness или специально контролируемую тестовую среду | Отдельный статус verification unavailable/mismatch; backup link сохранён; автоматического retry/rollback нет |
 | RT-11 | Unmanaged file preservation | Добавить локальный unmanaged `SERVER_JS` и non-server file | Preview/install сохраняют их; никаких автоматических удалений |
@@ -88,6 +90,7 @@ Gate 0 не пройден — никаких записей в Apps Script proj
 - [ ] Проверить non-blocking success toast и наличие `DI3_INSTALL_SUCCESS` в логах.
 - [ ] На отдельной тестовой backup-папке проверить keep_last, равные timestamps, manual/rollback-protection backups, corrupt/unknown metadata и Drive trash errors.
 - [ ] Снять повторяемые timings для update check, Preview, backup, confirmation wait, final read, `projects.updateContent`, post-write read-back и retention.
+- [ ] После RT-12 провести отдельный Performance Audit Updater: повторяемые замеры, разложение сетевых/Drive/API/CPU затрат, поиск безопасных оптимизаций; не менять код до фиксации baseline и не ослаблять проверки целостности, backup, fingerprint/HEAD guards или post-write verification.
 - [ ] Сравнивать только сопоставимые прогоны; не оптимизировать за счёт удаления backup, fingerprint/HEAD guards или post-write verification.
 
 ## 6. Результаты и журнал
@@ -111,7 +114,7 @@ Gate 0 не пройден — никаких записей в Apps Script proj
 - Перед RT-07 branch HEAD: `a6e500021a708961d97a32e90ab9def564c96bb2`.
 - Последний source audit не выявил критического дефекта, требующего остановки ветки.
 - CI для предыдущего проверенного HEAD: Apps Script quality gates, GitHub branch selector checks, installation package и release pipeline — PASS.
-- Runtime acceptance: RT-01…RT-07 пройдены с указанными evidence caveats; RT-08…RT-12 не запускались.
+- Runtime acceptance: RT-01…RT-08 пройдены с указанными evidence caveats; RT-09…RT-12 не запускались. После RT-12 запланирован отдельный Performance Audit Updater; до него оптимизационные изменения не вносить.
 
 ## 8. Критерий закрытия
 
