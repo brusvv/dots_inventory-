@@ -3,20 +3,27 @@
 Дата: 2026-12-02  
 Проверяемая ветка: `feature/github-updater-menu-folder`  
 Исходный HEAD аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`  
-Статус: **IN PROGRESS — RT-01…RT-08 PASS с указанными evidence caveats; RT-09…RT-12 OPEN**  
+Статус: **IN PROGRESS — RT-01…RT-08 PASS с указанными evidence caveats; RT-09 automated harness PASS / live runtime OPEN; RT-10…RT-12 OPEN**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
-## RT-09 — API write failure (CI coverage complete; runtime acceptance open)
+## RT-09 — API write failure (automated harness PASS; live runtime acceptance open)
 
-На коммите `d1accc638608c72872605c828f6361e2a508a724` добавлены два теста в `tools/run_github_deployment_manager_tests.js`:
-- HTTP 500 от `projects.updateContent`: wrapper передаёт PUT, отключает redirect-following и выбрасывает диагностируемую ошибку с текстом API.
-- Transport exception (simulated socket timeout): ошибка передаётся вызывающему коду; wrapper выполняет ровно один fetch и не повторяет потенциально уже применённую запись.
+На коммите `3707ec8af29720de6165b4be663d6a0b51dbb5eb` расширен `tools/run_github_deployment_manager_tests.js`: теперь два сценария проходят через реальный код `di3InstallLatestGitHubReleaseWithConfirmation()` и реальный `di3UpdateAppsScriptProjectContent()`, при этом `UrlFetchApp.fetch` подменён в VM и не обращается к Apps Script API.
 
-GitHub Actions на этом коммите завершились успешно:
-- GitHub branch selector checks — PASS (run 46863066850).
-- Package Dots Inventory v4 installation bundle — PASS (run 46863066907).
+Проверки:
+- HTTP 500: `UPDATE_RESULT_UNCERTAIN`, `write_performed: "UNKNOWN"`, один вызов API, без retry и post-write read-back; backup ID/URL возвращены, ScriptLock освобождён, показано предупреждение.
+- Transport timeout: тот же неопределённый статус; ровно один fetch, backup сохранён в результате, ScriptLock освобождён.
+- OAuth token failure до fetch: `UPDATE_FAILED_BEFORE_WRITE`, `write_performed: false`, ноль HTTP fetch, backup reference сохранён, ScriptLock освобождён; показано отдельное уведомление, что запись не начиналась.
 
-Это подтверждает тесты wrapper/harness и CI, но **не** доказывает полный runtime-путь установщика при отказе записи: `UPDATE_RESULT_UNCERTAIN`, `write_performed: UNKNOWN`, сохранение backup reference и освобождение ScriptLock в живом Apps Script. RT-09 остаётся OPEN до безопасного fault-injection в изолированном тестовом окружении. Не провоцировать неопределённый ответ реальным `projects.updateContent` без отдельного recovery-плана и заранее проверенного backup.
+Для этого уточнён production source-код установщика: ошибки получения OAuth token маркируются как произошедшие до отправки запроса; ошибки после начала `UrlFetchApp.fetch` остаются неопределёнными. Commit source change: `9d102861755aeb161b66fd13c5d0f867531c7d47`.
+
+GitHub Actions на exact commit `3707ec8`:
+- [GitHub branch selector checks — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46864480063).
+- [Release pipeline checks — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46864480091).
+- [Package Dots Inventory v4 — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46864480234).
+- [Apps Script quality gates — PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46864480094).
+
+Статус RT-09: **AUTOMATED HARNESS PASS**. Живой fault-injection в Apps Script намеренно не выполнялся: неопределённый ответ реального `projects.updateContent` может означать, что запись уже применена. Поэтому RT-09 live runtime acceptance остаётся OPEN; не повторять установку при таком исходе до ручной проверки проекта.
 
 ## 1. Цель и границы
 
