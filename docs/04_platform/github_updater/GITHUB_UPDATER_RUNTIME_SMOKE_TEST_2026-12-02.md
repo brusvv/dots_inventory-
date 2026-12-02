@@ -3,7 +3,7 @@
 Дата: 2026-12-02  
 Проверяемая ветка: `feature/github-updater-menu-folder`  
 Исходный HEAD аудита: `22dda5bb5a1c58a4c93db5addd3a037d7c59bd4b`  
-Статус: **IN PROGRESS — RT-01…RT-04 PASS WITH EVIDENCE CAVEAT**  
+Статус: **IN PROGRESS — RT-01…RT-05 PASS WITH EVIDENCE CAVEATS**  
 Связанный основной протокол: [GITHUB_RUNTIME_ACCEPTANCE.md](GITHUB_RUNTIME_ACCEPTANCE.md)
 
 ## 1. Цель и границы
@@ -90,14 +90,23 @@ PASS: `CANCELLED`, ноль `projects.updateContent` calls, project content не
 PASS: новый модуль создан, существующий модуль в предыдущем прогоне изменён на ожидаемый source, полный post-write fingerprint совпал с Preview. Для полного закрытия runtime-проверки нового файла дополнительно требуется успешный самостоятельный вызов probe и подтверждение отсутствия побочных изменений.
 
 ### RT-05 — rollback
-- [ ] Выбрать backup, созданный до RT-04, и проверить тот же Script ID.
-- [ ] Перед подтверждением убедиться, что создаётся и проверяется protective backup текущего состояния.
-- [ ] Подтвердить rollback только после сверки имени, даты, Script ID и file count.
-- [ ] Дождаться `ROLLED_BACK_AND_VERIFIED`.
-- [ ] Сравнить восстановленный source с исходным backup; проверить сохранение текущего `appsscript.json`.
-- [ ] Проверить release marker properties, triggers, deployments и данные таблицы согласно основному runbook.
 
-PASS: исходный source восстановлен и read-back fingerprint совпал; spreadsheet data не затронуты.
+**Результат 2026-12-02: PASS — `ROLLED_BACK_AND_VERIFIED`.** Код Apps Script восстановлен из backup, созданного до RT-04; итоговый набор повторно прочитан и fingerprint сверён. Оператор подтвердил: 81 файл, текущий `appsscript.json` сохранён, новая probe `48_DI3_GitHubInstallNewFileProbe.gs` удалена. Таблица и deployments не затронуты.
+
+Выбранный backup: `DotsInventory_AppsScript_Source_20261202_061626_899e4238.json` (81 файл в восстановленном наборе; из backup восстановлено 80 файлов, текущий manifest сохранён). Перед откатом создан и read-back-verified protective backup текущего состояния: 82 файла, 1,861,938 байт, `appsscript.json` включён; SHA-256 `81bcca3fd56d6ef98da2da7f2875ca80b2b5704debaa074b9d17b92af50f97f8`; [Drive backup](https://drive.google.com/file/d/1hOvNIu_U4DGyPGiEvWYC2OIYBPFYFlqo/view?usp=drivesdk).
+
+Execution `di3RollbackAppsScriptCodeFromMenu`: 67.522 s. Внутренний `total_before_release`: 57.064 s; baseline read 663 ms, selected backup read/verify 1.663 s, preview build 624 ms, protective backup create/verify 12.840 s, confirmation wait 31.132 s, lock wait 62 ms, post-confirmation backup recheck 1.755 s, pre-write project recheck 583 ms, `projects.updateContent` 3.566 s, post-write read 646 ms, fingerprint verify 56 ms. Итоговый лог: `status: ROLLED_BACK_AND_VERIFIED`, `write_performed: true`.
+
+- [x] Выбрать backup, созданный до RT-04, и проверить тот же Script ID.
+- [x] Перед подтверждением создать и проверить protective backup текущего состояния.
+- [x] Сверить имя/дату/количество файлов; подтвердить rollback.
+- [x] Дождаться `ROLLED_BACK_AND_VERIFIED`.
+- [x] Подтвердить восстановление 81 файла, read-back/fingerprint verification и сохранение текущего `appsscript.json`.
+- [x] Подтвердить удаление нового RT-04 probe-файла.
+- [x] Оператор подтвердил, что данные таблицы и deployments не затронуты.
+- [ ] Независимо сверить triggers и Script Properties (кроме release marker properties, которые rollback должен очистить) с baseline; отдельные before/after inventory в присланном логе отсутствуют.
+
+PASS: код Apps Script восстановлен и повторно сверен; protective backup VERIFIED; новая probe удалена; данные таблицы и deployments по подтверждению оператора не затронуты. Независимая сверка triggers/прочих Script Properties остаётся отдельным evidence item.
 
 ## 4. P1 — защитные сценарии
 
@@ -146,7 +155,7 @@ PASS: исходный source восстановлен и read-back fingerprint 
 - CI для указанного HEAD: Apps Script quality gates, GitHub branch selector checks, installation package и release pipeline — PASS.
 - Regression test на installer подтверждает добавление нового `SERVER_JS` файла через `projects.updateContent` и post-write read-back, но это mock/Node evidence, не live Apps Script acceptance.
 - Измеренный успешный install: 29.144 s; отдельная update check: 7.426 s. Это наблюдения конкретного прогона, не SLA.
-- Runtime acceptance начата 2026-12-02: RT-01 PASS (с оговоркой по отсутствию независимого before/after fingerprint), RT-02 PASS (backup VERIFIED/readback), RT-03 PASS по подтверждённой отмене (в логе нет write-stage), RT-04 PASS WITH EVIDENCE CAVEAT (изменение существующего SERVER_JS и live-создание нового SERVER_JS установлены; оба post-write read-back/fingerprint VERIFIED; оператор подтвердил успешный запуск новой probe-функции без ошибки, но возвращаемый объект не приложен; независимая проверка отсутствия побочных изменений ожидается). RT-05…RT-12 — NOT RUN.
+- Runtime acceptance начата 2026-12-02: RT-01 PASS (с оговоркой по отсутствию независимого before/after fingerprint), RT-02 PASS (backup VERIFIED/readback), RT-03 PASS по подтверждённой отмене (в логе нет write-stage), RT-04 PASS WITH EVIDENCE CAVEAT (изменение существующего SERVER_JS и live-создание нового SERVER_JS установлены; оба post-write read-back/fingerprint VERIFIED; оператор подтвердил успешный запуск новой probe-функции без ошибки, но возвращаемый объект не приложен; независимая проверка отсутствия побочных изменений ожидается). RT-05 PASS (rollback/read-back; triggers and non-marker Script Properties independent comparison still open); RT-06…RT-12 — NOT RUN.
 
 ## 8. Критерий закрытия
 
