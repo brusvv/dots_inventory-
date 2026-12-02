@@ -685,6 +685,7 @@ function configureInstallerHarness(answer, outcome) {
     return { updateTime: "2026-11-28T00:00:00Z" };
   };
   context.PropertiesService = { getScriptProperties: () => ({ setProperty: () => {}, setProperties: () => {
+    metadataWriteCalls++;
     if (outcome === "metadata-failure") throw new Error("script properties unavailable");
   } }) };
   context.LockService = { getScriptLock: () => ({
@@ -692,7 +693,7 @@ function configureInstallerHarness(answer, outcome) {
     releaseLock: () => { lockReleaseCount++; }
   }) };
   return { get readCount() { return readCount; }, get updateCalls() { return updateCalls; },
-    get apiFetchCalls() { return apiFetchCalls; },
+    get apiFetchCalls() { return apiFetchCalls; }, get metadataWriteCalls() { return metadataWriteCalls; },
     get lockAcquireCount() { return lockAcquireCount; }, get lockReleaseCount() { return lockReleaseCount; }, get lockWaitMs() { return lockWaitMs; }, alerts, backup,
     get capturedBackupOptions() { return capturedBackupOptions; }, get capturedBackupSnapshot() { return capturedBackupSnapshot; }, project };
 }
