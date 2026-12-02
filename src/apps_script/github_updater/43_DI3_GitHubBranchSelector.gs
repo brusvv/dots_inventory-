@@ -139,9 +139,9 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
   var legacyUpdaterManagerPath = "src/apps_script/43_DI3_GitHubDeploymentManager.gs";
   var updaterManagerPath = typeof sourceTexts[newUpdaterManagerPath] === "string"
     ? newUpdaterManagerPath : legacyUpdaterManagerPath;
+  var updaterDirectory = updaterManagerPath.slice(0, updaterManagerPath.lastIndexOf("/") + 1);
   var updaterSource = sourceTexts[updaterManagerPath];
   var branchSelectorCapable = di3IsGitHubBranchSelectorCapable_(sourceTexts, updaterDirectory, updaterSource);
-  var updaterDirectory = updaterManagerPath.slice(0, updaterManagerPath.lastIndexOf("/") + 1);
   if (branchSelectorCapable) {
     ["00_DI3_GitHubStartup.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubSourceFingerprint.gs",
       "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"].forEach(function (name) {
