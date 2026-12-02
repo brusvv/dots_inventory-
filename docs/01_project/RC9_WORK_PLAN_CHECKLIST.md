@@ -130,7 +130,7 @@ The disposable Apps Script project was used for RT-01…RT-08. This does not mea
 - [ ] Run the separate Updater Performance Audit only after the current documentation/status reconciliation. Capture a repeatable baseline first; do not change production code or weaken integrity/backup/fingerprint/HEAD/read-back guards before measurement.
 
 - [x] Performance Audit diagnostic instrumentation patch committed on `e6a70cc`: fixed `unattributed_ms`, added per-batch GitHub fetch, source-integrity, Apps Script get/update, Preview fingerprint, backup re-verification and retention timings.
-- [x] Instrumentation regression CI: 105 GitHub deployment-manager tests and 15 Git tree preflight tests passed; Apps Script quality gates and Release Pipeline passed. Package build was still running at last check.
+- [x] Instrumentation regression CI: 105 GitHub deployment-manager tests and 15 Git tree preflight tests passed; Apps Script quality gates and Release Pipeline passed on source checkpoint `d4bb92b`; package build and Release Pipeline also passed on docs commit `88875a8`.
 - [ ] Install the instrumented source in the disposable bound Apps Script project and collect five comparable read-only timing runs.
 - [ ] Collect confirmed install / post-write / retention timings only after explicit operator approval, with a verified backup and rollback plan.
 
