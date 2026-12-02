@@ -96,6 +96,9 @@ function di3AssertAppsScriptContentMatches(expectedFiles, actualFiles) {
 function di3UpdateAppsScriptProjectContent(scriptId, files) {
   if (!scriptId || !Array.isArray(files) || !files.length) throw new Error("projects.updateContent: Script ID или полный набор файлов отсутствует.");
   // Failures before UrlFetchApp.fetch are known not to have sent a write request.
+  var writeTimings = {};
+  var writeStartedAt = Date.now();
+  var writeStageStartedAt = Date.now();
   var token = "";
   try { token = String(ScriptApp.getOAuthToken() || ""); }
   catch (error) {
@@ -108,12 +111,14 @@ function di3UpdateAppsScriptProjectContent(scriptId, files) {
     emptyTokenError.di3WritePerformed = false;
     throw emptyTokenError;
   }
-  var writeTimings = {};
-  var writeStartedAt = Date.now();
-  var writeStageStartedAt = Date.now();
+  writeTimings.oauth_token_ms = Date.now() - writeStageStartedAt;
+  writeStageStartedAt = Date.now();
   var payload = JSON.stringify({ files: files });
   writeTimings.payload_serialization_ms = Date.now() - writeStageStartedAt;
+  writeStageStartedAt = Date.now();
+  var payloadSizeStartedAt = Date.now();
   writeTimings.payload_bytes = Utilities.newBlob(payload).getBytes().length;
+  writeTimings.payload_size_measure_ms = Date.now() - payloadSizeStartedAt;
   writeStageStartedAt = Date.now();
   var url = "https://script.googleapis.com/v1/projects/" + encodeURIComponent(scriptId) + "/content";
   var response;
