@@ -12,8 +12,11 @@
 - RT-03: PASS по подтверждённому оператором NO/cancel; в присланном журнале нет write-stage, но отдельного API write-call counter нет.
 - RT-04: PASS WITH EVIDENCE CAVEAT — изменённый и новый `SERVER_JS` установлены, post-write read-back/fingerprint `VERIFIED`; оператор подтвердил выполнение новой probe-функции без ошибки, но не приложил её возвращаемый объект. Независимая сверка побочных состояний не представлена.
 - RT-05: PASS — rollback завершился `ROLLED_BACK_AND_VERIFIED`, `write_performed:true`; 81 файл восстановлен и повторно сверен, текущий `appsscript.json` сохранён, RT-04 new-file probe удалена. Перед откатом создан и проверен protective backup (82 файла; SHA-256 записан в runtime smoke report). Оператор подтвердил, что данные таблицы и deployments не затронуты. Независимое сравнение triggers и прочих Script Properties остаётся открытым evidence item.
+- RT-06: PASS — project fingerprint drift после Preview обнаружен; установщик остановлен до `projects.updateContent`.
+- RT-07: PASS — продвижение branch HEAD после Preview обнаружено; устаревший Preview отклонён до записи.
+- RT-08: PASS — контролируемый ScriptLock holder заблокировал второй installer; `LOCK_NOT_ACQUIRED`, `write_performed:false`, API write не выполнялся. Доступность lock после завершения holder отмечена PASS (N11-C).
 - Подробные логи, timing breakdown и ограничения доказательств: [GitHub Updater runtime smoke test](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
-- Следующая очередь: закрыть независимую сверку triggers/Script Properties для RT-05; затем P1 RT-06…RT-12 (fingerprint/HEAD/lock/API/read-back/preservation guards); затем P2 UI, retention и повторные performance measurements.
+- Следующая очередь: RT-09 API write failure, RT-10 post-write read-back failure/mismatch, RT-11 unmanaged file preservation, RT-12 backup changed/unavailable before rollback write. Отдельно закрыть независимую сверку triggers/Script Properties для RT-05, если baseline evidence доступен. После RT-12 — отдельный Performance Audit Updater; до него не менять производственный код ради микрооптимизаций.
 - До завершения P0 и применимых P1 runtime evidence статус остаётся **RUNTIME ACCEPTANCE OPEN**. CI PASS не закрывает runtime gate.
 
 ## Git branch model — проверка 30.11.2026
