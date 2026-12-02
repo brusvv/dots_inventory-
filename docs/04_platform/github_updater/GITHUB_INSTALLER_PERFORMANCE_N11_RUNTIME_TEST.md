@@ -37,6 +37,8 @@ A live operator report showed a mismatch: the branch update check reported five 
 
 **Correction committed:** `2da31f5` detects branch-selector capability in the dedicated selector module (and retains compatibility with older layouts where the function may be in the manager). Metadata now fetches and validates the selector module when it exists. The existing tree filter then applies the same source-set policy to the fast check. `d0f9c66` adds regression coverage for capability detection; `375d8fb` covers legacy updater exclusion. This correction should make a branch-aware source set include the updater modules consistently in both Check and Preview.
 
+**Follow-up defect in first correction:** the manifest builder called capability detection before initializing `updaterDirectory`; `var` hoisting made the selector lookup use the wrong path. Fixed in `d5cf084` by initializing the directory first. Added a source-order regression test in `df4aa15`. The earlier `2da31f5` correction alone is insufficient; the disposable project must receive the updated `43_DI3_GitHubBranchSelector.gs` from `d5cf084` or later.
+
 The tests have been added but have not yet been executed in GitHub Actions or a local test runner. Do not mark the defect closed until CI passes and the same branch is rechecked in the disposable Apps Script project.
 
 ### Diagnostic instrumentation update — 2026-12-02
