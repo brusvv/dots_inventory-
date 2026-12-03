@@ -1,6 +1,27 @@
-# Актуальное состояние проекта — 02.12.2026
+# Актуальное состояние проекта — 03.12.2026
 
-> Этот блок является единственной актуальной сводкой. Более ранние записи ниже — исторический журнал; их статусы и HEAD не должны переопределять этот блок.
+> Эта запись дополняет общую сводку ниже и фиксирует последние результаты GitHub Updater / Backup. Исторические статусы ниже не переопределяют новые runtime-данные.
+
+## GitHub Updater и Backup — обновление 03.12.2026
+
+- Рабочая ветка: `feature/github-updater-menu-folder`; `main` и `dev` не изменялись.
+- На disposable Apps Script project выполнена подтверждённая установка commit `82dc251177a1f86c1034e5cc2178b847aeb24991`: `INSTALLED_AND_VERIFIED`, 82 файла, post-write read-back/fingerprint прошли; `projects.updateContent` занял около 7.5 s. Это не является приёмкой всего Dots Inventory runtime.
+- Performance measurements собраны для update check, Preview, подтверждённого install, backup и retention. Крупные измеренные этапы: branch manifest/source fetch, Apps Script getContent/updateContent и Drive backup verification/retention. Микрооптимизации без сопоставимого baseline не выполнять.
+- Для полных копий Google Sheets добавлена retention policy: сохранять 10 последних VERIFIED full copies именно текущей таблицы; неизвестные, повреждённые и относящиеся к другим таблицам файлы защищаются. Автоматическая очистка запускается после успешного создания новой копии.
+- Добавлена отдельная ручная команда очистки: сначала Dry Run показывает кандидатов и защищённые файлы, затем отдельное YES отправляет только старые подтверждённые копии в корзину. Реальная Drive-приёмка этой команды ещё не выполнена.
+- Резервные копии исходников Apps Script имеют отдельную retention policy; её нельзя путать с retention полных копий таблицы.
+- До завершения тестов не запускать ручную очистку на пользовательской Drive-папке. Сначала обновить disposable Apps Script project и проверить Dry Run, NO, затем на специально подготовленных тестовых backup-файлах — YES.
+- CI для последнего коммита с изменением тестов должен быть подтверждён отдельно; CI PASS не заменяет проверку Apps Script/Drive runtime.
+
+## Следующие действия по updater/backup
+
+1. Дождаться CI на последнем commit и исправить возможные регрессии.
+2. Установить новую версию на disposable project; проверить наличие команды в меню «Система → Резервное копирование».
+3. Проверить Dry Run и NO: Drive не должен измениться.
+4. Создать тестовый набор старых VERIFIED-копий/sidecar и защищённых файлов; только после отдельного подтверждения проверить YES, keep_last=10 и отчёт.
+5. Закрыть оставшиеся runtime evidence caveats: N11 independent fingerprints/cleanup, RT-05 triggers и non-marker Script Properties; RT-09…RT-12 остаются automated-harness PASS / live runtime OPEN.
+6. Вернуться к общему RC9 runtime acceptance: чистая установка/повторный Dry Run, затем F/C и складско-финансовый end-to-end. Не смешивать updater acceptance с бизнес-приёмкой.
+
 
 ## GitHub Updater — актуальная точка 02.12.2026
 
