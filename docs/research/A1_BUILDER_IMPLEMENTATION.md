@@ -275,3 +275,8 @@ An earlier A1.7 CI attempt failed because the verifier's emitted-line-count calc
 No production `.gs` source, Google Sheet, deployed Apps Script project, inventory data or Drive backup was changed. No migration, FIFO rebuild, Supply Correction, deployment or release was run. The existing Supply Correction retirement plan remains unchanged.
 
 A1.7 is CI-accepted. A1.8 remains open: import the candidate into a disposable Apps Script project and verify platform acceptance, parse/load behavior, menu/trigger discovery and read-only smoke behavior. Do not treat successful bundle generation as runtime acceptance.
+
+
+## A1.7 — Cross-branch lineage and supply implementation audit
+
+The append-only lineage and source audit for `feature/supply-correction-dev-port` is recorded in [MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md](./MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md). It maps extracted functions to their original flat-file owners, records extraction commit evidence, and inventories newer function bodies on the supply branch. This is an audit snapshot, not approval for wholesale file replacement; selective ports require dependency and regression review.
