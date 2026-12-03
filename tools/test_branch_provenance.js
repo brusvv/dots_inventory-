@@ -3,7 +3,7 @@
 
 const assert = require("node:assert/strict");
 const { validate } = require("./validate_branch_provenance");
-const { parseArgs, buildEntry } = require("./create_branch");
+const { parseArgs, buildEntry, createBranch } = require("./create_branch");
 
 const branch = "feature/example-task";
 const sha = "a".repeat(40);
@@ -57,7 +57,7 @@ test("rejects a PR SHA that differs from the register", () => {
 test("rejects a missing provenance entry", () => {
   assert.throws(() => validate({ register, body, branch: "fix/missing", base: "dev" }), /No provenance register entry/);
 });
-test("allows NOT RECOVERED only for the explicit historical allowlist", () => {
+test("allows NOT RECOVERED only for the explicit historical allowlist and recorded base", () => {
   const legacy = [
     "### `feature/github-updater-menu-folder`",
     "",
@@ -68,6 +68,7 @@ test("allows NOT RECOVERED only for the explicit historical allowlist", () => {
     ""
   ].join("\n");
   assert.equal(validate({ register: legacy, body: "", branch: "feature/github-updater-menu-folder", base: "feature/apps-script-modular-architecture" }).status, "LEGACY_EXCEPTION");
+  assert.throws(() => validate({ register: legacy, body: "", branch: "feature/github-updater-menu-folder", base: "dev" }), /Legacy branch PR base/);
 });
 test("rejects NOT RECOVERED for an unregistered historical branch", () => {
   const legacy = "### `feature/unknown-old-branch`\n\n- Created at (UTC): `NOT RECOVERED`\n- Recovered base-lineage commit: `" + sha + "`";
@@ -83,6 +84,34 @@ test("generates a complete register entry", () => {
   assert.match(entry, /Base commit: `[a-f0-9]{40}`/);
   assert.match(entry, /Created at \(UTC\): `2026-12-03T02:00:00Z`/);
   assert.match(entry, /Depends on: none/);
+});
+test("creates a branch from the fetched SHA and appends the matching register entry", () => {
+  const calls = [];
+  let written = "";
+  const git = args => {
+    calls.push(args);
+    if (args[0] === "status") return "";
+    if (args[0] === "show-ref") throw new Error("not found");
+    if (args[0] === "rev-parse" && args[1] === "--verify") return sha;
+    if (args[0] === "ls-remote") return "";
+    return "";
+  };
+  const result = createBranch(
+    { branch: "feature/generated-task", base: "dev", task: purpose },
+    {
+      git,
+      exists: () => true,
+      readFile: () => "# Branch provenance register\n",
+      writeFile: (_path, content) => { written = content; },
+      now: () => new Date("2026-12-03T02:00:00.000Z"),
+      cwd: "/tmp/repo"
+    }
+  );
+  assert.equal(result.base_sha, sha);
+  assert.ok(calls.some(args => args[0] === "switch" && args[3] === sha));
+  assert.match(written, /feature\/generated-task/);
+  assert.ok(written.includes(sha));
+  assert.ok(written.includes(created));
 });
 
 process.stdout.write("\n" + passed + " branch provenance tests passed.\n");
