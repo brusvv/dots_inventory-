@@ -29,7 +29,7 @@ Use `dev` for independent work by default. A task may instead branch from an unm
 1. The owner explicitly identifies the dependency branch as the task's base.
 2. The task branch is created from the exact current SHA of that dependency branch.
 3. Its PR targets that same dependency branch, not `dev`.
-4. The dependency branch is recorded in provenance and the PR description, including the full SHA used.
+4. The dependency branch is recorded in provenance and the PR description, including the full SHA used. Pass that exact SHA to `--depends-on` and verify it is still the expected dependency head before opening the PR.
 5. The dependent PR is merged before the parent feature branch is integrated into `dev`, unless the owner explicitly chooses another integration sequence.
 
 Do not create a branch from an old feature branch merely because the subject is related. The dependency must be real and necessary. Do not target `dev` when doing so would make the PR include the entire unmerged parent feature history.
@@ -73,7 +73,7 @@ git switch -c feature/short-task-name "$BASE_SHA"
 git push -u origin feature/short-task-name
 ```
 
-Use the equivalent exact SHA when the approved base is a tag or release ref. Do not use a moving branch name alone as the provenance record.
+Use the equivalent exact SHA when the approved base is a tag or release ref. Do not use a moving branch name alone as the provenance record.\n\n**Repository default:** use `node tools/create_branch.js` for every new task branch. The manual `git switch -c` example above is a conceptual fallback/reference, not the normal workflow; if the helper is unavailable, stop and repair/use the helper rather than silently creating a branch without its provenance entry.
 
 ## 2A. Record branch provenance (mandatory)
 
@@ -91,7 +91,7 @@ Append an entry to [BRANCH_PROVENANCE.md](../06_history/BRANCH_PROVENANCE.md) wi
 - intended PR target;
 - PR URL when available.
 
-Copy the same information into the PR description. If a branch is rebased later, keep its original creation provenance unchanged and add a separate note describing the rebase target and commit. Never replace the original base SHA with the latest `dev` SHA.
+Copy the generated block into the PR description verbatim. The PR validation workflow is authoritative: a missing entry, mismatched base, SHA, timestamp, purpose or dependency fails the check. If a branch is rebased later, keep its original creation provenance unchanged and add a separate note describing the rebase target and commit. Never replace the original base SHA with the latest `dev` SHA.\n\n**Do not retrofit provenance by guessing.** For existing branches, recover origin only from verifiable evidence. If it cannot be proven, use `NOT RECOVERED` only where the validator allowlists that specific legacy branch; do not broaden the allowlist to make a new PR pass.
 
 For branches that existed before this rule, do not guess. Recover the origin only from reliable GitHub/repository evidence; otherwise write `NOT RECOVERED`. A common ancestor is evidence of graph lineage, but not proof of the branch-creation event or timestamp.
 
@@ -167,7 +167,7 @@ Keep evidence classes separate:
 
 Passing CI does not prove live Google runtime behavior. Runtime probes must be classified and read before execution. Never run mutating probes against production. Use a restored disposable workbook and project, verified backup, and explicit approval for the exact mutating operation.
 
-Before opening a PR, compare against the **approved PR base**:
+Before opening a PR, first confirm `git branch --show-current`, the branch's provenance entry and intended PR base. Compare against the **approved PR base**:
 
 ```bash
 git diff --check origin/<approved-base>...HEAD
@@ -248,7 +248,7 @@ Use the repository's configured merge policy. Do not merge solely because CI is 
 
 After merge:
 
-- confirm the PR says **Merged** and records the expected merge commit;
+- confirm the PR says **Merged** and records the expected merge commit;\n- do not delete the task branch automatically; first satisfy the deletion gate in section 8 and preserve any branch still used as a parent for dependent work;
 - fetch the target branch and verify the merge commit is present;
 - confirm the post-merge CI run is green;
 - check that the relevant files are actually present on the target branch;
@@ -281,7 +281,7 @@ Keep the branch. Record the outstanding tests, evidence and safe execution envir
 ## 10. Final checklist
 
 - [ ] Approved base and PR target selected (default `dev`, or documented dependency branch).
-- [ ] Exact base SHA and UTC creation time recorded, or legacy origin explicitly marked unrecovered.
+- [ ] Exact base SHA and UTC creation time recorded, or an explicitly allowlisted legacy origin marked unrecovered.\n- [ ] Branch helper and PR provenance check used successfully.
 - [ ] Branch name describes one task.
 - [ ] Working tree and commits contain no unrelated files.
 - [ ] Relevant source, tests, docs and safety constraints reviewed.
