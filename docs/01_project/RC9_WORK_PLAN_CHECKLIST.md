@@ -1,10 +1,18 @@
 # Dots Inventory v4 — RC9 work plan and acceptance checklist
 
-Last updated: 2026-11-28  
-Working branch: `feature/github-preview-releases`  
-Branch HEAD at update: `e75ecf814aff7cbc07c08b9462e47c5f948c7a06`
+Last updated: 2026-12-03  
+Working branch: `feature/supply-correction-dev-port`  
+Branch HEAD at update: `1d82d0564ec981c172bef3b6b9ed0fdf244c04a9`
 
-> This is the execution checklist. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes.
+> This is the execution checklist for the current Supply Correction workstream. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes. The HEAD above is the exact Git ref to install for the next runtime tests.
+
+## Current execution order — 2026-12-03
+
+1. **C-06 first:** restore a fresh disposable workbook, install the exact branch HEAD above, and run the preserved two-session same-PREPARED probe. Expected: one handler invocation and one attempt; role B returns `ALREADY_COMMITTED`. If it fails, trace Operation Executor before changing code.
+2. **Supply Correction next:** perform SC-01–SC-04 runtime acceptance, then verify interrupted FIFO replay/recovery, order-cost/profit reconciliation, and return/correction temporal restrictions.
+3. Read-only probes may proceed after the disposable target and exact source are recorded. Any mutating SC-04 or failure-injection test requires separate explicit approval immediately before execution.
+4. Never run C-06 or Supply Correction acceptance against production. CI/source runners do not count as runtime acceptance.
+5. N-02 remains explicitly deferred and is not part of this execution queue.
 
 ## 0. Safety and scope gates
 
@@ -275,7 +283,7 @@ Status: runtime acceptance pending. No destructive operation has been approved.
 
 ## 9. Post-RC9 backlog (not a release blocker unless scope changes)
 
-- [ ] SUPPLY_CORRECTION with compensating movements and candidate FIFO replay.
+- [x] SUPPLY_CORRECTION source implementation is present; disposable-workbook runtime acceptance is tracked in the active SUPPLY_CORRECTION section above and remains OPEN. This is not a completed runtime/release gate.
 - [ ] Partial order returns.
 - [ ] Duplicate historical supply detection enhancements.
 - [ ] Restore cancelled supplies (if not promoted into RC9).
