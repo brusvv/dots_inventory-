@@ -2,6 +2,14 @@
 
 > Эта запись дополняет общую сводку ниже и фиксирует последние результаты GitHub Updater / Backup. Исторические статусы ниже не переопределяют новые runtime-данные.
 
+## Интеграция updater/menu branch — план
+
+- Ветка `feature/github-updater-menu-folder` завершила запланированный объём по GitHub Updater menu/folder, резервному копированию и справочнику меню.
+- Сравнение с `feature/apps-script-modular-architecture`: целевая ветка находится на merge-base; updater/menu branch опережает её на 206 коммитов и не отстаёт. Это позволяет рассматривать её как интеграционный кандидат, но перед merge требуется финальный review и CI на актуальном HEAD.
+- План: проверить Actions на точном финальном HEAD → просмотреть diff → объединить только в `feature/apps-script-modular-architecture` → проверить CI на новом HEAD целевой ветки.
+- `main` и `dev` не являются целями этого merge; Preview/Stable публикация и production update не входят в эту операцию.
+- Расширение `docs/07_user_guide/MENU_REFERENCE.md` до подробной инструкции со скриншотами и пошаговыми сценариями отложено в backlog и не блокирует интеграцию.
+
 ## GitHub Updater и Backup — обновление 03.12.2026
 
 - Рабочая ветка: `feature/github-updater-menu-folder`; `main` и `dev` не изменялись.
