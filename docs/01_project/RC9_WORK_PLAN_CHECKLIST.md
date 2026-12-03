@@ -6,6 +6,18 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 
 > This is the execution checklist. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes.
 
+## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
+
+- [x] Refresh live branch HEAD before recording the result: `6e4e46a3ace1035acddec8e0ab6dd334be1074fd`.
+- [x] Record the production application modules separately from test-only modules and the runtime probe.
+- [x] Verify manifest inclusion/exclusion and `expectedModuleCount=51`.
+- [x] Reconcile the six architecture/history documents and link the evidence from Roadmap and this checklist.
+- [x] Confirm the eight commits from code/test HEAD `3f366cfdf9aa116fe514689a80d76ea8672484c1` to the audited HEAD were documentation-only.
+- [x] Preserve the distinction between source/CI evidence and live runtime acceptance.
+- [x] Preserve all outstanding safety restrictions; no runtime mutation, merge, release or deployment was performed.
+
+Evidence: [SUPPLY_CORRECTION_MODULE_BOUNDARY_RECONCILIATION_2026-12-03.md](../06_history/audits/SUPPLY_CORRECTION_MODULE_BOUNDARY_RECONCILIATION_2026-12-03.md).
+
 ## 0. Safety and scope gates
 
 - [x] Keep production RC8 and its workbook untouched.
@@ -440,4 +452,4 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [ ] Complete SC-04 recovery/failure-point acceptance and financial/order reconciliation.
 - [ ] Add and runtime-accept a user-facing correction menu/dialog only after the source/runtime gates above.
 
-**Current gate (reconciled 2026-12-03):** Supply Correction source implementation and regression suites are integrated in `feature/apps-script-modular-architecture`. The latest code/test HEAD is `3f366cfdf9aa116fe514689a80d76ea8672484c1`; all three workflows pass on that exact code/test HEAD (Quality Gates 47022850897, Release Pipeline 47022850755, Package 47022850729). Supply Correction runner: 137/137; FIFO replay: 57/57; System Safety: 42/42. The current branch HEAD is `8c89e20da9f39b5aa749e4163e5f9fc073253be6`, six commits ahead with documentation-only changes. Supply Correction application modules are 48, 50, 52, 54, 56, 58 and 59; test-only modules are 49, 51, 53, 55, 57 and 60. Module 61 is a read-only runtime probe under `runtime/probes/`, excluded from the production manifest and bundle. Disposable-workbook runtime acceptance remains NOT RUN: SC-01/SC-02/SC-03/SC-04 preview, failure/recovery, actual partial range writes, F-06 interruption/recovery, register rewrite interruption and order-return temporal cases remain open. The mutating API is not in the menu. No correction has been executed. Committed affected ORDER_RETURN remains blocked, repeated correction remains blocked pending chain hydration, C-06 same-PREPARED runtime remains open, and N-02 fault injection remains deferred.
+**Current gate (reconciled 2026-12-03):** Supply Correction source implementation and regression suites are integrated in `feature/apps-script-modular-architecture`. The exact code/test HEAD is `3f366cfdf9aa116fe514689a80d76ea8672484c1`; all three workflows pass on that exact code/test HEAD (Quality Gates 47022850897, Release Pipeline 47022850755, Package 47022850729). Supply Correction runner: 137/137; FIFO replay: 57/57; System Safety: 42/42. The audited documentation checkpoint before the current docs-only commit is `6e4e46a3ace1035acddec8e0ab6dd334be1074fd`, eight commits after the code/test HEAD; all eight commits are documentation-only. The latest module-boundary evidence is recorded in [the 2026-12-03 reconciliation audit](../06_history/audits/SUPPLY_CORRECTION_MODULE_BOUNDARY_RECONCILIATION_2026-12-03.md). Supply Correction application modules are 48, 50, 52, 54, 56, 58 and 59; test-only modules are 49, 51, 53, 55, 57 and 60. Module 61 is a read-only runtime probe under `runtime/probes/`, excluded from the production manifest and bundle. Disposable-workbook runtime acceptance remains NOT RUN: SC-01/SC-02/SC-03/SC-04 preview, failure/recovery, actual partial range writes, F-06 interruption/recovery, register rewrite interruption and order-return temporal cases remain open. The mutating API is not in the menu. No correction has been executed. Committed affected ORDER_RETURN remains blocked, repeated correction remains blocked pending chain hydration, C-06 same-PREPARED runtime remains open, and N-02 fault injection remains deferred.

@@ -2,17 +2,17 @@
 
 > Эта запись дополняет общую сводку ниже и фиксирует последние результаты GitHub Updater / Backup и Supply Correction. Исторические статусы ниже не переопределяют новые runtime-данные.
 
-## Supply Correction — integration audit 03.12.2026
+## Supply Correction — module-boundary reconciliation (2026-12-03, latest documentation checkpoint)
 
-- Рабочая ветка: `feature/apps-script-modular-architecture`; live HEAD: `8c89e20da9f39b5aa749e4163e5f9fc073253be6`.
-- Последний code/test HEAD: `3f366cfdf9aa116fe514689a80d76ea8672484c1`. Шесть последующих коммитов до текущего HEAD изменяют только документацию; исходники, тесты и workflow не менялись.
-- Все три workflow на code/test HEAD прошли: [Apps Script Quality Gates #1337](https://github.com/brusvv/dots_inventory-/actions/runs/47022850897), [Release Pipeline #1540](https://github.com/brusvv/dots_inventory-/actions/runs/47022850755), [installation bundle #1455](https://github.com/brusvv/dots_inventory-/actions/runs/47022850729).
-- Supply Correction: **137/137 PASS**; FIFO replay: **57/57 PASS**; System Safety: **42/42 PASS**. Это source/CI evidence, не runtime acceptance.
-- Supply Correction application modules: `48`, `50`, `52`, `54`, `56`, `58`, `59` under `src/apps_script/`; test-only modules: `49`, `51`, `53`, `55`, `57`, `60` (excluded from manifest). Read-only runtime probe: `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs`; excluded from the production manifest and bundle.
-- **Runtime status: NOT RUN.** Не выполнять `di3CorrectReceivedSupply()` или fault-injection без отдельного согласования, disposable workbook и проверенного backup.
-- Защитные ограничения: committed `ORDER_RETURN` по затрагиваемой партии блокирует коррекцию до runtime acceptance; повторная коррекция одной поставки заблокирована до correction-chain hydration; C-06 same-PREPARED требует отдельного двухсессионного runtime теста; N-02 остаётся отложенным по решению пользователя.
-- `dev` и `main` не изменялись. Обновление документации не означает разрешение на merge, release или deployment.
-
+- Live branch before this documentation-only commit: `6e4e46a3ace1035acddec8e0ab6dd334be1074fd` on `feature/apps-script-modular-architecture`.
+- The authoritative module split is: application modules 48, 50, 52, 54, 56, 58, 59; test-only modules 49, 51, 53, 55, 57, 60; read-only runtime probe 61 at `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs`.
+- Only the seven application modules are included in `source-manifest.json`. Test modules and probe 61 are excluded from the production manifest/bundle. Module 61 is not under `src/apps_script/`.
+- The manifest `expectedModuleCount` is 51. Repository inventory at the audited HEAD matched the documented split.
+- Documentation-only compare from code/test HEAD `3f366cfdf9aa116fe514689a80d76ea8672484c1` to audited HEAD `6e4e46a3ace1035acddec8e0ab6dd334be1074fd`: eight commits, with no changes in `src/`, `runtime/`, `tools/` or `.github/`.
+- Exact code/test HEAD CI: Quality Gates #1337, Release Pipeline #1540 and installation bundle #1455 all PASS; Supply Correction 137/137, FIFO replay 57/57, System Safety 42/42. This is source/CI evidence, not live runtime acceptance.
+- Runtime acceptance remains NOT RUN / OPEN. ORDER_RETURN, repeated-correction, C-06 same-PREPARED, SC-04 and N-02 restrictions remain unchanged; N-02 is deferred by user request.
+- `main` and `dev` were not changed; no merge, release, publication or deployment was performed.
+- Full evidence: [Supply Correction module-boundary documentation reconciliation](../06_history/audits/SUPPLY_CORRECTION_MODULE_BOUNDARY_RECONCILIATION_2026-12-03.md).
 
 ## Интеграция updater/menu branch — результат
 

@@ -15,6 +15,26 @@ Do not use this archive as authorization to run migrations, restore, FIFO replay
 
 ---
 
+## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
+
+Recorded a repository-level reconciliation after refreshing the live ref of `feature/apps-script-modular-architecture`. The audited pre-update HEAD was `6e4e46a3ace1035acddec8e0ab6dd334be1074fd`; an earlier Roadmap/checklist entry still named `8c89e20da9f39b5aa749e4163e5f9fc073253be6` and was therefore stale.
+
+The corrected module classification is explicit:
+
+- Production application modules in `src/apps_script/`: **48, 50, 52, 54, 56, 58, 59**.
+- Test-only modules in `src/apps_script/`: **49, 51, 53, 55, 57, 60**; excluded from the production manifest.
+- Read-only runtime probe: `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs`; outside `src/apps_script/` and excluded from the production manifest/bundle.
+
+The repository inventory and `source-manifest.json` were checked at the audited checkpoint. The manifest contains the seven application modules only and has `expectedModuleCount=51`. Comparing code/test HEAD `3f366cfdf9aa116fe514689a80d76ea8672484c1` to audited HEAD `6e4e46a3ace1035acddec8e0ab6dd334be1074fd` showed eight documentation-only commits; no `src/`, `runtime/`, `tools/` or `.github/` changes were present.
+
+CI on the exact code/test HEAD remained green: Apps Script Quality Gates #1337, Release Pipeline #1540 and installation bundle #1455. Recorded suite totals: Supply Correction 137/137, FIFO replay 57/57, System Safety 42/42. These are source/CI results only and do not close live Apps Script runtime acceptance.
+
+The source index, Apps Script module map, port/retirement plan and modular-refactoring lineage were reconciled. Roadmap and RC9 checklist now link to the dated evidence audit. Historical audit snapshots are retained as historical records rather than silently rewritten.
+
+**Safety boundary unchanged:** no runtime mutation or fault injection was run; no production workbook, schema, stock/FIFO data or deployment was touched. Committed affected `ORDER_RETURN` still blocks correction pending runtime acceptance; repeated correction remains blocked pending chain hydration; C-06 same-PREPARED remains an open two-session runtime risk; N-02 remains deferred at the user's request; SC-04 runtime acceptance remains open. No merge to `main`/`dev`, release or deployment was performed.
+
+Detailed record: [SUPPLY_CORRECTION_MODULE_BOUNDARY_RECONCILIATION_2026-12-03.md](../audits/SUPPLY_CORRECTION_MODULE_BOUNDARY_RECONCILIATION_2026-12-03.md).
+
 ## Latest local patch — commission payer and Dashboard diagnostics (25.11.2026)
 
 - Fixed percent-rate parsing for both native percentage cells and literal-percent cells. The user's screenshot showed 300 ₽ goods × displayed 10% producing only 0.30 ₽; the old `/100` reader could double-divide a native percent value stored as 0.1.
