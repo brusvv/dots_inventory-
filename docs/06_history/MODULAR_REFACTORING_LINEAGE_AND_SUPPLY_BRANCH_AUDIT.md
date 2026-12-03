@@ -364,3 +364,21 @@ The current source tree contains 51 production manifest modules and 18 Apps Scri
 Current code/test HEAD: `ce9991a924733c13f615de0186c5ef1600526762`.
 
 The earlier failed Quality Gates run is explained by the full-replay alias omission documented in section 16; the stock/order changes above were made after that run. No exact-head CI result is available yet for the current HEAD. Syntax, regression suites, production bundle, and installation package must all be re-run against the current commit before calling this synchronization batch CI-accepted. Live Apps Script/Sheets runtime acceptance remains separate and open.
+
+
+## 18. Remaining supply test parity — 2026-12-03
+
+A further file-level comparison found that the production implementation of the batch pack-variant resolver was already functionally identical between the two branches. The modular file differs only in declaration ordering/formatting; no production rewrite was necessary.
+
+Two test-only deltas were still missing and have now been ported:
+
+- `13_DI3_CatalogAndSupplyTests.gs`: nine regression tests for batch pack-variant reuse/append behavior, read-only catalogue lookup, supply preview/summary multi-key lookups, validation reuse and immutable line snapshots.
+  - Commit: [b36f458](https://github.com/brusvv/dots_inventory-/commit/b36f4584c7689925f691eb480ec3495a29a58a1f).
+- `39_DI3_SupplyWorkspaceUxTests.gs`: the register-transition assertion now verifies that the target row is re-found by immutable `supply_id` and does not rely on a stale selected row number.
+  - Commit: [97ddf40](https://github.com/brusvv/dots_inventory-/commit/97ddf407fe6a30aba59147fad01fdead1b9475a6).
+
+The dedicated `tools/run_supply_domain_tests.js` present on the supply branch was not copied. The modular quality-gates workflow already invokes the equivalent suites through its separate core/supply-receiving/historical-supply/full-edit, Supply Correction and Supply Workspace runners. Keeping the existing explicit runners avoids adding a second overlapping VM harness.
+
+The source-branch C-06 same-PREPARED runtime probe remains in `runtime/probes/active/` on the source branch and is not promoted into the production manifest. Its runtime acceptance remains open and must use the disposable workbook/project procedure; no mutating probe was run in this work.
+
+The current exact-head CI still needs to be run after these test-only updates. No test result is inferred from source parity alone.
