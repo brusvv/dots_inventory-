@@ -3,7 +3,9 @@
 **Integration branch:** `dev` · **Stable branch:** `main`  
 **Handoff:** [PROJECT_CONTEXT_FOR_NEW_CHAT.md](PROJECT_CONTEXT_FOR_NEW_CHAT.md)  
 **Current roadmap/status:** [docs/01_project/ROADMAP_AND_STATUS.md](docs/01_project/ROADMAP_AND_STATUS.md)  
-**Executable acceptance checklist:** [docs/01_project/RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)
+**Executable acceptance checklist:** [docs/01_project/RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)  
+**Menu reference:** [docs/07_user_guide/MENU_REFERENCE.md](docs/07_user_guide/MENU_REFERENCE.md)  
+**Backup retention acceptance:** [docs/01_project/BACKUP_RETENTION_RUNTIME_ACCEPTANCE.md](docs/01_project/BACKUP_RETENTION_RUNTIME_ACCEPTANCE.md)
 
 ## Branch and release guides
 
