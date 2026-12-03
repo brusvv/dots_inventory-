@@ -105,3 +105,49 @@ Function inventory was compared by name and normalized function-body text. A fun
 - Tests and runtime probes are separate from production source. Their passing state must be verified at the exact target commit after each port.
 - The supply branch is a candidate reference. A newer function can rely on newer schemas, operation contracts or modules absent from the modular branch.
 - No live Google Sheets/Apps Script/Drive runtime acceptance is claimed by this report.
+
+
+## 9. Selective split-module synchronization — 2026-12-03
+
+Two low-risk, self-contained updates were ported from the newer supply-branch implementations while preserving the modular file ownership:
+
+1. `00_DI3_OperationState.gs` — `di3GetPendingStockOperations_()` now includes `SUPPLY_CORRECTION` in the stock-operation types guarded against pending/retryable/quarantined operations. The function remains in OperationState; it was not copied back into StockCore.
+   - Supply reference: `feature/supply-correction-dev-port`, `src/apps_script/07_DI3_StockCore.gs`, blob `01be98c19cea31287bd2a5227dcc6e0bcb15d643`.
+   - Modular commit: [a383864](https://github.com/brusvv/dots_inventory-/commit/a38386438bb0ca3037b980502608127b850d6662).
+
+2. `24_DI3_IncrementalFifo.gs` — `di3UpdateFifoRunStatus_()` now reads the persisted row back and verifies status, committed timestamp, allocation count and error text. A mismatch throws an integrity-marked error. This preserves the extracted FIFO owner and adds the durable read-back gate from the supply branch.
+   - Supply reference: `feature/supply-correction-dev-port`, `src/apps_script/07_DI3_StockCore.gs`, same source blob as above.
+   - Modular commit: [f516b57](https://github.com/brusvv/dots_inventory-/commit/f516b570644781b94192295cbf79f87dae1fdaee).
+
+The following extracted functions were confirmed identical between the modular module and their original owner in the supply branch:
+- DateCore: `di3ToDate_()`, `di3ToMillis_()`;
+- TimeZoneDiagnostics: `di3PreflightTimeZoneConfig_()`, `di3ShowTimeZoneConfiguration()`;
+- MoneyMigration: `di3RunMoneyMinorUnitsMigration()`;
+- OperationState: `di3BuildManualOperationPayloadHash_()`, `di3AssertNoPendingStockOperations_()`.
+
+The pending-operation mapper difference was the missing `SUPPLY_CORRECTION` operation type and is now ported. The FIFO run-status function difference was the missing read-back verification and is now ported.
+
+## 10. Exact-head CI after the selective split-module updates
+
+Target HEAD: `f516b570644781b94192295cbf79f87dae1fdaee`.
+
+- Apps Script quality gates: PASS — [run 47018647769](https://github.com/brusvv/dots_inventory-/actions/runs/47018647769).
+- Release pipeline checks: PASS — [run 47018647705](https://github.com/brusvv/dots_inventory-/actions/runs/47018647705).
+- Package installation bundle: PASS — [run 47018647773](https://github.com/brusvv/dots_inventory-/actions/runs/47018647773).
+
+These checks establish source syntax, Node regression and package/build acceptance only. They do not establish Apps Script/Sheets/Drive runtime acceptance.
+
+## 11. Remaining newer split-module candidates — not yet ported
+
+The supply branch's `24_DI3_IncrementalFifo.gs` also contains:
+- `di3FifoLotCompare_()`;
+- `di3BuildFifoFullReplayRecoveryInput_()`;
+- `di3BuildCorrectionAwareProductFifoReplayInputFingerprint_()`;
+- `di3AssertFifoProjectionReadBack_()`;
+- 17 changed existing FIFO function bodies.
+
+These are not safe standalone copies. They depend on the Supply Correction relation map, effective movement/detail/lot projections, correction-aware fingerprints, return-lot valuation overlays and the newer Supply Correction modules. Port them together with their dependencies and tests; do not transplant only the four declarations.
+
+The supply branch's `00_DI3_SchemaRegistry.gs` also has a different `di3EnsureCoreFoundationSchemas_()`, but it calls migration functions from the older centralized schema path. The modular branch deliberately moved existing-workbook migration dispatch into setup. Preserve the modular migration boundary and reconcile the required schema guards rather than replacing this function wholesale.
+
+The next source-port phase remains open for non-split shared modules and their tests, especially SupplyDomain, SupplyReceiving, OperationExecutor, SupplyFullEdit, PackVariants, OrderWorkflow and PeriodGuard.
