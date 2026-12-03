@@ -22,6 +22,7 @@ jobs:
       - name: Check out PR head data
         uses: actions/checkout@v4
         with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.event.pull_request.head.sha }}
           path: pr-head
           persist-credentials: false
