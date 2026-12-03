@@ -1,6 +1,6 @@
 # Dots Inventory v4 — RC9 work plan and acceptance checklist
 
-Last updated: 2026-12-02  
+Last updated: 2026-12-03  
 Working branch: `feature/github-updater-menu-folder`  
 Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274`
 
@@ -76,7 +76,24 @@ Status: **SOURCE AUDIT COMPLETE; RUNTIME ACCEPTANCE OPEN**.
 - [ ] **UPD-04 (P0 release gate):** Complete D-03–D-07 runtime acceptance on a disposable Apps Script project/workbook: inspect, Drive backup/read-back, Preview, NO, YES/install/read-back, branch HEAD movement, lock contention, rollback, API failure and uncertain-result recovery. Retain execution IDs, timestamps, before/after fingerprints and backup IDs.
 - [ ] **UPD-05 (P2):** Runtime-test retention in a disposable Drive backup folder: keep_last, equal timestamps, corrupt/unknown metadata, manual and rollback protection, Drive trash errors. Do not change production retention or manually prune before acceptance.
 
-### 1.4 N11 runtime evidence — 2026-11-29
+#Last updated: 2026-12-03  
+Working branch: `feature/github-updater-menu-folder`  
+Latest backup-retention command/test work: in progress; confirm CI against latest HEAD before runtime use.
+
+## 1.7 Full spreadsheet backup retention — manual cleanup
+
+- [x] Add configurable retention for full Google Sheets copies: keep the latest 10 VERIFIED copies belonging to the current source workbook.
+- [x] Protect unknown, malformed, legacy-unverified, and other-workbook files from automatic cleanup.
+- [x] Trash a JSON sidecar only when its manifest-recorded ID, expected name, MIME type and backup-folder membership all match.
+- [x] Run automatic retention after a new full copy is successfully verified; retention failure is a warning and does not invalidate the verified backup.
+- [x] Add a separate menu command under **Система → Резервное копирование**.
+- [x] Command performs a read-only Dry Run first and requires a separate YES before moving old verified copies to Drive trash.
+- [x] Regression test asserts Dry Run does not trash files and actual pruning keeps the configured newest set.
+- [ ] CI pass on the final command/test HEAD.
+- [ ] Live acceptance on disposable Drive folder: Dry Run → NO (no Drive changes) → prepare test copies → YES → verify keep_last, sidecars and protected files.
+- [ ] Verify manual command is visible in the installed Google Sheets menu after updating disposable Apps Script project.
+
+## 1.4 N11 runtime evidence — 2026-11-29
 
 - [x] N11-A controlled lock holder overlapped installer lock attempt; installer returned `LOCK_NOT_ACQUIRED`, `write_performed:false`.
 - [x] N11-B controlled lock holder overlapped rollback lock attempt; rollback returned `LOCK_NOT_ACQUIRED`, `write_performed:false`.
