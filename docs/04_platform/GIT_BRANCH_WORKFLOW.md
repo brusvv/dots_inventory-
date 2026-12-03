@@ -77,6 +77,8 @@ Use the equivalent exact SHA when the approved base is a tag or release ref. Do 
 
 ## 2A. Record branch provenance (mandatory)
 
+**Preferred automated path:** after confirming the approved base, create the branch with `node tools/create_branch.js <branch-name> --base <approved-base> --task "<task description>"`. The helper checks the clean working tree, fetches and pins the exact base SHA, creates the branch, appends the register entry and prints the PR provenance block. For dependent work, add `--depends-on "<parent-branch>@<full-sha>"`. It deliberately does not push or commit; review and commit the generated register entry with the task changes, then push. See [BRANCH_PROVENANCE.md](../06_history/BRANCH_PROVENANCE.md) for full behavior and the legacy exception policy.
+
 A branch name and its current HEAD are not enough to explain where work originated. Record the immutable starting point at the moment the branch is created.
 
 Append an entry to [BRANCH_PROVENANCE.md](../06_history/BRANCH_PROVENANCE.md) with:
