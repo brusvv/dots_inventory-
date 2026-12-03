@@ -11,7 +11,9 @@
 | Файл | Ответственность |
 |---|---|
 | 00_DI3_GitHubStartup.gs | Read-only стартовая диагностика уже установленного updater. Не является первоначальным установщиком. |
-| 43_DI3_GitHubDeploymentManager.gs | GitHub API transport, release manifest, проверка совместимости и чтение Apps Script project content. |\n| 43_DI3_GitHubBranchSelector.gs | Выбор ветки и commit pinning, tree preflight, проверка branch metadata и построение branch manifest/diff. |\n| 43_DI3_GitHubSourceBackup.gs | Формирование, сохранение, read-back verification, retention и управление резервными копиями исходников Apps Script. |
+| 43_DI3_GitHubDeploymentManager.gs | GitHub API transport, release manifest, проверка совместимости и чтение Apps Script project content. |
+| 43_DI3_GitHubBranchSelector.gs | Выбор ветки и commit pinning, tree preflight, проверка branch metadata и построение branch manifest/diff. |
+| 43_DI3_GitHubSourceBackup.gs | Формирование, сохранение, read-back verification, retention и управление резервными копиями исходников Apps Script. |
 | 43_DI3_GitHubSourceFingerprint.gs | SHA-256 / Git blob fingerprint и сравнение содержимого Apps Script-проекта. |
 | 44_DI3_GitHubInstallPreview.gs | Проверка и пакетная загрузка закреплённых исходников (fetchAll, ограниченные batch), построение read-only Preview и diff. |
 | 45_DI3_GitHubConfirmedInstaller.gs | Отдельное подтверждение, финальные guards, запись через Apps Script API и read-back verification. |
@@ -25,7 +27,9 @@
 
 Внутренние функции с суффиксом `_` вызываются только внутри своего файла. Для взаимодействия модулей используются следующие фасады:
 
-- Deployment Manager: `di3GetGitHubDeploymentConfig()`, `di3GetGitHubSha256Hex(value)`, `di3GetGitHubInstallCompatibilityReport(manifest, files)`, `di3GetLatestGitHubReleaseManifest()`, `di3GetAppsScriptProjectContent()`, `di3FetchGitHubJson(url)`, `di3FetchGitHubRawBatch(requests)`, `di3CompareUpdaterVersions(left, right)`, `di3ValidateGitHubReleaseManifest(manifest, tag)`, `di3NormalizeAppsScriptApiFileName(file)`.\n- Branch Selector: `di3SelectGitHubSourceBranch()`, `di3ClearGitHubSourceBranchSelection()`, `di3GetSelectedGitHubBranchSelection()`, `di3GetSelectedGitHubBranch()`, `di3GetGitHubSourceLabel(channel)`, `di3AssertGitHubBranchHeadUnchanged(branch, commit)`, `di3GetGitHubBranchMetadata(branch)`, `di3GetGitHubBranchManifest(branch, commit)`, `di3BuildGitHubBranchTreeDiff(tree, files)`, `di3ValidateGitHubBranchName(branch)`, `di3EncodeGitHubSourcePath(path)`, `di3IsSafeGitHubSourcePath(path)`.\n- Source Backup: `di3VerifyAppsScriptSourceBackupEnvelope(envelope)`, `di3CreateAppsScriptSourceBackup(snapshot, options)`, `di3MarkSourceBackupInstallSucceeded(backup)`, `di3PruneSuccessfulInstallSourceBackups()`, `di3ShowSourceBackupManagement()`.
+- Deployment Manager: `di3GetGitHubDeploymentConfig()`, `di3GetGitHubSha256Hex(value)`, `di3GetGitHubInstallCompatibilityReport(manifest, files)`, `di3GetLatestGitHubReleaseManifest()`, `di3GetAppsScriptProjectContent()`, `di3FetchGitHubJson(url)`, `di3FetchGitHubRawBatch(requests)`, `di3CompareUpdaterVersions(left, right)`, `di3ValidateGitHubReleaseManifest(manifest, tag)`, `di3NormalizeAppsScriptApiFileName(file)`.
+- Branch Selector: `di3SelectGitHubSourceBranch()`, `di3ClearGitHubSourceBranchSelection()`, `di3GetSelectedGitHubBranchSelection()`, `di3GetSelectedGitHubBranch()`, `di3GetGitHubSourceLabel(channel)`, `di3AssertGitHubBranchHeadUnchanged(branch, commit)`, `di3GetGitHubBranchMetadata(branch)`, `di3GetGitHubBranchManifest(branch, commit)`, `di3BuildGitHubBranchTreeDiff(tree, files)`, `di3ValidateGitHubBranchName(branch)`, `di3EncodeGitHubSourcePath(path)`, `di3IsSafeGitHubSourcePath(path)`.
+- Source Backup: `di3VerifyAppsScriptSourceBackupEnvelope(envelope)`, `di3CreateAppsScriptSourceBackup(snapshot, options)`, `di3MarkSourceBackupInstallSucceeded(backup)`, `di3PruneSuccessfulInstallSourceBackups()`, `di3ShowSourceBackupManagement()`.
 - Source Fingerprint: `di3AppsScriptFilesFingerprint(files)`.
 - Confirmed Installer: `di3ReadAndVerifyInstallBackup(backup, scriptId, fingerprint)`, `di3AssertAppsScriptContentMatches(expected, actual)`, `di3UpdateAppsScriptProjectContent(scriptId, files)`.
 
@@ -83,7 +87,9 @@
 
 Если изменяется меню, запускай соответствующие Dev Menu / menu integration tests. Если меняется API-запись, backup или rollback — обновляй отдельные runtime acceptance сценарии. Node/CI тесты не доказывают работу Apps Script API, Drive, LockService или UI в реальном Google-проекте.
 
-## Тестовые и временные файлы\n\nНе помещай временные acceptance probes в `modules[]` и не считай их production-модулями. Если fixture временно хранится под `src/apps_script/`, его путь должен быть явно указан в `exclusions.runtimeProbeFiles` в source manifest; lifecycle, назначение и условия запуска фиксируются в `docs/05_quality/TEST_LIFECYCLE_AND_STATUS.md` или в runtime runbook. После завершения сценария оцени fixture отдельно: сохранить как актуальную приёмочную фикстуру, перенести в `runtime/probes/`, либо удалить вместе с исключением из manifest и всеми ссылками.\n\n## Как добавлять модуль в эту папку
+## Тестовые и временные файлы
+
+Не помещай временные acceptance probes в `modules[]` и не считай их production-модулями. Если fixture временно хранится под `src/apps_script/`, его путь должен быть явно указан в `exclusions.runtimeProbeFiles` в source manifest; lifecycle, назначение и условия запуска фиксируются в `docs/05_quality/TEST_LIFECYCLE_AND_STATUS.md` или в runtime runbook. После завершения сценария оцени fixture отдельно: сохранить как актуальную приёмочную фикстуру, перенести в `runtime/probes/`, либо удалить вместе с исключением из manifest и всеми ссылками.\n\n## Как добавлять модуль в эту папку
 
 1. Создай файл с уникальным basename.
 2. Определи его публичные функции и зависимости; не создавай циклическую зависимость между модулями.
@@ -91,3 +97,5 @@
 4. Если модуль нужен первоначальному Bootstrap, добавь его в bootstrapModules[] и проверь, что его зависимости также входят в этот набор или уже существуют в целевом проекте.
 5. Обнови эту таблицу и тесты.
 6. Проверь сборку release manifest и фактический список файлов в ZIP.
+
+**Обязательное правило сопровождения:** любое добавление, удаление, переименование или разделение (`split`) `.gs`-файла требует обновить этот README в том же PR/изменении. Сверь таблицу состава модулей, публичный межмодульный API, зависимости и основной рабочий поток с фактическим кодом. При удалении убери запись и устаревшие API/зависимости; при создании или split добавь все новые файлы и распределение ответственности. Одновременно обнови `tools/build/source-manifest.json`, тесты и bootstrap inventory, если они затронуты. Изменение не считается завершённым, пока README не отражает итоговую структуру.
