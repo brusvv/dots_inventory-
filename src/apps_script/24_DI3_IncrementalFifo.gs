@@ -2404,3 +2404,28 @@ function di3RunFifoIntegrityCheck() {
   return { status: report.ok ? "PASS" : "ISSUES_FOUND", mode: "READ_ONLY", errors: (report.errors || []).length,
     warnings: (report.warnings || []).length, summary: summary };
 }
+
+
+/** Persist FIFO run status and verify the journal transition by reading it back. */
+function di3UpdateFifoRunStatus_(rowNumber, status, committedAt, errorText, allocationCount) {
+  var row = Number(rowNumber);
+  if (!Number.isInteger(row) || row < 2) throw new Error("Некорректный номер FIFO run: " + rowNumber);
+  var sheet = di3GetSheetOrThrow_("FifoAllocationRuns");
+  var current = sheet.getRange(row, 3, 1, 8).getValues()[0];
+  current[0] = String(status || "");
+  current[3] = committedAt || "";
+  if (allocationCount != null) current[5] = Number(allocationCount);
+  current[7] = errorText || "";
+  sheet.getRange(row, 3, 1, 8).setValues([current]);
+  var verified = sheet.getRange(row, 3, 1, 8).getValues()[0];
+  var expectedCommittedAt = current[3] instanceof Date ? current[3].getTime() : String(current[3] == null ? "" : current[3]);
+  var actualCommittedAt = verified[3] instanceof Date ? verified[3].getTime() : String(verified[3] == null ? "" : verified[3]);
+  if (String(verified[0] || "") !== String(current[0] || "") ||
+      actualCommittedAt !== expectedCommittedAt ||
+      Number(verified[5] || 0) !== Number(current[5] || 0) ||
+      String(verified[7] || "") !== String(current[7] || "")) {
+    var error = new Error("FifoAllocationRuns: не удалось подтвердить сохранение статуса " + String(current[0]) + " для строки " + row + ".");
+    error.di3FifoReplayIntegrity = true;
+    throw error;
+  }
+}
