@@ -2,9 +2,9 @@
 
 Last updated: 2026-12-03  
 Working branch: `feature/supply-correction-dev-port`  
-Branch HEAD at update: `1d82d0564ec981c172bef3b6b9ed0fdf244c04a9`
+Runtime source baseline: `1d82d0564ec981c172bef3b6b9ed0fdf244c04a9`
 
-> This is the execution checklist for the current Supply Correction workstream. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes. The HEAD above is the exact Git ref to install for the next runtime tests.
+> This is the execution checklist for the current Supply Correction workstream. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes. The source baseline above is the exact Git ref to install for the next runtime tests; later commits in this documentation sync do not change Apps Script source.
 
 ## Current execution order — 2026-12-03
 
