@@ -401,7 +401,7 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 ## SUPPLY_CORRECTION — selective source transplant (2026-11-30)
 
 - [x] Keep the current lifecycle/Preview branch; do not create a new branch or merge the divergent PR #11 branch.
-- [x] Preserve module 47 (GitHub install lifecycle probe); production Supply Correction modules are 48–60. Keep `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs` outside the production manifest.
+- [x] Preserve module 47 (GitHub install lifecycle probe). Supply Correction application modules are 48, 50, 52, 54, 56, 58 and 59; test-only modules are 49, 51, 53, 55, 57 and 60. Keep `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs` outside the production manifest and bundle.
 - [x] Port SC-01 source audit, SC-02 append-only relation journal, SC-03 candidate FIFO preview/effective stream, and SC-04 staged operation source.
 - [x] Add schema, operation-handler, pending-operation, FIFO replay and stock-view integration points.
 - [x] Add `SUPPLY_CORRECTION` to the confirmed batch recovery dispatch and expose its result separately; add a structural regression test.
