@@ -14,12 +14,13 @@ function runGit(args, options = {}) {
 function parseArgs(argv) {
   const positional = [];
   const options = {};
+  const optionNames = { "--base": "base", "--task": "task", "--depends-on": "dependsOn" };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--base" || arg === "--task" || arg === "--depends-on") {
+    if (optionNames[arg]) {
       const value = argv[++i];
       if (!value || value.startsWith("--")) throw new Error(`Missing value for ${arg}`);
-      options[arg.slice(2)] = value;
+      options[optionNames[arg]] = value;
     } else if (arg.startsWith("--")) {
       throw new Error(`Unknown option: ${arg}`);
     } else positional.push(arg);
