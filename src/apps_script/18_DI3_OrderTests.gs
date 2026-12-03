@@ -421,6 +421,32 @@ function di3RunOrderDomainUnitTests() {
     equal(plan.goods_amount, 0.03);
   });
 
+  test("order FIFO projection read-back rejects missing, duplicate and altered rows", function () {
+    var originalRead = di3ReadRowsByColumnValues_;
+    var expected = [
+      { values: ["I-1", "O-1", "P1", 100, "COMPLETE"] },
+      { values: ["I-2", "O-1", "P2", 200, "COMPLETE"] }
+    ];
+    try {
+      di3ReadRowsByColumnValues_ = function () { return expected.map(function (entry) { return { values: entry.values.slice() }; }); };
+      equal(di3AssertOrderProjectionRowsPersisted_("OrderCostSnapshots", 0, expected, "test"), 2);
+
+      di3ReadRowsByColumnValues_ = function () { return [{ values: expected[0].values.slice() }]; };
+      throws(function () { di3AssertOrderProjectionRowsPersisted_("OrderCostSnapshots", 0, expected, "test"); }, /не подтверждена сохранённая строка I-2/);
+
+      di3ReadRowsByColumnValues_ = function () { return [
+        { values: expected[0].values.slice() }, { values: expected[0].values.slice() },
+        { values: expected[1].values.slice() }
+      ]; };
+      throws(function () { di3AssertOrderProjectionRowsPersisted_("OrderCostSnapshots", 0, expected, "test"); }, /повторная или пустая строка/);
+
+      di3ReadRowsByColumnValues_ = function () { return [
+        { values: expected[0].values.slice() }, { values: ["I-2", "O-1", "P2", 999, "COMPLETE"] }
+      ]; };
+      throws(function () { di3AssertOrderProjectionRowsPersisted_("OrderCostSnapshots", 0, expected, "test"); }, /не подтверждена сохранённая строка I-2/);
+    } finally { di3ReadRowsByColumnValues_ = originalRead; }
+  });
+
   test("order FIFO snapshot remains pending when only part of the order has dispatch links", function () {
     equal(di3ResolveOrderFifoSnapshotStatus_({
       count: 2, dispatched: 1, complete: 1, partial: false, unknown: false
