@@ -309,3 +309,58 @@ Commit: [c5ef149](https://github.com/brusvv/dots_inventory-/commit/c5ef14947de22
 ### Branch destination correction
 
 The previous recommendation to create an integration branch from `dev` is superseded. The current task and its dependent changes belong on `feature/apps-script-modular-architecture`; dependent PRs should target that branch. `dev` remains the repository default for independent work, but it is not the appropriate base for this already-developed modular workstream. PR #17 remains an open Draft historical port to `dev` and must not be merged as a substitute for selective integration.
+
+
+## 17. Stock valuation guards and order projection read-back — 2026-12-03
+
+After the FIFO replay correction in section 16, the remaining shared-module deltas were reviewed at function level.
+
+### StockCore valuation reads
+
+Ported five correction-aware read paths from the supply branch into their existing modular owner, `07_DI3_StockCore.gs`:
+
+- `di3GetProductFifoValuation()`;
+- `di3GetMovementFifoCost()`;
+- `di3GetInventoryValuationSummary()`;
+- `di3GetWarehouseDashboardData()`;
+- `di3GetProductFifoValuationHistory()`.
+
+The read paths now load the effective Supply Correction relation map, verify that the persisted FIFO projection matches the committed correction fingerprint, exclude superseded receipt lots, and apply committed ORDER_RETURN lot-cost overlays where the relevant valuation is lot-based. This prevents a read-only dashboard or valuation endpoint from silently presenting physical pre-correction lots as current valuation.
+
+The modular helper ownership remains intact: relation/effective movement logic stays in the Supply Correction modules; FIFO projection guards and replay remain in IncrementalFIFO; StockCore consumes those APIs.
+
+Commit: [59cb522](https://github.com/brusvv/dots_inventory-/commit/59cb5223e061ebacd18085aa993ddfd4ccdb3a2f).
+
+### Order FIFO snapshot persistence
+
+Ported the newer `di3RefreshAllOrderFifoSnapshots_()` implementation and its two local helpers into `16_DI3_OrderWorkflow.gs`:
+
+- `di3NormalizeOrderProjectionRow_()`;
+- `di3AssertOrderProjectionRowsPersisted_()`.
+
+After appending immutable `OrderCostSnapshots`, updating `V3_OrderItems`, and updating `V3_Orders`, the workflow now reads back and verifies the exact expected rows. A partial write or altered/missing projection is surfaced instead of being treated as a successful refresh.
+
+Commit: [e685f5b](https://github.com/brusvv/dots_inventory-/commit/e685f5b641e5c6040be1458e486616e6e0eb0f17).
+
+### Regression coverage
+
+Synchronized the source-branch test additions:
+
+- `18_DI3_OrderTests.gs`: verifies rejection of missing, duplicate and altered order FIFO projection rows.
+- `41_DI3_SystemSafetyUxTests.gs`: adds recovery coverage for `SUPPLY_CORRECTION` and F-14 ScriptLock release/nesting/flush behavior.
+
+Commits:
+- [3d67dfc](https://github.com/brusvv/dots_inventory-/commit/3d67dfcc4c831035b1cfff882c302013dc807c32)
+- [ce9991a](https://github.com/brusvv/dots_inventory-/commit/ce9991a924733c13f615de0186c5ef1600526762)
+
+The current source tree contains 51 production manifest modules and 18 Apps Script test modules. The installation workflow's expected counts were updated in section 16.
+
+### Deliberately not ported
+
+`di3EnsureCoreFoundationSchemas_()` in the supply branch still dispatches existing-workbook schema migrations from SchemaRegistry. The modular branch intentionally keeps migration dispatch in the explicit setup path after Dry Run and verified backup. That boundary was preserved; no wholesale schema-registry replacement was made.
+
+### Current validation status
+
+Current code/test HEAD: `ce9991a924733c13f615de0186c5ef1600526762`.
+
+The earlier failed Quality Gates run is explained by the full-replay alias omission documented in section 16; the stock/order changes above were made after that run. No exact-head CI result is available yet for the current HEAD. Syntax, regression suites, production bundle, and installation package must all be re-run against the current commit before calling this synchronization batch CI-accepted. Live Apps Script/Sheets runtime acceptance remains separate and open.
