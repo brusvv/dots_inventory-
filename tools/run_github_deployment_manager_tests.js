@@ -68,6 +68,7 @@ test("spreadsheet backup retention trashes only verified backups for the current
   const sidecar = {
     getName: () => "DotsInventoryV3_BACKUP_0.manifest.json",
     getMimeType: () => "application/json",
+    getParents: () => { let used = false; return { hasNext: () => !used, next: () => { used = true; return { getId: () => "folder-current" }; } }; },
     setTrashed: value => { if (value) trashed.push("sidecar-oldest"); }
   };
   const folder = {
