@@ -216,3 +216,13 @@ The first source-sync run exposed one stale structural assertion in `39_DI3_Supp
 - [ ] Complete the correction-aware FIFO port in `24_DI3_IncrementalFifo.gs` together with its relations, replay inputs, valuation overlays, operation handlers and tests.
 - [ ] Compare and selectively port remaining shared changes in `07_DI3_StockCore.gs`, `00_DI3_SchemaRegistry.gs`, `16_DI3_OrderWorkflow.gs`, `23_DI3_PeriodGuard.gs`, and associated test suites.
 - [ ] Check the corrected exact-head CI result before proceeding to further source synchronization.
+
+
+## 14. Period-close guard synchronization — 2026-12-03
+
+Ported the newer `23_DI3_PeriodGuard.gs` implementation from the supply branch. It extracts the operation-type list into `di3GetPeriodCloseBlockingOperationTypes_()` and includes `SUPPLY_CORRECTION` among operations that block period close while PREPARED, RETRYABLE or QUARANTINED. This is safe before the correction handler is installed because the guard compares persisted operation type strings and does not resolve a handler symbol.
+
+Source blob: `3cb953dccbc7595a90241f3ec03a453794215f8e`.  
+Modular commit: [061d16f](https://github.com/brusvv/dots_inventory-/commit/061d16fe9253596dd01c9fb1e4a86bc842d9c13a).
+
+CI for this exact commit is pending and must be checked before declaring this step accepted.
