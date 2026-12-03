@@ -2,6 +2,10 @@
 
 This section preserves dated implementation notes, historical context snapshots, audits and engineering decisions for traceability. Historical records are not automatically current requirements.
 
+## Modular refactoring lineage
+
+- [MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md](MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md) — original flat-file ownership of extracted functions, extraction commit evidence, and function-level comparison with the supply-correction branch.
+
 ## Branch comparison, audit and migration
 
 - [MULTI_BRANCH_COMPARISON_PLAYBOOK.md](MULTI_BRANCH_COMPARISON_PLAYBOOK.md) — compare two or more branches, select a structural baseline, map files/modules, compare behavior and evidence, and decide which unique changes should survive.
