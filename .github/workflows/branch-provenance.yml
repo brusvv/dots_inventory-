@@ -13,10 +13,17 @@ jobs:
     name: Validate branch provenance
     runs-on: ubuntu-latest
     steps:
-      - name: Check out PR head
+      - name: Check out trusted base revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Check out PR head data
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          path: pr-head
           persist-credentials: false
 
       - name: Set up Node.js
@@ -24,9 +31,10 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Validate branch provenance register and PR description
+      - name: Validate PR register against trusted validator
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_HEAD: ${{ github.event.pull_request.head.ref }}
           PR_BASE: ${{ github.event.pull_request.base.ref }}
+          PROVENANCE_REGISTER_PATH: ${{ github.workspace }}/pr-head/docs/06_history/BRANCH_PROVENANCE.md
         run: node tools/validate_branch_provenance.js
