@@ -23,9 +23,14 @@ function di3RunSystemSafetyUxUnitTests() {
   });
   test("recovery confirmation explains eligible, waiting, unsupported and quarantined operations", function () {
     var source = di3BuildRecoverPendingOperationsConfirmationText_.toString();
-    ["PREPARED/RETRYABLE", "eligible", "handler_available", "retry_ready", "unsupported", "quarantined", "движения склада", "idempotency"].forEach(function (fragment) {
+    ["PREPARED/RETRYABLE", "eligible", "handler_available", "retry_ready", "unsupported", "quarantined", "движения склада", "исправления поставок", "idempotency"].forEach(function (fragment) {
       includes(source, fragment);
     });
+  });
+  test("batch recovery resumes SUPPLY_CORRECTION and returns its recovery report", function () {
+    var source = di3RecoverAllPendingOperations.toString();
+    includes(source, 'di3RecoverPreparedOperations_(["SUPPLY_CORRECTION"])');
+    includes(source, "supply_corrections: supplyCorrections");
   });
   test("recovery counts only registered and currently eligible operations as ready", function () {
     var source = di3BuildRecoverPendingOperationsConfirmationText_.toString();
@@ -726,6 +731,21 @@ function di3RunSystemSafetyUxUnitTests() {
     }
   });
 
+  test("F-14 lock probe treats a release-requested marker as inactive", function () {
+    var now = 1795680000000;
+    var active = { probe_id: "C06-test", token: "token-a", started_at_ms: now - 1000 };
+    equal(di3TmpC06IsMarkerActive_(active, "C06-test", now), true,
+      "A fresh marker without a release request must be active");
+    equal(di3TmpC06IsMarkerActive_(Object.assign({}, active, { release_requested_at_ms: now }), "C06-test", now), false,
+      "A marker written immediately before release must not be treated as an active lock");
+    equal(di3TmpC06IsMarkerActive_(Object.assign({}, active, { started_at_ms: now - 120001 }), "C06-test", now), false,
+      "An expired marker must not be active");
+    equal(di3TmpC06IsMarkerActive_(active, "C06-other", now), false,
+      "A marker for another probe ID must not be active");
+    equal(di3TmpC06IsMarkerActive_({ probe_id: "C06-test", token: "token-a", started_at_ms: "bad" }, "C06-test", now), false,
+      "A malformed marker must not be trusted");
+  });
+
   test("F-14 two-session ScriptLock probe detects overlap without touching business tables", function () {
     var hold = di3TmpC06HoldScriptLock.toString();
     var contend = di3TmpC06ProbeContendedLock.toString();
@@ -733,6 +753,7 @@ function di3RunSystemSafetyUxUnitTests() {
     includes(hold, "PropertiesService.getScriptProperties()");
     includes(hold, "release_requested_at_ms");
     includes(contend, "di3WithLock_(function ()");
+    includes(contend, "di3TmpC06IsMarkerActive_(marker, probeId, Date.now())");
     includes(contend, "OVERLAP_DETECTED");
     includes(contend, "CONTENDED");
     includes(contend, "ACQUIRED_AFTER_RELEASE");
@@ -812,6 +833,75 @@ function di3RunSystemSafetyUxUnitTests() {
         "Backup priority must include " + sheetName);
     });
     includes(di3GetSpreadsheetBackupSnapshot_.toString(), "spreadsheet.getSheets()");
+  });
+
+
+  test("F-14 ScriptLock helper serializes nested work, flushes before release and releases after errors", function () {
+    var runtimeGlobal = globalThis;
+    var hadLockService = Object.prototype.hasOwnProperty.call(runtimeGlobal, "LockService");
+    var originalLockService = runtimeGlobal.LockService;
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(runtimeGlobal, "SpreadsheetApp");
+    var originalSpreadsheetApp = runtimeGlobal.SpreadsheetApp;
+    var spreadsheetApp = originalSpreadsheetApp || {};
+    var originalFlush = spreadsheetApp.flush;
+    var originalDepth = DI3_SCRIPT_LOCK_DEPTH_;
+    var events = [];
+    try {
+      runtimeGlobal.LockService = { getScriptLock: function () {
+        events.push("getScriptLock");
+        return {
+          tryLock: function (timeout) { events.push("tryLock:" + timeout); return true; },
+          releaseLock: function () { events.push("releaseLock"); }
+        };
+      } };
+      runtimeGlobal.SpreadsheetApp = spreadsheetApp;
+      spreadsheetApp.flush = function () { events.push("flush"); };
+
+      di3WithLock_(function () {
+        events.push("outer");
+        di3WithLock_(function () { events.push("inner"); });
+      });
+      equal(events.join("|"), "getScriptLock|tryLock:20000|outer|inner|flush|releaseLock",
+        "nested work must reuse one lock and flush before releasing it");
+
+      events = [];
+      var caught = null;
+      try {
+        di3WithLock_(function () { events.push("throw"); throw new Error("expected callback failure"); });
+      } catch (error) { caught = error; }
+      equal(!!caught, true, "callback errors must propagate");
+      equal(events.join("|"), "getScriptLock|tryLock:20000|throw|flush|releaseLock",
+        "flush and release must still happen after callback failure");
+      equal(DI3_SCRIPT_LOCK_DEPTH_, 0, "lock depth must reset after errors");
+
+      events = [];
+      runtimeGlobal.LockService.getScriptLock = function () {
+        events.push("getScriptLock");
+        return {
+          tryLock: function (timeout) { events.push("tryLock:" + timeout); return false; },
+          releaseLock: function () { events.push("releaseLock"); }
+        };
+      };
+      var callbackRan = false;
+      caught = null;
+      try { di3WithLock_(function () { callbackRan = true; }); }
+      catch (error) { caught = error; }
+      equal(!!caught, true, "lock contention must fail closed");
+      equal(callbackRan, false, "business callback must not run without the lock");
+      equal(events.join("|"), "getScriptLock|tryLock:20000",
+        "failed acquisition must not flush or release an unacquired lock");
+      equal(DI3_SCRIPT_LOCK_DEPTH_, 0, "lock depth must remain clear after acquisition failure");
+    } finally {
+      if (hadLockService) runtimeGlobal.LockService = originalLockService;
+      else delete runtimeGlobal.LockService;
+      if (hadSpreadsheetApp) {
+        originalSpreadsheetApp.flush = originalFlush;
+        runtimeGlobal.SpreadsheetApp = originalSpreadsheetApp;
+      } else {
+        delete runtimeGlobal.SpreadsheetApp;
+      }
+      DI3_SCRIPT_LOCK_DEPTH_ = originalDepth;
+    }
   });
 
   var report = { passed: passed, failed: failed.length, failures: failed };
