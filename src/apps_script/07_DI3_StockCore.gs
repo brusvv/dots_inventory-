@@ -499,13 +499,17 @@ function di3BuildProductValuation_(productId, lotRows, allocationRows) {
 
 function di3GetProductFifoValuation(productId) {
   di3AssertNoPendingStockOperations_();
-  var lots = di3ReadRowsByColumnValue_("StockLots", 1, productId).map(function (match) { return match.values; });
+  var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
+  di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
+  var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadRowsByColumnValue_("StockLots", 1, productId).map(function (match) { return match.values; }), correctionMap);
+  lots = di3ApplySupplyCorrectionReturnLotValuations_(lots, correctionMap.return_lot_revaluations || []);
   var allocations = di3ReadRowsByColumnValue_("StockAllocations", 4, productId).map(function (match) { return match.values; });
   return di3BuildProductValuation_(productId, lots, allocations);
 }
 
 function di3GetMovementFifoCost(movementId) {
   di3AssertNoPendingStockOperations_();
+  di3AssertSupplyCorrectionFifoProjectionCurrent_(di3ReadSupplyCorrectionEffectiveMovementMap_());
   var active = di3GetActiveRunAllocations_();
   var rows = active.rows.filter(function (row) {
     return String(row[2]) === String(movementId) && String(row[5]) === "CONSUME";
@@ -567,7 +571,10 @@ function di3GetInventoryValuationSummary() {
   di3AssertNoPendingStockOperations_();
   var products = di3ListAllProductsForWarehouse_();
   var active = di3GetActiveRunAllocations_();
-  var lots = di3ReadTableValues_("StockLots");
+  var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
+  di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
+  var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadTableValues_("StockLots"), correctionMap);
+  lots = di3ApplySupplyCorrectionReturnLotValuations_(lots, correctionMap.return_lot_revaluations || []);
   var totals = {
     products: products.length,
     active_products: products.filter(function (p) { return p.active !== false && String(p.active).toLowerCase() !== "false"; }).length,
@@ -673,7 +680,14 @@ function di3GetWarehouseDashboardData(targetGrossMargin) {
   // Read once per dashboard render rather than once per product.
   var productCodeMap = di3GetProductPublicCodeMap_();
   var active = di3GetActiveRunAllocations_();
-  var lots = di3ReadTableValues_("StockLots");
+  var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
+  di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
+  var superseded = Object.create(null);
+  correctionMap.superseded_movement_ids.forEach(function (id) { superseded[String(id)] = true; });
+  var lots = di3ReadTableValues_("StockLots").filter(function (row) {
+    return !superseded[String(row[2] || "")];
+  });
+  lots = di3ApplySupplyCorrectionReturnLotValuations_(lots, correctionMap.return_lot_revaluations || []);
   var rows = [];
   var totals = { products: products.length, stock_units: 0, known_units: 0, unknown_units: 0, known_inventory_value: 0,
     known_inventory_value_minor: 0, average_known_unit_cost: null, inventory_value: 0,
@@ -751,7 +765,10 @@ function di3GetProductFifoValuationHistory(productId, days) {
   di3AssertNoPendingStockOperations_();
   var count = Number(days || 30);
   if (![30, 90, 180].includes(count)) throw new Error("Поддерживаются периоды 30, 90 или 180 дней.");
-  var ledgerRows = di3ReadRowsByColumnValue_("StockLedger", 3, productId).map(function (match) { return match.values; });
+  var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
+  di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
+  var ledgerRows = di3ReadRowsByColumnValue_("StockLedger", 3, productId).map(function (match) { return match.values; })
+    .filter(function (row) { return correctionMap.superseded_movement_ids.indexOf(String(row[0] || "")) === -1; });
   var movementIds = [];
   var movementSet = Object.create(null);
   ledgerRows.forEach(function (row) {
@@ -764,7 +781,12 @@ function di3GetProductFifoValuationHistory(productId, days) {
   var detailRows = movementIds.length
     ? di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; })
     : [];
-  var lotRows = di3ReadRowsByColumnValue_("StockLots", 1, productId).map(function (match) { return match.values; });
+  var allProductLots = di3ReadRowsByColumnValue_("StockLots", 1, productId).map(function (match) { return match.values; });
+  var lotRows = di3FilterSupplyCorrectionSupersededLotRows_(allProductLots, correctionMap);
+  lotRows = di3ApplySupplyCorrectionReturnLotValuations_(lotRows, correctionMap.return_lot_revaluations || []);
+  var ordered = di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, correctionMap, allProductLots);
+  ledgerRows = ordered.ledger_rows;
+  lotRows = ordered.lot_rows;
   var events = di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows);
   var today = new Date();
   today.setHours(23, 59, 59, 999);
@@ -786,7 +808,8 @@ function di3GetProductFifoValuationHistory(productId, days) {
       if (event.movement_type === "IN") {
         var lotRow = event.lot;
         availableLots.push({
-          lot_id: String(lotRow[0]), product_id: String(productId),
+          lot_id: String(lotRow[0]), fifo_order_lot_id: String(lotRow._di3FifoOrderLotId || lotRow[0]),
+          product_id: String(productId),
           effective_at: di3ToDate_(lotRow[6], "StockLots.effective_at"),
           recorded_at: di3ToDate_(lotRow[7], "StockLots.recorded_at"),
           remaining_quantity: Number(lotRow[8]),
@@ -796,13 +819,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
           total_cost_minor: di3MoneyGetLotTotalCostMinor_(lotRow),
           cost_status: String(lotRow[10] || "UNKNOWN")
         });
-        availableLots.sort(function (a, b) {
-          var byEffective = a.effective_at.getTime() - b.effective_at.getTime();
-          if (byEffective) return byEffective;
-          var byRecorded = a.recorded_at.getTime() - b.recorded_at.getTime();
-          if (byRecorded) return byRecorded;
-          return a.lot_id.localeCompare(b.lot_id);
-        });
+        availableLots.sort(di3FifoLotCompare_);
       } else {
         var needed = event.quantity;
         for (var i = 0; i < availableLots.length && needed > 0; i++) {
