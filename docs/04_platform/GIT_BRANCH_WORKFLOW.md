@@ -73,7 +73,9 @@ git switch -c feature/short-task-name "$BASE_SHA"
 git push -u origin feature/short-task-name
 ```
 
-Use the equivalent exact SHA when the approved base is a tag or release ref. Do not use a moving branch name alone as the provenance record.\n\n**Repository default:** use `node tools/create_branch.js` for every new task branch. The manual `git switch -c` example above is a conceptual fallback/reference, not the normal workflow; if the helper is unavailable, stop and repair/use the helper rather than silently creating a branch without its provenance entry.
+Use the equivalent exact SHA when the approved base is a tag or release ref. Do not use a moving branch name alone as the provenance record.
+
+**Repository default:** use `node tools/create_branch.js` for every new task branch. The manual `git switch -c` example above is a conceptual fallback/reference, not the normal workflow; if the helper is unavailable, stop and repair/use the helper rather than silently creating a branch without its provenance entry.
 
 ## 2A. Record branch provenance (mandatory)
 
@@ -91,7 +93,9 @@ Append an entry to [BRANCH_PROVENANCE.md](../06_history/BRANCH_PROVENANCE.md) wi
 - intended PR target;
 - PR URL when available.
 
-Copy the generated block into the PR description verbatim. The PR validation workflow is authoritative: a missing entry, mismatched base, SHA, timestamp, purpose or dependency fails the check. If a branch is rebased later, keep its original creation provenance unchanged and add a separate note describing the rebase target and commit. Never replace the original base SHA with the latest `dev` SHA.\n\n**Do not retrofit provenance by guessing.** For existing branches, recover origin only from verifiable evidence. If it cannot be proven, use `NOT RECOVERED` only where the validator allowlists that specific legacy branch; do not broaden the allowlist to make a new PR pass.
+Copy the generated block into the PR description verbatim. The PR validation workflow is authoritative: a missing entry, mismatched base, SHA, timestamp, purpose or dependency fails the check. If a branch is rebased later, keep its original creation provenance unchanged and add a separate note describing the rebase target and commit. Never replace the original base SHA with the latest `dev` SHA.
+
+**Do not retrofit provenance by guessing.** For existing branches, recover origin only from verifiable evidence. If it cannot be proven, use `NOT RECOVERED` only where the validator allowlists that specific legacy branch; do not broaden the allowlist to make a new PR pass.
 
 For branches that existed before this rule, do not guess. Recover the origin only from reliable GitHub/repository evidence; otherwise write `NOT RECOVERED`. A common ancestor is evidence of graph lineage, but not proof of the branch-creation event or timestamp.
 
@@ -100,6 +104,7 @@ For branches that existed before this rule, do not guess. Recover the origin onl
 1. Confirm the current branch before editing: `git branch --show-current`.
 2. Read the relevant source module, its callers, schema declarations, tests and architecture notes before changing behavior.
 3. Keep production source, tests, runtime probes, staging utilities and historical records in their designated folders. Do not move a file merely to make a test pass.
+4. **Mandatory documentation gate for `.gs` structure changes:** whenever a `.gs` file is created, deleted, renamed or split into multiple files, update the README in the affected functional folder(s) in the same PR. Reflect the final file inventory, responsibilities, public API and dependencies; remove stale references when deleting and document responsibility boundaries when splitting. Also update source/bootstrap manifests, tests and module maps where applicable. A code change that leaves its folder README stale is incomplete.
 4. Make small, coherent commits. A commit should represent one understandable change.
 5. Do not include generated files, local credentials, Script IDs, private spreadsheet data, backups or unrelated formatting changes.
 6. Do not rewrite shared branch history with force-push. If a private, unpublished branch needs rebasing, use `--force-with-lease`, never an unconditional force push.
@@ -248,7 +253,8 @@ Use the repository's configured merge policy. Do not merge solely because CI is 
 
 After merge:
 
-- confirm the PR says **Merged** and records the expected merge commit;\n- do not delete the task branch automatically; first satisfy the deletion gate in section 8 and preserve any branch still used as a parent for dependent work;
+- confirm the PR says **Merged** and records the expected merge commit;
+- do not delete the task branch automatically; first satisfy the deletion gate in section 8 and preserve any branch still used as a parent for dependent work;
 - fetch the target branch and verify the merge commit is present;
 - confirm the post-merge CI run is green;
 - check that the relevant files are actually present on the target branch;
@@ -281,7 +287,8 @@ Keep the branch. Record the outstanding tests, evidence and safe execution envir
 ## 10. Final checklist
 
 - [ ] Approved base and PR target selected (default `dev`, or documented dependency branch).
-- [ ] Exact base SHA and UTC creation time recorded, or an explicitly allowlisted legacy origin marked unrecovered.\n- [ ] Branch helper and PR provenance check used successfully.
+- [ ] Exact base SHA and UTC creation time recorded, or an explicitly allowlisted legacy origin marked unrecovered.
+- [ ] Branch helper and PR provenance check used successfully.
 - [ ] Branch name describes one task.
 - [ ] Working tree and commits contain no unrelated files.
 - [ ] Relevant source, tests, docs and safety constraints reviewed.
