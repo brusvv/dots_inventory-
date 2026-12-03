@@ -24,3 +24,29 @@ function di3AssertNoPendingStockOperations_() {
     throw new Error("Есть незавершённые складские операции (" + pending.length + "). Сначала запусти восстановление складских операций.");
   }
 }
+
+
+/** Persist an operation status envelope and verify the complete row by read-back. */
+function di3SetOperationStatus_(operationRowNumber, status, committedAt, errorText) {
+  var rowNumber = Number(operationRowNumber);
+  if (!Number.isInteger(rowNumber) || rowNumber < 2) {
+    throw new Error("Некорректный номер строки операции: " + operationRowNumber);
+  }
+  var sheet = di3GetSheetOrThrow_("Operations");
+  // Preserve payload hash, started_at and actor with one read instead of four RPCs.
+  var current = sheet.getRange(rowNumber, 6, 1, 6).getValues()[0];
+  current[0] = String(status || "");
+  current[3] = committedAt || "";
+  current[4] = errorText || "";
+  sheet.getRange(rowNumber, 6, 1, 6).setValues([current]);
+
+  // A successful setValues acknowledgement is not proof that the status was persisted.
+  var persisted = sheet.getRange(rowNumber, 6, 1, 6).getValues()[0];
+  function normalize(value) {
+    return value instanceof Date ? value.toISOString() : value;
+  }
+  if (!persisted || persisted.length !== current.length ||
+      JSON.stringify(persisted.map(normalize)) !== JSON.stringify(current.map(normalize))) {
+    throw new Error("Operations: не удалось подтвердить сохранение status envelope для строки " + rowNumber + ".");
+  }
+}
