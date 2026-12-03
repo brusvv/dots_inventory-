@@ -2,7 +2,16 @@
 
 > Эта запись дополняет общую сводку ниже и фиксирует последние результаты GitHub Updater / Backup. Исторические статусы ниже не переопределяют новые runtime-данные.
 
-## Интеграция updater/menu branch — план
+## Интеграция updater/menu branch — результат
+
+- `feature/github-updater-menu-folder` объединена в `feature/apps-script-modular-architecture` через [PR #20](https://github.com/brusvv/dots_inventory-/pull/20).
+- Merge commit: `39d2f7937504f1b99484bfbae84da96641bb808e`. Ветка-источник опережала целевую на 208 коммитов и не имела уникальных коммитов в целевой ветке; PR mergeable, конфликтов не было.
+- `main` и `dev` не изменялись. Исходную feature-ветку пока не удалять.
+- CI на исходном implementation commit e3005dca ранее прошёл все четыре workflow; на предыдущем docs HEAD be2b0f63 прошли package и release workflows. Для merge commit отдельные Actions/status checks не вернулись — post-merge CI на целевой ветке остаётся открытым пунктом.
+- Проверка Apps Script Dry Run подтверждена оператором: проверенных копий 0, кандидатов 0, защищённых файлов 0; Drive не изменялся. Популированный тестовый набор и фактическая YES-очистка остаются отдельной runtime-приёмкой.
+- Расширение `docs/07_user_guide/MENU_REFERENCE.md` до подробной инструкции со скриншотами и пошаговыми сценариями остаётся в backlog и не блокировало merge.
+
+
 
 - Ветка `feature/github-updater-menu-folder` завершила запланированный объём по GitHub Updater menu/folder, резервному копированию и справочнику меню.
 - Сравнение с `feature/apps-script-modular-architecture`: целевая ветка находится на merge-base; updater/menu branch опережает её на 206 коммитов и не отстаёт. Это позволяет рассматривать её как интеграционный кандидат, но перед merge требуется финальный review и CI на актуальном HEAD.
