@@ -272,6 +272,7 @@ function di3BuildMenus_() {
     }));
     menu.addSubMenu(subMenu("Резервное копирование", function (child) {
       child.addItem("Создать резервную копию сейчас", "di3CreateSpreadsheetBackupFromMenu")
+        .addItem("Очистить старые резервные копии…", "di3PruneSpreadsheetBackupsFromMenu")
         .addItem("Показать резервные копии", "di3ShowSpreadsheetBackups")
         .addItem("Открыть папку резервных копий", "di3OpenSpreadsheetBackupFolder")
         .addItem("Восстановить в новую таблицу…", "di3PromptRestoreSpreadsheetBackup");
