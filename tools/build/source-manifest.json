@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 44,
+  "expectedModuleCount": 51,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -183,6 +183,34 @@
     },
     {
       "path": "src/apps_script/github_updater/48_DI3_GitHubDiagnostics.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/48_DI3_SupplyCorrection.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/50_DI3_SupplyCorrectionRelations.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/52_DI3_SupplyCorrectionFifoPreview.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/54_DI3_SupplyCorrectionFifoIntegration.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/56_DI3_SupplyCorrectionExecutionCore.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/58_DI3_SupplyCorrectionOperation.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/59_DI3_SupplyCorrectionPackVariantProjection.gs",
       "role": "application"
     }
   ],
