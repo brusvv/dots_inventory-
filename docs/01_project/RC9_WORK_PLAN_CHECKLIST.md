@@ -335,9 +335,9 @@ Status: runtime acceptance pending. No destructive operation has been approved.
 - [x] Проверить в Apps Script меню и Dry Run на текущем disposable окружении: проверенных копий 0, кандидатов на удаление 0; Drive не изменялся.
 - [x] Добавить runtime acceptance record и справочник текущих разделов/команд меню.
 - [ ] После обновления документации проверить CI на точном финальном HEAD этой ветки.
-- [ ] Провести финальный diff review и объединить `feature/github-updater-menu-folder` в `feature/apps-script-modular-architecture`; не направлять эти изменения в `main` или `dev`.
-- [ ] После merge проверить CI на новом HEAD целевой feature-ветки и убедиться, что меню, updater и backup retention файлы присутствуют в модульной структуре.
-- [ ] Удаление исходной feature-ветки — только после подтверждения успешного merge и CI.
+- [x] Провести финальный diff review и объединить `feature/github-updater-menu-folder` в `feature/apps-script-modular-architecture` через PR #20 (merge commit `39d2f7937504f1b99484bfbae84da96641bb808e`); `main` и `dev` не затрагивались.
+- [ ] CI на merge commit `39d2f7937504f1b99484bfbae84da96641bb808e`: GitHub Actions runs/statuses не вернули запуск для этого merge SHA; ранее все четыре workflow PASS на исходном implementation commit `e3005dca`, а package/release workflows PASS на предыдущем docs HEAD `be2b0f63`. Требуется отдельный CI запуск/подтверждение на целевой ветке.
+- [ ] Удаление исходной feature-ветки — только после подтверждения CI на целевой ветке; пока ветку сохранить.
 
 ### Будущая документация пользователя (не блокирует merge)
 
