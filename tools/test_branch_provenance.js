@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+"use strict";
+
+const assert = require("node:assert/strict");
+const { validate } = require("./validate_branch_provenance");
+
+const branch = "feature/example-task";
+const sha = "a".repeat(40);
+const created = "2026-12-03T02:00:00Z";
+const purpose = "RC9: automate branch provenance";
+const dependency = "none";
+const register = [
+  "# Branch provenance register",
+  "",
+  "### `feature/example-task`",
+  "",
+  `- Created at (UTC): \`${created}\``,
+  "- Base ref: `dev`",
+  `- Base commit: \`${sha}\``,
+  `- Purpose: ${purpose}`,
+  `- Depends on: ${dependency}`,
+  "- PR: pending",
+  "",
+].join("\n");
+const body = [
+  "## Goal",
+  "Automate provenance.",
+  "",
+  "## Branch provenance",
+  "- **Base ref:** `dev`",
+  `- **Base commit:** \`${sha}\``,
+  `- **Created at (UTC):** \`${created}\``,
+  `- **Purpose / task ID:** ${purpose}`,
+  `- **Depends on:** ${dependency}`,
+  "",
+  "## Changes",
+  "- Add tooling."
+].join("\n");
+
+let passed = 0;
+function test(name, fn) {
+  fn();
+  passed++;
+  process.stdout.write("PASS " + name + "\n");
+}
+
+test("accepts matching register and PR provenance", () => {
+  assert.equal(validate({ register, body, branch, base: "dev" }).status, "PASS");
+});
+test("rejects a PR base that differs from the recorded base", () => {
+  assert.throws(() => validate({ register, body, branch, base: "main" }), /does not match PR base/);
+});
+test("rejects a PR SHA that differs from the register", () => {
+  assert.throws(() => validate({ register, body: body.replace(sha, "b".repeat(40)), branch, base: "dev" }), /does not match the branch provenance register/);
+});
+test("rejects a missing provenance entry", () => {
+  assert.throws(() => validate({ register, body, branch: "fix/missing", base: "dev" }), /No provenance register entry/);
+});
+test("allows NOT RECOVERED only for the explicit historical allowlist", () => {
+  const legacy = [
+    "### `feature/github-updater-menu-folder`",
+    "",
+    "- Created at (UTC): `NOT RECOVERED`",
+    "- Base ref: `feature/apps-script-modular-architecture`",
+    "- Recovered base-lineage commit: `" + sha + "`",
+    "- Purpose: historical branch",
+    ""
+  ].join("\n");
+  assert.equal(validate({ register: legacy, body: "", branch: "feature/github-updater-menu-folder", base: "feature/apps-script-modular-architecture" }).status, "LEGACY_EXCEPTION");
+});
+test("rejects NOT RECOVERED for an unregistered historical branch", () => {
+  const legacy = "### `feature/unknown-old-branch`\n\n- Created at (UTC): `NOT RECOVERED`\n- Recovered base-lineage commit: `" + sha + "`";
+  assert.throws(() => validate({ register: legacy, body: "", branch: "feature/unknown-old-branch", base: "dev" }), /allowlisted historical branches/);
+});
+
+process.stdout.write("\\n" + passed + " branch provenance tests passed.\\n");
