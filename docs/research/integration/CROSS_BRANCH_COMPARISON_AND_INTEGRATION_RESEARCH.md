@@ -671,9 +671,9 @@ Comparing compare-preview against the frozen dev baseline returns 34 changed pat
 PR #17 contains eight paths not changed relative to dev by compare-preview, including the port-only catalog/supply/full-edit modules and the current branch-retirement plan. These are valid port additions and must remain.
 
 The three substantial Supply Correction design/runbook documents from compare-preview are **already included in PR #17**:
-- `docs/research/SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md`;
-- `docs/research/SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md`;
-- `docs/research/ORDER_RETURN_LOT_COST_REVALUATION_DESIGN.md`.
+- `docs/research/integration/SUPPLY_CORRECTION_IMPLEMENTATION_SPEC.md`;
+- `docs/research/integration/SUPPLY_CORRECTION_RUNTIME_ACCEPTANCE.md`;
+- `docs/research/integration/ORDER_RETURN_LOT_COST_REVALUATION_DESIGN.md`.
 
 The PR's runtime acceptance runbook has already been updated to reference modules `48–61` and includes subsequent recovery-hardening evidence. Keep that version. The implementation spec and ORDER_RETURN design still identify `feature/order-product-lifecycle-compare-preview` as their branch metadata; update this provenance to the integrated PR branch/current source commit before final promotion, without changing their technical decisions. The runbook's status remains NOT RUN and its safety gate remains authoritative.
 
