@@ -4,7 +4,8 @@ Platform documentation is grouped by responsibility. Detailed documents live in 
 
 ## Git and release policies
 
-- [GIT_BRANCH_WORKFLOW.md](GIT_BRANCH_WORKFLOW.md) — creating task branches from `dev`, working safely, opening/reviewing/merging PRs and cleaning up branches after merge.
+- [GIT_BRANCH_WORKFLOW.md](GIT_BRANCH_WORKFLOW.md) — creating task branches, using the automated provenance helper, working safely, opening/reviewing/merging PRs and cleaning up branches after merge.
+- [Branch provenance register](../06_history/BRANCH_PROVENANCE.md) — immutable branch origin records and the controlled legacy exception policy.
 - [MAIN_BRANCH_ADMISSION_POLICY.md](MAIN_BRANCH_ADMISSION_POLICY.md) — admission criteria and release gates for `main`.
 - [PREVIEW_RELEASE_POLICY.md](PREVIEW_RELEASE_POLICY.md) — Preview contents, candidate branches, annotated tags and runtime acceptance.
 
@@ -31,6 +32,7 @@ Workflow definitions remain in `.github/workflows/`:
 | `release-pipeline-tests.yml` | Release pipeline regression checks. |
 | `release.yml` | Release publication workflow. |
 | `branch-selector-checks.yml` | Branch-selector checks. |
+| `branch-provenance.yml` | Validates PR provenance against the trusted target-branch validator and the PR-head register. |
 
 Local tooling includes `tools/check_syntax.sh`, `tools/test_project_docs.js`, `tools/build_release_manifest.js`, `tools/test_release_manifest.js`, `tools/validate_release_tag.sh` and `tools/test_release_tag_policy.sh`.
 
