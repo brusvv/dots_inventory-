@@ -8,6 +8,7 @@ Status: architecture research and planning only. No production source, Google Sh
 ## Current implementation
 
 - [A1 builder implementation](./A1_BUILDER_IMPLEMENTATION.md) — feature branch candidate builder, explicit production manifest, CI artifact and separated package contents.
+- [Modular refactoring lineage and supply-branch source audit](../06_history/MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md) — original monolithic file names, extracted function mappings, and selective update candidates from the supply branch.
 - [A1.6 executable initializer audit](./A1_6_EXECUTABLE_INITIALIZER_AUDIT.md) — expanded AST coverage for top-level expressions and class static initialization, with CI evidence.\n- [A1.7 bundle integrity audit](./A1_7_BUNDLE_INTEGRITY_AUDIT.md) — reproducible outputs, source-map round trips, SHA-256 verification and internal size budget.
 - [A1.8 disposable runtime acceptance runbook](./A1_8_DISPOSABLE_APPS_SCRIPT_RUNTIME_ACCEPTANCE.md) — prepared manual acceptance procedure; execution is still pending a separate disposable spreadsheet-bound Apps Script project.
 - [A0.10 source audit reconciliation](./A0_10_SOURCE_AUDIT_RECONCILIATION_AND_NEXT_GATES.md) — exact-HEAD source/report discrepancies and next safe gates.
