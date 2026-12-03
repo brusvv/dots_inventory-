@@ -136,7 +136,7 @@ No direct `Sheets` Advanced Service call was identified in this pass. This does 
 - [x] Inventory `getSheetByName` and `getRange` calls.
 - [x] Inventory common sheet read/write/format methods.
 - [x] Inventory direct Apps Script service-global calls.
-- [x] Add conservative intra-function alias tracing to link common sheet variables to range calls; see [A0.4](./A0_4_SHEET_RANGE_ALIAS_AUDIT.md).
+- [x] Add conservative intra-function alias tracing to link common sheet variables to range calls; see [A0.4](A0_4_SHEET_RANGE_ALIAS_AUDIT.md).
 - [ ] Trace dynamic sheet/table arguments through helper wrappers.
 - [ ] Produce a per-function read/write map for each core table and workspace sheet.
 - [ ] Identify multi-range write sequences and lock/transaction boundaries.
@@ -144,7 +144,7 @@ No direct `Sheets` Advanced Service call was identified in this pass. This does 
 
 ## 7. A0.4 continuation
 
-The limited sheet/range alias trace and per-sheet operation counts are recorded in [A0.4 — Sheet/range alias and operation trace](./A0_4_SHEET_RANGE_ALIAS_AUDIT.md). Full branch-sensitive and interprocedural dataflow remains open.
+The limited sheet/range alias trace and per-sheet operation counts are recorded in [A0.4 — Sheet/range alias and operation trace](A0_4_SHEET_RANGE_ALIAS_AUDIT.md). Full branch-sensitive and interprocedural dataflow remains open.
 
 ## 8. CI and safety
 

@@ -24,7 +24,7 @@ The parser reads source; it does not execute Apps Script. Runner analysis is sta
 
 ## 2. Global state and writes
 
-Source roles are 35 application candidates, 12 test modules, and one runtime acceptance probe (`47_DI3_GitHubInstallLifecycleProbe.gs`); see [A0.9](./A0_9_SOURCE_ROLE_AND_PACKAGE_INCLUSION_AUDIT.md).
+Source roles are 35 application candidates, 12 test modules, and one runtime acceptance probe (`47_DI3_GitHubInstallLifecycleProbe.gs`); see [A0.9](A0_9_SOURCE_ROLE_AND_PACKAGE_INCLUSION_AUDIT.md).
 
 ### 2.1 Verified counts
 
@@ -150,7 +150,7 @@ Eleven `tools/run_*.js` runners were inspected. Nine use explicit source lists o
 
 ## 7. A0.3 continuation
 
-The static table/range/service inventory is recorded separately in [A0.3](./A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md); the first local alias trace is recorded in [A0.4](./A0_4_SHEET_RANGE_ALIAS_AUDIT.md). Remaining work is branch-sensitive and interprocedural dataflow.
+The static table/range/service inventory is recorded separately in [A0.3](A0_3_SPREADSHEET_ACCESS_AND_STORAGE_AUDIT.md); the first local alias trace is recorded in [A0.4](A0_4_SHEET_RANGE_ALIAS_AUDIT.md). Remaining work is branch-sensitive and interprocedural dataflow.
 
 ## 8. A0.4 follow-up checklist
 
@@ -160,7 +160,7 @@ The static table/range/service inventory is recorded separately in [A0.3](./A0_3
 - [x] Inspect embedded `google.script.run` server calls.
 - [x] Inspect all 11 `tools/run_*.js` test runners.
 - [x] Identify the non-recursive test/build paths that would break on nested source.
-- [x] Classify the 30 dynamic-dispatch sites by actual target and safety impact; see [A0.5](./A0_5_DYNAMIC_DISPATCH_CLASSIFICATION.md).
+- [x] Classify the 30 dynamic-dispatch sites by actual target and safety impact; see [A0.5](A0_5_DYNAMIC_DISPATCH_CLASSIFICATION.md).
 - [x] Inventory schema tables, sheet lookups, ranges, sheet methods, and direct service calls (A0.3).
 - [ ] Complete per-use-case table/range mapping with branch-sensitive and interprocedural dataflow.
 - [ ] Convert runner file lists into a versioned/generated manifest and verify the loaded source set.

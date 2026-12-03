@@ -30,7 +30,7 @@ Tasks:
 Tasks:
 - Introduce Node.js 24 package scripts and locked tooling only where needed.
 - Implement source discovery across nested production directories.
-- Define deterministic dependency/order metadata rather than relying on alphabetical filename order. Until the production SCCs are reduced, use an explicit legacy-compatible load order, honor the two top-level initializer dependencies from [A0.8](./A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md), and keep function-cycle/layer findings non-blocking.
+- Define deterministic dependency/order metadata rather than relying on alphabetical filename order. Until the production SCCs are reduced, use an explicit legacy-compatible load order, honor the two top-level initializer dependencies from [A0.8](../a0-audits/A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md), and keep function-cycle/layer findings non-blocking.
 - Build the initial Apps Script artifact.
 - Emit module provenance, hashes, and source-to-output mapping.
 - Add duplicate global symbol, unresolved dependency, cycle, forbidden layer dependency, and unexpected-file checks.
@@ -144,7 +144,7 @@ Tasks:
 
 **Exit gate:** source CI passes and the selected correction cases pass on a disposable spreadsheet; production rollout remains separately gated.
 
-The existing [Supply Correction port and branch retirement plan](./SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md) remains the detailed source of truth for branch-specific decisions and must be reconciled with current HEAD before porting.
+The existing [Supply Correction port and branch retirement plan](../../integration/SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md) remains the detailed source of truth for branch-specific decisions and must be reconciled with current HEAD before porting.
 
 ## A10 — Release and runtime acceptance
 

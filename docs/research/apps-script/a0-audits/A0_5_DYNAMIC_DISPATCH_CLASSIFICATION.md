@@ -74,7 +74,7 @@ The remaining dispatch work is not to build a generic resolver. It is to preserv
 - [x] Classify all 30 sites by purpose and source file.
 - [x] Confirm no computed-call, `eval`, or `Function` site in this source snapshot.
 - [x] Cross-check the operation registry, menu/trigger callbacks, and HtmlService RPCs.
-- [x] Build production-only dependency graph and separate test-only edges; see [A0.6](./A0_6_PRODUCTION_DEPENDENCY_CYCLES.md).
+- [x] Build production-only dependency graph and separate test-only edges; see [A0.6](A0_6_PRODUCTION_DEPENDENCY_CYCLES.md).
 - [ ] Detect file/module cycles and forbidden layer dependencies.
 - [ ] Turn test-runner loading sets into a generated/validated source manifest.
 - [ ] Use the combined A0 evidence to finalize A1 builder constraints.

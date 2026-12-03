@@ -253,7 +253,7 @@ This record preserves the findings and test evidence available on 2026-11-30. It
 
 ## 10. Related research
 
-- [Supply Correction — port plan and branch retirement audit](./SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md)
+- [Supply Correction — port plan and branch retirement audit](SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md)
 - [Repository research directory](./)
 
 

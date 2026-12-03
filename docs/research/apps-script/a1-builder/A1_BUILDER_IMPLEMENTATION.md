@@ -279,4 +279,4 @@ A1.7 is CI-accepted. A1.8 remains open: import the candidate into a disposable A
 
 ## A1.7 — Cross-branch lineage and supply implementation audit
 
-The append-only lineage and source audit for `feature/supply-correction-dev-port` is recorded in [MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md](./MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md). It maps extracted functions to their original flat-file owners, records extraction commit evidence, and inventories newer function bodies on the supply branch. This is an audit snapshot, not approval for wholesale file replacement; selective ports require dependency and regression review.
+The append-only lineage and source audit for `feature/supply-correction-dev-port` is recorded in [MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md](../../../06_history/MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md). It maps extracted functions to their original flat-file owners, records extraction commit evidence, and inventories newer function bodies on the supply branch. This is an audit snapshot, not approval for wholesale file replacement; selective ports require dependency and regression review.

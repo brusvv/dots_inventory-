@@ -116,7 +116,7 @@ Therefore, the 437 resolved operations are a verified subset, not the complete s
 
 ## 8. A0.5 continuation
 
-The 30 dynamic-dispatch-shaped expressions were classified separately in [A0.5 — Dynamic invocation and dispatch classification](./A0_5_DYNAMIC_DISPATCH_CLASSIFICATION.md). No generic dynamic handler resolver is indicated by the current evidence.
+The 30 dynamic-dispatch-shaped expressions were classified separately in [A0.5 — Dynamic invocation and dispatch classification](A0_5_DYNAMIC_DISPATCH_CLASSIFICATION.md). No generic dynamic handler resolver is indicated by the current evidence.
 
 ## 9. CI and safety
 

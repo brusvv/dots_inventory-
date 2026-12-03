@@ -1,7 +1,7 @@
 # Apps Script module map and dependency architecture
 
 Date: 2026-11-30  
-Status: proposed target architecture; file assignments remain provisional and have been refined by the A0.0–A0.7 static audits. See [A0.7 layer boundary and cycle-break plan](./A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md) for observed mixed responsibilities and confirmed cycles.
+Status: proposed target architecture; file assignments remain provisional and have been refined by the A0.0–A0.7 static audits. See [A0.7 layer boundary and cycle-break plan](../a0-audits/A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md) for observed mixed responsibilities and confirmed cycles.
 
 ## 1. Architectural goal
 
@@ -249,7 +249,7 @@ The compare-preview branch includes these additional files, absent from the insp
 
 Correction must not become a second FIFO engine. The intended boundary is that correction produces a validated effective event view/overlay consumed by shared deterministic FIFO replay.
 
-The separate [Supply Correction port plan](./SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md) records why the compare-preview branch is a reference implementation, not a branch to merge wholesale.
+The separate [Supply Correction port plan](../../integration/SUPPLY_CORRECTION_PORT_AND_BRANCH_RETIREMENT_PLAN.md) records why the compare-preview branch is a reference implementation, not a branch to merge wholesale.
 
 ## 7. Build and runtime organization
 
@@ -276,10 +276,10 @@ Only then finalize the split of mixed files and create extraction tasks.
 
 ### A1 extraction note
 
-`00_DI3_TimeZoneDiagnostics.gs` is the first extracted presentation/platform adapter. It owns the read-only timezone preflight and menu-facing timezone report; `00_DI3_AppConfig.gs` retains the shared configuration and timezone accessors. See [A1 builder implementation](./A1_BUILDER_IMPLEMENTATION.md).
+`00_DI3_TimeZoneDiagnostics.gs` is the first extracted presentation/platform adapter. It owns the read-only timezone preflight and menu-facing timezone report; `00_DI3_AppConfig.gs` retains the shared configuration and timezone accessors. See [A1 builder implementation](../a1-builder/A1_BUILDER_IMPLEMENTATION.md).
 
 
-`30_DI3_MoneyMigration.gs` contains the explicit user-confirmed money/FIFO migration workflow. `30_DI3_MoneyCore.gs` is kept as the pure money calculation/validation layer; see [A1 builder implementation](./A1_BUILDER_IMPLEMENTATION.md).
+`30_DI3_MoneyMigration.gs` contains the explicit user-confirmed money/FIFO migration workflow. `30_DI3_MoneyCore.gs` is kept as the pure money calculation/validation layer; see [A1 builder implementation](../a1-builder/A1_BUILDER_IMPLEMENTATION.md).
 
 
 `00_DI3_OperationState.gs` owns shared pending-operation guards and manual operation payload fingerprinting. `24_DI3_IncrementalFifo.gs` owns FIFO run-status persistence; generic row lookups live in SchemaRegistry. These extractions remove FIFO's direct helper dependency on StockCore.

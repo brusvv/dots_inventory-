@@ -39,7 +39,7 @@ The following mappings are confirmed by the A1 implementation record and extract
 | A1.4b | `07_DI3_StockCore.gs` | `00_DI3_OperationState.gs` | `di3BuildManualOperationPayloadHash_()`, `di3GetPendingStockOperations_()`, `di3AssertNoPendingStockOperations_()` | [commit 5ce0f60](https://github.com/brusvv/dots_inventory-/commit/5ce0f604e7f1689feca24cc558ea2f66613875d0) |
 | A1.4c | `07_DI3_StockCore.gs` | `24_DI3_IncrementalFifo.gs` | `di3UpdateFifoRunStatus_()` | [commit 2917466](https://github.com/brusvv/dots_inventory-/commit/2917466006372dd112af14e928ca5e7165d125c1) |
 
-The extraction rationale and implementation notes are preserved in [A1_BUILDER_IMPLEMENTATION.md](../research/A1_BUILDER_IMPLEMENTATION.md), sections A1.1–A1.4.
+The extraction rationale and implementation notes are preserved in [A1_BUILDER_IMPLEMENTATION.md](../research/apps-script/a1-builder/A1_BUILDER_IMPLEMENTATION.md), sections A1.1–A1.4.
 
 ## 4. Extracted-function comparison against the supply branch
 

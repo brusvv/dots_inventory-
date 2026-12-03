@@ -3,7 +3,7 @@
 Date: 2026-11-30  
 Repository: `brusvv/dots_inventory-`  
 Branch: `dev`  
-Evidence baseline: A0.0–A0.6 AST/source audit and the proposed [module map](./APPS_SCRIPT_MODULE_MAP.md)  
+Evidence baseline: A0.0–A0.6 AST/source audit and the proposed [module map](../architecture/APPS_SCRIPT_MODULE_MAP.md)  
 Status: provisional function-level responsibility assessment; no module extraction or production-source change has started.
 
 ## 1. Purpose
@@ -147,7 +147,7 @@ Do not attempt to dissolve the entire 27-file SCC in one change. Re-run the grap
 
 ## 6. A0.8 / A1 readiness
 
-A1 can begin with a builder skeleton and source discovery. The top-level initializer order constraints are documented in [A0.8](./A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md). Deterministic topological ordering of the full function graph and strict layer enforcement must remain non-blocking until the first runtime dependency cycles are broken. During transition:
+A1 can begin with a builder skeleton and source discovery. The top-level initializer order constraints are documented in [A0.8](A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md). Deterministic topological ordering of the full function graph and strict layer enforcement must remain non-blocking until the first runtime dependency cycles are broken. During transition:
 - use an explicit legacy-compatible module order as a temporary compatibility manifest;
 - fail on duplicate globals, missing source files, test/probe inclusion, and nondeterministic output;
 - report SCCs and candidate layer violations as warnings;
