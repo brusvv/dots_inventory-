@@ -265,3 +265,47 @@ Source blob references:
 - OperationExecutor source blob: `48b7f95f612276de79136053d21ecf6cbcf0f004`.
 
 CI note: an initial package attempt failed because the package workflow's timezone assertion did not find `APP_TIME_ZONE=Europe/Moscow` in its expected source location. This is separate from the correction module port and must be investigated; do not treat the package as accepted until a corrected exact-head package run succeeds. The quality-gates workflow was still running when this entry was written. No Google Sheets/Apps Script runtime acceptance has been performed.
+
+
+## 16. Re-audit and CI failure correction — 2026-12-03
+
+The earlier section 15 described the correction-aware FIFO port as complete, but the exact-head CI run on `ca3e086f7f0df8c51b5f59c0a8f1e512b68c1ee8` exposed an integration gap in the legacy full-replay planner.
+
+### Confirmed failure
+
+Apps Script Quality Gates run [47020294310](https://github.com/brusvv/dots_inventory-/actions/runs/47020294310) failed only when executing the Supply Correction FIFO integration suite. Two tests exposed that `di3BuildFifoReplayPlan_()` in `07_DI3_StockCore.gs` discarded the correction-order aliases attached to effective replacement ledger/lot rows:
+
+- same-time replacement receipt was sorted by its new physical movement ID instead of the immutable source receipt ID, so a same-time dispatch was replayed before stock existed;
+- candidate preview's two-pass ORDER_RETURN revaluation hit the same full-replay ordering defect.
+
+The modular implementation had correction-aware comparators in `24_DI3_IncrementalFifo.gs`, and the effective snapshot/preview attached aliases, but the full replay planner still used its legacy inline movement/lot sorting and did not propagate the alias metadata. This is a source integration defect, not a reason to weaken the tests.
+
+### Source correction
+
+Updated only `di3BuildFifoReplayPlan_()` in `07_DI3_StockCore.gs`, using the corresponding reviewed implementation from `feature/supply-correction-dev-port` while preserving the modular ownership split:
+
+- movement events carry `_di3FifoOrderMovementId` as `fifo_order_movement_id`;
+- FIFO lots carry `_di3FifoOrderLotId` as `fifo_order_lot_id`;
+- event sorting delegates to `di3FifoEventCompare_()`;
+- lot sorting delegates to `di3FifoLotCompare_()`.
+
+The comparator functions remain owned by `24_DI3_IncrementalFifo.gs`; no extracted helper was copied back into StockCore.
+
+Commit: [3c3b2ff](https://github.com/brusvv/dots_inventory-/commit/3c3b2ffe81587ac1319ff1c8f8b43af80ea170d2).
+
+### Installation package correction
+
+The candidate builder and manifest already reported 51 production modules, but `.github/workflows/package-installation.yml` still asserted the pre-correction counts (39 application modules and 12 Apps Script test modules). The source set now contains 51 production modules and 18 Apps Script test modules; the package step's human-readable inventory and test-count assertion were updated accordingly.
+
+Commit: [c5ef149](https://github.com/brusvv/dots_inventory-/commit/c5ef14947de22292ed2ec6a892398f99bcb22325).
+
+### Validation status
+
+- On the pre-fix HEAD, all preceding quality-gate stages passed, including syntax, AST analysis, production bundle generation, core, supply, FIFO replay, order-domain and supply-workspace suites. The Supply Correction FIFO integration suite had two failures described above.
+- The package workflow successfully built the 51-module candidate but failed at the stale `QA_TEST_COUNT == 12` assertion.
+- Release Pipeline checks passed on the pre-fix HEAD.
+- The two fixes are committed to `feature/apps-script-modular-architecture`; exact-head CI has not yet been observed for `c5ef14947de22292ed2ec6a892398f99bcb22325`. Do not mark the fixes CI-accepted until new exact-head runs pass.
+
+### Branch destination correction
+
+The previous recommendation to create an integration branch from `dev` is superseded. The current task and its dependent changes belong on `feature/apps-script-modular-architecture`; dependent PRs should target that branch. `dev` remains the repository default for independent work, but it is not the appropriate base for this already-developed modular workstream. PR #17 remains an open Draft historical port to `dev` and must not be merged as a substitute for selective integration.
