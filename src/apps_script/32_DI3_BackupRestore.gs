@@ -592,7 +592,13 @@ function di3PruneSpreadsheetBackups_(scope) {
       if (sidecarId) {
         try {
           var sidecar = DriveApp.getFileById(sidecarId);
-          if (sidecar.getName() === item.file.getName() + ".manifest.json" &&
+          var sidecarParents = sidecar.getParents();
+          var sidecarInBackupFolder = false;
+          while (sidecarParents.hasNext()) {
+            if (sidecarParents.next().getId() === folderId) sidecarInBackupFolder = true;
+          }
+          if (sidecarInBackupFolder &&
+              sidecar.getName() === item.file.getName() + ".manifest.json" &&
               sidecar.getMimeType() === "application/json") {
             sidecar.setTrashed(true);
           } else {
