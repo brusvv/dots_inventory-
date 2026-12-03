@@ -31,6 +31,8 @@ function validate({ register, body, branch, base }) {
     if (!LEGACY_ALLOWLIST.has(branch)) {
       throw new Error("NOT RECOVERED is permitted only for explicitly allowlisted historical branches.");
     }
+    const legacyBase = field(block, /^- Base ref: `([^`]+)`$/m, "legacy Base ref");
+    if (legacyBase !== base) throw new Error("Legacy branch PR base does not match its recorded base ref.");
     if (!/^- Recovered base-lineage commit: `[0-9a-f]{40}`/mi.test(block) &&
         !/^- Base commit: `NOT RECOVERED`$/m.test(block)) {
       throw new Error("Legacy exception requires an explicit NOT RECOVERED provenance record.");
