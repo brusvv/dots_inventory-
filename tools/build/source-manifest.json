@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 40,
+  "expectedModuleCount": 44,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -18,7 +18,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/00_DI3_GitHubStartup.gs",
+      "path": "src/apps_script/github_updater/00_DI3_GitHubStartup.gs",
       "role": "application"
     },
     {
@@ -150,23 +150,39 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/43_DI3_GitHubDeploymentManager.gs",
+      "path": "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs",
       "role": "application"
     },
     {
-      "path": "src/apps_script/43_DI3_GitHubSourceFingerprint.gs",
+      "path": "src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs",
       "role": "application"
     },
     {
-      "path": "src/apps_script/44_DI3_GitHubInstallPreview.gs",
+      "path": "src/apps_script/github_updater/43_DI3_GitHubSourceBackup.gs",
       "role": "application"
     },
     {
-      "path": "src/apps_script/45_DI3_GitHubConfirmedInstaller.gs",
+      "path": "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs",
       "role": "application"
     },
     {
-      "path": "src/apps_script/46_DI3_GitHubCodeRollback.gs",
+      "path": "src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/github_updater/47_DI3_GitHubTokenSettings.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/github_updater/48_DI3_GitHubDiagnostics.gs",
       "role": "application"
     }
   ],
@@ -185,7 +201,8 @@
   "exclusions": {
     "testFilePattern": "(?:Tests|Test)\\.gs$",
     "runtimeProbeFiles": [
-      "src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs"
+      "src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs",
+      "src/apps_script/48_DI3_GitHubInstallNewFileProbe.gs"
     ],
     "runtimeProbeRoots": [
       "runtime/probes"
@@ -197,5 +214,19 @@
   "limits": {
     "maxBundleBytes": 1500000,
     "description": "Internal candidate-bundle size budget in UTF-8 bytes; this is a project policy guard, not a Google Apps Script published quota."
-  }
+  },
+  "bootstrapModules": [
+    "src/apps_script/00_DI3_AppConfig.gs",
+    "src/apps_script/22_DI3_MenuAndFilterUtils.gs",
+    "src/apps_script/github_updater/00_DI3_GitHubStartup.gs",
+    "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs",
+    "src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs",
+    "src/apps_script/github_updater/43_DI3_GitHubSourceBackup.gs",
+    "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs",
+    "src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs",
+    "src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs",
+    "src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs",
+    "src/apps_script/github_updater/47_DI3_GitHubTokenSettings.gs",
+    "src/apps_script/github_updater/48_DI3_GitHubDiagnostics.gs"
+  ]
 }

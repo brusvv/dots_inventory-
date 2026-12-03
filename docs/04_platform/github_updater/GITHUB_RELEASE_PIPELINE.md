@@ -10,9 +10,11 @@ The in-project Deployment Manager reads a published manifest, fetches files from
 
 The manifest contains product/version/tag/full commit, target schema version read from DI3_SCHEMA_VERSION, timezone read from DI3_APP_CONFIG.TIME_ZONE, minimum updater version, manifest policy PRESERVE_TARGET_PROJECT_MANIFEST, source policy PINNED_COMMIT_RAW_FILES, and sorted files with name, SERVER_JS type, source path, immutable raw URL, byte length and SHA-256.
 
-Only .gs files directly under src/apps_script are included. Runtime probes, test tooling, docs and repository metadata are excluded from the Apps Script file set.
+Only production .gs files under src/apps_script are included, including nested source folders such as src/apps_script/github_updater/. The build manifest declares the exact production module set; runtime probes, test tooling, docs and repository metadata are excluded from the Apps Script file set.
 
 The manifest has a detached SHA-256 sidecar. Source checksums are in SHA256SUMS.txt. The release ZIP contains the same manifest and all source modules.
+
+The authoritative production inventory is [tools/build/source-manifest.json](../../../tools/build/source-manifest.json). The release builder validates that every declared module exists, that every production .gs under src/apps_script is declared (apart from explicit exclusions), that the expected count matches, and that flattened Apps Script filenames are unique. The builder and ZIP packager both consume this inventory; nested folders are supported and flattened by basename only at packaging time. Folder README files are documentation and are never included in the Apps Script payload. The same source manifest declares bootstrapModules, the minimal updater module set used by the one-time bootstrap.
 
 ## Release tag policy implementation
 
@@ -64,13 +66,13 @@ Preview is intended for a disposable restored spreadsheet and a separate Apps Sc
 ### Mandatory compatibility gates before installation
 
 Before downloading release source files or creating a Drive backup, the updater checks that:
-- the release `minimum_updater_version` is valid strict MAJOR.MINOR.PATCH and does not exceed the running updater version (`0.2.0`);
+- the release `minimum_updater_version` is valid strict MAJOR.MINOR.PATCH and does not exceed the running updater version (`0.3.0`);
 - the workbook's `_AppMeta.schema_version`, the currently installed code's `DI3_SCHEMA_VERSION`, and the release `target_schema_version` are identical;
 - `DI3_APP_CONFIG.TIME_ZONE`, the actual target `appsscript.json` `timeZone`, `Session.getScriptTimeZone()`, the spreadsheet timezone, and the release `application_time_zone` are identical.
 
 The schema/timezone check is read-only and is repeated immediately before `projects.updateContent`. Any missing value or mismatch blocks installation. The updater never migrates schema or changes timezone settings. Align timezone settings deliberately before installing; do not rewrite existing dates or timestamps as part of this operation.
 
-**One-time updater bootstrap:** versions older than `0.2.0` do not know how to enforce `minimum_updater_version`. Before relying on this gate, manually update the updater modules (`00_DI3_AppConfig.gs`, `43_DI3_GitHubDeploymentManager.gs`, `44_DI3_GitHubInstallPreview.gs`, `45_DI3_GitHubConfirmedInstaller.gs`) in a disposable Apps Script project while preserving its actual `appsscript.json`. Then verify the actual manifest and spreadsheet timezone are already `Europe/Moscow`. Do not use an older updater to bootstrap this release into a production project.
+**One-time updater bootstrap:** versions older than `0.3.0` do not know how to enforce `minimum_updater_version`. The temporary one-file Bootstrap is maintained separately under [tools/bootstrap/](../../../tools/bootstrap/README.md). It installs the 8 updater modules plus the two declared base dependencies from source-manifest.json bootstrapModules, preserves an existing AppConfig and menu when they already meet the required contract, verifies a Drive source backup, and uses two update/read-back phases so the temporary file is removed only after the updater installation has been verified. It preserves the target appsscript.json. Follow [GITHUB_BOOTSTRAP.md](GITHUB_BOOTSTRAP.md); do not use an older updater to bootstrap a release into a production project.
 
 No tag or release is created by this implementation.
 ## Safety contract
@@ -96,7 +98,7 @@ No tag or release is created by this implementation.
 
 ## D-03 / D-04 — read-only release inspection and code backup
 
-The Apps Script menu adds **Система → GitHub и обновления**:
+The Apps Script menu adds **Dev → Обновление скриптов**:
 
 - **Проверить опубликованный релиз и сравнить код** calls GitHub Releases `/releases/latest`, downloads `release-manifest.json` and its detached checksum, verifies the checksum and manifest policy, then reads the current Apps Script project with `projects.getContent`. It compares each published `.gs` checksum against the current `SERVER_JS` file source. New and changed files are reported; local extra `SERVER_JS` files and all non-`SERVER_JS` files are reported as preserved. It does not fetch replacement source files or write to the project.
 - **Создать резервную копию кода Apps Script** reads the complete Apps Script project content (including the required actual `appsscript.json` file; the operation stops if the API omits it), stores a JSON source snapshot in the existing Dots Inventory Drive backup folder, then reopens and verifies the payload and every per-file SHA-256 before reporting `VERIFIED`.
@@ -128,7 +130,7 @@ The source backup includes every file returned by `projects.getContent` (SERVER_
 
 ## D-05 staged phase — read-only installation preview
 
-The first D-05 increment adds **Система → GitHub и обновления → Предварительно собрать обновление (без установки)**.
+The first D-05 increment adds **Dev → Обновление скриптов → Предварительный просмотр обновления**.
 
 - Downloads each release .gs from its full-commit-pinned raw URL with redirects disabled.
 - Rechecks source byte length and SHA-256 against the validated release manifest.
@@ -145,7 +147,7 @@ Validation on PR #4: CI [45882939657](https://github.com/brusvv/dots_inventory-/
 
 ## D-05 confirmed install increment
 
-The menu adds **Система → GitHub и обновления → Установить релиз… (с подтверждением)**.
+The menu adds **Dev → Обновление скриптов → Установить релиз… (с подтверждением)**.
 
 1. Rebuilds a fresh preview from the latest stable release and records a fingerprint of the complete current Apps Script project.
 2. Reads the current project again and stops if its Script ID or complete file fingerprint changed since preview.
@@ -168,7 +170,7 @@ Final D-05 installer CI after the guarded error-reporting fixes: [run 4588379449
 
 ## D-06 verified code rollback
 
-The menu adds **Система → GitHub и обновления → Откатить код из резервной копии…**.
+The menu adds **Dev → Обновление скриптов → Откатить код из резервной копии…**.
 
 - Prompts for the Drive file ID of a verified D-04 Apps Script source backup.
 - Accepts only files with the configured source-backup filename prefix, VERIFIED description metadata, matching Script ID, matching payload checksum and membership in the Dots Inventory backup folder.

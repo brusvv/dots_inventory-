@@ -1,8 +1,8 @@
 # Dots Inventory v4 — RC9 work plan and acceptance checklist
 
-Last updated: 2026-11-28  
-Working branch: `feature/github-preview-releases`  
-Branch HEAD at update: `e75ecf814aff7cbc07c08b9462e47c5f948c7a06`
+Last updated: 2026-12-03  
+Working branch: `feature/github-updater-menu-folder`  
+Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274`
 
 > This is the execution checklist. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes.
 
@@ -76,7 +76,24 @@ Status: **SOURCE AUDIT COMPLETE; RUNTIME ACCEPTANCE OPEN**.
 - [ ] **UPD-04 (P0 release gate):** Complete D-03–D-07 runtime acceptance on a disposable Apps Script project/workbook: inspect, Drive backup/read-back, Preview, NO, YES/install/read-back, branch HEAD movement, lock contention, rollback, API failure and uncertain-result recovery. Retain execution IDs, timestamps, before/after fingerprints and backup IDs.
 - [ ] **UPD-05 (P2):** Runtime-test retention in a disposable Drive backup folder: keep_last, equal timestamps, corrupt/unknown metadata, manual and rollback protection, Drive trash errors. Do not change production retention or manually prune before acceptance.
 
-### 1.4 N11 runtime evidence — 2026-11-29
+#Last updated: 2026-12-03  
+Working branch: `feature/github-updater-menu-folder`  
+Latest backup-retention command/test work: in progress; confirm CI against latest HEAD before runtime use.
+
+## 1.7 Full spreadsheet backup retention — manual cleanup
+
+- [x] Add configurable retention for full Google Sheets copies: keep the latest 10 VERIFIED copies belonging to the current source workbook.
+- [x] Protect unknown, malformed, legacy-unverified, and other-workbook files from automatic cleanup.
+- [x] Trash a JSON sidecar only when its manifest-recorded ID, expected name, MIME type and backup-folder membership all match.
+- [x] Run automatic retention after a new full copy is successfully verified; retention failure is a warning and does not invalidate the verified backup.
+- [x] Add a separate menu command under **Система → Резервное копирование**.
+- [x] Command performs a read-only Dry Run first and requires a separate YES before moving old verified copies to Drive trash.
+- [x] Regression test asserts Dry Run does not trash files and actual pruning keeps the configured newest set.
+- [ ] CI pass on the final command/test HEAD.
+- [ ] Live acceptance on disposable Drive folder: Dry Run → NO (no Drive changes) → prepare test copies → YES → verify keep_last, sidecars and protected files.
+- [ ] Verify manual command is visible in the installed Google Sheets menu after updating disposable Apps Script project.
+
+## 1.4 N11 runtime evidence — 2026-11-29
 
 - [x] N11-A controlled lock holder overlapped installer lock attempt; installer returned `LOCK_NOT_ACQUIRED`, `write_performed:false`.
 - [x] N11-B controlled lock holder overlapped rollback lock attempt; rollback returned `LOCK_NOT_ACQUIRED`, `write_performed:false`.
@@ -88,16 +105,53 @@ Status: **SOURCE AUDIT COMPLETE; RUNTIME ACCEPTANCE OPEN**.
 
 ### 1.5 Release governance
 
-- [ ] D-03 read-only release inspection accepted in disposable Apps Script project.
-- [ ] D-04 Drive source backup/read-back accepted.
-- [ ] D-05 preview accepted.
-- [ ] D-05 confirmed install and post-write verification accepted.
-- [ ] D-06 source rollback accepted.
-- [ ] D-07 runtime acceptance completed on disposable project/workbook.
+- [~] D-03 read-only release inspection / update check: RT-01 executed; independent before/after fingerprint and sheet aggregates remain unrecorded.
+- [x] D-04 Drive source backup/read-back: RT-02 returned `VERIFIED` with 81 files and recorded payload SHA-256.
+- [~] D-05a Preview + NO/cancel: RT-03 executed; no write stage appears in the supplied log, but a separate API write-call counter / machine `CANCELLED` record is absent.
+- [~] D-05b confirmed install and post-write verification: RT-04 returned `INSTALLED_AND_VERIFIED`; operator probe result and independent side-effect comparison remain incomplete.
+- [~] D-06 source rollback: RT-05 returned `ROLLED_BACK_AND_VERIFIED`; independent triggers / non-marker Script Properties comparison remains open.
+- [~] D-07 overall runtime acceptance: RT-01…RT-08 executed with evidence caveats; RT-09…RT-12 are automated-harness-only and live runtime acceptance remains OPEN.
 - [ ] D-08 browser bootstrap accepted separately.
 - [ ] PR review and merge decision explicitly approved.
 - [ ] Preview tag/release explicitly approved and verified.
 - [ ] Stable/RC9 release explicitly approved only after all required gates pass.
+
+### 1.6 GitHub Updater — focused runtime acceptance (2026-12-02)
+
+Status: **IN PROGRESS — RT-01…RT-08 executed with evidence caveats; RT-09…RT-12 AUTOMATED HARNESS PASS / LIVE RUNTIME OPEN.** Detailed evidence: [GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+
+The disposable Apps Script project was used for RT-01…RT-08. This does not mean every Gate 0 baseline item was independently archived: the smoke report still lacks a complete independent baseline package for project fingerprint, triggers/deployments and Script Properties key inventory. Do not mark the overall runtime gate complete.
+
+**Executed live scenarios (scenario run completed; caveats remain where stated):**
+- [x] RT-01: update check returned `UP_TO_DATE`; independent before/after project fingerprint and sheet aggregates are not attached.
+- [x] RT-02: Drive source backup created and read back as `VERIFIED` (81 files; payload SHA-256 recorded in the smoke report).
+- [x] RT-03: Preview + operator-confirmed NO/cancel; no write stage appears in the supplied execution log. A separate API write-call counter / explicit machine `CANCELLED` record is absent.
+- [x] RT-04: changed and new `SERVER_JS` installed; `INSTALLED_AND_VERIFIED`, post-write read-back/fingerprint passed. Probe execution was operator-confirmed, but its returned object and independent side-effect comparison were not attached.
+- [x] RT-05: rollback returned `ROLLED_BACK_AND_VERIFIED`; 81 files restored and checked, current `appsscript.json` preserved, protective backup verified. Independent before/after comparison of triggers and non-marker Script Properties remains open.
+- [x] RT-06: project fingerprint drift after Preview detected; installer stopped before `projects.updateContent`.
+- [x] RT-07: branch HEAD movement after Preview detected; stale Preview rejected before write.
+- [x] RT-08: controlled ScriptLock contention returned `LOCK_NOT_ACQUIRED`, `write_performed:false`; no API write stage. A separate post-holder availability probe log is missing; lock release is supported by source/tests but not independently evidenced in this runtime log.
+
+**Automated fault/regression harness (not live Apps Script runtime acceptance):**
+- [x] RT-09: HTTP 500, transport timeout and pre-fetch OAuth failure classification; uncertain write is not retried; backup reference and lock-release behavior covered.
+- [x] RT-10: post-write read-back unavailable and fingerprint mismatch; no automatic retry/rollback; backup reference and metadata/UI behavior covered.
+- [x] RT-11: Preview-builder tests cover unmanaged `SERVER_JS`, `appsscript.json` and non-server file preservation; installer harness covers full target-set handoff and post-write verification. `PREVIEW_READY` in the end-to-end harness is a controlled fixture.
+- [x] RT-12: rollback reopens and revalidates the selected backup after YES; unavailable or changed payload fails closed before `projects.updateContent`.
+
+**Still open:**
+- [ ] Close RT-01/03/04/05/08 evidence caveats where independent evidence is available; do not manufacture evidence retroactively.
+- [ ] RT-09…RT-12 live runtime acceptance remains OPEN. Do not inject ambiguous real `projects.updateContent` failures into a live project; use the approved fault-injection harness.
+- [ ] Complete applicable P0/P1 runtime acceptance and retain execution IDs, timestamps, Script ID, backup IDs/hashes, before/after fingerprints, file inventory, triggers/deployments and sheet aggregates.
+- [ ] N11 remains PARTIAL until independent A/B fingerprints and temporary-helper cleanup inventory are recorded (see section 1.4).
+- [ ] P2: UI/toast/logs and retention behavior on a separate test Drive folder.
+- [ ] Run the separate Updater Performance Audit only after the current documentation/status reconciliation. Capture a repeatable baseline first; do not change production code or weaken integrity/backup/fingerprint/HEAD/read-back guards before measurement.
+
+- [x] Performance Audit diagnostic instrumentation patch committed on `e6a70cc`: fixed `unattributed_ms`, added per-batch GitHub fetch, source-integrity, Apps Script get/update, Preview fingerprint, backup re-verification and retention timings.
+- [x] Instrumentation regression CI: 105 GitHub deployment-manager tests and 15 Git tree preflight tests passed; Apps Script quality gates and Release Pipeline passed on source checkpoint `d4bb92b`; package build and Release Pipeline also passed on docs commit `88875a8`.
+- [ ] Install the instrumented source in the disposable bound Apps Script project and collect five comparable read-only timing runs.
+- [ ] Collect confirmed install / post-write / retention timings only after explicit operator approval, with a verified backup and rollback plan.
+
+Safety: do not use production RC8; do not modify `main` or `dev`, merge, tag, release or publish Preview/Stable in this work. Each write to the disposable Apps Script project requires target Script ID verification and explicit operator YES immediately before the operation.
 
 ## 2. R0 — test environment inventory (runtime inspection read-only; temporary probe insertion is a separately approved source write)
 
@@ -274,6 +328,21 @@ Status: runtime acceptance pending. No destructive operation has been approved.
 - [ ] Scheduled backups and retention policy.
 - [ ] F-17 delivery methods reference data and management.
 - [ ] Final role model and C-17 access policy if not agreed before release.
+
+## 11. Завершение updater/menu branch и интеграция
+
+- [x] Реализовать ручную очистку полных резервных копий с Dry Run и отдельным подтверждением YES.
+- [x] Проверить в Apps Script меню и Dry Run на текущем disposable окружении: проверенных копий 0, кандидатов на удаление 0; Drive не изменялся.
+- [x] Добавить runtime acceptance record и справочник текущих разделов/команд меню.
+- [ ] После обновления документации проверить CI на точном финальном HEAD этой ветки.
+- [ ] Провести финальный diff review и объединить `feature/github-updater-menu-folder` в `feature/apps-script-modular-architecture`; не направлять эти изменения в `main` или `dev`.
+- [ ] После merge проверить CI на новом HEAD целевой feature-ветки и убедиться, что меню, updater и backup retention файлы присутствуют в модульной структуре.
+- [ ] Удаление исходной feature-ветки — только после подтверждения успешного merge и CI.
+
+### Будущая документация пользователя (не блокирует merge)
+
+- [ ] Расширить `docs/07_user_guide/MENU_REFERENCE.md` до полноценной инструкции: описать рабочие формы и поля, добавить последовательности действий, скриншоты и типовые ошибки для продуктов, поставок, склада, заказов, финансов и системных операций.
+- [ ] Сверять руководство с фактическим UI установленной версии; отдельно маркировать непроверенные runtime-сценарии.
 
 ## 10. RC9 release gate
 

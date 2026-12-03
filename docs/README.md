@@ -9,6 +9,8 @@ Open the section that matches your task. Each major section has one navigation R
 - [Quality](05_quality/README.md) — test plans, audits, local runners and acceptance evidence.
 - [History](06_history/README.md) — multi-branch comparison, historical audits, snapshots, solved engineering work and UX patch records.
 - [Research](research/README.md) — Apps Script modular architecture and cross-branch integration research.
+- [User guide](07_user_guide/MENU_REFERENCE.md) — справочник всех разделов меню и команд Dots Inventory v4.
+- [Backup retention acceptance](01_project/BACKUP_RETENTION_RUNTIME_ACCEPTANCE.md) — runtime-результат ручной очистки и оставшиеся проверки.
   - [Multi-branch comparison playbook](06_history/MULTI_BRANCH_COMPARISON_PLAYBOOK.md) — select a structural baseline and reconcile unique changes across branches.
 
 ## Documentation conventions

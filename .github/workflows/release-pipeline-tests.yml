@@ -19,11 +19,16 @@ on:
       - "tools/run_historical_supply_batch_import_tests.js"
       - "tools/check_syntax.sh"
       - "tools/build_release_manifest.js"
+      - "tools/copy_release_sources.js"
+      - "tools/build/source-manifest.json"
+      - "tools/bootstrap/**"
+      - "tools/test_github_bootstrap.js"
       - "tools/test_release_manifest.js"
       - "tools/build_project_docs.js"
       - "tools/test_project_docs.js"
       - "tools/run_github_deployment_manager_tests.js"
       - "tools/test_github_branch_tree_preflight.js"
+      - "tools/test_github_token_settings.js"
       - "tools/validate_release_tag.sh"
       - "tools/test_release_tag_policy.sh"
       - ".github/workflows/release.yml"
@@ -50,9 +55,11 @@ jobs:
         with:
           node-version: "24"
       - name: Validate manifest and Project Docs builder syntax
-        run: node --check tools/build_release_manifest.js && node --check tools/test_release_manifest.js && node --check tools/build_project_docs.js
+        run: node --check tools/build_release_manifest.js && node --check tools/copy_release_sources.js && node --check tools/test_release_manifest.js && node --check tools/test_github_bootstrap.js && node --check < tools/bootstrap/00_DI3_GitHubBootstrap.gs && node --check tools/build_project_docs.js
       - name: Test release manifest contract
         run: node tools/test_release_manifest.js
+      - name: Test one-file GitHub Bootstrap
+        run: node tools/test_github_bootstrap.js
       - name: Test curated Project Docs package
         run: node tools/test_project_docs.js
       - name: Test Stable and Preview Git tag policy
@@ -90,4 +97,5 @@ jobs:
           run_suite "Finance Schema" node tools/run_finance_schema_tests.js
           run_suite "GitHub Deployment Manager" node tools/run_github_deployment_manager_tests.js
           run_suite "GitHub Branch Tree Preflight" node tools/test_github_branch_tree_preflight.js
+          run_suite "GitHub Token and Dev Menu" node tools/test_github_token_settings.js
           exit "$failed"

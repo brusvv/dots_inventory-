@@ -892,3 +892,6 @@ function di3SplitEffectiveDateTime_(value, label) {
     time: Utilities.formatDate(date, timezone, "HH:mm")
   };
 }
+
+/** Public spreadsheet accessor for cross-module repositories and workflows. */
+function di3GetSpreadsheet() { return di3GetSpreadsheet_(); }

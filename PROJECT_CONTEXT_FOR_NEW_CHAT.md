@@ -1,10 +1,10 @@
 # PROJECT CONTEXT FOR NEW CHAT — Dots Inventory v4 / RC9
 
-**Updated:** 30 November 2026  
+**Updated:** 2 December 2026  
 **Repository:** https://github.com/brusvv/dots_inventory-  
-**Working branch:** `feature/github-preview-releases`  
-**Branch HEAD when this handoff was prepared:** `ee00d8f9571273b7a33b2afeabce6d796bf96b54`  
-**Main:** currently aligned with Preview at the same commit.  
+**Working branch:** `feature/github-updater-menu-folder`  
+**Performance-audit source checkpoint:** `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274` (diagnostic-only instrumentation; subsequent commits may update documentation).  
+**Scope:** this handoff describes the feature branch only. Do not infer the current state of `main` or `dev` from it; neither is a target for this work.  
 **Primary execution plan:** [`docs/01_project/RC9_WORK_PLAN_CHECKLIST.md`](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)  
 **Current project status / historical decision log:** [`docs/01_project/ROADMAP_AND_STATUS.md`](docs/01_project/ROADMAP_AND_STATUS.md)
 
@@ -55,6 +55,18 @@ The archive `40.rar` was the provenance source for an earlier 24–25 November 2
 - A status label or menu command is not proof that the underlying domain operation is safe or accepted.
 
 ## 5. GitHub updater / release pipeline — source audit 29 Nov 2026
+
+### Current branch checkpoint — 2026-12-02
+
+- Working branch: `feature/github-updater-menu-folder`; see the live branch ref for the latest HEAD before any further work.
+- RT-01…RT-08 were executed on a disposable Apps Script project and are recorded as PASS with evidence caveats in `docs/04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md`.
+- RT-09…RT-12 are **AUTOMATED HARNESS PASS / LIVE RUNTIME OPEN**. Do not describe them as live runtime acceptance.
+- The RC9 checklist was reconciled to distinguish executed runtime scenarios from automated harness coverage and remaining evidence gaps.
+- The Updater Performance Audit has a CI-verified diagnostic instrumentation checkpoint `d4bb92b`: corrected `unattributed_ms`, per-batch fetch timing, source hash timing, split Preview/getContent/updateContent/backup-reverification/retention stages. 105 deployment-manager tests and 15 Git tree preflight tests passed. The live Apps Script / Drive baseline is still **NOT RUN**. Follow `docs/04_platform/github_updater/GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md`; do not optimize code before repeatable measurements or weaken integrity/write-safety guards.
+- N11 remains PARTIAL until independent A/B fingerprints and temporary-helper cleanup inventory are retained.
+- Keep this work on `feature/github-updater-menu-folder`; do not modify `main`/`dev`, merge, tag, release or publish without separate approval.
+
+## 5.1 Historical source audit details — 29 Nov 2026
 
 The latest roadmap/checklist record a completed static source audit of startup, branch selector, Git tree preflight, release manifest, update check, preview, confirmed installation, backups/retention, rollback, menus and lifecycle probe. The exact audited source/test commit was `d90f88c324b68e96844556868af61d2b9b5b3b37`; Release Pipeline and installation package CI runs [46291346460](https://github.com/brusvv/dots_inventory-/actions/runs/46291346460) and [46291346462](https://github.com/brusvv/dots_inventory-/actions/runs/46291346462) passed. The branch has since advanced; do not call that historical audited commit the current HEAD.
 

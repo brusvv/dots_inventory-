@@ -15,6 +15,10 @@ function di3GitHubStartup() {
     spreadsheet_id: "",
     selected_branch: "",
     selected_commit: "",
+    installed_release_tag: "",
+    installed_release_commit: "",
+    installed_release_branch: "",
+    installed_metadata_status: "NOT_FOUND",
     status: "READY"
   };
 
@@ -25,6 +29,11 @@ function di3GitHubStartup() {
     var properties = PropertiesService.getScriptProperties();
     report.selected_branch = String(properties.getProperty("DI3_GITHUB_SELECTED_BRANCH") || "");
     report.selected_commit = String(properties.getProperty("DI3_GITHUB_SELECTED_COMMIT") || "");
+    report.installed_release_tag = String(properties.getProperty("DI3_INSTALLED_RELEASE_TAG") || "");
+    report.installed_release_commit = String(properties.getProperty("DI3_INSTALLED_RELEASE_COMMIT") || "");
+    report.installed_release_branch = String(properties.getProperty("DI3_INSTALLED_RELEASE_BRANCH") || "");
+    report.installed_metadata_status = report.installed_release_tag && report.installed_release_commit
+      ? "AVAILABLE" : "NOT_FOUND_OR_INCOMPLETE";
 
     var hasSelector = typeof di3SelectGitHubSourceBranch === "function";
     var hasPreview = typeof di3PrepareGitHubInstallPreview === "function";
@@ -46,7 +55,13 @@ function di3GitHubStartup() {
     "Apps Script ID: " + (report.script_id || "не определён"),
     "Spreadsheet ID: " + (report.spreadsheet_id || "проект не привязан к активной таблице"),
     "Выбранная ветка: " + (report.selected_branch || "нет — используется настроенный канал релиза"),
-    "Закреплённый commit: " + (report.selected_commit || "не задан"),
+    "Закреплённый commit для следующей установки: " + (report.selected_commit || "не задан"),
+    "",
+    "Последняя установленная версия:",
+    "Релиз: " + (report.installed_release_tag || "не записан"),
+    "Ветка: " + (report.installed_release_branch || "не записана"),
+    "Commit: " + (report.installed_release_commit ? report.installed_release_commit.slice(0, 12) : "не записан"),
+    "Состояние метаданных: " + report.installed_metadata_status,
     "",
     "Эта функция ничего не записывает в Apps Script, Drive или Google Sheets.",
     "Она не запускает bootstrap, setup, миграции, FIFO, импорт или складские операции."

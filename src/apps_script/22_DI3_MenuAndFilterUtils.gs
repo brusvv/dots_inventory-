@@ -272,20 +272,40 @@ function di3BuildMenus_() {
     }));
     menu.addSubMenu(subMenu("Резервное копирование", function (child) {
       child.addItem("Создать резервную копию сейчас", "di3CreateSpreadsheetBackupFromMenu")
+        .addItem("Очистить старые резервные копии…", "di3PruneSpreadsheetBackupsFromMenu")
         .addItem("Показать резервные копии", "di3ShowSpreadsheetBackups")
         .addItem("Открыть папку резервных копий", "di3OpenSpreadsheetBackupFolder")
         .addItem("Восстановить в новую таблицу…", "di3PromptRestoreSpreadsheetBackup");
     }));
-    menu.addSubMenu(subMenu("GitHub и обновления", function (child) {
-      child.addItem("Выбрать ветку GitHub для обновления…", "di3SelectGitHubSourceBranch")
-        .addItem("Сбросить выбор ветки (Stable / Preview)", "di3ClearGitHubSourceBranchSelection")
+  });
+
+  addMenu("Dev", function (menu) {
+    function subMenu(name, build) {
+      var child = ui.createMenu(name);
+      build(child);
+      return child;
+    }
+    menu.addSubMenu(subMenu("GitHub", function (child) {
+      child.addItem("Добавить / изменить токен…", "di3SetGitHubTokenFromMenu")
+        .addItem("Статус токена", "di3ShowGitHubTokenStatusFromMenu")
+        .addItem("Проверить доступ к GitHub", "di3CheckGitHubTokenAccessFromMenu")
+        .addItem("Удалить токен…", "di3DeleteGitHubTokenFromMenu")
         .addSeparator()
-        .addItem("Проверить релиз / выбранную ветку и сравнить код", "di3CheckGitHubRelease")
-        .addItem("Предварительно собрать обновление (без установки)", "di3PrepareGitHubInstallPreviewFromMenu")
-        .addItem("Установить релиз… (с подтверждением)", "di3InstallLatestGitHubReleaseFromMenu")
-        .addItem("Откатить код из резервной копии…", "di3RollbackAppsScriptCodeFromMenu")
-        .addItem("Создать резервную копию кода Apps Script", "di3CreateAppsScriptSourceBackupFromMenu")
-        .addItem("Управление резервными копиями кода", "di3ShowSourceBackupManagement");
+        .addItem("Выбрать ветку для обновления…", "di3SelectGitHubSourceBranch")
+        .addItem("Сбросить выбор ветки (Stable / Preview)", "di3ClearGitHubSourceBranchSelection");
+    }));
+    menu.addSubMenu(subMenu("Обновление скриптов", function (child) {
+      child.addItem("Проверить состояние updater", "di3GitHubStartup")
+        .addItem("Проверить обновления", "di3CheckGitHubRelease")
+        .addItem("Предварительный просмотр обновления", "di3PrepareGitHubInstallPreviewFromMenu")
+        .addItem("Установить обновления", "di3InstallLatestGitHubReleaseFromMenu")
+        .addSeparator()
+        .addItem("Откатить скрипты из резервной копии…", "di3RollbackAppsScriptCodeFromMenu")
+        .addItem("Создать резервную копию исходников", "di3CreateAppsScriptSourceBackupFromMenu")
+        .addItem("Управление резервными копиями исходников", "di3ShowSourceBackupManagement");
+    }));
+    menu.addSubMenu(subMenu("Диагностика", function (child) {
+      child.addItem("Проверить доступ к Apps Script API", "di3CheckAppsScriptApiAccessFromMenu");
     }));
   });
 

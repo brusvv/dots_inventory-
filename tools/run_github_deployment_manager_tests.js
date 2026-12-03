@@ -6,6 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
 const root = path.resolve(__dirname, "..");
+const loggerEntries = [];
 const runtimeState = {
   workbook_schema_version: 4,
   config_time_zone: "Europe/Moscow",
@@ -14,7 +15,7 @@ const runtimeState = {
 };
 const context = vm.createContext({
   console, Date, JSON, Math, Number, String, Object, Array, RegExp, Error, isNaN,
-  parseInt, parseFloat, Utilities: {
+  parseInt, parseFloat, Logger: { log: message => loggerEntries.push(String(message)) }, Utilities: {
     DigestAlgorithm: { SHA_256: "SHA-256", SHA_1: "SHA-1" },
     Charset: { UTF_8: "UTF-8" },
     computeDigest: (algorithm, value) => Array.from(crypto.createHash(algorithm === "SHA-1" ? "sha1" : "sha256").update(String(value), "utf8").digest()).map((b) => b > 127 ? b - 256 : b),
@@ -22,19 +23,95 @@ const context = vm.createContext({
   },
   DI3_APP_CONFIG: { TIME_ZONE: "Europe/Moscow", GITHUB_RELEASE: { REPOSITORY: "brusvv/dots_inventory-" } },
   DI3_SCHEMA_VERSION: 4,
-  di3GetSchemaVersion_: () => runtimeState.workbook_schema_version,
-  di3GetConfiguredTimeZone_: () => runtimeState.config_time_zone,
-  di3GetScriptTimeZone_: () => runtimeState.script_time_zone,
-  di3GetSpreadsheet_: () => ({ getSpreadsheetTimeZone: () => runtimeState.spreadsheet_time_zone })
+  di3GetSchemaVersion: () => runtimeState.workbook_schema_version,
+  di3GetConfiguredTimeZone: () => runtimeState.config_time_zone,
+  di3GetScriptTimeZone: () => runtimeState.script_time_zone,
+  di3GetSpreadsheet: () => ({ getSpreadsheetTimeZone: () => runtimeState.spreadsheet_time_zone })
 });
-for (const file of ["43_DI3_GitHubSourceFingerprint.gs", "43_DI3_GitHubDeploymentManager.gs", "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"]) {
-  const source = fs.readFileSync(path.join(root, "src/apps_script", file), "utf8");
+for (const file of ["43_DI3_GitHubSourceFingerprint.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubBranchSelector.gs", "43_DI3_GitHubSourceBackup.gs", "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs", "47_DI3_GitHubTokenSettings.gs", "48_DI3_GitHubDiagnostics.gs"]) {
+  const source = fs.readFileSync(path.join(root, "src/apps_script/github_updater", file), "utf8");
   vm.runInContext(source, context, { filename: file, timeout: 5000 });
 }
-const startupSource = fs.readFileSync(path.join(root, "src/apps_script", "00_DI3_GitHubStartup.gs"), "utf8");
+const startupSource = fs.readFileSync(path.join(root, "src/apps_script/github_updater", "00_DI3_GitHubStartup.gs"), "utf8");
 vm.runInContext(startupSource, context, { filename: "00_DI3_GitHubStartup.gs", timeout: 5000 });
+const backupSource = fs.readFileSync(path.join(root, "src/apps_script", "32_DI3_BackupRestore.gs"), "utf8");
+vm.runInContext(backupSource, context, { filename: "32_DI3_BackupRestore.gs", timeout: 5000 });
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log("PASS " + name); }
+test("spreadsheet backup retention trashes only verified backups for the current workbook and their recorded sidecars", () => {
+  const marker = "DI3_BACKUP_V2:";
+  const trashed = [];
+  function makeFile(id, name, description, mime) {
+    return {
+      getId: () => id, getName: () => name, getMimeType: () => mime || "application/vnd.google-apps.spreadsheet",
+      getDescription: () => description, setTrashed: value => { if (value) trashed.push(id); }
+    };
+  }
+  const currentFiles = [];
+  for (let i = 0; i < 12; i++) {
+    const id = "current-" + i;
+    const manifest = {
+      format_version: 2, backup_kind: "DI3_SPREADSHEET_FULL_COPY", verification_status: "VERIFIED",
+      backup_file_id: id, source_spreadsheet_id: "sheet-current", backup_folder_id: "folder-current",
+      created_at_utc: new Date(Date.UTC(2026, 0, i + 1)).toISOString(),
+      manifest_file_id: i === 0 ? "sidecar-oldest" : ""
+    };
+    currentFiles.push(makeFile(id, "DotsInventoryV3_BACKUP_" + i, marker + JSON.stringify(manifest)));
+  }
+  const otherManifest = {
+    format_version: 2, backup_kind: "DI3_SPREADSHEET_FULL_COPY", verification_status: "VERIFIED",
+    backup_file_id: "other-sheet", source_spreadsheet_id: "sheet-other", backup_folder_id: "folder-current",
+    created_at_utc: new Date(Date.UTC(2026, 0, 20)).toISOString()
+  };
+  currentFiles.push(makeFile("other-sheet", "DotsInventoryV3_BACKUP_other", marker + JSON.stringify(otherManifest)));
+  currentFiles.push(makeFile("unknown", "DotsInventoryV3_BACKUP_unknown", "legacy/unknown description"));
+  const sidecar = {
+    getName: () => "DotsInventoryV3_BACKUP_0.manifest.json",
+    getMimeType: () => "application/json",
+    getParents: () => { let used = false; return { hasNext: () => !used, next: () => { used = true; return { getId: () => "folder-current" }; } }; },
+    setTrashed: value => { if (value) trashed.push("sidecar-oldest"); }
+  };
+  const folder = {
+    getId: () => "folder-current",
+    getFiles: () => { let index = 0; return { hasNext: () => index < currentFiles.length, next: () => currentFiles[index++] }; }
+  };
+  context.DI3_APP_CONFIG.BACKUP = {
+    FILE_PREFIX: "DotsInventoryV3_BACKUP_",
+    RETENTION: { ENABLED: true, KEEP_LAST: 10 }
+  };
+  const originalFolder = context.di3GetBackupFolder_;
+  const originalDrive = context.DriveApp;
+  context.di3GetBackupFolder_ = () => folder;
+  context.DriveApp = { getFileById: id => {
+    assert.equal(id, "sidecar-oldest");
+    return sidecar;
+  } };
+  try {
+    const scopeExpression = "{source_spreadsheet_id:'sheet-current',backup_folder_id:'folder-current'}";
+    const dryRun = vm.runInContext("di3PruneSpreadsheetBackups_(" + scopeExpression + ", {dry_run:true})", context);
+    assert.equal(dryRun.status, "DRY_RUN");
+    assert.equal(dryRun.candidate_count, 2);
+    assert.equal(dryRun.trashed, 0);
+    assert.deepEqual(trashed, []);
+    const result = vm.runInContext("di3PruneSpreadsheetBackups_(" + scopeExpression + ")", context);
+    assert.equal(result.status, "COMPLETED", JSON.stringify(result.errors));
+    assert.equal(result.eligible, 12);
+    assert.equal(result.kept, 10);
+    assert.equal(result.trashed, 2);
+    assert.equal(result.protected, 2);
+    assert.deepEqual(trashed.sort(), ["current-0", "current-1", "sidecar-oldest"].sort());
+  } finally {
+    context.di3GetBackupFolder_ = originalFolder;
+    context.DriveApp = originalDrive;
+    delete context.DI3_APP_CONFIG.BACKUP;
+  }
+});
+
+test("calculates installer unattributed time without subtracting the total from itself", () => {
+  const timings = { preview: 100, backup_create_and_self_verify: 30, preview_detail: { total: 80 }, total_before_release: 200 };
+  assert.equal(vm.runInContext("di3CalculateInstallUnattributedMs_(200, " + JSON.stringify(timings) + ")", context), 70);
+  assert.equal(vm.runInContext("di3CalculateInstallUnattributedMs_(100, { preview: 120 })", context), 0);
+});
 function validManifest() {
   const code = "function alpha() { return 1; }\n";
   const hash = crypto.createHash("sha256").update(code).digest("hex");
@@ -52,6 +129,14 @@ test("compares strict updater semantic versions", () => {
   assert.equal(vm.runInContext("di3CompareUpdaterVersions_('1.0.0', '1.0.0')", context), 0);
   assert.equal(vm.runInContext("di3CompareUpdaterVersions_('0.1.9', '0.2.0')", context), -1);
   assert.throws(() => vm.runInContext("di3CompareUpdaterVersions_('0.2', '0.1.0')", context), /Некорректная версия updater/);
+});
+test("classifies older, current, newer, legacy and malformed branch updater versions without blocking selection", () => {
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(false, '')", context), "LEGACY_PRESERVED");
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(true, '')", context), "UNKNOWN");
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(true, 'not-a-version')", context), "UNKNOWN");
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(true, '0.2.9')", context), "OLDER");
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(true, '0.3.0')", context), "CURRENT");
+  assert.equal(vm.runInContext("di3ClassifyGitHubUpdaterCompatibility_(true, '0.3.1')", context), "NEWER");
 });
 test("rejects noncanonical Stable tag suffixes", () => {
   const m = validManifest(); m.git_tag = "dots-inventory-v4.0.0-beta.1";
@@ -71,7 +156,7 @@ test("rejects Preview from unsupported source branches and noncanonical tags", (
   }
 });
 test("rejects a release requiring a newer updater", () => {
-  const m = validManifest(); m.minimum_updater_version = "0.2.1";
+  const m = validManifest(); m.minimum_updater_version = "0.3.1";
   assert.throws(() => vm.runInContext("di3ValidateGitHubReleaseManifest_(" + JSON.stringify(m) + ", 'dots-inventory-v4.0.0')", context), /минимальную версию updater/);
 });
 test("rejects missing minimum updater version", () => {
@@ -91,7 +176,7 @@ test("schema and all four timezone sources must match the release before install
 test("reads the actual Apps Script manifest and runtime timezone sources", () => {
   const manifest = { target_schema_version: 4, application_time_zone: "Europe/Moscow" };
   const projectFiles = [{ name: "appsscript", type: "JSON", source: JSON.stringify({ timeZone: "Europe/Moscow" }) }];
-  const ready = vm.runInContext("di3GetGitHubInstallCompatibilityReport_(" + JSON.stringify(manifest) + ", " + JSON.stringify(projectFiles) + ")", context);
+  const ready = vm.runInContext("di3GetGitHubInstallCompatibilityReport(" + JSON.stringify(manifest) + ", " + JSON.stringify(projectFiles) + ")", context);
   assert.equal(ready.status, "READY");
   assert.deepEqual(JSON.parse(JSON.stringify(ready.time_zones)), {
     app_config: "Europe/Moscow", appsscript_manifest: "Europe/Moscow",
@@ -104,11 +189,11 @@ test("actual integration blocks missing manifest and runtime timezone drift", ()
   const oldScriptZone = runtimeState.script_time_zone;
   try {
     runtimeState.script_time_zone = "Europe/Helsinki";
-    const mismatch = vm.runInContext("di3GetGitHubInstallCompatibilityReport_(" + JSON.stringify(manifest) + ", " + JSON.stringify(projectFiles) + ")", context);
+    const mismatch = vm.runInContext("di3GetGitHubInstallCompatibilityReport(" + JSON.stringify(manifest) + ", " + JSON.stringify(projectFiles) + ")", context);
     assert.equal(mismatch.status, "BLOCKED");
     assert.ok(mismatch.issues.some((issue) => issue.includes("Session.getScriptTimeZone()")));
     runtimeState.script_time_zone = oldScriptZone;
-    const missing = vm.runInContext("di3GetGitHubInstallCompatibilityReport_(" + JSON.stringify(manifest) + ", [])", context);
+    const missing = vm.runInContext("di3GetGitHubInstallCompatibilityReport(" + JSON.stringify(manifest) + ", [])", context);
     assert.equal(missing.status, "BLOCKED");
     assert.ok(missing.issues.some((issue) => issue.includes("appsscript.json")));
   } finally {
@@ -236,9 +321,25 @@ test("builds and verifies a source backup including appsscript.json", () => {
     { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
   ] } };
   const envelope = vm.runInContext("di3BuildAppsScriptSourceBackupEnvelope_(" + JSON.stringify(project) + ", 'sheet-123', '2026-11-26T00:00:00.000Z')", context);
-  const verified = vm.runInContext("di3VerifyAppsScriptSourceBackupEnvelope_(" + JSON.stringify(envelope) + ")", context);
+  const verified = vm.runInContext("di3VerifyAppsScriptSourceBackupEnvelope(" + JSON.stringify(envelope) + ")", context);
   assert.equal(verified.status, "VERIFIED");
   assert.equal(verified.file_count, 2);
+});
+test("verifies Drive backup read-back by matching the exact payload digest", () => {
+  const project = { script_id: "script-123", content: { files: [
+    { name: "Code", type: "SERVER_JS", source: "function x() {}\\n" },
+    { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
+  ] } };
+  const envelope = vm.runInContext("di3BuildAppsScriptSourceBackupEnvelope_(" + JSON.stringify(project) + ", 'sheet-123', '2026-12-01T00:00:00.000Z')", context);
+  const saved = JSON.parse(JSON.stringify(envelope));
+  const verified = vm.runInContext("di3VerifyAppsScriptSourceBackupReadback_(" +
+    JSON.stringify(saved) + ", " + JSON.stringify(envelope) + ", 'script-123', 2)", context);
+  assert.equal(verified.status, "VERIFIED");
+  assert.equal(verified.file_count, 2);
+  assert.equal(verified.per_file_hashes_verified, true);
+  saved.payload.files[0].source = "function tampered() {}\\n";
+  assert.throws(() => vm.runInContext("di3VerifyAppsScriptSourceBackupReadback_(" +
+    JSON.stringify(saved) + ", " + JSON.stringify(envelope) + ", 'script-123', 2)", context), /контрольная сумма/);
 });
 test("detects tampered source backup payload", () => {
   const project = { script_id: "script-123", content: { files: [
@@ -247,7 +348,7 @@ test("detects tampered source backup payload", () => {
   ] } };
   const envelope = vm.runInContext("di3BuildAppsScriptSourceBackupEnvelope_(" + JSON.stringify(project) + ", '', '2026-11-26T00:00:00.000Z')", context);
   envelope.payload.files[0].source = "function evil() {}\n";
-  assert.throws(() => vm.runInContext("di3VerifyAppsScriptSourceBackupEnvelope_(" + JSON.stringify(envelope) + ")", context), /payload.*не совпадает/);
+  assert.throws(() => vm.runInContext("di3VerifyAppsScriptSourceBackupEnvelope(" + JSON.stringify(envelope) + ")", context), /payload.*не совпадает/);
 });
 test("detects file-level corruption even when payload checksum is recomputed", () => {
   const project = { script_id: "script-123", content: { files: [
@@ -257,7 +358,7 @@ test("detects file-level corruption even when payload checksum is recomputed", (
   const envelope = vm.runInContext("di3BuildAppsScriptSourceBackupEnvelope_(" + JSON.stringify(project) + ", '', '2026-11-26T00:00:00.000Z')", context);
   envelope.payload.files[0].source = "function evil() {}\n";
   envelope.payload_sha256 = crypto.createHash("sha256").update(JSON.stringify(envelope.payload)).digest("hex");
-  assert.throws(() => vm.runInContext("di3VerifyAppsScriptSourceBackupEnvelope_(" + JSON.stringify(envelope) + ")", context), /SHA-256\/размера файла/);
+  assert.throws(() => vm.runInContext("di3VerifyAppsScriptSourceBackupEnvelope(" + JSON.stringify(envelope) + ")", context), /SHA-256\/размера файла/);
 });
 
 function installManifest(code) {
@@ -334,6 +435,72 @@ test("refuses redirects while downloading a pinned release source", () => {
 });
 
 
+test("downloads pinned release sources in bounded parallel batches and verifies every file", () => {
+  const sources = ["function a() {}\\n", "function b() {}\\n", "function c() {}\\n"];
+  const files = sources.map((source, index) => ({
+    name: String(index + 1).padStart(2, "0") + "_Module.gs",
+    raw_url: "https://raw.githubusercontent.com/brusvv/dots_inventory-/" + "a".repeat(40) +
+      "/src/apps_script/" + String(index + 1).padStart(2, "0") + "_Module.gs",
+    size_bytes: Buffer.byteLength(source),
+    sha256: crypto.createHash("sha256").update(source).digest("hex")
+  }));
+  const requestsSeen = [];
+  context.UrlFetchApp = {
+    fetchAll: requests => {
+      requestsSeen.push(requests);
+      return requests.map((request, index) => ({
+        getResponseCode: () => 200,
+        getContentText: () => sources[files.findIndex(file => file.raw_url === request.url)]
+      }));
+    }
+  };
+  try {
+    const result = vm.runInContext("di3FetchPinnedGitHubSources_(" + JSON.stringify(files) + ", { batchSize: 2 })", context);
+    assert.equal(result.files.length, 3);
+    assert.equal(result.total_bytes, sources.reduce((sum, source) => sum + Buffer.byteLength(source), 0));
+    assert.equal(JSON.stringify(requestsSeen.map(batch => batch.length)), JSON.stringify([2, 1]));
+    assert.ok(requestsSeen.flat().every(request => request.followRedirects === false));
+    assert.ok(requestsSeen.flat().every(request => request.muteHttpExceptions === true));
+    assert.equal(JSON.stringify(result.files.map(file => file.name)), JSON.stringify(files.map(file => file.name)));
+  } finally { delete context.UrlFetchApp; }
+});
+test("rejects a failed HTTP response in a pinned source batch", () => {
+  const code = "function a() {}\\n";
+  const file = { name: "01_Module.gs", raw_url: "https://raw.githubusercontent.com/brusvv/dots_inventory-/a/01_Module.gs",
+    size_bytes: Buffer.byteLength(code), sha256: crypto.createHash("sha256").update(code).digest("hex") };
+  context.UrlFetchApp = { fetchAll: () => [{ getResponseCode: () => 302, getContentText: () => "" }] };
+  try {
+    assert.throws(() => vm.runInContext("di3FetchPinnedGitHubSources_(" + JSON.stringify([file]) + ")", context),
+      /HTTP 302.*Перенаправления не принимаются/);
+  } finally { delete context.UrlFetchApp; }
+});
+test("rejects a tampered source in a pinned source batch", () => {
+  const expected = "function a() {}\\n", tampered = "function evil() {}\\n";
+  const file = { name: "01_Module.gs", raw_url: "https://raw.githubusercontent.com/brusvv/dots_inventory-/a/01_Module.gs",
+    size_bytes: Buffer.byteLength(expected), sha256: crypto.createHash("sha256").update(expected).digest("hex") };
+  context.UrlFetchApp = { fetchAll: () => [{ getResponseCode: () => 200, getContentText: () => tampered }] };
+  try {
+    assert.throws(() => vm.runInContext("di3FetchPinnedGitHubSources_(" + JSON.stringify([file]) + ")", context),
+      /Проверка SHA-256\/размера исходника не пройдена/);
+  } finally { delete context.UrlFetchApp; }
+});
+test("falls back to sequential fetch when fetchAll is unavailable", () => {
+  const code = "function a() {}\\n";
+  const file = { name: "01_Module.gs", raw_url: "https://raw.githubusercontent.com/brusvv/dots_inventory-/a/01_Module.gs",
+    size_bytes: Buffer.byteLength(code), sha256: crypto.createHash("sha256").update(code).digest("hex") };
+  let calls = 0;
+  context.UrlFetchApp = { fetch: (_url, options) => {
+    calls++;
+    assert.equal(options.followRedirects, false);
+    return { getResponseCode: () => 200, getContentText: () => code };
+  } };
+  try {
+    const result = vm.runInContext("di3FetchPinnedGitHubSources_(" + JSON.stringify([file]) + ")", context);
+    assert.equal(calls, 1);
+    assert.equal(result.files.length, 1);
+  } finally { delete context.UrlFetchApp; }
+});
+
 test("fingerprints complete Apps Script files independent of API order", () => {
   const a = [installFile("Code", "SERVER_JS", "function a() {}\\n"), installFile("appsscript", "JSON", '{"timeZone":"Europe/Moscow"}')];
   const b = [a[1], a[0]];
@@ -365,9 +532,9 @@ test("requires the verified source backup to match the exact pre-install project
 });
 test("post-write verification accepts only an exact complete file set", () => {
   const expected = [installFile("Code", "SERVER_JS", "function x() {}\\n"), installFile("appsscript", "JSON", '{}')];
-  assert.equal(vm.runInContext("di3AssertAppsScriptContentMatches_(" + JSON.stringify(expected) + ", " + JSON.stringify(expected) + ")", context).status, "VERIFIED");
+  assert.equal(vm.runInContext("di3AssertAppsScriptContentMatches(" + JSON.stringify(expected) + ", " + JSON.stringify(expected) + ")", context).status, "VERIFIED");
   const changed = [expected[0], installFile("appsscript", "JSON", '{"timeZone":"UTC"}')];
-  assert.throws(() => vm.runInContext("di3AssertAppsScriptContentMatches_(" + JSON.stringify(expected) + ", " + JSON.stringify(changed) + ")", context), /отличается от подготовленного/);
+  assert.throws(() => vm.runInContext("di3AssertAppsScriptContentMatches(" + JSON.stringify(expected) + ", " + JSON.stringify(changed) + ")", context), /отличается от подготовленного/);
 });
 
 
@@ -427,7 +594,7 @@ test("Apps Script projects.getContent does not automatically forward OAuth redir
     return { getResponseCode: () => 302, getContentText: () => "redirect" };
   } };
   try {
-    assert.throws(() => vm.runInContext("di3GetAppsScriptProjectContent_()", context), /HTTP 302/);
+    assert.throws(() => vm.runInContext("di3GetAppsScriptProjectContent()", context), /HTTP 302/);
     assert.equal(observed.followRedirects, false);
     assert.equal(observed.headers.Authorization, "Bearer oauth-secret");
   } finally {
@@ -445,10 +612,47 @@ test("Apps Script projects.updateContent does not automatically forward OAuth re
   } };
   try {
     assert.throws(() => vm.runInContext(
-      "di3UpdateAppsScriptProjectContent_('script-123', [{name:'Code',type:'SERVER_JS',source:'x'}])",
+      "di3UpdateAppsScriptProjectContent('script-123', [{name:'Code',type:'SERVER_JS',source:'x'}])",
       context), /HTTP 302/);
     assert.equal(observed.followRedirects, false);
     assert.equal(observed.headers.Authorization, "Bearer oauth-secret");
+  } finally {
+    delete context.ScriptApp;
+    delete context.UrlFetchApp;
+  }
+});
+
+test("Apps Script projects.updateContent classifies HTTP 5xx as an explicit write error", () => {
+  let observed;
+  context.ScriptApp = { getOAuthToken: () => "oauth-secret" };
+  context.UrlFetchApp = { fetch: (_url, options) => {
+    observed = options;
+    return { getResponseCode: () => 500, getContentText: () => '{"error":{"message":"simulated backend failure"}}' };
+  } };
+  try {
+    assert.throws(() => vm.runInContext(
+      "di3UpdateAppsScriptProjectContent('script-123', [{name:'Code',type:'SERVER_JS',source:'x'}])",
+      context), /HTTP 500.*simulated backend failure/);
+    assert.equal(observed.method, "put");
+    assert.equal(observed.followRedirects, false);
+  } finally {
+    delete context.ScriptApp;
+    delete context.UrlFetchApp;
+  }
+});
+
+test("Apps Script projects.updateContent propagates transport failure without retry", () => {
+  let fetchCalls = 0;
+  context.ScriptApp = { getOAuthToken: () => "oauth-secret" };
+  context.UrlFetchApp = { fetch: () => {
+    fetchCalls++;
+    throw new Error("simulated socket timeout");
+  } };
+  try {
+    assert.throws(() => vm.runInContext(
+      "di3UpdateAppsScriptProjectContent('script-123', [{name:'Code',type:'SERVER_JS',source:'x'}])",
+      context), /projects.updateContent.*simulated socket timeout/);
+    assert.equal(fetchCalls, 1, "the API wrapper must not retry a possibly applied write");
   } finally {
     delete context.ScriptApp;
     delete context.UrlFetchApp;
@@ -488,7 +692,11 @@ test("install preview rejects existing cross-type duplicate project names", () =
 function configureInstallerHarness(answer, outcome) {
   const files = [
     installFile("Code", "SERVER_JS", "function current() {}\n"),
-    installFile("appsscript", "JSON", '{"timeZone":"Europe/Moscow"}')
+    installFile("appsscript", "JSON", '{"timeZone":"Europe/Moscow"}'),
+    ...(outcome === "unmanaged-preservation" ? [
+      installFile("LocalOnly", "SERVER_JS", "function localOnly() { return 'keep'; }\n"),
+      installFile("Index", "HTML", '<main>local html</main>')
+    ] : [])
   ];
   const project = { script_id: "script-123", content: { files } };
   const fingerprint = vm.runInContext("di3AppsScriptFilesFingerprint_(" + JSON.stringify(files) + ")", context);
@@ -503,39 +711,58 @@ function configureInstallerHarness(answer, outcome) {
   };
   const targetFiles = [
     installFile("Code", "SERVER_JS", "function released() {}\n"),
-    files[1]
+    ...(outcome === "new-file" ? [installFile("NewModule", "SERVER_JS", "function createdByUpdater() { return true; }\\n")] : []),
+    files[1],
+    ...(outcome === "unmanaged-preservation" ? files.slice(2).map(file => ({ ...file })) : [])
   ];
-  let readCount = 0, updateCalls = 0, alerts = [];
+  const realUpdateAppsScriptProjectContent = vm.runInContext("di3UpdateAppsScriptProjectContent", context);
+  let apiFetchCalls = 0;
+  let readCount = 0, updateCalls = 0, metadataWriteCalls = 0, alerts = [];
   let lockAcquireCount = 0, lockReleaseCount = 0, lockWaitMs = null;
   let selectedBackupReadCount = 0, selectedBackupMode = "normal";
-  let capturedBackupOptions = null;
+  let capturedBackupOptions = null, capturedBackupSnapshot = null;
   context.di3PrepareGitHubInstallPreview = () => ({
-    status: "PREVIEW_READY", summary: { removed: 0, target_file_count: 2, added: 0, changed: 1, unchanged: 1, preserved_unmanaged: 0, preserved_non_server: 1 },
-    project_id: "script-123", source_project_fingerprint: fingerprint,
+    status: "PREVIEW_READY", summary: { removed: 0,
+      target_file_count: targetFiles.length, added: outcome === "new-file" ? 1 : 0, changed: 1, unchanged: 1,
+      preserved_unmanaged: outcome === "unmanaged-preservation" ? 1 : 0,
+      preserved_non_server: outcome === "unmanaged-preservation" ? 2 : 1 },
+    project_id: "script-123", source_project_fingerprint: fingerprint, source_project_snapshot: project,
     release_channel: "stable", release_tag: "dots-inventory-v4.0.0", commit: "a".repeat(40),
-    diff: { added: [], changed: ["Code.gs"] }, target_files: targetFiles,
+    diff: { added: outcome === "new-file" ? ["NewModule.gs"] : [], changed: ["Code.gs"] }, target_files: targetFiles,
     target_schema_version: 4, target_time_zone: "Europe/Moscow"
   });
-  context.di3GetAppsScriptProjectContent_ = () => {
+  context.di3GetAppsScriptProjectContent = () => {
     readCount++;
-    if (outcome === "concurrent-change" && readCount >= 2) return { script_id: "script-123", content: { files: [installFile("Code", "SERVER_JS", "function concurrentEdit() {}\\n"), files[1]] } };
-    if (outcome === "readback-unavailable" && readCount >= 3) throw new Error("read-back unavailable");
-    if (outcome === "readback-mismatch" && readCount >= 3) {
+    if (outcome === "concurrent-change" && readCount >= 1) return { script_id: "script-123", content: { files: [installFile("Code", "SERVER_JS", "function concurrentEdit() {}\\n"), files[1]] } };
+    if (outcome === "readback-unavailable" && readCount >= 2) throw new Error("read-back unavailable");
+    if (outcome === "readback-mismatch" && readCount >= 2) {
       return { script_id: "script-123", content: { files: [installFile("Code", "SERVER_JS", "function wrong() {}\n"), files[1]] } };
     }
     return project;
   };
-  context.di3CreateAppsScriptSourceBackup = (_baseline, options) => { capturedBackupOptions = options || null; return backup; };
+  context.di3CreateAppsScriptSourceBackup = (_baseline, options) => { capturedBackupSnapshot = _baseline; capturedBackupOptions = options || null; return backup; };
   context.DriveApp = { getFileById: () => verifiedFile };
-  context.di3GetBackupFolder_ = () => ({ getId: () => "backup-folder-123" });
+  context.di3GetBackupFolder = () => ({ getId: () => "backup-folder-123" });
   context.SpreadsheetApp = { getUi: () => ({
     alert: (...args) => { alerts.push(args); return answer; },
     Button: { YES: "YES", NO: "NO", OK: "OK" },
     ButtonSet: { YES_NO: "YES_NO", OK: "OK" }
   }) };
-  context.di3GetGitHubInstallCompatibilityReport_ = () => ({ status: "READY", issues: [] });
-  context.di3UpdateAppsScriptProjectContent_ = (_scriptId, targetFiles) => {
+  context.di3GetGitHubInstallCompatibilityReport = () => ({ status: "READY", issues: [] });
+  context.di3UpdateAppsScriptProjectContent = (_scriptId, targetFiles) => {
     updateCalls++;
+    if (["api-http-500", "api-transport-timeout", "oauth-token-failure"].includes(outcome)) {
+      context.ScriptApp = { getOAuthToken: () => {
+        if (outcome === "oauth-token-failure") throw new Error("simulated token failure");
+        return "test-oauth-token";
+      } };
+      context.UrlFetchApp = { fetch: () => {
+        apiFetchCalls++;
+        if (outcome === "api-transport-timeout") throw new Error("simulated socket timeout");
+        return { getResponseCode: () => 500, getContentText: () => '{"error":{"message":"simulated backend failure"}}' };
+      } };
+      return realUpdateAppsScriptProjectContent(_scriptId, targetFiles);
+    }
     if (outcome === "update-uncertain") throw new Error("simulated transport timeout");
     // Model the Apps Script API write so the subsequent getContent read-back
     // observes the exact files submitted to updateContent.
@@ -543,6 +770,7 @@ function configureInstallerHarness(answer, outcome) {
     return { updateTime: "2026-11-28T00:00:00Z" };
   };
   context.PropertiesService = { getScriptProperties: () => ({ setProperty: () => {}, setProperties: () => {
+    metadataWriteCalls++;
     if (outcome === "metadata-failure") throw new Error("script properties unavailable");
   } }) };
   context.LockService = { getScriptLock: () => ({
@@ -550,9 +778,36 @@ function configureInstallerHarness(answer, outcome) {
     releaseLock: () => { lockReleaseCount++; }
   }) };
   return { get readCount() { return readCount; }, get updateCalls() { return updateCalls; },
+    get apiFetchCalls() { return apiFetchCalls; }, get metadataWriteCalls() { return metadataWriteCalls; },
     get lockAcquireCount() { return lockAcquireCount; }, get lockReleaseCount() { return lockReleaseCount; }, get lockWaitMs() { return lockWaitMs; }, alerts, backup,
-    get capturedBackupOptions() { return capturedBackupOptions; } };
+    get capturedBackupOptions() { return capturedBackupOptions; }, get capturedBackupSnapshot() { return capturedBackupSnapshot; }, project };
 }
+
+test("installer end-to-end preserves unmanaged local modules and non-server files in the complete write set", () => {
+  const h = configureInstallerHarness("YES", "unmanaged-preservation");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "INSTALLED_AND_VERIFIED");
+    assert.equal(result.write_performed, true);
+    assert.equal(result.verification.file_count, 4);
+    assert.equal(h.updateCalls, 1);
+    assert.equal(h.readCount, 2);
+    assert.equal(h.lockAcquireCount, 1);
+    assert.equal(h.lockReleaseCount, 1);
+    const written = h.project.content.files;
+    assert.equal(written.length, 4);
+    assert.deepEqual(Array.from(written, file => file.name).sort(), ["Code", "Index", "LocalOnly", "appsscript"].sort());
+    assert.equal(written.find(file => file.name === "Code").source, "function released() {}\n");
+    assert.equal(written.find(file => file.name === "LocalOnly").source, "function localOnly() { return 'keep'; }\n");
+    assert.equal(written.find(file => file.name === "LocalOnly").type, "SERVER_JS");
+    assert.equal(written.find(file => file.name === "Index").source, "<main>local html</main>");
+    assert.equal(written.find(file => file.name === "Index").type, "HTML");
+    assert.equal(written.find(file => file.name === "appsscript").source, '{"timeZone":"Europe/Moscow"}');
+    assert.equal(h.metadataWriteCalls, 1);
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
 
 test("installer NO cancellation preserves verified backup and never calls updateContent", () => {
   const h = configureInstallerHarness("NO", "normal");
@@ -562,11 +817,11 @@ test("installer NO cancellation preserves verified backup and never calls update
     assert.equal(result.write_performed, false);
     assert.equal(result.backup.file_id, h.backup.file_id);
     assert.equal(h.updateCalls, 0);
-    assert.equal(h.readCount, 1);
+    assert.equal(h.readCount, 0, "NO must not trigger an additional Apps Script API read");
     assert.equal(h.lockAcquireCount, 0);
     assert.equal(h.lockReleaseCount, 0);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -584,7 +839,7 @@ test("installer does not write when the script lock is already held", () => {
     assert.equal(h.alerts[1][0], "GitHub · установка заблокирована");
     assert.match(h.alerts[1][1], /Запись исходников не производилась/);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -594,13 +849,31 @@ test("installer releases script lock after a successful verified install", () =>
     const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
     assert.equal(result.status, "INSTALLED_AND_VERIFIED");
     assert.deepEqual(JSON.parse(JSON.stringify(h.capturedBackupOptions)), { suppressUi: true, backupPurpose: "INSTALL_PENDING" });
+    assert.equal(h.capturedBackupSnapshot, h.project, "backup must reuse the exact snapshot read by Preview");
     assert.equal(result.metadata_persisted, true);
     assert.equal(h.updateCalls, 1);
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
+
+test("confirmed installer submits and verifies a newly created SERVER_JS module", () => {
+  const h = configureInstallerHarness("YES", "new-file");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "INSTALLED_AND_VERIFIED");
+    assert.equal(result.write_performed, true);
+    assert.equal(h.updateCalls, 1);
+    const created = h.project.content.files.find(file => file.name === "NewModule" && file.type === "SERVER_JS");
+    assert.ok(created, "new module must be included in the complete projects.updateContent payload");
+    assert.match(created.source, /createdByUpdater/);
+    assert.equal(result.verification.file_count, 3);
+    assert.equal(result.verification.status, "VERIFIED");
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -616,7 +889,58 @@ test("verified source install reports Script Properties persistence failure sepa
     assert.equal(h.updateCalls, 1);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
+
+test("installer end-to-end classifies HTTP 500 as uncertain, preserves backup and releases lock", () => {
+  const h = configureInstallerHarness("YES", "api-http-500");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "UPDATE_RESULT_UNCERTAIN");
+    assert.equal(result.write_performed, "UNKNOWN");
+    assert.equal(result.backup.file_id, h.backup.file_id);
+    assert.match(result.backup.url, /backup-file-123456/);
+    assert.equal(h.updateCalls, 1);
+    assert.equal(h.apiFetchCalls, 1, "API fetch was not reached: " + result.error);
+    assert.equal(h.readCount, 1, "only the pre-write guard read is allowed; no post-write read-back");
+    assert.equal(h.lockReleaseCount, 1);
+    assert.equal(h.alerts.at(-1)[0], "GitHub · результат записи не подтверждён");
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
+
+test("installer end-to-end classifies transport timeout as uncertain without retry", () => {
+  const h = configureInstallerHarness("YES", "api-transport-timeout");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "UPDATE_RESULT_UNCERTAIN");
+    assert.equal(result.write_performed, "UNKNOWN");
+    assert.equal(result.backup.file_id, h.backup.file_id);
+    assert.equal(h.updateCalls, 1);
+    assert.equal(h.apiFetchCalls, 1, "ambiguous transport failure must never be retried");
+    assert.equal(h.readCount, 1);
+    assert.equal(h.lockReleaseCount, 1);
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
+
+test("installer marks OAuth token failure as definitely not written", () => {
+  const h = configureInstallerHarness("YES", "oauth-token-failure");
+  try {
+    const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
+    assert.equal(result.status, "UPDATE_FAILED_BEFORE_WRITE");
+    assert.equal(result.write_performed, false);
+    assert.equal(result.backup.file_id, h.backup.file_id);
+    assert.equal(h.updateCalls, 1);
+    assert.equal(h.apiFetchCalls, 0, "OAuth failure occurs before UrlFetchApp.fetch");
+    assert.equal(h.readCount, 1);
+    assert.equal(h.lockReleaseCount, 1);
+    assert.equal(h.alerts.at(-1)[0], "GitHub · запись не начиналась");
+  } finally {
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -631,7 +955,7 @@ test("installer releases script lock when update result is uncertain", () => {
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -640,12 +964,18 @@ test("installer releases script lock when post-write read-back is unavailable", 
   try {
     const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
     assert.equal(result.status, "POST_WRITE_VERIFICATION_UNAVAILABLE");
-    assert.equal(h.updateCalls, 1);
+    assert.equal(result.write_performed, true);
+    assert.equal(result.backup.file_id, h.backup.file_id);
+    assert.match(result.backup.url, /backup-file-123456/);
+    assert.equal(h.updateCalls, 1, "do not retry or automatically roll back");
+    assert.equal(h.readCount, 2, "one pre-write guard read and one failed post-write read");
+    assert.equal(h.metadataWriteCalls, 0, "success metadata must not be persisted before verification");
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
+    assert.equal(h.alerts.at(-1)[0], "GitHub · не удалось проверить результат");
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -656,9 +986,9 @@ test("installer classifies uncertain update result and does not retry", () => {
     assert.equal(result.status, "UPDATE_RESULT_UNCERTAIN");
     assert.equal(result.write_performed, "UNKNOWN");
     assert.equal(h.updateCalls, 1);
-    assert.equal(h.readCount, 2);
+    assert.equal(h.readCount, 1);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -669,9 +999,9 @@ test("installer distinguishes accepted write with unavailable post-write read-ba
     assert.equal(result.status, "POST_WRITE_VERIFICATION_UNAVAILABLE");
     assert.equal(result.write_performed, true);
     assert.equal(h.updateCalls, 1);
-    assert.equal(h.readCount, 3);
+    assert.equal(h.readCount, 2);
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -681,11 +1011,17 @@ test("installer distinguishes accepted write with mismatched post-write files", 
     const result = vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context);
     assert.equal(result.status, "POST_WRITE_VERIFICATION_FAILED");
     assert.equal(result.write_performed, true);
+    assert.equal(result.backup.file_id, h.backup.file_id);
+    assert.match(result.backup.url, /backup-file-123456/);
     assert.match(result.error, /отличается от подготовленного/);
-    assert.equal(h.updateCalls, 1);
-    assert.equal(h.readCount, 3);
+    assert.equal(h.updateCalls, 1, "do not retry or automatically roll back");
+    assert.equal(h.readCount, 2);
+    assert.equal(h.metadataWriteCalls, 0, "success metadata must not be persisted for mismatched content");
+    assert.equal(h.lockAcquireCount, 1);
+    assert.equal(h.lockReleaseCount, 1);
+    assert.equal(h.alerts.at(-1)[0], "GitHub · требуется проверка");
   } finally {
-    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -703,7 +1039,7 @@ function configureRollbackHarness(answer, outcome) {
     prompt: () => ({ getSelectedButton: () => "OK", getResponseText: () => "selected-backup-123456" }),
     alert: (...args) => { alerts.push(args); return answer; }
   }) };
-  context.di3GetAppsScriptProjectContent_ = () => {
+  context.di3GetAppsScriptProjectContent = () => {
     readCount++;
     if (outcome === "concurrent-change" && readCount >= 2) return { script_id: "script-123", content: { files: [installFile("Code", "SERVER_JS", "function concurrentEdit() {}\\n"), currentFiles[1]] } };
     if (outcome === "readback-unavailable" && readCount >= 3) throw new Error("rollback read-back unavailable");
@@ -719,12 +1055,13 @@ function configureRollbackHarness(answer, outcome) {
     }
     return { file_id: "selected-backup-123456", file_name: "DI3_SOURCE_BACKUP_old.json",
       created_at_utc: "2026-11-27T00:00:00Z", envelope: selectedEnvelope,
-      payload_sha256: selectedEnvelope.payload_sha256, verification:{script_id:"script-123"},
-      url: "https://drive.google.com/selected" };
+      payload_sha256: selectedBackupMode === "changed-after-confirmation" && selectedBackupReadCount >= 2
+        ? "f".repeat(64) : selectedEnvelope.payload_sha256,
+      verification:{script_id:"script-123"}, url: "https://drive.google.com/selected" };
   };
   context.di3CreateAppsScriptSourceBackup = () => ({ status: "VERIFIED", file_id: "current-backup-123456", file_name: "DI3_SOURCE_BACKUP_current.json" });
-  context.di3ReadAndVerifyInstallBackup_ = () => ({ file_id: "current-backup-123456", file_name: "DI3_SOURCE_BACKUP_current.json", url: "https://drive.google.com/current" });
-  context.di3UpdateAppsScriptProjectContent_ = () => { updateCalls++; if (outcome === "update-uncertain") throw new Error("simulated rollback transport timeout"); return { updateTime: "2026-11-28T00:00:00Z" }; };
+  context.di3ReadAndVerifyInstallBackup = () => ({ file_id: "current-backup-123456", file_name: "DI3_SOURCE_BACKUP_current.json", url: "https://drive.google.com/current" });
+  context.di3UpdateAppsScriptProjectContent = () => { updateCalls++; if (outcome === "update-uncertain") throw new Error("simulated rollback transport timeout"); return { updateTime: "2026-11-28T00:00:00Z" }; };
   context.PropertiesService = { getScriptProperties: () => ({ deleteProperty: () => {} }) };
   context.LockService = { getScriptLock: () => ({
     tryLock: (waitMs) => { lockAcquireCount++; lockWaitMs = waitMs; return outcome !== "lock-busy"; },
@@ -748,7 +1085,7 @@ test("rollback does not write when the shared script lock is already held", () =
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 0);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -762,14 +1099,14 @@ test("rollback releases the shared script lock after verified restore", () => {
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
 test("rollback NO cancellation never calls updateContent", () => {
   const h = configureRollbackHarness("NO", "normal");
   try { const result = vm.runInContext("di3RollbackAppsScriptCodeWithConfirmation()", context); assert.equal(result.status, "CANCELLED"); assert.equal(result.write_performed, false); assert.equal(h.updateCalls, 0); assert.equal(h.readCount, 1); assert.equal(h.lockAcquireCount, 0); assert.equal(h.lockReleaseCount, 0); }
-  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("rollback releases the shared script lock when update result is uncertain", () => {
@@ -782,7 +1119,7 @@ test("rollback releases the shared script lock when update result is uncertain",
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -796,36 +1133,36 @@ test("rollback releases the shared script lock when post-write read-back is unav
     assert.equal(h.lockWaitMs, 1000);
     assert.equal(h.lockReleaseCount, 1);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
 test("rollback classifies uncertain update and does not retry", () => {
   const h = configureRollbackHarness("YES", "update-uncertain");
   try { const result = vm.runInContext("di3RollbackAppsScriptCodeWithConfirmation()", context); assert.equal(result.status, "ROLLBACK_RESULT_UNCERTAIN"); assert.equal(result.write_performed, "UNKNOWN"); assert.equal(h.updateCalls, 1); assert.equal(h.readCount, 2); }
-  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("rollback distinguishes unavailable post-write verification", () => {
   const h = configureRollbackHarness("YES", "readback-unavailable");
   try { const result = vm.runInContext("di3RollbackAppsScriptCodeWithConfirmation()", context); assert.equal(result.status, "ROLLBACK_VERIFICATION_UNAVAILABLE"); assert.equal(result.write_performed, true); assert.equal(h.updateCalls, 1); assert.equal(h.readCount, 3); }
-  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("rollback distinguishes mismatched post-write file set", () => {
   const h = configureRollbackHarness("YES", "readback-mismatch");
   try { const result = vm.runInContext("di3RollbackAppsScriptCodeWithConfirmation()", context); assert.equal(result.status, "ROLLBACK_VERIFICATION_FAILED"); assert.equal(result.write_performed, true); assert.match(result.error, /отличается от подготовленного/); assert.equal(h.updateCalls, 1); assert.equal(h.readCount, 3); }
-  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("installer final fingerprint guard blocks concurrent project edits and releases lock", () => {
   const h = configureInstallerHarness("YES", "concurrent-change");
   try {
     assert.throws(() => vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context), /проект изменился после подтверждения/);
-    assert.equal(h.updateCalls, 0); assert.equal(h.readCount, 2);
+    assert.equal(h.updateCalls, 0); assert.equal(h.readCount, 1);
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000); assert.equal(h.lockReleaseCount, 1);
-  } finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key]; }
+  } finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("rollback final fingerprint guard blocks concurrent project edits and releases lock", () => {
@@ -835,19 +1172,19 @@ test("rollback final fingerprint guard blocks concurrent project edits and relea
     assert.equal(h.updateCalls, 0); assert.equal(h.readCount, 2);
     assert.equal(h.lockAcquireCount, 1);
     assert.equal(h.lockWaitMs, 1000); assert.equal(h.lockReleaseCount, 1);
-  } finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key]; }
+  } finally { for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("installer rejects Drive backup metadata that differs from verified payload", () => {
   const h = configureInstallerHarness("NO", "metadata-mismatch");
   try { assert.throws(() => vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context), /метаданные Drive source backup не совпадают/i); assert.equal(h.updateCalls, 0); }
-  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder_", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("installer rejects source backup moved outside configured backup folder", () => {
   const h = configureInstallerHarness("NO", "wrong-folder");
   try { assert.throws(() => vm.runInContext("di3InstallLatestGitHubReleaseWithConfirmation()", context), /находится вне папки резервных копий/); assert.equal(h.updateCalls, 0); }
-  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent_", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder_", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key]; }
+  finally { for (const key of ["di3PrepareGitHubInstallPreview", "di3GetAppsScriptProjectContent", "di3CreateAppsScriptSourceBackup", "DriveApp", "di3GetBackupFolder", "SpreadsheetApp", "di3GetGitHubInstallCompatibilityReport", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key]; }
 });
 
 test("rollback reopens the selected backup after YES before updateContent", () => {
@@ -858,7 +1195,22 @@ test("rollback reopens the selected backup after YES before updateContent", () =
     assert.equal(h.selectedBackupReadCount, 2);
     assert.equal(h.updateCalls, 1);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
+  }
+});
+
+test("rollback fails closed if selected backup changes after YES and before updateContent", () => {
+  const h = configureRollbackHarness("YES", "normal");
+  h.selectedBackupMode = "changed-after-confirmation";
+  try {
+    assert.throws(() => vm.runInContext("di3RollbackAppsScriptCodeWithConfirmation()", context),
+      /резервная копия изменилась после подтверждения/);
+    assert.equal(h.selectedBackupReadCount, 2);
+    assert.equal(h.updateCalls, 0, "never write from a changed backup");
+    assert.equal(h.lockAcquireCount, 1);
+    assert.equal(h.lockReleaseCount, 1, "release lock on fail-closed exit");
+  } finally {
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -870,7 +1222,7 @@ test("rollback fails closed if selected backup becomes unavailable after YES", (
     assert.equal(h.selectedBackupReadCount, 2);
     assert.equal(h.updateCalls, 0);
   } finally {
-    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent_", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup_", "di3UpdateAppsScriptProjectContent_", "PropertiesService", "LockService"]) delete context[key];
+    for (const key of ["SpreadsheetApp", "di3GetAppsScriptProjectContent", "di3ReadVerifiedRollbackBackup_", "di3CreateAppsScriptSourceBackup", "di3ReadAndVerifyInstallBackup", "di3UpdateAppsScriptProjectContent", "PropertiesService", "LockService", "ScriptApp", "UrlFetchApp"]) delete context[key];
   }
 });
 
@@ -976,12 +1328,13 @@ test("final branch guard rejects a moved HEAD and accepts the exact Preview comm
   const expected = "b".repeat(40);
   const moved = "c".repeat(40);
   let head = moved;
+  const originalConfig = context.di3GetGitHubDeploymentConfig;
+  context.di3GetGitHubDeploymentConfig = () => ({ repository: "brusvv/dots_inventory-", release_channel: "stable" });
   context.PropertiesService = { getScriptProperties: () => ({
     getProperty: key => key === "DI3_GITHUB_SELECTED_BRANCH" ? branch :
       (key === "DI3_GITHUB_SELECTED_COMMIT" ? expected : null)
   }) };
-  context.di3GetGitHubDeploymentConfig_ = () => ({ repository: "brusvv/dots_inventory-" });
-  context.di3FetchGitHubJson_ = () => ({ status: "OK", data: { name: branch, commit: { sha: head } } });
+  context.di3FetchGitHubJson = () => ({ status: "OK", data: { name: branch, commit: { sha: head } } });
   try {
     assert.throws(() => vm.runInContext(
       "di3AssertGitHubBranchHeadUnchanged_(" + JSON.stringify(branch) + "," + JSON.stringify(expected) + ")", context
@@ -994,8 +1347,8 @@ test("final branch guard rejects a moved HEAD and accepts the exact Preview comm
     assert.equal(result.commit, expected);
   } finally {
     delete context.PropertiesService;
-    delete context.di3GetGitHubDeploymentConfig_;
-    delete context.di3FetchGitHubJson_;
+    context.di3GetGitHubDeploymentConfig = originalConfig;
+    delete context.di3FetchGitHubJson;
   }
 });
 
@@ -1073,7 +1426,7 @@ test("branch-selector-capable source cannot replace only part of the updater mod
     "src/apps_script/00_DI3_AppConfig.gs": 'var DI3_APP_CONFIG = Object.freeze({ TIME_ZONE: "Europe/Moscow" });',
     "src/apps_script/33_DI3_SchemaVersioning.gs": "var DI3_SCHEMA_VERSION = 4;",
     "src/apps_script/43_DI3_GitHubDeploymentManager.gs":
-      'var DI3_GITHUB_UPDATER_VERSION = "0.2.0"; function di3SelectGitHubSourceBranch() {}',
+      'var DI3_GITHUB_UPDATER_VERSION = "0.3.0"; function di3SelectGitHubSourceBranch() {}',
     "src/apps_script/44_DI3_GitHubInstallPreview.gs": "function preview() {}",
     "src/apps_script/45_DI3_GitHubConfirmedInstaller.gs": "function install() {}"
   };
@@ -1090,7 +1443,7 @@ test("branch-selector-capable source cannot replace only part of the updater mod
 
 test("loads paginated GitHub branch lists beyond the first 100 entries", () => {
   const requested = [];
-  context.di3FetchGitHubJson_ = url => {
+  context.di3FetchGitHubJson = url => {
     requested.push(url);
     const pageMatch = String(url).match(/[?&]page=(\d+)/);
     const page = pageMatch ? Number(pageMatch[1]) : 0;
@@ -1107,13 +1460,13 @@ test("loads paginated GitHub branch lists beyond the first 100 entries", () => {
     assert.ok(requested[0].endsWith("?per_page=100&page=1"));
     assert.ok(requested[1].endsWith("?per_page=100&page=2"));
   } finally {
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
   }
 });
 
 test("fails closed when GitHub branch count exceeds the 1,000-entry selector limit", () => {
   let requestedPages = 0;
-  context.di3FetchGitHubJson_ = url => {
+  context.di3FetchGitHubJson = url => {
     const pageMatch = String(url).match(/[?&]page=(\d+)/);
     const page = pageMatch ? Number(pageMatch[1]) : 0;
     requestedPages++;
@@ -1127,18 +1480,22 @@ test("fails closed when GitHub branch count exceeds the 1,000-entry selector lim
     assert.throws(() => vm.runInContext("di3GetGitHubBranchNames_()", context), /более 1 000 веток/);
     assert.equal(requestedPages, 11);
   } finally {
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
   }
 });
 
-test("branch selector persists the exact selected commit and reset restores configured channel", () => {
+test("branch selector persists older and unknown updater sources with a warning; reset restores channel", () => {
   const stored = {};
   const commit = "6".repeat(40);
+  const alerts = [];
+  const originalConfig = context.di3GetGitHubDeploymentConfig;
+  context.di3GetGitHubDeploymentConfig = () => ({ repository: "brusvv/dots_inventory-", release_channel: "stable" });
+  let compatibility = { updater_version: "0.2.9", updater_compatibility: "OLDER" };
   const ui = {
     ButtonSet: { OK_CANCEL: "OK_CANCEL", OK: "OK" },
     Button: { OK: "OK", CANCEL: "CANCEL" },
     prompt: () => ({ getSelectedButton: () => "OK", getResponseText: () => "main" }),
-    alert: () => {}
+    alert: (...args) => alerts.push(args)
   };
   context.SpreadsheetApp = { getUi: () => ui };
   context.PropertiesService = { getScriptProperties: () => ({
@@ -1146,18 +1503,29 @@ test("branch selector persists the exact selected commit and reset restores conf
     setProperties: values => Object.assign(stored, values),
     deleteProperty: key => { delete stored[key]; }
   }) };
-  context.di3FetchGitHubJson_ = () => ({ status: "OK", data: [{ name: "main" }, { name: "bugfix/test" }] });
+  context.di3FetchGitHubJson = () => ({ status: "OK", data: [{ name: "main" }, { name: "bugfix/test" }] });
   context.di3GetGitHubBranchMetadata_ = branch => ({
     status: "READY", branch, commit, target_schema_version: 4, application_time_zone: "Europe/Moscow",
-    metadata_file_count: 3, tree_file_count: 20
+    metadata_file_count: 3, tree_file_count: 20,
+    updater_version: compatibility.updater_version,
+    updater_compatibility: compatibility.updater_compatibility
   });
   try {
-    const selected = vm.runInContext("di3SelectGitHubSourceBranch()", context);
-    assert.equal(selected.status, "SELECTED");
-    assert.equal(selected.branch, "main");
-    assert.equal(selected.commit, commit);
+    const selectedOlder = vm.runInContext("di3SelectGitHubSourceBranch()", context);
+    assert.equal(selectedOlder.status, "SELECTED");
+    assert.equal(selectedOlder.branch, "main");
+    assert.equal(selectedOlder.commit, commit);
     assert.equal(stored.DI3_GITHUB_SELECTED_BRANCH, "main");
     assert.equal(stored.DI3_GITHUB_SELECTED_COMMIT, commit);
+    assert.ok(alerts.some(args => String(args[1]).includes("старее установленного")));
+
+    compatibility = { updater_version: "", updater_compatibility: "UNKNOWN" };
+    const selectedUnknown = vm.runInContext("di3SelectGitHubSourceBranch()", context);
+    assert.equal(selectedUnknown.status, "SELECTED");
+    assert.equal(stored.DI3_GITHUB_SELECTED_BRANCH, "main");
+    assert.equal(stored.DI3_GITHUB_SELECTED_COMMIT, commit);
+    assert.ok(alerts.some(args => String(args[1]).includes("неизвестную версию")));
+
     const cleared = vm.runInContext("di3ClearGitHubSourceBranchSelection()", context);
     assert.equal(cleared.status, "CLEARED");
     assert.equal(stored.DI3_GITHUB_SELECTED_BRANCH, undefined);
@@ -1165,8 +1533,10 @@ test("branch selector persists the exact selected commit and reset restores conf
   } finally {
     delete context.SpreadsheetApp;
     delete context.PropertiesService;
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
     delete context.di3GetGitHubBranchManifest_;
+    delete context.di3GetGitHubBranchMetadata_;
+    context.di3GetGitHubDeploymentConfig = originalConfig;
   }
 });
 
@@ -1185,7 +1555,7 @@ test("resolves a branch to one pinned commit and preflights the Git tree before 
   }));
   const apiCalls = [];
   let rawFetchCount = 0;
-  context.di3FetchGitHubJson_ = url => {
+  context.di3FetchGitHubJson = url => {
     apiCalls.push(url);
     if (url.endsWith("/branches/" + encodeURIComponent(branch))) {
       return { status: "OK", data: { name: branch, commit: { sha: commit } } };
@@ -1222,7 +1592,7 @@ test("resolves a branch to one pinned commit and preflights the Git tree before 
     assert.equal(rawFetchCount, 0);
     entries[0].mode = originalMode;
   } finally {
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
     delete context.UrlFetchApp;
   }
 });
@@ -1241,7 +1611,7 @@ test("a pinned branch snapshot never follows a later moving branch HEAD", () => 
     sha: crypto.createHash("sha1").update("blob " + Buffer.byteLength(source) + String.fromCharCode(0) + source, "utf8").digest("hex")
   }));
   const apiCalls = [];
-  context.di3FetchGitHubJson_ = url => {
+  context.di3FetchGitHubJson = url => {
     apiCalls.push(url);
     if (url.endsWith("/git/commits/" + pinnedCommit)) {
       return { status: "OK", data: { sha: pinnedCommit, tree: { sha: treeSha } } };
@@ -1268,7 +1638,7 @@ test("a pinned branch snapshot never follows a later moving branch HEAD", () => 
     assert.ok(apiCalls.some(url => url.endsWith("/git/commits/" + pinnedCommit)));
     assert.ok(!apiCalls.some(url => url.includes("/branches/")));
   } finally {
-    delete context.di3FetchGitHubJson_;
+    delete context.di3FetchGitHubJson;
     delete context.UrlFetchApp;
   }
 });
@@ -1296,6 +1666,38 @@ test("preserves installed updater modules for older branches without branch sele
   assert.ok(manifest.files.every(file => !/^4[3-6]_DI3_GitHub/.test(file.name)));
 });
 
+test("confirmed updateContent reports token, payload, HTTP and response timing without logging credentials", () => {
+  const calls = [];
+  context.ScriptApp = { getOAuthToken: () => "test-oauth-secret" };
+  context.UrlFetchApp = {
+    fetch: (url, options) => {
+      calls.push({ url, options });
+      return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ updateTime: "2026-12-02T00:00:00Z" }) };
+    }
+  };
+  const logStart = loggerEntries.length;
+  try {
+    const result = vm.runInContext(
+      "di3UpdateAppsScriptProjectContent('script-123',[{name:'Code',type:'SERVER_JS',source:'function ok() {}'}])",
+      context
+    );
+    assert.equal(result.updateTime, "2026-12-02T00:00:00Z");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].options.method, "put");
+    assert.equal(calls[0].options.followRedirects, false);
+    const line = loggerEntries.slice(logStart).find(item => item.startsWith("DI3_APPS_SCRIPT_UPDATE_CONTENT_TIMING "));
+    assert.ok(line, "write timing event must be emitted");
+    const timing = JSON.parse(line.slice("DI3_APPS_SCRIPT_UPDATE_CONTENT_TIMING ".length));
+    for (const key of ["oauth_token_ms", "payload_serialization_ms", "payload_size_measure_ms", "http_request_ms", "response_parse_ms", "total_ms", "payload_bytes"]) {
+      assert.ok(Number(timing[key]) >= 0, key + " must be a non-negative timing/size");
+    }
+    assert.ok(!line.includes("test-oauth-secret"), "OAuth token must never appear in timing logs");
+  } finally {
+    delete context.ScriptApp;
+    delete context.UrlFetchApp;
+  }
+});
+
 test("parallel raw-source fetches are bounded to batches of 25 and preserve request order", () => {
   const batchSizes = [];
   context.UrlFetchApp = {
@@ -1313,6 +1715,11 @@ test("parallel raw-source fetches are bounded to batches of 25 and preserve requ
     assert.equal(responses.length, 61);
     assert.equal(responses[0].url, requests[0].url);
     assert.equal(responses[60].url, requests[60].url);
+    const timingRecords = loggerEntries.filter(line => line.startsWith("DI3_GITHUB_FETCH_BATCH_TIMING ")).slice(-3)
+      .map(line => JSON.parse(line.slice("DI3_GITHUB_FETCH_BATCH_TIMING ".length)));
+    assert.deepEqual(timingRecords.map(item => item.request_count), [25, 25, 11]);
+    assert.deepEqual(timingRecords.map(item => item.batch_index), [1, 2, 3]);
+    assert.ok(timingRecords.every(item => item.fetch_elapsed_ms >= 0 && item.response_count === item.request_count));
   } finally {
     delete context.UrlFetchApp;
   }
@@ -1321,7 +1728,10 @@ test("parallel raw-source fetches are bounded to batches of 25 and preserve requ
 test("startup entry point is read-only and reports updater readiness", () => {
   const stored = {
     DI3_GITHUB_SELECTED_BRANCH: "feature/startup",
-    DI3_GITHUB_SELECTED_COMMIT: "a".repeat(40)
+    DI3_GITHUB_SELECTED_COMMIT: "a".repeat(40),
+    DI3_INSTALLED_RELEASE_TAG: "branch:feature/installed@bbbbbbbbbbbb",
+    DI3_INSTALLED_RELEASE_COMMIT: "b".repeat(40),
+    DI3_INSTALLED_RELEASE_BRANCH: "feature/installed"
   };
   const alerts = [];
   context.SpreadsheetApp = {
@@ -1345,7 +1755,14 @@ test("startup entry point is read-only and reports updater readiness", () => {
     assert.equal(result.spreadsheet_id, "sheet-123");
     assert.equal(result.selected_branch, "feature/startup");
     assert.equal(result.selected_commit, "a".repeat(40));
+    assert.equal(result.installed_release_tag, "branch:feature/installed@bbbbbbbbbbbb");
+    assert.equal(result.installed_release_commit, "b".repeat(40));
+    assert.equal(result.installed_release_branch, "feature/installed");
+    assert.equal(result.installed_metadata_status, "AVAILABLE");
     assert.equal(alerts.length, 1);
+    assert.match(String(alerts[0][1]), /Последняя установленная версия:/);
+    assert.match(String(alerts[0][1]), /feature\/installed/);
+    assert.match(String(alerts[0][1]), /bbbbbbbbbbbb/);
   } finally {
     delete context.SpreadsheetApp;
     delete context.ScriptApp;
@@ -1379,11 +1796,11 @@ test("startup fails closed when updater modules are missing", () => {
 
 test("confirmed installer preview suppresses only the redundant intermediate dialog", () => {
   // The earlier startup test removes its stubbed global; reload the real Preview module for this focused test.
-  vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script", "43_DI3_GitHubSourceFingerprint.gs"), "utf8"), context, { filename: "43_DI3_GitHubSourceFingerprint.gs", timeout: 5000 });
-  vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script", "44_DI3_GitHubInstallPreview.gs"), "utf8"), context, { filename: "44_DI3_GitHubInstallPreview.gs", timeout: 5000 });
+  vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script/github_updater", "43_DI3_GitHubSourceFingerprint.gs"), "utf8"), context, { filename: "43_DI3_GitHubSourceFingerprint.gs", timeout: 5000 });
+  vm.runInContext(fs.readFileSync(path.join(root, "src/apps_script/github_updater", "44_DI3_GitHubInstallPreview.gs"), "utf8"), context, { filename: "44_DI3_GitHubInstallPreview.gs", timeout: 5000 });
   const originalRelease = context.di3GetLatestGitHubReleaseManifest_;
-  const originalProject = context.di3GetAppsScriptProjectContent_;
-  const originalCompatibility = context.di3GetGitHubInstallCompatibilityReport_;
+  const originalProject = context.di3GetAppsScriptProjectContent;
+  const originalCompatibility = context.di3GetGitHubInstallCompatibilityReport;
   const originalBuilder = context.di3BuildGitHubInstallPreview_;
   const originalUi = context.SpreadsheetApp;
   const alerts = [];
@@ -1404,10 +1821,10 @@ test("confirmed installer preview suppresses only the redundant intermediate dia
     status: "READY", manifest, source_files: [{ name: "01_Module.gs", source: "x", size_bytes: 1 }],
     release: { tag_name: manifest.git_tag }
   });
-  context.di3GetAppsScriptProjectContent_ = () => ({
+  context.di3GetAppsScriptProjectContent = () => ({
     script_id: "script-test", content: { files: projectFiles }
   });
-  context.di3GetGitHubInstallCompatibilityReport_ = () => ({ status: "READY", issues: [] });
+  context.di3GetGitHubInstallCompatibilityReport = () => ({ status: "READY", issues: [] });
   context.di3BuildGitHubInstallPreview_ = () => ({
     status: "PREVIEW_READY", release_tag: manifest.git_tag, commit: manifest.git_commit,
     release_channel: "branch", source_branch: "feature/perf", target_schema_version: 4,
@@ -1427,12 +1844,12 @@ test("confirmed installer preview suppresses only the redundant intermediate dia
     const standalone = vm.runInContext("di3PrepareGitHubInstallPreview()", context);
     assert.equal(standalone.status, "PREVIEW_READY");
     assert.equal(alerts.length, 1, "standalone Preview must retain its informational alert");
-    const installerSource = fs.readFileSync(path.join(root, "src/apps_script", "45_DI3_GitHubConfirmedInstaller.gs"), "utf8");
+    const installerSource = fs.readFileSync(path.join(root, "src/apps_script/github_updater", "45_DI3_GitHubConfirmedInstaller.gs"), "utf8");
     assert.match(installerSource, /di3PrepareGitHubInstallPreview\(\{\s*suppressUi:\s*true\s*\}\)/);
   } finally {
     context.di3GetLatestGitHubReleaseManifest_ = originalRelease;
-    context.di3GetAppsScriptProjectContent_ = originalProject;
-    context.di3GetGitHubInstallCompatibilityReport_ = originalCompatibility;
+    context.di3GetAppsScriptProjectContent = originalProject;
+    context.di3GetGitHubInstallCompatibilityReport = originalCompatibility;
     context.di3BuildGitHubInstallPreview_ = originalBuilder;
     if (originalUi === undefined) delete context.SpreadsheetApp;
     else context.SpreadsheetApp = originalUi;
@@ -1456,7 +1873,7 @@ test("fast branch tree diff compares local Git blob SHA-1 without remote source 
       size: Buffer.byteLength("function added() {}"), sha: gitBlob("function added() {}") }
   ];
   context.di3GitBlobSha1Hex_ = gitBlob;
-  context.di3NormalizeAppsScriptApiFileName_ = file => file.type === "SERVER_JS" && !/\\.gs$/i.test(file.name) ? file.name + ".gs" : file.name;
+  context.di3NormalizeAppsScriptApiFileName = file => file.type === "SERVER_JS" && !/\\.gs$/i.test(file.name) ? file.name + ".gs" : file.name;
   context.Utilities = { newBlob: value => ({ getBytes: () => Buffer.from(String(value), "utf8") }) };
   try {
     const projectFiles = [
@@ -1466,7 +1883,7 @@ test("fast branch tree diff compares local Git blob SHA-1 without remote source 
       { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
     ];
     const diff = vm.runInContext(
-      "di3BuildGitHubBranchTreeDiff_(" + JSON.stringify(tree) + "," + JSON.stringify(projectFiles) + ")",
+      "di3BuildGitHubBranchTreeDiff(" + JSON.stringify(tree) + "," + JSON.stringify(projectFiles) + ")",
       context
     );
     assert.deepEqual(Array.from(diff.added), ["03_added.gs"]);
@@ -1477,17 +1894,64 @@ test("fast branch tree diff compares local Git blob SHA-1 without remote source 
     assert.equal(diff.summary.release_files, 3);
   } finally {
     delete context.di3GitBlobSha1Hex_;
-    delete context.di3NormalizeAppsScriptApiFileName_;
+    delete context.di3NormalizeAppsScriptApiFileName;
     delete context.Utilities;
   }
+});
+
+test("manifest builder initializes updater directory before branch-selector detection", () => {
+  const selectorPath = path.join(root, "src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs");
+  const source = fs.readFileSync(selectorPath, "utf8");
+  const builderStart = source.indexOf("function di3BuildGitHubBranchManifestFromSources_");
+  const directoryInit = source.indexOf("var updaterDirectory =", builderStart);
+  const capabilityCheck = source.indexOf("var branchSelectorCapable =", builderStart);
+  assert.ok(builderStart >= 0 && directoryInit > builderStart && capabilityCheck > directoryInit,
+    "updaterDirectory must be initialized before selector capability detection");
+});
+
+test("branch selector capability is detected from the dedicated selector module", () => {
+  const sources = {
+    "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs": "function deploymentManager() {}",
+    "src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs": "function di3SelectGitHubSourceBranch() {}"
+  };
+  assert.equal(vm.runInContext(
+    "di3IsGitHubBranchSelectorCapable_(" + JSON.stringify(sources) +
+      ", 'src/apps_script/github_updater/', " +
+      JSON.stringify(sources["src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs"]) + ")",
+    context
+  ), true);
+  assert.equal(vm.runInContext(
+    "di3IsGitHubBranchSelectorCapable_({}, 'src/apps_script/github_updater/', 'function legacy() {}')",
+    context
+  ), false);
+});
+
+test("legacy branch update check excludes updater files preserved by Preview", () => {
+  const names = [
+    "01_App.gs",
+    "43_DI3_GitHubDeploymentManager.gs",
+    "44_DI3_GitHubInstallPreview.gs",
+    "45_DI3_GitHubConfirmedInstaller.gs",
+    "46_DI3_GitHubCodeRollback.gs",
+    "43_DI3_GitHubSourceBackup.gs"
+  ];
+  const entries = names.map(name => ({ path: "src/apps_script/" + name, type: "blob" }));
+  const legacy = vm.runInContext(
+    "di3GetGitHubBranchComparableTreeEntries_(" + JSON.stringify(entries) + ", false)", context
+  );
+  assert.deepEqual(Array.from(legacy, entry => entry.path), ["src/apps_script/01_App.gs"]);
+  const current = vm.runInContext(
+    "di3GetGitHubBranchComparableTreeEntries_(" + JSON.stringify(entries) + ", true)", context
+  );
+  assert.equal(current.length, entries.length);
 });
 
 test("branch update check uses lightweight metadata/tree path and refreshes selected HEAD", () => {
   const commit = "9".repeat(40);
   const stored = {};
   const original = {
-    selection: context.di3GetSelectedGitHubBranchSelection_,
-    metadata: context.di3GetGitHubBranchMetadata_,
+    selection: context.di3GetSelectedGitHubBranchSelection,
+    metadata: context.di3GetGitHubBranchMetadata,
     project: context.di3GetAppsScriptProjectContent_,
     config: context.di3GetGitHubDeploymentConfig_,
     props: context.PropertiesService,
@@ -1500,7 +1964,7 @@ test("branch update check uses lightweight metadata/tree path and refreshes sele
   const source = "function unchanged() {}";
   const tree = [{ path: "src/apps_script/01_unchanged.gs", type: "blob", mode: "100644",
     size: Buffer.byteLength(source), sha: gitBlob(source) }];
-  context.di3GetSelectedGitHubBranchSelection_ = () => ({ branch: "feature/fast-check", commit: "8".repeat(40) });
+  context.di3GetSelectedGitHubBranchSelection = () => ({ branch: "feature/fast-check", commit: "8".repeat(40) });
   context.di3GetGitHubBranchMetadata_ = branch => ({
     status: "READY", branch, commit, target_schema_version: 4,
     application_time_zone: "Europe/Moscow", tree_entries: tree
@@ -1509,14 +1973,14 @@ test("branch update check uses lightweight metadata/tree path and refreshes sele
     { name: "01_unchanged", type: "SERVER_JS", source },
     { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
   ] } });
-  context.di3GetGitHubDeploymentConfig_ = () => ({ repository: "brusvv/dots_inventory-" });
+  context.di3GetGitHubDeploymentConfig = () => ({ repository: "brusvv/dots_inventory-", release_channel: "stable" });
   context.PropertiesService = { getScriptProperties: () => ({
     getProperty: () => null,
     setProperty: (key, value) => { stored[key] = value; }
   }) };
   context.di3GetLatestGitHubReleaseManifest_ = () => { fullResolverCalled = true; throw new Error("full resolver must not run"); };
   context.SpreadsheetApp = { getUi: () => ({ alert: () => {}, ButtonSet: { OK: "OK" } }) };
-  context.di3GetGitHubSourceLabel_ = () => "GitHub branch";
+  context.di3GetGitHubSourceLabel = () => "GitHub branch";
   context.di3GitBlobSha1Hex_ = gitBlob;
   context.di3NormalizeAppsScriptApiFileName_ = file => file.type === "SERVER_JS" && !/\\.gs$/i.test(file.name) ? file.name + ".gs" : file.name;
   context.Utilities = { newBlob: value => ({ getBytes: () => Buffer.from(String(value), "utf8") }) };
@@ -1529,14 +1993,14 @@ test("branch update check uses lightweight metadata/tree path and refreshes sele
     assert.equal(fullResolverCalled, false);
     assert.equal(result.write_performed, false);
   } finally {
-    context.di3GetSelectedGitHubBranchSelection_ = original.selection;
-    context.di3GetGitHubBranchMetadata_ = original.metadata;
+    context.di3GetSelectedGitHubBranchSelection = original.selection;
+    context.di3GetGitHubBranchMetadata = original.metadata;
     context.di3GetAppsScriptProjectContent_ = original.project;
     context.di3GetGitHubDeploymentConfig_ = original.config;
     context.PropertiesService = original.props;
     context.SpreadsheetApp = original.ui;
     context.di3GetLatestGitHubReleaseManifest_ = original.full;
-    delete context.di3GetGitHubSourceLabel_;
+    delete context.di3GetGitHubSourceLabel;
     delete context.di3GitBlobSha1Hex_;
     delete context.di3NormalizeAppsScriptApiFileName_;
     delete context.Utilities;

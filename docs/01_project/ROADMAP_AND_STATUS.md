@@ -1,6 +1,57 @@
-# Актуальное состояние проекта — 30.11.2026
+# Актуальное состояние проекта — 03.12.2026
 
-> Этот блок является единственной актуальной сводкой. Более ранние записи ниже — исторический журнал; их статусы и HEAD не должны переопределять этот блок.
+> Эта запись дополняет общую сводку ниже и фиксирует последние результаты GitHub Updater / Backup. Исторические статусы ниже не переопределяют новые runtime-данные.
+
+## Интеграция updater/menu branch — план
+
+- Ветка `feature/github-updater-menu-folder` завершила запланированный объём по GitHub Updater menu/folder, резервному копированию и справочнику меню.
+- Сравнение с `feature/apps-script-modular-architecture`: целевая ветка находится на merge-base; updater/menu branch опережает её на 206 коммитов и не отстаёт. Это позволяет рассматривать её как интеграционный кандидат, но перед merge требуется финальный review и CI на актуальном HEAD.
+- План: проверить Actions на точном финальном HEAD → просмотреть diff → объединить только в `feature/apps-script-modular-architecture` → проверить CI на новом HEAD целевой ветки.
+- `main` и `dev` не являются целями этого merge; Preview/Stable публикация и production update не входят в эту операцию.
+- Расширение `docs/07_user_guide/MENU_REFERENCE.md` до подробной инструкции со скриншотами и пошаговыми сценариями отложено в backlog и не блокирует интеграцию.
+
+## GitHub Updater и Backup — обновление 03.12.2026
+
+- Рабочая ветка: `feature/github-updater-menu-folder`; `main` и `dev` не изменялись.
+- На disposable Apps Script project выполнена подтверждённая установка commit `82dc251177a1f86c1034e5cc2178b847aeb24991`: `INSTALLED_AND_VERIFIED`, 82 файла, post-write read-back/fingerprint прошли; `projects.updateContent` занял около 7.5 s. Это не является приёмкой всего Dots Inventory runtime.
+- Performance measurements собраны для update check, Preview, подтверждённого install, backup и retention. Крупные измеренные этапы: branch manifest/source fetch, Apps Script getContent/updateContent и Drive backup verification/retention. Микрооптимизации без сопоставимого baseline не выполнять.
+- Для полных копий Google Sheets добавлена retention policy: сохранять 10 последних VERIFIED full copies именно текущей таблицы; неизвестные, повреждённые и относящиеся к другим таблицам файлы защищаются. Автоматическая очистка запускается после успешного создания новой копии.
+- Добавлена отдельная ручная команда очистки: сначала Dry Run показывает кандидатов и защищённые файлы, затем отдельное YES отправляет только старые подтверждённые копии в корзину. Реальная Drive-приёмка этой команды ещё не выполнена.
+- Резервные копии исходников Apps Script имеют отдельную retention policy; её нельзя путать с retention полных копий таблицы.
+- До завершения тестов не запускать ручную очистку на пользовательской Drive-папке. Сначала обновить disposable Apps Script project и проверить Dry Run, NO, затем на специально подготовленных тестовых backup-файлах — YES.
+- CI для последнего коммита с изменением тестов должен быть подтверждён отдельно; CI PASS не заменяет проверку Apps Script/Drive runtime.
+
+## Следующие действия по updater/backup
+
+1. Дождаться CI на последнем commit и исправить возможные регрессии.
+2. Установить новую версию на disposable project; проверить наличие команды в меню «Система → Резервное копирование».
+3. Проверить Dry Run и NO: Drive не должен измениться.
+4. Создать тестовый набор старых VERIFIED-копий/sidecar и защищённых файлов; только после отдельного подтверждения проверить YES, keep_last=10 и отчёт.
+5. Закрыть оставшиеся runtime evidence caveats: N11 independent fingerprints/cleanup, RT-05 triggers и non-marker Script Properties; RT-09…RT-12 остаются automated-harness PASS / live runtime OPEN.
+6. Вернуться к общему RC9 runtime acceptance: чистая установка/повторный Dry Run, затем F/C и складско-финансовый end-to-end. Не смешивать updater acceptance с бизнес-приёмкой.
+
+
+## GitHub Updater — актуальная точка 02.12.2026
+
+- Проверяемая ветка: `feature/github-updater-menu-folder`; performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274`. Изменения затрагивают только диагностические таймеры и regression tests; алгоритм установки и защитные проверки не ослаблялись. `main` и `dev` не менялись.
+- Выполнен source audit текущего updater flow и CI; критического дефекта, требующего остановки ветки, не обнаружено. CI на исходном проверенном source/test HEAD прошёл; последующие изменения в этой ветке фиксировали runtime evidence и документацию.
+- Live runtime acceptance выполняется на отдельном disposable Apps Script project, не на production RC8.
+- RT-01: PASS с оговоркой — update check вернул `UP_TO_DATE`; независимые before/after fingerprint и sheet aggregates отдельно не представлены.
+- RT-02: PASS — Drive source backup `VERIFIED`, 81 файл, повторное чтение и SHA-256 подтверждены.
+- RT-03: PASS по подтверждённому оператором NO/cancel; в присланном журнале нет write-stage, но отдельного API write-call counter нет.
+- RT-04: PASS WITH EVIDENCE CAVEAT — изменённый и новый `SERVER_JS` установлены, post-write read-back/fingerprint `VERIFIED`; оператор подтвердил выполнение новой probe-функции без ошибки, но не приложил её возвращаемый объект. Независимая сверка побочных состояний не представлена.
+- RT-05: PASS — rollback завершился `ROLLED_BACK_AND_VERIFIED`, `write_performed:true`; 81 файл восстановлен и повторно сверен, текущий `appsscript.json` сохранён, RT-04 new-file probe удалена. Перед откатом создан и проверен protective backup (82 файла; SHA-256 записан в runtime smoke report). Оператор подтвердил, что данные таблицы и deployments не затронуты. Независимое сравнение triggers и прочих Script Properties остаётся открытым evidence item.
+- RT-06: PASS — project fingerprint drift после Preview обнаружен; установщик остановлен до `projects.updateContent`.
+- RT-07: PASS — продвижение branch HEAD после Preview обнаружено; устаревший Preview отклонён до записи.
+- RT-08: PASS — контролируемый ScriptLock holder заблокировал второй installer; `LOCK_NOT_ACQUIRED`, `write_performed:false`, API write не выполнялся. Отдельный post-holder availability probe log не представлен; освобождение lock следует из `finally` в source и regression tests, но отдельное runtime подтверждение остаётся evidence caveat.
+- RT-09: AUTOMATED HARNESS PASS, live runtime acceptance OPEN — сквозные тесты HTTP 500 и transport timeout проходят через реальный installer + API wrapper с подменённым UrlFetchApp; подтверждены `UPDATE_RESULT_UNCERTAIN`, `write_performed: UNKNOWN`, один запрос без retry, сохранение backup reference и освобождение ScriptLock. OAuth token failure до fetch классифицируется как `UPDATE_FAILED_BEFORE_WRITE` / `write_performed:false`. Все четыре GitHub Actions прошли на `3707ec8`. Живой неоднозначный `projects.updateContent` намеренно не вызывался.
+- RT-10: AUTOMATED HARNESS PASS, live runtime acceptance OPEN — post-write read-back unavailable и fingerprint mismatch проверены сквозным installer harness. Подтверждены `write_performed:true`, backup reference, отсутствие retry/automatic rollback и metadata success write, освобождение ScriptLock и предупреждения UI. Все 4 Actions PASS на `67ed9a4`; 101 deployment-manager tests passed. Подробные логи: [runtime smoke test](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+- RT-11: AUTOMATED HARNESS PASS, live runtime acceptance OPEN — regression tests реального Preview builder подтверждают сохранение unmanaged `SERVER_JS`, `appsscript.json` и non-server files; сквозной installer harness проверяет передачу полного target set, post-write read-back/fingerprint, lock release и запись metadata только после успешной проверки. Важное ограничение: PREVIEW_READY в end-to-end harness — контролируемая фикстура; сборка target set покрыта отдельными preview-builder tests. Все 4 Actions PASS на `7ca89a1`; 102 deployment-manager tests passed. Логи: [runtime smoke test](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+- RT-12: AUTOMATED HARNESS PASS, live runtime acceptance OPEN — rollback повторно открывает выбранный backup после YES; при недоступности или изменении payload SHA-256 операция останавливается до `projects.updateContent`, ScriptLock освобождается. Оба fail-closed сценария подтверждены; 4 Actions PASS на `78df82e`, 103 deployment-manager tests passed. Логи: [runtime smoke test](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+- Подробные логи, timing breakdown и ограничения доказательств: [GitHub Updater runtime smoke test](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+- RT-01…RT-08 выполнены на disposable Apps Script project с оговорками по независимым доказательствам; RT-09…RT-12 закрыты на уровне automated harness, но live runtime acceptance остаётся OPEN. Исполнительный чек-лист синхронизирован с этим разделением статусов. Следующие шаги: закрыть доступные evidence caveats (особенно RT-05 triggers/Script Properties и N11 fingerprints/cleanup), затем провести отдельный Updater Performance Audit на disposable project. Live RT-09…RT-12 остаются OPEN; опасные неоднозначные write-failure сценарии не нужно имитировать ради замеров. До фиксации сопоставимого baseline не менять код ради микрооптимизаций и не ослаблять проверки целостности, backup, fingerprint/HEAD guards или post-write verification.
+- Performance Audit: исправлен дефект `unattributed_ms`, добавлены отдельные тайминги fetchAll batches, Git blob/SHA-256, Apps Script getContent/updateContent, Preview fingerprint, backup re-verification и retention. Source checkpoint `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274`; 105 deployment-manager tests, 15 Git tree preflight tests, Apps Script quality gates, Release Pipeline и package build — PASS (package/release workflows подтверждены на docs commit `88875a8`, source checkpoint не менялся). Live baseline ещё не снят; нужен запуск на disposable bound Apps Script project.
+- До завершения P0 и применимых P1 runtime evidence статус остаётся **RUNTIME ACCEPTANCE OPEN**. CI PASS не закрывает runtime gate.
 
 ## Git branch model — проверка 30.11.2026
 

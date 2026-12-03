@@ -50,12 +50,11 @@
 
 ## 5. Совместимость со старыми ветками
 
-1. Выбрать ветку, которая заведомо предшествует branch-selector-aware updater.
-2. Проверить preview: updater-модули 43–46 из текущего тестового проекта должны быть сохранены как локальные дополнительные файлы, а не заменены более старой реализацией.
-3. Убедиться, что ветка с branch-selector-aware manager, но без полного согласованного набора модулей 43–46, блокируется до скачивания/установки неполного updater набора.
-4. Проверить, что более старая версия updater не может заменить установленную более новую версию.
-
-Негативный сценарий с неполным updater-набором можно считать покрытым unit regression test, если нет специально подготовленной изолированной тестовой ветки. Не портить рабочие ветки ради fault injection.
+1. Выбор ветки не должен блокироваться только из-за более старой или неизвестной версии GitHub Updater: branch name и commit SHA сохраняются, а предупреждение показывается после выбора.
+2. При Preview ветка с branch-selector-aware updater, версия которого старее установленной или не распознана, должна быть заблокирована с объяснением причины и инструкции обновить updater отдельно. До этой проверки не создаётся backup и не выполняется project write.
+3. Проверить preview ветки, которая заведомо предшествует branch-selector-aware updater: updater-модули 43–46 из текущего тестового проекта должны сохраняться как локальные дополнительные файлы, а не заменяться более старой реализацией.
+4. Убедиться, что ветка с branch-selector-aware manager, но без полного согласованного набора модулей 43–46, блокируется до скачивания/установки неполного updater набора.
+5. Проверить, что более старая или неизвестная версия updater не может заменить установленную более новую версию.
 
 ## 6. Preview, backup, install и read-back
 
@@ -473,3 +472,33 @@ Additional correlated disposable Apps Script evidence:
 Classification: N11-B is **PASS for controlled contention refusal/no-write result**; N11-C is **PASS**. N11-A remains **PASS for controlled contention refusal/no-write result**. For both N11-A and N11-B, independent before/after Apps Script project inventory/fingerprint comparison is still outstanding. The final helper cleanup inventory is also outstanding.
 
 Therefore overall N11 remains **PARTIAL / NOT CLOSED**; do not promote the entire N11 acceptance to PASS until the fingerprint and cleanup evidence rows are satisfied. The temporary helper remains in the disposable project pending those captures. Production RC8 remains out of scope.
+
+## D-09-N18 — branch selection independent of updater compatibility
+
+Статус: **SOURCE + UNIT/CI PASS; APPS SCRIPT RUNTIME NOT RUN**.
+
+Branch selection and updater compatibility are separate stages:
+
+- A branch with an older updater version can be selected and its exact branch/commit SHA are persisted. The selector displays a warning.
+- A branch with a missing or malformed updater version is classified as `UNKNOWN`; selection remains possible and displays a warning.
+- A branch without branch-selector support is classified as `LEGACY_PRESERVED`; current updater modules remain protected from replacement.
+- Preview remains the strict compatibility gate. Older, missing or malformed branch-selector-aware updater versions must not reach backup or project write.
+
+Implementation:
+- `di3ClassifyGitHubUpdaterCompatibility_()` classifies `LEGACY_PRESERVED`, `UNKNOWN`, `OLDER`, `CURRENT` and `NEWER`.
+- Malformed semantic versions are treated as unknown during selection rather than throwing before the branch can be saved.
+- The Preview manifest builder retains strict semantic-version validation and fails closed.
+
+Regression coverage:
+- All five compatibility classifications.
+- Selection and persistence of an older updater branch with a warning.
+- Selection and persistence of an unknown-version branch with a warning.
+- Existing branch reset behavior remains covered.
+
+Exact test HEAD: `4f8b6be9b240b5786ffe29c2808c24cbe6afd296`.
+- GitHub branch selector checks, run 189: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46628963959).
+- Apps Script quality gates, run 1170: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46628964039).
+- Release pipeline checks, run 1307: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46628963940).
+- Package installation, run 1209: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/46628963987).
+
+These are Node/CI results. They do not prove the interactive prompt, Script Properties persistence or Preview refusal in a live Apps Script project. D-09 runtime acceptance remains open.

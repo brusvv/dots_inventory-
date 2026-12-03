@@ -3,7 +3,9 @@
 **Integration branch:** `dev` · **Stable branch:** `main`  
 **Handoff:** [PROJECT_CONTEXT_FOR_NEW_CHAT.md](PROJECT_CONTEXT_FOR_NEW_CHAT.md)  
 **Current roadmap/status:** [docs/01_project/ROADMAP_AND_STATUS.md](docs/01_project/ROADMAP_AND_STATUS.md)  
-**Executable acceptance checklist:** [docs/01_project/RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)
+**Executable acceptance checklist:** [docs/01_project/RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)  
+**Menu reference:** [docs/07_user_guide/MENU_REFERENCE.md](docs/07_user_guide/MENU_REFERENCE.md)  
+**Backup retention acceptance:** [docs/01_project/BACKUP_RETENTION_RUNTIME_ACCEPTANCE.md](docs/01_project/BACKUP_RETENTION_RUNTIME_ACCEPTANCE.md)
 
 ## Branch and release guides
 
@@ -15,12 +17,22 @@
 - [Branch topology audit (30 Nov 2026)](docs/06_history/audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md) — current branch comparisons, PR lineage and migration recommendations.
 - [Documentation index](docs/README.md) — navigation to all project documentation sections.
 - [Runtime acceptance](docs/04_platform/runtime/INSTALLATION_AND_RUNTIME_ACCEPTANCE.md) · [Runtime probes](docs/04_platform/runtime/RUNTIME_PROBES.md) — safe test environment and probe classification.
-- [GitHub release pipeline](docs/04_platform/github_updater/GITHUB_RELEASE_PIPELINE.md) · [Updater startup](docs/04_platform/github_updater/GITHUB_UPDATER_STARTUP.md) · [Branch selector acceptance](docs/04_platform/github_updater/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md) · [Updater runtime acceptance](docs/04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md) · [Source backup retention](docs/04_platform/github_updater/GITHUB_SOURCE_BACKUP_RETENTION.md).
+- [GitHub release pipeline](docs/04_platform/github_updater/GITHUB_RELEASE_PIPELINE.md) · [One-time GitHub Bootstrap](docs/04_platform/github_updater/GITHUB_BOOTSTRAP.md) · [Apps Script module standards](docs/04_platform/APPS_SCRIPT_MODULE_STANDARDS.md) · [Updater startup](docs/04_platform/github_updater/GITHUB_UPDATER_STARTUP.md) · [Branch selector acceptance](docs/04_platform/github_updater/GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md) · [Updater runtime acceptance](docs/04_platform/github_updater/GITHUB_RUNTIME_ACCEPTANCE.md) · [Source backup retention](docs/04_platform/github_updater/GITHUB_SOURCE_BACKUP_RETENTION.md).
 - [N11 lock-contention test](docs/04_platform/github_updater/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md) · [N11 installer performance test](docs/04_platform/github_updater/GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md) · [Quality and test lifecycle index](docs/05_quality/README.md).
 - [Test lifecycle and status](docs/05_quality/TEST_LIFECYCLE_AND_STATUS.md) — lifecycle labels and evidence states.
 
 
 Dots Inventory is a Google Sheets + Google Apps Script application for product catalogue, purchasing/supplies, stock, FIFO costing, orders, returns and finance. This repository is the source snapshot for current v4 / RC9 work. Inspect `src/apps_script/` before making changes.
+
+## Branch provenance
+
+Every new task branch must record the exact branch/tag and full commit SHA it was created from, plus its UTC creation time and purpose. This provenance is captured at branch creation—not reconstructed later from a moving branch pointer.
+
+- Follow [Branch workflow](docs/04_platform/GIT_BRANCH_WORKFLOW.md).
+- Append each new branch to the [Branch provenance register](docs/06_history/BRANCH_PROVENANCE.md).
+- Include the same base ref and SHA in the pull request description.
+
+Existing branches are not assigned guessed origin data; unrecoverable history must be labelled explicitly.
 
 ## Current source facts
 
@@ -32,7 +44,7 @@ Dots Inventory is a Google Sheets + Google Apps Script application for product c
 
 ## Repository layout
 
-- `src/apps_script/` — Apps Script source modules.
+- `src/apps_script/` — Apps Script source modules and [folder/module guide](src/apps_script/README.md).
 - `runtime/probes/` — temporary runtime probes. Read [RUNTIME_PROBES.md](docs/04_platform/runtime/RUNTIME_PROBES.md) before using any probe; some are mutating or hold ScriptLock.
 - `staging/` — unfinished current-version utilities that are not part of the production Apps Script source set.
 - `retired/` — superseded code and diagnostic experiments retained only for historical reference; never copy into production without revalidation.
