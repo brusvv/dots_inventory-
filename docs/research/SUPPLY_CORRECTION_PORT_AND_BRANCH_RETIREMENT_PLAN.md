@@ -340,3 +340,88 @@ Recommended sequence:
 8. Only after source review and required runtime gates pass, merge PR #17 into dev. Verify the merge commit and post-merge CI on dev. Then update the roadmap and retire the temporary port branch only after the old fifo-replay branch's separate unique-change audit is complete.
 
 **Current recommendation: PARTIALLY READY FOR DEV INTEGRATION, NOT READY TO MERGE.** The functional port is substantially present and the branch contains the important FIFO watermark tie fix, but the branch must first absorb current dev governance/docs safely, pass exact-head CI, and clear the explicit runtime gates. The intended end state is one integration line in `dev`; do not promote this feature branch to a second long-lived integration branch.
+
+
+## 11. Re-audit against live refs — 2026-12-03
+
+This section supersedes stale branch snapshots above where they conflict with the current GitHub refs. It is an audit update only; no source branch was merged, rebased, force-pushed, or deleted.
+
+### 11.1 Exact current refs observed
+
+- `dev`: `12016de2f07441b12ce06df4fc88e1512602e92e`.
+- `feature/supply-correction-dev-port`: `de871279c3ed51060ffd0544c624f3b66c431235`.
+- `main`: `5db36940454b7eb33e120c7d55b3d5c2ee266f2e`.
+- PR #17 remains OPEN / DRAFT, base `dev`, head `feature/supply-correction-dev-port`.
+- PR #17 reports 62 commits, 43 files, +10,422 / -293, and remains non-mergeable at time of inspection.
+- Compare `dev...feature/supply-correction-dev-port`: 62 commits ahead, 168 commits behind, merge base `bb89cf595e08be0744533e9c1a8d883d325f0370`. Treat the feature head as a selective source branch, not a merge-ready branch.
+
+### 11.2 Exact-head CI evidence
+
+PR #17 description records source/test head `ca85bfdddcdb2a22230c131df7b6a43ad64dbd5f` with:
+- Quality Gates run 961: PASS.
+- Release Pipeline run 1095: PASS.
+- Package Build run 866: PASS.
+
+The current branch tip is a later documentation-only commit `de871279c3ed51060ffd0544c624f3b66c431235`, parent `527faa987d38edd3a8741165721a0427b5744624`. The branch's source/test head and latest documentation head are distinct. No current status check was reported for `de871279`; do not call the entire current tip exact-head CI-verified until applicable workflows are observed on it.
+
+The workflows are present at the port head. The quality-gates workflow includes `tools/run_supply_correction_tests.js` and runs it alongside existing domain suites. The dedicated supply-domain runner loads all `.gs` files in sorted order and invokes 11 suites (catalog/supply, receiving, historical supply, full edit, SC source audit, relation, FIFO preview, FIFO integration, execution core, pack variants, supply workspace UX). The dedicated correction runner invokes six correction suites. This is source-level harness wiring, not Apps Script runtime evidence.
+
+### 11.3 Shared-module exact SHA comparison
+
+The following current `dev` and port files are different blobs; their whole-file replacement is unsafe:
+
+| Module | dev blob | port blob | Finding |
+|---|---|---|---|
+| `00_DI3_SchemaRegistry.gs` | `991013d5cb4b9c94ed02498d49972f487e01956c` | `869f4e9a046980117e5e8837af64f9a04cd255fb` | Schema changes must be reconciled against current dev. |
+| `07_DI3_StockCore.gs` | `e886b53600a97b60dd320dc1253227555e69e481` | `01be98c19cea31287bd2a5227dcc6e0bcb15d643` | Correction-aware stock/read-model behavior must be selectively applied. |
+| `12_DI3_SupplyReceiving.gs` | `6aab543d9056898c1daf6358cd98372eff4f6c2e` | `7bb9e67079319db74a44003d2a01e07ed026533c` | Receipt identity/status protections need behavior-level reconciliation. |
+| `16_DI3_OrderWorkflow.gs` | `676bf68a786ef6b09f510c8bce216989eb094a06` | `8d37aca43c8a7b9f07e5c5163f28eda88cd11d0b` | Preserve current order lifecycle and correction-return integration. |
+| `24_DI3_IncrementalFifo.gs` | `ba986c3fc16ffdcea0c5f6427e3ba8ca5de2615b` | `27af5ef1a1e6419f67270a538ee3fdf1e3c03a4b` | Port contains correction-aware replay and `CORRECTION_TIE_BREAK_WATERMARK`; current dev blob lacks this marker. |
+| `27_DI3_OperationExecutor.gs` | `b3165d3069b8a0f9dab9fe04384161f2e0406877` | `48b7f95f612276de79136053d21ecf6cbcf0f004` | Port adds correction handler registration and attempt/read-back/recovery logic; exact behavioral diff must be reviewed. |
+| `36_DI3_SupplyFullEdit.gs` | `c0ba0cc6370c9c00feeb689961493bf842209655` | `fc2f4cac4577012a1ce38260a6b6b3d35397de8f` | Port contains financial preview and batched item-projection protections; reconcile with current dev. |
+
+The file list is not exhaustive: the PR also adds modules 48–61, tests, probe artifacts, research documents and a quality-gates workflow change. Use PR #17's changed-file list as the authoritative feature-change inventory, but perform all code integration against the current dev blobs above.
+
+### 11.4 Operation executor and C-06
+
+- Current dev's operation registry does not register `SUPPLY_CORRECTION`; the port's `27_DI3_OperationExecutor.gs` does.
+- The port executor re-reads the exact operation and unique idempotency key under ScriptLock, returns `ALREADY_COMMITTED` for terminal COMMITTED state, verifies immutable payload, writes/read-backs an attempt record before handler invocation, and commits only after handler success.
+- The historical same-PREPARED runtime evidence has no exact tested source SHA. The current port executor blob is `48b7f95f612276de79136053d21ecf6cbcf0f004`; it matches the executor version singled out in the port audit. Treat C-06 as unresolved risk, not as a proven current-head defect.
+- The ordinary order-domain test runner includes regression coverage for F-01's `dispatch A → unrelated later FIFO run → return A` behavior, but the inspected runner does not invoke a same-PREPARED executor test. The dedicated supply-domain runner likewise does not replace the two-session runtime probe.
+- Required: run the existing `runtime/probes/active/DI3_C06_SAME_PREPARED_OPERATION_PROBE.gs` only on a fresh restored disposable workbook, with the exact source SHA recorded. Expected: one handler call/attempt; role B returns `ALREADY_COMMITTED`; operation remains COMMITTED. No production use.
+
+### 11.5 Correction and return gates confirmed in source
+
+- `58_DI3_SupplyCorrectionOperation.gs` includes the candidate two-pass return-lot revaluation data in the immutable correction payload.
+- The production preflight still blocks a correction affecting a committed ORDER_RETURN until exact-head CI and disposable-workbook runtime acceptance are accepted. Do not remove that guard as part of source porting.
+- Repeated correction of the same supply remains blocked when prior correction relations exist because current-effective-row/correction-chain hydration is not complete.
+- The read-only runtime runbook remains NOT RUN. Mutating SC-04 and failure-injection acceptance require a separate explicit approval and a fresh verified disposable restore.
+- N-02 FIFO quarantine fault-injection remains deferred by the owner and must not be reintroduced into the current execution queue.
+
+### 11.6 Roadmap freshness correction
+
+The port branch's `docs/01_project/ROADMAP_AND_STATUS.md` and `RC9_WORK_PLAN_CHECKLIST.md` carry historical timestamps/branch snapshots and are not an authoritative current status snapshot for `dev`. The live `dev` roadmap also contains stale 2026-11-30 topology data and says the correction implementation is absent, which is now historically true for its own tree but does not describe the open PR #17 source candidate. Do not overwrite either roadmap wholesale. After the integration path is chosen, update the main roadmap on the correct integration branch with:
+- current exact ref SHAs and comparison;
+- PR #17 source-vs-runtime gate separation;
+- C-06 status;
+- ORDER_RETURN and repeated-correction restrictions;
+- the explicit N-02 deferral;
+- evidence links for exact source commits/workflow runs.
+
+### 11.7 Revised recommendation
+
+**Status remains: PARTIALLY READY FOR DEV INTEGRATION; NOT READY TO MERGE.**
+
+Recommended next engineering sequence:
+
+1. Keep PR #17 and all source refs unchanged.
+2. Build a clean integration branch from current `dev` for Supply Correction; do not make a normal 168-commit-behind feature branch merge the final dev history.
+3. Transplant the intended behavior in controlled units: schema and operation registration; correction relations and source modules 48–61; effective FIFO snapshot/overlay and watermark guard; supply receiving/domain/full-edit protections; tests and runner/manifest/workflow integration.
+4. For each shared module, reconcile function-level behavior and preserve later dev changes. Do not replace whole files.
+5. Add source-level idempotency regression for the executor if it can be deterministic without emulating the Apps Script lock incorrectly; retain the genuine same-PREPARED two-session test as runtime-only evidence.
+6. Run syntax, all domain runners, quality gates, Release Pipeline and package build on the exact new integration HEAD.
+7. Keep committed affected ORDER_RETURN and repeated correction blocked until their specified runtime and source-chain gates are satisfied.
+8. Only after exact-head CI and source review, conduct the separately approved disposable-workbook runtime sequence. N-02 remains excluded unless explicitly resumed.
+9. Merge into `dev` only after these gates. Do not merge to `main`, publish Preview/Stable, deploy or touch production as part of this port.
+
+No repository code, refs, PR state, Apps Script project, workbook, schema, stock data or FIFO data was modified in this audit update.
