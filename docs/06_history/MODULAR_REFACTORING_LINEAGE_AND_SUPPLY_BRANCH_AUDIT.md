@@ -151,3 +151,68 @@ These are not safe standalone copies. They depend on the Supply Correction relat
 The supply branch's `00_DI3_SchemaRegistry.gs` also has a different `di3EnsureCoreFoundationSchemas_()`, but it calls migration functions from the older centralized schema path. The modular branch deliberately moved existing-workbook migration dispatch into setup. Preserve the modular migration boundary and reconcile the required schema guards rather than replacing this function wholesale.
 
 The next source-port phase remains open for non-split shared modules and their tests, especially SupplyDomain, SupplyReceiving, OperationExecutor, SupplyFullEdit, PackVariants, OrderWorkflow and PeriodGuard.
+
+
+## 12. Operation executor and supply workspace synchronization — 2026-12-03
+
+Selective synchronization continued without merging the source branch.
+
+### OperationExecutor
+
+Ported the complete newer `27_DI3_OperationExecutor.gs` implementation from the supply branch while deliberately omitting its `SUPPLY_CORRECTION` handler registry entry. The handler implementation is not yet present in the modular branch; registering an undefined handler would break construction of the operation registry for all operation types.
+
+Preserved in the modular owner file:
+- ScriptLock acquisition at the public execute/recovery boundary;
+- re-reading the operation by immutable ID under lock rather than trusting a stale caller snapshot;
+- exact-one checks for operation ID and idempotency key;
+- duplicate-key rejection during registration;
+- immutable payload read-back and hash verification before publishing PREPARED;
+- journal envelope read-back checks;
+- bounded retry/recovery and quarantine behavior;
+- verified manual quarantine-review journal writes;
+- duplicate operation/attempt identity checks during recovery.
+
+Source branch blob: `48b7f95f612276de79136053d21ecf6cbcf0f004`.  
+Modular commit: [7e008a6](https://github.com/brusvv/dots_inventory-/commit/7e008a65307c6d50655808c06eef000209050db0).
+
+### Supply Workspace and full edit
+
+Ported the newer implementations, preserving their modular file boundaries:
+- `11_DI3_SupplyDomain.gs` — immutable form/catalogue line snapshots and consistent resolution between validation and materialization;
+- `12_DI3_SupplyReceiving.gs` — receipt-line identity validation, status-history matching and safe register refresh by immutable supply ID;
+- `36_DI3_SupplyFullEdit.gs` — financial preview and batched item projection planning, while received stock-sensitive edits remain fail-closed pending the Supply Correction operation;
+- `03_DI3_PackVariants.gs` — batch pack-variant resolver required by the newer supply form flow.
+
+Also synchronized the focused pure test files `14_DI3_SupplyReceivingTests.gs` and `37_DI3_SupplyFullEditTests.gs`.
+
+Source blobs:
+- SupplyDomain: `63185050fd3c5429bee606d0f76729c457d23b2f`
+- SupplyReceiving: `7bb9e67079319db74a44003d2a01e07ed026533c`
+- SupplyFullEdit: `fc2f4cac4577012a1ce38260a6b6b3d35397de8f`
+- PackVariants: `ec5935a2d00fbef1c137a11832a4758f6760128b`
+- SupplyReceiving tests: `6d6c36ffb7b8e114eaf32855b9aeb1cfe634bdb7`
+- SupplyFullEdit tests: `eb13d40eb34b65dc0664777c65bbac982fae957c`
+
+Modular commits:
+- [ff6e873](https://github.com/brusvv/dots_inventory-/commit/ff6e87353fde63991106f623ca295dd17d93d201) — SupplyDomain
+- [d4c41e7](https://github.com/brusvv/dots_inventory-/commit/d4c41e7983ecf745850ad64a91654e41ee9e98e8) — SupplyReceiving
+- [37db4d2](https://github.com/brusvv/dots_inventory-/commit/37db4d22d9be4330f80a2405c5616b25af504933) — SupplyFullEdit
+- [bb61baf](https://github.com/brusvv/dots_inventory-/commit/bb61bafbd259762908663593312c6a29ecef7a79) — SupplyReceiving tests
+- [15e0396](https://github.com/brusvv/dots_inventory-/commit/15e03965791b28015a21a104bbef8aace7900085) — SupplyFullEdit tests
+- [fd84d20](https://github.com/brusvv/dots_inventory-/commit/fd84d208b92fbf52d393613c52f07d2e1969bc88) — PackVariants batch resolver
+- [a3ccace](https://github.com/brusvv/dots_inventory-/commit/a3ccace75578ab1a6313a3c8fb113ff70960ff5a) — updated Supply Workspace UX assertion to verify the current safe behavior: clear next-stage cells by re-finding the row through immutable `supply_id`, not by trusting a possibly stale row number.
+
+### CI observations
+
+The first source-sync run exposed one stale structural assertion in `39_DI3_SupplyWorkspaceUxTests.gs`: it expected the old selected row number to be cleared after a register refresh. The implementation correctly re-finds the row by immutable supply ID, so the test was updated to assert that safer behavior.
+
+- The earlier failure was isolated to this outdated assertion; package build succeeded.
+- The corrected exact-head workflows for `a3ccace75578ab1a6313a3c8fb113ff70960ff5a` were queued/running at the time of this log update. Their final results must be checked before declaring this batch CI-green.
+- No Apps Script runtime acceptance has been performed.
+
+## 13. Remaining synchronization work
+
+- [ ] Add and validate the Supply Correction implementation (modules 48–61) as a separate dependency-complete change set; only then register `SUPPLY_CORRECTION` in OperationExecutor and remove the current fail-closed limitation for received stock-sensitive edits.
+- [ ] Complete the correction-aware FIFO port in `24_DI3_IncrementalFifo.gs` together with its relations, replay inputs, valuation overlays, operation handlers and tests.
+- [ ] Compare and selectively port remaining shared changes in `07_DI3_StockCore.gs`, `00_DI3_SchemaRegistry.gs`, `16_DI3_OrderWorkflow.gs`, `23_DI3_PeriodGuard.gs`, and associated test suites.
+- [ ] Check the corrected exact-head CI result before proceeding to further source synchronization.
