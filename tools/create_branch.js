@@ -31,7 +31,7 @@ function parseArgs(argv) {
 }
 
 function markdownSafe(value) {
-  return value.replace(/\r?\n/g, " ").trim();
+  return value.replace(/\r?\n/g, " ").replace(/`/g, "'").trim();
 }
 
 function buildEntry({ branch, base, sha, createdAt, task, dependsOn }) {
@@ -65,6 +65,7 @@ function createBranch(input, deps = {}) {
   if (git(["status", "--porcelain"])) throw new Error("Working tree must be clean before creating a branch.");
   if (!exists(path.join(root, REGISTER))) throw new Error(`Missing provenance register: ${REGISTER}`);
   git(["check-ref-format", "--branch", input.branch]);
+  git(["check-ref-format", "--branch", input.base]);
   const localExists = (() => { try { git(["show-ref", "--verify", "--quiet", `refs/heads/${input.branch}`]); return true; } catch (_) { return false; } })();
   if (localExists) throw new Error(`Local branch already exists: ${input.branch}`);
 
@@ -74,11 +75,11 @@ function createBranch(input, deps = {}) {
   const remoteExists = git(["ls-remote", "--heads", "origin", input.branch]);
   if (remoteExists) throw new Error(`Remote branch already exists: ${input.branch}`);
 
-  const createdAt = now().toISOString().replace(/\.\d{3}Z$/, "Z");
-  git(["switch", "-c", input.branch, sha]);
   const registerPath = path.join(root, REGISTER);
   const current = readFile(registerPath, "utf8");
   if (current.includes(`### \`${input.branch}\``)) throw new Error("Provenance entry already exists; refusing to duplicate it.");
+  const createdAt = now().toISOString().replace(/\.\d{3}Z$/, "Z");
+  git(["switch", "-c", input.branch, sha]);
   const entry = buildEntry({ ...input, sha, createdAt });
   writeFile(registerPath, current.trimEnd() + "\n" + entry, "utf8");
 
