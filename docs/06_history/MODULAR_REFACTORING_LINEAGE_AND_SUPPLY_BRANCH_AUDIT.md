@@ -382,3 +382,40 @@ The dedicated `tools/run_supply_domain_tests.js` present on the supply branch wa
 The source-branch C-06 same-PREPARED runtime probe remains in `runtime/probes/active/` on the source branch and is not promoted into the production manifest. Its runtime acceptance remains open and must use the disposable workbook/project procedure; no mutating probe was run in this work.
 
 The current exact-head CI still needs to be run after these test-only updates. No test result is inferred from source parity alone.
+
+
+## 19. C-06 lock marker lifecycle and exact-head CI acceptance — 2026-12-03
+
+The next exact-head run exposed that the modular branch's C-06 lock-contention runtime probe was older than the tests ported from the supply branch. The newer test correctly treats a marker with `release_requested_at_ms` as inactive: the marker can remain briefly while cleanup runs after ScriptLock is released, so marker existence alone must not be interpreted as an active critical section.
+
+Ported the matching `di3TmpC06IsMarkerActive_()` helper and updated the runtime-only probe implementation in `runtime/probes/active/DI3_C06_LOCK_CONTENTION_PROBE.gs`. The probe remains outside `tools/build/source-manifest.json` and the production bundle.
+
+Commit: [3f366cf](https://github.com/brusvv/dots_inventory-/commit/3f366cfdf9aa116fe514689a80d76ea8672484c1).
+
+### Exact-head validation
+
+All three workflows completed successfully on code/test HEAD `3f366cfdf9aa116fe514689a80d76ea8672484c1`:
+
+- [Apps Script Quality Gates #1337](https://github.com/brusvv/dots_inventory-/actions/runs/47022850897) — PASS.
+  - JavaScript syntax check: 84 `.gs` files.
+  - Core foundation: 15 passed.
+  - Catalog/supply: 21 passed.
+  - Supply receiving: 22 passed.
+  - Supply full edit: 39 passed.
+  - Historical supply batch staging: 11 passed.
+  - FIFO replay: 57 passed.
+  - Order domain: 27 passed.
+  - Supply Workspace UX: 17 passed.
+  - Historical supply: 12 passed.
+  - Supply Correction: 137 passed, including FIFO integration (32) and execution core (47).
+  - Catalog/order UX: 19 passed.
+  - System Safety UX: 42 passed, including F-14 marker lifecycle and ScriptLock tests.
+  - Warehouse dashboard: 11 passed.
+  - Finance schema: 4 passed.
+  - Snapshot auditor, branch provenance and other quality checks also passed.
+- [Release Pipeline #1540](https://github.com/brusvv/dots_inventory-/actions/runs/47022850755) — PASS.
+- [Installation Bundle #1455](https://github.com/brusvv/dots_inventory-/actions/runs/47022850729) — PASS.
+
+### Acceptance boundary
+
+This establishes CI acceptance for the code and tests at `3f366cf`; it does not establish live Apps Script/Sheets runtime acceptance. C-06 same-PREPARED concurrency still requires its separately authorized disposable-project run. SC-04 runtime acceptance remains NOT RUN. N-02 FIFO quarantine fault injection remains deferred. No live workbook was changed, no release was deployed, and PR #17 remains an open Draft targeting `dev`.
