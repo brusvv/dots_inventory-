@@ -336,7 +336,7 @@ Status: runtime acceptance pending. No destructive operation has been approved.
 - [x] Добавить runtime acceptance record и справочник текущих разделов/команд меню.
 - [ ] После обновления документации проверить CI на точном финальном HEAD этой ветки.
 - [x] Провести финальный diff review и объединить `feature/github-updater-menu-folder` в `feature/apps-script-modular-architecture` через PR #20 (merge commit `39d2f7937504f1b99484bfbae84da96641bb808e`); `main` и `dev` не затрагивались.
-- [ ] CI на merge commit `39d2f7937504f1b99484bfbae84da96641bb808e`: GitHub Actions runs/statuses не вернули запуск для этого merge SHA; ранее все четыре workflow PASS на исходном implementation commit `e3005dca`, а package/release workflows PASS на предыдущем docs HEAD `be2b0f63`. Требуется отдельный CI запуск/подтверждение на целевой ветке.
+- [x] CI на merge commit `39d2f7937504f1b99484bfbae84da96641bb808e`: все четыре workflow завершились PASS — Apps Script quality gates ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47013563895)), Release pipeline ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47013563915)), package build ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47013563878)), GitHub branch selector checks ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47013563862)).
 - [ ] Удаление исходной feature-ветки — только после подтверждения CI на целевой ветке; пока ветку сохранить.
 
 ### Будущая документация пользователя (не блокирует merge)
