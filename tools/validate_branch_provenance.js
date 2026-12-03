@@ -79,7 +79,7 @@ function validate({ register, body, branch, base }) {
 
 if (require.main === module) {
   try {
-    const registerPath = path.resolve(process.env.GITHUB_WORKSPACE || process.cwd(), REGISTER);
+    const registerPath = process.env.PROVENANCE_REGISTER_PATH || path.resolve(process.env.GITHUB_WORKSPACE || process.cwd(), REGISTER);
     const register = fs.readFileSync(registerPath, "utf8");
     const result = validate({
       register,
