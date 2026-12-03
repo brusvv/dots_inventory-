@@ -541,7 +541,9 @@ function di3ListSpreadsheetBackups_(limit) {
  * The JSON sidecar is trashed only when its ID is explicitly recorded in the
  * verified backup manifest and its name matches the backup's expected sidecar.
  */
-function di3PruneSpreadsheetBackups_(scope) {
+function di3PruneSpreadsheetBackups_(scope, options) {
+  options = options || {};
+  var dryRun = options.dry_run === true;
   var config = di3GetBackupConfig_();
   var retention = config.retention || { enabled: false, keep_last: 10 };
   if (!retention.enabled) {
@@ -584,6 +586,24 @@ function di3PruneSpreadsheetBackups_(scope) {
   var errors = [];
   var trashed = 0;
   var candidates = eligible.slice(keepLast);
+  if (dryRun) {
+    return {
+      status: "DRY_RUN",
+      enabled: true,
+      dry_run: true,
+      keep_last: keepLast,
+      scanned: eligible.length + protectedCount,
+      eligible: eligible.length,
+      kept: Math.min(keepLast, eligible.length),
+      candidate_count: candidates.length,
+      candidates: candidates.map(function (item) {
+        return { file_id: item.file.getId(), file_name: item.file.getName(), created_at_utc: item.created_at_utc };
+      }),
+      trashed: 0,
+      protected: protectedCount,
+      errors: []
+    };
+  }
   candidates.forEach(function (item) {
     try {
       item.file.setTrashed(true);
@@ -625,6 +645,55 @@ function di3PruneSpreadsheetBackups_(scope) {
     protected: protectedCount,
     errors: errors
   };
+}
+
+function di3PruneSpreadsheetBackupsFromMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var spreadsheet = di3GetSpreadsheet_();
+  var folder = di3GetBackupFolder_();
+  var scope = {
+    source_spreadsheet_id: spreadsheet.getId(),
+    backup_folder_id: folder.getId()
+  };
+  var preview = di3PruneSpreadsheetBackups_(scope, { dry_run: true });
+  if (preview.status === "SKIPPED") {
+    ui.alert("Очистка резервных копий", "Автоматическая очистка отключена в конфигурации.", ui.ButtonSet.OK);
+    return preview;
+  }
+  var candidates = preview.candidates || [];
+  if (!candidates.length) {
+    ui.alert("Очистка резервных копий",
+      "Удалять нечего. Проверенных копий: " + preview.eligible +
+      "; будет сохранено: " + preview.kept +
+      "; защищено неизвестных/чужих файлов: " + preview.protected + ".",
+      ui.ButtonSet.OK);
+    return preview;
+  }
+  var sample = candidates.slice(0, 5).map(function (item) {
+    return "• " + item.file_name + " · " + item.created_at_utc;
+  }).join("\n");
+  if (candidates.length > 5) sample += "\n• … и ещё " + (candidates.length - 5);
+  var message = "Предварительная проверка завершена.\n\n" +
+    "Проверенных копий этой таблицы: " + preview.eligible + "\n" +
+    "Останется последних: " + preview.kept + "\n" +
+    "Кандидатов в корзину: " + preview.candidate_count + "\n" +
+    "Неизвестных/чужих файлов защищено: " + preview.protected + "\n\n" +
+    "Будут отправлены в корзину только старые VERIFIED-копии и их sidecar, " +
+    "если связь sidecar подтверждена манифестом.\n\n" + sample +
+    "\n\nПродолжить? Это действие переместит файлы в корзину Google Drive.";
+  var answer = ui.alert("Очистка старых резервных копий", message, ui.ButtonSet.YES_NO);
+  if (answer !== ui.Button.YES) {
+    return { status: "CANCELLED", write_performed: false, preview: preview };
+  }
+  var result = di3PruneSpreadsheetBackups_(scope);
+  var summary = "Результат: " + result.status + "\n" +
+    "Оставлено: " + result.kept + "\n" +
+    "Отправлено в корзину: " + result.trashed + "\n" +
+    "Защищено: " + result.protected + "\n" +
+    "Ошибок/предупреждений: " + (result.errors || []).length;
+  if (result.errors && result.errors.length) summary += "\n\n" + result.errors.slice(0, 5).join("\n");
+  ui.alert("Очистка резервных копий завершена", summary, ui.ButtonSet.OK);
+  return result;
 }
 
 function di3ShowSpreadsheetBackups() {
