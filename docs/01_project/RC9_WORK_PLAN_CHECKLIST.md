@@ -8,7 +8,7 @@ Runtime source baseline: `1d82d0564ec981c172bef3b6b9ed0fdf244c04a9`
 
 ## Current execution order — 2026-12-03
 
-1. **C-06 first:** restore a fresh disposable workbook, install the exact branch HEAD above, and run the preserved two-session same-PREPARED probe. Expected: one handler invocation and one attempt; role B returns `ALREADY_COMMITTED`. If it fails, trace Operation Executor before changing code.
+1. **C-06 first:** restore a fresh disposable workbook, install the exact source baseline above, and run the preserved two-session same-PREPARED probe. Expected: one handler invocation and one attempt; role B returns `ALREADY_COMMITTED`. If it fails, trace Operation Executor before changing code.
 2. **Supply Correction next:** perform SC-01–SC-04 runtime acceptance, then verify interrupted FIFO replay/recovery, order-cost/profit reconciliation, and return/correction temporal restrictions.
 3. Read-only probes may proceed after the disposable target and exact source are recorded. Any mutating SC-04 or failure-injection test requires separate explicit approval immediately before execution.
 4. Never run C-06 or Supply Correction acceptance against production. CI/source runners do not count as runtime acceptance.
