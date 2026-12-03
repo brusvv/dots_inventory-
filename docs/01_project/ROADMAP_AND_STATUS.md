@@ -7,7 +7,7 @@
 - `feature/github-updater-menu-folder` объединена в `feature/apps-script-modular-architecture` через [PR #20](https://github.com/brusvv/dots_inventory-/pull/20).
 - Merge commit: `39d2f7937504f1b99484bfbae84da96641bb808e`. Ветка-источник опережала целевую на 208 коммитов и не имела уникальных коммитов в целевой ветке; PR mergeable, конфликтов не было.
 - `main` и `dev` не изменялись. Исходную feature-ветку пока не удалять.
-- CI на исходном implementation commit e3005dca ранее прошёл все четыре workflow; на предыдущем docs HEAD be2b0f63 прошли package и release workflows. Для merge commit отдельные Actions/status checks не вернулись — post-merge CI на целевой ветке остаётся открытым пунктом.
+- CI на merge commit `39d2f7937504f1b99484bfbae84da96641bb808e` прошёл всеми четырьмя workflow: Apps Script quality gates, Release pipeline, package build и GitHub branch selector checks. Документационные обновления после merge не меняли исходники.
 - Проверка Apps Script Dry Run подтверждена оператором: проверенных копий 0, кандидатов 0, защищённых файлов 0; Drive не изменялся. Популированный тестовый набор и фактическая YES-очистка остаются отдельной runtime-приёмкой.
 - Расширение `docs/07_user_guide/MENU_REFERENCE.md` до подробной инструкции со скриншотами и пошаговыми сценариями остаётся в backlog и не блокировало merge.
 
