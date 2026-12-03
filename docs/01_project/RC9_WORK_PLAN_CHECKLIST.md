@@ -329,6 +329,21 @@ Status: runtime acceptance pending. No destructive operation has been approved.
 - [ ] F-17 delivery methods reference data and management.
 - [ ] Final role model and C-17 access policy if not agreed before release.
 
+## 11. Завершение updater/menu branch и интеграция
+
+- [x] Реализовать ручную очистку полных резервных копий с Dry Run и отдельным подтверждением YES.
+- [x] Проверить в Apps Script меню и Dry Run на текущем disposable окружении: проверенных копий 0, кандидатов на удаление 0; Drive не изменялся.
+- [x] Добавить runtime acceptance record и справочник текущих разделов/команд меню.
+- [ ] После обновления документации проверить CI на точном финальном HEAD этой ветки.
+- [ ] Провести финальный diff review и объединить `feature/github-updater-menu-folder` в `feature/apps-script-modular-architecture`; не направлять эти изменения в `main` или `dev`.
+- [ ] После merge проверить CI на новом HEAD целевой feature-ветки и убедиться, что меню, updater и backup retention файлы присутствуют в модульной структуре.
+- [ ] Удаление исходной feature-ветки — только после подтверждения успешного merge и CI.
+
+### Будущая документация пользователя (не блокирует merge)
+
+- [ ] Расширить `docs/07_user_guide/MENU_REFERENCE.md` до полноценной инструкции: описать рабочие формы и поля, добавить последовательности действий, скриншоты и типовые ошибки для продуктов, поставок, склада, заказов, финансов и системных операций.
+- [ ] Сверять руководство с фактическим UI установленной версии; отдельно маркировать непроверенные runtime-сценарии.
+
 ## 10. RC9 release gate
 
 RC9 may be considered only when all mandatory release-blocking items have evidence and the owner approves promotion.
