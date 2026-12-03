@@ -49,9 +49,13 @@ function validate({ register, body, branch, base }) {
   }
   if (recordedBase !== base) throw new Error("Recorded base ref (" + recordedBase + ") does not match PR base (" + base + ").");
 
-  const bodySection = body.match(/^## Branch provenance\s*\n([\s\S]*?)(?=^## |\s*$)/m);
-  if (!bodySection) throw new Error("PR description must contain a '## Branch provenance' section.");
-  const prBlock = bodySection[1];
+  const heading = "## Branch provenance";
+  const headingAt = body.indexOf(heading);
+  if (headingAt < 0) throw new Error("PR description must contain a '## Branch provenance' section.");
+  const contentStart = headingAt + heading.length;
+  const nextHeading = body.indexOf("\n## ", contentStart);
+  const prBlock = body.slice(contentStart, nextHeading < 0 ? body.length : nextHeading);
+
   const prBase = field(prBlock, /^- \*\*Base ref:\*\* `([^`]+)`$/m, "PR Base ref");
   const prSha = field(prBlock, /^- \*\*Base commit:\*\* `([0-9a-f]{40})`$/mi, "PR Base commit");
   const prAt = field(prBlock, /^- \*\*Created at \(UTC\):\*\* `(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)`$/m, "PR Created at");
