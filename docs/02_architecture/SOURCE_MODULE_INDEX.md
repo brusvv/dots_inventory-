@@ -85,7 +85,7 @@ Additional local tools: `tools/run_core_domain_tests.js` runs the previously uni
 
 This section supersedes the older feature-branch numbering note above when working on `feature/apps-script-modular-architecture`. The older tables remain historical snapshots of `dev` and `feature/supply-correction-fifo-replay`; they are not the current production manifest.
 
-At code/test commit `3f366cfdf9aa116fe514689a80d76ea8672484c1` (current documentation HEAD `116cda595b907c00bf17b91e720ec0c1d4724ea1`), Supply Correction files are separated as follows:
+At code/test commit `3f366cfdf9aa116fe514689a80d76ea8672484c1` (current documentation HEAD `8c89e20da9f39b5aa749e4163e5f9fc073253be6`), Supply Correction files are separated as follows:
 
 | Number range / file | Role | Production bundle |
 |---|---|---|
