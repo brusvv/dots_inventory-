@@ -34,8 +34,75 @@ for (const file of ["43_DI3_GitHubSourceFingerprint.gs", "43_DI3_GitHubDeploymen
 }
 const startupSource = fs.readFileSync(path.join(root, "src/apps_script/github_updater", "00_DI3_GitHubStartup.gs"), "utf8");
 vm.runInContext(startupSource, context, { filename: "00_DI3_GitHubStartup.gs", timeout: 5000 });
+const backupSource = fs.readFileSync(path.join(root, "src/apps_script", "32_DI3_BackupRestore.gs"), "utf8");
+vm.runInContext(backupSource, context, { filename: "32_DI3_BackupRestore.gs", timeout: 5000 });
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log("PASS " + name); }
+test("spreadsheet backup retention trashes only verified backups for the current workbook and their recorded sidecars", () => {
+  const marker = "DI3_BACKUP_V2:";
+  const trashed = [];
+  function makeFile(id, name, description, mime) {
+    return {
+      getId: () => id, getName: () => name, getMimeType: () => mime || "application/vnd.google-apps.spreadsheet",
+      getDescription: () => description, setTrashed: value => { if (value) trashed.push(id); }
+    };
+  }
+  const currentFiles = [];
+  for (let i = 0; i < 12; i++) {
+    const id = "current-" + i;
+    const manifest = {
+      format_version: 2, backup_kind: "DI3_SPREADSHEET_FULL_COPY", verification_status: "VERIFIED",
+      backup_file_id: id, source_spreadsheet_id: "sheet-current", backup_folder_id: "folder-current",
+      created_at_utc: new Date(Date.UTC(2026, 0, i + 1)).toISOString(),
+      manifest_file_id: i === 0 ? "sidecar-oldest" : ""
+    };
+    currentFiles.push(makeFile(id, "DotsInventoryV3_BACKUP_" + i, marker + JSON.stringify(manifest)));
+  }
+  const otherManifest = {
+    format_version: 2, backup_kind: "DI3_SPREADSHEET_FULL_COPY", verification_status: "VERIFIED",
+    backup_file_id: "other-sheet", source_spreadsheet_id: "sheet-other", backup_folder_id: "folder-current",
+    created_at_utc: new Date(Date.UTC(2026, 0, 20)).toISOString()
+  };
+  currentFiles.push(makeFile("other-sheet", "DotsInventoryV3_BACKUP_other", marker + JSON.stringify(otherManifest)));
+  currentFiles.push(makeFile("unknown", "DotsInventoryV3_BACKUP_unknown", "legacy/unknown description"));
+  const sidecar = {
+    getName: () => "DotsInventoryV3_BACKUP_0.manifest.json",
+    getMimeType: () => "application/json",
+    setTrashed: value => { if (value) trashed.push("sidecar-oldest"); }
+  };
+  const folder = {
+    getId: () => "folder-current",
+    getFiles: () => { let index = 0; return { hasNext: () => index < currentFiles.length, next: () => currentFiles[index++] }; }
+  };
+  context.DI3_APP_CONFIG.BACKUP = {
+    FILE_PREFIX: "DotsInventoryV3_BACKUP_",
+    RETENTION: { ENABLED: true, KEEP_LAST: 10 }
+  };
+  const originalFolder = context.di3GetBackupFolder_;
+  const originalDrive = context.DriveApp;
+  context.di3GetBackupFolder_ = () => folder;
+  context.DriveApp = { getFileById: id => {
+    assert.equal(id, "sidecar-oldest");
+    return sidecar;
+  } };
+  try {
+    const result = vm.runInContext(
+      "di3PruneSpreadsheetBackups_({source_spreadsheet_id:'sheet-current',backup_folder_id:'folder-current'})",
+      context
+    );
+    assert.equal(result.status, "COMPLETED");
+    assert.equal(result.eligible, 12);
+    assert.equal(result.kept, 10);
+    assert.equal(result.trashed, 2);
+    assert.equal(result.protected, 2);
+    assert.deepEqual(trashed.sort(), ["current-0", "current-1", "sidecar-oldest"].sort());
+  } finally {
+    context.di3GetBackupFolder_ = originalFolder;
+    context.DriveApp = originalDrive;
+    delete context.DI3_APP_CONFIG.BACKUP;
+  }
+});
+
 test("calculates installer unattributed time without subtracting the total from itself", () => {
   const timings = { preview: 100, backup_create_and_self_verify: 30, preview_detail: { total: 80 }, total_before_release: 200 };
   assert.equal(vm.runInContext("di3CalculateInstallUnattributedMs_(200, " + JSON.stringify(timings) + ")", context), 70);
