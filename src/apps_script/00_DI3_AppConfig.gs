@@ -19,7 +19,11 @@ var DI3_APP_CONFIG = Object.freeze({
     FILE_PREFIX: "DotsInventoryV3_BACKUP_",
     VERIFY_CHUNK_ROWS: 100,
     FULL_HASH_MAX_CELLS_PER_SHEET: 250000,
-    FULL_HASH_MAX_CELLS_TOTAL: 750000
+    FULL_HASH_MAX_CELLS_TOTAL: 750000,
+    RETENTION: Object.freeze({
+      ENABLED: true,
+      KEEP_LAST: 10
+    })
   }),
   GITHUB_RELEASE: Object.freeze({
     REPOSITORY: "brusvv/dots_inventory-",
