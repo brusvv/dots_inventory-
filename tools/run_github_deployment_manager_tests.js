@@ -87,10 +87,13 @@ test("spreadsheet backup retention trashes only verified backups for the current
     return sidecar;
   } };
   try {
-    const result = vm.runInContext(
-      "di3PruneSpreadsheetBackups_({source_spreadsheet_id:'sheet-current',backup_folder_id:'folder-current'})",
-      context
-    );
+    const scopeExpression = "{source_spreadsheet_id:'sheet-current',backup_folder_id:'folder-current'}";
+    const dryRun = vm.runInContext("di3PruneSpreadsheetBackups_(" + scopeExpression + ", {dry_run:true})", context);
+    assert.equal(dryRun.status, "DRY_RUN");
+    assert.equal(dryRun.candidate_count, 2);
+    assert.equal(dryRun.trashed, 0);
+    assert.deepEqual(trashed, []);
+    const result = vm.runInContext("di3PruneSpreadsheetBackups_(" + scopeExpression + ")", context);
     assert.equal(result.status, "COMPLETED", JSON.stringify(result.errors));
     assert.equal(result.eligible, 12);
     assert.equal(result.kept, 10);
