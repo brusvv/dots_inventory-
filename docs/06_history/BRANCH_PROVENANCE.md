@@ -11,10 +11,40 @@ For each new branch, record:
 - Exact base commit SHA (full 40-character SHA)
 - Creation date/time in UTC
 - Purpose / task identifier
-- Creator or responsible owner
 - Optional dependency on another unmerged branch, with its exact SHA and reason
 
 The base SHA must be captured immediately before branch creation from the ref actually used. Do not infer it later from the branch's current merge-base, because rebases, merges and fast-forward updates can change the apparent ancestry.
+
+## Automated branch creation
+
+Use the repository helper from a clean working tree:
+
+```bash
+node tools/create_branch.js feature/short-task-name --base dev --task "RC9: short task description"
+```
+
+For work that intentionally depends on an unmerged parent branch:
+
+```bash
+node tools/create_branch.js fix/short-task-name --base feature/parent-architecture --task "RC9: dependent fix" --depends-on "feature/parent-architecture@<full-sha>"
+```
+
+The helper:
+
+1. Verifies the working tree is clean and the branch name follows the repository convention.
+2. Fetches the selected origin ref and captures its exact full SHA from `FETCH_HEAD`.
+3. Refuses to reuse an existing local or remote branch name.
+4. Creates the branch from that immutable SHA.
+5. Appends a timestamped entry to this register.
+6. Prints the exact `## Branch provenance` block to copy into the PR description.
+
+The helper does not push or commit automatically. Review the generated entry, commit it with the task work, and then push the branch. This keeps remote mutations and commit boundaries explicit.
+
+## PR validation
+
+The `Branch provenance` GitHub Actions workflow checks the PR head's register entry and compares every provenance field in the PR description with that entry. It also checks that the recorded base ref matches the actual PR target. A changed or missing value fails validation.
+
+`NOT RECOVERED` is not a general bypass. The validator permits it only for explicitly allowlisted historical branches that have a corresponding legacy record in this register. Adding another exception requires an intentional change to `LEGACY_ALLOWLIST` in `tools/validate_branch_provenance.js` and review. New branches must always have a full SHA and real UTC creation timestamp.
 
 ## Entry template
 
