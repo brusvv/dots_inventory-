@@ -265,3 +265,51 @@ Prioritize candidates by measured contribution × repeatability × achievable ga
 - [Branch selector acceptance](GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md)
 - [Source backup retention](GITHUB_SOURCE_BACKUP_RETENTION.md)
 - [GitHub release pipeline](GITHUB_RELEASE_PIPELINE.md)
+
+## 4.2 Static code-audit pass 1 — findings and candidates
+
+**Review basis:** source inspection of the current branch modules `43_DI3_GitHubDeploymentManager.gs`, `44_DI3_GitHubInstallPreview.gs`, `43_DI3_GitHubSourceBackup.gs` and `45_DI3_GitHubConfirmedInstaller.gs`. This is a static review only; it does not establish runtime bottlenecks.
+
+### Finding 1 — Preview downloads every release source, including unchanged files
+
+The Preview path calls `di3FetchPinnedGitHubSources_` for the manifest file set and verifies every downloaded body. It then builds the complete target Apps Script file set. The current implementation therefore transfers all release bodies even when the update check has already established that many local files match the pinned branch tree.
+
+**Candidate optimization (high potential, correctness-sensitive):** reuse an existing local source body for a release file only when the local source independently matches the immutable pinned release identity and manifest metadata. The candidate must retain SHA-256 and byte-size validation against the manifest; it must not trust a stale branch HEAD, a filename match, or an unverified cached digest. Changed/new files still require pinned raw download and full validation. Preview must continue to produce the exact same complete target file set and diff as today.
+
+**Required proof before implementation:** test same commit with all files unchanged, one changed file, one added file, local extra modules, case-collision names, and a branch moving during Preview. Compare Preview output byte-for-byte/structurally against the current implementation; verify that final installer HEAD guard remains live and unchanged.
+
+### Finding 2 — Preview contains a per-added-file linear collision lookup
+
+When appending newly added release files, the builder uses `target.some(...)` to check for a conflicting non-SERVER_JS name. This is a nested scan in the added-file loop.
+
+**Candidate optimization (low priority):** build a normalized name/type index once and use constant-time lookups. Preserve case-insensitive collision rejection and duplicate detection. At the current project size (roughly 58 release files), this is not assumed to be a meaningful bottleneck; validate with 100/200+ file synthetic fixtures before changing it.
+
+### Finding 3 — Two source-fetch implementations coexist
+
+The Deployment Manager has a generic bounded raw-fetch helper, while Preview has its own pinned-source fetch loop with its own batch and response validation. The paths have different responsibilities and the Preview path additionally enforces the raw.githubusercontent.com host and manifest SHA-256/size.
+
+**Candidate optimization (medium/low priority):** assess whether common transport mechanics can be shared without collapsing distinct security policies. Do not unify merely to reduce lines; preserve host allowlisting, immutable commit pinning, redirect rejection, response-count checks, per-file error context, and source integrity validation.
+
+### Finding 4 — Backup retention performs per-file Drive metadata reads
+
+Retention enumerates the backup folder and reads each candidate file's name and description before classifying it. Its cost will grow with folder size.
+
+**Candidate optimization (medium priority, Drive-dependent):** measure scan time at controlled folder sizes and determine whether metadata lookups dominate. Consider a compact index only if it can be made self-healing and cannot cause an unverified or pending backup to be deleted. Keep conservative protection of malformed, legacy, pending, and non-matching backups.
+
+### Finding 5 — Integrity and concurrency checks are deliberately repeated at trust boundaries
+
+The confirmed installer reopens and fully verifies the backup, re-reads the Apps Script project after confirmation, checks project fingerprint and branch HEAD, performs the write, then reads the project back and verifies the complete target. These are not optimization targets unless an alternative provides equivalent independent evidence.
+
+**Explicit non-optimization:** do not remove or cache away the final project read, branch HEAD guard, backup reopen/full per-file verification, post-write read-back, or full result verification.
+
+### Pass-1 prioritization
+
+| Candidate | Potential | Risk | Next action |
+|---|---|---|---|
+| Reuse locally matching source bodies in Preview | High reduction in GitHub transfer for mostly unchanged releases | High correctness/security sensitivity | Benchmark and design proof first; no code change yet |
+| Index collision checks in Preview | Low at current scale | Low/medium | Synthetic scaling benchmark |
+| Share fetch transport helpers | Unproven | Medium | Compare policy differences before refactor |
+| Backup retention metadata/indexing | Depends on backup-folder size | High data-retention risk | Measure Drive scan first |
+| Remove repeated integrity/concurrency guards | Not acceptable | Critical | Explicitly out of scope |
+
+**Decision:** no production source changed in this pass. Runtime baseline is still required before implementing any performance optimization.
