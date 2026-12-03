@@ -5,7 +5,7 @@ Platform documentation is grouped by responsibility. Detailed documents live in 
 ## Git and release policies
 
 - [GIT_BRANCH_WORKFLOW.md](GIT_BRANCH_WORKFLOW.md) — creating task branches, using the automated provenance helper, working safely, opening/reviewing/merging PRs and cleaning up branches after merge.
-- [Branch provenance register](../06_history/BRANCH_PROVENANCE.md) — immutable branch origin records and the controlled legacy exception policy.
+- [Branch provenance register](../06_history/BRANCH_PROVENANCE.md) — immutable branch origin records and the controlled legacy exception policy.\n- [Multi-branch comparison playbook](../06_history/MULTI_BRANCH_COMPARISON_PLAYBOOK.md) and [branch audit/migration playbook](../06_history/BRANCH_AUDIT_AND_MIGRATION_PLAYBOOK.md) — compare divergent branches and recover changes selectively.
 - [MAIN_BRANCH_ADMISSION_POLICY.md](MAIN_BRANCH_ADMISSION_POLICY.md) — admission criteria and release gates for `main`.
 - [PREVIEW_RELEASE_POLICY.md](PREVIEW_RELEASE_POLICY.md) — Preview contents, candidate branches, annotated tags and runtime acceptance.
 
@@ -19,7 +19,7 @@ Platform documentation is grouped by responsibility. Detailed documents live in 
 - [GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md](github_updater/GITHUB_BRANCH_SELECTOR_N11_RUNTIME_TEST.md) — N11 branch selector runtime test.
 - [GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md](github_updater/GITHUB_INSTALLER_PERFORMANCE_N11_RUNTIME_TEST.md) — N11 installer performance test.
 
-Implementation: `src/apps_script/43_DI3_GitHubDeploymentManager.gs`, `44_DI3_GitHubInstallPreview.gs`, `45_DI3_GitHubConfirmedInstaller.gs`, `46_DI3_GitHubCodeRollback.gs`, `00_DI3_GitHubStartup.gs`, and `47_DI3_GitHubInstallLifecycleProbe.gs`. Local tests: `tools/run_github_deployment_manager_tests.js` and `tools/test_github_branch_tree_preflight.js`.
+Implementation modules are listed in [the source manifest](../../tools/build/source-manifest.json). Current D-09 runtime fixture: `src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs` (read-only fixture for new-file creation, revision update and NO/cancel preservation); it is deliberately excluded from the production payload. Local tests: `tools/run_github_deployment_manager_tests.js` and `tools/test_github_branch_tree_preflight.js`.
 
 ## CI/CD — `ci_cd/`
 
