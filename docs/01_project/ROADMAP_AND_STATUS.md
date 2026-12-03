@@ -5,7 +5,7 @@
 ## Рабочая ветка и интеграционный статус — 03.12.2026
 
 - **Рабочая ветка:** `feature/supply-correction-dev-port`.
-- **Текущий HEAD на момент синхронизации:** `1d82d0564ec981c172bef3b6b9ed0fdf244c04a9` (документационное обновление; родитель — `de871279c3ed51060ffd0544c624f3b66c431235`).
+- **Точный source baseline для предстоящей runtime-приёмки:** `1d82d0564ec981c172bef3b6b9ed0fdf244c04a9`. Последующие коммиты этой синхронизации меняют только документацию; Apps Script source snapshot не менялся.
 - Эта ветка является текущей рабочей основой для C-06 и runtime-приёмки Supply Correction. Это не означает, что она слита в `dev` или готова к релизу.
 - В последнем зафиксированном сравнении интеграционная ветка `dev` была на `12016de2f07441b12ce06df4fc88e1512602e92e`, а `main` — на `5db36940454b7eb33e120c7d55b3d5c2ee266f2e`. Эти SHA — снимок аудита, а не обещание, что refs не изменились после него.
 - PR #17 (`feature/supply-correction-dev-port` → `dev`) в последнем зафиксированном аудите оставался OPEN / DRAFT и не был признан готовым к merge. Не выполнять merge, release, deployment или production update без отдельного решения и прохождения runtime gates.
@@ -13,7 +13,7 @@
 
 ## Текущая очередь runtime-приёмки
 
-1. **C-06 — same-PREPARED idempotency:** повторить двухсессионный probe на свежей восстановленной disposable workbook, установив код из точного ref `feature/supply-correction-dev-port` / HEAD `1d82d0564ec981c172bef3b6b9ed0fdf244c04a9`. Ожидание: один вызов handler, одна попытка, второе исполнение получает `ALREADY_COMMITTED`. При провале сначала трассировать Operation Executor.
+1. **C-06 — same-PREPARED idempotency:** повторить двухсессионный probe на свежей восстановленной disposable workbook, установив код из source baseline `1d82d0564ec981c172bef3b6b9ed0fdf244c04a9` (последующие коммиты синхронизации — только документационные). Ожидание: один вызов handler, одна попытка, второе исполнение получает `ALREADY_COMMITTED`. При провале сначала трассировать Operation Executor.
 2. **Supply Correction — SC-01–SC-04:** после C-06 провести отдельную runtime-приёмку source audit, relation journal, candidate FIFO preview и staged correction operation; проверить восстановление после прерываний/частичных записей и финансовые результаты.
 3. Mutating SC-04/failure-injection тесты требуют отдельного явного разрешения и свежей проверенной disposable restore. Production не использовать.
 4. CI и изолированные Node/regression runners подтверждают source-level поведение, но не заменяют Apps Script/Sheets runtime evidence.
