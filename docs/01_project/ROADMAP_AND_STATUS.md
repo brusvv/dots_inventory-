@@ -1,16 +1,23 @@
-# Актуальное состояние проекта — 30.11.2026
+# Актуальное состояние проекта — 03.12.2026
 
-> Этот блок является единственной актуальной сводкой. Более ранние записи ниже — исторический журнал; их статусы и HEAD не должны переопределять этот блок.
+> Этот блок является актуальной сводкой именно для рабочей ветки ниже. Более ранние записи и аудиты сохранены как история; их даты, HEAD и статусы не должны переопределять текущий блок.
 
-## Git branch model — проверка 30.11.2026
+## Рабочая ветка и интеграционный статус — 03.12.2026
 
-- `dev` — текущая интеграционная ветка; snapshot HEAD на момент аудита: `79bb35067e6bfd839cd2a9c6d84606908c837259`.
-- `main` — Stable baseline; отстаёт от `dev` на 135 коммитов. Это не разрешение на массовый merge.
-- `feature/github-preview-releases` — устаревший branch pointer, не постоянная Preview-ветка. Preview — канал публикации аннотированного тега.
-- Интегрированный Preview-кандидат следует создавать как `release/<version>` от актуального `dev`; Stable tag допускается только на коммите, достижимом из `main`.
-- Ветки `feature/order-product-lifecycle-compare-preview` и `feature/supply-correction-fifo-replay` содержат diverged supply-correction реализацию, отсутствующую в `dev`; не переносить целиком, провести отдельный file/behavior audit.
-- `main` и `dev` на момент аудита не защищены branch protection. Рекомендации и точные SHA: [Branch topology audit](../06_history/audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md).
+- **Рабочая ветка:** `feature/supply-correction-dev-port`.
+- **Текущий HEAD на момент синхронизации:** `1d82d0564ec981c172bef3b6b9ed0fdf244c04a9` (документационное обновление; родитель — `de871279c3ed51060ffd0544c624f3b66c431235`).
+- Эта ветка является текущей рабочей основой для C-06 и runtime-приёмки Supply Correction. Это не означает, что она слита в `dev` или готова к релизу.
+- В последнем зафиксированном сравнении интеграционная ветка `dev` была на `12016de2f07441b12ce06df4fc88e1512602e92e`, а `main` — на `5db36940454b7eb33e120c7d55b3d5c2ee266f2e`. Эти SHA — снимок аудита, а не обещание, что refs не изменились после него.
+- PR #17 (`feature/supply-correction-dev-port` → `dev`) в последнем зафиксированном аудите оставался OPEN / DRAFT и не был признан готовым к merge. Не выполнять merge, release, deployment или production update без отдельного решения и прохождения runtime gates.
+- Выборочное сохранение C-06 probe выполнено через PR #19; merge commit: `527faa987d38edd3a8741165721a0427b5744624`. Полное слияние diverged preview-ветки не выполнялось.
 
+## Текущая очередь runtime-приёмки
+
+1. **C-06 — same-PREPARED idempotency:** повторить двухсессионный probe на свежей восстановленной disposable workbook, установив код из точного ref `feature/supply-correction-dev-port` / HEAD `1d82d0564ec981c172bef3b6b9ed0fdf244c04a9`. Ожидание: один вызов handler, одна попытка, второе исполнение получает `ALREADY_COMMITTED`. При провале сначала трассировать Operation Executor.
+2. **Supply Correction — SC-01–SC-04:** после C-06 провести отдельную runtime-приёмку source audit, relation journal, candidate FIFO preview и staged correction operation; проверить восстановление после прерываний/частичных записей и финансовые результаты.
+3. Mutating SC-04/failure-injection тесты требуют отдельного явного разрешения и свежей проверенной disposable restore. Production не использовать.
+4. CI и изолированные Node/regression runners подтверждают source-level поведение, но не заменяют Apps Script/Sheets runtime evidence.
+5. **N-02 fault injection остаётся отложенным** и не возвращается в текущую очередь без отдельного решения владельца.
 
 ## C-06 — same-PREPARED operation idempotency
 
