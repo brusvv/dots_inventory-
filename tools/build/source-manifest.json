@@ -229,7 +229,8 @@
   "exclusions": {
     "testFilePattern": "(?:Tests|Test)\\.gs$",
     "runtimeProbeFiles": [
-      "src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs"
+      "src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs",
+      "src/apps_script/61_DI3_SupplyCorrectionRuntimeProbe.gs"
     ],
     "runtimeProbeRoots": [
       "runtime/probes"
