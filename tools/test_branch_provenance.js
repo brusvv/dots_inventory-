@@ -3,6 +3,7 @@
 
 const assert = require("node:assert/strict");
 const { validate } = require("./validate_branch_provenance");
+const { parseArgs, buildEntry } = require("./create_branch");
 
 const branch = "feature/example-task";
 const sha = "a".repeat(40);
@@ -72,5 +73,16 @@ test("rejects NOT RECOVERED for an unregistered historical branch", () => {
   const legacy = "### `feature/unknown-old-branch`\n\n- Created at (UTC): `NOT RECOVERED`\n- Recovered base-lineage commit: `" + sha + "`";
   assert.throws(() => validate({ register: legacy, body: "", branch: "feature/unknown-old-branch", base: "dev" }), /allowlisted historical branches/);
 });
+test("parses the branch creation CLI and optional dependency", () => {
+  assert.deepEqual(parseArgs(["feature/example-task", "--base", "dev", "--task", "Task", "--depends-on", "feature/parent@" + sha]), {
+    branch: "feature/example-task", base: "dev", task: "Task", dependsOn: "feature/parent@" + sha
+  });
+});
+test("generates a complete register entry", () => {
+  const entry = buildEntry({ branch, base: "dev", sha, createdAt: created, task: purpose, dependsOn: null });
+  assert.match(entry, /Base commit: `[a-f0-9]{40}`/);
+  assert.match(entry, /Created at \(UTC\): `2026-12-03T02:00:00Z`/);
+  assert.match(entry, /Depends on: none/);
+});
 
-process.stdout.write("\\n" + passed + " branch provenance tests passed.\\n");
+process.stdout.write("\n" + passed + " branch provenance tests passed.\n");
