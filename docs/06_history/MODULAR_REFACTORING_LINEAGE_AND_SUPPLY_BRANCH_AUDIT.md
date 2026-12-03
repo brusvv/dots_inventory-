@@ -1,0 +1,107 @@
+# Modular refactoring lineage and supply-branch source audit
+
+Date: 2026-12-03  
+Repository: `brusvv/dots_inventory-`  
+Audit branch: `feature/apps-script-modular-architecture`  
+Compared branch: `feature/supply-correction-dev-port`  
+Modular HEAD at audit start: `ce671902241fe59d64e524f08ff27d6306b67baa`  
+Supply HEAD at audit start: `de871279c3ed51060ffd0544c624f3b66c431235`  
+Common ancestor: `bb89cf595e08be0744533e9c1a8d883d325f0370`  
+Status: source-level comparison completed for the files listed below; selective port and regression validation remain open. No source files were overwritten as part of this audit record.
+
+## 1. Audit rules
+
+- The supply branch is treated as a source of candidate later fixes, not as a branch to merge wholesale.
+- Compare function bodies and dependencies, not only file timestamps, line counts, or commit counts.
+- For files that were split, compare each extracted function against its original monolithic owner in the supply branch.
+- Do not copy a newer function until all referenced functions, constants, schema assumptions, tests, and operation contracts are checked.
+- Keep the original module boundaries in the modular branch. Port behavior into the current owner module; do not reintroduce old monolithic files.
+- Preserve both branch refs. No merge, branch deletion, production update, or live Apps Script operation is authorized by this audit.
+
+## 2. Branch topology
+
+Both branches share `bb89cf595e08be0744533e9c1a8d883d325f0370`. Current comparison reports:
+- modular branch: 514 commits ahead of supply branch and 62 behind;
+- supply branch: 62 commits ahead of modular branch and 514 behind.
+
+This does not prove that the modular branch was created from the current supply branch. It proves that the two lines share the same recorded base and have since diverged.
+
+## 3. Refactoring lineage — original file names and extracted functions
+
+The following mappings are confirmed by the A1 implementation record and extraction commits.
+
+| Refactoring stage | Original file in the flat source tree | Extracted module | Functions moved | Evidence |
+|---|---|---|---|---|
+| A1.1 | `00_DI3_AppConfig.gs` | `00_DI3_TimeZoneDiagnostics.gs` | `di3PreflightTimeZoneConfig_()`, `di3ShowTimeZoneConfiguration()` | [commit b1da79e](https://github.com/brusvv/dots_inventory-/commit/b1da79eb01ca4760394490a13f79b23a0459d50b) |
+| A1.2 | `07_DI3_StockCore.gs` | `00_DI3_DateCore.gs` | `di3ToDate_()`, `di3ToMillis_()` | [commit 554215f](https://github.com/brusvv/dots_inventory-/commit/554215f5370996b09ab8f8b1efbc68aca524200e) |
+| A1.3 | `30_DI3_MoneyCore.gs` | `30_DI3_MoneyMigration.gs` | `di3RunMoneyMinorUnitsMigration()` | [commit e179a8a](https://github.com/brusvv/dots_inventory-/commit/e179a8ad0a1347174ae71593e72c5aa153987a1d) |
+| A1.4a | `07_DI3_StockCore.gs` | `00_DI3_SchemaRegistry.gs` | `di3FindRowByFirstColumn_()`, `di3FindRowByColumnValue_()` | [commit deae91a](https://github.com/brusvv/dots_inventory-/commit/deae91a81d422714eb73ac4bd60538769b3d32d3) |
+| A1.4b | `07_DI3_StockCore.gs` | `00_DI3_OperationState.gs` | `di3BuildManualOperationPayloadHash_()`, `di3GetPendingStockOperations_()`, `di3AssertNoPendingStockOperations_()` | [commit 5ce0f60](https://github.com/brusvv/dots_inventory-/commit/5ce0f604e7f1689feca24cc558ea2f66613875d0) |
+| A1.4c | `07_DI3_StockCore.gs` | `24_DI3_IncrementalFifo.gs` | `di3UpdateFifoRunStatus_()` | [commit 2917466](https://github.com/brusvv/dots_inventory-/commit/2917466006372dd112af14e928ca5e7165d125c1) |
+
+The extraction rationale and implementation notes are preserved in [A1_BUILDER_IMPLEMENTATION.md](../research/A1_BUILDER_IMPLEMENTATION.md), sections A1.1–A1.4.
+
+## 4. Extracted-function comparison against the supply branch
+
+| Extracted module | Legacy source in supply branch | Result |
+|---|---|---|
+| `00_DI3_TimeZoneDiagnostics.gs` | `00_DI3_AppConfig.gs` | Both extracted function bodies match the legacy source exactly. |
+| `00_DI3_DateCore.gs` | `07_DI3_StockCore.gs` | Both extracted function bodies match the legacy source exactly. |
+| `30_DI3_MoneyMigration.gs` | `30_DI3_MoneyCore.gs` | Migration function body matches exactly. |
+| `00_DI3_OperationState.gs` | `07_DI3_StockCore.gs` | Hash and pending-operation assertion match; pending-operation mapper has a small body difference requiring review. |
+| `00_DI3_SchemaRegistry.gs` | `07_DI3_StockCore.gs` | The two generic row-lookup helpers remain in StockCore on the supply branch; compare against the extracted wrappers, not the same-named SchemaRegistry file. |
+| `24_DI3_IncrementalFifo.gs` | `07_DI3_StockCore.gs` | FIFO run-status persistence remains in StockCore on supply branch; the extracted implementation differs and needs a targeted review before any update. |
+
+No automatic replacement of extracted modules is justified by file age alone.
+
+## 5. Candidate changes in non-split application modules
+
+Function inventory was compared by name and normalized function-body text. A function listed as changed has different bodies between the current modular branch and supply branch. The list identifies review targets; it is not an approval to overwrite the complete file.
+
+| File | New functions present on supply branch | Existing functions with different bodies |
+|---|---|---|
+| `03_DI3_PackVariants.gs` | `di3GetOrCreatePackVariants_()` | None detected |
+| `11_DI3_SupplyDomain.gs` | `di3LoadSupplyFormLineSnapshot_()`, `di3BuildSupplyLoadedLineRows_()` | `di3GetProductFormOptionIndex_()`, `di3SetSupplySelectorValidation_()`, `di3SetSupplyDraftEditContext_()`, `di3SaveSupplyDraft()`, `di3GetSupplyFormLoadSummary_()`, `di3GetSupplyDraftSummary()`, `di3PreviewSupplyForm()`, `di3ResolveSupplyFormLines_()`, `di3RefreshSupplyFormValidations()`, `di3NewSupplyForm()`, `di3LoadSelectedSupplyDraft()`, `di3SupplyFormOnEdit()` |
+| `12_DI3_SupplyReceiving.gs` | `di3SupplyStatusHistoryEventMatches_()`, `di3ValidateSupplyReceiptLineIdentities_()` | `di3ApplyNextSupplyStageFromForm()`, `di3EnsureSupplyStatusHistory_()`, `di3AdvanceSupplyStatus()`, `di3BuildSupplyReceiptPayload_()`, `di3EnsureSupplyCostHistory_()`, `di3SetCurrentPackVariantsFromReceipt_()`, `di3CompleteSupplyReceipt_()`, `di3GetSelectedSupplyRegisterRow_()`, `di3TransitionSelectedSupply_()`, `di3CancelSupplyByNumber_()`, `di3GetSupplyRegisterEffectiveDates_()`, `di3RefreshSupplyRegister()`, `di3BuildRecoverPendingOperationsConfirmationText_()`, `di3RecoverAllPendingOperations()` |
+| `16_DI3_OrderWorkflow.gs` | `di3NormalizeOrderProjectionRow_()`, `di3AssertOrderProjectionRowsPersisted_()` | `di3RefreshAllOrderFifoSnapshots_()` |
+| `23_DI3_PeriodGuard.gs` | `di3GetPeriodCloseBlockingOperationTypes_()` | `di3AssertNoPendingOperationsBeforePeriodClose_()` |
+| `27_DI3_OperationExecutor.gs` | `di3NormalizeOperationJournalValue_()`, `di3AssertOperationJournalValues_()`, `di3ExecutePreparedOperationLocked_()`, `di3RecoverPreparedOperationsLocked_()` | `di3GetOperationHandlerRegistry_()`, `di3ReadVerifiedOperationPayload_()`, `di3RegisterPreparedOperation_()`, `di3StartOperationAttempt_()`, `di3FinishOperationAttempt_()`, `di3ResolveStaleOperationAttempts_()`, `di3ExecutePreparedOperation_()`, `di3RecoverPreparedOperations_()`, `di3RequeueQuarantinedOperation()` |
+| `36_DI3_SupplyFullEdit.gs` | `di3IsSupplyFullEditFinancialInputRange_()`, `intersects()`, `di3RefreshSupplyFullEditFinancialPreview_()`, `di3BuildSupplyFullEditItemProjectionPlan_()` | `di3BuildSupplyFullEditSnapshot_()`, `di3EnableFullSupplyEditMode()`, `di3EndFullSupplyEditMode()`, `di3BuildSupplyFullEditPlan_()`, `di3SaveFullSupplyEdit()`, `di3ApplySupplyDocumentEditOperation_()` |
+
+### Shared-core files with special handling
+
+| File | Finding | Required action |
+|---|---|---|
+| `00_DI3_SchemaRegistry.gs` | Supply branch has a newer/different `di3EnsureCoreFoundationSchemas_()`; modular branch has extracted row lookup helpers and a public `di3GetSpreadsheet()` facade absent on supply branch. | Port schema logic selectively while preserving extracted helpers and facade. |
+| `07_DI3_StockCore.gs` | Supply branch has six changed shared functions, but also contains helpers deliberately extracted into DateCore, OperationState, SchemaRegistry and IncrementalFifo. | Port only reviewed stock-domain function bodies; do not restore extracted helpers into StockCore. |
+| `24_DI3_IncrementalFifo.gs` | Supply branch has 17 changed shared function bodies and four new functions; one old helper moved out. It contains correction-aware replay/recovery and projection read-back verification. | Highest-priority targeted port. Trace Supply Correction dependencies and tests before importing. |
+| `30_DI3_MoneyCore.gs` / `30_DI3_MoneyMigration.gs` | The migration workflow body matches across branches; MoneyCore is otherwise split in the modular branch. | Preserve split; compare remaining money primitives/schema helpers separately. |
+
+## 6. Initial priority and safety classification
+
+1. **P0 — FIFO/replay integrity:** `24_DI3_IncrementalFifo.gs`; correction-aware replay input, replay recovery, projection read-back and event ordering. Requires Supply Correction dependencies and regression tests.
+2. **P1 — supply identity and receipt safety:** `11_DI3_SupplyDomain.gs`, `12_DI3_SupplyReceiving.gs`, `03_DI3_PackVariants.gs`; loaded-line snapshots, stable row identity, receipt-line validation, pack-variant projection.
+3. **P1 — operation journal/concurrency:** `27_DI3_OperationExecutor.gs`; locked execution/recovery and journal read-back validation.
+4. **P1 — full supply edit:** `36_DI3_SupplyFullEdit.gs`; financial preview, item projection plan and snapshot changes.
+5. **P2 — order/period guards:** `16_DI3_OrderWorkflow.gs`, `23_DI3_PeriodGuard.gs`.
+6. **P2 — stock and schema:** `07_DI3_StockCore.gs`, `00_DI3_SchemaRegistry.gs`; preserve module extraction boundaries.
+7. **P3 — associated regression tests:** `09_DI3_StockCoreTests.gs`, `13_DI3_CatalogAndSupplyTests.gs`, `14_DI3_SupplyReceivingTests.gs`, `18_DI3_OrderTests.gs`, `37_DI3_SupplyFullEditTests.gs`, `41_DI3_SystemSafetyUxTests.gs`, and the FIFO replay harness.
+
+## 7. Next audit/port gates
+
+- [ ] Inspect complete diffs for every changed shared function, not only the function inventory.
+- [ ] Trace new FIFO functions to Supply Correction modules, constants, operation handlers, schemas and test fixtures.
+- [ ] Determine whether Supply Correction's new modules 48–61 are required dependencies or can be ported in a later isolated stage.
+- [ ] Inspect tests added on supply branch and adapt them to the modular test loaders.
+- [ ] Port non-split changes function-by-function, retaining extracted module boundaries.
+- [ ] Port split-module behavior only after comparing each legacy function with its extracted owner.
+- [ ] Update source manifest and relevant test loaders if modules are added.
+- [ ] Run targeted tests, full CI, and bundle/package checks on the exact final commit.
+- [ ] Keep disposable Apps Script runtime acceptance separate from Node/CI acceptance.
+
+## 8. Evidence limitations
+
+- The branch compare endpoint supplies per-file status and line counts; function-level inventory was generated by parsing function declarations and extracting brace-delimited bodies. This detects body differences but does not prove semantic equivalence or resolve dynamic dispatch/property calls.
+- Tests and runtime probes are separate from production source. Their passing state must be verified at the exact target commit after each port.
+- The supply branch is a candidate reference. A newer function can rely on newer schemas, operation contracts or modules absent from the modular branch.
+- No live Google Sheets/Apps Script/Drive runtime acceptance is claimed by this report.
