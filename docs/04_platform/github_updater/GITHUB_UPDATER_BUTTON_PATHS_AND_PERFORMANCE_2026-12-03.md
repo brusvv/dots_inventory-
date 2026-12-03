@@ -347,3 +347,14 @@ Installer stage 3,545 с; сканирование 26 файлов — 480 мс,
 Прежде чем менять batch size, нужно проверить все вызовы helper и второй pinned-source fetch path в Preview, чтобы не оптимизировать только один из двух транспортов. Текущий runtime baseline не позволяет заключить, что 25 — оптимальное значение: на замерах длительность скачивания сильно менялась, а размер пакета не варьировался.
 
 **Следующий технический шаг:** вынести единый ограниченный batch-size параметр в config и обеспечить одинаковое применение к обоим transport paths, но сначала добавить unit tests на границы, количество пакетов, порядок ответов, неполные ответы и fallback. Значение по умолчанию оставить 25 до получения benchmark.
+
+
+### 10.1. Уточнение двух batch transports
+
+Проверка Preview-кода подтвердила, что это не один и тот же helper:
+- branch manifest path использует `di3FetchGitHubRawBatch_` из `43_DI3_GitHubDeploymentManager.gs`, где `batchSize=25`;
+- fallback pinned release path использует `di3FetchPinnedGitHubSources_` из `44_DI3_GitHubInstallPreview.gs`, где `options.batchSize` ограничен 1..25 и по умолчанию равен 20.
+
+Измеренные запуски пользователя шли через branch manifest reuse, поэтому их 25/25/8 и 25-based timings относятся к первому helper. Значение 20 относится к альтернативному pinned release path и не объясняет эти логи.
+
+При унификации нельзя менять семантику второго helper: raw URL allowlist, `followRedirects:false`, соответствие response ↔ manifest entry, HTTP 200, byte size и SHA-256 должны сохраниться. У первого helper также должны сохраниться полные проверки ответа и порядок соответствия запросов.
