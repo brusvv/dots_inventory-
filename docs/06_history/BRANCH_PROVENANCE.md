@@ -83,5 +83,5 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Purpose: Isolate the GitHub updater folder/menu reorganization, token settings and diagnostics work.
 - Depends on: No separate unmerged dependency branch is established by the available evidence.
 - Intended PR target (base): `feature/apps-script-modular-architecture`
-- PR: Not opened.
+- PR: https://github.com/brusvv/dots_inventory-/pull/20 (merged into `feature/apps-script-modular-architecture`).
 - Notes: The current task branch is 16 commits ahead of `feature/apps-script-modular-architecture` and 0 behind it. The common-ancestor SHA is strong graph evidence for the base lineage, but it is not proof of the exact branch-creation event or timestamp. Do not treat it as an independently verified creation record.
