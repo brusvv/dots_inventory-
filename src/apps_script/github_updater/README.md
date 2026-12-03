@@ -89,7 +89,9 @@
 
 ## Тестовые и временные файлы
 
-Не помещай временные acceptance probes в `modules[]` и не считай их production-модулями. Если fixture временно хранится под `src/apps_script/`, его путь должен быть явно указан в `exclusions.runtimeProbeFiles` в source manifest; lifecycle, назначение и условия запуска фиксируются в `docs/05_quality/TEST_LIFECYCLE_AND_STATUS.md` или в runtime runbook. После завершения сценария оцени fixture отдельно: сохранить как актуальную приёмочную фикстуру, перенести в `runtime/probes/`, либо удалить вместе с исключением из manifest и всеми ссылками.\n\n## Как добавлять модуль в эту папку
+Не помещай временные acceptance probes в `modules[]` и не считай их production-модулями. Если fixture временно хранится под `src/apps_script/`, его путь должен быть явно указан в `exclusions.runtimeProbeFiles` в source manifest; lifecycle, назначение и условия запуска фиксируются в `docs/05_quality/TEST_LIFECYCLE_AND_STATUS.md` или в runtime runbook. После завершения сценария оцени fixture отдельно: сохранить как актуальную приёмочную фикстуру, перенести в `runtime/probes/`, либо удалить вместе с исключением из manifest и всеми ссылками.
+
+## Как добавлять модуль в эту папку
 
 1. Создай файл с уникальным basename.
 2. Определи его публичные функции и зависимости; не создавай циклическую зависимость между модулями.
