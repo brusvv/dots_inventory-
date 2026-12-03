@@ -8,8 +8,8 @@ Scope: SC-01 through SC-04 on a restored, disposable Apps Script + Google Sheets
 
 1. Create a new disposable copy from a verified backup. Do not use the original workbook.
 2. Confirm the spreadsheet ID is different from the working/production spreadsheet ID. Record the disposable ID in the test record only.
-3. Restore the exact source branch `feature/supply-correction-dev-port` at the exact commit under test. Do not combine source files from different commits.
-4. Confirm the complete Apps Script project source was copied, including Supply Correction modules `48–61`, the ported schema registry, operation executor and FIFO modules, plus all shared supply changes included in the tested commit. Run the source syntax/quality workflows for that exact commit.
+3. Restore the exact integration source at code/test commit `3f366cfdf9aa116fe514689a80d76ea8672484c1` from `feature/apps-script-modular-architecture`. Do not combine source files from different commits.
+4. Confirm production Supply Correction modules `48–60`, the schema registry, operation executor and FIFO modules are present. Copy `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs` separately as a test-only probe; it is excluded from the production source manifest. Run source syntax/quality workflows for the exact code/test commit.
 5. Record the workbook timezone, v4 schema headers, `fifo_state_version`, `fifo_ledger_sequence_cursor`, current maximum `ledger_sequence`, and current pending-operation/FIFO-run state.
 6. Verify there are no pending stock operations or unfinished FIFO runs. If there are, stop and resolve them using the existing recovery procedure before starting this test.
 7. Take a fresh backup of the disposable copy and verify its read-back. Preserve the pre-test backup and do not overwrite it during the test series.
@@ -214,3 +214,15 @@ Source commit: `ca85bfdddcdb2a22230c131df7b6a43ad64dbd5f`.
 - Package Dots Inventory v4 installation bundle (run 866): **PASS**.
 
 These are exact-head source/CI results only. They do not replace the disposable-workbook interruption and recovery tests in Sections 5–8.
+
+
+## 10. Current integration baseline — 2026-12-03
+
+- Integration branch: `feature/apps-script-modular-architecture`.
+- Code/test commit to restore for this acceptance: `3f366cfdf9aa116fe514689a80d76ea8672484c1`.
+- Current branch HEAD: `53062e63ad7719f53d040614f072360f4855a3fb`; the four commits after the code/test commit are documentation-only.
+- Exact code/test CI: [Quality Gates #1337](https://github.com/brusvv/dots_inventory-/actions/runs/47022850897), [Release Pipeline #1540](https://github.com/brusvv/dots_inventory-/actions/runs/47022850755), [Package #1455](https://github.com/brusvv/dots_inventory-/actions/runs/47022850729) — PASS.
+- Supply Correction suites: **137/137 PASS**. This is source/CI evidence, not Apps Script/Sheets runtime acceptance.
+- Production modules: `src/apps_script/48–60`. Test-only preview probe: `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs`.
+
+The runbook remains **NOT RUN**. Do not execute the mutating correction API or failure-injection tests without a separate explicit approval and a fresh verified disposable restore.

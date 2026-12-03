@@ -1,7 +1,7 @@
 # SUPPLY_CORRECTION implementation specification
 
 Status: SC-01, SC-02, SC-03 and the source implementation of SC-04 are implemented and source-CI-covered. Bound-workbook runtime acceptance remains pending; no received supply has been corrected.
-Branch: `feature/order-product-lifecycle-compare-preview`
+Branch: `feature/apps-script-modular-architecture`
 Date: 2026-11-28
 
 ## 1. Purpose
@@ -461,3 +461,16 @@ Regression suite now has **13** pack-variant tests, including timestamp preserva
 If two different RECEIVED supplies for the same affected product have identical `received_at` and `created_at`, current pack-variant reconciliation now fails closed instead of choosing a variant by lexicographic supply ID. The resolver also validates line numbers for the latest candidate supply rows even when a supply contains only one line (a sort comparator alone cannot validate a singleton). Older supplies are not allowed to override a variant already selected from a newer receipt.
 
 Exact source commit `8feeb93980f92043004bd10e4f57e97898925b9a` passed: 69/69 syntax; snapshot audit 8/8; FIFO 46/46; order 22/22; supply/correction/lifecycle 162/162; catalog/order UX 14/14; system safety 39/39; warehouse 11/11; finance 4/4; Deployment Manager 57/57. [Quality gates 46101862857](https://github.com/brusvv/dots_inventory-/actions/runs/46101862857), [release pipeline 46101862869](https://github.com/brusvv/dots_inventory-/actions/runs/46101862869), and [package 46101862835](https://github.com/brusvv/dots_inventory-/actions/runs/46101862835) passed on the exact source commit.
+
+
+## Current integration evidence — 2026-12-03
+
+- Integration branch: `feature/apps-script-modular-architecture`.
+- Current branch HEAD: `53062e63ad7719f53d040614f072360f4855a3fb`.
+- Latest code/test HEAD: `3f366cfdf9aa116fe514689a80d76ea8672484c1`. The four commits from that code/test HEAD to the current branch HEAD are documentation-only; no source, test, or workflow files changed.
+- Exact code/test-head CI: [Apps Script Quality Gates #1337](https://github.com/brusvv/dots_inventory-/actions/runs/47022850897), [Release Pipeline #1540](https://github.com/brusvv/dots_inventory-/actions/runs/47022850755), and [installation bundle #1455](https://github.com/brusvv/dots_inventory-/actions/runs/47022850729) — all PASS.
+- Supply Correction runner: **137/137 PASS** (source audit 15, relations 16, FIFO preview 7, FIFO integration 32, execution core 47, pack variants 20). FIFO replay: **57/57 PASS**. System Safety: **42/42 PASS**.
+- Production Supply Correction modules are `src/apps_script/48–60`. The read-only runtime probe is `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs`; it is outside the production source manifest and must remain so.
+- These results establish source/CI acceptance only. Disposable-workbook runtime acceptance remains **NOT RUN**; no supply correction has been executed.
+
+The runtime safety gates remain unchanged: committed affected `ORDER_RETURN` operations block correction until runtime acceptance; a second correction of the same supply remains blocked until correction-chain hydration; C-06 same-PREPARED concurrency remains runtime-open; N-02 fault injection remains deferred.

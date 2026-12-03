@@ -1,7 +1,7 @@
 # Dots Inventory v4 — RC9 work plan and acceptance checklist
 
 Last updated: 2026-12-03  
-Working branch: `feature/github-updater-menu-folder`  
+Working branch: `feature/apps-script-modular-architecture`  
 Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274`
 
 > This is the execution checklist. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes.
@@ -77,7 +77,7 @@ Status: **SOURCE AUDIT COMPLETE; RUNTIME ACCEPTANCE OPEN**.
 - [ ] **UPD-05 (P2):** Runtime-test retention in a disposable Drive backup folder: keep_last, equal timestamps, corrupt/unknown metadata, manual and rollback protection, Drive trash errors. Do not change production retention or manually prune before acceptance.
 
 #Last updated: 2026-12-03  
-Working branch: `feature/github-updater-menu-folder`  
+Working branch: `feature/apps-script-modular-architecture`  
 Latest backup-retention command/test work: in progress; confirm CI against latest HEAD before runtime use.
 
 ## 1.7 Full spreadsheet backup retention — manual cleanup
@@ -401,7 +401,7 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 ## SUPPLY_CORRECTION — selective source transplant (2026-11-30)
 
 - [x] Keep the current lifecycle/Preview branch; do not create a new branch or merge the divergent PR #11 branch.
-- [x] Preserve module 47 (GitHub install lifecycle probe); place correction modules in 48–61.
+- [x] Preserve module 47 (GitHub install lifecycle probe); production Supply Correction modules are 48–60. Keep `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs` outside the production manifest.
 - [x] Port SC-01 source audit, SC-02 append-only relation journal, SC-03 candidate FIFO preview/effective stream, and SC-04 staged operation source.
 - [x] Add schema, operation-handler, pending-operation, FIFO replay and stock-view integration points.
 - [x] Add `SUPPLY_CORRECTION` to the confirmed batch recovery dispatch and expose its result separately; add a structural regression test.
@@ -428,6 +428,7 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Add FIFO replay event-persistence and target-projection guard regressions; FIFO replay runner passes 48/48 and supply-domain runner 186/186. All three workflows pass on exact source/test commit `53423656d8dc9ce8462296d9f98772ceafd66058`.
 - [x] Verify newly appended FifoAllocationRuns row by run_id and full-row fingerprint before replay archive/event staging; missing or duplicate run rows fail closed.
 - [x] Add FIFO run-record persistence regression; FIFO replay runner passes 49/49 and supply-domain runner 186/186. All three workflows pass on exact source/test commit `045aeb3697855ac493eb4c6f0d45daa355989cce`.
+- [x] Reconcile the integrated Supply Correction code/test HEAD `3f366cfdf9aa116fe514689a80d76ea8672484c1`: Apps Script Quality Gates [47022850897], Release Pipeline [47022850755] and installation package [47022850729] all PASS. Supply Correction runner 137/137; FIFO replay 57/57; System Safety 42/42. The current branch HEAD `53062e63ad7719f53d040614f072360f4855a3fb` is four documentation-only commits ahead; no source, test or workflow files changed.
 - [ ] On a disposable workbook, reconcile multi-line order COGS/profit after correction against the new active FIFO allocations and snapshot history.
 - [ ] On a disposable workbook, verify return-before-correction is blocked without side effects and correction-before-return creates the return using corrected active dispatch allocations.
 - [ ] Obtain a recorded green GitHub Actions run for the new supply-domain regression runner.
@@ -439,4 +440,4 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [ ] Complete SC-04 recovery/failure-point acceptance and financial/order reconciliation.
 - [ ] Add and runtime-accept a user-facing correction menu/dialog only after the source/runtime gates above.
 
-**Current gate:** source port, correction-aware F-06 recovery, retry-safe supply-register refresh, verified cost-history/relation append boundaries, FIFO run-record persistence, and replay event/target-projection commit checks are present. Full Apps Script quality gates, Release Pipeline and package build pass on exact source/test commit `045aeb3697855ac493eb4c6f0d45daa355989cce`; FIFO replay runner passes 49/49 and the supply-domain runner passes 186/186 across 11 suites. Disposable-workbook runtime acceptance, including actual partial range writes, F-06 interruption/recovery, register rewrite interruption and order-return temporal cases, remains open. The mutating API is not in the menu. No correction has been executed.
+**Current gate (reconciled 2026-12-03):** Supply Correction source implementation and regression suites are integrated in `feature/apps-script-modular-architecture`. The latest code/test HEAD is `3f366cfdf9aa116fe514689a80d76ea8672484c1`; all three workflows pass on that exact code/test HEAD (Quality Gates 47022850897, Release Pipeline 47022850755, Package 47022850729). Supply Correction runner: 137/137; FIFO replay: 57/57; System Safety: 42/42. The current branch HEAD is `53062e63ad7719f53d040614f072360f4855a3fb`, four commits ahead with documentation-only changes. Production correction modules are 48–60; module 61 is a read-only runtime probe under `runtime/probes/`, excluded from the production manifest. Disposable-workbook runtime acceptance remains NOT RUN: SC-01/SC-02/SC-03/SC-04 preview, failure/recovery, actual partial range writes, F-06 interruption/recovery, register rewrite interruption and order-return temporal cases remain open. The mutating API is not in the menu. No correction has been executed. Committed affected ORDER_RETURN remains blocked, repeated correction remains blocked pending chain hydration, C-06 same-PREPARED runtime remains open, and N-02 fault injection remains deferred.

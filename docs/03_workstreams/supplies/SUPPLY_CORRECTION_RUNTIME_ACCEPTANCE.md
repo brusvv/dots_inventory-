@@ -8,8 +8,8 @@ Scope: SC-01 through SC-04 on a restored, disposable Apps Script + Google Sheets
 
 1. Create a new disposable copy from a verified backup. Do not use the original workbook.
 2. Confirm the spreadsheet ID is different from the working/production spreadsheet ID. Record the disposable ID in the test record only.
-3. Restore the exact source branch `feature/order-product-lifecycle-compare-preview` at the commit under test. Do not combine source files from different commits.
-4. Confirm the complete Apps Script project source was copied, including modules `47–60`, schema registry, operation executor and FIFO modules. Run the source syntax/quality workflows for the exact commit.
+3. Restore the exact integration source at code/test commit `3f366cfdf9aa116fe514689a80d76ea8672484c1` from `feature/apps-script-modular-architecture`. Do not combine source files from different commits.
+4. Confirm production Supply Correction modules `48–60`, schema registry, operation executor and FIFO modules are present. Copy `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs` separately as a test-only probe; it is not a production module and must not enter the release bundle. Run the source syntax/quality workflows for the exact code/test commit.
 5. Record the workbook timezone, v4 schema headers, `fifo_state_version`, `fifo_ledger_sequence_cursor`, current maximum `ledger_sequence`, and current pending-operation/FIFO-run state.
 6. Verify there are no pending stock operations or unfinished FIFO runs. If there are, stop and resolve them using the existing recovery procedure before starting this test.
 7. Take a fresh backup of the disposable copy and verify its read-back. Preserve the pre-test backup and do not overwrite it during the test series.
@@ -190,3 +190,8 @@ For every test, record:
 SC-04 is accepted only when the read-only probe passes, all required failure/recovery cases pass, all financial/stock/order assertions pass, and the exact source head has green quality-gates, release-pipeline and package workflows.
 
 **No live supply correction, PR merge, deployment or release is authorized by this runbook.** Supply #17 remains unchanged until runtime acceptance is complete and the user separately approves the exact mutating request.
+
+
+## Current source baseline — 2026-12-03
+
+Use `feature/apps-script-modular-architecture` at code/test commit `3f366cfdf9aa116fe514689a80d76ea8672484c1` for the current disposable-workbook test baseline. The integration branch HEAD is `53062e63ad7719f53d040614f072360f4855a3fb`; the four commits after the code/test HEAD are documentation-only. Exact-head CI passed: [Quality Gates #1337](https://github.com/brusvv/dots_inventory-/actions/runs/47022850897), [Release Pipeline #1540](https://github.com/brusvv/dots_inventory-/actions/runs/47022850755), [Package #1455](https://github.com/brusvv/dots_inventory-/actions/runs/47022850729). The Supply Correction runner passed 137/137. This does not change the runbook status: runtime acceptance is **NOT RUN**.

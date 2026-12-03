@@ -1,6 +1,18 @@
 # Актуальное состояние проекта — 03.12.2026
 
-> Эта запись дополняет общую сводку ниже и фиксирует последние результаты GitHub Updater / Backup. Исторические статусы ниже не переопределяют новые runtime-данные.
+> Эта запись дополняет общую сводку ниже и фиксирует последние результаты GitHub Updater / Backup и Supply Correction. Исторические статусы ниже не переопределяют новые runtime-данные.
+
+## Supply Correction — integration audit 03.12.2026
+
+- Рабочая ветка: `feature/apps-script-modular-architecture`; live HEAD: `53062e63ad7719f53d040614f072360f4855a3fb`.
+- Последний code/test HEAD: `3f366cfdf9aa116fe514689a80d76ea8672484c1`. Четыре последующих коммита до текущего HEAD изменяют только документацию; исходники, тесты и workflow не менялись.
+- Все три workflow на code/test HEAD прошли: [Apps Script Quality Gates #1337](https://github.com/brusvv/dots_inventory-/actions/runs/47022850897), [Release Pipeline #1540](https://github.com/brusvv/dots_inventory-/actions/runs/47022850755), [installation bundle #1455](https://github.com/brusvv/dots_inventory-/actions/runs/47022850729).
+- Supply Correction: **137/137 PASS**; FIFO replay: **57/57 PASS**; System Safety: **42/42 PASS**. Это source/CI evidence, не runtime acceptance.
+- Production modules: `src/apps_script/48–60`. Read-only runtime probe: `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs`; probe исключён из production bundle.
+- **Runtime status: NOT RUN.** Не выполнять `di3CorrectReceivedSupply()` или fault-injection без отдельного согласования, disposable workbook и проверенного backup.
+- Защитные ограничения: committed `ORDER_RETURN` по затрагиваемой партии блокирует коррекцию до runtime acceptance; повторная коррекция одной поставки заблокирована до correction-chain hydration; C-06 same-PREPARED требует отдельного двухсессионного runtime теста; N-02 остаётся отложенным по решению пользователя.
+- `dev` и `main` не изменялись. Обновление документации не означает разрешение на merge, release или deployment.
+
 
 ## Интеграция updater/menu branch — результат
 

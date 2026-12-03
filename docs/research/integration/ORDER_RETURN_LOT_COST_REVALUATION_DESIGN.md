@@ -1,7 +1,7 @@
 # ORDER_RETURN lot-cost revaluation — source design
 
 Status: **SOURCE IMPLEMENTED — RUNTIME GATED**  
-Branch: `feature/supply-correction-dev-port`  
+Branch: `feature/apps-script-modular-architecture`  
 Baseline reviewed: `7eb2d3b17cbfb8a206c4059ffeb9d965685ce17a`  
 Date: 2026-11-30
 
@@ -168,3 +168,8 @@ Focused isolated source harness results on this branch:
 - Supply-correction execution core: **29/29 PASS**.
 
 These were executed by compiling the fetched source modules in an isolated V8 harness with deterministic `Utilities` stubs. They are not the full repository Node runner, GitHub Actions, Google Apps Script runtime or disposable-workbook acceptance. Exact-head full CI and all runtime acceptance remain open.
+
+
+## Current integration gate — 2026-12-03
+
+The design is integrated in `feature/apps-script-modular-architecture`. The two-pass ORDER_RETURN revaluation remains source-implemented and regression-tested, but the production guard in `58_DI3_SupplyCorrectionOperation.gs` still blocks correction when a committed return references an affected source lot. Do not remove that guard until the disposable-workbook runtime acceptance and financial/order reconciliation pass. Current source/test CI is green on `3f366cfdf9aa116fe514689a80d76ea8672484c1`; the working branch HEAD `53062e63ad7719f53d040614f072360f4855a3fb` differs only by documentation commits.
