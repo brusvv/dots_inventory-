@@ -91,7 +91,7 @@ test("spreadsheet backup retention trashes only verified backups for the current
       "di3PruneSpreadsheetBackups_({source_spreadsheet_id:'sheet-current',backup_folder_id:'folder-current'})",
       context
     );
-    assert.equal(result.status, "COMPLETED");
+    assert.equal(result.status, "COMPLETED", JSON.stringify(result.errors));
     assert.equal(result.eligible, 12);
     assert.equal(result.kept, 10);
     assert.equal(result.trashed, 2);
