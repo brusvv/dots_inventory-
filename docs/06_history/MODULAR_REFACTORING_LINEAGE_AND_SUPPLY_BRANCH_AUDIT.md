@@ -87,11 +87,11 @@ Function inventory was compared by name and normalized function-body text. A fun
 6. **P2 — stock and schema:** `07_DI3_StockCore.gs`, `00_DI3_SchemaRegistry.gs`; preserve module extraction boundaries.
 7. **P3 — associated regression tests:** `09_DI3_StockCoreTests.gs`, `13_DI3_CatalogAndSupplyTests.gs`, `14_DI3_SupplyReceivingTests.gs`, `18_DI3_OrderTests.gs`, `37_DI3_SupplyFullEditTests.gs`, `41_DI3_SystemSafetyUxTests.gs`, and the FIFO replay harness.
 
-## 7. Next audit/port gates
+## 7. Historical next audit/port gates (superseded by sections 14–15)
 
 - [ ] Inspect complete diffs for every changed shared function, not only the function inventory.
 - [ ] Trace new FIFO functions to Supply Correction modules, constants, operation handlers, schemas and test fixtures.
-- [ ] Determine whether Supply Correction's new modules 48–61 are required dependencies or can be ported in a later isolated stage.
+- [x] Historical question resolved in sections 14–15: Supply Correction application/test files are 48–60; read-only probe 61 is separate under `runtime/probes/` and is not an application module.
 - [ ] Inspect tests added on supply branch and adapt them to the modular test loaders.
 - [ ] Port non-split changes function-by-function, retaining extracted module boundaries.
 - [ ] Port split-module behavior only after comparing each legacy function with its extracted owner.
@@ -210,9 +210,9 @@ The first source-sync run exposed one stale structural assertion in `39_DI3_Supp
 - The corrected exact-head workflows for `a3ccace75578ab1a6313a3c8fb113ff70960ff5a` were queued/running at the time of this log update. Their final results must be checked before declaring this batch CI-green.
 - No Apps Script runtime acceptance has been performed.
 
-## 13. Remaining synchronization work
+## 13. Historical remaining synchronization work (superseded by sections 14–15)
 
-- [ ] Add and validate the Supply Correction implementation (modules 48–61) as a separate dependency-complete change set; only then register `SUPPLY_CORRECTION` in OperationExecutor and remove the current fail-closed limitation for received stock-sensitive edits.
+- [x] Historical gate resolved by section 15: the Supply Correction application/test files 48–60 were integrated; read-only probe 61 remains separate under `runtime/probes/`. Runtime acceptance and the production fail-closed guards remain open as recorded in the current workstream runbook.
 - [ ] Complete the correction-aware FIFO port in `24_DI3_IncrementalFifo.gs` together with its relations, replay inputs, valuation overlays, operation handlers and tests.
 - [ ] Compare and selectively port remaining shared changes in `07_DI3_StockCore.gs`, `00_DI3_SchemaRegistry.gs`, `16_DI3_OrderWorkflow.gs`, `23_DI3_PeriodGuard.gs`, and associated test suites.
 - [ ] Check the corrected exact-head CI result before proceeding to further source synchronization.
@@ -249,9 +249,9 @@ Test-only modules added but not included in the production manifest:
 - `57_DI3_SupplyCorrectionExecutionCoreTests.gs`
 - `60_DI3_SupplyCorrectionPackVariantTests.gs`
 
-Runtime probe `61_DI3_SupplyCorrectionRuntimeProbe.gs` was moved to `runtime/probes/` so it cannot be mistaken for an application source module or leak into the production bundle.
+Runtime probe `61_DI3_SupplyCorrectionRuntimeProbe.gs` is stored at `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs`; it is a separate read-only test artifact, not an application source module, and is excluded from the production source manifest and bundle.
 
-The production manifest now contains 51 application modules. The new correction runtime modules are listed explicitly; the runtime probe and all test modules remain outside the bundle.
+The production manifest contains 51 application modules in total. Of the Supply Correction files, only modules 48, 50, 52, 54, 56, 58 and 59 are production application modules; test modules 49, 51, 53, 55, 57 and 60, and read-only runtime probe 61, remain outside the bundle.
 
 Also synchronized:
 - `27_DI3_OperationExecutor.gs` — registered `SUPPLY_CORRECTION: di3ApplySupplyCorrectionOperation_` now that its handler is present.

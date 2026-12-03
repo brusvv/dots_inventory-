@@ -1,7 +1,7 @@
 # Apps Script module map and dependency architecture
 
 Date: 2026-11-30  
-Status: proposed target architecture; file assignments remain provisional and have been refined by the A0.0–A0.7 static audits. See [A0.7 layer boundary and cycle-break plan](../a0-audits/A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md) for observed mixed responsibilities and confirmed cycles.
+Status: proposed target architecture; file assignments remain provisional and have been refined by the A0.0–A0.7 static audits. The Supply Correction table in section 6 is a historical compare-preview reference, not a current production source inventory. See [A0.7 layer boundary and cycle-break plan](../a0-audits/A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md) for observed mixed responsibilities and confirmed cycles.
 
 ## 1. Architectural goal
 
@@ -226,7 +226,7 @@ Test-named files currently in Apps Script source must leave the production sourc
 
 `47_DI3_GitHubInstallLifecycleProbe.gs` is a runtime lifecycle probe, not ordinary production code. Keep runtime probes in a separate tree and require a disposable project/workbook for mutation-capable acceptance.
 
-## 6. Supply Correction reference modules
+## 6. Historical Supply Correction reference files
 
 The compare-preview branch includes these additional files, absent from the inspected `dev` tree:
 
@@ -245,7 +245,9 @@ The compare-preview branch includes these additional files, absent from the insp
 | `58_DI3_SupplyCorrectionOperation.gs` | `application/supply-correction/operations/` |
 | `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Application/read-model projection |
 | `60_DI3_SupplyCorrectionPackVariantTests.gs` | `tests/integration/catalog/` |
-| `61_DI3_SupplyCorrectionRuntimeProbe.gs` | `runtime/probes/` |
+| `61_DI3_SupplyCorrectionRuntimeProbe.gs` | `runtime/probes/` — read-only test probe only; not an application module and never part of the production bundle |
+
+**Current integrated branch classification (2026-12-03):** production Supply Correction application modules are numbered within `src/apps_script/48–60`; test-only files in that range are excluded from the production manifest. `61_DI3_SupplyCorrectionRuntimeProbe.gs` lives at `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs` and is a read-only test probe, not an application source module. It must not be copied into `src/apps_script/`, added to `tools/build/source-manifest.json`, or included in `DI3_Bundle.gs`.
 
 Correction must not become a second FIFO engine. The intended boundary is that correction produces a validated effective event view/overlay consumed by shared deterministic FIFO replay.
 

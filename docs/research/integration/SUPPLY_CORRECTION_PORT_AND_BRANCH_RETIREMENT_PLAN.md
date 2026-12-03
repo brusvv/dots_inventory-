@@ -119,11 +119,11 @@ The complete PR #11 changed-file list was retrieved from GitHub (71 paths). The 
 
 | Group | Count | Disposition |
 |---|---:|---|
-| Supply Correction source and tests (47–60) | 14 | Superseded by corresponding 48–61 modules in compare-preview; port the newer version, not the old files |
+| Supply Correction application/test modules (47–59) | 13 | Superseded by corresponding application/test modules 48–60 in compare-preview; port the newer versions, not the old files |
 | Shared inventory/supply/order modules and tests | 18 | Mixed: several useful supply improvements are unique to fifo-replay; reconcile individually |
 | Documentation | 7 | Keep the SC spec/runtime runbook from the updated branch; separately decide whether the supply audit reports are still current |
 | Legacy materials | 25 | Unrelated to SC; archive or explicitly mark obsolete before deleting the branch |
-| Runtime probe | 1 | Supply edit/cancel probe; compare against current runtime probe before deciding |
+| Runtime probe | 1 | Separate test artifact: old `60_DI3_SupplyCorrectionRuntimeProbe.gs` maps to `61_DI3_SupplyCorrectionRuntimeProbe.gs`; it is not an application module and must stay outside the production bundle |
 | Workflow files and .gitignore | 4 | Do not copy wholesale; current main workflows have moved on |
 | Test runners | 2 | Preserve relevant suites; run_supply_domain_tests.js is not present on main |
 | **Total** | **71** | |
@@ -147,7 +147,7 @@ The old branch modules map to the selected branch as follows:
 | 57_DI3_SupplyCorrectionOperation.gs | 58_DI3_SupplyCorrectionOperation.gs | Selected version adds returned-lot discovery/guards and persists revaluation proof in the correction payload |
 | 58_DI3_SupplyCorrectionPackVariantProjection.gs | 59_DI3_SupplyCorrectionPackVariantProjection.gs | Selected version is additive |
 | 59_DI3_SupplyCorrectionPackVariantTests.gs | 60_DI3_SupplyCorrectionPackVariantTests.gs | 19 → 20 tests; no old-only test names |
-| 60_DI3_SupplyCorrectionRuntimeProbe.gs | 61_DI3_SupplyCorrectionRuntimeProbe.gs | Exact same blob |
+| 60_DI3_SupplyCorrectionRuntimeProbe.gs | 61_DI3_SupplyCorrectionRuntimeProbe.gs | Exact same probe content; moved/kept as a test-only artifact under `runtime/probes/`, not part of the production application module set |
 
 No old-only test names were found in the four expanded SC test suites. The selected branch adds 46 tests across relation, FIFO integration, execution core and pack-variant coverage (1 + 19 + 25 + 1). The three exact-match test modules also remain present under the shifted module numbers.
 
@@ -157,7 +157,7 @@ The selected branch's documentation is more current than the old branch's: SUPPL
 
 ### 7.2 Critical target-base finding
 
-At the time of this audit, the following Supply Correction modules were not found on either main or dev: the selected branch's modules 48, 50, 52, 54, 56, 58, 59 and 61. The dedicated tools/run_supply_domain_tests.js runner is also absent from main.
+At the time of this historical audit, the following selected-branch application modules were not found on either main or dev: 48, 50, 52, 54, 56, 58 and 59. The selected branch's module 61 was the separate read-only runtime probe, not an application module. The dedicated `tools/run_supply_domain_tests.js` runner is also absent from main.
 
 PR #15 is merged into main, but its changed-file list contains 11 product/order lifecycle files and does not include the Supply Correction modules. Therefore PR #15's merge must not be treated as having merged the Supply Correction engine. The selected implementation remains feature-branch source that still needs a deliberate port to current dev.
 
@@ -213,7 +213,7 @@ Port branch created on 2026-11-30 from exact dev base `407eb91b6881767ae10be2a9d
 
 ### Ported from compare-preview
 
-- SC modules 48–61, including source audit, relations, FIFO preview/integration, execution core, operation handler, pack-variant projection, tests and read-only runtime probe.
+- SC application/test files 48–60, including source audit, relations, FIFO preview/integration, execution core, operation handler, pack-variant projection and tests. The read-only probe 61 is a separate artifact under `runtime/probes/`, not an application module.
 - Current SC implementation spec, runtime acceptance runbook and ORDER_RETURN lot-cost revaluation design.
 - Schema Registry 00, StockCore 07, SupplyReceiving 12, Incremental FIFO 24 and OperationExecutor 27, using the selected compare-preview versions.
 - StockCore regression suite 09 and system-safety regression suite 41, including correction-aware FIFO and recovery assertions.
@@ -305,7 +305,7 @@ There is a history nuance to preserve: the port plan records creation from dev a
 
 The 39 changed paths divide into:
 
-- **Supply Correction implementation:** modules 48–61 (14 files), including source audit, append-only relations, effective FIFO stream, replay/integration, execution/recovery, pack-variant projection, tests and read-only runtime probe.
+- **Supply Correction implementation and tests:** numbered files 48–60 (13 application/test files), including source audit, append-only relations, effective FIFO stream, replay/integration, execution/recovery, pack-variant projection and tests. The read-only probe 61 is a separate file under `runtime/probes/` and is excluded from the production bundle.
 - **Shared integration modules:** 00, 03, 07, 11, 12, 16, 23, 24, 27 and 36.
 - **Regression coverage:** 09, 13, 14, 18, 37, 39 and 41.
 - **Build/CI:** Quality Gates plus `run_supply_correction_tests.js` and `run_supply_domain_tests.js`.
@@ -386,7 +386,7 @@ The following current `dev` and port files are different blobs; their whole-file
 | `27_DI3_OperationExecutor.gs` | `b3165d3069b8a0f9dab9fe04384161f2e0406877` | `48b7f95f612276de79136053d21ecf6cbcf0f004` | Port adds correction handler registration and attempt/read-back/recovery logic; exact behavioral diff must be reviewed. |
 | `36_DI3_SupplyFullEdit.gs` | `c0ba0cc6370c9c00feeb689961493bf842209655` | `fc2f4cac4577012a1ce38260a6b6b3d35397de8f` | Port contains financial preview and batched item-projection protections; reconcile with current dev. |
 
-The file list is not exhaustive: the PR also adds modules 48–61, tests, probe artifacts, research documents and a quality-gates workflow change. Use PR #17's changed-file list as the authoritative feature-change inventory, but perform all code integration against the current dev blobs above.
+The file list is not exhaustive: the PR also adds Supply Correction application/test files 48–60, plus the separate read-only runtime probe 61 under `runtime/probes/`, research documents and a quality-gates workflow change. Use PR #17's changed-file list as the authoritative feature-change inventory, but perform all code integration against the current dev blobs above.
 
 ### 11.4 Operation executor and C-06
 
@@ -422,7 +422,7 @@ Recommended next engineering sequence:
 
 1. Keep PR #17 and all source refs unchanged.
 2. Build a clean integration branch from current `dev` for Supply Correction; do not make a normal 168-commit-behind feature branch merge the final dev history.
-3. Transplant the intended behavior in controlled units: schema and operation registration; correction relations and source modules 48–61; effective FIFO snapshot/overlay and watermark guard; supply receiving/domain/full-edit protections; tests and runner/manifest/workflow integration.
+3. Transplant the intended behavior in controlled units: schema and operation registration; correction application/test modules 48–60; the read-only probe 61 separately under `runtime/probes/` (never in the production manifest); effective FIFO snapshot/overlay and watermark guard; supply receiving/domain/full-edit protections; tests and runner/manifest/workflow integration.
 4. For each shared module, reconcile function-level behavior and preserve later dev changes. Do not replace whole files.
 5. Add source-level idempotency regression for the executor if it can be deterministic without emulating the Apps Script lock incorrectly; retain the genuine same-PREPARED two-session test as runtime-only evidence.
 6. Run syntax, all domain runners, quality gates, Release Pipeline and package build on the exact new integration HEAD.
@@ -431,3 +431,12 @@ Recommended next engineering sequence:
 9. Merge into `dev` only after these gates. Do not merge to `main`, publish Preview/Stable, deploy or touch production as part of this port.
 
 No repository code, refs, PR state, Apps Script project, workbook, schema, stock data or FIFO data was modified in this audit update.
+
+
+## Current integrated-branch module classification — 2026-12-03
+
+The historical branch comparisons above describe the source files as they existed during the 2026-11-30 port audit. They must not be read as saying that module 61 is a production module. On `feature/apps-script-modular-architecture`:
+
+- `src/apps_script/48–60` is the numbered Supply Correction application/test range. The application files are `48`, `50`, `52`, `54`, `56`, `58` and `59`; test-only files are `49`, `51`, `53`, `55`, `57` and `60`.
+- `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs` is a separate read-only test probe.
+- Module 61 is not in `src/apps_script/`, not in `tools/build/source-manifest.json`, and not in the production bundle. Do not count it among the production modules.

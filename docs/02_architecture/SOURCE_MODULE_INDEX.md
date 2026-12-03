@@ -57,9 +57,9 @@ The base `.gs` modules originated from the supplied `40.rar`; current source fac
 | `47_DI3_GitHubInstallLifecycleProbe.gs` | D-09 read-only runtime fixture: reports installed probe revision and Script ID for create/update/cancel acceptance |
 
 
-## Supply Correction feature branch — separate source line
+## Historical Supply Correction feature branch — separate source line
 
-The following modules were observed on `feature/supply-correction-fifo-replay` (tree checked separately). They are not in the `dev` source set and use module numbers that overlap with the GitHub updater fixture in `dev`.
+The following numbered files were observed on `feature/supply-correction-fifo-replay` (historical tree snapshot). They are not in the `dev` source set and use module numbers that overlap with the GitHub updater fixture in `dev`. The final row is a runtime probe artifact, not an application module; in the later compare-preview/integrated line it was moved to `runtime/probes/` under module number 61.
 
 | Module on feature branch | Role recorded in the earlier inventory |
 |---|---|
@@ -76,6 +76,20 @@ The following modules were observed on `feature/supply-correction-fifo-replay` (
 | `57_DI3_SupplyCorrectionOperation.gs` | Immutable `SUPPLY_CORRECTION` operation, preview, explicit mutating entry point and fail-closed ORDER_RETURN source-lot preflight. |
 | `58_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current PackVariants flags against latest received supply after correction. |
 | `59_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants correction projection tests. |
-| `60_DI3_SupplyCorrectionRuntimeProbe.gs` | All-sheet read-only preview runtime probe; does not commit corrections. |
+| `60_DI3_SupplyCorrectionRuntimeProbe.gs` | Historical read-only preview probe; not an application module. Later stored separately as `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs`, outside the production source set. |
 
 Additional local tools: `tools/run_core_domain_tests.js` runs the previously uninvoked pure suites in modules 05, 13, 14 and 37; `tools/run_fifo_replay_tests.js` runs Stock Core/FIFO tests; `tools/run_order_domain_tests.js` runs order-domain tests; `tools/run_historical_supply_tests.js` runs historical supply unit tests; `tools/run_historical_supply_batch_import_tests.js` validates the read-only staging fixture; `tools/run_supply_workspace_ux_tests.js`, `tools/run_catalog_order_ux_tests.js`, `tools/run_system_safety_ux_tests.js`, `tools/run_warehouse_dashboard_tests.js` and `tools/run_finance_schema_tests.js` run their corresponding source-level suites. Updater and release tests are maintained in their dedicated runners.
+
+
+## Current modular integration branch — 2026-12-03
+
+This section supersedes the older feature-branch numbering note above when working on `feature/apps-script-modular-architecture`. The older tables remain historical snapshots of `dev` and `feature/supply-correction-fifo-replay`; they are not the current production manifest.
+
+At code/test commit `3f366cfdf9aa116fe514689a80d76ea8672484c1` (current documentation HEAD `116cda595b907c00bf17b91e720ec0c1d4724ea1`), Supply Correction files are separated as follows:
+
+| Number range / file | Role | Production bundle |
+|---|---|---|
+| `src/apps_script/48–60` | Supply Correction implementation and its dedicated test modules | Only application modules listed in `tools/build/source-manifest.json`; test modules are excluded |
+| `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs` | Read-only disposable-workbook preview probe | **Excluded** |
+
+The seven Supply Correction application modules in the manifest are `48_DI3_SupplyCorrection.gs`, `50_DI3_SupplyCorrectionRelations.gs`, `52_DI3_SupplyCorrectionFifoPreview.gs`, `54_DI3_SupplyCorrectionFifoIntegration.gs`, `56_DI3_SupplyCorrectionExecutionCore.gs`, `58_DI3_SupplyCorrectionOperation.gs` and `59_DI3_SupplyCorrectionPackVariantProjection.gs`. The six test modules `49`, `51`, `53`, `55`, `57` and `60` are test-only and excluded from the production manifest. The probe numbered `61` is not an Apps Script application module: its path is under `runtime/probes/`, and it must remain outside the production source manifest and bundle.
