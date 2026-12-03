@@ -25,7 +25,11 @@ function di3GetBackupConfig_() {
     file_prefix: String(config.FILE_PREFIX || "DotsInventoryV3_BACKUP_"),
     verify_chunk_rows: Math.max(10, Math.min(500, Math.floor(Number(config.VERIFY_CHUNK_ROWS) || 100))),
     full_hash_max_cells_per_sheet: Math.max(1000, Math.floor(Number(config.FULL_HASH_MAX_CELLS_PER_SHEET) || 250000)),
-    full_hash_max_cells_total: Math.max(10000, Math.floor(Number(config.FULL_HASH_MAX_CELLS_TOTAL) || 750000))
+    full_hash_max_cells_total: Math.max(10000, Math.floor(Number(config.FULL_HASH_MAX_CELLS_TOTAL) || 750000)),
+    retention: {
+      enabled: !!(config.RETENTION && config.RETENTION.ENABLED),
+      keep_last: Math.max(1, Math.min(100, Math.floor(Number(config.RETENTION && config.RETENTION.KEEP_LAST) || 10)))
+    }
   };
 }
 
@@ -444,8 +448,24 @@ function di3CreateSpreadsheetBackupInternal_(reason) {
 
   PropertiesService.getScriptProperties().setProperty("DI3_LAST_BACKUP_FILE_ID", backupFile.getId());
   var resultTiming = Object.assign({}, manifest.timing, { total_ms: Date.now() - startedAtMs });
+  var retention = { status: "SKIPPED", enabled: false, kept: null, trashed: 0, protected: 0, errors: [] };
+  try {
+    retention = di3PruneSpreadsheetBackups_({
+      source_spreadsheet_id: spreadsheet.getId(),
+      backup_folder_id: folder.getId()
+    });
+    if (retention.errors && retention.errors.length) {
+      warnings.push("Очистка старых резервных копий выполнена с предупреждениями: " + retention.errors.join("; "));
+    }
+  } catch (retentionError) {
+    retention = { status: "ERROR", enabled: true, kept: null, trashed: 0, protected: 0,
+      errors: [retentionError.message || String(retentionError)] };
+    warnings.push("Не удалось выполнить очистку старых резервных копий: " + retention.errors[0]);
+  }
+
   return {
     status: "VERIFIED",
+    retention: retention,
     backup_file_id: backupFile.getId(),
     backup_file_name: backupFile.getName(),
     backup_url: backupFile.getUrl(),
@@ -513,6 +533,92 @@ function di3ListSpreadsheetBackups_(limit) {
   backups.sort(function (a, b) { return String(b.created_at_utc).localeCompare(String(a.created_at_utc)); });
   var max = Math.max(1, Math.min(100, Number(limit) || 20));
   return { status: "READY", folder_id: folder.getId(), folder_url: folder.getUrl(), backups: backups.slice(0, max), total: backups.length };
+}
+
+/**
+ * Keep only the newest verified full spreadsheet backups for this source workbook.
+ * Unknown, failed, legacy-without-manifest, and other-workbook files are protected.
+ * The JSON sidecar is trashed only when its ID is explicitly recorded in the
+ * verified backup manifest and its name matches the backup's expected sidecar.
+ */
+function di3PruneSpreadsheetBackups_(scope) {
+  var config = di3GetBackupConfig_();
+  var retention = config.retention || { enabled: false, keep_last: 10 };
+  if (!retention.enabled) {
+    return { status: "SKIPPED", enabled: false, kept: null, trashed: 0, protected: 0, errors: [] };
+  }
+  var keepLast = Math.max(1, Math.min(100, Math.floor(Number(retention.keep_last) || 10)));
+  var sourceId = String(scope && scope.source_spreadsheet_id || "");
+  var folderId = String(scope && scope.backup_folder_id || "");
+  if (!sourceId || !folderId) throw new Error("Для очистки backup не указан source spreadsheet или backup folder.");
+
+  var folder = di3GetBackupFolder_();
+  if (folder.getId() !== folderId) throw new Error("Папка резервных копий изменилась; очистка остановлена.");
+  var iterator = folder.getFiles();
+  var eligible = [];
+  var protectedCount = 0;
+  while (iterator.hasNext()) {
+    var file = iterator.next();
+    if (String(file.getName()).indexOf(config.file_prefix) !== 0 ||
+        String(file.getMimeType()) !== "application/vnd.google-apps.spreadsheet") continue;
+    var manifest = null;
+    try { manifest = di3ParseBackupManifestFromDescription_(file.getDescription()); }
+    catch (manifestError) { protectedCount++; continue; }
+    if (!manifest || ![1, 2].includes(Number(manifest.format_version)) ||
+        manifest.backup_kind !== "DI3_SPREADSHEET_FULL_COPY" ||
+        manifest.verification_status !== "VERIFIED" ||
+        manifest.backup_file_id !== file.getId() ||
+        manifest.source_spreadsheet_id !== sourceId ||
+        manifest.backup_folder_id !== folderId ||
+        !manifest.created_at_utc || !Number.isFinite(Date.parse(manifest.created_at_utc))) {
+      protectedCount++;
+      continue;
+    }
+    eligible.push({ file: file, manifest: manifest, created_at_utc: String(manifest.created_at_utc) });
+  }
+
+  eligible.sort(function (a, b) {
+    return b.created_at_utc.localeCompare(a.created_at_utc) ||
+      String(b.file.getId()).localeCompare(String(a.file.getId()));
+  });
+  var errors = [];
+  var trashed = 0;
+  var candidates = eligible.slice(keepLast);
+  candidates.forEach(function (item) {
+    try {
+      item.file.setTrashed(true);
+      trashed++;
+      var sidecarId = String(item.manifest.manifest_file_id || "");
+      if (sidecarId) {
+        try {
+          var sidecar = DriveApp.getFileById(sidecarId);
+          if (sidecar.getName() === item.file.getName() + ".manifest.json" &&
+              sidecar.getMimeType() === "application/json") {
+            sidecar.setTrashed(true);
+          } else {
+            errors.push("Sidecar не удалён из-за несовпадения имени или типа для backup " + item.file.getId());
+          }
+        } catch (sidecarError) {
+          errors.push("Не удалось обработать sidecar для backup " + item.file.getId() + ": " +
+            (sidecarError.message || String(sidecarError)));
+        }
+      }
+    } catch (trashError) {
+      errors.push("Не удалось отправить backup " + item.file.getId() + " в корзину: " +
+        (trashError.message || String(trashError)));
+    }
+  });
+  return {
+    status: errors.length ? "COMPLETED_WITH_WARNINGS" : "COMPLETED",
+    enabled: true,
+    keep_last: keepLast,
+    scanned: eligible.length + protectedCount,
+    eligible: eligible.length,
+    kept: Math.min(keepLast, eligible.length),
+    trashed: trashed,
+    protected: protectedCount,
+    errors: errors
+  };
 }
 
 function di3ShowSpreadsheetBackups() {
