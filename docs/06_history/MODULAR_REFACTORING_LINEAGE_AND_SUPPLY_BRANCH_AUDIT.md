@@ -226,3 +226,42 @@ Source blob: `3cb953dccbc7595a90241f3ec03a453794215f8e`.
 Modular commit: [061d16f](https://github.com/brusvv/dots_inventory-/commit/061d16fe9253596dd01c9fb1e4a86bc842d9c13a).
 
 CI for this exact commit is pending and must be checked before declaring this step accepted.
+
+
+## 15. Supply Correction and correction-aware FIFO port — 2026-12-03
+
+The dependency-complete Supply Correction source set was copied from `feature/supply-correction-dev-port` into the modular branch, retaining the module split:
+
+Production modules added to `tools/build/source-manifest.json`:
+- `48_DI3_SupplyCorrection.gs`
+- `50_DI3_SupplyCorrectionRelations.gs`
+- `52_DI3_SupplyCorrectionFifoPreview.gs`
+- `54_DI3_SupplyCorrectionFifoIntegration.gs`
+- `56_DI3_SupplyCorrectionExecutionCore.gs`
+- `58_DI3_SupplyCorrectionOperation.gs`
+- `59_DI3_SupplyCorrectionPackVariantProjection.gs`
+
+Test-only modules added but not included in the production manifest:
+- `49_DI3_SupplyCorrectionTests.gs`
+- `51_DI3_SupplyCorrectionRelationTests.gs`
+- `53_DI3_SupplyCorrectionFifoPreviewTests.gs`
+- `55_DI3_SupplyCorrectionFifoIntegrationTests.gs`
+- `57_DI3_SupplyCorrectionExecutionCoreTests.gs`
+- `60_DI3_SupplyCorrectionPackVariantTests.gs`
+
+Runtime probe `61_DI3_SupplyCorrectionRuntimeProbe.gs` was moved to `runtime/probes/` so it cannot be mistaken for an application source module or leak into the production bundle.
+
+The production manifest now contains 51 application modules. The new correction runtime modules are listed explicitly; the runtime probe and all test modules remain outside the bundle.
+
+Also synchronized:
+- `27_DI3_OperationExecutor.gs` — registered `SUPPLY_CORRECTION: di3ApplySupplyCorrectionOperation_` now that its handler is present.
+- `24_DI3_IncrementalFifo.gs` — complete correction-aware FIFO implementation, including source-order identity for replacement movements/lots, correction-aware replay fingerprints, full replay recovery inputs, projection read-back validation and safe projection replacement.
+- `tools/run_supply_correction_tests.js` — deterministic Node VM runner for six correction suites.
+- `.github/workflows/quality-gates.yml` — invokes the correction test runner.
+
+Source blob references:
+- runtime modules: 48 `fd554c3f54857bcc7ae5971acde1d7f4207cc865`; 50 `9442c712596221275051b4b28f04b1e74a8bfa81`; 52 `35d6734c544423c51e33c164c658c06b731e2dce`; 54 `187209b7d167234732fb55094eb889748dff9c9a`; 56 `043d1e7082e8c32c7290f35f7c4246da5c1c2cc8`; 58 `1199df748021bafc79ceda16acc37d598501abfe`; 59 `b7234be8acbb014dce67e3f626d4e587d4d3cf75`.
+- FIFO source blob: `27af5ef1a1e6419f67270a538ee3fdf1e3c03a4b`.
+- OperationExecutor source blob: `48b7f95f612276de79136053d21ecf6cbcf0f004`.
+
+CI note: an initial package attempt failed because the package workflow's timezone assertion did not find `APP_TIME_ZONE=Europe/Moscow` in its expected source location. This is separate from the correction module port and must be investigated; do not treat the package as accepted until a corrected exact-head package run succeeds. The quality-gates workflow was still running when this entry was written. No Google Sheets/Apps Script runtime acceptance has been performed.
