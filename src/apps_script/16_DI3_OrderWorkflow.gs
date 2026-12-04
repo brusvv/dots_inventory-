@@ -923,3 +923,18 @@ function di3GetOrderFinancialSummary(orderNumber) {
     profit_total: order.profit_total
   };
 }
+
+/**
+ * The FIFO engine emits a projection event without importing the order layer.
+ * Order snapshots are refreshed through this stable post-replay hook.
+ */
+if (typeof di3RegisterFifoReplayProjectionHook_ === "function") {
+  di3RegisterFifoReplayProjectionHook_("ORDER_FIFO_SNAPSHOTS", function (context) {
+    context = context || {};
+    return di3RefreshAllOrderFifoSnapshots_(
+      context.reason,
+      context.run_id,
+      context.product_ids || []
+    );
+  });
+}

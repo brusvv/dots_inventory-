@@ -1949,12 +1949,20 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
         }
       });
       if (stateRowsToWrite.length) di3UpsertFifoProductStateRows_(stateRowsToWrite);
-      if (runProductIds.length && typeof di3RefreshAllOrderFifoSnapshots_ === "function") {
-        di3RefreshAllOrderFifoSnapshots_(reason || "FIFO_RECALCULATION", run.run_id, runProductIds);
+      if (runProductIds.length && typeof di3RunFifoReplayProjectionHooks_ === "function") {
+        di3RunFifoReplayProjectionHooks_({
+          reason: reason || "FIFO_RECALCULATION",
+          run_id: run.run_id,
+          product_ids: runProductIds
+        });
       }
     }
-    if (isFullReplay && typeof di3RefreshAllOrderFifoSnapshots_ === "function") {
-      di3RefreshAllOrderFifoSnapshots_(reason || "FIFO_FULL_REBUILD", run.run_id, productIds);
+    if (isFullReplay && typeof di3RunFifoReplayProjectionHooks_ === "function") {
+      di3RunFifoReplayProjectionHooks_({
+        reason: reason || "FIFO_FULL_REBUILD",
+        run_id: run.run_id,
+        product_ids: productIds
+      });
     }
     if (fullReplayStateRows) di3UpsertFifoProductStateRows_(fullReplayStateRows);
     di3SetFifoLedgerSequenceCursor_(maxLedgerSequence);

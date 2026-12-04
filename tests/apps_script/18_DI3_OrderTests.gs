@@ -483,6 +483,29 @@ function di3RunOrderDomainUnitTests() {
     equal(source.indexOf("var valuation = di3GetProductFifoValuation(productId)", source.indexOf("Object.keys(quantitiesByProduct)")) === -1, true);
   });
 
+
+  test("order FIFO snapshots register through the decoupled replay projection hook", function () {
+    var hooks = DI3_FIFO_REPLAY_PROJECTION_HOOKS_;
+    var original = hooks.ORDER_FIFO_SNAPSHOTS;
+    equal(typeof original, "function");
+    var received = null;
+    try {
+      hooks.ORDER_FIFO_SNAPSHOTS = function (context) { received = context; };
+      var result = di3RunFifoReplayProjectionHooks_({
+        reason: "TEST_REPLAY",
+        run_id: "FIFO-TEST-1",
+        product_ids: ["P-1", "P-2"]
+      });
+      equal(result.executed, 1);
+      equal(result.hook_keys[0], "ORDER_FIFO_SNAPSHOTS");
+      equal(received.reason, "TEST_REPLAY");
+      equal(received.run_id, "FIFO-TEST-1");
+      equal(received.product_ids.join(","), "P-1,P-2");
+    } finally {
+      hooks.ORDER_FIFO_SNAPSHOTS = original;
+    }
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Order-domain tests failed: " + JSON.stringify(failures));
   return report;
