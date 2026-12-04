@@ -312,3 +312,11 @@ This is source/CI acceptance only. Disposable Apps Script runtime acceptance rem
 ## A1.10 — Relocate the D-09 installer lifecycle probe out of production source
 
 Date: 2026-12-04. The read-only D-09 GitHub install lifecycle fixture was moved from src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs to runtime/probes/installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs. The production source root now contains only the 51 manifest-declared application modules. tools/build/source-manifest.json keeps the runtimeProbeFiles policy field but its list is empty. The installation package copies the fixture into Runtime_Probes/Installer_Fixtures/ and avoids duplicating the installer-fixtures directory in the general runtime-probe copy. The dedicated package assertion still checks the final fixture path. Runtime probe source remains outside the production bundle and must not be uploaded to a normal Apps Script project.
+
+
+A1.10 exact-head verification:
+- Source relocation and manifest update commit: `e4d17eab8f2021d5c661438cb701d43349c30a44`. Release Pipeline run 47235797042, Apps Script Quality Gates run 47235796959 and GitHub Branch Selector run 47235796995 passed. The first package attempt failed in the new top-level probe-copy command because the shell `find -exec` terminator was escaped incorrectly.
+- Package command correction commit: `5e36dc7ef04ddaea41b6fe1bfc14d4dd047b3ed2`. Apps Script Quality Gates run 47235860326 and Installation Bundle run 47235860404 passed. The package log confirms the dedicated D-09 copy and artifact finalization.
+- Final source tree at the relocation commit: 51 production .gs files, 18 QA test modules, 13 runtime probes; source-manifest runtimeProbeFiles is empty. The D-09 fixture is outside production source and copied once to Runtime_Probes/Installer_Fixtures/.
+
+This is source/CI acceptance only. D-09 live installer lifecycle acceptance and all A1.8 disposable Apps Script runtime acceptance steps remain open.
