@@ -47,7 +47,7 @@ The builder fails closed if any integrity check fails or the configured byte bud
 - The explicit source manifest currently includes **52 production application modules**.
 - The QA suite contains **18 Apps Script test modules** under `tests/apps_script/`, outside the production source tree.
 - The D-09 updater lifecycle probe is stored under `runtime/probes/installer-fixtures/` and is packaged separately from the general runtime probes.
-- The explicit legacy order is retained because the function-call graph still contains two production strongly connected components.
+- The prior AST artifact reported two production strongly connected components. The A1.11 GitHub API Client extraction statically breaks the two-file updater cycle; the large domain SCC remains. Refresh the full AST artifact on the current 52-module HEAD before updating the authoritative SCC count.
 - The builder validates the two cross-file top-level initializer dependencies from A0.8 and rejects any unlisted/new initializer dependency.
 - It rejects syntax errors, duplicate top-level global names, source-set drift, missing files, test/probe inclusion, path traversal and initializer cycles/order violations. Both the candidate builder and release-manifest builder apply the same test-file exclusion pattern; the release-manifest contract test also validates the checked-in repository source tree.
 - It does not yet enforce strict function dependency layering or reorder functions topologically.
