@@ -118,29 +118,6 @@ function di3ReadFifoLedgerTail_(cursor, sequenceIndex) {
   return rows;
 }
 
-function di3FifoEventCompare_(a, b) {
-  var byEffective = di3ToMillis_(a.effective_at) - di3ToMillis_(b.effective_at);
-  if (byEffective) return byEffective;
-  var byRecorded = di3ToMillis_(a.recorded_at) - di3ToMillis_(b.recorded_at);
-  if (byRecorded) return byRecorded;
-  // A correction replacement inherits the original receipt's FIFO tie-break
-  // identity. Its new immutable movement_id must not move it across events
-  // sharing the exact same effective_at/recorded_at timestamps.
-  var aOrderId = String(a.fifo_order_movement_id || a.movement_id);
-  var bOrderId = String(b.fifo_order_movement_id || b.movement_id);
-  return aOrderId.localeCompare(bOrderId);
-}
-
-/** Keep same-time FIFO layers in their source receipt order after replacement. */
-function di3FifoLotCompare_(a, b) {
-  var byEffective = di3ToMillis_(a.effective_at) - di3ToMillis_(b.effective_at);
-  if (byEffective) return byEffective;
-  var byRecorded = di3ToMillis_(a.recorded_at) - di3ToMillis_(b.recorded_at);
-  if (byRecorded) return byRecorded;
-  var aOrderId = String(a.fifo_order_lot_id || a.lot_id);
-  var bOrderId = String(b.fifo_order_lot_id || b.lot_id);
-  return aOrderId.localeCompare(bOrderId);
-}
 
 function di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows) {
   var detailByMovement = {};
@@ -332,12 +309,7 @@ function di3AssertNoConflictingPendingFifoRuns_(reusableRunId) {
 }
 
 /** Stable SHA-256 fingerprint for replay inputs and projection snapshots. */
-function di3BuildFifoFingerprint_(value) {
-  if (typeof di3BuildManualOperationPayloadHash_ !== "function") {
-    throw new Error("FIFO fingerprint helper is unavailable; load StockCore before replay.");
-  }
-  return di3BuildManualOperationPayloadHash_(value);
-}
+
 
 /** Fingerprint immutable replay inputs; mutable StockLots.remaining_quantity is excluded. */
 function di3BuildFifoReplayInputFingerprint_(productId, ledgerRows, detailRows, lotRows) {

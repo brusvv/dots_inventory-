@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 52,
+  "expectedModuleCount": 53,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -47,6 +47,10 @@
     },
     {
       "path": "src/apps_script/04_DI3_Setup.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/06_DI3_FifoReplayCore.gs",
       "role": "application"
     },
     {
