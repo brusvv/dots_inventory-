@@ -13,13 +13,13 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 - [x] Move D-09 GitHub installer lifecycle probe to `runtime/probes/installer-fixtures/`; remove the source-root runtime-probe exclusion.
 - [x] Fix release manifest test-file filtering and add a real-tree release manifest build test (23/23).
 - [x] Extract shared GitHub API client and statically break the Branch Selector / Deployment Manager cycle; add public facade assertion.
-- [ ] Obtain fresh full CI and AST evidence on the current 52-module HEAD; the previous 51-module candidate artifact is superseded.
-- [ ] Refresh the A1.8 candidate identity from the new successful quality-gates artifact.
+- [x] Obtain fresh full CI and AST evidence for the 52-module production source on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4; current feature HEAD 9cb4a628f6d36df272fe0bde74f5725d4160c978 differs only by three documentation-only commits.
+- [x] Refresh the A1.8 candidate identity: 52 modules, 1,408,406 UTF-8 bytes, SHA-256 b8a6108cfc6daf216f634c2876140ca992de0c2b245294b346c038d7dc753db2; [Quality Gates run 47237581492](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492).
 - [ ] Complete disposable Apps Script runtime acceptance; no runtime project or workbook has been modified.
-- [ ] Break or explicitly disposition the remaining large domain dependency SCC.
+- [ ] Break or explicitly disposition the remaining 21-file domain dependency SCC. AST reports one production SCC; representative shortest cycle: 07_DI3_StockCore.gs → 24_DI3_IncrementalFifo.gs → 07_DI3_StockCore.gs.
 - [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
 
-Current source/CI evidence for the QA separation and D-09 relocation is recorded in the 2026-12-04 engineering history. A1.11 updater API Client extraction has only static boundary evidence pending fresh CI.
+Fresh CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed. AST reports zero parse errors, duplicate globals, unresolved callback references or top-level initializer SCCs. The production domain SCC remains open. Candidate and AST artifacts are attached to [Quality Gates run 47237581492](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492). Release Pipeline and installation package workflows also passed on current documentation HEAD. This is source/CI/AST evidence, not live Apps Script acceptance.
 
 ## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
 

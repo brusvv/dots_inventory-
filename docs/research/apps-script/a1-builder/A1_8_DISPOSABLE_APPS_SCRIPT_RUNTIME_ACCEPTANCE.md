@@ -6,11 +6,11 @@ Repository: `brusvv/dots_inventory-`
 Branch: `feature/apps-script-modular-architecture`  
 Status: **RUNBOOK PREPARED — RUNTIME ACCEPTANCE NOT PERFORMED**
 
-> **SUPERSEDED CANDIDATE:** The 51-module artifact below belongs to source/test HEAD 7b725725. A1.11 added the shared GitHub API Client and increased the production manifest to 52 modules. Do not import the old 51-module artifact for the current feature branch. Refresh this identity from a new successful quality-gates artifact before runtime acceptance.
+> **CURRENT CANDIDATE (CI/AST ACCEPTED; RUNTIME NOT ACCEPTED):** The 51-module artifact is superseded. The current 52-module candidate is tied to source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4. The live feature branch is now at 9cb4a628f6d36df272fe0bde74f5725d4160c978; a compare confirms the three commits after the source/test HEAD changed documentation only, with no source, test, probe, tooling or workflow changes. Use only the 52-module artifact identified below.
 
 ## Purpose
 
-The previously accepted 51-module candidate was built and checked by CI; the current 52-module candidate still requires a fresh quality-gates artifact, parsed by the repository's tooling, checked against source-map and hash invariants, and passed through the existing Node regression suites. It does not prove that Google Apps Script accepts the generated project content or that the merged application initializes and behaves correctly in the Apps Script runtime.
+The current 52-module candidate was built by the successful Apps Script Quality Gates run on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4. The run performed syntax validation, AST analysis, candidate integrity checks and the configured Node regression suites. The feature branch subsequently advanced to 9cb4a628f6d36df272fe0bde74f5725d4160c978 through three documentation-only commits. This CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
 
 This runbook defines the next isolated test. It is not authorization to update the working Apps Script project or production spreadsheet.
 
@@ -26,20 +26,27 @@ Do not use the working spreadsheet, its installed Apps Script project, productio
 
 ## Candidate artifact
 
-Use the **di3-apps-script-candidate** artifact from the exact accepted quality-gates run:
+Use the **di3-apps-script-candidate** artifact from the exact successful quality-gates run:
 
-- [Accepted quality-gates run — source/test HEAD 7b72572](https://github.com/brusvv/dots_inventory-/actions/runs/47234583165)
-- [Candidate bundle artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47234583165)
+- [Apps Script Quality Gates — source/test HEAD 86c6bf9](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492)
+- [Candidate bundle artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492/artifacts/15787799688)
+- [AST audit artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492/artifacts/15788303959)
+- [Release Pipeline checks on current documentation HEAD](https://github.com/brusvv/dots_inventory-/actions/runs/47237703028) — PASS
+- [Installation package on current documentation HEAD](https://github.com/brusvv/dots_inventory-/actions/runs/47237703020) — PASS
 
 Expected candidate identity:
 
-- Source/test commit: `7b7257251f4bf08f182e0c93da4e98b4dd91fc07`
-- Bundle: `DI3_Bundle.gs`
-- **51 production application modules**
-- **1,407,506 UTF-8 bytes**
-- SHA-256: `48a1735e9b18e9822f1b2148ac7b05ce12bd4a3d99d2286175122b100bc06752`
+- Source/test commit: 86c6bf988fae18ae7daaed809d65194751c6f3f4
+- Current feature branch HEAD: 9cb4a628f6d36df272fe0bde74f5725d4160c978 (three later commits are documentation-only)
+- Bundle: DI3_Bundle.gs
+- **52 production application modules**
+- **1,408,406 UTF-8 bytes**
+- SHA-256: b8a6108cfc6daf216f634c2876140ca992de0c2b245294b346c038d7dc753db2
 
-The exact quality-gates run also passed all source regression suites and generated the candidate artifact. The artifact is tied to the commit above; do not substitute a later branch HEAD or reuse the historical 40-module candidate hash. Before importing, verify the downloaded bundle's byte count and SHA-256 against this identity.
+The quality-gates run passed. Its AST summary reports 52 production files, 861 unique top-level symbols, 3,006 function-call edges, 1,861 cross-file call edges, zero duplicate globals, zero parse errors, zero unresolved callback references and zero top-level initializer SCCs. It reports **one production SCC containing 21 files**; the representative shortest cycle is 07_DI3_StockCore.gs → 24_DI3_IncrementalFifo.gs → 07_DI3_StockCore.gs. The two-file GitHub Updater cycle is no longer present. The large domain SCC remains an architecture task and must not be hidden by treating the successful build as proof of acyclic layering.
+
+Before importing, verify the downloaded bundle's byte count and SHA-256 against this identity. The artifact is tied to source/test commit 86c6bf9; do not substitute another branch HEAD or reuse the historical 40-/51-module candidate hashes.
+
 ## Project setup
 
 1. Open the copied spreadsheet and use **Extensions → Apps Script** to open its bound project.

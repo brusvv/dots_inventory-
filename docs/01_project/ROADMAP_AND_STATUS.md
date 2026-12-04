@@ -7,10 +7,11 @@
 - Current production source manifest contains **52 application modules**; the shared GitHub API Client is ordered before Branch Selector and Deployment Manager.
 - The previous two-file updater dependency cycle was statically broken: Branch Selector → API Client; Deployment Manager → API Client + Branch Selector; API Client → neither. No cross-module private helper calls remain among these modules.
 - All 18 Apps Script QA modules are under `tests/apps_script/`; 13 runtime probes are under `runtime/probes/`. The production source tree contains only the 52 manifest-declared application modules.
-- Release-manifest test-file exclusion is implemented and real-tree tested. The 51-module A1.8 artifact is superseded; a fresh 52-module quality-gates artifact is still required.
-- The A1.11 updater extraction has not yet received a fresh full CI/AST run. Do not treat the static dependency scan as CI acceptance.
-- The large domain dependency SCC remains an open architecture task. Disposable Apps Script runtime acceptance, D-09 live acceptance and all prior operational safety gates remain open.
-- The feature-to-dev audit remains a separate integration gate; no merge to `dev`, `main`, release or deployment was performed.
+- Release-manifest test-file exclusion is implemented and real-tree tested. The refreshed 52-module candidate was built by [Apps Script Quality Gates run 47237581492](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492) on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4: 52 modules, 1,408,406 UTF-8 bytes, SHA-256 b8a6108cfc6daf216f634c2876140ca992de0c2b245294b346c038d7dc753db2.
+- The current feature HEAD is 9cb4a628f6d36df272fe0bde74f5725d4160c978. The three commits after the CI source/test HEAD changed only documentation; no source, test, probe, tooling or workflow files changed. Release Pipeline and installation package workflows on current HEAD both pass.
+- Fresh AST evidence: 52 production files, 861 unique top-level symbols, 3,006 function-call edges, 1,861 cross-file call edges, zero duplicate globals, zero parse errors, zero unresolved callback references and zero top-level initializer SCCs. One production SCC of 21 files remains; its representative shortest cycle is 07_DI3_StockCore.gs → 24_DI3_IncrementalFifo.gs → 07_DI3_StockCore.gs. The previous two-file GitHub Updater cycle is absent.
+- The A1.11 updater extraction has now received full CI and AST evidence. The 21-file domain SCC remains an open architecture task; disposable Apps Script runtime acceptance, D-09 live acceptance and all prior operational safety gates remain open.
+- The feature-to-dev audit remains a separate integration gate; current comparison is 467 commits ahead and 9 behind dev. No merge to dev, main, release or deployment was performed.
 
 ## Supply Correction — module-boundary reconciliation (2026-12-03, latest documentation checkpoint)
 
