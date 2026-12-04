@@ -1,5 +1,5 @@
 name: Package Dots Inventory v4 installation bundle
-# Keep the production bundle (currently 57 modules) separate from QA tests and runtime probes.
+# Keep the production bundle separate from QA tests and runtime probes; verify its module count against both manifests.
 
 on:
   push:
@@ -21,6 +21,7 @@ on:
     branches:
       - dev
       - main
+      - "feature/**"
     paths:
       - "src/apps_script/**"
       - "tests/apps_script/**"
@@ -57,6 +58,11 @@ jobs:
         run: node tools/build_project_docs.js
       - name: Build production-only Apps Script candidate
         run: node tools/build/build_apps_script.js --manifest tools/build/source-manifest.json --out-dir dist/apps-script
+      - name: Verify production module count against source and bundle manifests
+        run: |
+          APP_MODULE_COUNT="$(node -e 'const fs=require("node:fs"); const source=JSON.parse(fs.readFileSync("tools/build/source-manifest.json","utf8")); const bundle=JSON.parse(fs.readFileSync("dist/apps-script/bundle-manifest.json","utf8")); const actual=source.modules.filter(module=>module.role==="application").length; if (!Number.isInteger(source.expectedModuleCount) || actual!==source.expectedModuleCount || bundle.moduleCount!==actual) { throw new Error("Production module count mismatch: manifest expected="+source.expectedModuleCount+", declared="+actual+", bundle="+bundle.moduleCount); } process.stdout.write(String(actual));')"
+          echo "APP_MODULE_COUNT=$APP_MODULE_COUNT" >> "$GITHUB_ENV"
+          echo "Verified production application modules: $APP_MODULE_COUNT"
       - name: Assemble installation bundle
         env:
           SOURCE_BRANCH: ${{ github.ref_name }}
@@ -84,7 +90,7 @@ jobs:
           DOTS INVENTORY v4 — ПАКЕТ КАНДИДАТА ИСХОДНИКОВ ДЛЯ УСТАНОВКИ
           
           Состав:
-          - Apps_Script/ — production-only candidate bundle: DI3_Bundle.gs, bundle-manifest.json и source-map.json. Собран из 57 application-модулей.
+          - Apps_Script/ — production-only candidate bundle: DI3_Bundle.gs, bundle-manifest.json и source-map.json. Собран из ${APP_MODULE_COUNT} application-модулей (значение сверено с source-manifest.json и bundle-manifest.json).
           - QA_Tools/Apps_Script_Tests/ — 19 Apps Script тестовых модулей. НЕ копировать в production Apps Script проект.
           - QA_Tools/ — локальные проверки, AST-аудит, builder и Node regression runners.
           - Runtime_Probes/ — runtime probes и отдельный D-09 Installer_Fixtures/ файл. НЕ копировать в production проект.
