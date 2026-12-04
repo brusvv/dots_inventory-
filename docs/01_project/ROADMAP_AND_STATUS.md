@@ -1,6 +1,16 @@
-# Актуальное состояние проекта — 03.12.2026
+# Актуальное состояние проекта — 04.12.2026
 
 > Эта запись дополняет общую сводку ниже и фиксирует последние результаты GitHub Updater / Backup и Supply Correction. Исторические статусы ниже не переопределяют новые runtime-данные.
+
+## Modular source architecture — 2026-12-04
+
+- Current production source manifest contains **52 application modules**; the shared GitHub API Client is ordered before Branch Selector and Deployment Manager.
+- The previous two-file updater dependency cycle was statically broken: Branch Selector → API Client; Deployment Manager → API Client + Branch Selector; API Client → neither. No cross-module private helper calls remain among these modules.
+- All 18 Apps Script QA modules are under `tests/apps_script/`; 13 runtime probes are under `runtime/probes/`. The production source tree contains only the 52 manifest-declared application modules.
+- Release-manifest test-file exclusion is implemented and real-tree tested. The 51-module A1.8 artifact is superseded; a fresh 52-module quality-gates artifact is still required.
+- The A1.11 updater extraction has not yet received a fresh full CI/AST run. Do not treat the static dependency scan as CI acceptance.
+- The large domain dependency SCC remains an open architecture task. Disposable Apps Script runtime acceptance, D-09 live acceptance and all prior operational safety gates remain open.
+- The feature-to-dev audit remains a separate integration gate; no merge to `dev`, `main`, release or deployment was performed.
 
 ## Supply Correction — module-boundary reconciliation (2026-12-03, latest documentation checkpoint)
 
