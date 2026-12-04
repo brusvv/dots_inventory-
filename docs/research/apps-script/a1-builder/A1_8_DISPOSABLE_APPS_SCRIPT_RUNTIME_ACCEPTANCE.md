@@ -6,9 +6,11 @@ Repository: `brusvv/dots_inventory-`
 Branch: `feature/apps-script-modular-architecture`  
 Status: **RUNBOOK PREPARED — RUNTIME ACCEPTANCE NOT PERFORMED**
 
+> **SUPERSEDED CANDIDATE:** The 51-module artifact below belongs to source/test HEAD 7b725725. A1.11 added the shared GitHub API Client and increased the production manifest to 52 modules. Do not import the old 51-module artifact for the current feature branch. Refresh this identity from a new successful quality-gates artifact before runtime acceptance.
+
 ## Purpose
 
-CI proves that the 51-module candidate can be built, parsed by the repository's tooling, checked against source-map and hash invariants, and passed through the existing Node regression suites. It does not prove that Google Apps Script accepts the generated project content or that the merged application initializes and behaves correctly in the Apps Script runtime.
+The previously accepted 51-module candidate was built and checked by CI; the current 52-module candidate still requires a fresh quality-gates artifact, parsed by the repository's tooling, checked against source-map and hash invariants, and passed through the existing Node regression suites. It does not prove that Google Apps Script accepts the generated project content or that the merged application initializes and behaves correctly in the Apps Script runtime.
 
 This runbook defines the next isolated test. It is not authorization to update the working Apps Script project or production spreadsheet.
 
