@@ -58,7 +58,8 @@ The `Branch provenance` GitHub Actions workflow checks the PR head's register en
 - Base commit: `<full-40-character-sha>`
 - Purpose: <task / issue / workstream>
 - Responsible owner: <person or accountable role>
-- Depends on: none | `branch-name` at `<full-sha>` — <reason>
+- Depends on: none | `branch-name` at `<full-sha>`
+- Notes: <dependency rationale, if applicable>
 - PR: <URL when opened>
 - Notes: <optional>
 ```
@@ -73,7 +74,7 @@ Branches that existed before this register was adopted are not assigned guessed 
 2. Capture its exact full SHA.
 3. Create the new branch from that exact SHA.
 4. Immediately append an entry here and include the same provenance in the PR description.
-5. If the branch is created from a dependency branch rather than `dev`, record both the actual base and the dependency rationale.
+5. If the branch is created from a dependency branch rather than `dev`, record the exact dependency SHA; put the reason for depending on that branch in the Purpose or Notes field. Keep the `Depends on` value in the exact `branch-name at full-sha` format accepted by the validator.
 
 ## Recovered legacy branch entry
 
