@@ -23,7 +23,7 @@
     },
     {
       "path": "src/apps_script/00_DI3_RuntimeServices.gs",
-      "role": "platform"
+      "role": "application"
     },
     {
       "path": "src/apps_script/00_DI3_SchemaDefinitions.gs",
