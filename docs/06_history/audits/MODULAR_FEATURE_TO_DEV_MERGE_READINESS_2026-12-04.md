@@ -224,3 +224,12 @@ All three workflows passed on exact source/test HEAD `1bf25e8eee853124a8a1b0b44c
 The D-09 updater lifecycle probe remains under `src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs`, excluded by explicit manifest path. Its relocation to `runtime/probes/` remains a separate follow-up. The 18 test files are no longer part of the production source root. No runtime acceptance, workbook mutation, merge, release or deployment was performed.
 
 This closes the planned QA-source separation task at source/CI level. It does not close the remaining branch-to-dev reconciliation or disposable Apps Script runtime acceptance gates.
+
+
+## 11. Follow-up — D-09 runtime probe moved out of production source (2026-12-04)
+
+Moved the D-09 GitHub install lifecycle fixture from `src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs` to `runtime/probes/installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs` in commit `e4d17eab8f2021d5c661438cb701d43349c30a44`. The production source root now contains exactly 51 .gs files, all declared in the production manifest. The 18 QA test modules remain under `tests/apps_script/`; runtime probe count is now 13. The manifest's `runtimeProbeFiles` list is empty; the exclusion mechanism remains available for future temporary legacy fixtures.
+
+The installation package copies D-09 once to `Runtime_Probes/Installer_Fixtures/` and copies the other runtime probe directories separately. Release Pipeline (run 47235797042), Apps Script Quality Gates (run 47235796959) and GitHub Branch Selector (run 47235796995) passed on the relocation commit. The first installation-package attempt exposed an incorrectly escaped `find -exec` terminator; the copy command was corrected to use `cp -t ... {} +` in commit `5e36dc7ef04ddaea41b6fe1bfc14d4dd047b3ed2`. On that exact correction commit, Apps Script Quality Gates run 47235860326 and Installation Bundle run 47235860404 passed. Package logs confirm D-09 was copied to the dedicated fixture folder and the ZIP artifact finalized.
+
+The source tree is now cleanly separated: 51 production modules, 18 QA modules and 13 runtime probes. This does not close live D-09 acceptance or A1.8 disposable Apps Script runtime acceptance. No workbook mutation, Apps Script project update, merge, release or deployment was performed.
