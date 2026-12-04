@@ -81,15 +81,55 @@ The following numbered files were observed on `feature/supply-correction-fifo-re
 Additional local tools: `tools/run_core_domain_tests.js` runs the previously uninvoked pure suites in modules 05, 13, 14 and 37; `tools/run_fifo_replay_tests.js` runs Stock Core/FIFO tests; `tools/run_order_domain_tests.js` runs order-domain tests; `tools/run_historical_supply_tests.js` runs historical supply unit tests; `tools/run_historical_supply_batch_import_tests.js` validates the read-only staging fixture; `tools/run_supply_workspace_ux_tests.js`, `tools/run_catalog_order_ux_tests.js`, `tools/run_system_safety_ux_tests.js`, `tools/run_warehouse_dashboard_tests.js` and `tools/run_finance_schema_tests.js` run their corresponding source-level suites. Updater and release tests are maintained in their dedicated runners.
 
 
-## Current modular integration branch — 2026-12-03
+## Current modular integration branch — 2026-12-04
 
-This section supersedes the older feature-branch numbering note above when working on `feature/apps-script-modular-architecture`. The older tables remain historical snapshots of `dev` and `feature/supply-correction-fifo-replay`; they are not the current production manifest.
+This section supersedes the older feature-branch numbering note above when working on feature/apps-script-modular-architecture. Earlier tables remain historical snapshots of dev and feature/supply-correction-fifo-replay.
 
-At code/test commit `3f366cfdf9aa116fe514689a80d76ea8672484c1` (current documentation HEAD `8c89e20da9f39b5aa749e4163e5f9fc073253be6`), Supply Correction files are separated as follows:
+### Production source
 
-| Number range / file | Role | Production bundle |
-|---|---|---|
-| `src/apps_script/48–60` | Supply Correction implementation and its dedicated test modules | Only application modules listed in `tools/build/source-manifest.json`; test modules are excluded |
-| `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs` | Read-only disposable-workbook preview probe | **Excluded** |
+The production manifest contains **51 application modules** under src/apps_script/. The exact ordered inventory is tools/build/source-manifest.json. The production source root must not contain QA test modules.
 
-The seven Supply Correction application modules in the manifest are `48_DI3_SupplyCorrection.gs`, `50_DI3_SupplyCorrectionRelations.gs`, `52_DI3_SupplyCorrectionFifoPreview.gs`, `54_DI3_SupplyCorrectionFifoIntegration.gs`, `56_DI3_SupplyCorrectionExecutionCore.gs`, `58_DI3_SupplyCorrectionOperation.gs` and `59_DI3_SupplyCorrectionPackVariantProjection.gs`. The six test modules `49`, `51`, `53`, `55`, `57` and `60` are test-only and excluded from the production manifest. The probe numbered `61` is not an Apps Script application module: its path is under `runtime/probes/`, and it must remain outside the production source manifest and bundle.
+The Supply Correction application modules are 48, 50, 52, 54, 56, 58 and 59. The six corresponding Supply Correction test modules are now under tests/apps_script/ and are not production modules.
+
+### QA test source
+
+All **18 Apps Script test modules** have been moved to tests/apps_script/:
+
+| Test module | Coverage |
+|---|---|
+| 05_DI3_CoreTests.gs | Core foundation |
+| 09_DI3_StockCoreTests.gs | Stock Core / FIFO |
+| 13_DI3_CatalogAndSupplyTests.gs | Catalog and supply domain |
+| 14_DI3_SupplyReceivingTests.gs | Supply receiving |
+| 18_DI3_OrderTests.gs | Order domain and returns |
+| 35_DI3_HistoricalSupplyTests.gs | Historical supply |
+| 37_DI3_SupplyFullEditTests.gs | Full supply edit |
+| 38_DI3_WarehouseDashboardTests.gs | Warehouse dashboard |
+| 39_DI3_SupplyWorkspaceUxTests.gs | Supply Workspace UX |
+| 40_DI3_CatalogOrderUxTests.gs | Catalog / Order UX |
+| 41_DI3_SystemSafetyUxTests.gs | System safety and operation guards |
+| 42_DI3_FinanceSchemaTests.gs | Finance schema mapping |
+| 49_DI3_SupplyCorrectionTests.gs | Supply Correction source audit |
+| 51_DI3_SupplyCorrectionRelationTests.gs | Supply Correction relation journal |
+| 53_DI3_SupplyCorrectionFifoPreviewTests.gs | Candidate FIFO preview |
+| 55_DI3_SupplyCorrectionFifoIntegrationTests.gs | Effective FIFO integration |
+| 57_DI3_SupplyCorrectionExecutionCoreTests.gs | Correction execution core |
+| 60_DI3_SupplyCorrectionPackVariantTests.gs | PackVariants projection |
+
+These files remain Apps Script-compatible test source for the Node VM harnesses. They are not listed in source-manifest.json, not loaded into the production candidate bundle, and not to be copied into a live Apps Script project.
+
+### Remaining runtime-probe boundary
+
+The D-09 GitHub install lifecycle fixture src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs remains a separately excluded runtime probe under src/apps_script/ for now. It is not a production module. Relocating this fixture to runtime/probes/ is a separate follow-up because the installation package and updater acceptance references currently expect its dedicated Installer_Fixtures placement.
+
+The Supply Correction read-only probe remains runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs. Other runtime probes remain under runtime/probes/ and are excluded from the production source manifest/bundle.
+
+### Build and runner contract
+
+- tools/build/source-manifest.json is the sole production module inventory; expectedModuleCount remains 51.
+- tools/check_syntax.sh checks production source, tests/apps_script/, runtime/probes/ and staging.
+- Full-tree Node runners load production source and QA test source as separate directories, then sort by basename to preserve the previous deterministic load order.
+- Explicit suite runners reference their test module from tests/apps_script/.
+- The installation ZIP stores the 18 test modules under QA_Tools/Apps_Script_Tests/; only the one-file candidate bundle goes under Apps_Script/.
+
+This is a source-tree separation and CI packaging change. It does not constitute live Apps Script runtime acceptance.

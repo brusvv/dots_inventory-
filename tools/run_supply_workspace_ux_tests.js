@@ -15,7 +15,7 @@ const files = [
   "src/apps_script/34_DI3_HistoricalSupply.gs",
   "src/apps_script/22_DI3_MenuAndFilterUtils.gs",
   "src/apps_script/24_DI3_IncrementalFifo.gs",
-  "src/apps_script/39_DI3_SupplyWorkspaceUxTests.gs"
+  "tests/apps_script/39_DI3_SupplyWorkspaceUxTests.gs"
 ];
 for (const file of files) {
   const source = fs.readFileSync(path.join(root, file), "utf8");

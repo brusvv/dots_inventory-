@@ -12,6 +12,7 @@ on:
       - "test/**"
     paths:
       - "src/apps_script/**"
+      - "tests/apps_script/**"
       - "runtime/probes/**"
       - "staging/historical-supply-batch-import/**"
       - "tools/tests/**"

@@ -10,6 +10,7 @@ on:
       - "hotfix/**"
     paths:
       - "src/apps_script/**"
+      - "tests/apps_script/**"
       - "runtime/probes/**"
       - "docs/**"
       - "README.md"
@@ -21,6 +22,7 @@ on:
       - main
     paths:
       - "src/apps_script/**"
+      - "tests/apps_script/**"
       - "runtime/probes/**"
       - "docs/**"
       - "README.md"
@@ -68,7 +70,7 @@ jobs:
           ROOT="DotsInventory_v4_install"
           mkdir -p "$ROOT/Apps_Script" "$ROOT/Runtime_Probes/Installer_Fixtures" "$ROOT/Project_Docs" "$ROOT/QA_Tools/Apps_Script_Tests"
           cp -R dist/apps-script/. "$ROOT/Apps_Script/"
-          find src/apps_script -type f \( -name '*Tests.gs' -o -name '*Test.gs' \) -exec cp {} "$ROOT/QA_Tools/Apps_Script_Tests/" \;
+          find tests/apps_script -type f \( -name '*Tests.gs' -o -name '*Test.gs' \) -exec cp {} "$ROOT/QA_Tools/Apps_Script_Tests/" \;
           cp src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs "$ROOT/Runtime_Probes/Installer_Fixtures/"
           cp -R runtime/probes/. "$ROOT/Runtime_Probes/"
           cp README.md "$ROOT/README_SOURCE.md"

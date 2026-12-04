@@ -24,10 +24,11 @@ const context = vm.createContext({
   }
 });
 const sourceDir = path.join(root, "src/apps_script");
-const files = fs.readdirSync(sourceDir)
-  .filter((name) => name.endsWith(".gs"))
-  .sort()
-  .map((name) => path.join(sourceDir, name));
+const testDir = path.join(root, "tests/apps_script");
+const files = [
+  ...fs.readdirSync(sourceDir).filter((name) => name.endsWith(".gs")).map((name) => path.join(sourceDir, name)),
+  ...fs.readdirSync(testDir).filter((name) => name.endsWith(".gs")).map((name) => path.join(testDir, name))
+].sort((left, right) => path.basename(left).localeCompare(path.basename(right)));
 for (const file of files) {
   vm.runInContext(fs.readFileSync(file, "utf8"), context, {
     filename: path.relative(root, file),

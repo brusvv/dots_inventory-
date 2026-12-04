@@ -9,7 +9,7 @@ for (const file of [
   "src/apps_script/00_DI3_SchemaRegistry.gs",
   "src/apps_script/00_DI3_OperationState.gs",
   "src/apps_script/31_DI3_FinanceDashboard.gs",
-  "src/apps_script/42_DI3_FinanceSchemaTests.gs"
+  "tests/apps_script/42_DI3_FinanceSchemaTests.gs"
 ]) {
   const source = fs.readFileSync(path.join(root, file), "utf8");
   vm.runInContext(source, context, { filename: file, timeout: 5000 });

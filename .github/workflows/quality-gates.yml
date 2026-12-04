@@ -6,6 +6,7 @@ on:
     branches: [dev, main, "feature/**", "fix/**", "release/**", "hotfix/**", "test/**"]
     paths:
       - "src/apps_script/**"
+      - "tests/apps_script/**"
       - "runtime/probes/**"
       - "staging/**"
       - "tools/**"

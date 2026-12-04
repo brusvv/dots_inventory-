@@ -7,10 +7,11 @@ const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const sourceDir = path.join(root, "src/apps_script");
-const files = fs.readdirSync(sourceDir)
-  .filter((name) => name.endsWith(".gs"))
-  .sort()
-  .map((name) => path.join(sourceDir, name));
+const testDir = path.join(root, "tests/apps_script");
+const files = [
+  ...fs.readdirSync(sourceDir).filter((name) => name.endsWith(".gs")).map((name) => path.join(sourceDir, name)),
+  ...fs.readdirSync(testDir).filter((name) => name.endsWith(".gs")).map((name) => path.join(testDir, name))
+].sort((left, right) => path.basename(left).localeCompare(path.basename(right)));
 
 // Load the complete Apps Script source set in one shared global context so
 // function-source assertions and pure date validation use the real modules.

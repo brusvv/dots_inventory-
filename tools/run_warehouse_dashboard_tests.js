@@ -10,7 +10,7 @@ const files = [
   path.join(root, 'src/apps_script/30_DI3_MoneyMigration.gs'),
   path.join(root, 'src/apps_script/07_DI3_StockCore.gs'),
   path.join(root, 'src/apps_script/19_DI3_WarehouseViews.gs'),
-  path.join(root, 'src/apps_script/38_DI3_WarehouseDashboardTests.gs')
+  path.join(root, 'tests/apps_script/38_DI3_WarehouseDashboardTests.gs')
 ];
 for (const file of files) {
   vm.runInThisContext(fs.readFileSync(file, 'utf8'), { filename: path.relative(root, file) });

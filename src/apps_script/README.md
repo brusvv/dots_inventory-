@@ -6,6 +6,7 @@
 
 - Файлы в корне src/apps_script/ — основные доменные модули, конфигурация, инфраструктура, интерфейсы и операции приложения.
 - [github_updater/README.md](github_updater/README.md) — отдельная подсистема GitHub Updater: состав модулей, связи, порядок работы, установка и правила изменения.
+- QA-only Apps Script tests are stored in [tests/apps_script/](../../tests/apps_script/), outside the production source root; their entry points are loaded only by Node test runners.
 - Этот README описывает структуру; он не является Apps Script-файлом и не загружается в проект.
 
 ## Единый список production-файлов
@@ -19,7 +20,7 @@
 - CI проверяет, что все .gs внутри src/apps_script/ учтены в source manifest. Исключения должны быть явно описаны в exclusions.
 - При упаковке вложенные .gs переносятся в плоский набор Apps_Script/ по basename. Поэтому одинаковые имена файлов в разных подпапках запрещены.
 
-README, тесты, документация и вспомогательные файлы не входят в modules[] и не устанавливаются в Apps Script.
+README, тесты из tests/apps_script/, документация и вспомогательные файлы не входят в modules[] и не устанавливаются в Apps Script.
 
 ## Обязательный стандарт модулей и функций
 
