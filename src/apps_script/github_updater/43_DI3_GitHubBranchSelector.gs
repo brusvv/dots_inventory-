@@ -2,21 +2,10 @@
  * GitHub Updater — branch selection and immutable branch manifest resolution.
  *
  * Owns selected branch/commit state, branch metadata, recursive tree preflight,
- * source integrity checks and branch compatibility classification.
+ * source integrity checks and branch compatibility classification. Shared API,
+ * version, hash and path-safety primitives live in 43_DI3_GitHubApiClient.gs.
  */
-function di3ValidateGitHubBranchName_(branch) {
-  var value = String(branch || "").trim();
-  var components = value.split("/");
-  if (!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(value) ||
-      value.indexOf("//") !== -1 || value.indexOf("..") !== -1 ||
-      value.indexOf("@{") !== -1 || value.charAt(value.length - 1) === "/" ||
-      components.some(function (part) {
-        return !part || part.charAt(0) === "." || part.charAt(part.length - 1) === "." || /\.lock$/i.test(part);
-      })) {
-    throw new Error("Недопустимое имя GitHub-ветки. Разрешены безопасные имена веток с буквами, цифрами, точками, дефисами и слешами.");
-  }
-  return value;
-}
+
 
 function di3GetSelectedGitHubBranchSelection_() {
   try {
@@ -90,25 +79,14 @@ function di3GitBlobSha1Hex_(source) {
   }).join("");
 }
 
-function di3EncodeGitHubSourcePath_(relativePath) {
-  return String(relativePath || "").split("/").map(function (segment) {
-    return encodeURIComponent(segment);
-  }).join("/");
-}
+
 
 function di3GetGitHubSourceBaseName_(sourcePath) {
   var parts = String(sourcePath || "").split("/");
   return parts[parts.length - 1] || "";
 }
 
-function di3IsSafeGitHubSourcePath_(sourcePath) {
-  var value = String(sourcePath || "");
-  if (!/^src\/apps_script\/(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.gs$/.test(value)) return false;
-  var relative = value.slice("src/apps_script/".length);
-  return relative.split("/").every(function (part) {
-    return Boolean(part) && part !== "." && part !== ".." && part.indexOf("..") === -1;
-  });
-}
+
 
 /**
  * Keep the fast update check aligned with the full manifest builder.
@@ -518,9 +496,9 @@ function di3GetGitHubBranchManifest(branch, pinnedCommit) {
  * download or SHA-256 manifest construction is needed for this read-only check.
  */
 
-function di3ValidateGitHubBranchName(branch) { return di3ValidateGitHubBranchName_(branch); }
-function di3EncodeGitHubSourcePath(path) { return di3EncodeGitHubSourcePath_(path); }
-function di3IsSafeGitHubSourcePath(path) { return di3IsSafeGitHubSourcePath_(path); }
+
+
+
 
 function di3BuildGitHubBranchTreeDiff(treeEntries, projectFiles) {
   if (!Array.isArray(treeEntries) || !Array.isArray(projectFiles)) {

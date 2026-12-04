@@ -8,6 +8,7 @@ const vm = require("node:vm");
 const crypto = require("node:crypto");
 
 const root = path.resolve(__dirname, "..");
+const apiClientSource = fs.readFileSync(path.join(root, "src/apps_script/github_updater/43_DI3_GitHubApiClient.gs"), "utf8");
 const source = fs.readFileSync(path.join(root, "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs"), "utf8");
 const branchSelectorSource = fs.readFileSync(path.join(root, "src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs"), "utf8");
 const context = vm.createContext({
@@ -23,6 +24,7 @@ const context = vm.createContext({
     newBlob: (value) => ({ getBytes: () => Array.from(Buffer.from(String(value), "utf8")).map((b) => b > 127 ? b - 256 : b) })
   }
 });
+vm.runInContext(apiClientSource, context, { filename: "43_DI3_GitHubApiClient.gs", timeout: 5000 });
 vm.runInContext(source, context, { filename: "43_DI3_GitHubDeploymentManager.gs", timeout: 5000 });
 vm.runInContext(branchSelectorSource, context, { filename: "43_DI3_GitHubBranchSelector.gs", timeout: 5000 });
 
