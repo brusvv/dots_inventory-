@@ -26,9 +26,10 @@ Dots Inventory is a Google Sheets + Google Apps Script application for product c
 
 Every new task branch must record the exact branch/tag and full commit SHA it was created from, plus its UTC creation time and purpose. This provenance is captured at branch creation—not reconstructed later from a moving branch pointer.
 
-- Follow [Branch workflow](docs/04_platform/GIT_BRANCH_WORKFLOW.md).
+- Follow [Branch workflow](docs/04_platform/GIT_BRANCH_WORKFLOW.md), including the rule to open a Draft PR after the first coherent commit is pushed so its target branch is visible early.
+- Create branches with `node tools/create_branch.js`; pass an explicit `--owner` and, for dependent work, a SHA-pinned `--depends-on` value.
 - Append each new branch to the [Branch provenance register](docs/06_history/BRANCH_PROVENANCE.md).
-- Include the same base ref and SHA in the pull request description.
+- Include the generated base ref, full SHA, UTC timestamp, purpose, responsible owner and dependency in the pull request description. A PR has one base branch; use separate PRs for separate targets.
 
 Existing branches are not assigned guessed origin data; unrecoverable history must be labelled explicitly.
 
