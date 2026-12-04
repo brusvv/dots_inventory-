@@ -6,11 +6,11 @@ Repository: `brusvv/dots_inventory-`
 Branch: `feature/apps-script-modular-architecture`  
 Status: **RUNBOOK PREPARED — RUNTIME ACCEPTANCE NOT PERFORMED**
 
-> **NO CURRENT CANDIDATE — 53-MODULE EXTRACTION PENDING CI:** The 52-module artifact described in the previous checkpoint is now superseded by the addition of 06_DI3_FifoReplayCore.gs. Do not import the 52-module artifact. Refresh the candidate identity only after a successful quality-gates run on the current 53-module source.
+> **NO CURRENT CANDIDATE — 54-MODULE EXTRACTIONS PENDING CI:** The 52-module artifact described in the previous checkpoint is now superseded by the additions of 06_DI3_FifoReplayCore.gs and 25_DI3_TriggerLifecycle.gs. Do not import the 52-module artifact. Refresh the candidate identity only after a successful quality-gates run on the current 54-module source.
 
 ## Purpose
 
-The last verified candidate contained 52 modules and passed CI/AST on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4. It was superseded when four shared FIFO replay/fingerprint functions were extracted into a new 53rd production module. The extraction is committed, but no fresh quality-gates run has yet validated it. This runbook must use only a newly built 53-module candidate after CI succeeds. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
+The last verified candidate contained 52 modules and passed CI/AST on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4. It was superseded when four shared FIFO replay/fingerprint functions were extracted into a new production module (53rd at that checkpoint). The extraction is committed, but no fresh quality-gates run has yet validated it. This runbook must use only a newly built 53-module candidate after CI succeeds. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
 
 This runbook defines the next isolated test. It is not authorization to update the working Apps Script project or production spreadsheet.
 
@@ -26,7 +26,7 @@ Do not use the working spreadsheet, its installed Apps Script project, productio
 
 ## Candidate artifact
 
-**Current status: no valid candidate artifact for the 53-module source.** The next quality-gates run must build and upload a new candidate and AST report. Do not import the historical 52-module artifact.
+**Current status: no valid candidate artifact for the 54-module source.** The next quality-gates run must build and upload a new candidate and AST report. Do not import the historical 52-module artifact.
 
 Last verified but now superseded candidate:
 
@@ -35,7 +35,7 @@ Last verified but now superseded candidate:
 - 52 production modules; 1,408,406 UTF-8 bytes
 - SHA-256: b8a6108cfc6daf216f634c2876140ca992de0c2b245294b346c038d7dc753db2
 
-The new source tree contains 53 production modules, including 06_DI3_FifoReplayCore.gs. The 53-module bundle size and SHA-256 are unknown until a new successful build. Do not guess or reuse the historical identity. Runtime acceptance remains NOT PERFORMED.
+The new source tree contains 54 production modules, including 06_DI3_FifoReplayCore.gs and 25_DI3_TriggerLifecycle.gs. The 54-module bundle size and SHA-256 are unknown until a new successful build. Do not guess or reuse the historical identity. Runtime acceptance remains NOT PERFORMED.
 
 ## Project setup
 
