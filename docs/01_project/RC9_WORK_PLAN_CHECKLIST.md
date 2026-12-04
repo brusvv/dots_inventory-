@@ -1,10 +1,25 @@
 # Dots Inventory v4 — RC9 work plan and acceptance checklist
 
-Last updated: 2026-12-03  
+Last updated: 2026-12-04  
 Working branch: `feature/apps-script-modular-architecture`  
 Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274`
 
 > This is the execution checklist. Mark an item `[x]` only when the stated evidence exists. `[ ]` means not done or not evidenced; `[~]` means partially completed; `[!]` means blocked/deferred. Source implementation, CI, and live Google Apps Script acceptance are separate evidence classes.
+
+## Modular source architecture — 2026-12-04
+
+- [x] Keep production source separate from QA and runtime probes: 52 production modules in `src/apps_script/`, 18 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
+- [x] Move all 18 Apps Script test modules outside the production source root; update runners, syntax checks, CI path filters and installation package.
+- [x] Move D-09 GitHub installer lifecycle probe to `runtime/probes/installer-fixtures/`; remove the source-root runtime-probe exclusion.
+- [x] Fix release manifest test-file filtering and add a real-tree release manifest build test (23/23).
+- [x] Extract shared GitHub API client and statically break the Branch Selector / Deployment Manager cycle; add public facade assertion.
+- [ ] Obtain fresh full CI and AST evidence on the current 52-module HEAD; the previous 51-module candidate artifact is superseded.
+- [ ] Refresh the A1.8 candidate identity from the new successful quality-gates artifact.
+- [ ] Complete disposable Apps Script runtime acceptance; no runtime project or workbook has been modified.
+- [ ] Break or explicitly disposition the remaining large domain dependency SCC.
+- [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
+
+Current source/CI evidence for the QA separation and D-09 relocation is recorded in the 2026-12-04 engineering history. A1.11 updater API Client extraction has only static boundary evidence pending fresh CI.
 
 ## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
 
