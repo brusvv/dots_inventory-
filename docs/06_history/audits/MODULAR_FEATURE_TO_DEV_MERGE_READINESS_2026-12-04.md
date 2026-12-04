@@ -233,3 +233,12 @@ Moved the D-09 GitHub install lifecycle fixture from `src/apps_script/47_DI3_Git
 The installation package copies D-09 once to `Runtime_Probes/Installer_Fixtures/` and copies the other runtime probe directories separately. Release Pipeline (run 47235797042), Apps Script Quality Gates (run 47235796959) and GitHub Branch Selector (run 47235796995) passed on the relocation commit. The first installation-package attempt exposed an incorrectly escaped `find -exec` terminator; the copy command was corrected to use `cp -t ... {} +` in commit `5e36dc7ef04ddaea41b6fe1bfc14d4dd047b3ed2`. On that exact correction commit, Apps Script Quality Gates run 47235860326 and Installation Bundle run 47235860404 passed. Package logs confirm D-09 was copied to the dedicated fixture folder and the ZIP artifact finalized.
 
 The source tree is now cleanly separated: 51 production modules, 18 QA modules and 13 runtime probes. This does not close live D-09 acceptance or A1.8 disposable Apps Script runtime acceptance. No workbook mutation, Apps Script project update, merge, release or deployment was performed.
+
+
+## 12. Follow-up — GitHub Updater shared API client extraction (2026-12-04)
+
+Created `43_DI3_GitHubApiClient.gs` and moved shared GitHub API/configuration, HTTP transport, release-manifest validation, version/hash helpers, Apps Script filename normalization and safe branch/source-path functions out of Branch Selector and Deployment Manager. Added the module to the production and bootstrap manifests. Production module count is now **52**; bootstrapModules contains **13** files.
+
+Static cross-file reference verification after commit `88cabd12d37882d0a6c9c3d02db030425b91b232` shows Branch Selector → API Client only, Deployment Manager → API Client + Branch Selector, and API Client → neither of those modules. No cross-module underscore-suffixed private helper calls or duplicate declarations remain across the three modules. This breaks the previously identified two-file updater SCC at the inspected source boundary. The separate 21-file business-domain SCC remains unresolved.
+
+A new full AST/CI run has **not yet been obtained** for this extraction. The current 52-module candidate therefore has no refreshed CI artifact identity; the A1.8 runbook still records the previous 51-module artifact and must not be used as the candidate for this source HEAD. This is not CI acceptance or runtime acceptance. No merge, release, deployment, Apps Script project update or workbook mutation was performed.
