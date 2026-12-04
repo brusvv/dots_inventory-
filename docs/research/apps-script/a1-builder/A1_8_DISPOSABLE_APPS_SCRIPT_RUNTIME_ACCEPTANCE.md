@@ -6,11 +6,11 @@ Repository: `brusvv/dots_inventory-`
 Branch: `feature/apps-script-modular-architecture`  
 Status: **RUNBOOK PREPARED — RUNTIME ACCEPTANCE NOT PERFORMED**
 
-> **CURRENT SOURCE: 57 MODULES — CI PENDING; RUNTIME ACCEPTANCE NOT PERFORMED.** The previous 56-module checkpoint passed Quality Gates, Package Build and Release Pipeline. The new RuntimeServices extraction raises the current source inventory to 57; do not use the 56-module artifact for this source.
+> **CURRENT SOURCE: 57 MODULES — CI/AST PASS; RUNTIME ACCEPTANCE NOT PERFORMED.** Quality Gates, Package Build and Release Pipeline passed for the 57-module source/test commit. The exact candidate identity is recorded below. This does not authorize import into a production project.
 
 ## Purpose
 
-The last validated 56-module source/test commit `45f8a1de4bb829e57b06db3f7b4e66fa14199676` passed Quality Gates, Package Build and Release Pipeline. The current source adds `00_DI3_RuntimeServices.gs` and contains 57 modules; its candidate must be rebuilt and validated before runtime acceptance. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
+The current 57-module source/test commit `356f1b2ce6d066e8c827fd9bd8476495c4536c2f` passed Quality Gates, Package Build and Release Pipeline. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
 
 This runbook defines the next isolated test. It is not authorization to update the working Apps Script project or production spreadsheet.
 
@@ -26,20 +26,20 @@ Do not use the working spreadsheet, its installed Apps Script project, productio
 
 ## Candidate artifact
 
-**Current status: no validated 57-module candidate yet.** The next Quality Gates run must build and upload a new candidate and AST report. Do not import the previous 56-module candidate into the current source.
+**Current status: validated 57-module source candidate; runtime acceptance remains NOT PERFORMED.** Use only the exact candidate identity below for a disposable Apps Script project. Do not import it into production.
 
-Last validated checkpoint (56 modules; superseded by current 57-module source):
+Validated 57-module candidate:
 
-- [Apps Script Quality Gates — source/test HEAD 45f8a1d](https://github.com/brusvv/dots_inventory-/actions/runs/47248945142)
-- [56-module candidate artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47248945142/artifacts/15796930531)
-- [56-module AST artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47248945142/artifacts/15798240330)
-- [Package Build](https://github.com/brusvv/dots_inventory-/actions/runs/47248945000) — PASS
-- [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/47248945002) — PASS
-- 56 production modules; DI3_Bundle.gs is 1,409,472 UTF-8 bytes (24,565 lines)
-- SHA-256 of DI3_Bundle.gs: `3fe24b23d00d101ee99ce305486ac9867e45ae0ceb410753e3043cb026568de2`
+- [Apps Script Quality Gates — source/test HEAD 356f1b2](https://github.com/brusvv/dots_inventory-/actions/runs/47249443931)
+- [57-module candidate artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47249443931/artifacts/15797186253)
+- [57-module AST artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47249443931/artifacts/15797471201)
+- [Package Build](https://github.com/brusvv/dots_inventory-/actions/runs/47249443858) — PASS
+- [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/47249443782) — PASS
+- 57 production modules; DI3_Bundle.gs is 1,409,780 UTF-8 bytes
+- SHA-256 of DI3_Bundle.gs: `8aeecaf02b1cb86cd208b6861ac2c5cb1cedf54f90c8135aefde044b506f416e`
 - AST checkpoint: 861 global declarations; zero duplicate globals, parse errors, unresolved callback references or top-level initializer cycles; one 19-file production dependency SCC remains, with representative cycle StockCore → WarehouseViews → StockCore.
 
-The current source tree contains 57 production modules. Its bundle size and SHA-256 are unknown until a fresh successful build. Do not reuse the 56-module candidate identity. Runtime acceptance remains NOT PERFORMED.
+The current branch may contain documentation-only commits after the validated source/test HEAD; the candidate identity above is the exact 57-module CI-validated snapshot. Runtime acceptance remains NOT PERFORMED.
 
 ## Project setup
 
