@@ -715,3 +715,14 @@ Moved src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs to runtime/probes/in
 Relocation commit e4d17eab8f2021d5c661438cb701d43349c30a44: Release Pipeline 47235797042 PASS, Apps Script Quality Gates 47235796959 PASS, Branch Selector 47235796995 PASS. Initial package attempt failed due to an incorrectly escaped find -exec terminator; corrected in 5e36dc7ef04ddaea41b6fe1bfc14d4dd047b3ed2 using cp -t ... {} +. On the correction commit, Apps Script Quality Gates 47235860326 PASS and Installation Bundle 47235860404 PASS; D-09 fixture copy and ZIP finalization confirmed in logs.
 
 No runtime acceptance or Apps Script project update was performed. D-09 live installer lifecycle acceptance and A1.8 disposable Apps Script runtime acceptance remain open. Detailed records: [A1_BUILDER_IMPLEMENTATION.md](../../research/apps-script/a1-builder/A1_BUILDER_IMPLEMENTATION.md) and [merge-readiness audit](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md).
+
+
+## A1.11 — GitHub Updater shared API client extraction — 2026-12-04
+
+Added src/apps_script/github_updater/43_DI3_GitHubApiClient.gs and moved shared GitHub API/configuration, transport, release-manifest validation, version/hash, Apps Script filename normalization and safe branch/source-path helpers from Branch Selector and Deployment Manager. Added the module to source-manifest.json and bootstrapModules; production module count is now 52 and bootstrapModules count is 13. Updated the updater README, source module index, build/bootstrap documentation, and the GitHub deployment-manager runner. Added an assertion for the shared public API facade.
+
+Static cross-reference check after public-facade follow-up commit 88cabd12d37882d0a6c9c3d02db030425b91b232: Branch Selector → API Client only; Deployment Manager → API Client + Branch Selector; API Client → neither. No cross-module private helper calls or duplicate declarations remain among the three modules. This breaks the two-file updater SCC found in the earlier AST artifact. The separate 21-file business-domain SCC remains.
+
+CI has not yet returned a new AST/quality-gates run for this extraction; the current 52-module candidate is not CI-accepted and A1.8's previous 51-module artifact identity is stale for this HEAD. No runtime acceptance, bootstrap, Apps Script project update, workbook mutation, release, merge or deployment was performed.
+
+Detailed evidence: [A1_BUILDER_IMPLEMENTATION.md](../../research/apps-script/a1-builder/A1_BUILDER_IMPLEMENTATION.md), [merge-readiness audit](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md).
