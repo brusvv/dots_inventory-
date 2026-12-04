@@ -14,8 +14,8 @@ The base `.gs` modules originated from the supplied `40.rar`; current source fac
 | `02_DI3_ProductsRepository.gs` | Product repository |
 | `03_DI3_PackVariants.gs` | Pack variants |
 | `04_DI3_Setup.gs` | Setup orchestration |
-| `06_DI3_FifoReplayCore.gs` | Shared deterministic FIFO replay plan, event/lot ordering and fingerprint primitives |
 | `05_DI3_CoreTests.gs` | Core foundation tests |
+| `06_DI3_FifoReplayCore.gs` | Shared deterministic FIFO replay plan, event/lot ordering and fingerprint primitives |
 | `07_DI3_StockCore.gs` | Stock core, FIFO valuation and stock operations; full replay uses correction-aware source-order aliases for same-timestamp movement/lot ordering; warehouse totals include average known FIFO unit cost |
 | `08_DI3_WarehouseManager.gs` | Warehouse management workspace; explicit YES/NO before manual IN/OUT posting |
 | `09_DI3_StockCoreTests.gs` | Stock core/FIFO tests, including replay event read-back, target-projection verification before COMMITTED and FIFO run-record append verification (49 FIFO replay tests in runner) |
