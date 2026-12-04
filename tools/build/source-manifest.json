@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 65,
+  "expectedModuleCount": 66,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -107,6 +107,10 @@
     },
     {
       "path": "src/apps_script/15_DI3_OrderDomain.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/15_DI3_OrderWorkspaceHooks.gs",
       "role": "application"
     },
     {

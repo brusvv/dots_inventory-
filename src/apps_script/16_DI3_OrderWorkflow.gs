@@ -197,7 +197,7 @@ function di3ApplyOrderDispatchOperation_(operationRecord, payload) {
       order.dispatched_at || new Date(payload.dispatched_at), operationId, "Восстановление истории отправки заказа");
   }
   // FIFO replay already refreshed snapshots for affected products; rebuild only the register projection.
-  di3RefreshOrderRegister(null, { refreshFifoSnapshots: false });
+  di3RefreshOrderWorkspaceProjections_({ options: { refreshFifoSnapshots: false } });
   return {
     status: "COMMITTED", order_id: payload.order_id, order_number: payload.order_number,
     movements_created: rows.ledger.length,
@@ -441,7 +441,7 @@ function di3ApplyOrderReturnOperation_(operationRecord, payload) {
       order.returned_at || new Date(payload.returned_at), operationId, "Восстановление истории возврата заказа");
   }
   // FIFO replay already refreshed snapshots for affected products; rebuild only the register projection.
-  di3RefreshOrderRegister(null, { refreshFifoSnapshots: false });
+  di3RefreshOrderWorkspaceProjections_({ options: { refreshFifoSnapshots: false } });
   return {
     status: "COMMITTED", order_id: payload.order_id, order_number: payload.order_number,
     return_movements_created: built.ledger.length,
@@ -562,7 +562,7 @@ function di3CreateHistoricalSale(command) {
       if (recoveryProductIds.length) {
         di3RefreshAllOrderFifoSnapshots_("HISTORICAL_SALE_RECOVERY", "", recoveryProductIds);
       }
-      di3RefreshOrderRegister(null, { refreshFifoSnapshots: false });
+      di3RefreshOrderWorkspaceProjections_({ options: { refreshFifoSnapshots: false } });
     }
     // A retry that finds the immutable completion timestamp already written repairs
     // derived snapshots/register. The first completion path already refreshes them.
@@ -598,7 +598,7 @@ function di3ChangeOrderNonStockStatus_(order, nextStatus, effectiveAt) {
     });
     if (productIds.length) di3RefreshAllOrderFifoSnapshots_("ORDER_COMPLETED", "", productIds);
   }
-  di3RefreshOrderRegister(null, { refreshFifoSnapshots: false });
+  di3RefreshOrderWorkspaceProjections_({ options: { refreshFifoSnapshots: false } });
   return { status: "UPDATED", order_number: updated.order_number, old_status: order.status, new_status: nextStatus, effective_at: date };
 }
 
@@ -889,7 +889,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
 function di3RecoverPendingOrderOperations_() {
   var result = di3RecoverPreparedOperations_(["ORDER_CREATE", "ORDER_DISPATCH", "ORDER_RETURN"]);
   if (result && Number(result.recovered || 0) > 0 && typeof di3RefreshOrderRegister === "function") {
-    di3RefreshOrderRegister(null, { refreshFifoSnapshots: false });
+    di3RefreshOrderWorkspaceProjections_({ options: { refreshFifoSnapshots: false } });
   }
   return result;
 }

@@ -186,6 +186,39 @@ function di3RunCatalogOrderUxUnitTests() {
       "successful product creation must refresh dependent views");
   });
 
+
+  test("order register refresh is dispatched through a registered workspace projection hook", function () {
+    var hooks = DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_;
+    var originalHook = hooks.ORDER_REGISTER;
+    var originalRefresh = di3RefreshOrderRegister;
+    var calls = [];
+    equal(typeof originalHook, "function");
+    try {
+      di3RefreshOrderRegister = function (dateTimes, options) {
+        calls.push({ dateTimes: dateTimes, options: options });
+        return { refreshed: true };
+      };
+      var result = di3RefreshOrderWorkspaceProjections_({
+        options: { refreshFifoSnapshots: false }
+      });
+      equal(result.executed, 1);
+      equal(result.hook_keys[0], "ORDER_REGISTER");
+      equal(calls.length, 1);
+      equal(calls[0].dateTimes, null);
+      equal(calls[0].options.refreshFifoSnapshots, false);
+    } finally {
+      di3RefreshOrderRegister = originalRefresh;
+      hooks.ORDER_REGISTER = originalHook;
+    }
+  });
+
+  test("shared register effective-input parser remains available outside order workspace", function () {
+    equal(di3SplitRegisterEffectiveInput_("").date, "");
+    equal(di3SplitRegisterEffectiveInput_("").time, "");
+    var parts = di3SplitRegisterEffectiveInput_(new Date(2026, 11, 4, 9, 30));
+    equal(parts.time, "09:30");
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Catalog/Order UX tests failed: " + JSON.stringify(failed));
   return report;

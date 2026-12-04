@@ -11,3 +11,13 @@ function di3ToMillis_(value) {
   return isNaN(date.getTime()) ? 0 : date.getTime();
 }
 
+/** Split a saved register effective date into date/time fields. */
+function di3SplitRegisterEffectiveInput_(value) {
+  if (value === "" || value == null) return { date: "", time: "" };
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    var parts = di3SplitEffectiveDateTime_(value, "Сохранённая дата следующего этапа");
+    if (parts.time === "00:00") parts.time = ""; // Legacy date-only input has no trustworthy time.
+    return parts;
+  }
+  throw new Error("Реестр заказов содержит некорректную дату следующего этапа. Исправь её вручную до обновления формы.");
+}

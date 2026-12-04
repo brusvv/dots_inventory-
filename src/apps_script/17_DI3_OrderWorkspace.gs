@@ -358,15 +358,7 @@ function di3SaveOrderForm() {
   return result;
 }
 
-function di3SplitRegisterEffectiveInput_(value) {
-  if (value === "" || value == null) return { date: "", time: "" };
-  if (value instanceof Date && !isNaN(value.getTime())) {
-    var parts = di3SplitEffectiveDateTime_(value, "Сохранённая дата следующего этапа");
-    if (parts.time === "00:00") parts.time = ""; // Legacy date-only input has no trustworthy time.
-    return parts;
-  }
-  throw new Error("Реестр заказов содержит некорректную дату следующего этапа. Исправь её вручную до обновления формы.");
-}
+
 
 function di3SetupOrderRegister() {
   var ss = di3GetSpreadsheet_();
@@ -778,4 +770,12 @@ function di3SaveHistoricalSaleForm() {
   di3RotateFormRequestToken_("HISTORICAL_ORDER");
   SpreadsheetApp.getActiveSpreadsheet().toast("Историческая продажа " + result.order_number + " проведена.", "Продажа завершена", 7);
   return result;
+}
+
+/** Register the order register projection after the workflow module has committed its operation. */
+if (typeof di3RegisterOrderWorkspaceProjectionHook_ === "function") {
+  di3RegisterOrderWorkspaceProjectionHook_("ORDER_REGISTER", function (context) {
+    context = context || {};
+    return di3RefreshOrderRegister(null, context.options || { refreshFifoSnapshots: false });
+  });
 }
