@@ -6,11 +6,11 @@ Repository: `brusvv/dots_inventory-`
 Branch: `feature/apps-script-modular-architecture`  
 Status: **RUNBOOK PREPARED — RUNTIME ACCEPTANCE NOT PERFORMED**
 
-> **NO CURRENT CANDIDATE — 54-MODULE EXTRACTIONS PENDING CI:** The 52-module artifact described in the previous checkpoint is now superseded by the additions of 06_DI3_FifoReplayCore.gs and 25_DI3_TriggerLifecycle.gs. Do not import the 52-module artifact. Refresh the candidate identity only after a successful quality-gates run on the current 54-module source.
+> **CURRENT SOURCE: 55 MODULES — CI PENDING.** The 54-module checkpoint passed Quality Gates and produced a candidate artifact, but the new MoneyMathCore extraction raises the source inventory to 55. Do not import the 54-module artifact into the current 55-module source. Refresh candidate identity only after Quality Gates succeeds on the 55-module tree.
 
 ## Purpose
 
-The last verified candidate contained 52 modules and passed CI/AST on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4. It was superseded when four shared FIFO replay/fingerprint functions were extracted into a new production module (53rd at that checkpoint). The extraction is committed, but no fresh quality-gates run has yet validated it. This runbook must use only a newly built 54-module candidate after CI succeeds. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
+The last fully validated checkpoint contained 54 modules and passed Quality Gates on source/test HEAD 900584378e8032b1c4ffe9a1672ba0b947aebf54. The current source adds 30_DI3_MoneyMathCore.gs, bringing the manifest to 55 modules; its candidate must be rebuilt and validated before runtime acceptance. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
 
 This runbook defines the next isolated test. It is not authorization to update the working Apps Script project or production spreadsheet.
 
@@ -26,16 +26,18 @@ Do not use the working spreadsheet, its installed Apps Script project, productio
 
 ## Candidate artifact
 
-**Current status: no valid candidate artifact for the 54-module source.** The next quality-gates run must build and upload a new candidate and AST report. Do not import the historical 52-module artifact.
+**Current status: no valid candidate artifact for the 55-module source.** The next quality-gates run must build and upload a new candidate and AST report. Do not import the 54-module checkpoint artifact into the current source.
 
-Last verified but now superseded candidate:
+Last validated checkpoint (54 modules; superseded by the current 55-module source):
 
-- [Apps Script Quality Gates — 52-module source/test HEAD 86c6bf9](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492)
-- [Historical 52-module candidate artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492/artifacts/15787799688)
-- 52 production modules; 1,408,406 UTF-8 bytes
-- SHA-256: b8a6108cfc6daf216f634c2876140ca992de0c2b245294b346c038d7dc753db2
+- [Apps Script Quality Gates — 54-module source/test HEAD 9005843](https://github.com/brusvv/dots_inventory-/actions/runs/47242048332)
+- [54-module candidate artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47242048332/artifacts/15792305861)
+- 54 production modules; DI3_Bundle.gs is 1,409,084 UTF-8 bytes
+- SHA-256 of DI3_Bundle.gs: 572bbd8f90c669849203156404a9c9ce184fd92feb18af812977fd8b2722d748
+- AST artifact: [apps-script-ast-audit](https://github.com/brusvv/dots_inventory-/actions/runs/47242048332/artifacts/15792061095)
+- AST checkpoint: 861 global declarations; zero duplicate globals, parse errors, unresolved callback references or top-level initializer cycles; one 19-file production dependency SCC remains.
 
-The new source tree contains 54 production modules, including 06_DI3_FifoReplayCore.gs and 25_DI3_TriggerLifecycle.gs. The 54-module bundle size and SHA-256 are unknown until a new successful build. Do not guess or reuse the historical identity. Runtime acceptance remains NOT PERFORMED.
+The current source tree adds 30_DI3_MoneyMathCore.gs and contains 55 production modules. Its bundle size and SHA-256 are unknown until a fresh successful build. Do not guess or reuse the 54-module candidate identity. Runtime acceptance remains NOT PERFORMED.
 
 ## Project setup
 

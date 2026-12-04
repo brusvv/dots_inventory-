@@ -25,6 +25,41 @@ function di3RunStockCoreUnitTests() {
       unitCost == null ? "" : unitCost, costStatus, "RUB", "", ""];
   }
 
+
+  test("money minor-unit conversion uses sign-aware decimal half-up rounding", function () {
+    equal(di3MoneyToMinorUnits_(10.075, "test", false), 1008);
+    equal(di3MoneyToMinorUnits_(-10.075, "test", true), -1008);
+    equal(di3MoneyFromMinorUnits_(1008), 10.08);
+    equal(di3MoneyRound_(10.075), 10.08);
+    var negativeRejected = false;
+    try { di3MoneyToMinorUnits_(-1, "test", false); } catch (error) { negativeRejected = true; }
+    equal(negativeRejected, true);
+  });
+  test("money ratio helpers round half-up without unsafe intermediate products", function () {
+    equal(di3MoneyMulDivRoundHalfUpSafe_(1, 1, 2), 1);
+    equal(di3MoneyMulDivRoundHalfUpSafe_(1, 1, 3), 0);
+    equal(di3MoneyRoundRatioToInteger_(1, 1, 2), 1);
+    equal(di3MoneyRoundRatioToInteger_(100, 1, 3), 33);
+    equal(di3MoneyRoundRatioToInteger_(100, 2, 3), 67);
+  });
+  test("FIFO lot cost allocation is invariant to chunking", function () {
+    var total = 1001;
+    var chunks = [di3MoneyAllocateLotCostMinor_(total, 3, 0, 1), di3MoneyAllocateLotCostMinor_(total, 3, 1, 1), di3MoneyAllocateLotCostMinor_(total, 3, 2, 1)];
+    equal(chunks[0] + chunks[1] + chunks[2], total);
+    equal(di3MoneyGetLotRemainingCostMinor_(["lot","p1","move","SUPPLY","s1","v1",new Date(),new Date(),3,1,"KNOWN","RUB","",2,total], 2), 667);
+  });
+  test("money helpers preserve UNKNOWN, FREE and KNOWN cost states", function () {
+    var unknownLot = ["u","p1","m1","T","d","",new Date(),new Date(),2,"","UNKNOWN","RUB","","",""];
+    var freeLot = ["f","p1","m2","T","d","",new Date(),new Date(),2,0,"FREE","RUB","","",0];
+    var knownLot = ["k","p1","m3","T","d","",new Date(),new Date(),2,1.25,"KNOWN","RUB","","",""];
+    equal(di3MoneyGetLotTotalCostMinor_(unknownLot), null);
+    equal(di3MoneyGetLotTotalCostMinor_(freeLot), 0);
+    equal(di3MoneyGetLotTotalCostMinor_(knownLot), 250);
+    equal(di3MoneyGetAllocationCostMinor_(["a","r","m","l","p1","CONSUME",1,1,"KNOWN",1.25,new Date(),new Date(),"",""]), 125);
+    equal(di3MoneyGetAllocationCostMinor_(["a","r","m","l","p1","CONSUME",1,0,"FREE",0,new Date(),new Date(),"",0]), 0);
+    equal(di3MoneyGetAllocationCostMinor_(["a","r","m","l","p1","CONSUME",1,"","UNKNOWN","",new Date(),new Date(),"",""]), null);
+  });
+
   test("FIFO consumes the oldest lot first and splits across lots", function () {
     var ledger = [
       rowLedger("in1", "p1", 100, "2026-11-10T09:00:00Z"),

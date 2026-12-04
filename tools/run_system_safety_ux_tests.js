@@ -25,6 +25,7 @@ const files = [
   "src/apps_script/33_DI3_SchemaVersioning.gs",
   "src/apps_script/36_DI3_SupplyFullEdit.gs",
   "src/apps_script/29_DI3_SettingsRepository.gs",
+  "src/apps_script/30_DI3_MoneyMathCore.gs",
   "src/apps_script/30_DI3_MoneyCore.gs",
   "src/apps_script/30_DI3_MoneyMigration.gs",
   "src/apps_script/32_DI3_BackupRestore.gs",

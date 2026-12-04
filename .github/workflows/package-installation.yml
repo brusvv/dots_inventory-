@@ -1,5 +1,5 @@
 name: Package Dots Inventory v4 installation bundle
-# Keep the production bundle (currently 54 modules) separate from QA tests and runtime probes.
+# Keep the production bundle (currently 55 modules) separate from QA tests and runtime probes.
 
 on:
   push:
@@ -84,7 +84,7 @@ jobs:
           DOTS INVENTORY v4 — ПАКЕТ КАНДИДАТА ИСХОДНИКОВ ДЛЯ УСТАНОВКИ
           
           Состав:
-          - Apps_Script/ — production-only candidate bundle: DI3_Bundle.gs, bundle-manifest.json и source-map.json. Собран из 54 application-модулей.
+          - Apps_Script/ — production-only candidate bundle: DI3_Bundle.gs, bundle-manifest.json и source-map.json. Собран из 55 application-модулей.
           - QA_Tools/Apps_Script_Tests/ — 19 Apps Script тестовых модулей. НЕ копировать в production Apps Script проект.
           - QA_Tools/ — локальные проверки, AST-аудит, builder и Node regression runners.
           - Runtime_Probes/ — runtime probes и отдельный D-09 Installer_Fixtures/ файл. НЕ копировать в production проект.

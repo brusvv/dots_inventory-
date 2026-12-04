@@ -89,11 +89,11 @@ This section supersedes the older feature-branch numbering note above when worki
 
 ### Production source
 
-The production manifest contains **54 application modules** under src/apps_script/. The exact ordered inventory is tools/build/source-manifest.json. The production source root must not contain QA test modules.
+The production manifest contains **55 application modules** under src/apps_script/. The exact ordered inventory is tools/build/source-manifest.json. The production source root must not contain QA test modules.
 
 The 06_DI3_FifoReplayCore.gs module holds shared deterministic FIFO replay and fingerprint primitives. Four functions were moved without intended business-rule changes: di3BuildFifoReplayPlan_, di3FifoEventCompare_, di3FifoLotCompare_ and di3BuildFifoFingerprint_. StockCore and IncrementalFifo now consume the shared core; Supply Correction FIFO integration also consumes the shared fingerprint helper.
 
-The 25_DI3_TriggerLifecycle.gs module owns the shared managed edit-trigger installer and handler registry. EventDispatcher now contains only edit-event routing; ProductCatalog and SupplyDomain retain their compatibility wrappers and call the lifecycle module. The former ProductCatalog → EventDispatcher installer dependency is removed at source level. The 54-module extraction is committed, but fresh CI/AST evidence is still pending.
+The 25_DI3_TriggerLifecycle.gs module owns the shared managed edit-trigger installer and handler registry. EventDispatcher now contains only edit-event routing; ProductCatalog and SupplyDomain retain their compatibility wrappers and call the lifecycle module. The former ProductCatalog → EventDispatcher installer dependency is removed at source level. The 54-module checkpoint passed Quality Gates on commit 900584378e8032b1c4ffe9a1672ba0b947aebf54. The new 30_DI3_MoneyMathCore.gs module contains pure integer-minor-unit arithmetic and FIFO cost helpers; 30_DI3_MoneyCore.gs retains workbook readiness and schema integration. The 55-module state awaits fresh CI/AST validation.
 
 The GitHub Updater shared API/transport module is 43_DI3_GitHubApiClient.gs. Branch Selector depends on this leaf module; Deployment Manager depends on the API Client and Branch Selector. This breaks the previous two-file Branch Selector ↔ Deployment Manager cycle.
 

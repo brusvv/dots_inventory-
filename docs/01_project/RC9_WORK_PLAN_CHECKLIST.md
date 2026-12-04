@@ -8,7 +8,7 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 
 ## Modular source architecture — 2026-12-04
 
-- [x] Keep production source separate from QA and runtime probes: 54 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
+- [x] Keep production source separate from QA and runtime probes: 55 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
 - [x] Move all 19 Apps Script test modules outside the production source root; update runners, syntax checks, CI path filters and installation package.
 - [x] Move D-09 GitHub installer lifecycle probe to `runtime/probes/installer-fixtures/`; remove the source-root runtime-probe exclusion.
 - [x] Fix release manifest test-file filtering and add a real-tree release manifest build test (23/23).
@@ -16,14 +16,15 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 - [x] Obtain full CI/AST evidence for the 52-module checkpoint on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4; this evidence remains valid for that historical checkpoint only.
 - [x] Implement the first FIFO core extraction: add 06_DI3_FifoReplayCore.gs, move four shared functions, add it to the 53-module manifest and load it in the FIFO replay runner.
 - [x] Extract managed edit-trigger lifecycle into 25_DI3_TriggerLifecycle.gs; keep event routing in EventDispatcher and preserve ProductCatalog / SupplyDomain installer wrappers.
+- [x] Extract pure money arithmetic and FIFO cost helpers into 30_DI3_MoneyMathCore.gs; keep workbook readiness and schema upgrades in MoneyCore.
 - [x] Add isolated trigger lifecycle regression coverage and include it in Quality Gates; register the module in the production manifest and explicit test runners.
-- [ ] Obtain fresh full CI and AST evidence for the current 54-module source; both FIFO Replay Core and Trigger Lifecycle extractions await exact-HEAD validation.
-- [ ] Refresh A1.8 candidate identity from a successful 54-module quality-gates artifact; the historical 52-module artifact is superseded and must not be imported.
+- [ ] Obtain fresh full CI and AST evidence for the current 55-module source; FIFO Replay Core and Trigger Lifecycle passed on the 54-module checkpoint, while MoneyMathCore awaits exact-HEAD validation.
+- [ ] Refresh A1.8 candidate identity from a successful 55-module quality-gates artifact; the historical 52-module artifact is superseded and must not be imported.
 - [ ] Complete disposable Apps Script runtime acceptance; no runtime project or workbook has been modified.
 - [ ] Recalculate and disposition the remaining domain dependency SCC using a fresh AST report; the previous predicted ProductCatalog → EventDispatcher trigger-installer cycle was addressed at source level.
 - [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
 
-Historical 52-module CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed on that 52-module checkpoint. It does not validate the current 54-module source. No CI or runtime pass is claimed for the two new modules yet.
+Historical 52-module CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed on that 52-module checkpoint. The 54-module source has since passed Quality Gates run 47242048332; the 55-module MoneyMathCore extraction awaits a fresh run. CI does not replace runtime acceptance.
 
 ## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
 
