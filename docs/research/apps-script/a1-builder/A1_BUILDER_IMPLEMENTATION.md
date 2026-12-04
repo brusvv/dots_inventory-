@@ -320,3 +320,28 @@ A1.10 exact-head verification:
 - Final source tree at the relocation commit: 51 production .gs files, 18 QA test modules, 13 runtime probes; source-manifest runtimeProbeFiles is empty. The D-09 fixture is outside production source and copied once to Runtime_Probes/Installer_Fixtures/.
 
 This is source/CI acceptance only. D-09 live installer lifecycle acceptance and all A1.8 disposable Apps Script runtime acceptance steps remain open.
+
+
+## A1.11 — Break the GitHub Updater Branch Selector / Deployment Manager cycle
+
+Date: 2026-12-04. Source change commit: `b5a444d013e8bfe6a96f24e65cdde9be7974d886`; public-facade follow-up: `88cabd12d37882d0a6c9c3d02db030425b91b232`.
+
+### Extraction
+
+Created `src/apps_script/github_updater/43_DI3_GitHubApiClient.gs` and moved the shared GitHub API/configuration, HTTP transport, release-manifest validation, version comparison, SHA-256, Apps Script filename normalization, and safe branch/source-path functions out of Branch Selector and Deployment Manager. The new module also owns the shared constants for release format, GitHub API version and updater version.
+
+Branch Selector now depends on the API Client and no longer calls Deployment Manager. Deployment Manager depends on the API Client and Branch Selector. The API Client has no dependency on either module. Cross-module calls were changed to public facades; no underscore-suffixed private helper calls remain across these three modules. Added the API Client to the production manifest and bootstrap inventory; the production module count is now **52**, and bootstrapModules contains **13** files (11 updater modules + two base dependencies). Added a runner assertion for the shared API Client facade and updated updater/build/bootstrap documentation.
+
+### Static boundary verification
+
+A fresh source read of the three modules and a cross-file function-reference scan after commit 88cabd12 showed:
+- Branch Selector → API Client: public facades only;
+- Branch Selector → Deployment Manager: none;
+- Deployment Manager → API Client: public facades only;
+- Deployment Manager → Branch Selector: public facades only;
+- API Client → Branch Selector / Deployment Manager: none;
+- duplicate function declarations across the three modules: none.
+
+This breaks the previously reported two-file Branch Selector ↔ Deployment Manager cycle at the inspected source boundary. The large 21-file domain SCC reported by the prior AST artifact remains a separate, unresolved architecture task. A new full AST/CI run has not yet been obtained for this extraction; do not mark the cycle break CI-accepted until quality gates run on the exact current source HEAD.
+
+The A1.8 candidate runbook still identifies the previous 51-module artifact. Refresh its candidate hash/size only after a new successful quality-gates artifact is available. No Apps Script runtime acceptance, bootstrap, project update, workbook mutation, release or deployment was performed.
