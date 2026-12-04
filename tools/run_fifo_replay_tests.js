@@ -8,6 +8,7 @@ const context = vm.createContext({
   isNaN, parseInt, parseFloat
 });
 const files = [
+  // Shared pure FIFO replay primitives must load before StockCore and IncrementalFifo.
   "src/apps_script/00_DI3_DateCore.gs",
   "src/apps_script/00_DI3_SchemaRegistry.gs",
   "src/apps_script/00_DI3_OperationState.gs",
