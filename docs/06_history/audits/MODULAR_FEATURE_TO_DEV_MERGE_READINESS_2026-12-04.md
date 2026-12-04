@@ -201,3 +201,6 @@ The real-tree regression was strengthened in commit 7b7257251f4bf08f182e0c93da4e
 - Installation bundle — run 47234583066, success.
 
 The earlier intermediate attempt at strengthening this test had a JavaScript syntax error and failed before the test step; it was corrected in 7b7257251f4bf08f182e0c93da4e98b4dd91fc07. The successful evidence above is tied to the corrected commit, not the failed intermediate commit.
+
+
+The disposable Apps Script runtime runbook was also refreshed to the accepted candidate from quality-gates run 47234583165 (source/test commit 7b7257251f4bf08f182e0c93da4e98b4dd91fc07): 51 production modules, 1,407,506 UTF-8 bytes, SHA-256 48a1735e9b18e9822f1b2148ac7b05ce12bd4a3d99d2286175122b100bc06752. This is below the manifest's internal 1,500,000-byte budget. The runbook remains **RUNTIME ACCEPTANCE NOT PERFORMED**; artifact generation does not authorize import into a production project or workbook.
