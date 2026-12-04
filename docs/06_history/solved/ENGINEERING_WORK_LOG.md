@@ -688,3 +688,8 @@ Detailed evidence: [MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md](../aud
 ### Release manifest real-tree build verification follow-up — 2026-12-04
 
 Strengthened the checked-in source-tree test so it invokes buildManifest() against the actual src/apps_script directory, verifies all 51 output paths in manifest order and validates every SHA-256. Source/test commit: 7b7257251f4bf08f182e0c93da4e98b4dd91fc07. Exact-commit CI: Release Pipeline 47234583061 PASS (23 release-manifest tests); Apps Script Quality Gates 47234583165 PASS; installation bundle 47234583066 PASS. An intermediate attempt had a syntax error caught by CI before tests ran; the corrected commit above is the accepted evidence. The P0 manifest defect is source/CI-fixed; branch merge and runtime acceptance remain open.
+
+
+### A1.8 disposable candidate runbook refresh — 2026-12-04
+
+Refreshed the runtime acceptance runbook to the accepted 51-module candidate from quality-gates run 47234583165 / source-test HEAD 7b7257251f4bf08f182e0c93da4e98b4dd91fc07. Candidate: DI3_Bundle.gs, 1,407,506 UTF-8 bytes, SHA-256 48a1735e9b18e9822f1b2148ac7b05ce12bd4a3d99d2286175122b100bc06752. This is below the internal 1,500,000-byte candidate budget. The runbook remains RUNTIME ACCEPTANCE NOT PERFORMED; no Apps Script project was updated and no workbook was touched.
