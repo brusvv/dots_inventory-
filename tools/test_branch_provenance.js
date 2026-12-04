@@ -164,16 +164,28 @@ test("generates owner and dependency fields in a register entry", () => {
   assert.match(entry, /Depends on: none/);
 });
 
-test("creates a branch from the fetched SHA and atomically appends provenance", () => {
-  const { git, calls } = fakeGit();
+test("creates a branch from the fetched SHA and reads provenance from that selected base", () => {
+  const { git: fakeGitCommand, calls } = fakeGit();
+  let onSelectedBase = false;
+  const git = args => {
+    const result = fakeGitCommand(args);
+    if (args[0] === "switch" && args[1] === "-c") onSelectedBase = true;
+    return result;
+  };
   let written = "";
   let renamed = false;
   const result = createBranch(
     { branch, base: "dev", task: purpose, owner },
     {
       git,
-      exists: () => true,
-      readFile: () => "# Branch provenance register\n",
+      exists: () => {
+        assert.equal(onSelectedBase, true, "register existence must be checked on the selected base");
+        return true;
+      },
+      readFile: () => {
+        assert.equal(onSelectedBase, true, "register must be read after switching to the selected base");
+        return "# Branch provenance register\n";
+      },
       writeFile: (_path, content) => { written = content; },
       renameFile: () => { renamed = true; },
       now: () => new Date("2026-12-04T10:38:26.000Z"),
