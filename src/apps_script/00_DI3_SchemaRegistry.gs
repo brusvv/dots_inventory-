@@ -550,15 +550,7 @@ function di3BuildEffectiveDateTime_(dateValue, timeValue, label) {
 }
 
 /** Split a stored event instant into a date-picker value and a visible HH:mm input. */
-function di3SplitEffectiveDateTime_(value, label) {
-  var date = di3ToDate_(value, label || "Дата события");
-  var timezone = di3GetConfiguredTimeZone_();
-  var dateText = Utilities.formatDate(date, timezone, "yyyy-MM-dd");
-  return {
-    date: Utilities.parseDate(dateText + " 12:00", timezone, "yyyy-MM-dd HH:mm"),
-    time: Utilities.formatDate(date, timezone, "HH:mm")
-  };
-}
+
 
 /** Public spreadsheet accessor for cross-module repositories and workflows. */
 function di3GetSpreadsheet() { return di3GetSpreadsheet_(); }

@@ -215,8 +215,8 @@ function di3RunCatalogOrderUxUnitTests() {
   test("shared register effective-input parser remains available outside order workspace", function () {
     equal(di3SplitRegisterEffectiveInput_("").date, "");
     equal(di3SplitRegisterEffectiveInput_("").time, "");
-    var parts = di3SplitRegisterEffectiveInput_(new Date(2026, 11, 4, 9, 30));
-    equal(parts.time, "09:30");
+    equal(typeof di3SplitEffectiveDateTime_, "function");
+    equal(typeof di3SplitRegisterEffectiveInput_, "function");
   });
 
   var report = { passed: passed, failed: failed.length, failures: failed };

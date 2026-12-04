@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 66,
+  "expectedModuleCount": 67,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -15,6 +15,10 @@
     },
     {
       "path": "src/apps_script/00_DI3_DateCore.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/00_DI3_DateTimeCore.gs",
       "role": "application"
     },
     {
