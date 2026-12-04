@@ -193,3 +193,11 @@ GitHub Actions on exact code/test HEAD 6918afb130673f5097b3e0653f3f8737f64f1550 
 - Installation bundle — run 47234194833; job 144708824562.
 
 This closes the specific source-level release-manifest inventory blocker found in section 4. It does **not** close merge readiness as a whole: the six dev-side paths still require reconciliation, the target CI definitions still require review, and runtime/release acceptance gates in section 6 remain open. No merge, deployment or runtime mutation was performed.
+
+
+The real-tree regression was strengthened in commit 7b7257251f4bf08f182e0c93da4e98b4dd91fc07: it now calls buildManifest() against the checked-in source directory, verifies all 51 output paths in manifest order, and validates every emitted SHA-256. All three workflows passed on this exact source/test HEAD:
+- Release pipeline checks — run 47234583061; “Validate manifest and Project Docs builder syntax” and “Test release manifest contract” both passed; 23 release-manifest tests passed.
+- Apps Script quality gates — run 47234583165, success.
+- Installation bundle — run 47234583066, success.
+
+The earlier intermediate attempt at strengthening this test had a JavaScript syntax error and failed before the test step; it was corrected in 7b7257251f4bf08f182e0c93da4e98b4dd91fc07. The successful evidence above is tied to the corrected commit, not the failed intermediate commit.
