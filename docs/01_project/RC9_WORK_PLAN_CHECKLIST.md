@@ -8,8 +8,8 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 
 ## Modular source architecture — 2026-12-04
 
-- [x] Keep production source separate from QA and runtime probes: 54 production modules in `src/apps_script/`, 18 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
-- [x] Move all 18 Apps Script test modules outside the production source root; update runners, syntax checks, CI path filters and installation package.
+- [x] Keep production source separate from QA and runtime probes: 54 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
+- [x] Move all 19 Apps Script test modules outside the production source root; update runners, syntax checks, CI path filters and installation package.
 - [x] Move D-09 GitHub installer lifecycle probe to `runtime/probes/installer-fixtures/`; remove the source-root runtime-probe exclusion.
 - [x] Fix release manifest test-file filtering and add a real-tree release manifest build test (23/23).
 - [x] Extract shared GitHub API client and statically break the Branch Selector / Deployment Manager cycle; add public facade assertion.
