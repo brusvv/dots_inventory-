@@ -1,7 +1,7 @@
 /** Dots Inventory — money readiness and schema integration.
  * Pure integer-minor-unit arithmetic lives in 30_DI3_MoneyMathCore.gs.
  */
-/** Convert a finite amount to integer minor units using a single rounding rule. */
+/** Readiness marker. A non-empty legacy workbook must be explicitly rebuilt before new operations. */
 function di3EnsureMoneyMinorUnitsState_() {
   var version = typeof di3GetAppMetaValue_ === "function" ? di3GetAppMetaValue_("money_fifo_schema_version") : null;
   var status = typeof di3GetAppMetaValue_ === "function" ? di3GetAppMetaValue_("money_fifo_migration_status") : null;
