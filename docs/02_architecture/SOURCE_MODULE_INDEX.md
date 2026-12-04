@@ -101,7 +101,7 @@ The Supply Correction application modules are 48, 50, 52, 54, 56, 58 and 59. The
 
 ### QA test source
 
-All **18 Apps Script test modules** have been moved to tests/apps_script/:
+All **19 Apps Script test modules** have been moved to tests/apps_script/:
 
 | Test module | Coverage |
 |---|---|
@@ -138,6 +138,6 @@ The Supply Correction read-only probe remains runtime/probes/61_DI3_SupplyCorrec
 - tools/check_syntax.sh checks production source, tests/apps_script/, runtime/probes/ and staging.
 - Full-tree Node runners load production source and QA test source as separate directories, then sort by basename to preserve the previous deterministic load order.
 - Explicit suite runners reference their test module from tests/apps_script/.
-- The installation ZIP stores the 18 test modules under QA_Tools/Apps_Script_Tests/; only the one-file candidate bundle goes under Apps_Script/.
+- The installation ZIP stores the 19 test modules under QA_Tools/Apps_Script_Tests/; only the one-file candidate bundle goes under Apps_Script/.
 
 This is a source-tree separation and CI packaging change. It does not constitute live Apps Script runtime acceptance.
