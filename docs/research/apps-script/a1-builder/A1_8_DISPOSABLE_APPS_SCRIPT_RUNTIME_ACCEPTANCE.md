@@ -6,11 +6,11 @@ Repository: `brusvv/dots_inventory-`
 Branch: `feature/apps-script-modular-architecture`  
 Status: **RUNBOOK PREPARED — RUNTIME ACCEPTANCE NOT PERFORMED**
 
-> **CURRENT SOURCE: 58 MODULES — CI/AST PASS; RUNTIME ACCEPTANCE NOT PERFORMED.** Quality Gates, Package Build and Release Pipeline passed for the 57-module source/test commit. The exact candidate identity is recorded below. This does not authorize import into a production project.
+> **CURRENT SOURCE: 62 MODULES — CI/AST PASS; RUNTIME ACCEPTANCE NOT PERFORMED.** Quality Gates, Package Build and Release Pipeline passed for source/test HEAD `18df3ecdcee0e17d0936268eee61737361f7bcf5`. This does not authorize import into a production project.
 
 ## Purpose
 
-The current 58-module source/test commit `d0651a876afa0888ae3afd86293061f0fd3679c7` passed Quality Gates, Package Build and Release Pipeline. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
+The current 62-module source/test commit `18df3ecdcee0e17d0936268eee61737361f7bcf5` passed Quality Gates, Package Build and Release Pipeline. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
 
 This runbook defines the next isolated test. It is not authorization to update the working Apps Script project or production spreadsheet.
 
@@ -26,20 +26,20 @@ Do not use the working spreadsheet, its installed Apps Script project, productio
 
 ## Candidate artifact
 
-**Current status: validated 58-module source candidate; runtime acceptance remains NOT PERFORMED.** Use only the exact candidate identity below for a disposable Apps Script project. Do not import it into production.
+**Current status: validated 62-module source candidate; runtime acceptance remains NOT PERFORMED.** Use only the exact candidate identity below for a disposable Apps Script project. Do not import it into production.
 
-Validated 58-module candidate:
+Validated 62-module candidate:
 
-- [Apps Script Quality Gates — source/test HEAD 356f1b2](https://github.com/brusvv/dots_inventory-/actions/runs/47250920586)
-- [58-module candidate artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47249443931/artifacts/15802915001)
-- [58-module AST artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47249443931/artifacts/15800466168)
-- [Package Build](https://github.com/brusvv/dots_inventory-/actions/runs/47250920573) — PASS
-- [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/47250920577) — PASS
-- 58 production modules; DI3_Bundle.gs is 1,410,633 UTF-8 bytes
-- SHA-256 of DI3_Bundle.gs: `9b129eb0d194e064171b83058100f0ab3f7149710bceaee047e400426acd9ef3`
-- AST checkpoint: 861 global declarations; zero duplicate globals, parse errors, unresolved callback references or top-level initializer cycles; one 19-file production dependency SCC remains, with representative shortest cycle SupplyDomain → SupplyReceiving → SupplyDomain.
+- [Apps Script Quality Gates — source/test HEAD 18df3ec](https://github.com/brusvv/dots_inventory-/actions/runs/47258508724)
+- [62-module candidate artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47258508724/artifacts/15805402224)
+- [62-module AST artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47258508724/artifacts/15805262420)
+- [Package Build](https://github.com/brusvv/dots_inventory-/actions/runs/47258508717) — PASS
+- [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/47258508749) — PASS
+- 62 production modules; candidate artifact archive size: 327,506 bytes
+- SHA-256 of `DI3_Bundle.gs`: `7afecce351de9217e779da691a20252c9a9c2a654e1d937ac3d04601998a4c9d`
+- AST checkpoint: 96 `.gs` files checked; zero duplicate globals, parse errors, unresolved callback references or top-level initializer cycles; one 15-file production dependency SCC remains, with representative shortest cycle OrderDomain → OrderWorkspace → OrderDomain.
 
-The current branch may contain documentation-only commits after the validated source/test HEAD; the candidate identity above is the exact 58-module CI-validated snapshot. Runtime acceptance remains NOT PERFORMED.
+The current branch may contain documentation-only commits after the validated source/test HEAD; the candidate identity above is the exact 62-module CI-validated snapshot. Runtime acceptance remains NOT PERFORMED.
 
 ## Project setup
 

@@ -89,23 +89,26 @@ This section supersedes the older feature-branch numbering note above when worki
 
 ### Production source
 
-The production manifest contains **58 application modules** under src/apps_script/. The exact ordered inventory is tools/build/source-manifest.json. The production source root must not contain QA test modules.
+The production manifest contains **62 application modules** under `src/apps_script/`. The exact ordered inventory is `tools/build/source-manifest.json`. The production source root must not contain QA test modules.
 
-The 06_DI3_FifoReplayCore.gs module holds shared deterministic FIFO replay and fingerprint primitives. Four functions were moved without intended business-rule changes: di3BuildFifoReplayPlan_, di3FifoEventCompare_, di3FifoLotCompare_ and di3BuildFifoFingerprint_. StockCore and IncrementalFifo now consume the shared core; Supply Correction FIFO integration also consumes the shared fingerprint helper.
+The `06_DI3_FifoReplayCore.gs` module holds shared deterministic FIFO replay and fingerprint primitives. Four functions were moved without intended business-rule changes: `di3BuildFifoReplayPlan_`, `di3FifoEventCompare_`, `di3FifoLotCompare_` and `di3BuildFifoFingerprint_`.
 
-The 25_DI3_TriggerLifecycle.gs module owns the shared managed edit-trigger installer and handler registry. EventDispatcher now contains only edit-event routing; ProductCatalog and SupplyDomain retain their compatibility wrappers and call the lifecycle module. The former ProductCatalog → EventDispatcher installer dependency is removed at source level. The 30_DI3_MoneyMathCore.gs module contains pure integer-minor-unit arithmetic and FIFO cost helpers; 30_DI3_MoneyCore.gs retains workbook readiness and schema integration. The 00_DI3_SchemaDefinitions.gs module owns pure table header definitions and minimum-row metadata; SchemaRegistry retains Spreadsheet access, validation and mutation. The 00_DI3_RuntimeServices.gs module owns Apps Script service adapters, safe sheet sizing/freezing/compaction and reentrant ScriptLock lifecycle.
+The `25_DI3_TriggerLifecycle.gs` module owns the shared managed edit-trigger installer and handler registry. EventDispatcher contains edit-event routing only; ProductCatalog and SupplyDomain retain their compatibility wrappers. The `30_DI3_MoneyMathCore.gs` module contains pure integer-minor-unit arithmetic and FIFO cost helpers; MoneyCore retains workbook readiness and schema integration. `00_DI3_SchemaDefinitions.gs` owns pure table headers and minimum-row metadata; SchemaRegistry retains Spreadsheet access and mutation. `00_DI3_RuntimeServices.gs` owns Apps Script service adapters, safe sheet primitives, reentrant ScriptLock lifecycle and centralized active-user identity capture.
 
+The `10_DI3_ProductCatalogEntrypoints.gs` module owns the public product-save entrypoint and its cross-view refresh request. ProductCatalog no longer calls WarehouseViews directly. Target-margin lookup now belongs to SettingsRepository, with Dashboard refresh delegated by EventDispatcher; StockCore no longer calls WarehouseViews for margin policy.
 
+Supply boundaries were tightened in three steps:
+- `02_DI3_SupplyRepository.gs` owns the shared supply-by-ID read; `di3GetNextSupplyStageConfig_` is owned by SupplyDomain, not SupplyReceiving.
+- `00_DI3_CryptoServices.gs` owns canonical JSON SHA-256 hashing; the old `di3SupplyFullEditHash_` name remains as a compatibility alias.
+- `13_DI3_SupplyFormEvents.gs` coordinates supply form edits across Domain and FullEdit; `14_DI3_SupplyFormLifecycle.gs` owns the full-edit exit/cancel projection. SupplyDomain no longer calls SupplyFullEdit, and SupplyReceiving no longer calls SupplyFullEdit directly.
 
-The 10_DI3_ProductCatalogEntrypoints.gs module owns the public product-save entrypoint and its cross-view refresh request. ProductCatalog no longer calls WarehouseViews directly for dependent view refresh; the dependency is one-way from WarehouseViews to product projections. The target-margin getter moved to SettingsRepository, and settings edit routing now delegates Dashboard refresh to EventDispatcher. This removes the direct StockCore → WarehouseViews call and the direct ProductCatalog → WarehouseViews call without changing stock/FIFO calculations.
+Order actor identity is now a RuntimeServices concern: `di3CaptureActorContext_` and the backwards-compatible `di3GetActorEmail_` accessor were moved out of OrderDomain. This removes the SettingsRepository → OrderDomain edge without changing the active-user-only identity policy.
 
+The current 62-module source/test commit `18df3ecdcee0e17d0936268eee61737361f7bcf5` passed Quality Gates (47258508724), Package Build (47258508717) and Release Pipeline (47258508749). The candidate contains 62 production modules; its `DI3_Bundle.gs` SHA-256 is `7afecce351de9217e779da691a20252c9a9c2a654e1d937ac3d04601998a4c9d`. The AST check reports zero duplicate globals, parse errors, unresolved callback references or top-level initializer cycles. One 15-file production SCC remains; its shortest representative cycle is OrderDomain → OrderWorkspace → OrderDomain. The remaining Domain → Workspace edge is the post-commit order-register refresh inside the ORDER_CREATE operation handler. Moving it requires preserving both ordinary creation and prepared-operation recovery behavior; it is intentionally not removed by a superficial UI-only move.
 
+The GitHub Updater shared API/transport module is `43_DI3_GitHubApiClient.gs`. Branch Selector depends on this leaf module; Deployment Manager depends on the API Client and Branch Selector. This breaks the previous two-file Branch Selector ↔ Deployment Manager cycle.
 
-The 58-module source/test commit d0651a876afa0888ae3afd86293061f0fd3679c7 passed Quality Gates (47250920586), Package Build (47250920573) and Release Pipeline (47250920577). Candidate bundle: 1,410,633 bytes; SHA-256 9b129eb0d194e064171b83058100f0ab3f7149710bceaee047e400426acd9ef3. AST reports 861 global declarations, zero duplicate globals, parse errors, unresolved callbacks and top-level initializer cycles. One 19-file production SCC remains; its shortest representative cycle is SupplyDomain → SupplyReceiving → SupplyDomain.
-
-The GitHub Updater shared API/transport module is 43_DI3_GitHubApiClient.gs. Branch Selector depends on this leaf module; Deployment Manager depends on the API Client and Branch Selector. This breaks the previous two-file Branch Selector ↔ Deployment Manager cycle.
-
-The Supply Correction application modules are 48, 50, 52, 54, 56, 58 and 59. The six corresponding Supply Correction test modules are now under tests/apps_script/ and are not production modules.
+The Supply Correction application modules are 48, 50, 52, 54, 56, 58 and 59. The six corresponding Supply Correction test modules are under `tests/apps_script/` and are not production modules.
 
 ### QA test source
 
