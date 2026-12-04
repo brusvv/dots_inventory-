@@ -11,7 +11,7 @@ function fixture(fn){
   for(const [p,s] of Object.entries(sources)){const f=path.join(root,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,s);}
   fs.writeFileSync(path.join(sourceDir,"README.md"),"# docs not shipped\n");
   const sourceManifestPath=path.join(toolsDir,"source-manifest.json");
-  fs.writeFileSync(sourceManifestPath,JSON.stringify({format:"dots-inventory-apps-script-source-manifest/v1",sourceRoot:"src/apps_script",expectedModuleCount:4,modules:Object.keys(sources).map(p=>({path:p,role:"application"})),bootstrapModules:["src/apps_script/github_updater/43_Updater.gs"],exclusions:{runtimeProbeFiles:[]}},null,2));
+  fs.writeFileSync(sourceManifestPath,JSON.stringify({format:"dots-inventory-apps-script-source-manifest/v1",sourceRoot:"src/apps_script",expectedModuleCount:4,modules:Object.keys(sources).map(p=>({path:p,role:"application"})),bootstrapModules:["src/apps_script/github_updater/43_Updater.gs"],exclusions:{testFilePattern:"(?:Tests|Test)\\.gs$",runtimeProbeFiles:[]}},null,2));
   try{fn({root,sourceDir,sourceManifestPath,sources});}finally{fs.rmSync(root,{recursive:true,force:true});}
 }
 const base={repository:"brusvv/dots_inventory-",commit:"a".repeat(40),tag:"dots-inventory-v4.0.0",channel:"stable",sourceBranch:"main"};
@@ -42,4 +42,53 @@ fixture(({sourceDir,sourceManifestPath})=>{
   test("rejects duplicate flattened filenames",()=>{fs.writeFileSync(path.join(sourceDir,"github_updater","01_Module.gs"),"function dup(){}");const m=JSON.parse(fs.readFileSync(sourceManifestPath,"utf8"));m.modules.push({path:"src/apps_script/github_updater/01_Module.gs",role:"application"});m.expectedModuleCount++;fs.writeFileSync(sourceManifestPath,JSON.stringify(m));assert.throws(()=>listAppsScriptFiles(sourceDir,sourceManifestPath),/Имена Apps Script файлов/);});
   test("rejects empty modules",()=>{const m=JSON.parse(fs.readFileSync(sourceManifestPath,"utf8"));m.modules=[];m.expectedModuleCount=0;fs.writeFileSync(sourceManifestPath,JSON.stringify(m));assert.throws(()=>listAppsScriptFiles(sourceDir,sourceManifestPath),/непустой modules/);});
 });
+
+fixture(({sourceDir,sourceManifestPath})=>{
+  const o={...base,sourceDir,sourceManifestPath};
+  test("excludes test modules using manifest testFilePattern",()=>{
+    fs.writeFileSync(path.join(sourceDir,"02_ModuleTests.gs"),"function testOnly(){}");
+    assert.equal(listAppsScriptFiles(sourceDir,sourceManifestPath).length,4);
+    assert.equal(buildManifest(o).files.length,4);
+  });
+  test("does not exclude non-matching source names",()=>{
+    fs.writeFileSync(path.join(sourceDir,"03_TestingHelper.gs"),"function helper(){}");
+    assert.throws(()=>listAppsScriptFiles(sourceDir,sourceManifestPath),/Не включены в manifest/);
+  });
+});
+fixture(({sourceDir,sourceManifestPath})=>{
+  test("preserves explicit runtime probe exclusions",()=>{
+    const probe="src/apps_script/47_DI3_RuntimeProbe.gs";
+    fs.writeFileSync(path.join(sourceDir,"47_DI3_RuntimeProbe.gs"),"function probe(){}");
+    const m=JSON.parse(fs.readFileSync(sourceManifestPath,"utf8"));
+    m.exclusions.runtimeProbeFiles.push(probe);
+    fs.writeFileSync(sourceManifestPath,JSON.stringify(m));
+    assert.equal(listAppsScriptFiles(sourceDir,sourceManifestPath).length,4);
+  });
+  test("fails closed when a declared production module matches testFilePattern",()=>{
+    const p="src/apps_script/02_DeclaredTests.gs";
+    fs.writeFileSync(path.join(sourceDir,"02_DeclaredTests.gs"),"function production(){}");
+    const m=JSON.parse(fs.readFileSync(sourceManifestPath,"utf8"));
+    m.modules.push({path:p,role:"application"});
+    m.expectedModuleCount++;
+    fs.writeFileSync(sourceManifestPath,JSON.stringify(m));
+    assert.throws(()=>listAppsScriptFiles(sourceDir,sourceManifestPath),/Отсутствуют:.*02_DeclaredTests\.gs/);
+  });
+});
+fixture(({sourceManifestPath,sourceDir})=>{
+  test("rejects invalid testFilePattern",()=>{
+    const m=JSON.parse(fs.readFileSync(sourceManifestPath,"utf8"));
+    m.exclusions.testFilePattern="[";
+    fs.writeFileSync(sourceManifestPath,JSON.stringify(m));
+    assert.throws(()=>listAppsScriptFiles(sourceDir,sourceManifestPath),/Некорректный exclusions\.testFilePattern/);
+  });
+});
+test("checked-in source manifest matches the complete repository source tree",()=>{
+  const sourceManifestPath=path.join(__dirname,"build","source-manifest.json");
+  const manifest=JSON.parse(fs.readFileSync(sourceManifestPath,"utf8"));
+  const files=listAppsScriptFiles();
+  assert.equal(files.length,manifest.expectedModuleCount);
+  assert.deepEqual(files.map(x=>x.source_path),manifest.modules.map(x=>x.path));
+  assert.ok(files.every(x=>!/(?:Tests|Test)\.gs$/.test(path.basename(x.source_path))));
+});
+
 process.stdout.write("\n"+passed+" release-manifest tests passed.\n");
