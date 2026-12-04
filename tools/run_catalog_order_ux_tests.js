@@ -8,6 +8,7 @@ const files = [
   "src/apps_script/00_DI3_OperationState.gs",
   "src/apps_script/25_DI3_TriggerLifecycle.gs",
   "src/apps_script/10_DI3_ProductCatalog.gs",
+  "src/apps_script/10_DI3_ProductCatalogEntrypoints.gs",
   "src/apps_script/15_DI3_OrderDomain.gs",
   "src/apps_script/17_DI3_OrderWorkspace.gs",
   "src/apps_script/22_DI3_MenuAndFilterUtils.gs",

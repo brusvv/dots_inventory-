@@ -170,6 +170,22 @@ function di3RunCatalogOrderUxUnitTests() {
     equal(load >= 0 && cancel > load && toast > cancel, true);
   });
 
+
+  test("product catalog command entrypoint owns cross-view refresh after a successful save", function () {
+    var productSave = di3SaveProductForm.toString();
+    equal(productSave.indexOf("di3RefreshDependentCatalogViews_()"), -1,
+      "catalog persistence must not depend directly on warehouse presentation");
+    var entrypoint = di3SaveNewProductForm.toString();
+    var updateSave = entrypoint.indexOf("di3SaveProductForm()");
+    var updateRefresh = entrypoint.indexOf("di3RefreshDependentCatalogViews_()", updateSave);
+    equal(updateSave >= 0 && updateRefresh > updateSave, true,
+      "successful product edit must refresh dependent views after saving");
+    var create = entrypoint.indexOf("di3CreateProduct(command)");
+    var createRefresh = entrypoint.indexOf("di3RefreshDependentCatalogViews_()", create);
+    equal(create >= 0 && createRefresh > create, true,
+      "successful product creation must refresh dependent views");
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Catalog/Order UX tests failed: " + JSON.stringify(failed));
   return report;
