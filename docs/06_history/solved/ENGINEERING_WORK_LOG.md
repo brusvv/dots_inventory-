@@ -670,3 +670,16 @@ Recorded an exact-head integration audit for feature/apps-script-modular-archite
 The audit recorded source/CI evidence, exact workflow run IDs, the Supply Correction module split and outstanding runtime gates. It also confirmed a P0 release-manifest defect: the builder does not apply the configured testFilePattern, while the actual source tree contains 18 matching test modules and the manifest declares 51 production modules. The current small fixture omits test-pattern files. Fix and real-tree regression coverage are the first source task before integration.
 
 The dated report is [MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md). This entry is an audit snapshot, not merge approval. No merge, release, deployment, workbook mutation, runtime acceptance, migration, FIFO rebuild or fault injection was performed.
+
+
+## Release manifest test-file exclusion fix — 2026-12-04
+
+Fixed the P0 source-inventory defect recorded in the modular feature → dev merge-readiness audit. The release-manifest builder now applies the manifest's testFilePattern to source basenames while preserving explicit runtimeProbeFiles exclusions. Invalid regex configuration fails closed; a declared production module matching the exclusion pattern remains an error rather than being silently hidden.
+
+Added release-manifest regression coverage for matching test files, non-matching source names, explicit runtime-probe exclusions, declared production modules matching the test pattern, malformed regex configuration, and the actual checked-in repository source tree. The real-tree test confirms exactly 51 production paths against source-manifest.json; 18 test modules are excluded, and the separately excluded updater lifecycle probe remains out of the bundle. Updated tools/build/README.md from the stale 40/12 inventory to 51 production modules and 18 test modules.
+
+Source commits: 32caaecc42730ee4e52f164d80430aa28db3a7fb (builder); 6918afb130673f5097b3e0653f3f8737f64f1550 (tests). Docs follow-up commits: 221cd9de4e2d1aa6238b3cd513fc127b281b5d6f and b128892c6c2871ba0e181a8a64ddd02f8177cdae.
+
+Exact code/test HEAD 6918afb130673f5097b3e0653f3f8737f64f1550: Release Pipeline run 47234194706 PASS (23 release-manifest tests, including checked-in source-tree validation); Apps Script Quality Gates run 47234194767 PASS; installation bundle run 47234194833 PASS. This closes the identified source-level release-manifest inventory blocker only. Branch reconciliation, dev-side workflow/template/history conflicts and runtime acceptance gates remain open. No merge, deployment, workbook mutation, runtime probe, migration, FIFO rebuild or fault injection was performed.
+
+Detailed evidence: [MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md).
