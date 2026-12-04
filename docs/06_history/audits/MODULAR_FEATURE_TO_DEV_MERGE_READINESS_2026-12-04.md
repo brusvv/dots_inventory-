@@ -242,3 +242,16 @@ Created `43_DI3_GitHubApiClient.gs` and moved shared GitHub API/configuration, H
 Static cross-file reference verification after commit `88cabd12d37882d0a6c9c3d02db030425b91b232` shows Branch Selector → API Client only, Deployment Manager → API Client + Branch Selector, and API Client → neither of those modules. No cross-module underscore-suffixed private helper calls or duplicate declarations remain across the three modules. This breaks the previously identified two-file updater SCC at the inspected source boundary. The separate 21-file business-domain SCC remains unresolved.
 
 A new full AST/CI run has **not yet been obtained** for this extraction. The current 52-module candidate therefore has no refreshed CI artifact identity; the A1.8 runbook still records the previous 51-module artifact and must not be used as the candidate for this source HEAD. This is not CI acceptance or runtime acceptance. No merge, release, deployment, Apps Script project update or workbook mutation was performed.
+
+
+## 13. Latest continuation checkpoint — 2026-12-04
+
+After the source-boundary work, live branch comparison at feature HEAD `1597d1a58faf3f28147975a6c5074f90b8f4017f` returned:
+- `dev`: `12016de2f07441b12ce06df4fc88e1512602e92e`;
+- common merge base: `695bd1536adacdeac5aef46a4a447aea8cc4481e`;
+- feature ahead by **461** commits and behind by **9**;
+- **169** changed paths in the current compare.
+
+Current feature source boundaries: 52 production modules, 18 QA test modules under `tests/apps_script/`, 13 runtime probes under `runtime/probes/`, and 13 bootstrap files (11 updater modules + two base dependencies). The current source/test checkpoint for A1.11 is `88cabd12d37882d0a6c9c3d02db030425b91b232`; the latest branch HEAD above adds documentation/checklist updates after it.
+
+No new CI/AST workflow result was returned for the A1.11 source/test checkpoint. The two-file updater cycle is statically broken by the API Client extraction; the 21-file domain SCC from the previous AST artifact remains. The previous 51-module A1.8 candidate is marked superseded. Next continuation should obtain a fresh quality-gates/AST artifact on the current 52-module source, refresh A1.8 candidate identity, then address the remaining domain SCC or proceed to explicitly approved disposable-project runtime acceptance. The nine dev-only commits and six overlapping paths still require reconciliation before PR/merge. No merge, release, deployment or runtime mutation was performed.
