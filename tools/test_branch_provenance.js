@@ -84,6 +84,7 @@ test("rejects a missing provenance entry", () => {
 
 test("rejects missing or mismatched responsible owner", () => {
   assert.throws(() => validate({ register, body: body.replace(owner, "someone else"), branch, base: "dev" }), /Responsible owner does not match/);
+  assert.throws(() => validate({ register: register.replace("- Responsible owner: " + owner, ""), body, branch, base: "dev" }), /missing or has invalid Responsible owner/);
 });
 
 test("accepts an allowlisted historical entry without recovered creation timestamp", () => {
