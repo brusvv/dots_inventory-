@@ -56,7 +56,7 @@ jobs:
           DOCS_SOURCE_DIR: docs
           OUTPUT_DIR: dist/project-docs
           SOURCE_BRANCH: ${{ github.head_ref || github.ref_name }}
-          SOURCE_COMMIT: ${{ github.sha }}
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           if [[ -f tools/build_project_docs.js ]]; then
             node --check tools/build_project_docs.js
