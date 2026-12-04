@@ -726,3 +726,12 @@ Static cross-reference check after public-facade follow-up commit 88cabd12d37882
 CI has not yet returned a new AST/quality-gates run for this extraction; the current 52-module candidate is not CI-accepted and A1.8's previous 51-module artifact identity is stale for this HEAD. No runtime acceptance, bootstrap, Apps Script project update, workbook mutation, release, merge or deployment was performed.
 
 Detailed evidence: [A1_BUILDER_IMPLEMENTATION.md](../../research/apps-script/a1-builder/A1_BUILDER_IMPLEMENTATION.md), [merge-readiness audit](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md).
+
+
+## Latest modular feature checkpoint — 2026-12-04
+
+Recorded current continuation refs after A1.9–A1.11 source-boundary work. Feature HEAD at checkpoint: 1597d1a58faf3f28147975a6c5074f90b8f4017f; dev: 12016de2f07441b12ce06df4fc88e1512602e92e; merge base 695bd1536adacdeac5aef46a4a447aea8cc4481e; feature ahead 461 / behind 9; 169 changed paths. Source/test checkpoint for A1.11: 88cabd12d37882d0a6c9c3d02db030425b91b232. Current source boundary: 52 production modules, 18 QA test modules, 13 runtime probes, 13 bootstrap modules.
+
+A1.11 extracted shared GitHub API client, statically breaking the updater Branch Selector / Deployment Manager cycle; the 21-file domain SCC remains. No new CI/AST result was obtained for A1.11, and the previous 51-module A1.8 candidate is superseded. Next step: get fresh CI/AST evidence on the current 52-module source, refresh the candidate identity, then continue with domain cycle work or approved disposable-project runtime acceptance. Feature-to-dev conflicts and the nine dev-only commits remain unreconciled. No merge, release, deployment or runtime mutation.
+
+Detailed continuation snapshot: [MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md).
