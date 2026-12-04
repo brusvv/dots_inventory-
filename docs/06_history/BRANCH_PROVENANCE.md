@@ -59,9 +59,8 @@ The `Branch provenance` GitHub Actions workflow checks the PR head's register en
 - Purpose: <task / issue / workstream>
 - Responsible owner: <person or accountable role>
 - Depends on: none | `branch-name` at `<full-sha>`
-- Notes: <dependency rationale, if applicable>
+- Notes: <dependency rationale, if applicable; otherwise optional>
 - PR: <URL when opened>
-- Notes: <optional>
 ```
 
 ## Existing branches
