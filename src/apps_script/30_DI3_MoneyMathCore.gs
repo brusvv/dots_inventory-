@@ -1,6 +1,7 @@
 /** Dots Inventory — pure money and FIFO minor-unit primitives. */
 var DI3_MONEY_MINOR_UNIT_SCALE = 100;
 
+/** Convert a finite amount to integer minor units using a single rounding rule. */
 function di3MoneyToMinorUnits_(value, fieldName, allowNegative) {
   var amount = Number(value);
   var label = String(fieldName || "Сумма");
@@ -153,8 +154,7 @@ function di3MoneyGetLotTotalCostMinor_(lotRow) {
   return di3MoneyToMinorUnits_(unitCost * quantity, "Полная себестоимость партии", false);
 }
 
-/** Readiness marker. A non-empty legacy workbook must be explicitly rebuilt before new operations. */
-
+/** Resolve the exact cost of a FIFO allocation, preserving UNKNOWN and FREE semantics. */
 function di3MoneyGetAllocationCostMinor_(allocationRow) {
   if (!allocationRow) throw new Error("Не передана строка FIFO-распределения.");
   var status = String(allocationRow[8] || "UNKNOWN");
