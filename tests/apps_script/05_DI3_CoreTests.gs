@@ -81,6 +81,27 @@ function di3RunCoreFoundationUnitTests() {
     truthy(typeof di3SetAppMetaValue_ === "function", "di3SetAppMetaValue_ must be loaded with SchemaRegistry");
   });
 
+
+  test("schema definitions remain a pure, internally consistent registry", function () {
+    var names = Object.keys(DI3_TABLE_SCHEMAS);
+    equal(DI3_CORE_TABLE_NAMES.length, names.length);
+    equal(DI3_CORE_TABLE_NAMES.join("|"), names.join("|"));
+    names.forEach(function (name) {
+      var columns = DI3_TABLE_SCHEMAS[name];
+      truthy(Array.isArray(columns) && columns.length > 0, "Missing schema columns for " + name);
+      equal(columns.some(function (column) { return !String(column || "").trim(); }), false);
+      equal(new Set(columns).size, columns.length, "Duplicate column in " + name);
+    });
+    equal(DI3_TABLE_SCHEMAS.StockLedger.length, 13);
+    equal(DI3_TABLE_SCHEMAS.StockLedger[12], "ledger_sequence");
+    equal(DI3_TABLE_SCHEMAS.StockLots.length, 15);
+    equal(DI3_TABLE_SCHEMAS.StockLots[14], "total_cost_minor");
+    equal(DI3_TABLE_SCHEMAS.StockAllocations.length, 14);
+    equal(DI3_TABLE_SCHEMAS.StockAllocations[13], "allocated_cost_minor");
+    equal(DI3_TABLE_MIN_ROWS.V3_DeliveryMethods, 11);
+    equal(DI3_TABLE_MIN_ROWS.Settings, 5);
+  });
+
   test("DateCore converts dates without depending on stock or spreadsheet services", function () {
     var source = new Date("2026-01-02T03:04:05.000Z");
     var converted = di3ToDate_(source, "Дата");

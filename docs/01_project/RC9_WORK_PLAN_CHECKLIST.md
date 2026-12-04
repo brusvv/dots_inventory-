@@ -8,7 +8,7 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 
 ## Modular source architecture — 2026-12-04
 
-- [x] Keep production source separate from QA and runtime probes: 55 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
+- [x] Keep production source separate from QA and runtime probes: 56 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
 - [x] Move all 19 Apps Script test modules outside the production source root; update runners, syntax checks, CI path filters and installation package.
 - [x] Move D-09 GitHub installer lifecycle probe to `runtime/probes/installer-fixtures/`; remove the source-root runtime-probe exclusion.
 - [x] Fix release manifest test-file filtering and add a real-tree release manifest build test (23/23).
@@ -17,6 +17,7 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 - [x] Implement the first FIFO core extraction: add 06_DI3_FifoReplayCore.gs, move four shared functions, add it to the 53-module manifest and load it in the FIFO replay runner.
 - [x] Extract managed edit-trigger lifecycle into 25_DI3_TriggerLifecycle.gs; keep event routing in EventDispatcher and preserve ProductCatalog / SupplyDomain installer wrappers.
 - [x] Extract pure money arithmetic and FIFO cost helpers into 30_DI3_MoneyMathCore.gs; keep workbook readiness and schema upgrades in MoneyCore.
+- [x] Extract static table headers and minimum-row metadata into 00_DI3_SchemaDefinitions.gs; keep Spreadsheet access and schema validation in SchemaRegistry.
 - [x] Add isolated trigger lifecycle regression coverage and include it in Quality Gates; register the module in the production manifest and explicit test runners.
 - [x] Obtain fresh full CI and AST evidence for the 55-module source/test commit `70f30172f90413cbe975f557584e2281a81bc402`; Quality Gates, Package Build and Release Pipeline all PASS.
 - [x] Refresh A1.8 candidate identity from the successful 55-module Quality Gates artifact; the 54-module checkpoint artifact is superseded and must not be imported.
@@ -24,7 +25,7 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 - [ ] Recalculate and disposition the remaining domain dependency SCC from the 55-module AST report; the last verified 54-module report showed a 19-file SCC with StockCore → WarehouseViews → StockCore as its representative cycle.
 - [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
 
-Historical 52-module CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed on that 52-module checkpoint. The 55-module source/test commit `70f30172` passed syntax (89 files), AST analyzer (15/15), builder (10/10), snapshot auditor (8/8), FIFO replay (61/61), Trigger Lifecycle (3/3), Supply Correction (137/137), Order Domain (27/27), System Safety (42/42), Warehouse Dashboard (11/11), Finance Schema (4/4), and all other configured suites. Quality Gates run 47248453100, Package run 47248453057 and Release run 47248453294 all PASS. CI does not replace runtime acceptance.
+Historical 52-module CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed on that 52-module checkpoint. The 55-module source/test commit `70f30172` passed syntax (89 files), AST analyzer (15/15), builder (10/10), snapshot auditor (8/8), FIFO replay (61/61), Trigger Lifecycle (3/3), Supply Correction (137/137), Order Domain (27/27), System Safety (42/42), Warehouse Dashboard (11/11), Finance Schema (4/4), and all other configured suites. Quality Gates run 47248453100, Package run 47248453057 and Release run 47248453294 all PASS. The current 56-module SchemaDefinitions extraction awaits CI. CI does not replace runtime acceptance.
 
 ## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
 
