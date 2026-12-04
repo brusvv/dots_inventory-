@@ -94,7 +94,6 @@ function createBranch(input, deps = {}) {
   git(["rev-parse", "--show-toplevel"]);
   if (git(["status", "--porcelain"])) throw new Error("Working tree must be clean before creating a branch.");
   const registerPath = path.join(root, REGISTER);
-  if (!exists(registerPath)) throw new Error("Missing provenance register: " + REGISTER);
   git(["check-ref-format", "--branch", input.branch]);
   git(["check-ref-format", "--branch", input.base]);
 
@@ -116,9 +115,6 @@ function createBranch(input, deps = {}) {
     if (sha !== dependency.sha) throw new Error("Fetched base SHA does not match the pinned dependency SHA.");
   }
 
-  const current = readFile(registerPath, "utf8");
-  if (current.includes("### " + TICK + input.branch + TICK)) throw new Error("Provenance entry already exists; refusing to duplicate it.");
-
   const originalBranch = git(["branch", "--show-current"]);
   if (!originalBranch) throw new Error("Could not determine the current branch for safe rollback.");
   const createdAt = now().toISOString().replace(/\.\d{3}Z$/, "Z");
@@ -128,7 +124,6 @@ function createBranch(input, deps = {}) {
 
   const dependencyRecord = dependency ? dependency.branch + " at " + dependency.sha : null;
   const entry = buildEntry({ ...input, sha, createdAt, dependsOn: dependencyRecord });
-  const nextContent = current.trimEnd() + "\n" + entry;
   const tempPath = path.join(path.dirname(registerPath), "." + path.basename(registerPath) + "." + process.pid + ".tmp");
   let switched = false;
   let tempWritten = false;
@@ -136,6 +131,12 @@ function createBranch(input, deps = {}) {
   try {
     git(["switch", "-c", input.branch, sha]);
     switched = true;
+    if (!exists(registerPath)) throw new Error("Missing provenance register on selected base: " + REGISTER);
+    const current = readFile(registerPath, "utf8");
+    if (current.includes("### " + TICK + input.branch + TICK)) {
+      throw new Error("Provenance entry already exists on selected base; refusing to duplicate it.");
+    }
+    const nextContent = current.trimEnd() + "\n" + entry;
     tempWritten = true;
     writeFile(tempPath, nextContent, "utf8");
     renameFile(tempPath, registerPath);
