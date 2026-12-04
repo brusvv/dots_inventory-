@@ -44,7 +44,7 @@ The builder fails closed if any integrity check fails or the configured byte bud
 
 ## Important transition constraints
 
-- The explicit source manifest currently includes **51 production application modules**.
+- The explicit source manifest currently includes **52 production application modules**.
 - The QA suite contains **18 Apps Script test modules** under `tests/apps_script/`, outside the production source tree.
 - The D-09 updater lifecycle probe is stored under `runtime/probes/installer-fixtures/` and is packaged separately from the general runtime probes.
 - The explicit legacy order is retained because the function-call graph still contains two production strongly connected components.

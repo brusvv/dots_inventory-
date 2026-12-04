@@ -11,7 +11,7 @@
 | Файл | Ответственность |
 |---|---|
 | 00_DI3_GitHubStartup.gs | Read-only стартовая диагностика уже установленного updater. Не является первоначальным установщиком. |
-| 43_DI3_GitHubDeploymentManager.gs | GitHub API transport, release manifest, проверка совместимости и чтение Apps Script project content. |
+| 43_DI3_GitHubApiClient.gs | Общий GitHub API transport, manifest validation, version/hash и безопасная валидация branch/source paths. |\n| 43_DI3_GitHubDeploymentManager.gs | Release inspection, compatibility и чтение Apps Script project content. |
 | 43_DI3_GitHubBranchSelector.gs | Выбор ветки и commit pinning, tree preflight, проверка branch metadata и построение branch manifest/diff. |
 | 43_DI3_GitHubSourceBackup.gs | Формирование, сохранение, read-back verification, retention и управление резервными копиями исходников Apps Script. |
 | 43_DI3_GitHubSourceFingerprint.gs | SHA-256 / Git blob fingerprint и сравнение содержимого Apps Script-проекта. |
@@ -27,8 +27,8 @@
 
 Внутренние функции с суффиксом `_` вызываются только внутри своего файла. Для взаимодействия модулей используются следующие фасады:
 
-- Deployment Manager: `di3GetGitHubDeploymentConfig()`, `di3GetGitHubSha256Hex(value)`, `di3GetGitHubInstallCompatibilityReport(manifest, files)`, `di3GetLatestGitHubReleaseManifest()`, `di3GetAppsScriptProjectContent()`, `di3FetchGitHubJson(url)`, `di3FetchGitHubRawBatch(requests)`, `di3CompareUpdaterVersions(left, right)`, `di3ValidateGitHubReleaseManifest(manifest, tag)`, `di3NormalizeAppsScriptApiFileName(file)`.
-- Branch Selector: `di3SelectGitHubSourceBranch()`, `di3ClearGitHubSourceBranchSelection()`, `di3GetSelectedGitHubBranchSelection()`, `di3GetSelectedGitHubBranch()`, `di3GetGitHubSourceLabel(channel)`, `di3AssertGitHubBranchHeadUnchanged(branch, commit)`, `di3GetGitHubBranchMetadata(branch)`, `di3GetGitHubBranchManifest(branch, commit)`, `di3BuildGitHubBranchTreeDiff(tree, files)`, `di3ValidateGitHubBranchName(branch)`, `di3EncodeGitHubSourcePath(path)`, `di3IsSafeGitHubSourcePath(path)`.
+- GitHub API Client: `di3GetGitHubDeploymentConfig()`, `di3GetGitHubSha256Hex(value)`, `di3FetchGitHubJson(url)`, `di3FetchGitHubRawBatch(requests)`, `di3CompareUpdaterVersions(left, right)`, `di3ValidateGitHubReleaseManifest(manifest, tag)`, `di3NormalizeAppsScriptApiFileName(file)`, `di3ValidateGitHubBranchName(branch)`, `di3EncodeGitHubSourcePath(path)`, `di3IsSafeGitHubSourcePath(path)`.\n- Deployment Manager: `di3GetGitHubInstallCompatibilityReport(manifest, files)`, `di3GetLatestGitHubReleaseManifest()`, `di3GetAppsScriptProjectContent()`, and read-only release inspection.
+- Branch Selector: `di3SelectGitHubSourceBranch()`, `di3ClearGitHubSourceBranchSelection()`, `di3GetSelectedGitHubBranchSelection()`, `di3GetSelectedGitHubBranch()`, `di3GetGitHubSourceLabel(channel)`, `di3AssertGitHubBranchHeadUnchanged(branch, commit)`, `di3GetGitHubBranchMetadata(branch)`, `di3GetGitHubBranchManifest(branch, commit)`, `di3BuildGitHubBranchTreeDiff(tree, files)`.
 - Source Backup: `di3VerifyAppsScriptSourceBackupEnvelope(envelope)`, `di3CreateAppsScriptSourceBackup(snapshot, options)`, `di3MarkSourceBackupInstallSucceeded(backup)`, `di3PruneSuccessfulInstallSourceBackups()`, `di3ShowSourceBackupManagement()`.
 - Source Fingerprint: `di3AppsScriptFilesFingerprint(files)`.
 - Confirmed Installer: `di3ReadAndVerifyInstallBackup(backup, scriptId, fingerprint)`, `di3AssertAppsScriptContentMatches(expected, actual)`, `di3UpdateAppsScriptProjectContent(scriptId, files)`.
@@ -43,7 +43,7 @@
 - 22_DI3_MenuAndFilterUtils.gs — подключение команд updater к меню Dev.
 - Доменные и платформенные функции приложения, используемые при проверке совместимости и резервном копировании: схема, часовой пояс, активная таблица и Drive backup infrastructure.
 
-### Сервисы Google Apps Script
+### Внутренние зависимости модулей\n\n- GitHub API Client — leaf/shared module; it does not depend on Branch Selector or Deployment Manager.\n- Branch Selector → GitHub API Client.\n- Deployment Manager → GitHub API Client + Branch Selector.\n- Source Backup, Source Fingerprint, Preview, Confirmed Installer, Rollback and Token Settings use the API Client's public facades.\n\n### Сервисы Google Apps Script
 
 - Apps Script API: projects.getContent и, только при подтверждённой установке, projects.updateContent.
 - UrlFetchApp: GitHub API и immutable raw source URLs.
