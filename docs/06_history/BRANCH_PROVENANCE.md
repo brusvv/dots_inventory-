@@ -11,6 +11,7 @@ For each new branch, record:
 - Exact base commit SHA (full 40-character SHA)
 - Creation date/time in UTC
 - Purpose / task identifier
+- Creator or responsible owner
 - Optional dependency on another unmerged branch, with its exact SHA and reason
 
 The base SHA must be captured immediately before branch creation from the ref actually used. Do not infer it later from the branch's current merge-base, because rebases, merges and fast-forward updates can change the apparent ancestry.
@@ -20,23 +21,24 @@ The base SHA must be captured immediately before branch creation from the ref ac
 Use the repository helper from a clean working tree:
 
 ```bash
-node tools/create_branch.js feature/short-task-name --base dev --task "RC9: short task description"
+node tools/create_branch.js feature/short-task-name --base dev --task "RC9: short task description" --owner "brusvv (repository owner)"
 ```
 
 For work that intentionally depends on an unmerged parent branch:
 
 ```bash
-node tools/create_branch.js fix/short-task-name --base feature/parent-architecture --task "RC9: dependent fix" --depends-on "feature/parent-architecture@<full-sha>"
+node tools/create_branch.js fix/short-task-name --base feature/parent-architecture --task "RC9: dependent fix" --owner "responsible owner" --depends-on "feature/parent-architecture@<full-sha>"
 ```
 
 The helper:
 
-1. Verifies the working tree is clean and the branch name follows the repository convention.
+1. Validates the task branch name, base, explicit owner, and clean working tree.
 2. Fetches the selected origin ref and captures its exact full SHA from `FETCH_HEAD`.
-3. Refuses to reuse an existing local or remote branch name.
-4. Creates the branch from that immutable SHA.
-5. Appends a timestamped entry to this register.
-6. Prints the exact `## Branch provenance` block to copy into the PR description.
+3. If a dependency is supplied, requires it to equal the selected base and verifies the pinned SHA against the fetched base and current remote head.
+4. Refuses to reuse an existing local or remote branch name.
+5. Creates the branch from that immutable SHA.
+6. Appends the timestamped entry with a same-directory temporary file and atomic rename; if writing fails, it attempts to return to the original branch and delete the new branch.
+7. Prints the exact `## Branch provenance` block to copy into the PR description.
 
 The helper does not push or commit automatically. Review the generated entry, commit it with the task work, and then push the branch. This keeps remote mutations and commit boundaries explicit.
 
@@ -55,6 +57,7 @@ The `Branch provenance` GitHub Actions workflow checks the PR head's register en
 - Base ref: `dev`
 - Base commit: `<full-40-character-sha>`
 - Purpose: <task / issue / workstream>
+- Responsible owner: <person or accountable role>
 - Depends on: none | `branch-name` at `<full-sha>` — <reason>
 - PR: <URL when opened>
 - Notes: <optional>
@@ -85,3 +88,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Intended PR target (base): `feature/apps-script-modular-architecture`
 - PR: https://github.com/brusvv/dots_inventory-/pull/20 (merged into `feature/apps-script-modular-architecture`).
 - Notes: The current task branch is 16 commits ahead of `feature/apps-script-modular-architecture` and 0 behind it. The common-ancestor SHA is strong graph evidence for the base lineage, but it is not proof of the exact branch-creation event or timestamp. Do not treat it as an independently verified creation record.
+### `fix/integration-tooling-modules`
+
+- Created at (UTC): `2026-12-04T10:50:10Z`
+- Base ref: `feature/apps-script-modular-architecture`
+- Base commit: `2ede39fe389b25d09db3e3c9d946a6d3464345a9`
+- Purpose: Carry hardened branch provenance and integration CI tooling into the modular architecture branch
+- Responsible owner: brusvv (repository owner)
+- Depends on: feature/apps-script-modular-architecture at 2ede39fe389b25d09db3e3c9d946a6d3464345a9
+- Intended PR target (base): `feature/apps-script-modular-architecture`
+- PR: pending
+- Notes: Created directly from the exact feature branch HEAD; no Apps Script production modules or inventory business logic changed.
