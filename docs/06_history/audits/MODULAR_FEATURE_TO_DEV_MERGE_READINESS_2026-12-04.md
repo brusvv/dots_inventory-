@@ -177,3 +177,19 @@ Passing Node/CI suites does not close these runtime items.
 6. Update only changed evidence and unresolved items, preserving this report as a dated snapshot.
 
 **No branch merge, rebase, release, deployment, runtime mutation, workbook change, migration, FIFO rebuild or fault injection was performed for this report.**
+
+
+## 9. Follow-up after the audit — release manifest fix (2026-12-04)
+
+The P0 source finding above was corrected on the same feature branch:
+- Commit 32caaecc42730ee4e52f164d80430aa28db3a7fb: release-manifest builder now applies exclusions.testFilePattern to source basenames while retaining explicit runtimeProbeFiles exclusions. Invalid regex configuration fails closed. Declared production modules that match the test pattern are still detected as missing rather than silently excluded.
+- Commit 6918afb130673f5097b3e0653f3f8737f64f1550: added fixture coverage for matching/non-matching test filenames, explicit runtime-probe exclusions, declared production modules matching the test pattern, malformed regex and a real-repository source-tree check against the checked-in manifest.
+- The real-tree test confirms the manifest resolves to exactly 51 production source paths and that test-pattern files are excluded from the release inventory.
+- Release-manifest suite: **23 tests passed**. The checked-in source tree is exercised by the test, not only a four-file fixture.
+
+GitHub Actions on exact code/test HEAD 6918afb130673f5097b3e0653f3f8737f64f1550 all completed successfully:
+- Release pipeline checks — run 47234194706; job 144708823805; the “Test release manifest contract” step passed.
+- Apps Script quality gates — run 47234194767; job 144708824435.
+- Installation bundle — run 47234194833; job 144708824562.
+
+This closes the specific source-level release-manifest inventory blocker found in section 4. It does **not** close merge readiness as a whole: the six dev-side paths still require reconciliation, the target CI definitions still require review, and runtime/release acceptance gates in section 6 remain open. No merge, deployment or runtime mutation was performed.
