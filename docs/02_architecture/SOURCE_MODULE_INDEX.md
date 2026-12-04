@@ -87,7 +87,9 @@ This section supersedes the older feature-branch numbering note above when worki
 
 ### Production source
 
-The production manifest contains **52 application modules** under src/apps_script/. The exact ordered inventory is tools/build/source-manifest.json. The production source root must not contain QA test modules.
+The production manifest contains **53 application modules** under src/apps_script/. The exact ordered inventory is tools/build/source-manifest.json. The production source root must not contain QA test modules.
+
+The new 06_DI3_FifoReplayCore.gs module holds shared deterministic FIFO replay and fingerprint primitives. Four functions were moved without intended business-rule changes: di3BuildFifoReplayPlan_, di3FifoEventCompare_, di3FifoLotCompare_ and di3BuildFifoFingerprint_. StockCore and IncrementalFifo now consume the shared core; Supply Correction FIFO integration also consumes the shared fingerprint helper. The source extraction is committed, but fresh CI/AST evidence for the 53-module tree is still pending.
 
 The GitHub Updater shared API/transport module is 43_DI3_GitHubApiClient.gs. Branch Selector depends on this leaf module; Deployment Manager depends on the API Client and Branch Selector. This breaks the previous two-file Branch Selector ↔ Deployment Manager cycle.
 
@@ -128,7 +130,7 @@ The Supply Correction read-only probe remains runtime/probes/61_DI3_SupplyCorrec
 
 ### Build and runner contract
 
-- tools/build/source-manifest.json is the sole production module inventory; expectedModuleCount is 52.
+- tools/build/source-manifest.json is the sole production module inventory; expectedModuleCount is 53.
 - tools/check_syntax.sh checks production source, tests/apps_script/, runtime/probes/ and staging.
 - Full-tree Node runners load production source and QA test source as separate directories, then sort by basename to preserve the previous deterministic load order.
 - Explicit suite runners reference their test module from tests/apps_script/.

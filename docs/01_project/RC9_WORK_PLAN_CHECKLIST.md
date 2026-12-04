@@ -8,18 +8,20 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 
 ## Modular source architecture — 2026-12-04
 
-- [x] Keep production source separate from QA and runtime probes: 52 production modules in `src/apps_script/`, 18 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
+- [x] Keep production source separate from QA and runtime probes: 53 production modules in `src/apps_script/`, 18 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
 - [x] Move all 18 Apps Script test modules outside the production source root; update runners, syntax checks, CI path filters and installation package.
 - [x] Move D-09 GitHub installer lifecycle probe to `runtime/probes/installer-fixtures/`; remove the source-root runtime-probe exclusion.
 - [x] Fix release manifest test-file filtering and add a real-tree release manifest build test (23/23).
 - [x] Extract shared GitHub API client and statically break the Branch Selector / Deployment Manager cycle; add public facade assertion.
-- [x] Obtain fresh full CI and AST evidence for the 52-module production source on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4; current feature HEAD 9cb4a628f6d36df272fe0bde74f5725d4160c978 differs only by three documentation-only commits.
-- [x] Refresh the A1.8 candidate identity: 52 modules, 1,408,406 UTF-8 bytes, SHA-256 b8a6108cfc6daf216f634c2876140ca992de0c2b245294b346c038d7dc753db2; [Quality Gates run 47237581492](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492).
+- [x] Obtain full CI/AST evidence for the 52-module checkpoint on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4; this evidence remains valid for that historical checkpoint only.
+- [x] Implement the first FIFO core extraction: add 06_DI3_FifoReplayCore.gs, move four shared functions, add it to the 53-module manifest and load it in the FIFO replay runner.
+- [ ] Obtain fresh full CI and AST evidence for the current 53-module source after the FIFO core extraction.
+- [ ] Refresh A1.8 candidate identity from a successful 53-module quality-gates artifact; the 52-module artifact is superseded and must not be imported.
 - [ ] Complete disposable Apps Script runtime acceptance; no runtime project or workbook has been modified.
-- [ ] Break or explicitly disposition the remaining 21-file domain dependency SCC. AST reports one production SCC; representative shortest cycle: 07_DI3_StockCore.gs → 24_DI3_IncrementalFifo.gs → 07_DI3_StockCore.gs.
+- [ ] Break or explicitly disposition the remaining 21-file domain dependency SCC after fresh AST confirmation. A remap of the prior AST predicts the shortest remaining cycle is ProductCatalog → EventDispatcher → ProductCatalog; this is not yet a fresh AST result.
 - [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
 
-Fresh CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed. AST reports zero parse errors, duplicate globals, unresolved callback references or top-level initializer SCCs. The production domain SCC remains open. Candidate and AST artifacts are attached to [Quality Gates run 47237581492](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492). Release Pipeline and installation package workflows also passed on current documentation HEAD. This is source/CI/AST evidence, not live Apps Script acceptance.
+Historical 52-module CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed on that 52-module checkpoint. It does not validate the current 53-module extraction. No CI or runtime pass is claimed for the new module yet.
 
 ## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
 

@@ -4,14 +4,14 @@
 
 ## Modular source architecture — 2026-12-04
 
-- Current production source manifest contains **52 application modules**; the shared GitHub API Client is ordered before Branch Selector and Deployment Manager.
-- The previous two-file updater dependency cycle was statically broken: Branch Selector → API Client; Deployment Manager → API Client + Branch Selector; API Client → neither. No cross-module private helper calls remain among these modules.
-- All 18 Apps Script QA modules are under `tests/apps_script/`; 13 runtime probes are under `runtime/probes/`. The production source tree contains only the 52 manifest-declared application modules.
-- Release-manifest test-file exclusion is implemented and real-tree tested. The refreshed 52-module candidate was built by [Apps Script Quality Gates run 47237581492](https://github.com/brusvv/dots_inventory-/actions/runs/47237581492) on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4: 52 modules, 1,408,406 UTF-8 bytes, SHA-256 b8a6108cfc6daf216f634c2876140ca992de0c2b245294b346c038d7dc753db2.
-- The current feature HEAD is 9cb4a628f6d36df272fe0bde74f5725d4160c978. The three commits after the CI source/test HEAD changed only documentation; no source, test, probe, tooling or workflow files changed. Release Pipeline and installation package workflows on current HEAD both pass.
-- Fresh AST evidence: 52 production files, 861 unique top-level symbols, 3,006 function-call edges, 1,861 cross-file call edges, zero duplicate globals, zero parse errors, zero unresolved callback references and zero top-level initializer SCCs. One production SCC of 21 files remains; its representative shortest cycle is 07_DI3_StockCore.gs → 24_DI3_IncrementalFifo.gs → 07_DI3_StockCore.gs. The previous two-file GitHub Updater cycle is absent.
-- The A1.11 updater extraction has now received full CI and AST evidence. The 21-file domain SCC remains an open architecture task; disposable Apps Script runtime acceptance, D-09 live acceptance and all prior operational safety gates remain open.
-- The feature-to-dev audit remains a separate integration gate; current comparison is 467 commits ahead and 9 behind dev. No merge to dev, main, release or deployment was performed.
+- Current production source manifest contains **53 application modules**; the shared GitHub API Client is ordered before Branch Selector and Deployment Manager.
+- The previous two-file GitHub Updater cycle was statically broken: Branch Selector → API Client; Deployment Manager → API Client + Branch Selector; API Client → neither.
+- All 18 Apps Script QA modules remain under tests/apps_script/; 13 runtime probes remain under runtime/probes/. The production source tree contains only manifest-declared application modules.
+- The 52-module candidate from Quality Gates run 47237581492 passed on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4, but is now **SUPERSEDED** by the FIFO core extraction. Do not import its 52-module bundle. A new 53-module candidate and full CI/AST run are pending.
+- Source extraction committed: 06_DI3_FifoReplayCore.gs now owns four shared deterministic replay/fingerprint functions moved from StockCore and IncrementalFifo. Manifest count is 53 and the FIFO replay runner loads the new module before its consumers. The extraction is source-only evidence; no current CI run has verified this 53-module state.
+- A remap of the previous AST call graph predicts that the StockCore → IncrementalFifo → StockCore and SupplyCorrectionFifoIntegration → IncrementalFifo edges are broken, but the overall 21-file SCC remains through other paths. This is a prediction, not a fresh AST result. The next clear two-node cycle to inspect is ProductCatalog → EventDispatcher → ProductCatalog, caused by the product-catalog trigger installer wrapper and unified edit dispatcher.
+- The last verified 52-module AST had zero duplicate globals, parse errors, unresolved callback references or top-level initializer SCCs. These metrics must be refreshed on the 53-module tree before being treated as current.
+- Disposable Apps Script runtime acceptance, D-09 live acceptance and all prior operational safety gates remain open. The feature-to-dev audit is a separate integration gate; no merge to dev/main, release or deployment was performed.
 
 ## Supply Correction — module-boundary reconciliation (2026-12-03, latest documentation checkpoint)
 
