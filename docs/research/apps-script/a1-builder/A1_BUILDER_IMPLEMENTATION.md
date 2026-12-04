@@ -280,3 +280,30 @@ A1.7 is CI-accepted. A1.8 remains open: import the candidate into a disposable A
 ## A1.7 — Cross-branch lineage and supply implementation audit
 
 The append-only lineage and source audit for `feature/supply-correction-dev-port` is recorded in [MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md](../../../06_history/MODULAR_REFACTORING_LINEAGE_AND_SUPPLY_BRANCH_AUDIT.md). It maps extracted functions to their original flat-file owners, records extraction commit evidence, and inventories newer function bodies on the supply branch. This is an audit snapshot, not approval for wholesale file replacement; selective ports require dependency and regression review.
+
+
+## A1.9 — Separate Apps Script QA modules from production source
+
+Date: 2026-12-04  
+Source/test commit: `1bf25e8eee853124a8a1b0b44cf9caa31d79a680`.
+
+### Change
+
+Moved all 18 Apps Script-compatible QA test modules from `src/apps_script/` to `tests/apps_script/` without changing their contents. The production source root now contains 52 `.gs` files: 51 manifest-declared application modules and the separately excluded D-09 GitHub install lifecycle probe. The QA tree contains the 18 test modules; the production manifest remains at `expectedModuleCount=51`.
+
+Updated the full-tree Core, Historical Supply and Supply Correction runners to load application and QA sources from separate directories while preserving deterministic basename ordering. Updated the explicit FIFO, Order, Supply Workspace, Catalog/Order, System Safety, Warehouse Dashboard and Finance Schema runners to load their test modules from `tests/apps_script/`. The syntax checker now validates the QA tree, all three CI workflows include the new test path, and the installation package copies tests from the dedicated QA directory.
+
+Added `tests/apps_script/README.md` with the source boundary and runner contract. Updated `src/apps_script/README.md`, `tools/build/README.md` and `docs/02_architecture/SOURCE_MODULE_INDEX.md`.
+
+### Exact-head CI evidence
+
+All workflows passed on exact source/test commit `1bf25e8eee853124a8a1b0b44cf9caa31d79a680`:
+- [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/47235455206) — PASS; release manifest 23/23; syntax and all release regression suites passed.
+- [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/47235455219) — PASS; syntax check covered 84 `.gs` files; all source regression runners passed.
+- [Installation bundle](https://github.com/brusvv/dots_inventory-/actions/runs/47235455235) — PASS; exactly one production `.gs` candidate and 18 QA test modules in the separate package directory.
+
+### Boundary and remaining work
+
+The source manifest remains unchanged at 51 production modules. Test files are not included in the production bundle and must not be uploaded into a live Apps Script project. The D-09 installer lifecycle probe still resides at `src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs` and is excluded explicitly; moving it into `runtime/probes/` is a separate follow-up because its installer-fixture packaging and acceptance references must be reconciled.
+
+This is source/CI acceptance only. Disposable Apps Script runtime acceptance remains NOT PERFORMED. No Google Sheet, Apps Script project, schema, inventory data, backup, deployment or production runtime was changed.
