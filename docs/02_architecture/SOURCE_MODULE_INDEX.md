@@ -14,6 +14,7 @@ The base `.gs` modules originated from the supplied `40.rar`; current source fac
 | `02_DI3_ProductsRepository.gs` | Product repository |
 | `03_DI3_PackVariants.gs` | Pack variants |
 | `04_DI3_Setup.gs` | Setup orchestration |
+| `06_DI3_FifoReplayCore.gs` | Shared deterministic FIFO replay plan, event/lot ordering and fingerprint primitives |
 | `05_DI3_CoreTests.gs` | Core foundation tests |
 | `07_DI3_StockCore.gs` | Stock core, FIFO valuation and stock operations; full replay uses correction-aware source-order aliases for same-timestamp movement/lot ordering; warehouse totals include average known FIFO unit cost |
 | `08_DI3_WarehouseManager.gs` | Warehouse management workspace; explicit YES/NO before manual IN/OUT posting |
@@ -33,7 +34,8 @@ The base `.gs` modules originated from the supplied `40.rar`; current source fac
 | `22_DI3_MenuAndFilterUtils.gs` | Menus, filters and shared UI helpers |
 | `23_DI3_PeriodGuard.gs` | Financial period guard |
 | `24_DI3_IncrementalFifo.gs` | Incremental/full FIFO projections, F-06 archive/recovery; verifies FIFO run-record persistence, replay event persistence and active allocation/lot target fingerprints before COMMITTED |
-| `26_DI3_EventDispatcher.gs` | Unified event dispatcher |
+| `25_DI3_TriggerLifecycle.gs` | Shared managed edit-trigger lifecycle and legacy-trigger cleanup |
+| `26_DI3_EventDispatcher.gs` | Unified edit-event routing (trigger lifecycle is in module 25) |
 | `27_DI3_OperationExecutor.gs` | Operation registry, immutable payload, retry/recovery; 45,000-character fail-closed payload-size guard |
 | `28_DI3_InstallationPreflight.gs` | Installation preflight, including V3_Orders v2→v3 migration validation |
 | `29_DI3_SettingsRepository.gs` | Settings repository |
