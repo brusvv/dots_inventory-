@@ -661,3 +661,12 @@ This closes another source-level gap but does not prove Google Sheets multi-rang
 Added a deterministic regression where the append call returns without persisting the run row: the first attempt fails closed before replay staging; a subsequent attempt succeeds after persistence is available. Exact source/test commit `045aeb3697855ac493eb4c6f0d45daa355989cce` passed all three workflows: [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46350388555) PASS (FIFO replay 49/49; supply-domain 186/186), [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46350388582) PASS, [package build](https://github.com/brusvv/dots_inventory-/actions/runs/46350388628) PASS.
 
 This is source-level verification only. Runtime interruption after FifoAllocationRuns append and before the replay archive must still be covered on a disposable restored workbook. No live workbook or stock/FIFO data was changed.
+
+
+## Merge-readiness audit — modular architecture feature → dev (2026-12-04)
+
+Recorded an exact-head integration audit for feature/apps-script-modular-architecture → dev so a later session can continue from evidence rather than repeat the comparison from zero. Snapshot refs: feature 9dd2b2d76345d57fdf378cea9208d55544165811, dev 12016de2f07441b12ce06df4fc88e1512602e92e, main 5db36940454b7eb33e120c7d55b3d5c2ee266f2e, merge base 695bd1536adacdeac5aef46a4a447aea8cc4481e. Feature was 422 commits ahead / 9 behind; the comparison contained 157 changed files. The nine dev-only commits touched six paths, including three independently added add/add files and overlapping workflow/history docs.
+
+The audit recorded source/CI evidence, exact workflow run IDs, the Supply Correction module split and outstanding runtime gates. It also confirmed a P0 release-manifest defect: the builder does not apply the configured testFilePattern, while the actual source tree contains 18 matching test modules and the manifest declares 51 production modules. The current small fixture omits test-pattern files. Fix and real-tree regression coverage are the first source task before integration.
+
+The dated report is [MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md). This entry is an audit snapshot, not merge approval. No merge, release, deployment, workbook mutation, runtime acceptance, migration, FIFO rebuild or fault injection was performed.
