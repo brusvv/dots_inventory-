@@ -203,3 +203,22 @@ function di3WithLock_(callback) {
  * Date and time remain separate in the UI; the returned Date is the only
  * timestamp passed into immutable operation payloads and FIFO effective_at.
  */
+
+/** Capture the active user's identity; never substitute the effective user. */
+function di3CaptureActorContext_(sessionApi) {
+  var email = "";
+  try {
+    var activeSession = sessionApi || Session;
+    email = String(activeSession.getActiveUser().getEmail() || "").trim();
+  } catch (ignore) {}
+  return {
+    email: email,
+    identity_status: email ? "IDENTIFIED" : "UNAVAILABLE",
+    identity_source: email ? "ACTIVE_USER" : "NONE"
+  };
+}
+
+/** Backwards-compatible string accessor for existing audit columns. */
+function di3GetActorEmail_() {
+  return di3CaptureActorContext_().email;
+}
