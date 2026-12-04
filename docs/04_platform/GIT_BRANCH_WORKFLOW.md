@@ -90,7 +90,7 @@ Append an entry to [BRANCH_PROVENANCE.md](../06_history/BRANCH_PROVENANCE.md) wi
 - creation timestamp in UTC;
 - purpose / task ID;
 - responsible owner (an accountable person or role; do not infer it from local Git configuration);
-- dependency branch and exact SHA, if the task intentionally builds on unmerged work;
+- dependency branch and exact SHA, if the task intentionally builds on unmerged work; explain the reason in Purpose or Notes;
 - intended PR target;
 - PR URL when available.
 
