@@ -1,5 +1,5 @@
 /** Dots Inventory — SHA-256 service adapter for canonical application payloads. */
-function di3Sha256Hex_(value) {
+function di3Sha256JsonHex_(value) {
   var canonical = JSON.stringify(value);
   var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, canonical, Utilities.Charset.UTF_8);
   return bytes.map(function (byte) {

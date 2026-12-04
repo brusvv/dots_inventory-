@@ -1224,7 +1224,7 @@ function di3BuildSupplyFormStatePayload_(fields) {
 
 function di3GetSupplyFormStateHash_(sheet) {
   if (!sheet) throw new Error("Для проверки состояния формы нужен лист поставки.");
-  if (typeof di3Sha256Hex_ !== "function") {
+  if (typeof di3Sha256JsonHex_ !== "function") {
     throw new Error("SHA-256 helper для контроля формы не загружен. Проверь модуль полного редактирования.");
   }
   var payload = di3BuildSupplyFormStatePayload_({
@@ -1234,7 +1234,7 @@ function di3GetSupplyFormStateHash_(sheet) {
     lines: sheet.getRange(DI3_SUPPLY_FORM.firstLine, 1, DI3_SUPPLY_FORM.lineCount, 4).getValues(),
     reason: sheet.getRange("M9").getValue()
   });
-  return di3Sha256Hex_(payload);
+  return di3Sha256JsonHex_(payload);
 }
 
 function di3SetSupplyFormStateBaseline_(sheet) {

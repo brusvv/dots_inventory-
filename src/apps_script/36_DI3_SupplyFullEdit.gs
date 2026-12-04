@@ -137,7 +137,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
       fifo_allocations: allocations.length,
       cost_history_rows: costHistory.length
     },
-    fingerprint: di3Sha256Hex_({ supply: supplyData, items: itemData })
+    fingerprint: di3Sha256JsonHex_({ supply: supplyData, items: itemData })
   };
 }
 

@@ -82,12 +82,12 @@ function di3RunSupplyFullEditUnitTests() {
   test("full edit fingerprint is stable for equivalent normalized snapshots", function () {
     var left = { supply: ["SUP-1", new Date(2026, 6, 4)], items: [["ITEM-1", 5]] };
     var right = { supply: ["SUP-1", new Date(2026, 6, 4)], items: [["ITEM-1", 5]] };
-    equal(di3Sha256Hex_(left), di3Sha256Hex_(right));
+    equal(di3Sha256JsonHex_(left), di3Sha256JsonHex_(right));
   });
   test("full edit fingerprint changes when a business field changes", function () {
     var before = { supplier: "A", shipping: 0 };
     var after = { supplier: "A", shipping: 10 };
-    equal(di3Sha256Hex_(before) === di3Sha256Hex_(after), false);
+    equal(di3Sha256JsonHex_(before) === di3Sha256JsonHex_(after), false);
   });
   test("document edit handler is registered as a dedicated OperationExecutor type", function () {
     var registry = di3GetOperationHandlerRegistry_();
@@ -385,9 +385,9 @@ function di3RunSupplyFullEditUnitTests() {
 
 
   test("canonical SHA-256 helper is provided by the shared crypto services module", function () {
-    equal(typeof di3Sha256Hex_, "function");
-    equal(di3Sha256Hex_({ a: 1 }), di3Sha256Hex_({ a: 1 }));
-    equal(di3Sha256Hex_({ a: 1 }) === di3Sha256Hex_({ a: 2 }), false);
+    equal(typeof di3Sha256JsonHex_, "function");
+    equal(di3Sha256JsonHex_({ a: 1 }), di3Sha256JsonHex_({ a: 1 }));
+    equal(di3Sha256JsonHex_({ a: 1 }) === di3Sha256JsonHex_({ a: 2 }), false);
   });
 
   var report = { passed: passed, failed: failed.length, failures: failed };
