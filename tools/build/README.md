@@ -45,7 +45,8 @@ The builder fails closed if any integrity check fails or the configured byte bud
 ## Important transition constraints
 
 - The explicit source manifest currently includes **51 production application modules**.
-- The source tree contains **18 Apps Script test modules**, excluded by the manifest's testFilePattern, plus the D-09 updater lifecycle probe, excluded explicitly by path.
+- The QA suite contains **18 Apps Script test modules** under `tests/apps_script/`, outside the production source tree.
+- The D-09 updater lifecycle probe is stored under `runtime/probes/installer-fixtures/` and is packaged separately from the general runtime probes.
 - The explicit legacy order is retained because the function-call graph still contains two production strongly connected components.
 - The builder validates the two cross-file top-level initializer dependencies from A0.8 and rejects any unlisted/new initializer dependency.
 - It rejects syntax errors, duplicate top-level global names, source-set drift, missing files, test/probe inclusion, path traversal and initializer cycles/order violations. Both the candidate builder and release-manifest builder apply the same test-file exclusion pattern; the release-manifest contract test also validates the checked-in repository source tree.

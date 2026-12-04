@@ -21,7 +21,7 @@
 | 47_DI3_GitHubTokenSettings.gs | Добавление, проверка, просмотр статуса и удаление GitHub token в Script Properties. |
 | 48_DI3_GitHubDiagnostics.gs | Диагностика доступа к Apps Script API и состояния updater. |
 
-Фактический набор и порядок production-файлов задаются [tools/build/source-manifest.json](../../../tools/build/source-manifest.json), а не этой таблицей. Вложенная папка содержит поддерживаемые production-модули; README не включается в Apps Script payload. Временные runtime acceptance fixtures лежат отдельно от production inventory и перечисляются в `exclusions.runtimeProbeFiles`.
+Фактический набор и порядок production-файлов задаются [tools/build/source-manifest.json](../../../tools/build/source-manifest.json), а не этой таблицей. Вложенная папка содержит поддерживаемые production-модули; README не включается в Apps Script payload. Runtime acceptance fixtures хранятся отдельно от production inventory под `runtime/probes/`. Текущий D-09 installer lifecycle fixture находится в `runtime/probes/installer-fixtures/` и включается в пакет только в `Runtime_Probes/Installer_Fixtures/`.
 
 ## Публичный межмодульный API
 
@@ -89,7 +89,7 @@
 
 ## Тестовые и временные файлы
 
-Не помещай временные acceptance probes в `modules[]` и не считай их production-модулями. Если fixture временно хранится под `src/apps_script/`, его путь должен быть явно указан в `exclusions.runtimeProbeFiles` в source manifest; lifecycle, назначение и условия запуска фиксируются в `docs/05_quality/TEST_LIFECYCLE_AND_STATUS.md` или в runtime runbook. После завершения сценария оцени fixture отдельно: сохранить как актуальную приёмочную фикстуру, перенести в `runtime/probes/`, либо удалить вместе с исключением из manifest и всеми ссылками.
+Не помещай runtime acceptance probes в `modules[]` и не считай их production-модулями. Храни их под `runtime/probes/`; не добавляй временные probes в `src/apps_script/`. Путь, lifecycle, назначение и условия запуска фиксируй в `docs/05_quality/TEST_LIFECYCLE_AND_STATUS.md` или в runtime runbook. `exclusions.runtimeProbeFiles` остаётся fail-closed механизмом для legacy fixtures, временно оказавшихся в source root, но в текущем production inventory список пуст.
 
 ## Как добавлять модуль в эту папку
 

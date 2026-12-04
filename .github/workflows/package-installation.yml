@@ -71,8 +71,11 @@ jobs:
           mkdir -p "$ROOT/Apps_Script" "$ROOT/Runtime_Probes/Installer_Fixtures" "$ROOT/Project_Docs" "$ROOT/QA_Tools/Apps_Script_Tests"
           cp -R dist/apps-script/. "$ROOT/Apps_Script/"
           find tests/apps_script -type f \( -name '*Tests.gs' -o -name '*Test.gs' \) -exec cp {} "$ROOT/QA_Tools/Apps_Script_Tests/" \;
-          cp src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs "$ROOT/Runtime_Probes/Installer_Fixtures/"
-          cp -R runtime/probes/. "$ROOT/Runtime_Probes/"
+          cp runtime/probes/installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs "$ROOT/Runtime_Probes/Installer_Fixtures/"
+          find runtime/probes -maxdepth 1 -type f -exec cp {} "$ROOT/Runtime_Probes/" \\;
+          while IFS= read -r -d '' probe_dir; do
+            [[ "$(basename "$probe_dir")" == "installer-fixtures" ]] || cp -R "$probe_dir" "$ROOT/Runtime_Probes/"
+          done < <(find runtime/probes -mindepth 1 -maxdepth 1 -type d -print0)
           cp README.md "$ROOT/README_SOURCE.md"
           cp -R dist/project-docs/. "$ROOT/Project_Docs/"
           cp -R tools/. "$ROOT/QA_Tools/"

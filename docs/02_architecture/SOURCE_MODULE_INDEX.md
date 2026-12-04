@@ -120,7 +120,7 @@ These files remain Apps Script-compatible test source for the Node VM harnesses.
 
 ### Remaining runtime-probe boundary
 
-The D-09 GitHub install lifecycle fixture src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs remains a separately excluded runtime probe under src/apps_script/ for now. It is not a production module. Relocating this fixture to runtime/probes/ is a separate follow-up because the installation package and updater acceptance references currently expect its dedicated Installer_Fixtures placement.
+The D-09 GitHub install lifecycle fixture is now stored at runtime/probes/installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs. It is outside src/apps_script/ and the production manifest; the installation package places it under Runtime_Probes/Installer_Fixtures/.
 
 The Supply Correction read-only probe remains runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs. Other runtime probes remain under runtime/probes/ and are excluded from the production source manifest/bundle.
 
