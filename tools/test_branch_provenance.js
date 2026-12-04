@@ -126,6 +126,37 @@ test("rejects dependency branch that differs from selected base", () => {
   }, { git, exists: () => true, readFile: () => "# register", cwd: "/tmp/repo" }), /exactly the selected --base/);
 });
 
+test("rejects a dependency SHA that differs from the current remote head", () => {
+  const remoteSha = "b".repeat(40);
+  const { git } = fakeGit({
+    "ls-remote": args => args[3] === "feature/parent"
+      ? remoteSha + "\trefs/heads/feature/parent"
+      : ""
+  });
+  assert.throws(() => createBranch({
+    branch: "fix/new-dependent", base: "feature/parent", task: purpose, owner,
+    dependsOn: "feature/parent@" + sha
+  }, { git, exists: () => true, readFile: () => "# register", cwd: "/tmp/repo" }), /current remote head/);
+});
+
+test("rejects a fetched base SHA that differs from the pinned dependency SHA", () => {
+  const { git } = fakeGit({
+    "ls-remote": args => args[3] === "feature/parent"
+      ? sha + "\trefs/heads/feature/parent"
+      : "",
+    "rev-parse": args => args[1] === "--verify" ? "c".repeat(40) : ""
+  });
+  assert.throws(() => createBranch({
+    branch: "fix/new-dependent", base: "feature/parent", task: purpose, owner,
+    dependsOn: "feature/parent@" + sha
+  }, { git, exists: () => true, readFile: () => "# register", cwd: "/tmp/repo" }), /Fetched base SHA/);
+});
+
+test("rejects a register dependency that does not match the recorded base", () => {
+  const invalidRegister = register.replace("- Depends on: none", "- Depends on: feature/parent at " + "b".repeat(40));
+  assert.throws(() => validate({ register: invalidRegister, body, branch, base: "dev" }), /Recorded dependency must match/);
+});
+
 test("generates owner and dependency fields in a register entry", () => {
   const entry = buildEntry({ branch, base: "dev", sha, createdAt: created, task: purpose, owner, dependsOn: null });
   assert.match(entry, new RegExp("Base commit: " + TICK + "([a-f0-9]{40})" + TICK));
