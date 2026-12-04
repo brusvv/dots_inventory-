@@ -693,3 +693,16 @@ Strengthened the checked-in source-tree test so it invokes buildManifest() again
 ### A1.8 disposable candidate runbook refresh — 2026-12-04
 
 Refreshed the runtime acceptance runbook to the accepted 51-module candidate from quality-gates run 47234583165 / source-test HEAD 7b7257251f4bf08f182e0c93da4e98b4dd91fc07. Candidate: DI3_Bundle.gs, 1,407,506 UTF-8 bytes, SHA-256 48a1735e9b18e9822f1b2148ac7b05ce12bd4a3d99d2286175122b100bc06752. This is below the internal 1,500,000-byte candidate budget. The runbook remains RUNTIME ACCEPTANCE NOT PERFORMED; no Apps Script project was updated and no workbook was touched.
+
+
+## A1.9 — Apps Script QA test source separation — 2026-12-04
+
+Moved 18 Apps Script test modules unchanged from src/apps_script/ to tests/apps_script/. Production source now contains 52 .gs files (51 manifest modules plus the explicitly excluded D-09 installer lifecycle probe); the test tree contains 18 QA modules. The production manifest remains at 51 modules.
+
+Updated three full-tree runners (Core Domain, Historical Supply, Supply Correction), seven explicit suite runners, tools/check_syntax.sh, all three CI workflow path filters, installation ZIP assembly, source/build READMEs and SOURCE_MODULE_INDEX. Added tests/apps_script/README.md. Full-tree runners preserve deterministic basename ordering across the separate application and QA directories.
+
+Exact source/test commit 1bf25e8eee853124a8a1b0b44cf9caa31d79a680 passed all workflows: Release Pipeline 47235455206 (23 release-manifest tests); Apps Script Quality Gates 47235455219 (syntax check 84 .gs files and all source suites); installation bundle 47235455235 (one production bundle and 18 separate QA test files). This is source/CI evidence only.
+
+D-09 installer lifecycle probe remains in src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs under explicit manifest exclusion; relocation to runtime/probes/ is still open. Disposable Apps Script runtime acceptance remains NOT PERFORMED. No workbook, Apps Script project, schema, inventory, backup, deployment or production runtime was changed.
+
+Detailed architecture record: [A1_BUILDER_IMPLEMENTATION.md](../../research/apps-script/a1-builder/A1_BUILDER_IMPLEMENTATION.md). Branch merge audit: [MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md).
