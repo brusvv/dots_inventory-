@@ -63,6 +63,26 @@ function di3ReadLegacyTargetGrossMargin_() {
   return Number.isFinite(value) && value >= 0 && value < 0.95 ? value : DI3_SETTINGS_DEFAULT_MARGIN;
 }
 
+function di3GetTargetGrossMargin_() {
+  if (typeof di3GetSettingValue_ === "function") {
+    var configured = di3GetSettingValue_("target_gross_margin", null);
+    if (configured !== null && configured !== "") {
+      var savedMargin = Number(configured);
+      if (!Number.isFinite(savedMargin) || savedMargin < 0 || savedMargin >= 0.95) {
+        throw new Error("В Settings повреждена целевая валовая маржа.");
+      }
+      return savedMargin;
+    }
+  }
+  // Backward-compatible fallback for an older workbook before Settings migration.
+  var sheet = di3GetSpreadsheet_().getSheetByName("Склад");
+  if (!sheet) return DI3_SETTINGS_DEFAULT_MARGIN;
+  var value = sheet.getRange("B10").getValue();
+  if (value === "" || value == null) return DI3_SETTINGS_DEFAULT_MARGIN;
+  var margin = Number(value);
+  return Number.isFinite(margin) && margin >= 0 && margin < 0.95 ? margin : DI3_SETTINGS_DEFAULT_MARGIN;
+}
+
 function di3BuildDefaultSettingsRows_() {
   var margin = di3ReadLegacyTargetGrossMargin_();
   var values = {
@@ -370,9 +390,7 @@ function di3SettingsOnEdit(e) {
   try {
     if (column === 2 && row === 4) {
       di3SetTargetGrossMargin_(range.getValue());
-      di3RefreshWarehouseDashboard();
-      di3GetSpreadsheet_().toast("Целевая маржа сохранена.", "Настройки", 5);
-      return;
+      return { refresh_warehouse_dashboard: true };
     }
     if (column === 2 && row >= 10 && row <= 21) {
       var codes = di3GetSpreadsheet_().getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET)

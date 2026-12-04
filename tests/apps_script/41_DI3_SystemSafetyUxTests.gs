@@ -904,6 +904,45 @@ function di3RunSystemSafetyUxUnitTests() {
     }
   });
 
+
+  test("settings repository owns target margin lookup and does not call warehouse presentation", function () {
+    var settingsSource = di3GetTargetGrossMargin_.toString();
+    includes(settingsSource, 'di3GetSettingValue_("target_gross_margin", null)');
+    includes(settingsSource, 'getSheetByName("Склад")');
+    equal(di3SettingsOnEdit.toString().indexOf("di3RefreshWarehouseDashboard()"), -1,
+      "settings edit handler must not invoke a presentation refresh");
+    includes(di3SettingsOnEdit.toString(), "refresh_warehouse_dashboard: true");
+  });
+
+  test("settings event dispatcher performs requested dashboard refresh and preserves failure feedback", function () {
+    var originalHandler = di3SettingsOnEdit;
+    var originalDashboard = di3RefreshWarehouseDashboard;
+    var originalSettingsRefresh = di3RefreshSettingsWorkspace;
+    var originalSpreadsheet = di3GetSpreadsheet_;
+    var events = [];
+    try {
+      di3SettingsOnEdit = function () { events.push("settings"); return { refresh_warehouse_dashboard: true }; };
+      di3RefreshWarehouseDashboard = function () { events.push("dashboard"); return { refreshed: true }; };
+      di3RefreshSettingsWorkspace = function () { events.push("restore_settings"); };
+      di3GetSpreadsheet_ = function () { return { toast: function (message, title) { events.push("toast:" + title); } }; };
+      var event = { range: { getSheet: function () { return { getName: function () { return DI3_SETTINGS_WORKSPACE_SHEET; } }; } } };
+      var result = di3UnifiedOnEdit(event);
+      equal(result.refresh_warehouse_dashboard, true);
+      equal(events.join("|"), "settings|dashboard|toast:Настройки");
+
+      events = [];
+      di3RefreshWarehouseDashboard = function () { events.push("dashboard"); throw new Error("dashboard unavailable"); };
+      result = di3UnifiedOnEdit(event);
+      equal(result.refresh_warehouse_dashboard, true);
+      equal(events.join("|"), "settings|dashboard|restore_settings|toast:Настройки · ошибка");
+    } finally {
+      di3SettingsOnEdit = originalHandler;
+      di3RefreshWarehouseDashboard = originalDashboard;
+      di3RefreshSettingsWorkspace = originalSettingsRefresh;
+      di3GetSpreadsheet_ = originalSpreadsheet;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("System Safety UX tests failed: " + JSON.stringify(failed));
   return report;

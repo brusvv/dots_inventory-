@@ -68,25 +68,7 @@ var DI3_STOCK_JOURNAL_FILTERS = Object.freeze({
   direction: "B3", from: "D3", to: "F3", reason: "H3", product: "B4", search: "D4"
 });
 
-function di3GetTargetGrossMargin_() {
-  if (typeof di3GetSettingValue_ === "function") {
-    var configured = di3GetSettingValue_("target_gross_margin", null);
-    if (configured !== null && configured !== "") {
-      var savedMargin = Number(configured);
-      if (!Number.isFinite(savedMargin) || savedMargin < 0 || savedMargin >= 0.95) {
-        throw new Error("В Settings повреждена целевая валовая маржа.");
-      }
-      return savedMargin;
-    }
-  }
-  // Backward-compatible fallback for an older workbook before Settings migration.
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
-  if (!sheet) return 0.30;
-  var value = sheet.getRange("B10").getValue();
-  if (value === "" || value == null) return 0.30;
-  var margin = Number(value);
-  return Number.isFinite(margin) && margin >= 0 && margin < 0.95 ? margin : 0.30;
-}
+
 
 function di3StyleSectionTitle_(range) {
   range.setBackground("#17243A").setFontColor("#FFFFFF").setFontWeight("bold");

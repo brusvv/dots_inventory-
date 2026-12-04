@@ -8,7 +8,19 @@ function di3UnifiedOnEdit(e) {
   var sheetName = e.range.getSheet().getName();
 
   if (sheetName === DI3_SETTINGS_WORKSPACE_SHEET) {
-    return di3SettingsOnEdit(e);
+    var settingsResult = di3SettingsOnEdit(e);
+    if (settingsResult && settingsResult.refresh_warehouse_dashboard) {
+      try {
+        di3RefreshWarehouseDashboard();
+        di3GetSpreadsheet_().toast("Целевая маржа сохранена.", "Настройки", 5);
+      } catch (refreshError) {
+        try { di3RefreshSettingsWorkspace(); } catch (ignoreRefreshSettings) {}
+        try {
+          di3GetSpreadsheet_().toast(refreshError.message || String(refreshError), "Настройки · ошибка", 8);
+        } catch (ignoreToast) {}
+      }
+    }
+    return settingsResult;
   }
   if (sheetName === DI3_FINANCE_DASHBOARD_SHEET) {
     var editedRange = e.range;
