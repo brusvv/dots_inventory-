@@ -89,7 +89,9 @@ This section supersedes the older feature-branch numbering note above when worki
 
 The production manifest contains **52 application modules** under src/apps_script/. The exact ordered inventory is tools/build/source-manifest.json. The production source root must not contain QA test modules.
 
-The GitHub Updater shared API/transport module is 43_DI3_GitHubApiClient.gs. Branch Selector depends on this leaf module; Deployment Manager depends on the API Client and Branch Selector. This breaks the previous two-file Branch Selector ↔ Deployment Manager cycle.\n\nThe Supply Correction application modules are 48, 50, 52, 54, 56, 58 and 59. The six corresponding Supply Correction test modules are now under tests/apps_script/ and are not production modules.
+The GitHub Updater shared API/transport module is 43_DI3_GitHubApiClient.gs. Branch Selector depends on this leaf module; Deployment Manager depends on the API Client and Branch Selector. This breaks the previous two-file Branch Selector ↔ Deployment Manager cycle.
+
+The Supply Correction application modules are 48, 50, 52, 54, 56, 58 and 59. The six corresponding Supply Correction test modules are now under tests/apps_script/ and are not production modules.
 
 ### QA test source
 
