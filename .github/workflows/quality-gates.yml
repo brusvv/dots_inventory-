@@ -1,4 +1,5 @@
 name: Apps Script quality gates
+# The AST audit follows the manifest-driven modular source tree; QA tests and runtime probes stay outside production inventory.
 
 on:
   push:
