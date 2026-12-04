@@ -97,5 +97,5 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: feature/apps-script-modular-architecture at 2ede39fe389b25d09db3e3c9d946a6d3464345a9
 - Intended PR target (base): `feature/apps-script-modular-architecture`
-- PR: pending
+- PR: https://github.com/brusvv/dots_inventory-/pull/22
 - Notes: Created directly from the exact feature branch HEAD; no Apps Script production modules or inventory business logic changed.
