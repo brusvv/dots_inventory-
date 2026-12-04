@@ -1,0 +1,179 @@
+# Merge-readiness audit: modular architecture feature → dev
+
+**Audit date:** 2026-12-04  
+**Repository:** brusvv/dots_inventory-  
+**Audited feature ref:** feature/apps-script-modular-architecture  
+**Audited feature HEAD:** 9dd2b2d76345d57fdf378cea9208d55544165811  
+**Audited target ref:** dev  
+**Audited target HEAD:** 12016de2f07441b12ce06df4fc88e1512602e92e  
+**Main HEAD (reference only):** 5db36940454b7eb33e120c7d55b3d5c2ee266f2e  
+**Merge base:** 695bd1536adacdeac5aef46a4a447aea8cc4481e
+
+> Dated evidence snapshot only. It is not permission to merge, release, deploy, or run runtime mutations. Refresh refs and rerun comparisons before acting.
+
+## 1. Executive decision
+
+**The feature branch is suitable for continued source-level work and testing, but is not yet ready to merge into dev.**
+
+Integration sequence:
+1. fix the confirmed release-manifest source inventory defect and add a real-tree regression test;
+2. reconcile the six paths changed by the nine dev-only commits, including three add/add files and one overlapping workflow document;
+3. rerun required CI on the exact updated feature HEAD;
+4. complete or explicitly disposition runtime/release gates;
+5. review the final feature-to-dev diff and open an audited PR targeting dev.
+
+No merge to dev/main, deployment, runtime probe, workbook mutation, migration, FIFO rebuild, stock/order/supply operation, backup/restore or fault injection was performed.
+
+## 2. Branch topology and change scope
+
+Live comparison at the audited refs:
+- status: diverged;
+- feature ahead of dev: **422 commits**;
+- feature behind dev: **9 commits**;
+- changed files in dev...feature: **157**;
+- common ancestor: 695bd1536adacdeac5aef46a4a447aea8cc4481e.
+
+The nine commits unique to dev touch exactly six paths:
+1. .github/pull_request_template.md — added;
+2. .github/workflows/branch-provenance.yml — added;
+3. README.md — modified;
+4. docs/04_platform/GIT_BRANCH_WORKFLOW.md — modified;
+5. docs/06_history/BRANCH_PROVENANCE.md — added;
+6. docs/06_history/README.md — modified.
+
+All six paths are also changed on feature. This requires reconciliation, but does not prove every path has a textual merge conflict.
+
+The 157-file comparison was grouped as follows:
+
+| Area | Files |
+|---|---:|
+| src/apps_script/ | 57 |
+| docs/ | 61 |
+| tools/ | 28 |
+| .github/ | 6 |
+| runtime/ | 2 |
+| repository root | 3 |
+
+The Apps Script source comparison reported 25 additions, 27 modifications, four renames and one deletion.
+
+The feature is a long-lived architecture/integration branch with 422 unique commits. Do not replace it with a branch recreated from dev. Follow the approved feature-lineage rules for dependent work.
+
+## 3. Required conflict and intent reconciliation
+
+### 3.1 Three add/add paths
+
+These files were independently added on both sides after the merge base and need an explicit combined version:
+- .github/pull_request_template.md;
+- .github/workflows/branch-provenance.yml;
+- docs/06_history/BRANCH_PROVENANCE.md.
+
+Preserve dev's provenance/PR additions while retaining the feature branch's stricter branch-origin evidence and long-lived dependent-feature workflow. Do not blindly choose either side.
+
+### 3.2 Overlapping workflow and history files
+
+- docs/04_platform/GIT_BRANCH_WORKFLOW.md: reconcile both sets of changes. Preserve the distinction between independent work based on dev and dependent work based on an explicitly approved parent feature branch; SHA-pinned provenance; PR target rules; source/runtime evidence distinctions; and no-main-without-owner-approval.
+- README.md and docs/06_history/README.md: preserve useful navigation and project-state content from both sides; remove stale links only after verifying their targets.
+
+### 3.3 CI workflow compatibility
+
+The audited dev workflow set predates the feature's modular build/test layout. Its installation packaging path uses a flat src/apps_script/*.gs copy and does not express the feature's manifest-driven nested source packaging. The feature CI configuration contains newer quality gates and release/bundle validation.
+
+Before PR integration, ensure the target branch has CI definitions that validate the merged tree. A workflow present only on feature must not be assumed to protect the PR before those workflow changes are merged. Preserve branch-provenance validation too.
+
+## 4. Confirmed P0 defect: release manifest source inventory
+
+At feature HEAD 9dd2b2d76345d57fdf378cea9208d55544165811:
+- src/apps_script/ contains **70** .gs files;
+- **18** are test modules matching configured pattern (?:Tests|Test)\.gs$;
+- tools/build/source-manifest.json declares **51** production modules and expectedModuleCount=51;
+- the manifest configures exclusions.testFilePattern, but the builder does not apply it;
+- exclusions.runtimeProbeFiles explicitly excludes only src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs;
+- runtime/probes/ is outside this source-root count.
+
+In tools/build_release_manifest.js, loadSourceManifest() calculates walkGsFiles(...).filter(p => !excluded.has(p)), where excluded contains only runtimeProbeFiles. The declared testFilePattern is never compiled or applied. The actual source inventory therefore contains 70 − 1 = **69** files against 51 declared production modules; the 18 test modules are reported as undeclared.
+
+The current tools/test_release_manifest.js fixture contains only four declared production modules and no test-pattern files, so it cannot catch this repository-shaped defect.
+
+**Required correction:**
+1. apply the manifest's test-file exclusion policy safely and deterministically (or move test modules outside the production source root under a separately approved refactor; do not silently add tests to the release bundle);
+2. preserve explicit runtime-probe exclusions and ensure exclusions cannot hide declared production modules;
+3. add fixture tests for matching test names, non-matching names, explicitly excluded runtime probes, and a declared production module that matches an exclusion;
+4. add a real-tree integration check loading the checked-in source manifest and verifying the exact 51 production paths;
+5. run release-manifest tests, full quality gates, release pipeline and installation bundle on the exact resulting HEAD.
+
+This is a source-level finding. No release build was run in a checked-out container; the defect is established by the checked-in builder logic and exact Git tree inventory.
+
+## 5. Source and CI evidence
+
+### 5.1 Code/test baseline
+
+Code/test HEAD: 3f366cfdf9aa116fe514689a80d76ea8672484c1.
+
+Successful GitHub Actions runs on that exact SHA:
+- Apps Script Quality Gates — run **47022850897**;
+- Release Pipeline — run **47022850755**;
+- Installation bundle — run **47022850729**.
+
+Recorded source suite totals:
+- Supply Correction: **137/137**;
+- FIFO replay: **57/57**;
+- System Safety: **42/42**.
+
+### 5.2 Documentation HEAD
+
+The audited feature HEAD 9dd2b2d76345d57fdf378cea9208d55544165811 is nine documentation-only commits after the code/test HEAD. The comparison showed no changes to src/, runtime/, tools/ or .github/ in that interval.
+
+On exact HEAD 9dd2b2d76345d57fdf378cea9208d55544165811:
+- Release Pipeline — run **47092888738**, success;
+- Installation bundle — run **47092888715**, success;
+- no separate Apps Script Quality Gates push run was returned for this SHA.
+
+CI results are commit-specific. After any source fix or merge reconciliation, rerun required workflows on the new exact HEAD.
+
+## 6. Supply Correction safety and acceptance boundaries
+
+Static review confirms the intended split:
+- production application modules: 48, 50, 52, 54, 56, 58, 59;
+- test-only modules: 49, 51, 53, 55, 57, 60;
+- read-only runtime probe: runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs, outside production source inventory.
+
+Relevant source guards remain fail-closed:
+- correction requires a received supply and verified read-only source audit;
+- committed ORDER_RETURN affecting source receipt lots blocks correction pending acceptance;
+- repeated correction of the same supply remains blocked pending correction-chain hydration;
+- candidate FIFO replay and immutable source checks are part of prepared-operation/recovery.
+
+These are source-level observations only, not Google Sheets / Apps Script runtime acceptance.
+
+Open acceptance/risk items:
+- SC-04 runtime acceptance;
+- C-06 same-PREPARED two-session concurrency risk;
+- N-02 FIFO quarantine fault injection — **deferred by the user; do not resume without a new explicit decision**;
+- C-01 FIFO load, C-03 partial returns, C-04 fault injection, C-16 runtime acceptance, C-17 final UX audit;
+- N-03 clean baseline/recovery acceptance;
+- D-07 updater runtime acceptance and related live runtime cases;
+- Backup/Restore, Schema Versioning, finance/commission and end-to-end business-cycle acceptance.
+
+Passing Node/CI suites does not close these runtime items.
+
+## 7. Integration sequence
+
+1. Fix the P0 release-manifest test-file exclusion and add real-tree regression coverage.
+2. Run source-level test runners and CI on exact updated feature HEAD.
+3. Reconcile the three add/add files and overlapping workflow/history documents, preserving both branches' intent.
+4. Reconcile CI/release packaging so the PR target validates the merged source layout.
+5. Refresh refs and compare again; review every changed path, rename and deletion against the new merge base.
+6. Perform approved disposable-workbook runtime acceptance. Do not run mutating checks in the production workbook.
+7. Open an audited PR from feature/apps-script-modular-architecture to dev; do not target main.
+8. Merge only after explicit owner approval and closure or documented disposition of required gates; verify post-merge CI on dev.
+
+## 8. Reuse instructions for a future session
+
+1. Read this document first.
+2. Refresh live HEADs for feature/apps-script-modular-architecture, dev and main.
+3. Compare current feature and dev refs again; this report's SHAs are a snapshot, not current truth.
+4. Inspect commits and changed files after the recorded feature and dev HEADs.
+5. Verify whether the P0 builder fix and regression tests have landed.
+6. Update only changed evidence and unresolved items, preserving this report as a dated snapshot.
+
+**No branch merge, rebase, release, deployment, runtime mutation, workbook change, migration, FIFO rebuild or fault injection was performed for this report.**
