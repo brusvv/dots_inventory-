@@ -6,3 +6,8 @@ function di3Sha256JsonHex_(value) {
     return (byte < 0 ? byte + 256 : byte).toString(16).padStart(2, "0");
   }).join("");
 }
+
+/** @deprecated Compatibility alias for historical supply-correction callers. */
+function di3SupplyFullEditHash_(value) {
+  return di3Sha256JsonHex_(value);
+}

@@ -1225,7 +1225,7 @@ function di3BuildSupplyFormStatePayload_(fields) {
 function di3GetSupplyFormStateHash_(sheet) {
   if (!sheet) throw new Error("Для проверки состояния формы нужен лист поставки.");
   if (typeof di3Sha256JsonHex_ !== "function") {
-    throw new Error("SHA-256 helper для контроля формы не загружен. Проверь модуль полного редактирования.");
+    throw new Error("SHA-256 helper для контроля формы не загружен. Проверь модуль CryptoServices.");
   }
   var payload = di3BuildSupplyFormStatePayload_({
     document: sheet.getRange("B3:B8").getValues(),
