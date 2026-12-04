@@ -204,3 +204,23 @@ The earlier intermediate attempt at strengthening this test had a JavaScript syn
 
 
 The disposable Apps Script runtime runbook was also refreshed to the accepted candidate from quality-gates run 47234583165 (source/test commit 7b7257251f4bf08f182e0c93da4e98b4dd91fc07): 51 production modules, 1,407,506 UTF-8 bytes, SHA-256 48a1735e9b18e9822f1b2148ac7b05ce12bd4a3d99d2286175122b100bc06752. This is below the manifest's internal 1,500,000-byte budget. The runbook remains **RUNTIME ACCEPTANCE NOT PERFORMED**; artifact generation does not authorize import into a production project or workbook.
+
+
+## 10. Follow-up — QA test modules moved outside production source (2026-12-04)
+
+The modular source boundary was improved on feature commit `1bf25e8eee853124a8a1b0b44cf9caa31d79a680`:
+- all 18 Apps Script test modules were moved unchanged from `src/apps_script/` to `tests/apps_script/`;
+- the production source root now contains 52 `.gs` files: 51 manifest application modules plus the separately excluded D-09 installer lifecycle probe;
+- the production manifest remains at 51 modules;
+- full-tree Core, Historical Supply and Supply Correction runners now load production and QA sources from separate directories; seven explicit suite runners use the new test paths;
+- syntax checks and CI path filters include `tests/apps_script/`;
+- installation packaging copies the 18 test modules from the dedicated QA directory.
+
+All three workflows passed on exact source/test HEAD `1bf25e8eee853124a8a1b0b44cf9caa31d79a680`:
+- Release pipeline checks — run 47235455206, success; 23 release-manifest tests passed.
+- Apps Script quality gates — run 47235455219, success; syntax check covered 84 `.gs` files and source regression runners passed.
+- Installation bundle — run 47235455235, success; package assertions confirmed one production `.gs` bundle and 18 QA modules in the separate package directory.
+
+The D-09 updater lifecycle probe remains under `src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs`, excluded by explicit manifest path. Its relocation to `runtime/probes/` remains a separate follow-up. The 18 test files are no longer part of the production source root. No runtime acceptance, workbook mutation, merge, release or deployment was performed.
+
+This closes the planned QA-source separation task at source/CI level. It does not close the remaining branch-to-dev reconciliation or disposable Apps Script runtime acceptance gates.
