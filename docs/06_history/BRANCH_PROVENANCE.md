@@ -70,7 +70,7 @@ Branches that existed before this register was adopted are not assigned guessed 
 2. Capture the exact full SHA and UTC creation time.
 3. Create the new branch from that exact SHA.
 4. Immediately append an entry here and include the same provenance in the PR description.
-5. If the branch is created from a dependency branch rather than dev, record the dependency branch, exact SHA and reason.
+5. If the branch is created from a dependency branch rather than dev, record the exact dependency SHA; put the reason for depending on that branch in the Purpose or Notes field. Keep the Depends on value in the exact branch-name at full-sha format accepted by the validator.
 6. Record the PR URL when the PR is opened. A PR has one base branch; if work must be proposed to multiple targets, create and review separate PRs with target-specific diffs.
 
 ## Recovered legacy branch entry
