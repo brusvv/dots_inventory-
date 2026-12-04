@@ -8,7 +8,7 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 
 ## Modular source architecture — 2026-12-04
 
-- [x] Keep production source separate from QA and runtime probes: 57 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
+- [x] Keep production source separate from QA and runtime probes: 58 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
 - [x] Move all 19 Apps Script test modules outside the production source root; update runners, syntax checks, CI path filters and installation package.
 - [x] Move D-09 GitHub installer lifecycle probe to `runtime/probes/installer-fixtures/`; remove the source-root runtime-probe exclusion.
 - [x] Fix release manifest test-file filtering and add a real-tree release manifest build test (23/23).
@@ -19,15 +19,17 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 - [x] Extract pure money arithmetic and FIFO cost helpers into 30_DI3_MoneyMathCore.gs; keep workbook readiness and schema upgrades in MoneyCore.
 - [x] Extract static table headers and minimum-row metadata into 00_DI3_SchemaDefinitions.gs; keep Spreadsheet access and schema validation in SchemaRegistry.
 - [x] Extract Apps Script service adapters, safe sheet primitives and reentrant ScriptLock lifecycle into 00_DI3_RuntimeServices.gs.
+- [x] Move target-margin policy to SettingsRepository and route Dashboard refresh through EventDispatcher; remove the StockCore → WarehouseViews call.
+- [x] Move the product-save entrypoint to 10_DI3_ProductCatalogEntrypoints.gs; remove the ProductCatalog → WarehouseViews call.
 - [x] Add isolated trigger lifecycle regression coverage and include it in Quality Gates; register the module in the production manifest and explicit test runners.
-- [x] Obtain fresh full CI and AST evidence for the 56-module source/test commit `45f8a1de4bb829e57b06db3f7b4e66fa14199676`; Quality Gates, Package Build and Release Pipeline all PASS.
-- [x] Refresh A1.8 candidate identity from the successful 57-module Quality Gates artifact; the 55-module checkpoint artifact is superseded and must not be imported.
+- [x] Obtain fresh full CI and AST evidence for the 58-module source/test commit `d0651a876afa0888ae3afd86293061f0fd3679c7`; Quality Gates, Package Build and Release Pipeline all PASS.
+- [x] Refresh A1.8 candidate identity from the successful 58-module Quality Gates artifact; the 57-module checkpoint artifact is superseded and must not be imported.
 - [ ] Complete disposable Apps Script runtime acceptance; no runtime project or workbook has been modified.
-- [x] Recalculate the remaining domain dependency SCC from the 56-module AST report; one 19-file component remains with StockCore → WarehouseViews → StockCore as its representative cycle.
-- [ ] Design dependency inversion for view-refresh orchestration and the high-coupling domain seams; re-run AST after each bounded extraction and require the SCC to shrink.
+- [x] Recalculate the remaining domain dependency SCC from the 58-module AST report; one 19-file component remains and its shortest representative cycle is SupplyDomain → SupplyReceiving → SupplyDomain.
+- [ ] Design dependency inversion for the SupplyDomain / SupplyReceiving lifecycle boundary; preserve receiving and supply edit semantics, then re-run AST and regression suites.
 - [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
 
-Historical 52-module CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed on that 52-module checkpoint. The 57-module source/test commit `356f1b2` passed syntax (91 files), AST analyzer (15/15), builder (10/10), snapshot auditor (8/8), Core Foundation (17/17), Catalog and Supply Domain (21/21), Supply Receiving (22/22), Supply Full Edit (39/39), FIFO replay (61/61), Trigger Lifecycle (3/3), Supply Workspace UX (17/17), Historical Supply (12/12), Supply Correction (137/137), Order Domain (27/27), Catalog and Order UX (19/19), System Safety (42/42), Warehouse Dashboard (11/11), Finance Schema (4/4), and all other configured suites. Quality Gates run 47249443931, Package run 47249443858 and Release run 47249443782 all PASS. CI does not replace runtime acceptance.
+Historical 52-module CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed on that 52-module checkpoint. The 58-module source/test commit `d0651a8` passed syntax (92 files), AST analyzer (15/15), builder (10/10), snapshot auditor (8/8), Core Foundation (17/17), Catalog and Supply Domain (21/21), Supply Receiving (22/22), Supply Full Edit (39/39), FIFO replay (61/61), Trigger Lifecycle (3/3), Supply Workspace UX (17/17), Historical Supply (12/12), Supply Correction (137/137), Order Domain (27/27), Catalog and Order UX (21/21), System Safety (44/44), Warehouse Dashboard (11/11), Finance Schema (4/4), and all other configured suites. Quality Gates run 47250920586, Package run 47250920573 and Release run 47250920577 all PASS. CI does not replace runtime acceptance.
 
 ## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
 
