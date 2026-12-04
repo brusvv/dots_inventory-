@@ -53,8 +53,8 @@ jobs:
         env:
           DOCS_SOURCE_DIR: docs
           OUTPUT_DIR: dist/project-docs
-          SOURCE_BRANCH: ${{ github.ref_name }}
-          SOURCE_COMMIT: ${{ github.sha }}
+          SOURCE_BRANCH: ${{ github.head_ref || github.ref_name }}
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node tools/build_project_docs.js
       - name: Build production-only Apps Script candidate
         run: node tools/build/build_apps_script.js --manifest tools/build/source-manifest.json --out-dir dist/apps-script
@@ -65,7 +65,7 @@ jobs:
           echo "Verified production application modules: $APP_MODULE_COUNT"
       - name: Assemble installation bundle
         env:
-          SOURCE_BRANCH: ${{ github.ref_name }}
+          SOURCE_BRANCH: ${{ github.head_ref || github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
