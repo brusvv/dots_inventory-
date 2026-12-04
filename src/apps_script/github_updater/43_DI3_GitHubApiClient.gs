@@ -328,3 +328,7 @@ function di3ValidateGitHubBranchName_(branch) {
   }
   return value;
 }
+
+
+/** Public facade for the verified GitHub release-asset fetcher. */
+function di3FetchGitHubAsset(asset, expectedName) { return di3FetchGitHubAsset_(asset, expectedName); }

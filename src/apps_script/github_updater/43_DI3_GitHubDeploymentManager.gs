@@ -98,7 +98,7 @@ function di3GetGitHubInstallCompatibilityReport_(manifest, projectFiles) {
 
 /** Validate a user-selected branch name before it is used in GitHub API or raw URLs. */
 function di3GetLatestGitHubReleaseManifest_() {
-  var config = di3GetGitHubDeploymentConfig_();
+  var config = di3GetGitHubDeploymentConfig();
   if (config.repository.split("/").length !== 2 || !/^[A-Za-z0-9_.-]+$/.test(config.repository.split("/")[0]) || !/^[A-Za-z0-9_.-]+$/.test(config.repository.split("/")[1])) throw new Error("Некорректный DI3_APP_CONFIG.GITHUB_RELEASE.REPOSITORY.");
   var selectedBranch = di3GetSelectedGitHubBranchSelection();
   if (selectedBranch) {
@@ -119,12 +119,12 @@ function di3GetLatestGitHubReleaseManifest_() {
   var apiBase = "https://api.github.com/repos/" + config.repository;
   var release;
   if (config.release_channel === "stable") {
-    var stableResult = di3FetchGitHubJson_(apiBase + "/releases/latest");
+    var stableResult = di3FetchGitHubJson(apiBase + "/releases/latest");
     if (stableResult.status === "NOT_FOUND") return { status: "NO_RELEASE", message: "Опубликованный Stable-релиз не найден." };
     release = stableResult.data;
     if (!release || release.draft || release.prerelease) throw new Error("GitHub latest release не является стабильным релизом.");
   } else {
-    var listResult = di3FetchGitHubJson_(apiBase + "/releases?per_page=100");
+    var listResult = di3FetchGitHubJson(apiBase + "/releases?per_page=100");
     if (listResult.status === "NOT_FOUND" || !Array.isArray(listResult.data)) return { status: "NO_RELEASE", message: "Список GitHub Releases недоступен или Preview-релизов пока нет." };
     var previews = listResult.data.filter(function (item) { return item && !item.draft && item.prerelease && /^dots-inventory-v[0-9]+[.][0-9]+[.][0-9]+-preview[.][0-9]+$/.test(String(item.tag_name || "")); });
     if (!previews.length) return { status: "NO_RELEASE", message: "Опубликованный Preview-релиз не найден." };
@@ -136,14 +136,14 @@ function di3GetLatestGitHubReleaseManifest_() {
     if (matches.length !== 1) throw new Error("В релизе должен находиться ровно один asset " + name + ".");
     return matches[0];
   }
-  var manifestText = di3FetchGitHubAsset_(asset("release-manifest.json"), "release-manifest.json");
-  var checksumText = di3FetchGitHubAsset_(asset("release-manifest.asset.sha256"), "release-manifest.asset.sha256");
+  var manifestText = di3FetchGitHubAsset(asset("release-manifest.json"), "release-manifest.json");
+  var checksumText = di3FetchGitHubAsset(asset("release-manifest.asset.sha256"), "release-manifest.asset.sha256");
   var checksumMatch = checksumText.trim().match(/^([0-9a-f]{64})\s+\*?.*release-manifest[.]json$/i);
   if (!checksumMatch) throw new Error("Файл release-manifest.asset.sha256 имеет неизвестный формат.");
-  if (di3Sha256Hex_(manifestText).toLowerCase() !== checksumMatch[1].toLowerCase()) throw new Error("SHA-256 release-manifest.json не совпадает с контрольной суммой из релиза.");
+  if (di3GetGitHubSha256Hex(manifestText).toLowerCase() !== checksumMatch[1].toLowerCase()) throw new Error("SHA-256 release-manifest.json не совпадает с контрольной суммой из релиза.");
   var manifest;
   try { manifest = JSON.parse(manifestText); } catch (error) { throw new Error("release-manifest.json содержит некорректный JSON: " + (error.message || String(error))); }
-  var validation = di3ValidateGitHubReleaseManifest_(manifest, release.tag_name);
+  var validation = di3ValidateGitHubReleaseManifest(manifest, release.tag_name);
   if (Boolean(release.prerelease) !== (manifest.release_channel === "preview")) throw new Error("Тип GitHub Release не совпадает с release_channel манифеста.");
   return { status: "READY", release: { tag_name: release.tag_name, name: String(release.name || release.tag_name),
     html_url: String(release.html_url || ""), published_at: String(release.published_at || ""),
@@ -216,7 +216,7 @@ function di3BuildGitHubSourceDiff_(manifest, projectFiles) {
   if (!Array.isArray(projectFiles)) throw new Error("Apps Script project files отсутствуют.");
   var localByName = {};
   projectFiles.forEach(function (file) {
-    var name = di3NormalizeAppsScriptApiFileName_(file);
+    var name = di3NormalizeAppsScriptApiFileName(file);
     if (!name) throw new Error("В Apps Script API найден файл без имени.");
     if (file.type === "SERVER_JS") {
       if (localByName[name]) throw new Error("В Apps Script API обнаружены дублирующиеся SERVER_JS файлы: " + name + ".");
@@ -235,7 +235,7 @@ function di3BuildGitHubSourceDiff_(manifest, projectFiles) {
       return;
     }
     var localSource = String(local.source == null ? "" : local.source);
-    var localHash = di3Sha256Hex_(localSource);
+    var localHash = di3GetGitHubSha256Hex(localSource);
     var localSize = Utilities.newBlob(localSource).getBytes().length;
     if (localHash.toLowerCase() !== String(file.sha256).toLowerCase() || localSize !== Number(file.size_bytes)) {
       changed.push({ name: file.name, local_sha256: localHash, release_sha256: file.sha256 });
@@ -292,7 +292,7 @@ function di3CheckGitHubRelease() {
       release: {
         tag_name: "branch:" + metadata.branch + "@" + metadata.commit.slice(0, 12),
         name: "Branch " + metadata.branch + " @ " + metadata.commit.slice(0, 12),
-        html_url: "https://github.com/" + di3GetGitHubDeploymentConfig_().repository + "/tree/" + metadata.branch,
+        html_url: "https://github.com/" + di3GetGitHubDeploymentConfig().repository + "/tree/" + metadata.branch,
         published_at: "", prerelease: true, channel: "branch", source_branch: metadata.branch
       },
       manifest: {

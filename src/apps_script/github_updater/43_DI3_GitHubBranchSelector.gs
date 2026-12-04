@@ -12,7 +12,7 @@ function di3GetSelectedGitHubBranchSelection_() {
     var properties = PropertiesService.getScriptProperties();
     var branch = String(properties.getProperty("DI3_GITHUB_SELECTED_BRANCH") || "").trim();
     if (!branch) return null;
-    branch = di3ValidateGitHubBranchName_(branch);
+    branch = di3ValidateGitHubBranchName(branch);
     var commit = String(properties.getProperty("DI3_GITHUB_SELECTED_COMMIT") || "").trim().toLowerCase();
     if (!/^[0-9a-f]{40}$/.test(commit)) {
       throw new Error("Для выбранной ветки не сохранён полный commit SHA. Сбрось выбор ветки и выбери её заново.");
@@ -33,7 +33,7 @@ function di3GetSelectedGitHubBranch_() {
 /** Resolve the live branch HEAD and fail closed if it cannot be identified. */
 function di3GetGitHubBranchHeadCommit_(branch) {
   var config = di3GetGitHubDeploymentConfig();
-  branch = di3ValidateGitHubBranchName_(branch);
+  branch = di3ValidateGitHubBranchName(branch);
   var result = di3FetchGitHubJson("https://api.github.com/repos/" + config.repository +
     "/branches/" + encodeURIComponent(branch));
   if (result.status !== "OK" || !result.data || String(result.data.name || "") !== branch) {
@@ -48,7 +48,7 @@ function di3GetGitHubBranchHeadCommit_(branch) {
 
 /** Last-moment guard: the branch must still point to the exact Preview commit. */
 function di3AssertGitHubBranchHeadUnchanged_(branch, expectedCommit) {
-  branch = di3ValidateGitHubBranchName_(branch);
+  branch = di3ValidateGitHubBranchName(branch);
   var selection = di3GetSelectedGitHubBranchSelection_();
   if (!selection || selection.branch !== branch) {
     throw new Error("Выбранная ветка изменилась после Preview. Повтори проверку и установку.");
@@ -109,7 +109,7 @@ function di3GetGitHubBranchComparableTreeEntries_(treeEntries, branchSelectorCap
 }
 
 function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, sourceTexts) {
-  branch = di3ValidateGitHubBranchName_(branch);
+  branch = di3ValidateGitHubBranchName(branch);
   commit = String(commit || "").toLowerCase();
   if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error("GitHub branch не вернул полный commit SHA.");
   if (!Array.isArray(treeEntries) || !sourceTexts || typeof sourceTexts !== "object") throw new Error("Git tree или исходники ветки неполны.");
@@ -131,7 +131,7 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
   var sourceFiles = treeEntries.filter(function (entry) {
     var path = String(entry && entry.path || "");
     if (path.indexOf("src/apps_script/") !== 0 || !path.toLowerCase().endsWith(".gs")) return false;
-    if (!di3IsSafeGitHubSourcePath_(path)) throw new Error("В Git tree найден небезопасный путь Apps Script исходника: " + path);
+    if (!di3IsSafeGitHubSourcePath(path)) throw new Error("В Git tree найден небезопасный путь Apps Script исходника: " + path);
     // Older branches without the branch-aware updater keep the currently
     // installed updater as local extras, regardless of the folder layout.
     if (!branchSelectorCapable && /^4[3-6]_DI3_GitHub.*\.gs$/i.test(di3GetGitHubSourceBaseName_(path))) return false;
@@ -168,7 +168,7 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
     integrityTimings.sha256_ms += Date.now() - integrityStageStartedAt;
     integrityTimings.file_count++;
     files.push({ name: name, type: "SERVER_JS", source_path: entry.path,
-      raw_url: "https://raw.githubusercontent.com/" + di3GetGitHubDeploymentConfig().repository + "/" + commit + "/src/apps_script/" + di3EncodeGitHubSourcePath_(relativePath),
+      raw_url: "https://raw.githubusercontent.com/" + di3GetGitHubDeploymentConfig().repository + "/" + commit + "/src/apps_script/" + di3EncodeGitHubSourcePath(relativePath),
       size_bytes: size, sha256: sourceSha256 });
   });
   try { Logger.log("DI3_GITHUB_SOURCE_INTEGRITY_TIMING " + JSON.stringify(integrityTimings)); } catch (ignoreIntegrityTimingLog) {}
@@ -208,7 +208,7 @@ function di3ValidateGitHubBranchTreeEntries_(treeEntries) {
   var totalSourceBytes = 0;
   entries.forEach(function (entry) {
     var name = di3GetGitHubSourceBaseName_(entry.path);
-    if (!di3IsSafeGitHubSourcePath_(entry.path)) {
+    if (!di3IsSafeGitHubSourcePath(entry.path)) {
       throw new Error("Недопустимый путь Apps Script файла в Git tree: " + String(entry.path || ""));
     }
     if (entry.type !== "blob" || (entry.mode !== "100644" && entry.mode !== "100755")) {
@@ -247,7 +247,7 @@ function di3ClassifyGitHubUpdaterCompatibility_(branchSelectorCapable, version) 
 /** Resolve branch metadata without downloading the full Apps Script source set. */
 function di3GetGitHubBranchMetadata_(branch) {
   var config = di3GetGitHubDeploymentConfig();
-  branch = di3ValidateGitHubBranchName_(branch);
+  branch = di3ValidateGitHubBranchName(branch);
   var apiBase = "https://api.github.com/repos/" + config.repository;
   var branchResult = di3FetchGitHubJson(apiBase + "/branches/" + encodeURIComponent(branch));
   if (branchResult.status !== "OK" || !branchResult.data || String(branchResult.data.name || "") !== branch) {
@@ -281,7 +281,7 @@ function di3GetGitHubBranchMetadata_(branch) {
   var requests = requiredPaths.map(function (path) {
     var relativePath = path.slice("src/apps_script/".length);
     return { url: "https://raw.githubusercontent.com/" + config.repository + "/" + commit +
-      "/src/apps_script/" + di3EncodeGitHubSourcePath_(relativePath), method: "get", headers: { Accept: "text/plain" },
+      "/src/apps_script/" + di3EncodeGitHubSourcePath(relativePath), method: "get", headers: { Accept: "text/plain" },
       muteHttpExceptions: true, followRedirects: false };
   });
   var responses = di3FetchGitHubRawBatch(requests);
@@ -323,7 +323,7 @@ function di3GetGitHubBranchMetadata_(branch) {
 function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
   var operationStartedAt = Date.now(), stageStartedAt = Date.now(), stageTimings = {};
   var config = di3GetGitHubDeploymentConfig();
-  branch = di3ValidateGitHubBranchName_(branch);
+  branch = di3ValidateGitHubBranchName(branch);
   var apiBase = "https://api.github.com/repos/" + config.repository;
   var commit = String(pinnedCommit || "").trim().toLowerCase();
   if (!commit) {
@@ -358,7 +358,7 @@ function di3GetGitHubBranchManifest_(branch, pinnedCommit) {
   var sourceRequests = entries.map(function (entry) {
     var relativePath = String(entry.path).slice("src/apps_script/".length);
     return { url: "https://raw.githubusercontent.com/" + config.repository + "/" + commit +
-      "/src/apps_script/" + di3EncodeGitHubSourcePath_(relativePath), method: "get", headers: { Accept: "text/plain" },
+      "/src/apps_script/" + di3EncodeGitHubSourcePath(relativePath), method: "get", headers: { Accept: "text/plain" },
       muteHttpExceptions: true, followRedirects: false };
   });
   var sourceResponses;
@@ -421,7 +421,7 @@ function di3GetGitHubBranchNames_() {
     response.data.forEach(function (item) {
       var name = String(item && item.name || "");
       try {
-        di3ValidateGitHubBranchName_(name);
+        di3ValidateGitHubBranchName(name);
         if (!seen[name]) { seen[name] = true; allowed.push(name); }
       } catch (ignoreUnsafeBranch) {}
     });
@@ -448,7 +448,7 @@ function di3SelectGitHubSourceBranch() {
       "\n\nВетка будет закреплена за текущим commit SHA. Перед установкой потребуются preview, backup и YES.",
     ui.ButtonSet.OK_CANCEL);
   if (prompt.getSelectedButton() !== ui.Button.OK) return { status: "CANCELLED" };
-  var selected = di3ValidateGitHubBranchName_(prompt.getResponseText());
+  var selected = di3ValidateGitHubBranchName(prompt.getResponseText());
   if (allowed.indexOf(selected) === -1) throw new Error("Ветка отсутствует в полученном списке GitHub. Обнови список и повтори выбор.");
   var result = di3GetGitHubBranchMetadata_(selected);
   PropertiesService.getScriptProperties().setProperties({

@@ -48,6 +48,7 @@ test("shared GitHub API client exposes transport, hash, version and safe-path fa
     "di3CompareUpdaterVersions",
     "di3ValidateGitHubReleaseManifest",
     "di3NormalizeAppsScriptApiFileName",
+    "di3FetchGitHubAsset",
     "di3ValidateGitHubBranchName",
     "di3EncodeGitHubSourcePath",
     "di3IsSafeGitHubSourcePath"
