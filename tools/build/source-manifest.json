@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 53,
+  "expectedModuleCount": 54,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -107,6 +107,10 @@
     },
     {
       "path": "src/apps_script/24_DI3_IncrementalFifo.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/25_DI3_TriggerLifecycle.gs",
       "role": "application"
     },
     {
