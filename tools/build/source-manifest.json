@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 59,
+  "expectedModuleCount": 61,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -23,6 +23,10 @@
     },
     {
       "path": "src/apps_script/00_DI3_RuntimeServices.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/00_DI3_CryptoServices.gs",
       "role": "application"
     },
     {
@@ -87,6 +91,10 @@
     },
     {
       "path": "src/apps_script/12_DI3_SupplyReceiving.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/13_DI3_SupplyFormEvents.gs",
       "role": "application"
     },
     {

@@ -24,13 +24,7 @@ function di3SupplyFullEditNormalizeValue_(value) {
   return String(value);
 }
 
-function di3SupplyFullEditHash_(value) {
-  var canonical = JSON.stringify(value);
-  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, canonical, Utilities.Charset.UTF_8);
-  return bytes.map(function (byte) {
-    return (byte < 0 ? byte + 256 : byte).toString(16).padStart(2, "0");
-  }).join("");
-}
+
 
 /** Read-only authoritative snapshot. It does not create sheets, operations or rows. */
 function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
@@ -143,7 +137,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
       fifo_allocations: allocations.length,
       cost_history_rows: costHistory.length
     },
-    fingerprint: di3SupplyFullEditHash_({ supply: supplyData, items: itemData })
+    fingerprint: di3Sha256Hex_({ supply: supplyData, items: itemData })
   };
 }
 

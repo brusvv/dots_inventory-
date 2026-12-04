@@ -5,6 +5,7 @@ const root = path.resolve(__dirname, "..");
 const context = vm.createContext({ console, Date, JSON, Math, Number, String, Object, Array, RegExp, Error, isNaN, parseInt, parseFloat });
 const files = [
   "src/apps_script/00_DI3_DateCore.gs",
+  "src/apps_script/00_DI3_CryptoServices.gs",
   "src/apps_script/00_DI3_AppConfig.gs",
   "src/apps_script/00_DI3_SchemaDefinitions.gs",
   "src/apps_script/00_DI3_RuntimeServices.gs",
@@ -27,6 +28,7 @@ const files = [
   "src/apps_script/28_DI3_InstallationPreflight.gs",
   "src/apps_script/33_DI3_SchemaVersioning.gs",
   "src/apps_script/36_DI3_SupplyFullEdit.gs",
+  "src/apps_script/13_DI3_SupplyFormEvents.gs",
   "src/apps_script/29_DI3_SettingsRepository.gs",
   "src/apps_script/19_DI3_WarehouseViews.gs",
   "src/apps_script/26_DI3_EventDispatcher.gs",
