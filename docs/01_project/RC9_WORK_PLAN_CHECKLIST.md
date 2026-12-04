@@ -18,13 +18,13 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 - [x] Extract managed edit-trigger lifecycle into 25_DI3_TriggerLifecycle.gs; keep event routing in EventDispatcher and preserve ProductCatalog / SupplyDomain installer wrappers.
 - [x] Extract pure money arithmetic and FIFO cost helpers into 30_DI3_MoneyMathCore.gs; keep workbook readiness and schema upgrades in MoneyCore.
 - [x] Add isolated trigger lifecycle regression coverage and include it in Quality Gates; register the module in the production manifest and explicit test runners.
-- [ ] Obtain fresh full CI and AST evidence for the current 55-module source; FIFO Replay Core and Trigger Lifecycle passed on the 54-module checkpoint, while MoneyMathCore awaits exact-HEAD validation.
-- [ ] Refresh A1.8 candidate identity from a successful 55-module quality-gates artifact; the historical 52-module artifact is superseded and must not be imported.
+- [x] Obtain fresh full CI and AST evidence for the 55-module source/test commit `70f30172f90413cbe975f557584e2281a81bc402`; Quality Gates, Package Build and Release Pipeline all PASS.
+- [x] Refresh A1.8 candidate identity from the successful 55-module Quality Gates artifact; the 54-module checkpoint artifact is superseded and must not be imported.
 - [ ] Complete disposable Apps Script runtime acceptance; no runtime project or workbook has been modified.
 - [ ] Recalculate and disposition the remaining domain dependency SCC from the 55-module AST report; the last verified 54-module report showed a 19-file SCC with StockCore → WarehouseViews → StockCore as its representative cycle.
 - [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
 
-Historical 52-module CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed on that 52-module checkpoint. The 54-module source has since passed Quality Gates run 47242048332; the 55-module MoneyMathCore extraction awaits a fresh run. CI does not replace runtime acceptance.
+Historical 52-module CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed on that 52-module checkpoint. The 55-module source/test commit `70f30172` passed syntax (89 files), AST analyzer (15/15), builder (10/10), snapshot auditor (8/8), FIFO replay (61/61), Trigger Lifecycle (3/3), Supply Correction (137/137), Order Domain (27/27), System Safety (42/42), Warehouse Dashboard (11/11), Finance Schema (4/4), and all other configured suites. Quality Gates run 47248453100, Package run 47248453057 and Release run 47248453294 all PASS. CI does not replace runtime acceptance.
 
 ## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
 
