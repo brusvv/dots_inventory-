@@ -21,7 +21,7 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 - [ ] Obtain fresh full CI and AST evidence for the current 55-module source; FIFO Replay Core and Trigger Lifecycle passed on the 54-module checkpoint, while MoneyMathCore awaits exact-HEAD validation.
 - [ ] Refresh A1.8 candidate identity from a successful 55-module quality-gates artifact; the historical 52-module artifact is superseded and must not be imported.
 - [ ] Complete disposable Apps Script runtime acceptance; no runtime project or workbook has been modified.
-- [ ] Recalculate and disposition the remaining domain dependency SCC using a fresh AST report; the previous predicted ProductCatalog → EventDispatcher trigger-installer cycle was addressed at source level.
+- [ ] Recalculate and disposition the remaining domain dependency SCC from the 55-module AST report; the last verified 54-module report showed a 19-file SCC with StockCore → WarehouseViews → StockCore as its representative cycle.
 - [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
 
 Historical 52-module CI evidence: syntax check 85 .gs files; AST analyzer tests 15/15; builder tests 10/10; snapshot auditor tests 8/8; Supply Correction 137/137; FIFO replay 57/57; system safety 42/42; warehouse dashboard 11/11; finance schema 4/4; all configured suites passed on that 52-module checkpoint. The 54-module source has since passed Quality Gates run 47242048332; the 55-module MoneyMathCore extraction awaits a fresh run. CI does not replace runtime acceptance.
