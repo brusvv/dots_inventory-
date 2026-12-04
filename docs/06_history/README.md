@@ -13,7 +13,7 @@ This section preserves dated implementation notes, historical context snapshots,
 - [BRANCH_PROVENANCE.md](BRANCH_PROVENANCE.md) — append-only register of the exact base ref and full commit SHA, UTC creation time, purpose, responsible owner, dependency and intended PR target for every new task/release branch. Do not reconstruct origin from a moving ref after branch creation.
 - [Git branch workflow](../04_platform/GIT_BRANCH_WORKFLOW.md) — mandatory SHA-pinned branch creation, provenance recording, PR review, merge and cleanup procedure.
 - [Pull request template](../../.github/pull_request_template.md) — requires provenance fields and directs contributors to append the branch origin to the register.
-- [Branch provenance GitHub Actions check](../../.github/workflows/branch-provenance.yml) — runs the validator from the trusted PR base and compares the PR target and provenance fields against the PR-head register. The first PR that bootstraps the validator is checked by the existing base-branch workflow; this is a consistency check, not cryptographic proof.
+- [Branch provenance GitHub Actions check](../../.github/workflows/branch-provenance.yml) — runs the validator from the trusted PR base and compares the PR target and provenance fields against the PR-head register. The bootstrap PR uses the workflow's inline consistency fallback because the trusted base does not yet contain the validator; later PRs run the validator from the trusted base. This is a consistency check, not cryptographic proof.
 
 ## Historical audits — `audits/`
 
