@@ -38,8 +38,16 @@ function loadSourceManifest(sourceManifestPath){
   });
   const expected=Number(manifest.expectedModuleCount);
   if(!Number.isSafeInteger(expected)||expected!==modules.length)throw new Error("expectedModuleCount не совпадает с modules.length: ожидалось "+expected+", найдено "+modules.length+".");
-  const excluded=new Set(((manifest.exclusions||{}).runtimeProbeFiles||[]).map(p=>String(p).replace(/\\/g,"/")));
-  const actual=walkGsFiles(sourceDirectory,sourceRoot).filter(p=>!excluded.has(p)),declared=new Set(modules.map(m=>m.source_path));
+  const exclusions=manifest.exclusions||{};
+  const excluded=new Set((exclusions.runtimeProbeFiles||[]).map(p=>String(p).replace(/\\/g,"/")));
+  let testFilePattern=null;
+  if(exclusions.testFilePattern!==undefined&&exclusions.testFilePattern!==null&&String(exclusions.testFilePattern)!==""){
+    try{testFilePattern=new RegExp(String(exclusions.testFilePattern));}
+    catch(error){throw new Error("Некорректный exclusions.testFilePattern в source manifest: "+String(error&&error.message||error));}
+  }
+  const actual=walkGsFiles(sourceDirectory,sourceRoot).filter(p=>
+    !excluded.has(p)&&!(testFilePattern&&testFilePattern.test(path.posix.basename(p)))
+  ),declared=new Set(modules.map(m=>m.source_path));
   const missing=modules.map(m=>m.source_path).filter(p=>!actual.includes(p)),undeclared=actual.filter(p=>!declared.has(p));
   if(missing.length||undeclared.length)throw new Error(["source manifest не соответствует фактическому Apps Script source tree.",missing.length?"Отсутствуют: "+missing.join(", "):"",undeclared.length?"Не включены в manifest: "+undeclared.join(", "):""].filter(Boolean).join(" "));
   const bootstrap=Array.isArray(manifest.bootstrapModules)?manifest.bootstrapModules:[];
