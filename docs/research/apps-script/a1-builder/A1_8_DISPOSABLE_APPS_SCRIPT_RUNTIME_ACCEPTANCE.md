@@ -10,7 +10,7 @@ Status: **RUNBOOK PREPARED — RUNTIME ACCEPTANCE NOT PERFORMED**
 
 ## Purpose
 
-The last verified candidate contained 52 modules and passed CI/AST on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4. It was superseded when four shared FIFO replay/fingerprint functions were extracted into a new production module (53rd at that checkpoint). The extraction is committed, but no fresh quality-gates run has yet validated it. This runbook must use only a newly built 53-module candidate after CI succeeds. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
+The last verified candidate contained 52 modules and passed CI/AST on source/test HEAD 86c6bf988fae18ae7daaed809d65194751c6f3f4. It was superseded when four shared FIFO replay/fingerprint functions were extracted into a new production module (53rd at that checkpoint). The extraction is committed, but no fresh quality-gates run has yet validated it. This runbook must use only a newly built 54-module candidate after CI succeeds. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
 
 This runbook defines the next isolated test. It is not authorization to update the working Apps Script project or production spreadsheet.
 
