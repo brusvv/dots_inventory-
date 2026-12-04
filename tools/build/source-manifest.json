@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 56,
+  "expectedModuleCount": 57,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -20,6 +20,10 @@
     {
       "path": "src/apps_script/github_updater/00_DI3_GitHubStartup.gs",
       "role": "application"
+    },
+    {
+      "path": "src/apps_script/00_DI3_RuntimeServices.gs",
+      "role": "platform"
     },
     {
       "path": "src/apps_script/00_DI3_SchemaDefinitions.gs",

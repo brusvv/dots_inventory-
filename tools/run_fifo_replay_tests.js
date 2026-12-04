@@ -11,6 +11,7 @@ const files = [
   // Shared pure FIFO replay primitives must load before StockCore and IncrementalFifo.
   "src/apps_script/00_DI3_DateCore.gs",
   "src/apps_script/00_DI3_SchemaDefinitions.gs",
+  "src/apps_script/00_DI3_RuntimeServices.gs",
   "src/apps_script/00_DI3_SchemaRegistry.gs",
   "src/apps_script/00_DI3_OperationState.gs",
   "src/apps_script/01_DI3_ProductIdentity.gs",

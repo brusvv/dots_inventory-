@@ -8,7 +8,7 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 
 ## Modular source architecture — 2026-12-04
 
-- [x] Keep production source separate from QA and runtime probes: 56 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
+- [x] Keep production source separate from QA and runtime probes: 57 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
 - [x] Move all 19 Apps Script test modules outside the production source root; update runners, syntax checks, CI path filters and installation package.
 - [x] Move D-09 GitHub installer lifecycle probe to `runtime/probes/installer-fixtures/`; remove the source-root runtime-probe exclusion.
 - [x] Fix release manifest test-file filtering and add a real-tree release manifest build test (23/23).
@@ -18,9 +18,10 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 - [x] Extract managed edit-trigger lifecycle into 25_DI3_TriggerLifecycle.gs; keep event routing in EventDispatcher and preserve ProductCatalog / SupplyDomain installer wrappers.
 - [x] Extract pure money arithmetic and FIFO cost helpers into 30_DI3_MoneyMathCore.gs; keep workbook readiness and schema upgrades in MoneyCore.
 - [x] Extract static table headers and minimum-row metadata into 00_DI3_SchemaDefinitions.gs; keep Spreadsheet access and schema validation in SchemaRegistry.
+- [x] Extract Apps Script service adapters, safe sheet primitives and reentrant ScriptLock lifecycle into 00_DI3_RuntimeServices.gs.
 - [x] Add isolated trigger lifecycle regression coverage and include it in Quality Gates; register the module in the production manifest and explicit test runners.
 - [x] Obtain fresh full CI and AST evidence for the 56-module source/test commit `45f8a1de4bb829e57b06db3f7b4e66fa14199676`; Quality Gates, Package Build and Release Pipeline all PASS.
-- [x] Refresh A1.8 candidate identity from the successful 56-module Quality Gates artifact; the 55-module checkpoint artifact is superseded and must not be imported.
+- [x] Refresh A1.8 candidate identity from the successful 57-module Quality Gates artifact; the 55-module checkpoint artifact is superseded and must not be imported.
 - [ ] Complete disposable Apps Script runtime acceptance; no runtime project or workbook has been modified.
 - [x] Recalculate the remaining domain dependency SCC from the 56-module AST report; one 19-file component remains with StockCore → WarehouseViews → StockCore as its representative cycle.
 - [ ] Design dependency inversion for view-refresh orchestration and the high-coupling domain seams; re-run AST after each bounded extraction and require the SCC to shrink.

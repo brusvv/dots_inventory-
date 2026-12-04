@@ -102,6 +102,15 @@ function di3RunCoreFoundationUnitTests() {
     equal(DI3_TABLE_MIN_ROWS.Settings, 5);
   });
 
+
+  test("Apps Script runtime adapters and lock lifecycle are available as a separate platform module", function () {
+    truthy(typeof di3GetSpreadsheet_ === "function");
+    truthy(typeof di3GetSheetOrThrow_ === "function");
+    truthy(typeof di3DocumentProperties_ === "function");
+    truthy(typeof di3WithLock_ === "function");
+    equal(DI3_SCRIPT_LOCK_DEPTH_, 0);
+  });
+
   test("DateCore converts dates without depending on stock or spreadsheet services", function () {
     var source = new Date("2026-01-02T03:04:05.000Z");
     var converted = di3ToDate_(source, "Дата");
