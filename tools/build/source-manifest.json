@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 58,
+  "expectedModuleCount": 59,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -47,6 +47,10 @@
     },
     {
       "path": "src/apps_script/02_DI3_ProductsRepository.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/02_DI3_SupplyRepository.gs",
       "role": "application"
     },
     {

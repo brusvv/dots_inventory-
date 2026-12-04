@@ -350,6 +350,17 @@ function di3RunCatalogAndSupplyUnitTests() {
     }
   });
 
+
+  test("supply lifecycle stage policy belongs to SupplyDomain and supply lookup is a shared repository read", function () {
+    var stage = di3GetNextSupplyStageConfig_.toString();
+    includes(stage, "DI3_SUPPLY_STATUS.CREATED");
+    includes(stage, "DI3_SUPPLY_STATUS.SENT");
+    includes(stage, "DI3_SUPPLY_STATUS.AWAITING");
+    var lookup = di3GetSupplyById_.toString();
+    includes(lookup, 'di3ReadRowByColumnValue_("V3_Supplies", 0, supplyId)');
+    includes(lookup, "DI3_TABLE_SCHEMAS.V3_Supplies");
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Catalog and supply tests failed: " + JSON.stringify(failures));
   return report;

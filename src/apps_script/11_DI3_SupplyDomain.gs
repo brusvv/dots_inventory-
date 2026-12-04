@@ -32,6 +32,20 @@ function di3NormalizeSupplyStatus_(status) {
   if (label === "Отменена") return DI3_SUPPLY_STATUS.CANCELLED;
   return key;
 }
+
+function di3GetNextSupplyStageConfig_(currentStatus) {
+  var status = di3NormalizeSupplyStatus_(currentStatus);
+  if (status === DI3_SUPPLY_STATUS.CREATED) {
+    return { input_cell: "G5", date_field: "sent_at", next_status: DI3_SUPPLY_STATUS.SENT, label: "Отправлена" };
+  }
+  if (status === DI3_SUPPLY_STATUS.SENT) {
+    return { input_cell: "G6", date_field: "awaiting_at", next_status: DI3_SUPPLY_STATUS.AWAITING, label: "Ожидает получения" };
+  }
+  if (status === DI3_SUPPLY_STATUS.AWAITING) {
+    return { input_cell: "G7", date_field: "received_at", next_status: DI3_SUPPLY_STATUS.RECEIVED, label: "Получена", requires_receipt_confirmation: true };
+  }
+  return null;
+}
 var DI3_SUPPLY_FORM_SHEET = "Поставка v3";
 var DI3_SUPPLY_FORM = Object.freeze({
   selector: "B2", number: "B3", supplier: "B4", sellerDiscount: "B5",

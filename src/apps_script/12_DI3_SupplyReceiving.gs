@@ -68,19 +68,7 @@ function di3ParseSupplyEffectiveDate_(value, fallback) {
   return date;
 }
 
-function di3GetNextSupplyStageConfig_(currentStatus) {
-  var status = di3NormalizeSupplyStatus_(currentStatus);
-  if (status === DI3_SUPPLY_STATUS.CREATED) {
-    return { input_cell: "G5", date_field: "sent_at", next_status: DI3_SUPPLY_STATUS.SENT, label: "Отправлена" };
-  }
-  if (status === DI3_SUPPLY_STATUS.SENT) {
-    return { input_cell: "G6", date_field: "awaiting_at", next_status: DI3_SUPPLY_STATUS.AWAITING, label: "Ожидает получения" };
-  }
-  if (status === DI3_SUPPLY_STATUS.AWAITING) {
-    return { input_cell: "G7", date_field: "received_at", next_status: DI3_SUPPLY_STATUS.RECEIVED, label: "Получена", requires_receipt_confirmation: true };
-  }
-  return null;
-}
+
 
 /** Apply exactly one next status using the corresponding date entered in the form. */
 function di3ApplyNextSupplyStageFromForm() {
@@ -143,14 +131,7 @@ function di3ApplyNextSupplyStageFromForm() {
   return result;
 }
 
-function di3GetSupplyById_(supplyId) {
-  var match = di3ReadRowByColumnValue_("V3_Supplies", 0, supplyId);
-  if (!match) return null;
-  var record = {};
-  DI3_TABLE_SCHEMAS.V3_Supplies.forEach(function (header, index) { record[header] = match.values[index]; });
-  record.row_number = match.row_number;
-  return record;
-}
+
 
 function di3GetSupplyStatusDateField_(status) {
   status = di3NormalizeSupplyStatus_(status);
