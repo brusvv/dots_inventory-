@@ -12,6 +12,7 @@ const files = [
   "src/apps_script/07_DI3_StockCore.gs",
   "src/apps_script/24_DI3_IncrementalFifo.gs",
   "src/apps_script/08_DI3_WarehouseManager.gs",
+  "src/apps_script/25_DI3_TriggerLifecycle.gs",
   "src/apps_script/11_DI3_SupplyDomain.gs",
   "src/apps_script/12_DI3_SupplyReceiving.gs",
   "src/apps_script/15_DI3_OrderDomain.gs",
