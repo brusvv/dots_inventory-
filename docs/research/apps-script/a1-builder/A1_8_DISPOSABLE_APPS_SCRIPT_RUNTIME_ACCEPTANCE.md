@@ -1,13 +1,14 @@
 # A1.8 — Disposable Apps Script runtime acceptance
 
 Date: 2026-12-01  
+Last candidate refresh: 2026-12-04  
 Repository: `brusvv/dots_inventory-`  
 Branch: `feature/apps-script-modular-architecture`  
 Status: **RUNBOOK PREPARED — RUNTIME ACCEPTANCE NOT PERFORMED**
 
 ## Purpose
 
-CI proves that the 40-module candidate can be built, parsed by the repository's tooling, checked against source-map and hash invariants, and passed through the existing Node regression suites. It does not prove that Google Apps Script accepts the generated project content or that the merged application initializes and behaves correctly in the Apps Script runtime.
+CI proves that the 51-module candidate can be built, parsed by the repository's tooling, checked against source-map and hash invariants, and passed through the existing Node regression suites. It does not prove that Google Apps Script accepts the generated project content or that the merged application initializes and behaves correctly in the Apps Script runtime.
 
 This runbook defines the next isolated test. It is not authorization to update the working Apps Script project or production spreadsheet.
 
@@ -23,20 +24,20 @@ Do not use the working spreadsheet, its installed Apps Script project, productio
 
 ## Candidate artifact
 
-Use the `di3-apps-script-candidate` artifact from the exact accepted quality-gates run:
+Use the **di3-apps-script-candidate** artifact from the exact accepted quality-gates run:
 
-- [Accepted quality-gates run](https://github.com/brusvv/dots_inventory-/actions/runs/46528006309)
-- [Candidate bundle artifact](https://github.com/brusvv/dots_inventory-/actions/runs/46528006309)
+- [Accepted quality-gates run — source/test HEAD 7b72572](https://github.com/brusvv/dots_inventory-/actions/runs/47234583165)
+- [Candidate bundle artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47234583165)
 
 Expected candidate identity:
 
+- Source/test commit: `7b7257251f4bf08f182e0c93da4e98b4dd91fc07`
 - Bundle: `DI3_Bundle.gs`
-- 40 application modules
-- 1,111,738 UTF-8 bytes
-- SHA-256: `68a27d4ea73ff3921bd6eaca40b18a12eb36eb044a4f63db11de0d91bc9aa381`
+- **51 production application modules**
+- **1,407,506 UTF-8 bytes**
+- SHA-256: `48a1735e9b18e9822f1b2148ac7b05ce12bd4a3d99d2286175122b100bc06752`
 
-The bundle must match this identity before importing. If a newer source/test commit is accepted, regenerate this section from its artifact; do not reuse this historical hash.
-
+The exact quality-gates run also passed all source regression suites and generated the candidate artifact. The artifact is tied to the commit above; do not substitute a later branch HEAD or reuse the historical 40-module candidate hash. Before importing, verify the downloaded bundle's byte count and SHA-256 against this identity.
 ## Project setup
 
 1. Open the copied spreadsheet and use **Extensions → Apps Script** to open its bound project.
