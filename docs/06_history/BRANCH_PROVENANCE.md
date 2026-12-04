@@ -96,5 +96,5 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: none
 - Intended PR target (base): `dev`
-- PR: pending
+- PR: https://github.com/brusvv/dots_inventory-/pull/21
 - Notes: Branch created from the exact dev SHA shown above. No changes have been made to dev or main.
