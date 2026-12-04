@@ -706,3 +706,12 @@ Exact source/test commit 1bf25e8eee853124a8a1b0b44cf9caa31d79a680 passed all wor
 D-09 installer lifecycle probe remains in src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs under explicit manifest exclusion; relocation to runtime/probes/ is still open. Disposable Apps Script runtime acceptance remains NOT PERFORMED. No workbook, Apps Script project, schema, inventory, backup, deployment or production runtime was changed.
 
 Detailed architecture record: [A1_BUILDER_IMPLEMENTATION.md](../../research/apps-script/a1-builder/A1_BUILDER_IMPLEMENTATION.md). Branch merge audit: [MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md).
+
+
+## A1.10 — D-09 installer lifecycle probe relocation — 2026-12-04
+
+Moved src/apps_script/47_DI3_GitHubInstallLifecycleProbe.gs to runtime/probes/installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs. The production source tree now has exactly 51 .gs files, all in source-manifest.json; 18 QA tests are in tests/apps_script/ and 13 runtime probes are in runtime/probes/. Set exclusions.runtimeProbeFiles to an empty array. Updated package assembly to copy D-09 once into Runtime_Probes/Installer_Fixtures/ and copy all other top-level probe files/directories without duplicating installer-fixtures.
+
+Relocation commit e4d17eab8f2021d5c661438cb701d43349c30a44: Release Pipeline 47235797042 PASS, Apps Script Quality Gates 47235796959 PASS, Branch Selector 47235796995 PASS. Initial package attempt failed due to an incorrectly escaped find -exec terminator; corrected in 5e36dc7ef04ddaea41b6fe1bfc14d4dd047b3ed2 using cp -t ... {} +. On the correction commit, Apps Script Quality Gates 47235860326 PASS and Installation Bundle 47235860404 PASS; D-09 fixture copy and ZIP finalization confirmed in logs.
+
+No runtime acceptance or Apps Script project update was performed. D-09 live installer lifecycle acceptance and A1.8 disposable Apps Script runtime acceptance remain open. Detailed records: [A1_BUILDER_IMPLEMENTATION.md](../../research/apps-script/a1-builder/A1_BUILDER_IMPLEMENTATION.md) and [merge-readiness audit](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md).
