@@ -1,4 +1,5 @@
 name: Package Dots Inventory v4 installation bundle
+# Keep the 52-module production bundle separate from QA tests and runtime probes.
 
 on:
   push:
