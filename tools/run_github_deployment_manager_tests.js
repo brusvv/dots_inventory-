@@ -38,6 +38,21 @@ const backupSource = fs.readFileSync(path.join(root, "src/apps_script", "32_DI3_
 vm.runInContext(backupSource, context, { filename: "32_DI3_BackupRestore.gs", timeout: 5000 });
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log("PASS " + name); }
+
+test("shared GitHub API client exposes transport, hash, version and safe-path facades", () => {
+  for (const name of [
+    "di3GetGitHubDeploymentConfig",
+    "di3GetGitHubSha256Hex",
+    "di3FetchGitHubJson",
+    "di3FetchGitHubRawBatch",
+    "di3CompareUpdaterVersions",
+    "di3ValidateGitHubReleaseManifest",
+    "di3NormalizeAppsScriptApiFileName",
+    "di3ValidateGitHubBranchName",
+    "di3EncodeGitHubSourcePath",
+    "di3IsSafeGitHubSourcePath"
+  ]) assert.equal(typeof context[name], "function", name + " must be exported by the shared API client");
+});
 test("spreadsheet backup retention trashes only verified backups for the current workbook and their recorded sidecars", () => {
   const marker = "DI3_BACKUP_V2:";
   const trashed = [];
