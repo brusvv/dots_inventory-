@@ -82,7 +82,7 @@ jobs:
           else
             shopt -s nullglob
             legacy_files=(src/apps_script/*.gs)
-            if [[ #{#legacy_files[@]} -eq 0 ]]; then
+            if [[ ${#legacy_files[@]} -eq 0 ]]; then
               echo "No legacy Apps Script source files found" >&2
               exit 1
             fi
