@@ -6,11 +6,11 @@ Repository: `brusvv/dots_inventory-`
 Branch: `feature/apps-script-modular-architecture`  
 Status: **RUNBOOK PREPARED — RUNTIME ACCEPTANCE NOT PERFORMED**
 
-> **CURRENT SOURCE: 62 MODULES — CI/AST PASS; RUNTIME ACCEPTANCE NOT PERFORMED.** Quality Gates, Package Build and Release Pipeline passed for source/test HEAD `18df3ecdcee0e17d0936268eee61737361f7bcf5`. This does not authorize import into a production project.
+> **CURRENT SOURCE: 67 MODULES — CI/AST PASS; RUNTIME ACCEPTANCE NOT PERFORMED.** Quality Gates, Package Build and Release Pipeline passed for source/test HEAD `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`. This does not authorize import into a production project.
 
 ## Purpose
 
-The current 62-module source/test commit `18df3ecdcee0e17d0936268eee61737361f7bcf5` passed Quality Gates, Package Build and Release Pipeline. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
+The current 67-module source/test commit `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb` passed Quality Gates, Package Build and Release Pipeline. CI/AST evidence does not prove that Google Apps Script accepts the generated project content or that the application initializes and behaves correctly in the Apps Script runtime.
 
 This runbook defines the next isolated test. It is not authorization to update the working Apps Script project or production spreadsheet.
 
@@ -26,20 +26,20 @@ Do not use the working spreadsheet, its installed Apps Script project, productio
 
 ## Candidate artifact
 
-**Current status: validated 62-module source candidate; runtime acceptance remains NOT PERFORMED.** Use only the exact candidate identity below for a disposable Apps Script project. Do not import it into production.
+**Current status: validated 67-module source candidate; runtime acceptance remains NOT PERFORMED.** Use only the exact candidate identity below for a disposable Apps Script project. Do not import it into production.
 
-Validated 62-module candidate:
+Validated 67-module candidate:
 
-- [Apps Script Quality Gates — source/test HEAD 18df3ec](https://github.com/brusvv/dots_inventory-/actions/runs/47258508724)
-- [62-module candidate artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47258508724/artifacts/15805402224)
-- [62-module AST artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47258508724/artifacts/15805262420)
-- [Package Build](https://github.com/brusvv/dots_inventory-/actions/runs/47258508717) — PASS
-- [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/47258508749) — PASS
-- 62 production modules; candidate artifact archive size: 327,506 bytes
-- SHA-256 of `DI3_Bundle.gs`: `7afecce351de9217e779da691a20252c9a9c2a654e1d937ac3d04601998a4c9d`
-- AST checkpoint: 96 `.gs` files checked; zero duplicate globals, parse errors, unresolved callback references or top-level initializer cycles; one 15-file production dependency SCC remains, with representative shortest cycle OrderDomain → OrderWorkspace → OrderDomain.
+- [Apps Script Quality Gates — source/test HEAD 6dfbaf6](https://github.com/brusvv/dots_inventory-/actions/runs/47260235709)
+- [67-module candidate artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47260235709/artifacts/15805908383)
+- [67-module AST artifact](https://github.com/brusvv/dots_inventory-/actions/runs/47260235709/artifacts/15805918407)
+- [Package Build](https://github.com/brusvv/dots_inventory-/actions/runs/47260235720) — PASS
+- [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/47260235729) — PASS
+- 67 production modules; candidate artifact archive size: 329,717 bytes
+- SHA-256 of `DI3_Bundle.gs`: `2f0ff1c024260893157a7aa258f6c8b8b15c90aa44371cbdcef039d3eae6835e`
+- AST checkpoint: 101 `.gs` files checked; zero parse errors, unresolved callback references, top-level initializer SCCs or production dependency SCCs; duplicate-global analyzer checks passed.
 
-The current branch may contain documentation-only commits after the validated source/test HEAD; the candidate identity above is the exact 62-module CI-validated snapshot. Runtime acceptance remains NOT PERFORMED.
+The current branch may contain documentation-only commits after the validated source/test HEAD; the candidate identity above is the exact 67-module CI-validated snapshot. Runtime acceptance remains NOT PERFORMED.
 
 ## Project setup
 

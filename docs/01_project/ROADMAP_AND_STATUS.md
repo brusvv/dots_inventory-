@@ -4,13 +4,14 @@
 
 ## Modular source architecture — 2026-12-04
 
-- Current production source manifest contains **62 application modules**; 19 QA modules remain in `tests/apps_script/`, and 13 runtime probes remain under `runtime/probes/`.
-- The shared GitHub API Client is ordered before Branch Selector and Deployment Manager; that updater dependency cycle remains statically broken.
-- The latest CI-validated source/test HEAD is `18df3ecdcee0e17d0936268eee61737361f7bcf5`. Quality Gates #47258508724, Package Build #47258508717 and Release Pipeline #47258508749 all PASS.
-- Source extraction includes the FIFO replay core, managed trigger lifecycle, MoneyMathCore, SchemaDefinitions, RuntimeServices, product-save entrypoint, shared supply repository, CryptoServices, supply form event/lifecycle modules and centralized actor identity capture. SupplyDomain no longer calls SupplyReceiving or SupplyFullEdit; SupplyReceiving no longer calls SupplyFullEdit; SettingsRepository no longer calls OrderDomain for actor identity.
-- The current AST audit checks 96 `.gs` files, reports zero parse errors, zero unresolved callback references and zero top-level initializer cycles. The largest remaining production SCC has **15 files**. Its shortest representative cycle is `OrderDomain → OrderWorkspace → OrderDomain`.
-- The remaining OrderDomain → OrderWorkspace edge is the post-commit order-register refresh in the ORDER_CREATE operation handler. It also runs on prepared-operation recovery; moving it only to the form-save handler would silently change recovery behavior. This boundary is deliberately left open pending a coordinator design that preserves both paths.
-- Disposable Apps Script runtime acceptance, D-09 live acceptance and all operational safety gates remain open. No merge to `dev`/`main`, release or deployment was performed; the working spreadsheet and production Apps Script project were not modified.
+- Current production source manifest contains **67 application modules**; 19 QA modules remain in `tests/apps_script/`, and 13 runtime probes remain under `runtime/probes/`.
+- The updater dependency cycle remains broken: the shared GitHub API Client is a leaf consumed by Branch Selector and Deployment Manager.
+- The latest CI-validated source/test HEAD is `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`. Quality Gates #47260235709, Package Build #47260235720 and Release Pipeline #47260235729 all PASS.
+- Bounded extractions now separate FIFO replay core/hooks, trigger lifecycle, MoneyMathCore, SchemaDefinitions, DateTimeCore, RuntimeServices, product-save entrypoints, supply repository and form lifecycle/events, operation recovery coordination, FIFO rebuild UI, and order workspace projection hooks.
+- Cross-layer dependencies were inverted: FIFO no longer calls OrderWorkflow; OrderWorkflow no longer calls OrderWorkspace; SupplyReceiving no longer calls OrderWorkspace; WarehouseViews no longer calls FifoHistoryWorkspace; SettingsRepository no longer calls OrderDomain for actor identity.
+- The current AST audit checks 101 `.gs` files. It reports zero parse errors, zero unresolved callback references, zero top-level initializer SCCs and **zero production dependency SCCs**. Duplicate-global analyzer tests passed.
+- The 67-module source/test commit `6dfbaf6` passed Core Foundation (17/17), Catalog and Supply Domain (22/22), Supply Receiving (22/22), Supply Full Edit (41/41), Historical Supply batch staging (11/11), FIFO replay (61/61), Order Domain (28/28), Trigger Lifecycle (3/3), Supply Workspace UX (17/17), Historical Supply (12/12), Supply Correction (137/137), Catalog and Order UX (22/22), System Safety (44/44), Warehouse Dashboard (12/12), Finance Schema (4/4), and all other configured suites.
+- Disposable Apps Script runtime acceptance, D-09 live acceptance and operational safety gates remain open. No merge to `dev`/`main`, release or deployment was performed; the working spreadsheet and production Apps Script project were not modified.
 
 ## Supply Correction — module-boundary reconciliation (2026-12-03, latest documentation checkpoint)
 

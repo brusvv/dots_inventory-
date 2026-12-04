@@ -8,26 +8,24 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 
 ## Modular source architecture — 2026-12-04
 
-- [x] Keep production source separate from QA and runtime probes: 62 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
-- [x] Extract FIFO replay primitives into `06_DI3_FifoReplayCore.gs`; keep the replay plan deterministic and shared by StockCore and IncrementalFifo.
-- [x] Extract managed edit-trigger lifecycle into `25_DI3_TriggerLifecycle.gs`; keep EventDispatcher focused on event routing.
+- [x] Keep production source separate from QA and runtime probes: 67 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
+- [x] Extract FIFO replay primitives into `06_DI3_FifoReplayCore.gs`; route post-replay order projections through `06_DI3_FifoReplayHooks.gs`.
+- [x] Extract managed edit-trigger lifecycle into `25_DI3_TriggerLifecycle.gs`; move the FIFO-history compatibility trigger alias there.
 - [x] Extract pure minor-unit arithmetic and FIFO cost helpers into `30_DI3_MoneyMathCore.gs`; keep workbook readiness and schema upgrades in MoneyCore.
-- [x] Extract static table headers and minimum-row metadata into `00_DI3_SchemaDefinitions.gs`; keep Spreadsheet access and mutation in SchemaRegistry.
-- [x] Extract Apps Script service adapters, safe sheet primitives, reentrant ScriptLock lifecycle and actor identity capture into `00_DI3_RuntimeServices.gs`.
-- [x] Move target-margin policy to SettingsRepository and route Dashboard refresh through EventDispatcher; remove StockCore → WarehouseViews.
-- [x] Move the product-save entrypoint to `10_DI3_ProductCatalogEntrypoints.gs`; remove ProductCatalog → WarehouseViews.
-- [x] Separate shared supply lookup, supply stage policy, canonical SHA-256, supply form event routing and full-edit exit lifecycle into their own modules.
-- [x] Preserve `di3SupplyFullEditHash_` as a compatibility alias after moving canonical JSON hashing to CryptoServices; Supply Correction tests pass.
-- [x] Remove SupplyDomain → SupplyReceiving, SupplyDomain → SupplyFullEdit and SupplyReceiving → SupplyFullEdit direct dependencies.
-- [x] Remove SettingsRepository → OrderDomain by moving active-user identity capture to RuntimeServices.
-- [x] Obtain fresh full CI and AST evidence for source/test HEAD `18df3ecdcee0e17d0936268eee61737361f7bcf5`: Quality Gates #47258508724, Package Build #47258508717 and Release Pipeline #47258508749 all PASS.
-- [x] Refresh the A1.8 candidate identity from the 62-module CI-validated candidate; older 58-module artifacts are superseded.
-- [x] Recalculate the remaining domain dependency SCC: one 15-file component remains, with shortest representative cycle OrderDomain → OrderWorkspace → OrderDomain.
-- [ ] Design a safe post-commit order-register refresh coordinator that preserves both normal ORDER_CREATE and PREPARED-operation recovery behavior; then rerun AST and regression suites.
+- [x] Extract static table headers into SchemaDefinitions and timezone-aware presentation helpers into DateTimeCore.
+- [x] Extract Apps Script service adapters, safe sheet primitives, reentrant ScriptLock lifecycle and actor identity capture into RuntimeServices.
+- [x] Remove StockCore → WarehouseViews and ProductCatalog → WarehouseViews direct presentation dependencies.
+- [x] Separate shared supply lookup, stage policy, canonical JSON SHA-256, form event routing, full-edit exit lifecycle and batch recovery orchestration.
+- [x] Move full FIFO rebuild UI orchestration out of IncrementalFifo; route order snapshot refresh through neutral FIFO projection hooks.
+- [x] Move order register refresh requests behind OrderWorkspace projection hooks; move register date/time splitting to DateTimeCore.
+- [x] Remove SupplyDomain → SupplyReceiving, SupplyDomain → SupplyFullEdit, SupplyReceiving → SupplyFullEdit, SupplyReceiving → OrderWorkspace, OrderWorkflow → OrderWorkspace, IncrementalFifo → OrderWorkflow, and WarehouseViews ↔ FifoHistoryWorkspace direct cycles.
+- [x] Obtain fresh full CI and AST evidence for source/test HEAD `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`: Quality Gates #47260235709, Package Build #47260235720 and Release Pipeline #47260235729 all PASS.
+- [x] Refresh the A1.8 candidate identity from the 67-module CI-validated candidate; older 62-module artifacts are superseded.
+- [x] Recalculate production dependency SCCs: zero remain in the 67-module AST snapshot.
 - [ ] Complete disposable Apps Script runtime acceptance; no runtime project or workbook has been modified.
 - [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
 
-The 62-module source/test commit `18df3ec` passed syntax checks for 96 `.gs` files, AST dependency analysis, bundle builder, snapshot auditor, Core Foundation (17/17), Catalog and Supply Domain (22/22), Supply Receiving (22/22), Supply Full Edit (41/41), FIFO replay (61/61), Trigger Lifecycle (3/3), Supply Workspace UX (17/17), Historical Supply (12/12), Supply Correction (137/137), Order Domain (27/27), Catalog and Order UX (21/21), System Safety (44/44), Warehouse Dashboard (11/11), Finance Schema (4/4), and all other configured suites. Quality Gates #47258508724, Package Build #47258508717 and Release Pipeline #47258508749 all PASS. CI does not replace live Apps Script runtime acceptance.
+The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` files, AST dependency analysis, bundle builder, snapshot auditor, Core Foundation (17/17), Catalog and Supply Domain (22/22), Supply Receiving (22/22), Supply Full Edit (41/41), Historical Supply batch staging (11/11), FIFO replay (61/61), Order Domain (28/28), Trigger Lifecycle (3/3), Supply Workspace UX (17/17), Historical Supply (12/12), Supply Correction (137/137), Catalog and Order UX (22/22), System Safety (44/44), Warehouse Dashboard (12/12), Finance Schema (4/4), and all other configured suites. Quality Gates #47260235709, Package Build #47260235720 and Release Pipeline #47260235729 all PASS. CI does not replace live Apps Script runtime acceptance.
 
 ## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
 
