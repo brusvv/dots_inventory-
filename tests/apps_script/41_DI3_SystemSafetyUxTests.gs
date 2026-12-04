@@ -15,6 +15,9 @@ function di3RunSystemSafetyUxUnitTests() {
 
   test("batch recovery performs a read-only preview before showing confirmation", function () {
     var source = di3RecoverAllPendingOperations.toString();
+    includes(source, "orders.recovered");
+    includes(source, "di3RefreshOrderRegister");
+
     var preview = source.indexOf("di3GetOperationRecoveryReport_()");
     var prompt = source.indexOf("ui.alert(");
     var lock = source.indexOf("di3WithLock_(");

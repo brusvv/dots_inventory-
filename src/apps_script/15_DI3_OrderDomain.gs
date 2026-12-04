@@ -558,7 +558,6 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
     if (!actualRow) throw new Error("Не найдена сохранённая позиция заказа " + expectedRow[0] + ".");
     di3AssertOrderCreateImmutableRow_(actualRow, expectedRow, immutableItemColumns, "позиции заказа " + expectedRow[0]);
   });
-  if (typeof di3RefreshOrderRegister === "function") di3RefreshOrderRegister(null, { refreshFifoSnapshots: false });
   return {
     status: "CREATED", order_id: payload.order_id, order_number: payload.order_number,
     items: savedItems.length, payable_total: savedOrder.payable_total,

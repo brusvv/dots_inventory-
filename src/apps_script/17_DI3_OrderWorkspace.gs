@@ -352,6 +352,7 @@ function di3SaveOrderForm() {
     }
     return result;
   }
+  if (typeof di3RefreshOrderRegister === "function") di3RefreshOrderRegister(null, { refreshFifoSnapshots: false });
   di3NewOrderForm({ skipUnsavedConfirmation: true });
   di3GetSpreadsheet_().toast("Заказ " + result.order_number + " создан. Остатки пока не изменились.", "Заказ создан", 7);
   return result;

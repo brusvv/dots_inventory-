@@ -887,7 +887,11 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
 }
 
 function di3RecoverPendingOrderOperations_() {
-  return di3RecoverPreparedOperations_(["ORDER_CREATE", "ORDER_DISPATCH", "ORDER_RETURN"]);
+  var result = di3RecoverPreparedOperations_(["ORDER_CREATE", "ORDER_DISPATCH", "ORDER_RETURN"]);
+  if (result && Number(result.recovered || 0) > 0 && typeof di3RefreshOrderRegister === "function") {
+    di3RefreshOrderRegister(null, { refreshFifoSnapshots: false });
+  }
+  return result;
 }
 
 function di3GetOrderFinancialSummary(orderNumber) {
