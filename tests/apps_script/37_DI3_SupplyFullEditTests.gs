@@ -390,6 +390,14 @@ function di3RunSupplyFullEditUnitTests() {
     equal(di3Sha256JsonHex_({ a: 1 }) === di3Sha256JsonHex_({ a: 2 }), false);
   });
 
+
+  test("supply edit exit lifecycle reloads authoritative form state without owning edit persistence", function () {
+    equal(typeof di3EndFullSupplyEditMode, "function");
+    equal(typeof di3CancelFullSupplyEditMode, "function");
+    includes(di3EndFullSupplyEditMode.toString(), "di3LoadSelectedSupplyDraft");
+    includes(di3CancelFullSupplyEditMode.toString(), "di3EndFullSupplyEditMode(true)");
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Supply full editing tests failed: " + JSON.stringify(failed));
   return report;

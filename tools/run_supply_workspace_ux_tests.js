@@ -14,6 +14,7 @@ const files = [
   "src/apps_script/25_DI3_TriggerLifecycle.gs",
   "src/apps_script/02_DI3_SupplyRepository.gs",
   "src/apps_script/11_DI3_SupplyDomain.gs",
+  "src/apps_script/14_DI3_SupplyFormLifecycle.gs",
   "src/apps_script/36_DI3_SupplyFullEdit.gs",
   "src/apps_script/13_DI3_SupplyFormEvents.gs",
   "src/apps_script/12_DI3_SupplyReceiving.gs",
