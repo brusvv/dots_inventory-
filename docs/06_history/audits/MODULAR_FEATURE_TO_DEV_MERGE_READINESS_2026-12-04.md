@@ -262,3 +262,42 @@ No new CI/AST workflow result was returned for the A1.11 source/test checkpoint.
 Latest live feature HEAD: `bf1bff30190212db694e09c35b77e42633d713db`. The latest compare against `dev` (`12016de2f07441b12ce06df4fc88e1512602e92e`) reports feature ahead **465**, behind **9**, **169** changed paths, merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`. The previous section 13 values were a prior checkpoint before the final documentation corrections.
 
 A fresh tree check at this checkpoint confirms: 52 production .gs files, 18 QA modules, 13 runtime probes; manifest modules=expectedModuleCount=52; bootstrapModules=13; all 52 source paths are present in the source tree. Static updater module-reference verification still shows Branch Selector → API Client, Deployment Manager → API Client + Branch Selector, API Client → neither, with no cross-module private helper calls. The two-file updater cycle is therefore statically broken. The current source/test commit remains `88cabd12d37882d0a6c9c3d02db030425b91b232`; no fresh CI/AST run has been obtained for it. No merge or runtime mutation was performed.
+
+## 15. Refreshed integration preflight after 67-module acyclic source validation (2026-12-04)
+
+The source architecture milestone is complete at source/CI level:
+- CI-validated source/test HEAD: `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`;
+- 67 production modules, 19 QA modules, 13 runtime probes;
+- Quality Gates #47260235709, Package Build #47260235720 and Release Pipeline #47260235729 all PASS;
+- AST checked 101 `.gs` files and reported zero production dependency SCCs, zero top-level initializer SCCs, zero parse errors and zero unresolved callback references;
+- runtime acceptance remains NOT PERFORMED.
+
+Latest live branch topology:
+- feature HEAD: `ccec4205cccb8dfe3104317e570bc05ac4dfba22` (documentation-only commits after the CI-validated source/test HEAD);
+- dev HEAD: `12016de2f07441b12ce06df4fc88e1512602e92e`;
+- common merge base: `695bd1536adacdeac5aef46a4a447aea8cc4481e`;
+- feature ahead by **535** commits and behind by **9**;
+- **193** changed paths in the feature-to-dev comparison.
+
+The nine dev-only commits are:
+- `23b31ea` — require exact branch provenance in README;
+- `8f712ef` — capture immutable branch origin at creation;
+- `19155f6` — add append-only branch provenance register;
+- `8b06f92` — require provenance capture before branch creation;
+- `9ba2b2f` — add branch-provenance PR template;
+- `4970327` — validate branch provenance in pull requests;
+- `d353905` — format provenance validation errors;
+- `a4697fc` — describe branch-provenance PR gate;
+- `12016de` — index branch-provenance workflow.
+
+They touch six paths: `.github/pull_request_template.md`, `.github/workflows/branch-provenance.yml`, `README.md`, `docs/04_platform/GIT_BRANCH_WORKFLOW.md`, `docs/06_history/BRANCH_PROVENANCE.md` and `docs/06_history/README.md`. The PR template, workflow and provenance register are add/add; the other three are overlapping modifications.
+
+The two provenance implementations are not interchangeable:
+- dev's workflow validates required fields in the PR description;
+- the feature workflow checks out the trusted PR base, then validates the PR description against the branch-head provenance register and the actual PR base;
+- the feature validator's `LEGACY_ALLOWLIST` currently contains only `feature/github-updater-menu-folder`;
+- the feature provenance register has no entry for `feature/apps-script-modular-architecture`; its exact creation timestamp and base SHA are not recovered in current evidence.
+
+Do not infer the branch's creation SHA from the present merge base and do not invent a timestamp. The current feature branch is not allowlisted for the legacy exception. Before opening a PR, either recover the exact origin from authoritative repository evidence or obtain explicit owner approval for a documented legacy exception and corresponding validator change. Reconcile the two provenance workflows so the eventual PR is validated by the intended trusted-base policy.
+
+No PR exists for `feature/apps-script-modular-architecture`. Open PR #17 is a separate Draft from `feature/supply-correction-dev-port`; it is not this branch. No merge, rebase, branch synchronization, release, deployment or runtime mutation was performed.

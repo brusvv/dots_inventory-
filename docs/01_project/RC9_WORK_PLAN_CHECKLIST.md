@@ -23,6 +23,9 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 - [x] Refresh the A1.8 candidate identity from the 67-module CI-validated candidate; older 62-module artifacts are superseded.
 - [x] Recalculate production dependency SCCs: zero remain in the 67-module AST snapshot.
 - [ ] Complete disposable Apps Script runtime acceptance; no runtime project or workbook has been modified.
+- [ ] Reconcile the three add/add and three overlapping paths from the nine dev-only provenance commits; preserve both branches' intent.
+- [ ] Recover the exact base SHA and UTC creation timestamp for `feature/apps-script-modular-architecture`, or obtain explicit owner approval for a documented legacy exception and validator allowlist change. Do not infer origin from merge-base.
+- [ ] Reconcile the dev PR template / simple provenance workflow with the feature's trusted-base register validator; ensure the PR target runs the intended checks.
 - [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
 
 The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` files, AST dependency analysis, bundle builder, snapshot auditor, Core Foundation (17/17), Catalog and Supply Domain (22/22), Supply Receiving (22/22), Supply Full Edit (41/41), Historical Supply batch staging (11/11), FIFO replay (61/61), Order Domain (28/28), Trigger Lifecycle (3/3), Supply Workspace UX (17/17), Historical Supply (12/12), Supply Correction (137/137), Catalog and Order UX (22/22), System Safety (44/44), Warehouse Dashboard (12/12), Finance Schema (4/4), and all other configured suites. Quality Gates #47260235709, Package Build #47260235720 and Release Pipeline #47260235729 all PASS. CI does not replace live Apps Script runtime acceptance.
