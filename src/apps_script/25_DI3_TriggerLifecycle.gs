@@ -36,3 +36,8 @@ function di3InstallUnifiedEditTrigger_() {
   }
   return true;
 }
+
+/** Backwards-compatible setup alias for the FIFO history workspace. */
+function di3InstallWarehouseViewsTrigger_() {
+  return di3InstallUnifiedEditTrigger_();
+}

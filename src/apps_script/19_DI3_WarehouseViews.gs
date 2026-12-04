@@ -532,9 +532,7 @@ function di3ClearStockJournalFilters() {
   return di3RefreshStockJournal();
 }
 
-function di3InstallWarehouseViewsTrigger_() {
-  return di3InstallUnifiedEditTrigger_();
-}
+
 
 function di3WarehouseViewsOnEdit(e) {
   if (!e || !e.range) return;

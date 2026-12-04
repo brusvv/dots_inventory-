@@ -125,6 +125,12 @@ function di3RunWarehouseDashboardUnitTests() {
     }
   });
 
+
+  test("FIFO history keeps its compatibility trigger installer in the shared lifecycle module", function () {
+    equal(typeof di3InstallWarehouseViewsTrigger_, "function");
+    equal(di3InstallWarehouseViewsTrigger_.toString().indexOf("di3InstallUnifiedEditTrigger_") >= 0, true);
+  });
+
   return {
     status: failures.length ? "FAIL" : "PASS",
     passed: passed,

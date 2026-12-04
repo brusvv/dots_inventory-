@@ -12,6 +12,7 @@ const files = [
   path.join(root, 'src/apps_script/00_DI3_AppConfig.gs'),
   path.join(root, 'src/apps_script/29_DI3_SettingsRepository.gs'),
   path.join(root, 'src/apps_script/07_DI3_StockCore.gs'),
+  path.join(root, 'src/apps_script/25_DI3_TriggerLifecycle.gs'),
   path.join(root, 'src/apps_script/19_DI3_WarehouseViews.gs'),
   path.join(root, 'tests/apps_script/38_DI3_WarehouseDashboardTests.gs')
 ];
