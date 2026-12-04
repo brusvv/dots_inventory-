@@ -683,3 +683,8 @@ Source commits: 32caaecc42730ee4e52f164d80430aa28db3a7fb (builder); 6918afb13067
 Exact code/test HEAD 6918afb130673f5097b3e0653f3f8737f64f1550: Release Pipeline run 47234194706 PASS (23 release-manifest tests, including checked-in source-tree validation); Apps Script Quality Gates run 47234194767 PASS; installation bundle run 47234194833 PASS. This closes the identified source-level release-manifest inventory blocker only. Branch reconciliation, dev-side workflow/template/history conflicts and runtime acceptance gates remain open. No merge, deployment, workbook mutation, runtime probe, migration, FIFO rebuild or fault injection was performed.
 
 Detailed evidence: [MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md](../audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md).
+
+
+### Release manifest real-tree build verification follow-up — 2026-12-04
+
+Strengthened the checked-in source-tree test so it invokes buildManifest() against the actual src/apps_script directory, verifies all 51 output paths in manifest order and validates every SHA-256. Source/test commit: 7b7257251f4bf08f182e0c93da4e98b4dd91fc07. Exact-commit CI: Release Pipeline 47234583061 PASS (23 release-manifest tests); Apps Script Quality Gates 47234583165 PASS; installation bundle 47234583066 PASS. An intermediate attempt had a syntax error caught by CI before tests ran; the corrected commit above is the accepted evidence. The P0 manifest defect is source/CI-fixed; branch merge and runtime acceptance remain open.
