@@ -89,7 +89,7 @@ Branches that existed before this register was adopted are not assigned guessed 
 
 ### `fix/integration-tooling-bootstrap`
 
-- Created at (UTC): 2026-12-04T10:38:26Z
+- Created at (UTC): `2026-12-04T10:38:26Z`
 - Base ref: `dev`
 - Base commit: `12016de2f07441b12ce06df4fc88e1512602e92e`
 - Purpose: Harden branch creation, provenance validation, and CI integration tooling
