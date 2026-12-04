@@ -37,7 +37,7 @@ function parseArgs(argv) {
 }
 
 function markdownSafe(value) {
-  return String(value).replace(/\r?\n/g, " ").replace(/\u0060/g, "'").trim();
+  return String(value).replace(/\r?\n/g, " ").split(TICK).join("'").trim();
 }
 
 function parseDependency(value) {
