@@ -88,12 +88,6 @@ test("checked-in source manifest matches the complete repository source tree",()
   const files=listAppsScriptFiles();
   assert.equal(files.length,manifest.expectedModuleCount);
   assert.deepEqual(files.map(x=>x.source_path),manifest.modules.map(x=>x.path));
-  assert.ok(files.every(x=>!/(?:Tests|Test)\.gs$/.test(path.basename(x.source_path))));test("checked-in source manifest matches the complete repository source tree",()=>{
-  const sourceManifestPath=path.join(__dirname,"build","source-manifest.json");
-  const manifest=JSON.parse(fs.readFileSync(sourceManifestPath,"utf8"));
-  const files=listAppsScriptFiles();
-  assert.equal(files.length,manifest.expectedModuleCount);
-  assert.deepEqual(files.map(x=>x.source_path),manifest.modules.map(x=>x.path));
   assert.ok(files.every(x=>!/(?:Tests|Test)\.gs$/.test(path.basename(x.source_path))));
   const release=buildManifest({...base,sourceDir:path.join(__dirname,"..","src","apps_script")});
   assert.equal(release.files.length,manifest.expectedModuleCount);
