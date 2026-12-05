@@ -302,3 +302,20 @@ Once S1's public facades are reviewed and merged into the source branch, the phy
 **Move-only acceptance:** the production bundle JavaScript bytes should remain identical because file content and explicit manifest order do not change (the source-map/path metadata may change). Run all seven explicit runners, three full-tree runners, AST, builder, package installation and Release Pipeline on the exact candidate. The private-helper count should be unchanged by a pure path move; it should already have fallen after S1a.
 
 **Status:** proposal only; do not move until S1a public API contract is approved.
+
+
+## Execution checkpoint — DateCore and RuntimeServices public APIs (2026-12-05)
+
+The DateCore S1a/S1b slice is complete: two public facades are in use across 17 callers, 72 private edges were removed, and DateCore was moved to `core/dates/` with manifest order preserved. The post-move production bundle is identical after excluding source-path provenance markers.
+
+The RuntimeServices API work has begun and passed source/CI validation:
+
+- `di3MakeUuid()` is now the public facade; 36 cross-module private calls were replaced.
+- `di3GetSpreadsheet()` is now owned by RuntimeServices rather than SchemaRegistry; 148 cross-module private calls were replaced. Its old implementation remains as a test compatibility seam.
+- Core Foundation tests verify both wrappers delegate to their legacy helpers; test monkey-patches remain intact.
+
+Current exact AST: 1,498 private cross-module call edges, 200 targets, 44 caller modules and 275 file pairs. SchemaRegistry owns 403 remaining edges across 22 helpers/34 callers; RuntimeServices owns 232 remaining edges across eight helpers/30 callers. The exact helper frequencies and caller modules are recorded in [the updated B1/B2 matrix](M2_B1_B2_CALLER_MATRIX_2026-12-05.md).
+
+The first Trigger Lifecycle CI attempt exposed a runner fixture omission: after moving `di3GetSpreadsheet()` into RuntimeServices, the explicit trigger runner did not load that module. The runner now loads RuntimeServices before TriggerLifecycle; the rerun on `c3b6ee84d4ef31fe17c6731f2e8db62a0a08d801` passes.
+
+**Next candidate:** public `di3GetSheetOrThrow(sheetName)` (86 cross-module private calls). Review callers and test monkey-patches first. Keep lock semantics (`di3WithLock_`) as a separate higher-risk contract.
