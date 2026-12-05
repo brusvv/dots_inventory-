@@ -406,7 +406,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   if (!sourceReceipt || String(sourceReceipt.values[5]) !== "COMMITTED") {
     throw new Error("Исходная операция SUPPLY_RECEIVE не подтверждена.");
   }
-  var sourcePayloadRecord = di3FindRowByFirstColumn_("OperationPayloads", String(sourceReceipt.values[0]));
+  var sourcePayloadRecord = di3FindRowByFirstColumn("OperationPayloads", String(sourceReceipt.values[0]));
   if (!sourcePayloadRecord) throw new Error("Не найден immutable payload исходной приёмки.");
   var sourceReceiptPayload = JSON.parse(String(sourcePayloadRecord.values[1] || ""));
   if (di3BuildOperationPayloadHash_("SUPPLY_RECEIVE", sourceReceiptPayload) !== String(sourceReceipt.values[6])) {
@@ -869,7 +869,7 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
   var deleteRows = [];
   Object.keys(beforeById).forEach(function (id) {
     if (afterById[id]) return;
-    var current = di3FindRowByFirstColumn_("V3_SupplyItems", id);
+    var current = di3FindRowByFirstColumn("V3_SupplyItems", id);
     if (!current) return;
     if (!di3SupplyCorrectionRowEquals_(current.values, beforeById[id])) {
       throw new Error("Удаляемая строка V3_SupplyItems " + id + " изменилась после подготовки коррекции.");
@@ -899,14 +899,14 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
 }
 
 function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
-  var receipt = di3FindRowByFirstColumn_("Operations", String(payload.source_receipt_operation_id));
+  var receipt = di3FindRowByFirstColumn("Operations", String(payload.source_receipt_operation_id));
   if (!receipt || String(receipt.values[2]) !== "SUPPLY_RECEIVE" ||
       String(receipt.values[3]) !== "SUPPLY" || String(receipt.values[4]) !== String(payload.supply_id) ||
       String(receipt.values[5]) !== "COMMITTED" ||
       String(receipt.values[6]) !== String(payload.source_receipt_payload_hash)) {
     throw new Error("Исходная операция SUPPLY_RECEIVE изменилась или больше не COMMITTED.");
   }
-  var receiptPayloadRecord = di3FindRowByFirstColumn_("OperationPayloads", String(payload.source_receipt_operation_id));
+  var receiptPayloadRecord = di3FindRowByFirstColumn("OperationPayloads", String(payload.source_receipt_operation_id));
   if (!receiptPayloadRecord) throw new Error("Не найден immutable payload исходной приёмки.");
   var receiptPayload = JSON.parse(String(receiptPayloadRecord.values[1] || ""));
   if (di3BuildOperationPayloadHash_("SUPPLY_RECEIVE", receiptPayload) !== String(receipt.values[6])) {
@@ -1049,7 +1049,7 @@ function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
 }
 
 function di3AssertSupplyCorrectionFifoSourceArchive_(fifoRunId, payload) {
-  var run = di3FindRowByFirstColumn_("FifoAllocationRuns", String(fifoRunId || ""));
+  var run = di3FindRowByFirstColumn("FifoAllocationRuns", String(fifoRunId || ""));
   if (!run || String(run.values[2]) !== "COMMITTED" || !String(run.values[11] || "")) {
     throw new Error("FifoAllocationRuns: correction replay has no committed F-06 archive reference.");
   }
