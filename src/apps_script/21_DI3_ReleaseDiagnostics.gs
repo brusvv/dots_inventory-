@@ -74,13 +74,13 @@ function di3RunInstallationDiagnostics() {
   }
 
   var versionRows = [];
-  try { versionRows = di3ReadTableValues_("_AppMeta"); } catch (versionError) {}
+  try { versionRows = di3ReadTableValues("_AppMeta"); } catch (versionError) {}
   var versionRow = versionRows.filter(function (row) { return String(row[0]) === "application_version"; })[0];
   addCheck("Версия приложения", !!versionRow, versionRow ? String(versionRow[1]) : "В _AppMeta не найдена application_version.");
 
   var pending = [];
   try {
-    pending = di3ReadTableValues_("Operations").filter(function (row) {
+    pending = di3ReadTableValues("Operations").filter(function (row) {
       return ["MANUAL_STOCK_MOVEMENT", "SUPPLY_RECEIVE", "ORDER_DISPATCH", "ORDER_RETURN", "STOCK_ADJUSTMENT"].indexOf(String(row[2])) !== -1 &&
         ["PREPARED", "RETRYABLE", "QUARANTINED"].indexOf(String(row[5])) !== -1;
     });
@@ -139,7 +139,7 @@ function di3RunInstallationDiagnostics() {
 
   var latestFifoRun = null;
   try {
-    var fifoRunRows = di3ReadTableValues_("FifoAllocationRuns");
+    var fifoRunRows = di3ReadTableValues("FifoAllocationRuns");
     fifoRunRows.forEach(function (row) {
       var sequence = Number(row[1]) || 0;
       if (!latestFifoRun || sequence > latestFifoRun.sequence) {
@@ -249,8 +249,8 @@ function di3RunInstallationDiagnostics() {
   var lotRows = 0;
   var unknownLots = 0;
   try {
-    productCount = di3ReadTableValues_("Products").filter(function (row) { return row[0]; }).length;
-    var lots = di3ReadTableValues_("StockLots");
+    productCount = di3ReadTableValues("Products").filter(function (row) { return row[0]; }).length;
+    var lots = di3ReadTableValues("StockLots");
     lotRows = lots.length;
     unknownLots = lots.filter(function (row) { return String(row[10] || "UNKNOWN") === "UNKNOWN"; }).length;
   } catch (dataError) {
