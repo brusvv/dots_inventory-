@@ -12,7 +12,7 @@ function di3RunMoneyMinorUnitsMigration() {
     if (dryRun.status !== "READY") {
       throw new Error("Миграция денежных значений остановлена предварительной проверкой: " + (dryRun.issues || []).join("; "));
     }
-    if (di3GetSpreadsheet_().getSheetByName("Operations")) di3AssertNoPendingStockOperations_();
+    if (di3GetSpreadsheet().getSheetByName("Operations")) di3AssertNoPendingStockOperations_();
     // Money migration changes FIFO cost fields and rebuilds historical allocations.
     // A verified full workbook copy is mandatory before the first mutation.
     var migrationBackup = di3CreateSpreadsheetBackupInternal_("MONEY_MINOR_UNITS_MIGRATION");
