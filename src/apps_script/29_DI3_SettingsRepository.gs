@@ -112,7 +112,7 @@ function di3EnsureSettingsRepository_() {
   });
   var defaults = di3BuildDefaultSettingsRows_();
   var missing = defaults.filter(function (row) { return !seen[row[0]]; });
-  if (missing.length) di3AppendTableRows_("Settings", missing);
+  if (missing.length) di3AppendTableRows("Settings", missing);
   // Settings.time_zone is a mirror, not a second configuration source. If the
   // owner changes DI3_APP_CONFIG.TIME_ZONE, setup synchronizes this row safely.
   var timeZoneRow = di3GetSettingsRows_().filter(function (row) { return row.setting_key === "time_zone"; })[0];
@@ -200,7 +200,7 @@ function di3SetSettingValueUnlocked_(key, value) {
     di3GetSheetOrThrow("Settings").getRange(matches[0].row_number, 1, 1, row.length).setValues([row]);
     return { updated: true, key: name, value: normalized };
   }
-  di3AppendTableRows_("Settings", [row]);
+  di3AppendTableRows("Settings", [row]);
   return { updated: true, created: true, key: name, value: normalized };
 }
 
