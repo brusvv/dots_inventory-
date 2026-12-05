@@ -63,8 +63,8 @@ function di3RunInstallationDiagnostics() {
   }
 
   try {
-    var moneyVersion = String(di3GetAppMetaValue_("money_fifo_schema_version") || "");
-    var moneyStatus = String(di3GetAppMetaValue_("money_fifo_migration_status") || "");
+    var moneyVersion = String(di3GetAppMetaValue("money_fifo_schema_version") || "");
+    var moneyStatus = String(di3GetAppMetaValue("money_fifo_migration_status") || "");
     var moneyReady = moneyVersion === DI3_MONEY_FIFO_SCHEMA_VERSION && moneyStatus === "READY";
     checks.push({ name: "Денежная модель FIFO", passed: moneyReady,
       detail: moneyReady ? "Версия " + moneyVersion + "; целые копейки активны." : "Требуется миграция: version=" + (moneyVersion || "нет") + ", status=" + (moneyStatus || "нет") + ". Новые складские операции заблокированы до миграции." });
