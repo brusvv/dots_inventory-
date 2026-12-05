@@ -79,7 +79,7 @@ function di3BuildOrderDispatchRows_(operationId, payload) {
 }
 
 function di3UpdateOrderItemsDispatchLinks_(payload) {
-  var rows = di3ReadRowsByColumnValue_("V3_OrderItems", 1, payload.order_id);
+  var rows = di3ReadRowsByColumnValue("V3_OrderItems", 1, payload.order_id);
   var movementsByItem = {};
   payload.lines.forEach(function (line) { movementsByItem[String(line.order_item_id)] = String(line.movement_id); });
   var updates = [];
@@ -151,7 +151,7 @@ function di3WriteOrderStatus_(order, newStatus, effectiveAt, operationId, note) 
 }
 
 function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
-  var exists = di3ReadRowsByColumnValue_("DocumentStatusHistory", 2, orderId).some(function (match) {
+  var exists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, orderId).some(function (match) {
     var row = match.values;
     return String(row[1]) === "ORDER" && String(row[4]) === String(newStatus);
   });
