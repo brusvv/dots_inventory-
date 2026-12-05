@@ -726,7 +726,7 @@ function di3NextMovementDisplayCode_(existingRows) {
     }, 0);
     return "MOV-" + String(suppliedMax + 1).padStart(6, "0");
   }
-  var sheet = di3GetSheetOrThrow_("StockMovementDetails");
+  var sheet = di3GetSheetOrThrow("StockMovementDetails");
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return "MOV-000001";
   // Movement details are append-only in document order; inspect the final code only.
