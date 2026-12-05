@@ -552,5 +552,3 @@ function di3BuildEffectiveDateTime_(dateValue, timeValue, label) {
 /** Split a stored event instant into a date-picker value and a visible HH:mm input. */
 
 
-/** Public spreadsheet accessor for cross-module repositories and workflows. */
-function di3GetSpreadsheet() { return di3GetSpreadsheet_(); }

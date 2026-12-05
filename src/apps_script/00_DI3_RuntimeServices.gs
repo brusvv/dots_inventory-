@@ -17,6 +17,11 @@ function di3GetSpreadsheet_() {
   return SpreadsheetApp.getActiveSpreadsheet();
 }
 
+/** Public cross-module facade for the active Apps Script spreadsheet. */
+function di3GetSpreadsheet() {
+  return di3GetSpreadsheet_();
+}
+
 function di3GetSheetOrThrow_(sheetName) {
   var sheet = di3GetSpreadsheet_().getSheetByName(sheetName);
   if (!sheet) throw new Error('Не найден системный лист "' + sheetName + '".');

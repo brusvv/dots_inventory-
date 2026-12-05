@@ -112,6 +112,17 @@ function di3RunCoreFoundationUnitTests() {
   });
 
 
+  test("RuntimeServices public spreadsheet facade delegates to the legacy adapter", function () {
+    var original = di3GetSpreadsheet_;
+    var expected = { marker: "spreadsheet" };
+    try {
+      di3GetSpreadsheet_ = function () { return expected; };
+      equal(di3GetSpreadsheet(), expected);
+    } finally {
+      di3GetSpreadsheet_ = original;
+    }
+  });
+
   test("RuntimeServices public UUID facade delegates to the legacy adapter", function () {
     var original = di3MakeUuid_;
     var calls = 0;
