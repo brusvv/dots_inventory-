@@ -1,0 +1,278 @@
+# M1 — Function-level module inventory and target-path map
+
+**Audit date:** 2026-12-05  
+**Repository:** `brusvv/dots_inventory-`  
+**Branch:** `feature/apps-script-modular-architecture`  
+**Inspected source HEAD:** `249504388530111fdc97d4fea822765185a89b31`  
+**Manifest:** `tools/build/source-manifest.json` at blob `c6f7b7d7f88825da6c70436469339a1271969c8f`
+
+> This is a source-informed M1 inventory and a provisional target-path proposal. It does not authorize file moves or behavior changes. Existing files can contain several responsibilities; target paths describe where functions should ultimately live after extraction, not where the current file can safely be moved as a whole.
+
+## 1. M1 result
+
+The current production manifest contains exactly **67 production modules** and is explicit, ordered and fail-closed (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). All 67 entries currently use the generic manifest role `application`; that field is not a useful layer/domain classification.
+
+Physical layout:
+- 56 production modules are directly under `src/apps_script/`.
+- 11 production modules are under `src/apps_script/github_updater/`.
+- 19 QA modules are under `tests/apps_script/`.
+- 13 `.gs` runtime probes/fixtures are under `runtime/probes/`.
+
+The current folder tree therefore does not yet implement the proposed layered/domain layout. The existing GitHub Updater folder is the only production subdirectory.
+
+### Evidence and confidence
+
+This inventory used:
+- the exact feature-branch source tree and the 67 paths in the current source manifest;
+- source blobs for all 67 production modules;
+- declared function names and code structure in those modules;
+- the current QA module filenames and runtime-probe paths;
+- the existing A0 function inventory, dependency/coupling register, A0.7 boundary analysis, A0.8 initializer-order audit, A0.9 package-role audit and A0.10 reconciliation.
+
+Confidence labels:
+- **High:** responsibility is explicit in the current module's functions and/or a dedicated README/test suite.
+- **Medium:** main responsibility is clear, but ownership of helper functions or layer placement needs call-site confirmation.
+- **Provisional:** file is mixed or dependencies are incompletely resolved; split proposal must be validated against the exact current-HEAD call graph.
+
+The older A0 AST reports were produced against earlier source snapshots, mostly `dev`. They are useful evidence of known coupling, but are not presented here as an exact-current-HEAD call graph. A fresh parser-based dependency/call graph is a required M1 exit check before any move.
+
+## 2. Proposed folder conventions
+
+Use the proposed architecture from `APPS_SCRIPT_MODULE_MAP.md` with these practical conventions:
+
+```text
+src/apps_script/
+  core/
+    config/
+    dates/
+    identity/
+    money/
+    crypto/
+  domain/
+    catalog/
+    supplies/
+    stock/
+    fifo/
+    orders/
+    returns/
+    finance/
+    supply-correction/
+  application/
+    setup/
+    catalog/
+    supplies/
+    stock/
+    fifo/
+    orders/
+    operations/
+    recovery/
+    migrations/
+    deployment/
+  infrastructure/
+    google-sheets/
+    repositories/
+    schema/
+    settings/
+    locking/
+    backup/
+    fifo/
+    operations/
+  presentation/
+    menus/
+    catalog/
+    supplies/
+    orders/
+    warehouse/
+    fifo/
+    finance/
+    settings/
+    dialogs/
+    diagnostics/
+  platform/
+    apps-script/
+    github/
+    deployment/
+  entrypoints/
+    setup/
+    catalog/
+    supplies/
+    orders/
+    warehouse/
+    triggers/
+    menus/
+```
+
+These are organizational folders, not runtime namespaces. Apps Script still loads a shared global symbol space; the release builder flattens files into a package. Basename uniqueness, public facade names and deterministic manifest order remain mandatory.
+
+## 3. Production module inventory (67)
+
+The "target path(s)" column is function-level. When multiple paths are shown, the source file must be split; do not move it intact into one of them.
+
+| # | Current module | Responsibility found in source | Target path(s) and disposition | Evidence / tests |
+|---:|---|---|---|---|
+| 1 | `00_DI3_AppConfig.gs` | Global app configuration and timezone configuration access. The config/timezone seam still interacts with spreadsheet context through diagnostics/schema helpers. | `core/config/` for pure config contract; `platform/apps-script/timezone/` for environment reads/preflight. **Split.** | A0.7/A0.10 identify the AppConfig–SchemaRegistry boundary. |
+| 2 | `00_DI3_DateCore.gs` | `di3ToDate_`, `di3ToMillis_`: date coercion/value primitives. | `core/dates/`. Likely rename-only move after caller audit. | Shared by stock/FIFO and business-date flows. |
+| 3 | `00_DI3_DateTimeCore.gs` | Effective date/time input splitting and normalization helpers. | `core/dates/`; keep supply-specific validation in supplies domain. | Small focused module; confirm no Sheets/Apps Script service access. |
+| 4 | `github_updater/00_DI3_GitHubStartup.gs` | Read-only updater startup check and stable startup entrypoint. | Keep under `platform/github/startup/` or existing `github_updater/`; likely rename/move only after updater README and bootstrap inventory are updated. | Updater README documents this as read-only, not first-time bootstrap. |
+| 5 | `00_DI3_RuntimeServices.gs` | UUID, spreadsheet/sheet access, grid capacity, sheet preparation, DocumentProperties, locks, actor/session context. | Split into `platform/apps-script/spreadsheet/`, `infrastructure/locking/`, `platform/apps-script/identity/`; keep small shared facade only where justified. | Strong mixed infrastructure/platform responsibility. |
+| 6 | `00_DI3_CryptoServices.gs` | SHA-256 JSON hashing and Supply Full Edit hash helper. | `core/crypto/` for generic hash; supply-edit-specific canonicalization/fingerprint belongs in `application/supplies/full-edit/`. **Review split.** | Two functions with different abstraction levels; check hash callers. |
+| 7 | `00_DI3_SchemaDefinitions.gs` | Schema/header/table definitions. | `infrastructure/schema/contracts/`. | Dedicated schema definitions; tests through schema/finance and setup suites. |
+| 8 | `00_DI3_SchemaRegistry.gs` | Sheet/table access, header maps, metadata, form request tokens, schema upgrades, date-time construction, locking and spreadsheet access. | Split across `infrastructure/schema/`, `infrastructure/google-sheets/`, `infrastructure/locking/`, `infrastructure/metadata/`; migration orchestration to `application/migrations/`; pure date rules to `core/dates/`. **Major split.** | A0 function inventory and coupling register identify this as the broadest dependency surface. |
+| 9 | `00_DI3_TimeZoneDiagnostics.gs` | Timezone preflight and user-facing configuration diagnostic. | `platform/apps-script/timezone/` for environment probe; `presentation/diagnostics/` for display/entrypoint. | Current functions call spreadsheet accessor; avoid moving intact to Core. |
+| 10 | `00_DI3_OperationState.gs` | Pending stock operation lookup/assertions, operation status writes and manual payload hash. | `application/operations/contracts/` for state rules; `infrastructure/operations/` for journal reads/writes; stock-specific payload hashing to `application/stock/`. **Split by ownership.** | Operation Safety / System Safety regression coverage. |
+| 11 | `01_DI3_ProductIdentity.gs` | Text/identity normalization, diameter handling, identity key and product label. | `core/identity/` (generic normalization) plus `domain/catalog/identity/` if product-specific rules remain. | A0.7 calls it a good pure extraction candidate; catalog/supply tests. |
+| 12 | `02_DI3_ProductsRepository.gs` | Product index, lookup by identity/ID, row mapping and repair of date-coerced diameters. | `infrastructure/repositories/catalog/`; repair command to `application/catalog/maintenance/`. **Review split.** | Catalog and Supply tests; callers include catalog, stock and supply paths in earlier graph. |
+| 13 | `02_DI3_SupplyRepository.gs` | Thin supply lookup facade (`di3GetSupplyById_`). | `infrastructure/repositories/supplies/`. | 10-line focused module; validate whether repository contract should be co-located with broader supply repository. |
+| 14 | `03_DI3_PackVariants.gs` | Pack variant identity/key, lookup/index, creation, row mapping and supply pack-line validation. | `domain/catalog/pack-variants/` for key/invariants/validation; `infrastructure/repositories/pack-variants/` for index and persistence. **Split.** | Catalog/Supply and Supply Correction PackVariant suites. |
+| 15 | `04_DI3_Setup.gs` | Application version, spreadsheet timezone, schema migrations, setup orchestration and workbook layout. | `application/setup/`; platform timezone adapter in `platform/apps-script/timezone/`; UI setup entrypoints in `entrypoints/setup/`. **Split.** | Setup and installation acceptance; do not invoke during static refactor. |
+| 16 | `06_DI3_FifoReplayCore.gs` | Deterministic event/lot ordering, replay plan and fingerprint primitives. | `domain/fifo/replay/`. | Pure core candidate; Stock Core/FIFO tests. |
+| 17 | `06_DI3_FifoReplayHooks.gs` | Registration and execution of FIFO projection hooks. | `application/fifo/projections/` or `domain/fifo/contracts/` after reviewing hook consumers. | Narrow module; hook registry should not import UI or Sheets adapters. |
+| 18 | `07_DI3_StockCore.gs` | Product stock helpers, public codes/labels, stock validation, FIFO valuation/read models, pricing guidance, manual movement command, operation recovery and warehouse dashboard data. | Split into `domain/stock/`, `domain/valuation/`, `application/stock/commands/`, `application/stock/recovery/`, `infrastructure/repositories/stock/`, `presentation/warehouse/read-models/`. **Major split.** | A0.7 and A0 function inventory identify mixed domain, persistence, workflow and read-model responsibilities. |
+| 19 | `08_DI3_WarehouseManager.gs` | Warehouse forms, validation, edit/open triggers, confirmation text and manual stock command entrypoints. | `presentation/warehouse/manager/` plus thin `entrypoints/warehouse/`; command construction/execution belongs in `application/stock/commands/`. **Split.** | Warehouse/dashboard and System Safety UX tests. |
+| 20 | `10_DI3_ProductCatalog.gs` | Product register/form layout, validation, state fingerprint, unsaved-change confirmation, save/load and edit trigger. | `presentation/catalog/`; catalog use cases to `application/catalog/`; product persistence to repository. **Major split.** | Catalog/Order UX and Catalog/Supply tests; A0.7 identifies UI/storage mixing. |
+| 21 | `10_DI3_ProductCatalogEntrypoints.gs` | Thin public save-new-product form entrypoint. | `entrypoints/catalog/`. | Keep public name stable; inspect caller/menu wiring. |
+| 22 | `11_DI3_SupplyDomain.gs` | Supply statuses, financial allocation, date/number rules, supply rows/items, repository access, draft CRUD, form state, preview, validation and form setup. | Split into `domain/supplies/`, `application/supplies/drafts/`, `infrastructure/repositories/supplies/`, `presentation/supplies/forms/`. **Largest mixed module; split by function.** | A0.7/A0 function inventory; Catalog/Supply, Supply Workspace UX, Historical Supply and Full Edit suites. |
+| 23 | `12_DI3_SupplyReceiving.gs` | Supply lifecycle transitions, receipt payload/operation, cost history, pack variant updates, recovery, cancellation and register actions. | Split into `application/supplies/receiving/`, `application/supplies/lifecycle/`, `application/supplies/cancellation/`, `presentation/supplies/register/`, repository adapters. **Major split.** | Supply Receiving, Supply Workspace UX, System Safety; A0.7 identifies direct persistence/orchestration/UI combination. |
+| 24 | `13_DI3_SupplyFormEvents.gs` | Supply form edit event adapter. | `presentation/supplies/events/` or `entrypoints/supplies/`. | Thin event adapter; ensure trigger dispatcher references remain stable. |
+| 25 | `14_DI3_SupplyFormLifecycle.gs` | Enter/exit/cancel full-supply-edit UI mode. | `presentation/supplies/edit-session/`. | Thin presentation lifecycle; Supply Full Edit tests. |
+| 26 | `15_DI3_OrderDomain.gs` | Order money/commission rules, financial plan, order reads, numbering, request hash, create operation and schema migration. | Split into `domain/orders/`, `domain/finance/commission/`, `infrastructure/repositories/orders/`, `application/orders/create/`, `application/migrations/orders/`. **Split.** | Order tests and Finance Schema tests; A0.7 explicitly notes migration and repository code in domain file. |
+| 27 | `15_DI3_OrderWorkspaceHooks.gs` | Registration and refresh of order workspace projection hooks. | `presentation/orders/projections/`. | Narrow hook module; check hook order/side effects. |
+| 28 | `16_DI3_OrderWorkflow.gs` | Dispatch, FIFO allocations, return allocation/restoration, historical sale, status transitions, projection refresh and pending operation recovery. | Split into `application/orders/dispatch/`, `application/returns/`, `application/orders/status/`, `application/orders/recovery/`, repository adapters and FIFO ports. **Major split.** | Order tests; preserve original dispatch provenance and return/FIFO invariants. |
+| 29 | `17_DI3_OrderWorkspace.gs` | Order form/register, previews, form state, historical sale UI, status command UI and selection. | `presentation/orders/` and `presentation/returns/`; thin public menu/trigger adapters to `entrypoints/orders/`. | Order and Catalog/Order UX tests; A0.7 flags direct storage/business calls. |
+| 30 | `19_DI3_WarehouseViews.gs` | Warehouse dashboard, chart, stock journal, filters, refresh coordination and FIFO history navigation. | `presentation/warehouse/dashboard/`, `presentation/warehouse/stock-journal/`; shared view refresh orchestration to application read-model coordinator only if needed. **Split views from refresh services.** | Warehouse Dashboard tests and disposable chart probe. |
+| 31 | `20_DI3_FifoHistoryWorkspace.gs` | FIFO history sheet setup and product filters/rendering. | `presentation/fifo/history/`. | FIFO history UI; should consume read-only projection/read model. |
+| 32 | `21_DI3_ReleaseDiagnostics.gs` | Installation/release diagnostics and sheet grid report. | `platform/apps-script/diagnostics/` plus `presentation/diagnostics/` for user output. **Review split.** | Release Diagnostics tests/probes; diagnostic entrypoints must remain read-only. |
+| 33 | `22_DI3_MenuAndFilterUtils.gs` | Menu construction, navigation entrypoints, formula separator and validation/filter UI helpers. | `presentation/menus/`, `presentation/shared/validation/`, `entrypoints/menus/`. **Split.** | Supply Workspace/Catalog Order UX; bootstrap depends on this file, so preserve bootstrap closure. |
+| 34 | `23_DI3_PeriodGuard.gs` | Period bounds/lock state, pending-operation checks, close/reopen commands and prompts. | `domain/finance/periods/`, `application/finance/period-close/`, `infrastructure/repositories/periods/`, `presentation/finance/period-dialogs/`. **Split.** | System Safety UX tests; do not merge policy, persistence and prompts. |
+| 35 | `24_DI3_IncrementalFifo.gs` | Ledger sequence, FIFO event read/write, archive, fingerprints, replay planning, snapshots, projection updates, recovery, integrity diagnostics and run state. | Split into `domain/fifo/replay/`, `infrastructure/fifo/ledger/`, `infrastructure/fifo/archive/`, `application/fifo/replay/`, `application/fifo/recovery/`, `presentation/fifo/diagnostics/`. **Major split; high risk.** | Stock/FIFO, Supply Correction FIFO integration, System Safety; A0 graph showed this as a high-coupling module. |
+| 36 | `24_DI3_FifoRebuildWorkspace.gs` | Thin full FIFO rebuild entrypoint. | `entrypoints/fifo/` plus command UI in `presentation/fifo/rebuild/`. | System Safety UX; rebuild must remain explicit/confirmed and not run during refactor. |
+| 37 | `25_DI3_TriggerLifecycle.gs` | Install/remove/maintain managed edit triggers. | `platform/apps-script/triggers/`. | TriggerLifecycle tests; preserve trigger identity and handler strings. |
+| 38 | `26_DI3_EventDispatcher.gs` | Unified onEdit event dispatcher. | `platform/apps-script/events/` or `entrypoints/triggers/`; route to application event handlers. | Trigger lifecycle and UX suites; callback string references need static check. |
+| 39 | `27_DI3_OperationExecutor.gs` | Handler registry, immutable payload, journal, attempts, retries, error classes, execution, quarantine and recovery report UI. | Split into `application/operations/executor/`, `application/operations/recovery/`, `infrastructure/operations/journal/`, `infrastructure/operations/payload-store/`, `presentation/operations/recovery/`. **Major split.** | System Safety UX and domain operation tests; generic executor must not own stock/FIFO business policy. |
+| 40 | `27_DI3_OperationRecoveryCoordinator.gs` | Cross-domain recovery coordinator. | `application/recovery/`. | System Safety tests; keep as orchestration facade. |
+| 41 | `28_DI3_InstallationPreflight.gs` | Read-only installation checks for populated tabs, schemas and workspace sheets. | `application/setup/preflight/` for policy; `platform/apps-script/diagnostics/` for environment probes. | Installation preflight tests and runtime probes; keep fail-closed/read-only behavior. |
+| 42 | `29_DI3_SettingsRepository.gs` | Settings persistence, defaults/normalization, validation and settings workspace UI. | Split into `infrastructure/settings/`, `domain/settings/` (only if policy is non-trivial), `presentation/settings/`. | System Safety and settings tests; top-level initializer depends on AppConfig. |
+| 43 | `30_DI3_MoneyMathCore.gs` | Integer minor-unit conversion, safe rounding, ratio allocation and lot-cost primitives. | `core/money/`. | Finance Schema and FIFO/Stock tests; preserve exact integer arithmetic. |
+| 44 | `30_DI3_MoneyCore.gs` | Money minor-unit state/readiness and stock-lot/allocation schema upgrade. | `infrastructure/schema/money/` plus `application/migrations/money/`. | Money/Finance tests; do not classify as pure Core. |
+| 45 | `30_DI3_MoneyMigration.gs` | Explicit money migration coordinator, including preflight/backup/rebuild orchestration. | `application/migrations/money/`; persistence and backup behind infrastructure ports. | System Safety and finance tests; runtime migration remains separately gated. |
+| 46 | `31_DI3_FinanceDashboard.gs` | Finance aggregation, cost resolution, bucket calculations, dashboard setup/options/refresh. | Split calculation/read model into `domain/finance/read-models/` or `application/finance/queries/`; rendering into `presentation/finance/dashboard/`. | Finance Schema and dashboard acceptance; commission payer semantics must remain unchanged. |
+| 47 | `32_DI3_BackupRestore.gs` | Drive backup config/storage, hashes, snapshots, verification, retention, restore, trigger repair, menu entrypoints and HTML dialogs/RPC. | Split into `infrastructure/backup/drive/`, `application/backup/create/`, `application/backup/restore/`, `presentation/backup/dialogs/`, `entrypoints/backup/`. **Major split.** | System Safety and backup runtime probes; A0.7 explicitly flags this mixed file. |
+| 48 | `33_DI3_SchemaVersioning.gs` | Schema version read/write, migration journal and migration status/reporting. | `infrastructure/schema/versioning/` for storage; `application/migrations/` for migration orchestration and reports. **Review split.** | Finance Schema, Setup and System Safety tests. |
+| 49 | `34_DI3_HistoricalSupply.gs` | Historical supply preflight, snapshot/fingerprint, staged receipt commit and diagnostic mode. | `application/supplies/historical-import/`; UI/staging adapter to `presentation/supplies/historical-import/`; persistence behind supply repository. | Historical Supply tests and staging validator; preserve date/lock/fingerprint checks. |
+| 50 | `36_DI3_SupplyFullEdit.gs` | Full-edit audit, mode state, parsing, validation, planning, preview, fingerprints, operation payload, commit and projection updates. | Split into `application/supplies/full-edit/`, `domain/supplies/edit-policy/`, `presentation/supplies/full-edit/`, repositories. **Major split.** | Supply Full Edit and Supply Workspace UX; A0.7 identifies several distinct responsibilities. |
+| 51 | `github_updater/43_DI3_GitHubApiClient.gs` | GitHub transport, release manifest validation, SHA-256, version compare and safe source-path/branch helpers. | `platform/github/api/`; retain one shared transport leaf. | Updater README; GitHub Deployment Manager tests. |
+| 52 | `github_updater/43_DI3_GitHubDeploymentManager.gs` | Release discovery, compatibility report, Apps Script project content read and release inspection. | `application/deployment/release-inspection/` plus `platform/apps-script/project-content/`; split transport from use case. | Updater tests; do not make this module depend on Preview/Installer. |
+| 53 | `github_updater/43_DI3_GitHubBranchSelector.gs` | Branch selection, commit pinning, tree validation, branch manifest and diff. | `application/deployment/source-selection/` plus `platform/github/git-tree/`. | Updater tests; preserve immutable SHA pinning and fail-closed tree validation. |
+| 54 | `github_updater/43_DI3_GitHubSourceBackup.gs` | Source backup envelope, Drive persistence/read-back verification, retention and management UI. | `infrastructure/backup/apps-script-source/`, `application/deployment/backup/`, `presentation/deployment/backup/`. **Review split.** | Updater tests and disposable Apps Script/Drive acceptance. |
+| 55 | `github_updater/43_DI3_GitHubSourceFingerprint.gs` | Source-file fingerprint and hash comparison. | `core/crypto/` or `platform/apps-script/project-integrity/`; one shared integrity utility. | Updater README notes this is a shared facade; resolve Preview/Installer cycle here. |
+| 56 | `github_updater/44_DI3_GitHubInstallPreview.gs` | Pinned source fetch, install preview and diff. | `application/deployment/preview/`; any dialog/presentation adapter separately. | Updater tests; Preview must not depend on Installer implementation. |
+| 57 | `github_updater/45_DI3_GitHubConfirmedInstaller.gs` | Explicit install confirmation, final guards, backup check, Apps Script API write and read-back verification. | `application/deployment/install/` plus `platform/apps-script/project-content-write/`. **Split.** | Updater tests and disposable Apps Script acceptance; preserve no-retry/uncertain-write safeguards. |
+| 58 | `github_updater/46_DI3_GitHubCodeRollback.gs` | Verified source-code rollback from backup. | `application/deployment/rollback/` plus platform project-content adapter. | Updater tests; keep code rollback distinct from spreadsheet data restore. |
+| 59 | `github_updater/47_DI3_GitHubTokenSettings.gs` | GitHub token read/write/status/delete menu commands. | `platform/github/credentials/` plus `presentation/deployment/settings/`. | Updater tests; token values must never enter logs/source/docs. |
+| 60 | `github_updater/48_DI3_GitHubDiagnostics.gs` | Apps Script API access diagnostic. | `platform/apps-script/diagnostics/` and thin presentation entrypoint. | Updater tests; read-only diagnostic. |
+| 61 | `48_DI3_SupplyCorrection.gs` | Read-only source audit, receipt/ledger/lot/FIFO relation mapping and allocation audit. | `domain/supply-correction/audit/`; repository reads through ports. | Supply Correction core tests; keep audit read-only. |
+| 62 | `50_DI3_SupplyCorrectionRelations.gs` | Correction relation metadata, validation, effective movement map and append-only relation events. | `domain/supply-correction/relations/` for invariants; `infrastructure/supply-correction/relation-journal/` for persistence. **Split.** | Supply Correction Relation tests; preserve append-only/event-sequence guarantees. |
+| 63 | `52_DI3_SupplyCorrectionFifoPreview.gs` | Candidate FIFO replay plan and inbound movement validation. | `domain/supply-correction/fifo-preview/` or `domain/fifo/correction-overlay/`. | Supply Correction FIFO Preview tests; pure candidate planning should remain read-only. |
+| 64 | `54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO snapshot, source-order aliases, effective movement map, return-lot revaluation and projection checks. | `domain/fifo/correction-overlay/` plus `application/supply-correction/fifo-integration/`; persistence adapters separate. **Split.** | Supply Correction FIFO Integration tests; protect original FIFO provenance and snapshot integrity. |
+| 65 | `56_DI3_SupplyCorrectionExecutionCore.gs` | Relation plan, receipt rows and supply correction cost-history staging. | `application/supply-correction/execution/` plus `infrastructure/repositories/supply-correction/`. **Review split.** | Supply Correction Execution Core tests; preserve retry-safe staged writes. |
+| 66 | `58_DI3_SupplyCorrectionOperation.gs` | Immutable correction operation, prerequisites, period/return guards, source snapshots, preview and explicit mutating correction entrypoint. | `application/supply-correction/operation/` plus domain guards/repository adapters. **Major split.** | Supply Correction execution tests; preserve immutable source and fail-closed ORDER_RETURN/FIFO checks. |
+| 67 | `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Reconcile current pack-variant flags from latest received supply. | `application/supply-correction/projections/` or `application/catalog/pack-variant-projections/`. | Supply Correction PackVariant tests. |
+
+## 4. QA and runtime assets — separate inventories
+
+### 4.1 QA modules (19)
+
+| QA module | Main production area(s) covered |
+|---|---|
+| `05_DI3_CoreTests.gs` | Core configuration/date/money/identity foundations |
+| `09_DI3_StockCoreTests.gs` | StockCore, FIFO replay and valuation |
+| `13_DI3_CatalogAndSupplyTests.gs` | Product repository, identity, pack variants, catalog and supply domain |
+| `14_DI3_SupplyReceivingTests.gs` | Supply receiving/lifecycle/cancellation |
+| `18_DI3_OrderTests.gs` | Order domain, workflow, commission and returns |
+| `35_DI3_HistoricalSupplyTests.gs` | Historical supply entry |
+| `37_DI3_SupplyFullEditTests.gs` | Supply full edit |
+| `38_DI3_WarehouseDashboardTests.gs` | Warehouse dashboard/read model |
+| `39_DI3_SupplyWorkspaceUxTests.gs` | Supply workspace, form lifecycle and FIFO menu safety |
+| `40_DI3_CatalogOrderUxTests.gs` | Catalog/order UI and navigation |
+| `41_DI3_SystemSafetyUxTests.gs` | Operations, recovery, backup, migrations and safety confirmations |
+| `42_DI3_FinanceSchemaTests.gs` | Finance schema and dashboard column mapping |
+| `42_DI3_TriggerLifecycleTests.gs` | Managed trigger lifecycle |
+| `49_DI3_SupplyCorrectionTests.gs` | Supply Correction source audit |
+| `51_DI3_SupplyCorrectionRelationTests.gs` | Correction relation journal |
+| `53_DI3_SupplyCorrectionFifoPreviewTests.gs` | Candidate FIFO preview |
+| `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO overlay/integration |
+| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | Correction execution core/staged persistence |
+| `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariant projection reconciliation |
+
+The QA files are currently flat. Candidate future folders should follow the test concern (core, catalog-supply, stock-fifo, orders-returns, UX, safety-recovery, finance-schema, trigger-lifecycle, supply-correction). Do not move them until every Node runner has deterministic recursive or explicit-manifest discovery and proves each test loads exactly once.
+
+### 4.2 Runtime probes (13)
+
+The current tree contains:
+- `active/`: source audit, C-06 lock contention, C-10 money range, grid safety, warehouse chart, warehouse dashboard/order diagnostics;
+- `needs_refactor/`: C-04 fault injection, C-08 read benchmark, supply cancellation fault injection, supply catalog, supply edit/cancel;
+- `installer-fixtures/`: GitHub install lifecycle fixture;
+- root: Supply Correction runtime probe.
+
+Keep all 13 outside `source-manifest.json`. Do not run NEEDS_REFACTOR probes as current RC9 acceptance. C-04/N-02 fault-injection remains subject to the existing deferral/approval rule; this inventory does not authorize execution.
+
+## 5. Cross-cutting dependency findings and known seams
+
+These are established by the existing A0 source/coupling research, but must be refreshed on the exact current HEAD before a move:
+
+1. **SchemaRegistry is a broad hub.** Earlier AST evidence shows high direct-call counts from IncrementalFifo, OrderWorkspace, SupplyReceiving, ProductCatalog, SupplyDomain, StockCore, WarehouseViews, OrderWorkflow and SettingsRepository. First extract stable Sheets/repository primitives and migration orchestration.
+2. **AppConfig / SchemaRegistry / TimeZoneDiagnostics seam is not fully clean.** A0.10 observed that moving timezone diagnostics did not remove the spreadsheet accessor from SchemaRegistry. Extract the Apps Script spreadsheet adapter and keep pure timezone policy in Core.
+3. **SupplyDomain and SupplyFullEdit are tightly coupled.** Earlier A0 graph recorded 51 direct call sites from Full Edit into SupplyDomain. Move shared supply policy into a narrow domain contract, not by moving either large file wholesale.
+4. **IncrementalFifo / StockCore / OperationExecutor share concerns.** Keep deterministic FIFO rules separate from ledger persistence, operation journal, locking and recovery.
+5. **OrderWorkflow / StockCore / FIFO form a cross-domain workflow.** Return allocation must retain original dispatch movement provenance; do not create a new circular dependency.
+6. **GitHub Preview / Confirmed Installer had a two-file cycle.** The fingerprint helper belongs in a shared integrity module; Preview must not import Installer.
+7. **Two top-level initializer dependencies are documented in A0.8 and the manifest:** AppConfig before SettingsRepository (`DI3_APP_CONFIG`); SupplyDomain before SupplyFullEdit (`DI3_SUPPLY_STATUS`). Preserve explicit order until a current-HEAD re-audit proves the dependencies changed.
+8. **Global symbol space is shared.** The underscore suffix is a convention, not privacy. Cross-module helper calls should be replaced by documented public facades/contracts during extraction.
+
+## 6. M1 open questions — resolve before approving exact destinations
+
+- Re-run the parser/AST audit against `249504388530111fdc97d4fea822765185a89b31`, excluding tests/probes from the production graph. The previous A0 graph and A0.7 recommendations predate the current 67-module source.
+- Produce a current direct-call graph, property/method-call and dynamic-dispatch review, menu/trigger callback inventory, operation-handler registry inventory and HtmlService RPC inventory.
+- Enumerate every global binding and write, top-level initializer and side effect. Confirm the two known initializer dependencies against current source.
+- For every function, classify: public cross-module API, menu/trigger entrypoint, internal helper, test hook or dynamic callback. Resolve helpers ending in `_` that are called from other files.
+- Map every function to exact QA suite(s), Node runner(s), runtime probe(s) and acceptance status. A filename-based association is only a starting point.
+- Inspect the complete current GitHub updater source/README for its exact bootstrap dependency closure before any updater folder split.
+- Inspect all package/build/test scripts for root-only globbing and basename flattening before moving a file.
+- Confirm whether `02_DI3_SupplyRepository.gs` should remain a distinct repository facade or be consolidated with a future repository implementation.
+- Confirm whether `00_DI3_CryptoServices.gs` contains generic crypto and domain-specific fingerprint policy that should be separated.
+
+## 7. Recommended first migration slices (after M1 approval)
+
+Do not begin with the largest domain files. Establish safe low-risk boundaries first:
+
+1. **Foundation adapters:** DateCore/DateTimeCore, pure ProductIdentity, generic Crypto helper, Apps Script spreadsheet/lock adapters. Preserve the existing AppConfig/SchemaRegistry initializer and runtime constraints.
+2. **Schema boundary:** SchemaDefinitions and SchemaRegistry split into contracts, Sheets repository, metadata/locking adapters and application migration coordinator. This unlocks other domains but needs a complete caller map.
+3. **Money boundary:** MoneyMathCore remains pure; split MoneyCore readiness/schema operations from MoneyMigration orchestration.
+4. **Catalog boundary:** ProductIdentity, ProductsRepository, PackVariants and thin ProductCatalog entrypoints; separate form UI from repository/domain rules.
+5. **Supply boundary:** after schema/catalog contracts, split SupplyDomain → draft workflow → receiving/cancellation → historical import/full edit → form presentation.
+6. **Stock/FIFO boundary:** only after repository/operation ports are stable; split deterministic replay, ledger/archive persistence, replay coordinator and read models.
+7. **Orders/returns/finance:** preserve commission and FIFO-return invariants; isolate calculations/read models, application workflows and UI.
+8. **Operations/backup/updater:** generic journal/executor, recovery, backup/restore and GitHub deployment adapters; preserve explicit safety/confirmation gates.
+
+The exact order may be adjusted after the current-head graph and public API map are complete.
+
+## 8. M1 exit gate
+
+M1 is complete only when all items below are checked:
+
+- [x] All 67 production manifest paths exist in the inspected tree.
+- [x] All 67 modules have a first-pass responsibility and provisional target path.
+- [x] All 19 QA module filenames and 13 runtime probe paths are inventoried separately.
+- [x] Mixed-responsibility modules are explicitly marked for split, not assigned a misleading single layer.
+- [ ] Exact-current-HEAD parser/AST graph and production-only dependency matrix are generated.
+- [ ] Every function/global/entrypoint/callback/RPC/operation-handler has an owner and classification.
+- [ ] Public cross-module API and underscore-helper violations are enumerated.
+- [ ] Every function is mapped to actual test runner/suite and relevant runtime acceptance evidence.
+- [ ] Nested path support, recursive discovery, basename collision checks and package behavior are verified in build/test tools.
+- [ ] Target path map is reviewed and accepted before the first source move.
+
+**M1 status: PARTIAL.** The file/function declaration inventory and provisional target mapping are complete enough to guide the next static audit, but dependency/API/test traceability on the exact current HEAD remains open.
+
+## 9. Safety
+
+No production module was moved, renamed, split or edited during this M1 inventory. The source manifest, bootstrap module list, Apps Script project and spreadsheets were not changed. No setup, schema migration, backup restore, FIFO rebuild, stock/supply/order mutation, deployment or runtime probe was executed. N-02 remains deferred.
