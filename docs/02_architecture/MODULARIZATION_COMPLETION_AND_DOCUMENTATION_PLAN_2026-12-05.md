@@ -263,9 +263,13 @@ The following documents must agree on the same live facts:
 
 ## 7. Current decision
 
-The next work item is **M1: function-level inventory and target-path mapping**, not a bulk file move. Once that map is reviewed, proceed with one bounded module slice at a time.
+**M1 is PARTIAL; M2 design is in progress.** The first-pass inventory covers all 67 production modules, 19 QA modules and 13 runtime probes. Current-source AST evidence is acyclic; all 11 unresolved direct-call names were classified as built-ins or local function values; 90 menu/trigger callbacks, seven operation handlers and two HtmlService RPCs are mapped. The three non-recursive full-tree test runners have been made recursive and their fixture tests pass 3/3.
 
-The folder migration is not complete, and the modular feature branch is not yet ready for final dev integration on the basis of this audit alone.
+Remaining M1 gates: site-by-site ownership for 32 dynamic dispatch and 79 global-object member-call sites; stable public facade vs entrypoint classification; full cross-module private-helper/API matrix; function-to-test traceability.
+
+M2 has documented six priority seams in [M2 module boundary decisions](M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md). The next work item is to finish the B1/B2 SchemaRegistry and RuntimeServices caller matrix and review proposed facade contracts. **Do not move or split production modules until those contracts and the first bounded migration slice are reviewed.**
+
+The folder migration is not complete, disposable Apps Script runtime acceptance remains open, and the modular feature branch is not yet ready for final dev integration.
 
 
 ## 8. Documentation reconciliation follow-up — 2026-12-05
@@ -293,3 +297,23 @@ The documentation review compared the dev and feature versions of the overlappin
 - `.github/workflows/branch-provenance.yml`: retain the difference intentionally for now. The dev version has a bootstrap fallback for a trusted base without the validator; the feature version invokes the trusted-base validator directly, which exists on that branch. Do not copy the inline fallback into feature without a need and fixture-driven test coverage.
 
 The remaining semantic review is code/workflow integration, not documentation: `package-installation.yml`, `quality-gates.yml`, `create_branch.js`, `test_branch_provenance.js` and `validate_branch_provenance.js` still need exact behavior-level comparison before a final feature-to-dev PR.
+
+
+## 10. Live branch and work checkpoint — 2026-12-05
+
+Immediately before this update, the verified refs and comparison were:
+
+- `feature/apps-script-modular-architecture`: `c003b8bdc016843ee8c8c594a81b53b619bb383d`.
+- `dev`: `0baab5d0dfb85b03922daf5af970197bba50c5b3` (unchanged).
+- `main`: `8fb6458d01c6128fe4a3e519cf4a4bf557c32f8b`. Its Git tree is `196c5c4f2b67f281fed23145d6e1dca6202c4528`, identical to the tree at pre-correction `main` commit `5db36940454b7eb33e120c7d55b3d5c2ee266f2e); the earlier accidental Roadmap file was removed, but the two correction commits remain in main history.
+- Refreshed compare: feature is **641 ahead / 38 behind** `dev`, **204 changed paths**, merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
+
+### Source and test evidence
+
+- The 67 production modules, 19 QA modules and 13 runtime probes remain at the same source snapshot as `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`; the changes since that checkpoint are documentation, build/test tooling and workflow files. No production Apps Script module was moved or changed.
+- Quality Gates run **#47523132864** on `d23f99828be0dc358b7fcac08843ef237c02af71` passed, including 3/3 recursive-loader tests, the 67-module AST scan, builder tests and configured regression suites.
+- Current source AST evidence: 67 production files, 868 unique globals, 1,936 cross-file call edges, 359 production file edges, 0 parse errors, 0 duplicate globals, 0 production SCCs, 90 resolved callbacks, seven resolved operation handlers and two resolved HtmlService RPCs.
+- The 88 menu callbacks and two installable trigger callbacks have been mapped; all seven operation handlers and both RPC methods have current owner modules recorded.
+- M1 remains partial because dynamic dispatch/member-call ownership, public API classification and function-level test traceability are not yet closed. M2 boundary design is documented but not approved as an implementation contract.
+
+No production source move, business-logic change, schema migration, runtime probe, workbook mutation, deployment, merge, rebase or N-02 fault injection was performed in this checkpoint.
