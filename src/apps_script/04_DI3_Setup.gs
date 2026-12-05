@@ -18,7 +18,7 @@ function di3RecordApplicationVersion_() {
 }
 
 function di3EnsureSpreadsheetTimeZone_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var required = di3GetConfiguredTimeZone_();
   var current = typeof ss.getSpreadsheetTimeZone === "function" ? ss.getSpreadsheetTimeZone() : "";
   if (current !== required) {
@@ -135,7 +135,7 @@ function di3SetupV3CatalogAndWarehouseWorkspaces() {
 
 /** Arrange user workspaces first, hide technical tables and remove default blank tabs. */
 function di3FinalizeWorkbookLayout_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var workspaces = [
     { name: "Склад", color: "#1F6B62" },
     { name: "Финансы", color: "#0F766E" },
