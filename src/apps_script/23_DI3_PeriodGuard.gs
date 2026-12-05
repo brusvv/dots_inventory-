@@ -2,7 +2,7 @@
 
 function di3GetPeriodKey_(dateValue) {
   var date = di3ToDate(dateValue, "Дата операции");
-  return Utilities.formatDate(date, di3GetConfiguredTimeZone_(), "yyyy-MM");
+  return Utilities.formatDate(date, di3GetConfiguredTimeZone(), "yyyy-MM");
 }
 
 function di3GetPeriodBounds_(periodKey) {
