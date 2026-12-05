@@ -714,7 +714,7 @@ function di3SaveSupplyDraft(options) {
   var recalculateNumber = options.recalculateNumber === true;
   var requireExisting = options.requireExisting === true;
   return di3WithLock(function () {
-    di3EnsureCoreFoundationSchemas_();
+    di3EnsureCoreFoundationSchemas();
     var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
     var existing = di3ResolveSupplyDraftEditTarget_(sheet);
     if (requireExisting && !existing) {
@@ -1094,7 +1094,7 @@ function di3DiagnoseSupplyStageInputState() {
 }
 
 function di3SetupSupplyForm() {
-  di3EnsureCoreFoundationSchemas_();
+  di3EnsureCoreFoundationSchemas();
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_SUPPLY_FORM_SHEET);
   var created = false;
@@ -1410,7 +1410,7 @@ function di3SupplyOnOpen() {
 }
 
 function di3SetupCatalogAndSupply() {
-  di3EnsureCoreFoundationSchemas_();
+  di3EnsureCoreFoundationSchemas();
   var products = di3SetupProductsSheet();
   var supply = di3SetupSupplyForm();
   return { status: "READY", products_sheet: products, supply_sheet: supply };
