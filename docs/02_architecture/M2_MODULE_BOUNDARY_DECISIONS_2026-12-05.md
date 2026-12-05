@@ -396,3 +396,13 @@ All 12 cross-module calls across nine production callers were migrated. AST afte
 DocumentProperties remains owned by RuntimeServices. Cross-module consumers use `di3DocumentProperties()`, which delegates to the existing `di3DocumentProperties_()` implementation without changing its availability guard or error message. All 11 cross-module calls across three callers were migrated and Core Foundation tests cover delegation.
 
 AST after migration: 1,266 private cross-module call edges / 192 targets / 44 callers / 245 file pairs. RuntimeServices has zero cross-module private calls, closing B2 at source/CI level. SchemaRegistry remains at 403 calls / 22 helpers / 34 callers and is the next boundary to address.
+
+
+
+## S3a boundary decision — SchemaRegistry table reads (2026-12-05)
+
+**Verified source/test HEAD:** `2fe4e6d694ea5069278316b02ae562a25702d5e3`. All three CI workflow families PASS.
+
+SchemaRegistry owns registered-table reads. Cross-module consumers now use `di3ReadTableValues(sheetName)`, which delegates to the unchanged `di3ReadTableValues_` implementation. It retains schema-defined width, empty-table behavior and the private implementation as a test seam. Same-module fallback composition remains private. All 87 calls across 21 production callers and three runtime probes were migrated.
+
+AST after migration: 1,179 private cross-module call edges / 191 targets / 44 callers / 244 pairs. SchemaRegistry has 316 calls / 21 helpers / 33 callers; RuntimeServices remains at zero. The next read contract, multi-key row lookup, is separate from append/update mutations.
