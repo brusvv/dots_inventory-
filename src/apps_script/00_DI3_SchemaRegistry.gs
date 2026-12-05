@@ -148,6 +148,11 @@ function di3PreflightHasBodyValues_(sheet, startColumn, width) {
   });
 }
 
+/** Public cross-module facade for checking whether a column range contains body data. */
+function di3PreflightHasBodyValues(sheet, startColumn, width) {
+  return di3PreflightHasBodyValues_(sheet, startColumn, width);
+}
+
 function di3UpgradeSupplyPlanningDatesSchema_() {
   var sheet = di3GetSpreadsheet().getSheetByName("V3_Supplies");
   if (!sheet || sheet.getLastRow() === 0) return { upgraded: false, reason: "SHEET_NOT_CREATED_OR_EMPTY" };
