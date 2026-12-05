@@ -456,3 +456,13 @@ AST after migration: 980 private cross-module call edges / 186 targets / 44 call
 SchemaRegistry owns core-schema validation and initialization. Cross-module consumers now use `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)`, which delegates to the unchanged private implementation. Only explicit `true` permits the planned setup/migration path; omitted/false preserves ordinary initialization without silently migrating existing workbooks. All 20 calls across 13 production callers were migrated and Core Foundation tests verify argument forwarding.
 
 AST after migration: 960 private cross-module call edges / 185 targets / 44 callers / 233 pairs. SchemaRegistry has 97 calls / 15 helpers / 22 callers; RuntimeServices remains at zero. Remaining lower-fan-out helpers should be migrated as separate read/write contracts.
+
+
+
+## S3g boundary decision — SchemaRegistry first-column lookup (2026-12-05)
+
+**Verified source/test HEAD:** `807d02ef390b65e45e9d0e44356d159fde6c0373`. All three CI workflow families PASS.
+
+SchemaRegistry now exposes `di3FindRowByFirstColumn(sheetName, key)` as its public first-column lookup API. The facade delegates to the unchanged private helper, retaining the existing single-key repository read and physical row-number result. Private test seams remain intact. All 15 calls across six production callers and the C04 runtime probe were migrated; SC-01 now expects the public name.
+
+AST after migration: 945 private cross-module call edges / 184 targets / 44 callers / 231 pairs. SchemaRegistry has 82 calls / 14 helpers / 20 callers; RuntimeServices remains at zero. Remaining candidates include contiguous row updates and preflight body detection, separate read/write contracts.
