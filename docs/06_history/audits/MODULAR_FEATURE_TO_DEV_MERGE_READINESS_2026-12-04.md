@@ -360,3 +360,44 @@ The validator's legacy allowlist currently contains only `feature/github-updater
 5. Re-run the full compare, inspect every changed path and rename/deletion, then prepare a Draft PR only when provenance and target-branch CI are valid.
 
 No source modules, tests, workflows, `dev`, `main`, production Apps Script project or workbook were changed in this follow-up. No PR was opened or merged, no branch was rebased, and no runtime operation or N-02 fault injection was performed.
+
+
+## 17. Follow-up — bootstrap PR #21 code and CI evidence review (2026-12-05)
+
+A read-only review was performed against the current open Draft PR #21, `fix/integration-tooling-bootstrap` → `dev`. The PR head remains the previously audited bootstrap commit `6a34a7b161e75372db80d97c30bbca72c939381e`; the PR is open, Draft and unmerged. The target `dev` HEAD remains `12016de2f07441b12ce06df4fc88e1512602e92e`.
+
+### 17.1 Current CI evidence
+
+All five workflow runs associated with the PR head completed successfully:
+
+- Apps Script Quality Gates — run #1432: success.
+- Package Installation — run #1608: success.
+- Release Pipeline — run #1683: success.
+- Branch Provenance — runs #28 and #29: success.
+
+The PR description records 17/17 branch-provenance regression tests and passing existing source regression suites. It also explicitly states that Branch Provenance run #28 executed the pre-existing `dev` workflow, which checked required PR-description fields only. An independent read-only comparison confirmed the six PR provenance values match the PR-head register and that the recorded base SHA matches the actual PR base.
+
+Package Installation #1608 exercised the **legacy flat-source mode** on the PR's `dev`-based tree and packaged 48 source files. It did not exercise the manifest-driven modular packaging path. That path has separate CI evidence on the architecture branch; do not conflate the two.
+
+### 17.2 Bootstrap fallback is not proven by the PR's green workflow
+
+PR #21 introduces an inline bootstrap fallback in `.github/workflows/branch-provenance.yml` for a trusted base that does not yet contain `tools/validate_branch_provenance.js`. However, the PR's own recorded Branch Provenance run used the pre-existing workflow from `dev`; therefore the green run is not evidence that the newly added inline fallback executed.
+
+After the bootstrap tooling is integrated into `dev`, the normal trusted-base path should find `tools/validate_branch_provenance.js` and invoke that validator. The fallback remains a compatibility path for a target branch that has not yet received the validator. Its behavior should be tested independently before relying on it for any such target.
+
+Recommended non-production follow-up if this fallback is retained:
+1. Extract the inline bootstrap comparison into a small testable script or add a fixture-driven test harness.
+2. Cover matching register/PR fields, missing branch entry, mismatched target, malformed SHA/timestamp, and mismatched dependency.
+3. Keep the fallback limited to consistency checks; do not use it to bypass the validator's legacy allowlist.
+
+### 17.3 Source-level review boundaries
+
+The PR's 11 changed paths are limited to branch helper/validator/tests, GitHub workflows, and branch-process documentation. No Apps Script production module or inventory business logic is included. The helper validates branch naming, clean working tree, selected base SHA, optional pinned dependency, branch-name reuse, atomic register update and rollback on register-write failure. The validator checks the register entry against the actual PR target and PR description, with one explicit historical allowlist entry.
+
+No source-level blocker was established in this read-only pass that would justify modifying PR #21 without owner direction. This is not a complete adversarial security review, and the PR's green CI does not establish that its new workflow file ran in its own PR context.
+
+### 17.4 Decision boundary and next action
+
+PR #21 remains a separate owner-approval decision. This audit did not edit its branch, PR description, review state or target. Do not merge it automatically. If the owner approves its merge, verify the resulting `dev` HEAD contains the helper and validator, then open a subsequent test PR or equivalent controlled validation to prove the trusted-base workflow executes the validator from `dev`.
+
+The modular branch remains unchanged relative to `dev` and `main`; no merge, rebase, force-push, release, deployment, Apps Script project update, workbook mutation, or N-02 fault injection was performed.
