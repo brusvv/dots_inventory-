@@ -512,7 +512,7 @@ function di3SupplyNumberPrefixForDate_(date) {
   if (!(date instanceof Date) || isNaN(date.getTime())) {
     throw new Error("Для формирования номера поставки укажи корректную дату заказа в магазине (G2).");
   }
-  var tz = di3GetConfiguredTimeZone_();
+  var tz = di3GetConfiguredTimeZone();
   var yy = Utilities.formatDate(date, tz, "yy");
   var month = Number(Utilities.formatDate(date, tz, "M"));
   var dd = Utilities.formatDate(date, tz, "dd");
@@ -1070,7 +1070,7 @@ function di3DiagnoseSupplyStageInputState() {
       criteria: criteria,
       allow_invalid: rule && typeof rule.getAllowInvalid === "function" ? rule.getAllowInvalid() : null,
       criteria_values: (values || []).map(function (value) {
-        return value instanceof Date ? Utilities.formatDate(value, di3GetConfiguredTimeZone_(), "dd.MM.yyyy HH:mm:ss") : String(value);
+        return value instanceof Date ? Utilities.formatDate(value, di3GetConfiguredTimeZone(), "dd.MM.yyyy HH:mm:ss") : String(value);
       })
     };
   });
@@ -1262,7 +1262,7 @@ function di3HasSupplyFormUserData_(sheet) {
   var orderDate = sheet.getRange("G2").getValue();
   if (hasValue(orderDate)) {
     if (!(orderDate instanceof Date) || isNaN(orderDate.getTime())) return true;
-    var tz = di3GetConfiguredTimeZone_();
+    var tz = di3GetConfiguredTimeZone();
     var orderKey = Utilities.formatDate(orderDate, tz, "yyyy-MM-dd");
     var todayKey = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
     if (orderKey !== todayKey) return true;
