@@ -23,7 +23,7 @@ function di3GetPeriodBounds_(periodKey) {
  */
 function di3GetLockedPeriods_() {
   if (!di3GetSpreadsheet().getSheetByName("PeriodLocks")) return [];
-  return di3ReadTableValues_("PeriodLocks").map(function (row, index) {
+  return di3ReadTableValues("PeriodLocks").map(function (row, index) {
     return {
       period_key: String(row[0] || ""),
       period_start: row[1] ? di3ToDate(row[1], "PeriodLocks.period_start") : null,
@@ -89,7 +89,7 @@ function di3GetPeriodCloseBlockingOperationTypes_() {
 
 function di3AssertNoPendingOperationsBeforePeriodClose_() {
   var blockingTypes = di3GetPeriodCloseBlockingOperationTypes_();
-  var rows = di3ReadTableValues_("Operations");
+  var rows = di3ReadTableValues("Operations");
   var pending = rows.filter(function (row) {
     return blockingTypes.indexOf(String(row[2])) !== -1 &&
       ["PREPARED", "RETRYABLE", "QUARANTINED"].indexOf(String(row[5])) !== -1;
