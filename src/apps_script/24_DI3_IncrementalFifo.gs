@@ -170,7 +170,7 @@ function di3BuildFifoAllocationRows_(runId, allocations, replayId) {
   return (allocations || []).map(function (allocation, index) {
     var allocationId = replayId
       ? "F06:" + String(replayId) + ":" + String(index + 1).padStart(6, "0")
-      : di3MakeUuid_();
+      : di3MakeUuid();
     return [
       allocationId, runId, allocation.movement_id, allocation.lot_id,
       allocation.product_id, allocation.allocation_type, allocation.quantity,
@@ -421,7 +421,7 @@ function di3AppendFifoReplayEvent_(context, eventType, fingerprints, details) {
   }
   var eventSequence = latest ? Number(latest.values[2]) + 1 : 1;
   var row = [
-    di3MakeUuid_(), context.replay_id, eventSequence, eventType,
+    di3MakeUuid(), context.replay_id, eventSequence, eventType,
     context.fifo_run_id, context.operation_id || "", context.scope_type,
     context.scope_json, context.input_fingerprint,
     fingerprints.source_allocations, fingerprints.target_allocations,
@@ -1072,7 +1072,7 @@ function di3CreateFifoRun_(reason, ledgerCount, allocationCount, productCount, o
     lastSequence = sequenceRows.reduce(function (max, row) { return Math.max(max, Number(row[0]) || 0); }, 0);
   }
   var sequence = lastSequence + 1;
-  var runId = di3MakeUuid_();
+  var runId = di3MakeUuid();
   var replayId = String(options.replay_id || (operationId ? "OP:" + operationId : (scopeType === "FULL" ? "FULL:" + runId : "RUN:" + runId)));
   var row = [runId, sequence, "PREPARED", reason || "INCREMENTAL_FIFO", new Date(), "",
     ledgerCount, allocationCount, productCount, "", operationId, replayId, scopeType, scopeJson, inputFingerprint];
