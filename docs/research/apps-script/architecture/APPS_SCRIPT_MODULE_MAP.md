@@ -9,7 +9,7 @@ Status: proposed target architecture; file assignments remain provisional and ha
 
 This document remains a **target architecture and migration map**, not a description of the current physical tree. The current feature branch has 67 production modules: 56 are directly under `src/apps_script/` and 11 are under `src/apps_script/github_updater/`. The 19 QA modules remain flat under `tests/apps_script/`; runtime probes are separately grouped under `runtime/probes/`. Therefore the layered folders shown below are mostly proposed and have not yet been created.
 
-Source-level extraction has already produced smaller modules and an AST snapshot with zero production dependency SCCs, but that does not mean every file has one responsibility or that the folder migration is complete. Continue with the function-level inventory and bounded migration gates in [Modularization completion plan](../../../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md). Do not move mixed-responsibility files unchanged merely to match the proposed tree.
+Source-level extraction has already produced smaller modules and an AST snapshot with zero production dependency SCCs, but that does not mean every file has one responsibility or that the folder migration is complete. Continue with the [M1 function-level module inventory](../../../02_architecture/M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md) and bounded migration gates in [Modularization completion plan](../../../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md). Do not move mixed-responsibility files unchanged merely to match the proposed tree.
 
 ## 1. Architectural goal
 
