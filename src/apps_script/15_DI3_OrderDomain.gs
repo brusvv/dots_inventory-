@@ -318,8 +318,8 @@ function di3BuildOrderRequestHash_(command) {
     notes: String(command.notes || "").trim(),
     business_date: command.business_date ? di3FormatBusinessDate_(command.business_date) : "",
     historical_mode: command.historical_mode === true,
-    historical_dispatched_at: command.historical_dispatched_at ? di3ToDate_(command.historical_dispatched_at, "Историческая дата отправки").toISOString() : "",
-    historical_completed_at: command.historical_completed_at ? di3ToDate_(command.historical_completed_at, "Историческая дата завершения").toISOString() : ""
+    historical_dispatched_at: command.historical_dispatched_at ? di3ToDate(command.historical_dispatched_at, "Историческая дата отправки").toISOString() : "",
+    historical_completed_at: command.historical_completed_at ? di3ToDate(command.historical_completed_at, "Историческая дата завершения").toISOString() : ""
   };
   return di3BuildManualOperationPayloadHash_(canonical);
 }
@@ -349,7 +349,7 @@ function di3ParseBusinessDate_(value) {
 
 function di3BuildOrderDraftPayload_(command) {
   command = command || {};
-  var createdAt = command.created_at ? di3ToDate_(command.created_at, "Дата создания заказа") : new Date();
+  var createdAt = command.created_at ? di3ToDate(command.created_at, "Дата создания заказа") : new Date();
   var historicalMode = command.historical_mode === true;
   if (historicalMode && command.__historical_sale_authorized !== true) {
     throw new Error("Исторический режим доступен только через di3CreateHistoricalSale().");
@@ -359,8 +359,8 @@ function di3BuildOrderDraftPayload_(command) {
     if (!command.historical_dispatched_at || !command.historical_completed_at) {
       throw new Error("Для исторической продажи обязательны фактические дата и время отправки и завершения.");
     }
-    var historicalDispatch = di3ToDate_(command.historical_dispatched_at, "Историческая дата отправки");
-    var historicalCompletion = di3ToDate_(command.historical_completed_at, "Историческая дата завершения");
+    var historicalDispatch = di3ToDate(command.historical_dispatched_at, "Историческая дата отправки");
+    var historicalCompletion = di3ToDate(command.historical_completed_at, "Историческая дата завершения");
     var timezone = di3GetConfiguredTimeZone_();
     if (Utilities.formatDate(businessDate, timezone, "yyyy-MM-dd") >
         Utilities.formatDate(historicalDispatch, timezone, "yyyy-MM-dd")) {
@@ -464,8 +464,8 @@ function di3BuildOrderDraftPayload_(command) {
     created_at: createdAt.toISOString(),
     business_date: Utilities.formatDate(businessDate, di3GetConfiguredTimeZone_(), "yyyy-MM-dd"),
     historical_mode: historicalMode,
-    historical_dispatched_at: historicalMode ? di3ToDate_(command.historical_dispatched_at, "Историческая дата отправки").toISOString() : "",
-    historical_completed_at: historicalMode ? di3ToDate_(command.historical_completed_at, "Историческая дата завершения").toISOString() : ""
+    historical_dispatched_at: historicalMode ? di3ToDate(command.historical_dispatched_at, "Историческая дата отправки").toISOString() : "",
+    historical_completed_at: historicalMode ? di3ToDate(command.historical_completed_at, "Историческая дата завершения").toISOString() : ""
   };
 }
 
@@ -480,8 +480,8 @@ function di3ResumeOrderCreateOperation_(operationRecord, payloadOverride) {
 
 function di3OrderCreateCellEquals_(actual, expected) {
   if (actual instanceof Date || expected instanceof Date) {
-    var actualMillis = di3ToMillis_(actual);
-    var expectedMillis = di3ToMillis_(expected);
+    var actualMillis = di3ToMillis(actual);
+    var expectedMillis = di3ToMillis(expected);
     return actualMillis > 0 && actualMillis === expectedMillis;
   }
   if (actual === "" || actual == null) return expected === "" || expected == null;
