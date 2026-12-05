@@ -232,3 +232,9 @@ Cross-module consumers now use `di3ApplyContiguousRowUpdates(sheetName, updates)
 ## SchemaRegistry preflight body-detection API — 2026-12-05
 
 Cross-module consumers now use `di3PreflightHasBodyValues(sheet, startColumn, width)`. The facade delegates to `di3PreflightHasBodyValues_`, preserving available-width clamping, false for absent body/columns and raw-value detection where a cell is neither empty string nor null. All 13 cross-module calls across six production callers were migrated. Core Foundation tests cover argument and result delegation. Latest verified source/test HEAD: `807037349f2cc7f8a70537821bd4da6e93d58257`; all three CI workflow families pass.
+
+
+
+## SchemaRegistry header normalization API — 2026-12-05
+
+Cross-module consumers now use `di3NormalizeHeader(value)`. The facade delegates to `di3NormalizeHeader_`, preserving nullish-to-empty conversion, trimming and internal whitespace-run collapse. All 10 cross-module calls across three production callers were migrated. Core Foundation tests cover delegation. Latest verified source/test HEAD: `c2ece104662aca92a60391b339425999074827ab`; all three CI workflow families pass.
