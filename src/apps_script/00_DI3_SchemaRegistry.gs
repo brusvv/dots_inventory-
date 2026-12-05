@@ -15,7 +15,7 @@ function di3NormalizeHeader_(value) {
 
 /** Validate all existing target sheets without creating or changing anything. */
 function di3ValidateExistingCoreSchemas_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var issues = [];
   DI3_CORE_TABLE_NAMES.forEach(function (name) {
     var sheet = ss.getSheetByName(name);
@@ -106,7 +106,7 @@ function di3AdoptLegacyFormRequestToken_(formKey, sheet, legacyCellA1) {
 
 /** Add remaining_quantity to the known 13-column StockLots predecessor without moving existing columns. */
 function di3UpgradeStockLotsSchema_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName("StockLots");
   if (!sheet || sheet.getLastRow() === 0) return { upgraded: false, reason: "SHEET_NOT_CREATED_OR_EMPTY" };
   var oldWidth = 13;
@@ -144,7 +144,7 @@ function di3PreflightHasBodyValues_(sheet, startColumn, width) {
 }
 
 function di3UpgradeSupplyPlanningDatesSchema_() {
-  var sheet = di3GetSpreadsheet_().getSheetByName("V3_Supplies");
+  var sheet = di3GetSpreadsheet().getSheetByName("V3_Supplies");
   if (!sheet || sheet.getLastRow() === 0) return { upgraded: false, reason: "SHEET_NOT_CREATED_OR_EMPTY" };
   var oldHeaders = DI3_TABLE_SCHEMAS.V3_Supplies.slice(0, 17);
   var expectedTail = ["supplier_order_date", "expected_received_date"];
@@ -181,7 +181,7 @@ function di3UpgradeSupplyPlanningDatesSchema_() {
 function di3EnsureCoreFoundationSchemas_(allowPlannedSchemaMigrations) {
   // This helper only ensures base tables. Existing-workbook migrations are dispatched
   // explicitly by setup after Dry Run and a verified backup; ordinary calls never migrate.
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var created = [];
   DI3_CORE_TABLE_NAMES.forEach(function (name) {
     var headers = DI3_TABLE_SCHEMAS[name];
