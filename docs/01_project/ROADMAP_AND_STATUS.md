@@ -347,3 +347,15 @@ The public `di3GetAppMetaValue(key)` and `di3SetAppMetaValue(key, value)` facade
 Fresh AST: **980** private cross-module calls / **186** targets / **44** caller modules / **239** file pairs. Cumulative reduction from baseline: **774** calls (1,754 → 980). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 117 calls / 16 helpers / 28 callers. RuntimeServices remains at zero. Next candidate: core foundation schema ensure (20 calls / 13 callers), with its validation and repair contract reviewed before migration.
+
+
+
+## S3f AST update — core-schema ensure API (2026-12-05)
+
+**Verified source/test HEAD:** `98749feb72dcbe7f9d0a702bbe23d448c3ec64a0`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)` facade now serves cross-module core-schema initialization. All 20 calls across 13 production callers were migrated. The explicit migration authorization is passed through unchanged: only `true` enables the planned setup/migration path; omitted/false retains ordinary non-migrating initialization. Schema validation, blank-sheet initialization, additive repair, formatting and compaction remain in the private implementation.
+
+Fresh AST: **960** private cross-module calls / **185** targets / **44** caller modules / **233** file pairs. Cumulative reduction from baseline: **794** calls (1,754 → 960). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 97 calls / 15 helpers / 22 callers. RuntimeServices remains at zero. Remaining SchemaRegistry candidates are low fan-out: first-column lookup (15), contiguous updates (13) and preflight body detection (13).
