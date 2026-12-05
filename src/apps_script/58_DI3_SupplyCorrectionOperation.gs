@@ -351,7 +351,7 @@ function di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceLines) {
   if (operationIds.some(function (id) { return !id; })) {
     throw new Error("Supply correction return guard: ORDER_RETURN operation ID is missing.");
   }
-  var payloads = di3ReadRowsByColumnValues_("OperationPayloads", 0, operationIds);
+  var payloads = di3ReadRowsByColumnValues("OperationPayloads", 0, operationIds);
   var movementIds = [], itemIds = [], returnLotIds = [];
   payloads.forEach(function (match) {
     var payload;
@@ -366,10 +366,10 @@ function di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceLines) {
       if (lotId && returnLotIds.indexOf(lotId) === -1) returnLotIds.push(lotId);
     });
   });
-  var ledgers = movementIds.length ? di3ReadRowsByColumnValues_("StockLedger", 0, movementIds) : [];
-  var details = movementIds.length ? di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds) : [];
-  var orderItems = itemIds.length ? di3ReadRowsByColumnValues_("V3_OrderItems", 0, itemIds) : [];
-  var returnLots = returnLotIds.length ? di3ReadRowsByColumnValues_("StockLots", 0, returnLotIds) : [];
+  var ledgers = movementIds.length ? di3ReadRowsByColumnValues("StockLedger", 0, movementIds) : [];
+  var details = movementIds.length ? di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds) : [];
+  var orderItems = itemIds.length ? di3ReadRowsByColumnValues("V3_OrderItems", 0, itemIds) : [];
+  var returnLots = returnLotIds.length ? di3ReadRowsByColumnValues("StockLots", 0, returnLotIds) : [];
   var report = di3BuildSupplyCorrectionReturnedLotGuard_(
     sourceLines, operations, payloads, ledgers, details, orderItems, returnLots
   );
@@ -645,7 +645,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
 function di3EnsureSupplyCorrectionSourceRows_(operationId, payload) {
   var expected = di3BuildSupplyCorrectionReceiptRows_(operationId, payload);
   function ensure(tableName, lookupColumn, keys, rows, label) {
-    var matches = keys.length ? di3ReadRowsByColumnValues_(tableName, lookupColumn, keys) : [];
+    var matches = keys.length ? di3ReadRowsByColumnValues(tableName, lookupColumn, keys) : [];
     var byKey = Object.create(null);
     matches.forEach(function (match) {
       var key = String(match.values[lookupColumn] || "");
@@ -664,7 +664,7 @@ function di3EnsureSupplyCorrectionSourceRows_(operationId, payload) {
       }
     });
     if (append.length) di3AppendTableRows_(tableName, append);
-    var verified = keys.length ? di3ReadRowsByColumnValues_(tableName, lookupColumn, keys) : [];
+    var verified = keys.length ? di3ReadRowsByColumnValues(tableName, lookupColumn, keys) : [];
     var verifiedByKey = Object.create(null);
     verified.forEach(function (match) {
       var key = String(match.values[lookupColumn] || "");
@@ -681,14 +681,14 @@ function di3EnsureSupplyCorrectionSourceRows_(operationId, payload) {
     return append.length;
   }
   var ledgerAdded = ensure("StockLedger", 2, expected.ledger.map(function (r) { return String(r[2]); }), expected.ledger, "StockLedger");
-  var ledgerByMovement = di3ReadRowsByColumnValues_("StockLedger", 0,
+  var ledgerByMovement = di3ReadRowsByColumnValues("StockLedger", 0,
     expected.ledger.map(function (r) { return String(r[0]); }));
   if (ledgerByMovement.length !== expected.ledger.length) {
     throw new Error("StockLedger: replacement movement_id collision or duplicate row detected.");
   }
   var detailAdded = ensure("StockMovementDetails", 0, expected.details.map(function (r) { return String(r[0]); }), expected.details, "StockMovementDetails");
   var lotAdded = ensure("StockLots", 2, expected.lots.map(function (r) { return String(r[2]); }), expected.lots, "StockLots");
-  var lotsById = di3ReadRowsByColumnValues_("StockLots", 0, expected.lots.map(function (r) { return String(r[0]); }));
+  var lotsById = di3ReadRowsByColumnValues("StockLots", 0, expected.lots.map(function (r) { return String(r[0]); }));
   if (lotsById.length !== expected.lots.length) {
     throw new Error("StockLots: replacement lot_id collision or duplicate row detected.");
   }
@@ -697,7 +697,7 @@ function di3EnsureSupplyCorrectionSourceRows_(operationId, payload) {
 
 function di3EnsureSupplyCorrectionRelationStage_(relations, operationId, targetEventType) {
   var ids = relations.map(function (relation) { return String(relation.relation_id); });
-  var matches = ids.length ? di3ReadRowsByColumnValues_("SupplyCorrectionEvents", 1, ids) : [];
+  var matches = ids.length ? di3ReadRowsByColumnValues("SupplyCorrectionEvents", 1, ids) : [];
   var latest = Object.create(null);
   matches.forEach(function (match) {
     var row = match.values, id = String(row[1]), seq = Number(row[5]);
@@ -729,7 +729,7 @@ function di3EnsureSupplyCorrectionRelationStage_(relations, operationId, targetE
   });
   if (missingPrepared.length) {
     di3AppendSupplyCorrectionRelationEvents_(missingPrepared, "PREPARED", operationId);
-    matches = ids.length ? di3ReadRowsByColumnValues_("SupplyCorrectionEvents", 1, ids) : [];
+    matches = ids.length ? di3ReadRowsByColumnValues("SupplyCorrectionEvents", 1, ids) : [];
     latest = Object.create(null);
     matches.forEach(function (match) {
       var row = match.values, id = String(row[1]), seq = Number(row[5]);
@@ -971,9 +971,9 @@ function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
     throw new Error("Source supply fingerprint не совпадает с immutable before snapshot.");
   }
   var movementIds = sourceLines.map(function (line) { return String(line.movement_id); });
-  var ledgerMatches = movementIds.length ? di3ReadRowsByColumnValues_("StockLedger", 0, movementIds) : [];
-  var detailMatches = movementIds.length ? di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds) : [];
-  var lotMatches = movementIds.length ? di3ReadRowsByColumnValues_("StockLots", 2, movementIds) : [];
+  var ledgerMatches = movementIds.length ? di3ReadRowsByColumnValues("StockLedger", 0, movementIds) : [];
+  var detailMatches = movementIds.length ? di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds) : [];
+  var lotMatches = movementIds.length ? di3ReadRowsByColumnValues("StockLots", 2, movementIds) : [];
   var allSupplyLedger = di3ReadRowsByColumnValue_("StockLedger", 5, String(payload.supply_id)).filter(function (match) {
     return String(match.values[1]) === String(payload.source_receipt_operation_id);
   });
@@ -1037,7 +1037,7 @@ function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
     }
   });
   if (!fifoReplayAlreadyStarted) {
-    var sourceAllocations = di3ReadRowsByColumnValues_("StockAllocations", 3,
+    var sourceAllocations = di3ReadRowsByColumnValues("StockAllocations", 3,
       sourceLines.map(function (line) { return String(line.lot_id); }));
     var allocationAudit = di3BuildSupplyCorrectionAllocationAudit_(sourceLines, sourceAllocations);
     if (allocationAudit.allocation_count !== Number(payload.source_fifo_allocation_count) ||
