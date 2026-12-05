@@ -173,7 +173,7 @@ function di3UpgradeSupplyPlanningDatesSchema_() {
       changed = true;
     }
   }
-  di3CompactSheet_(sheet, Math.max(1, sheet.getLastRow()), 19);
+  di3CompactSheet(sheet, Math.max(1, sheet.getLastRow()), 19);
   return { upgraded: changed, added_columns: changed ? expectedTail.filter(function (_, index) { return !actual[17 + index]; }) : [] };
 }
 
@@ -189,7 +189,7 @@ function di3EnsureCoreFoundationSchemas_(allowPlannedSchemaMigrations) {
     if (!sheet) {
       sheet = ss.insertSheet(name);
       created.push(name);
-      di3PrepareNewSheet_(sheet, 1, headers.length);
+      di3PrepareNewSheet(sheet, 1, headers.length);
     }
     if (sheet.getMaxColumns() < headers.length) {
       sheet.insertColumnsAfter(sheet.getMaxColumns(), headers.length - sheet.getMaxColumns());
@@ -202,12 +202,12 @@ function di3EnsureCoreFoundationSchemas_(allowPlannedSchemaMigrations) {
         throw new Error(name + ': нельзя установить заголовки — ниже уже есть данные.');
       }
       sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-      di3SetFrozenRowsSafely_(sheet, 1);
+      di3SetFrozenRowsSafely(sheet, 1);
       sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
       if (name === "V3_Orders" && headers.length === 30 && sheet.getMaxRows() > 1) {
         sheet.getRange(2, 30, sheet.getMaxRows() - 1, 1).setNumberFormat("dd.mm.yyyy");
       }
-      di3CompactSheet_(sheet, DI3_TABLE_MIN_ROWS[name] || 1, headers.length);
+      di3CompactSheet(sheet, DI3_TABLE_MIN_ROWS[name] || 1, headers.length);
       return;
     }
     // During the explicit setup/migration path only, permit the validated v3 order prefix
@@ -217,7 +217,7 @@ function di3EnsureCoreFoundationSchemas_(allowPlannedSchemaMigrations) {
         headers.slice(0, 29).every(function (header, index) { return actual[index] === header; }) &&
         actual[29] === "") {
       if (sheet.getMaxRows() > 1) sheet.getRange(2, 30, sheet.getMaxRows() - 1, 1).setNumberFormat("dd.mm.yyyy");
-      di3CompactSheet_(sheet, Math.max(DI3_TABLE_MIN_ROWS[name] || 1, sheet.getLastRow() || 0), 30);
+      di3CompactSheet(sheet, Math.max(DI3_TABLE_MIN_ROWS[name] || 1, sheet.getLastRow() || 0), 30);
       return;
     }
     for (var i = 0; i < headers.length; i++) {
@@ -234,7 +234,7 @@ function di3EnsureCoreFoundationSchemas_(allowPlannedSchemaMigrations) {
     if (name === "V3_Orders" && headers.length === 30 && sheet.getMaxRows() > 1) {
       sheet.getRange(2, 30, sheet.getMaxRows() - 1, 1).setNumberFormat("dd.mm.yyyy");
     }
-    di3CompactSheet_(sheet, Math.max(DI3_TABLE_MIN_ROWS[name] || 1, sheet.getLastRow() || 0), headers.length);
+    di3CompactSheet(sheet, Math.max(DI3_TABLE_MIN_ROWS[name] || 1, sheet.getLastRow() || 0), headers.length);
   });
   return created;
 }
@@ -498,7 +498,7 @@ function di3AppendTableRows_(sheetName, rows) {
   var sheet = di3GetSheetOrThrow(sheetName);
   var startRow = Math.max(sheet.getLastRow(), 1) + 1;
   var requiredLastRow = startRow + rows.length - 1;
-  di3EnsureSheetCapacity_(sheet, requiredLastRow, width);
+  di3EnsureSheetCapacity(sheet, requiredLastRow, width);
   if (sheetName === "Products") sheet.getRange(startRow, 5, rows.length, 1).setNumberFormat("@");
   sheet.getRange(startRow, 1, rows.length, width).setValues(rows);
   return rows.length;
