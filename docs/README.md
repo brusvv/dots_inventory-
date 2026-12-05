@@ -3,7 +3,7 @@
 Open the section that matches your task. Each major section has one navigation README; nested topic folders use descriptive document filenames indexed by the parent section.
 
 - [Project](01_project/README.md) — roadmap, current status and RC9 acceptance checklist.
-- [Architecture](02_architecture/README.md) — source module map, schema and structural design.
+- [Architecture](02_architecture/README.md) — source module map, schema, structural design and [modularization completion plan](02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
 - [Workstreams](03_workstreams/README.md) — supplies, FIFO, orders and sales, finance, and UX.
 - [Platform](04_platform/README.md) — GitHub updater, CI/CD, installation and runtime.
 - [Quality](05_quality/README.md) — test plans, audits, local runners and acceptance evidence.
