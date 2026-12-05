@@ -360,7 +360,7 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
     [di3ToCents_(context.supply.final_amount, "Старая итоговая сумма"), di3ToCents_(plan.final_amount, "Итоговая сумма")]
   ].some(function (pair) { return pair[0] !== pair[1]; });
   var receivedDateChanged = currentStatus === DI3_SUPPLY_STATUS.RECEIVED &&
-    di3ToMillis_(context.supply.received_at) !== (input.received_at ? input.received_at.getTime() : 0);
+    di3ToMillis(context.supply.received_at) !== (input.received_at ? input.received_at.getTime() : 0);
   var stockSensitiveChanges = linesChanged || financialChanged || receivedDateChanged;
   var stockImpact = currentStatus === DI3_SUPPLY_STATUS.RECEIVED && stockSensitiveChanges;
   if (currentStatus === DI3_SUPPLY_STATUS.RECEIVED && stockSensitiveChanges) {
