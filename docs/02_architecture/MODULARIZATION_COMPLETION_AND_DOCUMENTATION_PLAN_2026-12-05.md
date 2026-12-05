@@ -738,3 +738,27 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next candidates: preflight body detection (13), header normalization (10), form-request token helpers (9) and single-column read helpers (8 each). Keep preflight validation separate from row mutation.
+
+
+
+## S3i AST update — public preflight body-detection service (2026-12-05)
+
+**Verified source/test HEAD:** `807037349f2cc7f8a70537821bd4da6e93d58257`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3PreflightHasBodyValues(sheet, startColumn, width)` public SchemaRegistry facade.
+- [x] Replace all 13 cross-module calls across six production callers.
+- [x] Preserve width clamping, no-body/zero-width false result, raw value inspection and non-empty/non-null detection.
+- [x] Add Core Foundation delegation coverage for sheet, column, width and result.
+- [x] Verify AST has zero cross-module private calls to `di3PreflightHasBodyValues_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **919** cross-module private call edges, **182** helper targets, **44** caller modules and **228** file pairs. Cumulative reduction from baseline: **835** calls (1,754 → 919). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 56 | 12 | 17 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next candidates: header normalization (10), form-request token helpers (9), single-row reads (8) and column-value lookup (8). Keep read validation separate from write operations.
