@@ -8,7 +8,7 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 
 ## Modular source architecture — 2026-12-04
 
-- [x] Keep production source separate from QA and runtime probes: 67 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
+- [x] Keep production source separate from QA and runtime probes: 67 production modules in `src/apps_script/`, 18 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
 - [x] Extract FIFO replay primitives into `06_DI3_FifoReplayCore.gs`; route post-replay order projections through `06_DI3_FifoReplayHooks.gs`.
 - [x] Extract managed edit-trigger lifecycle into `25_DI3_TriggerLifecycle.gs`; move the FIFO-history compatibility trigger alias there.
 - [x] Extract pure minor-unit arithmetic and FIFO cost helpers into `30_DI3_MoneyMathCore.gs`; keep workbook readiness and schema upgrades in MoneyCore.
