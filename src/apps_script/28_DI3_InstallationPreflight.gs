@@ -106,7 +106,7 @@ function di3PreflightCoreSchemas_() {
         var legacyTailCurrent = legacyTail.join("|") === expectedLegacyTail.join("|");
         if (!legacyTailBlank && !legacyTailCurrent) {
           issues.push("V3_Orders: хвост колонок X:AC занят неизвестными заголовками; миграция небезопасна.");
-        } else if (legacyTailBlank && di3PreflightHasBodyValues_(sheet, previousOrderHeaders.length + 1, expectedLegacyTail.length)) {
+        } else if (legacyTailBlank && di3PreflightHasBodyValues(sheet, previousOrderHeaders.length + 1, expectedLegacyTail.length)) {
           issues.push("V3_Orders: новые поля X:AC содержат данные при пустых заголовках. Автоматическая миграция не будет их перезаписывать.");
         } else if (legacyTailBlank) {
           planned.push({ type: "UPGRADE_SCHEMA", sheet: name, add_columns: expectedLegacyTail });
@@ -118,7 +118,7 @@ function di3PreflightCoreSchemas_() {
         var payerHeader = actual[28] || "";
         if (payerHeader && payerHeader !== "commission_payer") {
           issues.push("V3_Orders: колонка AC занята неизвестным заголовком; добавление плательщика комиссии небезопасно.");
-        } else if (!payerHeader && di3PreflightHasBodyValues_(sheet, 29, 1)) {
+        } else if (!payerHeader && di3PreflightHasBodyValues(sheet, 29, 1)) {
           issues.push("V3_Orders: колонка AC содержит данные при пустом заголовке. Автоматическая миграция остановлена.");
         } else if (!payerHeader) {
           planned.push({ type: "UPGRADE_SCHEMA", sheet: name, add_columns: ["commission_payer"] });
@@ -129,7 +129,7 @@ function di3PreflightCoreSchemas_() {
           issues.push("V3_Orders: business_date в AD обнаружен до подтверждённого commission_payer в AC; структура неоднозначна.");
         } else if (businessDateHeader && businessDateHeader !== "business_date") {
           issues.push("V3_Orders: колонка AD занята неизвестным заголовком; миграция business_date небезопасна.");
-        } else if (!businessDateHeader && di3PreflightHasBodyValues_(sheet, 30, 1)) {
+        } else if (!businessDateHeader && di3PreflightHasBodyValues(sheet, 30, 1)) {
           issues.push("V3_Orders: колонка AD содержит данные при пустом заголовке. Миграция остановлена без перезаписи.");
         } else if (!businessDateHeader) {
           planned.push({ type: "UPGRADE_SCHEMA", sheet: name, add_columns: ["business_date"] });
@@ -151,7 +151,7 @@ function di3PreflightCoreSchemas_() {
             return;
           }
           if (!supplyTail[supplyTailIndex]) {
-            if (di3PreflightHasBodyValues_(sheet, 18 + supplyTailIndex, 1)) {
+            if (di3PreflightHasBodyValues(sheet, 18 + supplyTailIndex, 1)) {
               issues.push("V3_Supplies: колонка " + (18 + supplyTailIndex) + " содержит данные при пустом заголовке. Миграция остановлена без перезаписи.");
               return;
             }
@@ -177,10 +177,10 @@ function di3PreflightCoreSchemas_() {
       var hasRemaining = actual[13] === "remaining_quantity";
       var hasMoney = actual[14] === "total_cost_minor";
       if (lotsPrefix13 && (hasRemaining || !actual[13])) {
-        if (!hasRemaining && di3PreflightHasBodyValues_(sheet, 14, 1)) {
+        if (!hasRemaining && di3PreflightHasBodyValues(sheet, 14, 1)) {
           issues.push("StockLots: колонка N содержит данные при пустом заголовке remaining_quantity. Миграция остановлена.");
         } else if (hasMoney || !actual[14]) {
-          if (!hasMoney && di3PreflightHasBodyValues_(sheet, 15, 1)) {
+          if (!hasMoney && di3PreflightHasBodyValues(sheet, 15, 1)) {
             issues.push("StockLots: колонка O содержит данные при пустом заголовке total_cost_minor. Миграция остановлена.");
           } else {
             var addLots = [];
@@ -201,7 +201,7 @@ function di3PreflightCoreSchemas_() {
     if (name === "StockAllocations") {
       var allocationPrefix13 = expected.slice(0, 13).every(function (header, index) { return actual[index] === header; });
       if (allocationPrefix13 && (!actual[13] || actual[13] === "allocated_cost_minor")) {
-        if (!actual[13] && di3PreflightHasBodyValues_(sheet, 14, 1)) {
+        if (!actual[13] && di3PreflightHasBodyValues(sheet, 14, 1)) {
           issues.push("StockAllocations: колонка N содержит данные при пустом заголовке allocated_cost_minor. Миграция остановлена.");
         } else if (!actual[13]) {
           planned.push({ type: "UPGRADE_SCHEMA", sheet: name, add_columns: ["allocated_cost_minor"] });
