@@ -20,7 +20,7 @@ var DI3_ORDER_REGISTER_LEGACY_HEADERS = [
 ];
 
 function di3SetupDeliveryMethodsSheet() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName("V3_DeliveryMethods");
   if (!sheet) { sheet = ss.insertSheet("V3_DeliveryMethods"); di3PrepareNewSheet_(sheet, 11, 6); }
   var headers = DI3_TABLE_SCHEMAS.V3_DeliveryMethods;
@@ -55,7 +55,7 @@ function di3GetOrderProductOptionIndex_(options) {
 }
 
 function di3RefreshOrderFormValidations() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_ORDER_FORM_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_ORDER_FORM_SHEET);
   if (!sheet) throw new Error("Сначала запусти di3SetupOrderWorkspace().");
   var products = di3GetOrderProductOptionIndex_();
   if (products.options.length) {
@@ -88,7 +88,7 @@ function di3RefreshOrderFormValidations() {
 
 function di3SetupOrderForm() {
   di3EnsureCoreFoundationSchemas_();
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_ORDER_FORM_SHEET);
   var created = false;
   if (!sheet) { sheet = ss.insertSheet(DI3_ORDER_FORM_SHEET); di3PrepareNewSheet_(sheet, DI3_ORDER_FORM.firstLine + DI3_ORDER_FORM.lineCount - 1, 7); created = true; }
@@ -348,20 +348,20 @@ function di3SaveOrderForm() {
   var result = di3CreateOrder(command);
   if (!result || ["CREATED", "ALREADY_CREATED"].indexOf(String(result.status)) === -1) {
     if (result && result.status === "RETRY_DEFERRED") {
-      di3GetSpreadsheet_().toast("Создание заказа временно отложено. Форма сохранена; повтори позже или запусти восстановление операций.", "Заказ ожидает повтора", 8);
+      di3GetSpreadsheet().toast("Создание заказа временно отложено. Форма сохранена; повтори позже или запусти восстановление операций.", "Заказ ожидает повтора", 8);
     }
     return result;
   }
   if (typeof di3RefreshOrderRegister === "function") di3RefreshOrderRegister(null, { refreshFifoSnapshots: false });
   di3NewOrderForm({ skipUnsavedConfirmation: true });
-  di3GetSpreadsheet_().toast("Заказ " + result.order_number + " создан. Остатки пока не изменились.", "Заказ создан", 7);
+  di3GetSpreadsheet().toast("Заказ " + result.order_number + " создан. Остатки пока не изменились.", "Заказ создан", 7);
   return result;
 }
 
 
 
 function di3SetupOrderRegister() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_ORDER_REGISTER_SHEET);
   var created = false;
   var preservedDateTimes = {};
@@ -428,7 +428,7 @@ function di3SetupOrderRegister() {
 
 function di3RefreshOrderRegister(preservedDateTimesOverride, options) {
   options = options || {};
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_ORDER_REGISTER_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_ORDER_REGISTER_SHEET);
   if (!sheet) return { refreshed: false, reason: "SHEET_MISSING" };
   if (options.refreshFifoSnapshots !== false) di3RefreshAllOrderFifoSnapshots_();
   var oldRows = sheet.getLastRow() >= 4 ? sheet.getRange(4, 1, sheet.getLastRow() - 3, 19).getValues() : [];
@@ -485,7 +485,7 @@ function di3SetupOrderWorkspace() {
 }
 
 function di3GetSelectedOrderRegisterRow_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_ORDER_REGISTER_SHEET);
   var activeSheet = ss.getActiveSheet ? ss.getActiveSheet() : null;
   var activeRange = ss.getActiveRange ? ss.getActiveRange() : null;
@@ -563,7 +563,7 @@ function di3TransitionSelectedOrder_(status) {
     if (currentRow) sheet.getRange(currentRow, 16, 1, 2).clearContent();
     if (typeof di3RefreshWarehouseViewsAfterCommit_ === "function") di3RefreshWarehouseViewsAfterCommit_("Заказ " + selected.order_number);
   }
-  di3GetSpreadsheet_().toast("Заказ " + selected.order_number + ": " + (result.new_status || status), "Статус заказа", 6);
+  di3GetSpreadsheet().toast("Заказ " + selected.order_number + ": " + (result.new_status || status), "Статус заказа", 6);
   return result;
 }
 function di3DispatchSelectedOrder() { return di3TransitionSelectedOrder_(DI3_ORDER_STATUS.IN_TRANSIT); }
@@ -576,7 +576,7 @@ function di3CancelSelectedOrder() { return di3TransitionSelectedOrder_(DI3_ORDER
 /** Dedicated, explicit workflow for recording a sale that was already dispatched and completed. */
 function di3SetupHistoricalSaleForm() {
   di3EnsureCoreFoundationSchemas_();
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var name = "Историческая продажа";
   var sheet = ss.getSheetByName(name);
   var created = false;
