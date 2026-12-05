@@ -571,7 +571,7 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
 }
 
 function di3CreateOrder(command) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureCoreFoundationSchemas_();
     command = command || {};
     if (command.historical_mode === true && command.__historical_sale_authorized !== true) {
