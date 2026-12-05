@@ -404,13 +404,13 @@ function di3HasProductFormUserData_(sheet) {
 
 function di3HasUnsavedProductFormChanges_(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_PRODUCT_FORM_SHEET);
-  var baseline = di3DocumentProperties_().getProperty(DI3_PRODUCT_FORM_STATE_KEYS.baseline);
+  var baseline = di3DocumentProperties().getProperty(DI3_PRODUCT_FORM_STATE_KEYS.baseline);
   return baseline ? di3GetProductFormStateHash_(sheet) !== baseline : di3HasProductFormUserData_(sheet);
 }
 
 function di3SetProductFormStateBaseline_(sheet, productId) {
   sheet = sheet || di3GetSheetOrThrow(DI3_PRODUCT_FORM_SHEET);
-  var properties = di3DocumentProperties_();
+  var properties = di3DocumentProperties();
   var selected = String(sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).getValue() || "");
   properties.setProperty(DI3_PRODUCT_FORM_STATE_KEYS.baseline, di3GetProductFormStateHash_(sheet));
   properties.setProperty(DI3_PRODUCT_FORM_STATE_KEYS.selected, selected);
@@ -430,7 +430,7 @@ function di3LoadSelectedProductToForm(options) {
   options = options || {};
   var sheet = di3GetSpreadsheet().getSheetByName(DI3_PRODUCT_FORM_SHEET);
   if (!sheet) throw new Error('Лист «Карточка продукта» не найден.');
-  var properties = di3DocumentProperties_();
+  var properties = di3DocumentProperties();
   var pending = String(properties.getProperty(DI3_PRODUCT_FORM_STATE_KEYS.pending) || "");
   var selected = String(options.requestedOption || pending || sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).getValue() || "");
   if (!selected) return { loaded: false };
@@ -493,7 +493,7 @@ function di3SaveProductForm() {
     if (!di3NormalizeText_(command.brand)) throw new Error('Заполни обязательное поле «Бренд».');
     var products = di3ListAllProductsForWarehouse_();
     var codeMap = di3GetProductPublicCodeMap_();
-    var properties = di3DocumentProperties_();
+    var properties = di3DocumentProperties();
     var trackedOption = String(properties.getProperty(DI3_PRODUCT_FORM_STATE_KEYS.selected) || "");
     var trackedProductId = String(properties.getProperty(DI3_PRODUCT_FORM_STATE_KEYS.selectedProductId) || "");
     var selected = trackedProductId && selectedValue === trackedOption
@@ -554,7 +554,7 @@ function di3ProductCatalogOnEdit(e) {
   if (!e || !e.range || !e.range.getSheet) return;
   var sheet = e.range.getSheet();
   if (sheet.getName() !== DI3_PRODUCT_FORM_SHEET || e.range.getA1Notation() !== DI3_PRODUCTS_UI_CELLS.selected) return;
-  var properties = di3DocumentProperties_();
+  var properties = di3DocumentProperties();
   var attempted = String(typeof e.value === "undefined" ? sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).getValue() || "" : e.value || "").trim();
   var previous = typeof e.oldValue !== "undefined"
     ? String(e.oldValue || "")
