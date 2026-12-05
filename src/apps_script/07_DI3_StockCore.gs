@@ -26,7 +26,7 @@ var DI3_STOCK_REASON_LABELS = Object.freeze({
 
 function di3EnsureStockCoreSchemas_() {
   // Uses additive standalone schemas and performs a one-time bootstrap of the active FIFO state.
-  var created = di3EnsureCoreFoundationSchemas_();
+  var created = di3EnsureCoreFoundationSchemas();
   if (typeof di3EnsureMoneyMinorUnitsState_ === "function") di3EnsureMoneyMinorUnitsState_();
   di3EnsureProductPublicCodes_();
   if (typeof di3EnsureIncrementalFifoReady_ === "function") di3EnsureIncrementalFifoReady_();
