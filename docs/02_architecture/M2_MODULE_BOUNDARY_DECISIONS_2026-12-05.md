@@ -446,3 +446,13 @@ AST after migration: 1,019 private cross-module call edges / 188 targets / 44 ca
 SchemaRegistry owns application metadata access. Cross-module consumers now use `di3GetAppMetaValue(key)` and `di3SetAppMetaValue(key, value)`, which delegate to the unchanged private helpers. The getter retains missing-key `null`; the setter retains update-or-append, timestamp and row-number return behavior. Same-module private composition and test monkey-patches remain intact. All 39 calls across eight production callers were migrated.
 
 AST after migration: 980 private cross-module call edges / 186 targets / 44 callers / 239 pairs. SchemaRegistry has 117 calls / 16 helpers / 28 callers; RuntimeServices remains at zero. Core schema ensure is the next separate contract (20 calls / 13 callers).
+
+
+
+## S3f boundary decision — core-schema initialization (2026-12-05)
+
+**Verified source/test HEAD:** `98749feb72dcbe7f9d0a702bbe23d448c3ec64a0`. All three CI workflow families PASS.
+
+SchemaRegistry owns core-schema validation and initialization. Cross-module consumers now use `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)`, which delegates to the unchanged private implementation. Only explicit `true` permits the planned setup/migration path; omitted/false preserves ordinary initialization without silently migrating existing workbooks. All 20 calls across 13 production callers were migrated and Core Foundation tests verify argument forwarding.
+
+AST after migration: 960 private cross-module call edges / 185 targets / 44 callers / 233 pairs. SchemaRegistry has 97 calls / 15 helpers / 22 callers; RuntimeServices remains at zero. Remaining lower-fan-out helpers should be migrated as separate read/write contracts.
