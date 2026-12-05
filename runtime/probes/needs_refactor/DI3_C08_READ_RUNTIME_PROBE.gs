@@ -50,7 +50,7 @@ function di3TmpC08ReadRuntimeProbe(options) {
 
   if (typeof DI3_TABLE_SCHEMAS === "undefined" ||
       typeof di3ReadRowsByColumnValue_ !== "function" ||
-      typeof di3ReadRowsByColumnValues_ !== "function" ||
+      typeof di3ReadRowsByColumnValues !== "function" ||
       typeof di3ReadRowsByColumnValuesViaTextFinder_ !== "function") {
     report.status = "BLOCKED";
     report.errors.push("Не найдены актуальные схемы/репозитории RC8. Установи согласованный набор production-модулей.");
