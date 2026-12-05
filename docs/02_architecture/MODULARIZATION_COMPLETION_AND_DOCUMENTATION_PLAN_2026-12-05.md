@@ -533,3 +533,28 @@ Fresh AST totals: **1,266** cross-module private call edges, **192** helper targ
 | RuntimeServices | **0** | **0** | **0** |
 
 **B2 RuntimeServices boundary is closed** for the current AST inventory. The next major bounded area is B1 SchemaRegistry (403 calls / 22 helpers / 34 callers); begin with the highest-fan-out read helper and inspect schema/read contracts before choosing public API shapes. Live Apps Script runtime acceptance remains separate.
+
+
+
+## S3a AST update — public SchemaRegistry table-read service (2026-12-05)
+
+**Verified source/test HEAD:** `2fe4e6d694ea5069278316b02ae562a25702d5e3`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3ReadTableValues(sheetName)` as the public SchemaRegistry facade.
+- [x] Replace all 87 cross-module calls across 21 production callers.
+- [x] Keep SchemaRegistry's internal fallback call and other same-module calls on the private implementation.
+- [x] Preserve private-helper monkey-patches in focused tests; add Core Foundation facade delegation coverage.
+- [x] Move three runtime probes to the public table-read API.
+- [x] Verify AST has zero cross-module private calls to `di3ReadTableValues_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **1,179** cross-module private call edges, **191** helper targets, **44** caller modules and **244** file pairs. Cumulative reduction from baseline: **575** calls (1,754 → 1,179). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 316 | 21 | 33 |
+| RuntimeServices | 0 | 0 | 0 |
+
+**Next bounded candidate:** `di3ReadRowsByColumnValues_` (70 cross-module calls). Inspect its multi-key matching, row-number preservation, empty-input and fallback behavior before exposing the facade. Do not combine with append/update operations.
