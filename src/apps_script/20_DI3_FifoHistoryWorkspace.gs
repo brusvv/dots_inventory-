@@ -3,7 +3,7 @@ var DI3_FIFO_HISTORY_SHEET = "История FIFO";
 
 function di3SetupFifoHistorySheet() {
   di3EnsureCoreFoundationSchemas_();
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_FIFO_HISTORY_SHEET);
   var created = false;
   if (!sheet) { sheet = ss.insertSheet(DI3_FIFO_HISTORY_SHEET); di3PrepareNewSheet_(sheet, 6, 7); created = true; }
@@ -45,7 +45,7 @@ function di3SetupFifoHistorySheet() {
 }
 
 function di3RefreshFifoHistoryProductOptions() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_FIFO_HISTORY_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_FIFO_HISTORY_SHEET);
   if (!sheet) throw new Error("Сначала создай лист «История FIFO».");
   var products = di3ListAllProductsForWarehouse_();
   var codes = di3GetProductPublicCodeMap_();
@@ -58,7 +58,7 @@ function di3RefreshFifoHistoryProductOptions() {
 }
 
 function di3RefreshFifoHistorySheet() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_FIFO_HISTORY_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_FIFO_HISTORY_SHEET);
   if (!sheet) throw new Error("Сначала запусти di3SetupFifoHistorySheet().");
   var selected = String(sheet.getRange("B3").getValue() || "");
   var days = Number(sheet.getRange("D3").getValue() || 30);
