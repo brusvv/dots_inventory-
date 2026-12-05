@@ -713,3 +713,28 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next candidates include contiguous row updates (13), preflight body detection (13), header normalization (10) and form-request token helpers (9). Keep mutation, validation and token lifecycle contracts distinct.
+
+
+
+## S3h AST update — public contiguous row-update service (2026-12-05)
+
+**Verified source/test HEAD:** `8131f50390085062d36003e8c8b215455f6a3186`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3ApplyContiguousRowUpdates(sheetName, updates)` public SchemaRegistry facade.
+- [x] Replace all 13 cross-module calls across eight production callers.
+- [x] Preserve empty-input behavior, schema-width validation, sorted updates, contiguous grouping, per-group batch writes, Products code text formatting and return count.
+- [x] Add Core Foundation facade delegation coverage.
+- [x] Update Catalog UX and Supply Full Edit static source assertions to the public API.
+- [x] Verify AST has zero cross-module private calls to `di3ApplyContiguousRowUpdates_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **932** cross-module private call edges, **183** helper targets, **44** caller modules and **228** file pairs. Cumulative reduction from baseline: **822** calls (1,754 → 932). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 69 | 13 | 17 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next candidates: preflight body detection (13), header normalization (10), form-request token helpers (9) and single-column read helpers (8 each). Keep preflight validation separate from row mutation.
