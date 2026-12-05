@@ -9,7 +9,7 @@ function di3RecordApplicationVersion_() {
   }
   var now = new Date();
   if (index >= 0) {
-    var sheet = di3GetSheetOrThrow_("_AppMeta");
+    var sheet = di3GetSheetOrThrow("_AppMeta");
     sheet.getRange(index + 2, 2, 1, 2).setValues([[DI3_APPLICATION_VERSION, now]]);
     return { key: "application_version", value: DI3_APPLICATION_VERSION, updated: true };
   }
