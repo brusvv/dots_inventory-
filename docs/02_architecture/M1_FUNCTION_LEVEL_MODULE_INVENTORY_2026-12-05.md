@@ -475,3 +475,68 @@ Mutable global-state evidence:
 These writes appear intentional, but the lock counter and hook registries should be explicitly documented as the only permitted shared mutable state classes. Add a static regression check for any new global binding write or registry mutation.
 
 The 79 member calls on global objects require a service-access inventory (Apps Script APIs vs built-ins vs project-owned globals) before strict layer rules can be enforced. The current AST confirms the count, not the architectural legitimacy of every call.
+
+
+## 16. Top-level public-function candidates (declarations without trailing underscore)
+
+The following list was extracted from the exact current 67 source blobs by selecting top-level `function name(...)` declarations whose names do not end in `_`. Under the current naming standard, these are **public global candidates**. This is not yet a final approved API contract: each item still needs classification as a stable cross-module facade, a menu/trigger entrypoint, an HtmlService RPC, an updater interface or an accidentally public helper.
+
+| Module | Top-level public candidates |
+|---|---|
+| `00_DI3_AppConfig.gs` | `di3GetConfiguredTimeZone`, `di3GetScriptTimeZone` |
+| `github_updater/00_DI3_GitHubStartup.gs` | `di3GitHubStartup` |
+| `00_DI3_SchemaRegistry.gs` | `di3GetSpreadsheet` |
+| `00_DI3_TimeZoneDiagnostics.gs` | `di3ShowTimeZoneConfiguration` |
+| `02_DI3_ProductsRepository.gs` | `di3RepairDateCoercedProductDiameters` |
+| `03_DI3_PackVariants.gs` | `di3GetOrCreatePackVariant` |
+| `04_DI3_Setup.gs` | `setupDotsInventoryV3`, `di3SetupV3CatalogAndWarehouseWorkspaces` |
+| `07_DI3_StockCore.gs` | `di3CreateProduct`, `di3GetProductFifoValuation`, `di3GetMovementFifoCost`, `di3GetMovementFinancialResult`, `di3GetInventoryValuationSummary`, `di3SuggestProductPricing`, `di3GetWarehouseDashboardData`, `di3GetProductFifoValuationHistory`, `di3PostManualStockMovement`, `di3RecoverPendingStockOperations` |
+| `08_DI3_WarehouseManager.gs` | `di3RefreshWarehouseManagerValidations`, `di3WarehouseManagerOnEdit`, `di3WarehouseManagerOnOpen`, `di3ShowWarehouseSummary`, `di3SetupWarehouseManager`, `di3SubmitWarehouseManagerForm`, `di3CreateProductFromWarehouseManager`, `di3SetupWarehouseManagement`, `di3OpenWarehouseManagement`, `di3SubmitWarehouseManagementForm`, `di3RefreshWarehouseManagementValidations` |
+| `10_DI3_ProductCatalog.gs` | `di3SetupProductsSheet`, `di3SetupProductFormSheet`, `di3RefreshProductFormValidations`, `di3OpenProductsSheet`, `di3OpenProductForm`, `di3NewProductForm`, `di3RefreshProductsSheet`, `di3LoadSelectedProductToForm`, `di3SaveProductForm`, `di3ProductCatalogOnEdit` |
+| `10_DI3_ProductCatalogEntrypoints.gs` | `di3SaveNewProductForm` |
+| `11_DI3_SupplyDomain.gs` | `di3SaveSupplyDraft`, `di3UpdateSupplyDraft`, `di3GetSupplyDraftSummary`, `di3PreviewSupplyForm`, `di3RefreshSupplyFormValidations`, `di3DiagnoseSupplyStageInputState`, `di3SetupSupplyForm`, `di3NewSupplyForm`, `di3PreviewSupplyDraft`, `di3LoadSelectedSupplyDraft`, `di3SupplyOnOpen`, `di3SetupCatalogAndSupply` |
+| `12_DI3_SupplyReceiving.gs` | `di3ApplyNextSupplyStageFromForm`, `di3AdvanceSupplyStatus`, `di3ReceiveSupply`, `di3SendSelectedSupply`, `di3MarkSelectedSupplyAwaiting`, `di3ReceiveSelectedSupply`, `di3CancelSelectedSupply`, `di3SetupSupplyRegisterSheet`, `di3RefreshSupplyRegister` |
+| `13_DI3_SupplyFormEvents.gs` | `di3SupplyFormOnEdit` |
+| `14_DI3_SupplyFormLifecycle.gs` | `di3EndFullSupplyEditMode`, `di3CancelFullSupplyEditMode` |
+| `15_DI3_OrderDomain.gs` | `di3CreateOrder` |
+| `16_DI3_OrderWorkflow.gs` | `di3CreateHistoricalSale`, `di3AdvanceOrderStatus`, `di3GetOrderFinancialSummary` |
+| `17_DI3_OrderWorkspace.gs` | `di3SetupDeliveryMethodsSheet`, `di3RefreshOrderFormValidations`, `di3SetupOrderForm`, `di3PreviewOrderForm`, `di3NewOrderForm`, `di3SaveOrderForm`, `di3SetupOrderRegister`, `di3RefreshOrderRegister`, `di3SetupOrderWorkspace`, `di3DispatchSelectedOrder`, `di3CompleteSelectedOrder`, `di3MarkSelectedOrderReturning`, `di3ReturnSelectedOrder`, `di3CancelSelectedOrder`, `di3SetupHistoricalSaleForm`, `di3RefreshHistoricalSaleFormValidations`, `di3PreviewHistoricalSaleForm`, `di3SaveHistoricalSaleForm` |
+| `19_DI3_WarehouseViews.gs` | `di3SetupWarehouseDashboard`, `di3DiagnoseWarehouseDashboardChart`, `di3LogWarehouseDashboardChartDiagnostics`, `di3RefreshWarehouseDashboard`, `di3SetupStockJournalSheet`, `di3RefreshStockJournalFilters`, `di3RefreshStockJournal`, `di3ClearStockJournalFilters`, `di3WarehouseViewsOnEdit`, `di3RefreshWarehouseViews`, `di3OpenWarehouseDashboard`, `di3OpenStockJournal`, `di3OpenFifoHistorySheet` |
+| `20_DI3_FifoHistoryWorkspace.gs` | `di3SetupFifoHistorySheet`, `di3RefreshFifoHistoryProductOptions`, `di3RefreshFifoHistorySheet` |
+| `21_DI3_ReleaseDiagnostics.gs` | `di3RunInstallationDiagnostics`, `di3LogSheetGridReport` |
+| `22_DI3_MenuAndFilterUtils.gs` | `di3OpenSupplyRegister`, `di3OpenOrderRegister`, `di3OpenHistoricalSaleForm` |
+| `23_DI3_PeriodGuard.gs` | `di3CloseAccountingPeriod`, `di3ReopenAccountingPeriod`, `di3GetPeriodGuardStatus`, `di3ShowPeriodGuardStatus`, `di3PromptCloseAccountingPeriod`, `di3PromptReopenAccountingPeriod` |
+| `24_DI3_IncrementalFifo.gs` | `di3ResolveQuarantinedFifoReplay`, `di3PromptResolveQuarantinedFifoReplay`, `di3RunFifoIntegrityCheck` |
+| `24_DI3_FifoRebuildWorkspace.gs` | `di3RunFullFifoRebuild` |
+| `26_DI3_EventDispatcher.gs` | `di3UnifiedOnEdit` |
+| `27_DI3_OperationExecutor.gs` | `di3RequeueQuarantinedOperation`, `di3PromptRequeueQuarantinedOperation`, `di3ShowOperationRecoveryReport` |
+| `27_DI3_OperationRecoveryCoordinator.gs` | `di3RecoverAllPendingOperations` |
+| `28_DI3_InstallationPreflight.gs` | `di3DryRunInstallation`, `di3RunInstallationDryRun` |
+| `29_DI3_SettingsRepository.gs` | `di3RefreshSettingsWorkspace`, `di3SetupSettingsWorkspace`, `di3SettingsOnEdit`, `di3OpenSettingsWorkspace` |
+| `30_DI3_MoneyMigration.gs` | `di3RunMoneyMinorUnitsMigration` |
+| `31_DI3_FinanceDashboard.gs` | `di3GetFinanceDashboardData`, `di3SetupFinanceDashboard`, `di3RefreshFinanceDashboardProductOptions`, `di3RefreshFinanceDashboard`, `di3OpenFinanceDashboard` |
+| `32_DI3_BackupRestore.gs` | `di3CreateSpreadsheetBackup`, `di3CreateSpreadsheetBackupFromMenu`, `di3PruneSpreadsheetBackupsFromMenu`, `di3ShowSpreadsheetBackups`, `di3OpenSpreadsheetBackupFolder`, `di3RestoreSpreadsheetBackup`, `di3RepairInstallableTriggersAfterRestore`, `di3GetSpreadsheetBackupsForRestoreDialog`, `di3RestoreSpreadsheetBackupFromDialog`, `di3PromptRestoreSpreadsheetBackup`, `di3GetBackupFolder` |
+| `33_DI3_SchemaVersioning.gs` | `di3GetSchemaVersion` |
+| `34_DI3_HistoricalSupply.gs` | `di3StartHistoricalSupplyEntry`, `di3CommitHistoricalSupplyEntry`, `di3DiagnoseHistoricalSupplyMode` |
+| `36_DI3_SupplyFullEdit.gs` | `di3AuditSupplyForFullEdit`, `di3EnableFullSupplyEditMode`, `di3PreviewFullSupplyEdit`, `di3RecalculateSupplyNumberInFullEdit`, `di3SaveFullSupplyEdit`, `di3DiagnoseFullSupplyEditMode` |
+| `github_updater/43_DI3_GitHubApiClient.gs` | `di3NormalizeAppsScriptApiFileName`, `di3FetchGitHubRawBatch`, `di3FetchGitHubJson`, `di3GetGitHubSha256Hex`, `di3ValidateGitHubReleaseManifest`, `di3CompareUpdaterVersions`, `di3GetGitHubDeploymentConfig`, `di3IsSafeGitHubSourcePath`, `di3EncodeGitHubSourcePath`, `di3ValidateGitHubBranchName`, `di3FetchGitHubAsset` |
+| `github_updater/43_DI3_GitHubDeploymentManager.gs` | `di3CheckGitHubRelease`, `di3GetGitHubInstallCompatibilityReport`, `di3GetLatestGitHubReleaseManifest`, `di3GetAppsScriptProjectContent` |
+| `github_updater/43_DI3_GitHubBranchSelector.gs` | `di3SelectGitHubSourceBranch`, `di3ClearGitHubSourceBranchSelection`, `di3GetSelectedGitHubBranchSelection`, `di3GetSelectedGitHubBranch`, `di3AssertGitHubBranchHeadUnchanged`, `di3GetGitHubSourceLabel`, `di3GetGitHubBranchMetadata`, `di3GetGitHubBranchManifest`, `di3BuildGitHubBranchTreeDiff` |
+| `github_updater/43_DI3_GitHubSourceBackup.gs` | `di3VerifyAppsScriptSourceBackupEnvelope`, `di3CreateAppsScriptSourceBackup`, `di3MarkSourceBackupInstallSucceeded`, `di3PruneSuccessfulInstallSourceBackups`, `di3ShowSourceBackupManagement`, `di3CreateAppsScriptSourceBackupFromMenu` |
+| `github_updater/43_DI3_GitHubSourceFingerprint.gs` | `di3AppsScriptFilesFingerprint` |
+| `github_updater/44_DI3_GitHubInstallPreview.gs` | `di3PrepareGitHubInstallPreview`, `di3PrepareGitHubInstallPreviewFromMenu` |
+| `github_updater/45_DI3_GitHubConfirmedInstaller.gs` | `di3ReadAndVerifyInstallBackup`, `di3AssertAppsScriptContentMatches`, `di3UpdateAppsScriptProjectContent`, `di3InstallLatestGitHubReleaseWithConfirmation`, `di3InstallLatestGitHubReleaseFromMenu` |
+| `github_updater/46_DI3_GitHubCodeRollback.gs` | `di3RollbackAppsScriptCodeWithConfirmation`, `di3RollbackAppsScriptCodeFromMenu` |
+| `github_updater/47_DI3_GitHubTokenSettings.gs` | `di3SetGitHubTokenFromMenu`, `di3ShowGitHubTokenStatusFromMenu`, `di3CheckGitHubTokenAccessFromMenu`, `di3DeleteGitHubTokenFromMenu` |
+| `github_updater/48_DI3_GitHubDiagnostics.gs` | `di3CheckAppsScriptApiAccessFromMenu` |
+| `48_DI3_SupplyCorrection.gs` | `di3AuditSupplyCorrectionSource` |
+| `58_DI3_SupplyCorrectionOperation.gs` | `di3PreviewSupplyCorrection`, `di3CorrectReceivedSupply` |
+
+Modules without a top-level public declaration in this extraction (their current top-level functions are all underscore-suffixed or their contents are constants) are: `00_DI3_DateCore.gs`, `00_DI3_DateTimeCore.gs`, `00_DI3_RuntimeServices.gs`, `00_DI3_CryptoServices.gs`, `00_DI3_SchemaDefinitions.gs`, `00_DI3_OperationState.gs`, `01_DI3_ProductIdentity.gs`, `02_DI3_SupplyRepository.gs`, `06_DI3_FifoReplayCore.gs`, `06_DI3_FifoReplayHooks.gs`, `15_DI3_OrderWorkspaceHooks.gs`, `25_DI3_TriggerLifecycle.gs`, `30_DI3_MoneyMathCore.gs`, `30_DI3_MoneyCore.gs`, `50_DI3_SupplyCorrectionRelations.gs`, `52_DI3_SupplyCorrectionFifoPreview.gs`, `54_DI3_SupplyCorrectionFifoIntegration.gs`, `56_DI3_SupplyCorrectionExecutionCore.gs` and `59_DI3_SupplyCorrectionPackVariantProjection.gs`.
+
+The 90 AST callback references resolve to global symbols, but this candidate list still needs a three-way classification:
+1. stable module API used by another module;
+2. external entrypoint (menu, trigger, public Apps Script/editor invocation, HTML RPC);
+3. accidentally public helper that should become underscore-private or move behind a smaller facade.
+
+Do not bulk-rename public candidates to underscore or rename entrypoints. First map callers and menu/trigger/RPC strings, then freeze a compatibility table for each bounded migration slice.
