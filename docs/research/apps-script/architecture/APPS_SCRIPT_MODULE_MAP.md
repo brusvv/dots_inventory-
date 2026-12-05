@@ -332,3 +332,9 @@ The final inventoried RuntimeServices helper, DocumentProperties, now has a publ
 ## SchemaRegistry API migration checkpoint — table reads (2026-12-05)
 
 SchemaRegistry now exposes `di3ReadTableValues(sheetName)` as its public cross-module table-read API. Eighty-seven callers across 21 production modules were migrated; the private implementation and same-module fallback use remain unchanged. Core Foundation tests cover delegation, and three runtime probes use the public facade. Latest AST (HEAD `2fe4e6d694ea5069278316b02ae562a25702d5e3`) reports 1,179 cross-module private calls / 191 targets / 44 callers / 244 pairs. SchemaRegistry has 316 remaining calls; RuntimeServices remains at zero.
+
+
+
+## SchemaRegistry multi-key read API checkpoint — 2026-12-05
+
+SchemaRegistry now exposes `di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values)` for cross-module multi-key reads. Seventy calls across 14 production modules were migrated; the private implementation retains matching, validation, grouped reads and row-number semantics. Focused test monkey-patches remain on the private helper, and the C08 runtime probe checks the public API. Latest AST (HEAD `2fdb6af4fe768a9e0a0d28a9226b627fea182424`) reports 1,109 cross-module private calls / 190 targets / 44 callers / 243 pairs. SchemaRegistry has 246 remaining calls; RuntimeServices remains at zero.
