@@ -178,7 +178,7 @@ function di3RegisterPreparedOperation_(spec) {
   // is currently one JSON string per cell (Google Sheets limit: 50,000 chars).
   var payloadJson = di3SerializeOperationPayloadForStorage_(spec.payload);
   if (typeof di3AssertMoneyMinorUnitsReady_ === "function") di3AssertMoneyMinorUnitsReady_();
-  var operationId = di3MakeUuid_();
+  var operationId = di3MakeUuid();
   var startedAt = new Date();
   var actor = "";
   try { actor = di3GetActorEmail_(); } catch (ignoreActor) {}
@@ -351,7 +351,7 @@ function di3StartOperationAttempt_(operationRecord) {
   var maxAttempt = attempts.reduce(function (max, item) {
     return Math.max(max, Number(item.values[2]) || 0);
   }, 0);
-  var attemptId = di3MakeUuid_();
+  var attemptId = di3MakeUuid();
   var startedAt = new Date();
   var currentStatus = String(operationRecord.values[5] || "");
   var executionMode = maxAttempt === 0 ? "INITIAL" : "RECOVERY";
@@ -854,7 +854,7 @@ function di3RequeueQuarantinedOperation(operationId, confirmation, reason) {
     var now = new Date();
     var actor = "";
     try { actor = di3SettingsActor_(); } catch (ignoreActor) {}
-    var reviewId = di3MakeUuid_();
+    var reviewId = di3MakeUuid();
     var existingReviewIds = di3ReadRowsByColumnValues_("OperationAttempts", 0, [reviewId]);
     if (existingReviewIds && existingReviewIds.length) {
       throw new Error("Нельзя снять карантин: сгенерированный review_id уже существует в OperationAttempts.");
