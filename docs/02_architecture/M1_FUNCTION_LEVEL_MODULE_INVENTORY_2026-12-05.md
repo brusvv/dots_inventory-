@@ -3,8 +3,8 @@
 **Audit date:** 2026-12-05  
 **Repository:** `brusvv/dots_inventory-`  
 **Branch:** `feature/apps-script-modular-architecture`  
-**Inspected source HEAD:** `249504388530111fdc97d4fea822765185a89b31`  
-**Manifest:** `tools/build/source-manifest.json` at blob `c6f7b7d7f88825da6c70436469339a1271969c8f`
+**Inspected source HEAD:** `355d502a5f212a532acc9651c423d3db61e81dc9`  
+**Manifest:** `tools/build/source-manifest.json` at blob `9b258cd1cbdb38e95389d6ebbef7b3615c67e4a9`
 
 > This is a source-informed M1 inventory and a provisional target-path proposal. It does not authorize file moves or behavior changes. Existing files can contain several responsibilities; target paths describe where functions should ultimately live after extraction, not where the current file can safely be moved as a whole.
 
@@ -13,12 +13,13 @@
 The current production manifest contains exactly **67 production modules** and is explicit, ordered and fail-closed (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). All 67 entries currently use the generic manifest role `application`; that field is not a useful layer/domain classification.
 
 Physical layout:
-- 56 production modules are directly under `src/apps_script/`.
+- 55 production modules are directly under `src/apps_script/`.
 - 11 production modules are under `src/apps_script/github_updater/`.
+- 1 production module is under `src/apps_script/core/dates/` (`00_DI3_DateCore.gs`).
 - 19 QA modules are under `tests/apps_script/`.
 - 13 `.gs` runtime probes/fixtures are under `runtime/probes/`.
 
-The current folder tree therefore does not yet implement the proposed layered/domain layout. The existing GitHub Updater folder is the only production subdirectory.
+The current folder tree therefore does not yet implement the proposed layered/domain layout. Two production subdirectories exist: `github_updater/` and `core/dates/`; the remaining target folders are still proposed.
 
 ### Evidence and confidence
 
@@ -674,4 +675,4 @@ All 72 cross-module private calls to these two helpers have been replaced. The c
 
 No production files were moved and the source manifest/order were not changed. Quality Gates, Package Build and Release Pipeline all passed on the exact source HEAD. This closes S1a at source/CI level; Apps Script runtime acceptance remains separate.
 
-**Next bounded slice:** S1b — move `00_DI3_DateCore.gs` to `src/apps_script/core/dates/00_DI3_DateCore.gs`, update the manifest and the seven explicit-path runners, and prove that the built production bundle is byte-identical to the pre-move bundle. Do not combine this physical move with other refactors.
+**S1b result:** DateCore now resides at `src/apps_script/core/dates/00_DI3_DateCore.gs`. The manifest path remains at order position 2; all seven explicit-path runners were updated. The source blob SHA is unchanged. The production bundle differs only in the two source-provenance marker lines that record the new path; after removing those path marker lines, the complete bundle content is byte-identical to the pre-move bundle. Quality Gates, Package Build and Release Pipeline pass on the move commit. No further physical move is authorized by this checkpoint.
