@@ -1,6 +1,6 @@
 # Apps Script QA test modules
 
-This directory contains the 18 Apps Script-compatible test modules used by the repository's Node VM regression runners.
+This directory contains the 19 Apps Script-compatible test modules used by the repository's Node VM regression runners.
 
 ## Rules
 
@@ -13,7 +13,7 @@ This directory contains the 18 Apps Script-compatible test modules used by the r
 
 ## Runner ownership
 
-- Core, historical-supply and Supply Correction full-tree runners load production source and this directory as separate inputs.
+- Core, historical-supply and Supply Correction full-tree runners use `tools/test_support/gs_file_loader.js` to recursively load production source and this directory as separate inputs; the loader rejects duplicate basenames and sorts deterministically.
 - FIFO, Order, Supply Workspace, Catalog/Order, System Safety, Warehouse Dashboard and Finance Schema runners load their corresponding test module explicitly.
 - The installation package copies this directory to QA_Tools/Apps_Script_Tests/.
 
