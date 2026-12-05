@@ -822,3 +822,15 @@ Added `di3PreflightHasBodyValues(sheet, startColumn, width)` as the public facad
 Fresh AST totals: **919** cross-module private call edges, **182** helper targets, **44** caller modules and **228** file pairs. Cumulative reduction from the original 1,754 baseline: **835** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **56** cross-module private calls / **12** helper targets / **17** caller modules. RuntimeServices remains closed at zero. Next candidates include header normalization (10), form-request token helpers (9), single-row reads (8) and column-value lookup (8).
+
+
+
+## SchemaRegistry S3j — public header normalization API (2026-12-05)
+
+**Verified source/test HEAD:** `c2ece104662aca92a60391b339425999074827ab`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3NormalizeHeader(value)` as the public facade over `di3NormalizeHeader_`. All 10 cross-module calls across three production callers now use the public API. The private implementation retains its exact behavior: nullish input becomes an empty string, then leading/trailing whitespace is trimmed and internal whitespace runs collapse to one space. Core Foundation tests verify delegation and result preservation.
+
+Fresh AST totals: **909** cross-module private call edges, **181** helper targets, **44** caller modules and **226** file pairs. Cumulative reduction from the original 1,754 baseline: **845** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **46** cross-module private calls / **11** helper targets / **15** caller modules. RuntimeServices remains closed at zero. Next candidates include form-request token lifecycle helpers (9 + 4 + 2 calls) and single-row repository reads (8 calls each).
