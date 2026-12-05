@@ -163,6 +163,26 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public single-key row read facade delegates to the legacy reader", function () {
+    var original = di3ReadRowsByColumnValue_;
+    var expected = [{ row_number: 5, values: ["supply-1"] }];
+    var calls = 0;
+    try {
+      di3ReadRowsByColumnValue_ = function (name, column, value) {
+        calls++;
+        equal(name, "V3_Supplies");
+        equal(column, 0);
+        equal(value, "supply-1");
+        return expected;
+      };
+      equal(di3ReadRowsByColumnValue("V3_Supplies", 0, "supply-1"), expected);
+      equal(calls, 1);
+    } finally {
+      di3ReadRowsByColumnValue_ = original;
+    }
+  });
+
   test("SchemaRegistry public multi-key row read facade delegates to the legacy reader", function () {
     var original = di3ReadRowsByColumnValues_;
     var expected = [{ row_number: 4, values: ["row-4"] }];
