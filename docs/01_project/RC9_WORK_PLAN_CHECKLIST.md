@@ -56,6 +56,8 @@ The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` fi
 - [x] Produce first-pass B1/B2 caller/helper matrix for SchemaRegistry and RuntimeServices across all 67 production source blobs: [M2 B1/B2 caller matrix](../02_architecture/M2_B1_B2_CALLER_MATRIX_2026-12-05.md).
 - [x] Extend AST audit to report cross-module private-helper calls; current baseline is 1,754 edges across 204 helper targets, 47 caller modules and 303 file pairs (Quality Gates #47525235710 PASS).
 - [ ] Reconcile the full token-scan matrix with AST call edges and review false positives; classify top helper targets by owner and agree exact public repository/adapter facade names.
+- [x] Identify a low-risk first API slice: DateCore `di3ToDate_` / `di3ToMillis_` (35 + 37 cross-module calls); document candidate public facades and affected callers in M2.
+- [ ] Review/approve DateCore facade names and caller list before implementation; preserve current behavior and manifest order.
 - [ ] Review and approve exact public facade contracts, caller matrix and dependency direction for each bounded slice.
 - [ ] Extend builder/tests for nested source paths, duplicate basenames and deterministic ordering before broad folder moves.
 - [ ] Move one bounded source slice at a time; update manifest/bootstrap/runners/docs in the same change.
