@@ -383,3 +383,15 @@ The public `di3ApplyContiguousRowUpdates(sheetName, updates)` facade now serves 
 Fresh AST: **932** private cross-module calls / **183** targets / **44** caller modules / **228** file pairs. Cumulative reduction from baseline: **822** calls (1,754 → 932). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 69 calls / 13 helpers / 17 callers. RuntimeServices remains at zero. Next candidates are preflight body detection (13), header normalization (10), token helpers (9) and single-column reads (8 each).
+
+
+
+## S3i AST update — preflight body-detection API (2026-12-05)
+
+**Verified source/test HEAD:** `807037349f2cc7f8a70537821bd4da6e93d58257`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3PreflightHasBodyValues(sheet, startColumn, width)` facade now serves cross-module preflight checks. All 13 calls across six production callers were migrated. The private implementation retains width clamping, no-body/zero-width false behavior and raw-value detection for non-empty/non-null cells. Core Foundation tests cover delegation.
+
+Fresh AST: **919** private cross-module calls / **182** targets / **44** caller modules / **228** file pairs. Cumulative reduction from baseline: **835** calls (1,754 → 919). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 56 calls / 12 helpers / 17 callers. RuntimeServices remains at zero. Next candidates are header normalization (10), form-request token helpers (9) and single-row reads (8 each).
