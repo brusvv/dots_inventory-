@@ -46,14 +46,14 @@ function di3PreflightUnknownPopulatedTabs_() {
 }
 
 function di3PreflightCellText_(sheet, a1) {
-  return di3NormalizeHeader_(sheet.getRange(a1).getDisplayValue());
+  return di3NormalizeHeader(sheet.getRange(a1).getDisplayValue());
 }
 
 function di3PreflightHeaderRow_(sheet, row, width) {
   var available = Math.max(0, Math.min(width, sheet.getMaxColumns()));
   var values = available ? sheet.getRange(row, 1, 1, available).getDisplayValues()[0] : [];
   while (values.length < width) values.push("");
-  return values.map(di3NormalizeHeader_);
+  return values.map(di3NormalizeHeader);
 }
 
 function di3PreflightCoreSchemas_() {
@@ -164,7 +164,7 @@ function di3PreflightCoreSchemas_() {
         }
         if (sheet.getLastColumn() > expected.length) {
           var supplyExtras = sheet.getRange(1, expected.length + 1, 1, sheet.getLastColumn() - expected.length).getDisplayValues()[0];
-          if (supplyExtras.some(function (value) { return di3NormalizeHeader_(value) !== ""; })) {
+          if (supplyExtras.some(function (value) { return di3NormalizeHeader(value) !== ""; })) {
             issues.push("V3_Supplies: обнаружены дополнительные заголовки справа от схемы.");
           }
         }
@@ -223,7 +223,7 @@ function di3PreflightCoreSchemas_() {
     var lastColumn = sheet.getLastColumn();
     if (lastColumn > expected.length) {
       var extras = sheet.getRange(1, expected.length + 1, 1, lastColumn - expected.length).getDisplayValues()[0];
-      if (extras.some(function (value) { return di3NormalizeHeader_(value) !== ""; })) {
+      if (extras.some(function (value) { return di3NormalizeHeader(value) !== ""; })) {
         issues.push(name + ": обнаружены дополнительные заголовки справа от схемы.");
       }
     }
@@ -240,7 +240,7 @@ function di3PreflightWorkspaceSheets_() {
     var sheet = ss.getSheetByName(sheetName);
     if (!sheet || sheet.getLastRow() === 0) return;
     var actual = di3PreflightCellText_(sheet, cell);
-    if (actual !== di3NormalizeHeader_(expected)) {
+    if (actual !== di3NormalizeHeader(expected)) {
       issues.push("Лист «" + sheetName + "»: " + description + " — ожидалось «" + expected + "», найдено «" + actual + "».");
     }
   }
@@ -248,9 +248,9 @@ function di3PreflightWorkspaceSheets_() {
     var sheet = ss.getSheetByName(sheetName);
     if (!sheet || sheet.getLastRow() === 0) return;
     startColumn = Math.max(1, Number(startColumn) || 1);
-    var actual = sheet.getRange(row, startColumn, 1, headers.length).getDisplayValues()[0].map(di3NormalizeHeader_);
+    var actual = sheet.getRange(row, startColumn, 1, headers.length).getDisplayValues()[0].map(di3NormalizeHeader);
     for (var i = 0; i < headers.length; i++) {
-      if (actual[i] !== di3NormalizeHeader_(headers[i])) {
+      if (actual[i] !== di3NormalizeHeader(headers[i])) {
         issues.push("Лист «" + sheetName + "»: несовместимый заголовок " + description + " в колонке " + (startColumn + i) + ".");
         return;
       }
@@ -264,7 +264,7 @@ function di3PreflightWorkspaceSheets_() {
   } else if (!currentManager && legacyManager) {
     planned.push({ type: "RENAME_WORKSPACE", from: DI3_LEGACY_WAREHOUSE_MANAGER_SHEET, to: DI3_WAREHOUSE_MANAGER_SHEET });
     if (legacyManager.getLastRow() > 0) {
-      var legacyLabels = legacyManager.getRange("A3:A7").getDisplayValues().map(function (row) { return di3NormalizeHeader_(row[0]); });
+      var legacyLabels = legacyManager.getRange("A3:A7").getDisplayValues().map(function (row) { return di3NormalizeHeader(row[0]); });
       var expectedLabels = ["Тип движения", "Дата и время операции", "Товар", "Основание", "Количество, шт."];
       if (legacyLabels.some(function (label, index) { return label !== expectedLabels[index]; })) {
         issues.push("Лист «" + DI3_LEGACY_WAREHOUSE_MANAGER_SHEET + "» не соответствует известной структуре формы склада.");
@@ -289,7 +289,7 @@ function di3PreflightWorkspaceSheets_() {
     var isLegacy14 = legacy14Headers.join("|") === expectedLegacy14.join("|");
 
     var legacyRegister = products.getMaxRows() >= 14 && products.getMaxColumns() >= 18 &&
-      di3PreflightCellText_(products, "A14") === di3NormalizeHeader_(DI3_PRODUCTS_UI_HEADERS_LEGACY_17[0]);
+      di3PreflightCellText_(products, "A14") === di3NormalizeHeader(DI3_PRODUCTS_UI_HEADERS_LEGACY_17[0]);
 
     if (!isCurrent && (isLegacy17 || isLegacy14)) {
       planned.push({ type: "UPGRADE_WORKSPACE", sheet: DI3_PRODUCTS_UI_SHEET,
