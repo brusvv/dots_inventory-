@@ -406,7 +406,7 @@ function di3SetupFinanceDashboard() {
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_FINANCE_DASHBOARD_SHEET);
   var created = false;
-  if (!sheet) { sheet = ss.insertSheet(DI3_FINANCE_DASHBOARD_SHEET); di3PrepareNewSheet_(sheet, 40, 17); created = true; }
+  if (!sheet) { sheet = ss.insertSheet(DI3_FINANCE_DASHBOARD_SHEET); di3PrepareNewSheet(sheet, 40, 17); created = true; }
   if (created || sheet.getLastRow() === 0) {
     sheet.getRange("A1:Q1").merge().setValue("ФИНАНСЫ · АНАЛИТИКА ПРОДАЖ И ЗАКУПОК");
     sheet.getRange("A2:Q2").merge().setValue("Выручка продавца, комиссия площадки отдельно, FIFO-себестоимость, прибыль, закупочные цены и сроки доставки. Продажи признаются по дате завершения заказа.");
@@ -446,7 +446,7 @@ function di3SetupFinanceDashboard() {
     sheet.getRange("K9:Q9").setBackground("#1F6B62").setFontColor("#FFFFFF").setFontWeight("bold");
     sheet.getRange("A10:J10").setBackground("#253B59").setFontColor("#FFFFFF").setFontWeight("bold");
     sheet.getRange("K10:Q10").setBackground("#253B59").setFontColor("#FFFFFF").setFontWeight("bold");
-    di3SetFrozenRowsSafely_(sheet, 10);
+    di3SetFrozenRowsSafely(sheet, 10);
     [110, 110, 145, 145, 145, 145, 155, 130, 145, 95, 125, 125, 150, 240, 110, 140, 140].forEach(function (width, index) { sheet.setColumnWidth(index + 1, width); });
     sheet.setRowHeight(1, 38);
     sheet.setRowHeight(2, 34);
@@ -543,7 +543,7 @@ function di3RefreshFinanceDashboard() {
       bucket.margin == null ? "" : bucket.margin];
   });
   if (monthlyRows.length) {
-    di3EnsureSheetCapacity_(sheet, 10 + monthlyRows.length + 1, 17);
+    di3EnsureSheetCapacity(sheet, 10 + monthlyRows.length + 1, 17);
     sheet.getRange(11, 1, monthlyRows.length, 10).setValues(monthlyRows);
     sheet.getRange(11, 1, monthlyRows.length, 1).setNumberFormat("mmm yyyy");
     sheet.getRange(11, 2, monthlyRows.length, 1).setNumberFormat("#,##0");
@@ -559,7 +559,7 @@ function di3RefreshFinanceDashboard() {
       di3MoneyFromMinorUnits_(item.total_minor), item.unit_cost == null ? "" : item.unit_cost];
   });
   if (purchaseRows.length) {
-    di3EnsureSheetCapacity_(sheet, 10 + purchaseRows.length + 1, 17);
+    di3EnsureSheetCapacity(sheet, 10 + purchaseRows.length + 1, 17);
     sheet.getRange(11, 11, purchaseRows.length, 7).setValues(purchaseRows);
     sheet.getRange(11, 11, purchaseRows.length, 1).setNumberFormat("dd.mm.yyyy");
     sheet.getRange(11, 15, purchaseRows.length, 1).setNumberFormat("#,##0");
@@ -578,7 +578,7 @@ function di3RefreshFinanceDashboard() {
   });
   var deliveryStart = deliveryHeaderRow + 1;
   if (deliveryRows.length) {
-    di3EnsureSheetCapacity_(sheet, deliveryStart + deliveryRows.length + 20, 17);
+    di3EnsureSheetCapacity(sheet, deliveryStart + deliveryRows.length + 20, 17);
     sheet.getRange(deliveryStart, 1, deliveryRows.length, 6).setValues(deliveryRows);
     sheet.getRange(deliveryStart, 3, deliveryRows.length, 2).setNumberFormat("dd.mm.yyyy");
     sheet.getRange(deliveryStart, 5, deliveryRows.length, 1).setNumberFormat("0.0");
@@ -592,7 +592,7 @@ function di3RefreshFinanceDashboard() {
 
   var chartRow = Math.max(deliveryStart + deliveryRows.length + 3, 30, 11 + purchaseRows.length + 3);
   if (monthlyRows.length > 1) {
-    di3EnsureSheetCapacity_(sheet, chartRow + 20, 17);
+    di3EnsureSheetCapacity(sheet, chartRow + 20, 17);
     var chart = sheet.newChart().asLineChart()
       .addRange(sheet.getRange(10, 1, monthlyRows.length + 1, 1))
       .addRange(sheet.getRange(10, 6, monthlyRows.length + 1, 1))
@@ -607,7 +607,7 @@ function di3RefreshFinanceDashboard() {
     sheet.insertChart(chart);
   }
   if (selectedProductId !== "ALL" && purchaseRows.length > 1) {
-    di3EnsureSheetCapacity_(sheet, chartRow + 20, 17);
+    di3EnsureSheetCapacity(sheet, chartRow + 20, 17);
     var priceChart = sheet.newChart().asLineChart()
       .addRange(sheet.getRange(10, 11, purchaseRows.length + 1, 1))
       .addRange(sheet.getRange(10, 17, purchaseRows.length + 1, 1))
@@ -624,7 +624,7 @@ function di3RefreshFinanceDashboard() {
   else sheet.getRange("A4").setValue("Продажи учитываются после статуса «Завершен». Комиссия площадки оплачивается покупателем и не входит в прибыль продавца.")
     .setBackground("#EAF0F7").setFontColor("#40516A");
   var requiredRows = chartRow + 20;
-  di3CompactSheet_(sheet, Math.max(10, requiredRows), 17);
+  di3CompactSheet(sheet, Math.max(10, requiredRows), 17);
   sheet.setHiddenGridlines(true);
   return {
     status: "REFRESHED", metrics: metrics, month_rows: monthlyRows.length,
