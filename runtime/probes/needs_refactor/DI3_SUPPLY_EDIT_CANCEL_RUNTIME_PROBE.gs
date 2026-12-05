@@ -90,11 +90,11 @@ function di3TmpSupplyEditCancelRuntimeProbe() {
   check("supply_register_headers_match_current_13_column_layout",
     report.register.actual_headers.join("|") === headers.join("|"), report.register.actual_headers, headers);
 
-  var supplyRows = di3ReadTableValues_("V3_Supplies");
-  var supplyItems = di3ReadTableValues_("V3_SupplyItems");
-  var histories = di3ReadTableValues_("DocumentStatusHistory");
-  var ledger = di3ReadTableValues_("StockLedger");
-  var operations = di3ReadTableValues_("Operations");
+  var supplyRows = di3ReadTableValues("V3_Supplies");
+  var supplyItems = di3ReadTableValues("V3_SupplyItems");
+  var histories = di3ReadTableValues("DocumentStatusHistory");
+  var ledger = di3ReadTableValues("StockLedger");
+  var operations = di3ReadTableValues("Operations");
   var supplyIds = Object.create(null);
   var supplyNumbers = Object.create(null);
   supplyRows.forEach(function (row) {
