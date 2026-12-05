@@ -380,7 +380,7 @@ function di3FinishOperationAttempt_(attemptRecord, resultStatus, error) {
   values[8] = String(resultStatus || "UNKNOWN");
   values[9] = error ? di3GetOperationErrorClass_(error) : "";
   values[10] = error ? String(error.message || error) : "";
-  var sheet = di3GetSheetOrThrow_("OperationAttempts");
+  var sheet = di3GetSheetOrThrow("OperationAttempts");
   sheet.getRange(attemptRecord.row_number, 1, 1, values.length).setValues([values]);
   var persisted = sheet.getRange(attemptRecord.row_number, 1, 1, values.length).getValues()[0];
   di3AssertOperationJournalValues_(persisted, values, "OperationAttempts " + String(values[0]));
@@ -796,7 +796,7 @@ function di3RecoverPreparedOperationsLocked_(operationTypes) {
     try {
       results.push(di3ExecutePreparedOperation_(record));
     } catch (error) {
-      var latest = di3GetSheetOrThrow_("Operations").getRange(index + 2, 6, 1, 1).getValue();
+      var latest = di3GetSheetOrThrow("Operations").getRange(index + 2, 6, 1, 1).getValue();
       results.push({
         operation_id: operationId,
         status: String(latest) === "QUARANTINED" ? "BLOCKED" : (String(latest) === "RETRYABLE" ? "RETRYABLE" : "FAILED"),
