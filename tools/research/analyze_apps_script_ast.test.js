@@ -28,6 +28,11 @@ test("reports cross-module calls to underscore-private functions but excludes sa
   assert.equal(report.crossModulePrivateCalls[0].fromFile, "caller.gs");
   assert.equal(report.crossModulePrivateCalls[0].toFile, "storage.gs");
   assert.equal(report.crossModulePrivateCalls[0].to, "readRows_");
+  assert.equal(report.crossModulePrivateCallSummary.uniqueTargetFunctions, 1);
+  assert.equal(report.crossModulePrivateCallSummary.uniqueCallerFiles, 1);
+  assert.equal(report.crossModulePrivateCallSummary.uniqueFilePairs, 1);
+  assert.deepEqual(report.crossModulePrivateCallSummary.topTargets, [{ name: "readRows_", calls: 1 }]);
+  assert.deepEqual(report.crossModulePrivateCallSummary.topFilePairs, [{ pair: "caller.gs -> storage.gs", calls: 1 }]);
 });
 
 test("detects duplicate globals but excludes nested declarations from global symbol table", () => {
