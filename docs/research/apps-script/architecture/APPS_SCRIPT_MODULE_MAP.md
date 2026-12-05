@@ -380,3 +380,9 @@ SchemaRegistry now exposes `di3ApplyContiguousRowUpdates(sheetName, updates)` fo
 ## SchemaRegistry preflight body-detection API checkpoint — 2026-12-05
 
 SchemaRegistry now exposes `di3PreflightHasBodyValues(sheet, startColumn, width)` for cross-module migration-safety checks. Thirteen calls across six production modules were migrated; available-width clamping, no-body false behavior and raw-value detection remain unchanged. Latest AST (HEAD `807037349f2cc7f8a70537821bd4da6e93d58257`) reports 919 cross-module private calls / 182 targets / 44 callers / 228 pairs. SchemaRegistry has 56 remaining calls; RuntimeServices remains at zero.
+
+
+
+## SchemaRegistry header normalization API checkpoint — 2026-12-05
+
+SchemaRegistry now exposes `di3NormalizeHeader(value)` for cross-module header normalization. Ten calls across three production modules were migrated; nullish, trim and whitespace-collapse behavior remain unchanged. Latest AST (HEAD `c2ece104662aca92a60391b339425999074827ab`) reports 909 cross-module private calls / 181 targets / 44 callers / 226 pairs. SchemaRegistry has 46 remaining calls; RuntimeServices remains at zero.
