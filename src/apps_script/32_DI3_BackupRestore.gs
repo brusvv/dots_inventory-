@@ -484,7 +484,7 @@ function di3CreateSpreadsheetBackupInternal_(reason) {
 function di3CreateSpreadsheetBackup() {
   var lockWaitStartedAt = Date.now();
   var lockAcquiredAt = 0;
-  var result = di3WithLock_(function () {
+  var result = di3WithLock(function () {
     lockAcquiredAt = Date.now();
     return di3CreateSpreadsheetBackupInternal_("MANUAL");
   });
@@ -735,7 +735,7 @@ function di3GetCurrentSpreadsheetParentFolder_() {
 
 /** Restore a verified backup as a NEW spreadsheet; the current workbook is never overwritten. */
 function di3RestoreSpreadsheetBackup(backupFileId) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var verified = di3GetVerifiedBackupFile_(backupFileId);
     var current = di3GetSpreadsheet();
     if (verified.file.getId() === current.getId()) throw new Error("Нельзя восстанавливать текущую рабочую таблицу из самой себя.");
