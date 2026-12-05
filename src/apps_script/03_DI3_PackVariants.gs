@@ -9,7 +9,7 @@ function di3BuildPackVariantKey_(productId, unitsPerPack) {
 }
 
 function di3LoadPackVariantIndex_() {
-  var rows = di3ReadTableValues_("PackVariants");
+  var rows = di3ReadTableValues("PackVariants");
   var schema = DI3_TABLE_SCHEMAS.PackVariants;
   var index = {};
   var idIndex = {};
