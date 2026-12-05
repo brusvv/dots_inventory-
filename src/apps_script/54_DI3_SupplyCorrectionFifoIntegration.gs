@@ -349,7 +349,7 @@ function di3ReadSupplyCorrectionEffectiveMovementMap_(includeOperationId) {
 function di3AssertSupplyCorrectionFifoProjectionCurrent_(effectiveMap) {
   var map = effectiveMap || di3ReadSupplyCorrectionEffectiveMovementMap_();
   if (!(map.relations || []).length) return true;
-  var stored = String(di3GetAppMetaValue_("fifo_supply_correction_fingerprint") || "");
+  var stored = String(di3GetAppMetaValue("fifo_supply_correction_fingerprint") || "");
   if (stored !== String(map.fingerprint || "")) {
     throw new Error("FIFO-проекция ещё не пересчитана после исправления поставки. Чтение складской оценки и журнала временно заблокировано; выполни штатную полную перестройку FIFO и повтори запрос.");
   }
