@@ -407,3 +407,15 @@ The public `di3NormalizeHeader(value)` facade now serves cross-module header nor
 Fresh AST: **909** private cross-module calls / **181** targets / **44** caller modules / **226** file pairs. Cumulative reduction from baseline: **845** calls (1,754 → 909). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 46 calls / 11 helpers / 15 callers. RuntimeServices remains at zero. Next candidates: form-request token lifecycle helpers and single-row repository reads.
+
+
+
+## S3k AST update — form-request token lifecycle APIs (2026-12-05)
+
+**Verified source/test HEAD:** `114710a67ea707060d81e0088c729acab6a1e092`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3GetFormRequestToken`, `di3RotateFormRequestToken` and `di3AdoptLegacyFormRequestToken` facades now serve the two form-workspace callers. All 15 cross-module calls were migrated. Uppercase key normalization, DocumentProperties storage, UUID generation, existing-token reuse, explicit rotation, legacy-cell adoption/clearing and return behavior remain unchanged. Core Foundation tests cover delegation.
+
+Fresh AST: **894** private cross-module calls / **178** targets / **44** caller modules / **226** file pairs. Cumulative reduction from baseline: **860** calls (1,754 → 894). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 31 calls / 8 helpers / 15 callers. RuntimeServices remains at zero. Next candidates: money conversion (41 calls) and configured timezone access (31 calls), with the latter aligned to centralized regional-time configuration.
