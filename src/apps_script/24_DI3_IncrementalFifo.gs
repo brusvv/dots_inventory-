@@ -374,7 +374,7 @@ function di3AppendFifoArchiveRowsIdempotently_(tableName, rows) {
       throw di3FifoReplayIntegrityError_(tableName + ": archive row content mismatch for " + id + ".");
     }
   });
-  di3AppendTableRows_(tableName, missing);
+  di3AppendTableRows(tableName, missing);
   return missing.length;
 }
 
@@ -428,7 +428,7 @@ function di3AppendFifoReplayEvent_(context, eventType, fingerprints, details) {
     fingerprints.source_lots, fingerprints.target_lots,
     new Date(), JSON.stringify(details || {})
   ];
-  di3AppendTableRows_("FifoReplayEvents", [row]);
+  di3AppendTableRows("FifoReplayEvents", [row]);
   var verified = di3GetLatestFifoReplayEvent_(context.replay_id);
   if (!verified || Number(verified.values[2]) !== eventSequence ||
       String(verified.values[3]) !== eventType ||
@@ -602,7 +602,7 @@ function di3ReadFifoReplayArchiveSnapshots_(replayId) {
 function di3RestoreFifoReplaySourceSnapshot_(predicate, productId, sourceRows, lotArchiveRows, lotRows) {
   di3DeleteStockAllocationRows_(predicate, productId);
   if (sourceRows && sourceRows.length) {
-    di3AppendTableRows_("StockAllocations", sourceRows.map(function (row) { return row.slice(0, 14); }));
+    di3AppendTableRows("StockAllocations", sourceRows.map(function (row) { return row.slice(0, 14); }));
   }
   var sourceRemaining = Object.create(null);
   (lotArchiveRows || []).forEach(function (row) { sourceRemaining[String(row[2])] = row[4]; });
@@ -1076,7 +1076,7 @@ function di3CreateFifoRun_(reason, ledgerCount, allocationCount, productCount, o
   var replayId = String(options.replay_id || (operationId ? "OP:" + operationId : (scopeType === "FULL" ? "FULL:" + runId : "RUN:" + runId)));
   var row = [runId, sequence, "PREPARED", reason || "INCREMENTAL_FIFO", new Date(), "",
     ledgerCount, allocationCount, productCount, "", operationId, replayId, scopeType, scopeJson, inputFingerprint];
-  di3AppendTableRows_("FifoAllocationRuns", [row]);
+  di3AppendTableRows("FifoAllocationRuns", [row]);
   var verifiedRunRows = di3ReadRowsByColumnValue("FifoAllocationRuns", 0, runId);
   if (verifiedRunRows.length !== 1 ||
       di3BuildFifoFingerprint_(verifiedRunRows[0].values) !== di3BuildFifoFingerprint_(row)) {
@@ -1303,7 +1303,7 @@ function di3ReplaceFifoProjectionSafely_(predicate, newAllocationRows, lotRows, 
   var removed = 0;
   try {
     removed = di3DeleteStockAllocationRows_(predicate, productId);
-    if (newAllocationRows && newAllocationRows.length) di3AppendTableRows_("StockAllocations", newAllocationRows);
+    if (newAllocationRows && newAllocationRows.length) di3AppendTableRows("StockAllocations", newAllocationRows);
     di3UpdateLotRemainingRows_(lotRows, remainingByLotId || {});
     // PREPARED replay events are the recovery contract. Verify the active
     // allocation and physical lot projections before allowing the caller to
@@ -1318,7 +1318,7 @@ function di3ReplaceFifoProjectionSafely_(predicate, newAllocationRows, lotRows, 
     var rollbackError = null;
     try {
       di3DeleteStockAllocationRows_(predicate, productId);
-      if (previousRows.length) di3AppendTableRows_("StockAllocations", previousRows.map(function (row) { return row.slice(0, 14); }));
+      if (previousRows.length) di3AppendTableRows("StockAllocations", previousRows.map(function (row) { return row.slice(0, 14); }));
       di3RestoreLotRemainingSnapshot_(lotRows);
     } catch (restoreError) {
       rollbackError = restoreError;
@@ -1415,7 +1415,7 @@ function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, de
     };
   }
   var rowsToWrite = di3BuildFifoAllocationRows_(runId, plan.allocations);
-  if (rowsToWrite.length) di3AppendTableRows_("StockAllocations", rowsToWrite);
+  if (rowsToWrite.length) di3AppendTableRows("StockAllocations", rowsToWrite);
   var updated = di3UpdateLotRemainingRows_(physicalLotRows, plan.remaining_by_lot);
   return {
     mode: "INCREMENTAL", movements_replayed: plan.events.length,
@@ -1762,7 +1762,7 @@ function di3UpsertFifoProductStateRows_(stateRowsToWrite) {
     if (rowNumber) sheet.getRange(rowNumber, 1, 1, DI3_TABLE_SCHEMAS.FifoProductState.length).setValues([row]);
     else append.push(row);
   });
-  if (append.length) di3AppendTableRows_("FifoProductState", append);
+  if (append.length) di3AppendTableRows("FifoProductState", append);
 
   // FIFO replay must not commit with a stale incremental product-state cache.
   // Read-back also makes partial updates/append safe to resume on the next run.
