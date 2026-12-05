@@ -835,7 +835,7 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
   var afterSupply = di3HydrateSupplyFullEditRow_(payload.after_supply_row, "SUPPLY");
   var currentSupplyRow = di3SupplyCorrectionRowFromRecord_("V3_Supplies", currentSupply);
   if (di3SupplyCorrectionRowEquals_(currentSupplyRow, beforeSupply)) {
-    di3ApplyContiguousRowUpdates_("V3_Supplies", [{ row_number: currentSupply.row_number, values: afterSupply }]);
+    di3ApplyContiguousRowUpdates("V3_Supplies", [{ row_number: currentSupply.row_number, values: afterSupply }]);
   } else if (!di3SupplyCorrectionRowEquals_(currentSupplyRow, afterSupply)) {
     throw new Error("V3_Supplies уже отличается и от source, и от target snapshot. Автоматическая перезапись запрещена.");
   }
@@ -863,7 +863,7 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
     }
     throw new Error("V3_SupplyItems " + id + " отличается от source и target snapshots.");
   });
-  if (updates.length) di3ApplyContiguousRowUpdates_("V3_SupplyItems", updates);
+  if (updates.length) di3ApplyContiguousRowUpdates("V3_SupplyItems", updates);
   if (appends.length) di3AppendTableRows("V3_SupplyItems", appends);
 
   var deleteRows = [];
