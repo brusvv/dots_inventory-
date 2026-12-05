@@ -41,7 +41,8 @@ The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` fi
 - [x] Add the [modularization completion plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
 - [x] Reconcile overlapping README, Git branch workflow, branch provenance register and history index documentation between `dev` and the modular feature branch; record the exact merged PR #21 branch provenance entry.
 - [ ] Finish behavior-level reconciliation of the remaining package/quality workflows and branch helper/validator scripts; do not merge based on documentation review alone.
-- [ ] Build a function-level inventory for every production module: layer, domain, public API, dependencies, side effects, tests and proposed target path.
+- [x] Build a first-pass responsibility/layer/target-path inventory for all 67 production modules, 19 QA modules and 13 runtime probes: [M1 inventory](../02_architecture/M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md).
+- [ ] Complete exact-current-HEAD dependency/API/callback/RPC/operation-handler/global-write inventory and map every function to actual test runners and runtime acceptance evidence.
 - [ ] Identify and review mixed-responsibility files before moving any source.
 - [ ] Agree the target path map and dependency direction for each bounded slice.
 - [ ] Extend builder/tests for nested source paths, duplicate basenames and deterministic ordering before broad folder moves.
