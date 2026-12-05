@@ -39,7 +39,7 @@ function di3GetWarehouseReasonCode_(directionLabel, label) {
 }
 
 function di3RefreshWarehouseManagerValidations() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_WAREHOUSE_MANAGER_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_WAREHOUSE_MANAGER_SHEET);
   if (!sheet) throw new Error('Сначала создай лист через di3SetupWarehouseManagement().');
   var direction = String(sheet.getRange(DI3_WAREHOUSE_MANAGER_CELLS.direction).getValue() || "Приход");
   di3SetWarehouseManagerListValidation_(sheet, DI3_WAREHOUSE_MANAGER_CELLS.reason, di3GetWarehouseReasonLabels_(direction));
@@ -110,7 +110,7 @@ function di3InstallWarehouseManagerTrigger_() {
   });
   if (!keeper) {
     ScriptApp.newTrigger("di3SupplyOnOpen")
-      .forSpreadsheet(di3GetSpreadsheet_())
+      .forSpreadsheet(di3GetSpreadsheet())
       .onOpen()
       .create();
   }
@@ -140,7 +140,7 @@ function di3ShowWarehouseSummary() {
 
 function di3SetupWarehouseManager() {
   di3EnsureStockCoreSchemas_();
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_WAREHOUSE_MANAGER_SHEET);
   var legacySheet = ss.getSheetByName(DI3_LEGACY_WAREHOUSE_MANAGER_SHEET);
   if (!sheet && legacySheet) {
@@ -261,7 +261,7 @@ function di3BuildWarehouseManualMovementConfirmationText_(payload, productLabel,
 }
 
 function di3SubmitWarehouseManagerForm() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_WAREHOUSE_MANAGER_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_WAREHOUSE_MANAGER_SHEET);
   if (!sheet) throw new Error('Лист «Управление складом» не найден. Запусти di3SetupWarehouseManagement().');
   var values = sheet.getRange("B3:B11").getValues().map(function (row) { return row[0]; });
   var directionLabel = String(values[0] || "");
@@ -314,7 +314,7 @@ function di3SubmitWarehouseManagerForm() {
   sheet.getRange("C4").setNumberFormat("@").setValue(nextNow.time);
   di3RotateFormRequestToken_("WAREHOUSE");
   if (typeof di3RefreshWarehouseViewsAfterCommit_ === "function") di3RefreshWarehouseViewsAfterCommit_("Управление складом");
-  di3GetSpreadsheet_().toast(
+  di3GetSpreadsheet().toast(
     (result.direction === "IN" ? "Приход" : "Расход") + " проведён: " + result.movement_code + ", " + result.quantity + " шт.",
     "Управление складом",
     6
@@ -332,9 +332,9 @@ function di3SetupWarehouseManagement() {
 }
 
 function di3OpenWarehouseManagement() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_WAREHOUSE_MANAGER_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_WAREHOUSE_MANAGER_SHEET);
   if (!sheet) throw new Error('Лист «Управление складом» не найден. Запусти di3SetupWarehouseManagement().');
-  di3GetSpreadsheet_().setActiveSheet(sheet);
+  di3GetSpreadsheet().setActiveSheet(sheet);
   return { opened: true, sheet: DI3_WAREHOUSE_MANAGER_SHEET };
 }
 
