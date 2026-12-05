@@ -53,6 +53,8 @@ The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` fi
 - [ ] Map each function to actual test runners/suites and runtime acceptance evidence.
 - [ ] Identify and review mixed-responsibility files before moving any source.
 - [x] Draft M2 boundary decisions for SchemaRegistry, RuntimeServices, SupplyDomain, FIFO/correction overlay, OperationExecutor and presentation/entrypoints: [M2 boundary decisions](../02_architecture/M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md).
+- [x] Produce first-pass B1/B2 caller/helper matrix for SchemaRegistry and RuntimeServices across all 67 production source blobs: [M2 B1/B2 caller matrix](../02_architecture/M2_B1_B2_CALLER_MATRIX_2026-12-05.md).
+- [ ] Reconcile the token-scan matrix with AST call edges and review false positives; agree exact public repository/adapter facade names.
 - [ ] Review and approve exact public facade contracts, caller matrix and dependency direction for each bounded slice.
 - [ ] Extend builder/tests for nested source paths, duplicate basenames and deterministic ordering before broad folder moves.
 - [ ] Move one bounded source slice at a time; update manifest/bootstrap/runners/docs in the same change.
