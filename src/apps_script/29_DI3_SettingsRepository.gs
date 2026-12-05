@@ -29,7 +29,7 @@ var DI3_SETTINGS_DEFINITIONS = Object.freeze({
 });
 
 function di3SettingsActor_() {
-  return di3GetActorEmail_();
+  return di3GetActorEmail();
 }
 
 function di3GetSettingsRows_() {
