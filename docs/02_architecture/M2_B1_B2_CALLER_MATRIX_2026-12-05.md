@@ -317,3 +317,22 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next SchemaRegistry candidates: `di3AppendTableRows_` (49), `di3GetAppMetaValue_` (24) and `di3EnsureCoreFoundationSchemas_` (20). Keep mutation, metadata and schema-bootstrap slices separate.
+
+
+
+## S3d AST update — SchemaRegistry append-rows API (2026-12-05)
+
+**Verified source/test HEAD:** `0b9d1acd743088b0ae9c775ad5988271fcbe1fb6`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 49 cross-module calls to `di3AppendTableRows_` were replaced across 16 production callers. The public `di3AppendTableRows(sheetName, rows)` facade preserves the private implementation's validation, capacity preparation, special Products code formatting, batched write and return count. Existing private-helper monkey-patches and fault-injection probes remain intact; static source checks were updated to the public API.
+
+Fresh AST totals: **1,019** calls / **188** targets / **44** caller modules / **241** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 156 | 18 | 30 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next SchemaRegistry candidates: `di3GetAppMetaValue_` (24) and `di3EnsureCoreFoundationSchemas_` (20). Keep metadata access and schema bootstrap separate.
