@@ -30,7 +30,7 @@ function di3FindUnexpectedPopulatedTabs_(sheets) {
 }
 
 function di3PreflightUnknownPopulatedTabs_() {
-  var spreadsheet = di3GetSpreadsheet_();
+  var spreadsheet = di3GetSpreadsheet();
   var unexpected = di3FindUnexpectedPopulatedTabs_(spreadsheet.getSheets());
   return {
     status: unexpected.length ? "BLOCKED" : "READY",
@@ -57,7 +57,7 @@ function di3PreflightHeaderRow_(sheet, row, width) {
 }
 
 function di3PreflightCoreSchemas_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var issues = [];
   var warnings = [];
   var planned = [];
@@ -232,7 +232,7 @@ function di3PreflightCoreSchemas_() {
 }
 
 function di3PreflightWorkspaceSheets_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var issues = [];
   var warnings = [];
   var planned = [];
@@ -407,7 +407,7 @@ function di3RunInstallationDryRun() {
     var message = report.status === "READY"
       ? report.summary + (report.warnings.length ? "\n" + report.warnings.join("\n") : "")
       : report.issues.join("\n");
-    di3GetSpreadsheet_().toast(message, "Dry Run установки · " + report.status, 10);
+    di3GetSpreadsheet().toast(message, "Dry Run установки · " + report.status, 10);
   } catch (toastError) {}
   return report;
 }
