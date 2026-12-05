@@ -162,6 +162,26 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public multi-key row read facade delegates to the legacy reader", function () {
+    var original = di3ReadRowsByColumnValues_;
+    var expected = [{ row_number: 4, values: ["row-4"] }];
+    var calls = 0;
+    try {
+      di3ReadRowsByColumnValues_ = function (name, column, values) {
+        calls++;
+        equal(name, "StockLedger");
+        equal(column, 2);
+        equal(values.join("|"), "event-1|event-2");
+        return expected;
+      };
+      equal(di3ReadRowsByColumnValues("StockLedger", 2, ["event-1", "event-2"]), expected);
+      equal(calls, 1);
+    } finally {
+      di3ReadRowsByColumnValues_ = original;
+    }
+  });
+
   test("SchemaRegistry public table read facade delegates to the legacy reader", function () {
     var original = di3ReadTableValues_;
     var expected = [["product-1", "Brand"]];
