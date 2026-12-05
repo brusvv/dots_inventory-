@@ -171,6 +171,7 @@ The 67-module count is not a target to preserve. A split may increase the count 
 - Preserve explicit module order and initializer dependencies.
 - Update bootstrap module paths and any path-based tooling.
 - Update all test runners, syntax checks, package staging and documentation links that refer to moved files.
+- [x] Add shared recursive loading for the three full-tree runners and CI tests (Quality Gates #47523132864, 3/3 loader tests PASS); update the ten explicit-path runners as each module moves.
 - Keep the GitHub updater's bootstrap set complete and independently verifiable.
 - Prefer rename-only commits where possible; separate behavior changes from physical moves.
 - Never combine broad file moves with financial, FIFO, schema or operation-behavior changes in one unreviewable patch.
