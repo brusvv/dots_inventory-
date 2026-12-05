@@ -34,7 +34,7 @@ function di3SettingsActor_() {
 
 function di3GetSettingsRows_() {
   if (!di3GetSpreadsheet().getSheetByName("Settings")) return [];
-  return di3ReadTableValues_("Settings").map(function (row, index) {
+  return di3ReadTableValues("Settings").map(function (row, index) {
     return {
       setting_key: String(row[0] || ""),
       setting_value: String(row[1] == null ? "" : row[1]),
