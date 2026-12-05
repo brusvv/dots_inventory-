@@ -448,3 +448,21 @@ Plan: [MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md](../../02_
 7. Refresh the compare and provenance gate before preparing any Draft PR.
 
 No merge, rebase, force-push, deployment, production Apps Script update, workbook mutation, migration, FIFO rebuild or N-02 fault injection was performed as part of this documentation refresh.
+
+
+## 19. Documentation-only reconciliation checkpoint — 2026-12-05
+
+Following Section 18, the documentation set was reconciled on `feature/apps-script-modular-architecture`:
+
+- Added [the modularization completion and documentation reconciliation plan](../../../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
+- Corrected the QA inventory from 18 to 19 and added the omitted `42_DI3_TriggerLifecycleTests.gs`.
+- Marked the multi-layer module map as a proposed target rather than implemented structure.
+- Added source-folder migration rules to the Apps Script module standards.
+- Linked the plan from root/project/architecture documentation and updated roadmap/checklist status.
+- Preserved Sections 1–18 as dated evidence snapshots; older branch counts and PR #21 state are not current facts.
+
+Immediately before this follow-up commit, the verified feature HEAD was `ef82a2320fb38a718eb3fc872a3f0877519bfea8`; `dev` remained `0baab5d0dfb85b03922daf5af970197bba50c5b3`, and `main` remained `5db36940454b7eb33e120c7d55b3d5c2ee266f2e`. The refreshed compare was **580 ahead / 38 behind**, 198 changed paths, merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
+
+No `src/apps_script/`, `tests/apps_script/` or `runtime/probes/` files changed in the 46 commits after source/test checkpoint `6dfbaf6`. Package Build #47518838891 and Release Pipeline #47518838874 passed on the documentation checkpoint. The source/test CI evidence remains the earlier 6dfbaf checkpoint; rerun all required checks after the next source or manifest change.
+
+No source modules were moved in this documentation pass. The physical folder migration and function-level inventory remain open. No merge, rebase, production runtime operation or N-02 fault injection was performed.
