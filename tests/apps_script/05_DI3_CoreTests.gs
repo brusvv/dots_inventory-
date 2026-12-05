@@ -170,6 +170,19 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public header normalization facade delegates to the legacy normalizer", function () {
+    var original = di3NormalizeHeader_;
+    var calls = 0;
+    try {
+      di3NormalizeHeader_ = function (value) { calls++; equal(value, "  header  "); return "header"; };
+      equal(di3NormalizeHeader("  header  "), "header");
+      equal(calls, 1);
+    } finally {
+      di3NormalizeHeader_ = original;
+    }
+  });
+
   test("SchemaRegistry public preflight body-values facade delegates to the legacy checker", function () {
     var original = di3PreflightHasBodyValues_;
     var sheet = { marker: "preflight-sheet" };
