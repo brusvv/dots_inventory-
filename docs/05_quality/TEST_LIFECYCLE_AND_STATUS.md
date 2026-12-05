@@ -117,7 +117,10 @@ Runtime probes are temporary diagnostic assets, not production modules. Read [RU
 
 The `.github/workflows/quality-gates.yml` workflow now includes `dev` in both push and pull-request branch filters. The `release-pipeline-tests.yml` workflow also includes `dev`, so release-contract and updater regressions are checked there. Both workflows include the core foundation/catalog/supply/full-edit runner and the historical-supply staging validator. A workflow run must still be checked for the exact commit; the presence of a trigger is not evidence that a run passed.
 
-## Latest dev source verification
+## Historical dev source verification — 2026-11-30 baseline
+
+> The run IDs below document the older dev baseline. They are not the latest verification of the modular feature branch. Current modular-branch QA/AST evidence is recorded in the M1 inventory and RC9 checklist.
+
 
 The current dev tree passed both regression workflows:
 
