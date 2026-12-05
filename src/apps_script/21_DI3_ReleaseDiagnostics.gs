@@ -27,7 +27,7 @@ function di3RunInstallationDiagnostics() {
   var checks = [];
   var errors = [];
   var warnings = [];
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
 
   function addCheck(name, passed, detail) {
     checks.push({ name: name, passed: !!passed, detail: detail || "" });
