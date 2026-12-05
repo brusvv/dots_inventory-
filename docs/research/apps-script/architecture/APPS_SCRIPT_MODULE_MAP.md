@@ -320,3 +320,9 @@ Latest AST (source/test HEAD `36292d674addfd858ba9c0e8f6dedcf1023c477d`): 1,289 
 RuntimeServices now exposes `di3GetActorEmail()` as the public cross-module actor identity accessor. Twelve calls across nine production callers use the facade; the private implementation remains unchanged and continues to support existing test monkey-patches. The public contract retains active-user-only identity and the empty-string unavailable state.
 
 Latest AST (source/test HEAD `df0669bc53515699c0593299f61776389a73e21e`): 1,277 cross-module private calls, 193 helper targets, 44 caller modules and 248 file pairs. RuntimeServices has one remaining private cross-module target, `di3DocumentProperties_` (11 calls). All three CI workflow families pass.
+
+
+
+## RuntimeServices boundary closure — 2026-12-05
+
+The final inventoried RuntimeServices helper, DocumentProperties, now has a public facade `di3DocumentProperties()`; all 11 cross-module calls across three callers were migrated. Its private implementation retains the availability guard and error contract. Latest AST (HEAD `c43acc46397cc1f7c009a79cf448d33b01041f32`) reports **zero cross-module private calls owned by RuntimeServices**. This closes the B2 RuntimeServices boundary at source/CI level; the next major boundary hotspot is SchemaRegistry (403 calls / 22 helpers / 34 callers).
