@@ -57,6 +57,7 @@ Current helper declarations in `00_DI3_SchemaRegistry.gs` include table reads/wr
 | Caller module | RuntimeServices functions referenced |
 |---|---|
 | `00_DI3_TimeZoneDiagnostics.gs` | `di3GetSpreadsheet_` |
+| `00_DI3_SchemaRegistry.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_`, `di3DocumentProperties_` |
 | `00_DI3_OperationState.gs` | `di3GetSheetOrThrow_` |
 | `02_DI3_ProductsRepository.gs` | `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3WithLock_` |
 | `03_DI3_PackVariants.gs` | `di3MakeUuid_`, `di3WithLock_` |
