@@ -599,10 +599,10 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   // Dry-run the exact candidate relation set and effective stock stream before
   // registering any operation or writing any sheet.
   var replacementRows = di3BuildSupplyCorrectionReceiptRows_(operationId, payload);
-  var currentLedger = di3ReadTableValues_("StockLedger");
-  var currentDetails = di3ReadTableValues_("StockMovementDetails");
-  var currentLots = di3ReadTableValues_("StockLots");
-  var relationRows = di3ReadTableValues_("SupplyCorrectionEvents");
+  var currentLedger = di3ReadTableValues("StockLedger");
+  var currentDetails = di3ReadTableValues("StockMovementDetails");
+  var currentLots = di3ReadTableValues("StockLots");
+  var relationRows = di3ReadTableValues("SupplyCorrectionEvents");
   var maxRelationSequence = relationRows.reduce(function (max, row) { return Math.max(max, Number(row[5]) || 0); }, 0);
   var syntheticEvents = relationPlan.map(function (relation, index) {
     return [
@@ -1141,15 +1141,15 @@ function di3BuildCommittedSupplyCorrectionFifoRunSelection_(runRows, eventRows, 
 }
 
 function di3FindCommittedSupplyCorrectionFifoRun_(operationId, payload) {
-  var runRows = di3ReadTableValues_("FifoAllocationRuns");
-  var eventRows = di3ReadTableValues_("FifoReplayEvents");
+  var runRows = di3ReadTableValues("FifoAllocationRuns");
+  var eventRows = di3ReadTableValues("FifoReplayEvents");
   var selected = di3BuildCommittedSupplyCorrectionFifoRunSelection_(runRows, eventRows, operationId);
   if (!selected) return null;
 
   // A COMMITTED journal entry is not sufficient by itself: verify that the
   // current active projections still match the exact target fingerprints.
-  var activeAllocations = di3ReadTableValues_("StockAllocations");
-  var allLots = di3ReadTableValues_("StockLots");
+  var activeAllocations = di3ReadTableValues("StockAllocations");
+  var allLots = di3ReadTableValues("StockLots");
   var allocationFingerprint = di3BuildFifoAllocationSnapshotFingerprint_(activeAllocations);
   var lotFingerprint = di3BuildFifoFingerprint_(di3BuildFifoLotCacheSnapshot_(allLots, null, null));
   if (allocationFingerprint !== String(selected.replay_event[10]) ||
