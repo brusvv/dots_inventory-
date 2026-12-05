@@ -786,3 +786,15 @@ Added `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)` as the publ
 Fresh AST totals: **960** cross-module private call edges, **185** helper targets, **44** caller modules and **233** file pairs. Cumulative reduction from the original 1,754 baseline: **794** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **97** cross-module private calls / **15** helper targets / **22** caller modules. RuntimeServices remains closed at zero. Remaining SchemaRegistry helpers are lower-fan-out repository utilities; next candidates include first-column lookup (15), contiguous row updates (13) and preflight body detection (13), which should remain separate read/write contracts.
+
+
+
+## SchemaRegistry S3g — public first-column lookup API (2026-12-05)
+
+**Verified source/test HEAD:** `807d02ef390b65e45e9d0e44356d159fde6c0373`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3FindRowByFirstColumn(sheetName, key)` as the public facade over `di3FindRowByFirstColumn_`. All 15 cross-module calls across six production callers now use the public API. The private implementation continues to delegate to the single-key repository reader and preserves the existing row object/physical row-number result. Existing private-helper test monkey-patches remain effective. The C04 runtime probe and Supply Correction's SC-01 static source expectation now use the public facade. Corrected the stale implementation comment that incorrectly described this lookup as UUID generation.
+
+Fresh AST totals: **945** cross-module private call edges, **184** helper targets, **44** caller modules and **231** file pairs. Cumulative reduction from the original 1,754 baseline: **809** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **82** cross-module private calls / **14** helper targets / **20** caller modules. RuntimeServices remains closed at zero. Next candidates include contiguous row updates (13 calls), preflight body detection (13), header normalization (10) and form-request token helpers (9).
