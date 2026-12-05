@@ -203,3 +203,22 @@ Updated owner totals:
 RuntimeServices now has only six cross-module private helper targets: `di3CompactSheet_` (28), `di3EnsureSheetCapacity_` (21), `di3SetFrozenRowsSafely_` (20), `di3PrepareNewSheet_` (16), `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11).
 
 **Next bounded candidate:** the four sheet-layout helpers form a coherent group of 85 calls across 12 caller modules. Review their call semantics and static tests before exposing public facades. Keep actor identity and DocumentProperties as separate contracts; do not combine them with sheet-grid operations.
+
+
+
+## S2e AST update — sheet-layout API migration (2026-12-05)
+
+**Verified source/test HEAD:** `36292d674addfd858ba9c0e8f6dedcf1023c477d`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 85 cross-module private calls to the four sheet-layout helpers were replaced across 12 caller modules. Public RuntimeServices facades were added and covered by Core Foundation delegation tests. The private implementations and internal same-module calls remain unchanged; Grid Safety runtime probes intentionally continue to exercise private implementation behavior.
+
+Fresh AST totals: **1,289** calls / **194** targets / **44** caller modules / **257** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 403 | 22 | 34 |
+| RuntimeServices | 23 | 2 | 12 |
+
+RuntimeServices' remaining private targets: `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11). The sheet-layout helpers have zero cross-module private calls. Next: review actor identity and DocumentProperties separately, preserving their distinct contracts.
