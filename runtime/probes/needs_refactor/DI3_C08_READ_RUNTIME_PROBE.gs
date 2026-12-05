@@ -49,7 +49,7 @@ function di3TmpC08ReadRuntimeProbe(options) {
   };
 
   if (typeof DI3_TABLE_SCHEMAS === "undefined" ||
-      typeof di3ReadRowsByColumnValue_ !== "function" ||
+      typeof di3ReadRowsByColumnValue !== "function" ||
       typeof di3ReadRowsByColumnValues !== "function" ||
       typeof di3ReadRowsByColumnValuesViaTextFinder_ !== "function") {
     report.status = "BLOCKED";
@@ -179,7 +179,7 @@ function di3TmpC08ProbeTable_(spec, rounds, sampleLimit, directScanMaxRows) {
   // Independent per-key exact lookups form a reference set for multi-key TextFinder.
   var referenceRows = [];
   keys.forEach(function (key) {
-    var matches = di3ReadRowsByColumnValue_(spec.sheet, columnIndex, key);
+    var matches = di3ReadRowsByColumnValue(spec.sheet, columnIndex, key);
     matches.forEach(function (match) { referenceRows.push(match.row_number); });
   });
   referenceRows = di3TmpC08UniqueSortedNumbers_(referenceRows);
