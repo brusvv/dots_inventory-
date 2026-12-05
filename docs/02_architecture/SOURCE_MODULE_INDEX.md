@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Audited branch:** `feature/apps-script-modular-architecture`  
-**Audited HEAD:** `249504388530111fdc97d4fea822765185a89b31`  
+**Audited source HEAD:** `355d502a5f212a532acc9651c423d3db61e81dc9`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -14,19 +14,20 @@
 | Production Apps Script modules | **67** | `src/apps_script/` |
 | QA Apps Script modules | **19** | `tests/apps_script/` |
 | Runtime probe/fixture `.gs` files | **13** | `runtime/probes/` |
-| Production modules in source-root subfolders | **11** | `src/apps_script/github_updater/` |
-| Production modules directly in source-root | **56** | `src/apps_script/` |
+| Production modules in `github_updater/` | **11** | `src/apps_script/github_updater/` |
+| Production modules in `core/dates/` | **1** | `src/apps_script/core/dates/` |
+| Production modules directly in source-root | **55** | `src/apps_script/` |
 
 The 67 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=67` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
-The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) are still a proposed target. Only GitHub Updater currently has a dedicated production subfolder.
+The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) are still a proposed target. Two production subfolders currently exist: `github_updater/` and `core/dates/`; all other layered/domain folders remain proposed.
 
 ## 2. Production modules (67)
 
 | # | Current path | Current responsibility (first-pass) |
 |---:|---|---|
 | 01 | `src/apps_script/00_DI3_AppConfig.gs` | App configuration and timezone policy |
-| 02 | `src/apps_script/00_DI3_DateCore.gs` | Date value primitives |
+| 02 | `src/apps_script/core/dates/00_DI3_DateCore.gs` | Date value primitives |
 | 03 | `src/apps_script/00_DI3_DateTimeCore.gs` | Effective date/time normalization |
 | 04 | `src/apps_script/github_updater/00_DI3_GitHubStartup.gs` | Read-only updater startup |
 | 05 | `src/apps_script/00_DI3_RuntimeServices.gs` | Apps Script spreadsheet, lock and actor/session services |
