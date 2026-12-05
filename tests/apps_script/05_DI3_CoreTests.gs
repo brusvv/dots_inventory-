@@ -159,6 +159,19 @@ function di3RunCoreFoundationUnitTests() {
   });
 
 
+
+  test("RuntimeServices public actor identity facade delegates to the legacy accessor", function () {
+    var original = di3GetActorEmail_;
+    var calls = 0;
+    try {
+      di3GetActorEmail_ = function () { calls++; return "actor@example.test"; };
+      equal(di3GetActorEmail(), "actor@example.test");
+      equal(calls, 1);
+    } finally {
+      di3GetActorEmail_ = original;
+    }
+  });
+
   test("RuntimeServices public sheet layout facades delegate to legacy helpers", function () {
     var originals = [di3CompactSheet_, di3EnsureSheetCapacity_, di3SetFrozenRowsSafely_, di3PrepareNewSheet_];
     var calls = [];
