@@ -464,7 +464,7 @@ function di3SetCurrentPackVariantsFromReceipt_(payload) {
       updates.push({ row_number: record.row_number, values: row });
     });
   });
-  di3ApplyContiguousRowUpdates_("PackVariants", updates);
+  di3ApplyContiguousRowUpdates("PackVariants", updates);
   return updates.length;
 }
 
