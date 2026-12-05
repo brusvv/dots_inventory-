@@ -809,7 +809,7 @@ function di3GetSupplyRegisterEffectiveDates_(sheet) {
 }
 
 function di3SetupSupplyRegisterSheet() {
-  di3EnsureCoreFoundationSchemas_();
+  di3EnsureCoreFoundationSchemas();
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_SUPPLY_REGISTER_SHEET);
   var created = false;
