@@ -541,8 +541,8 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
       unit_cost: Number(line.unit_cost),
       total_cost_minor: totalCostMinor,
       cost_status: totalCostMinor === 0 ? "FREE" : "KNOWN",
-      movement_id: di3MakeUuid_(),
-      lot_id: di3MakeUuid_(),
+      movement_id: di3MakeUuid(),
+      lot_id: di3MakeUuid(),
       event_key: "SUPPLY_CORRECTION:" + correctionId + ":" + itemId,
       display_code: displayPrefix + String(displayNumber + index).padStart(Math.max(6, String(displayNumber + index).length), "0"),
       ledger_sequence: ledgerSequences[index],
@@ -1311,7 +1311,7 @@ function di3PreviewSupplyCorrection(supplyId, correctionSpec) {
     di3AssertNoOtherPendingStockOperations_(idempotencyKey);
     var sourceAudit = di3AuditSupplyCorrectionSource(id);
     if (sourceAudit.status !== "READY") throw new Error("Source audit blocked: " + String(sourceAudit.reason || "unknown"));
-    var previewOperationId = "PREVIEW-" + di3MakeUuid_();
+    var previewOperationId = "PREVIEW-" + di3MakeUuid();
     var payload = di3BuildSupplyCorrectionOperationPayload_(id, spec, sourceAudit, previewOperationId);
     return {
       status: "READY",
@@ -1388,7 +1388,7 @@ function di3CorrectReceivedSupply(supplyId, correctionSpec) {
     di3AssertNoOtherPendingStockOperations_(idempotencyKey);
     var sourceAudit = di3AuditSupplyCorrectionSource(id);
     if (sourceAudit.status !== "READY") throw new Error("Source audit blocked: " + String(sourceAudit.reason || "unknown"));
-    var operationId = di3MakeUuid_();
+    var operationId = di3MakeUuid();
     var payload = di3BuildSupplyCorrectionOperationPayload_(id, spec, sourceAudit, operationId);
     if (String(payload.request_fingerprint) !== requestFingerprint) {
       throw new Error("Request fingerprint изменился во время подготовки коррекции.");
