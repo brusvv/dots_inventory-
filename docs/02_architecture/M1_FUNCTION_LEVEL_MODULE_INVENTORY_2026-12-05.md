@@ -774,3 +774,15 @@ Added `di3GetAppMetaValue(key)` and `di3SetAppMetaValue(key, value)` as public f
 Fresh AST totals: **980** cross-module private call edges, **186** helper targets, **44** caller modules and **239** file pairs. Cumulative reduction from the original 1,754 baseline: **774** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **117** cross-module private calls / **16** helper targets / **28** caller modules. RuntimeServices remains closed at zero. Next highest SchemaRegistry target is `di3EnsureCoreFoundationSchemas_` (20 calls across 13 callers).
+
+
+
+## SchemaRegistry S3f — public core-schema ensure API (2026-12-05)
+
+**Verified source/test HEAD:** `98749feb72dcbe7f9d0a702bbe23d448c3ec64a0`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)` as the public facade over `di3EnsureCoreFoundationSchemas_`. All 20 cross-module calls across 13 production callers now use the public API. The optional migration authorization is passed through unchanged: only explicit `true` enables the validated setup/migration path; omitted/false values preserve ordinary initialization without silently migrating an existing workbook. The private implementation retains schema validation, blank-sheet initialization, additive repair, formatting and compaction behavior. Core Foundation tests verify both `true` and omitted argument delegation.
+
+Fresh AST totals: **960** cross-module private call edges, **185** helper targets, **44** caller modules and **233** file pairs. Cumulative reduction from the original 1,754 baseline: **794** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **97** cross-module private calls / **15** helper targets / **22** caller modules. RuntimeServices remains closed at zero. Remaining SchemaRegistry helpers are lower-fan-out repository utilities; next candidates include first-column lookup (15), contiguous row updates (13) and preflight body detection (13), which should remain separate read/write contracts.
