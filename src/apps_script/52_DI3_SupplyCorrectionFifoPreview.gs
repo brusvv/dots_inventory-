@@ -64,7 +64,7 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
           Number(lot[8]) !== Number(ledger[6])) {
         throw new Error(label + ": FIFO lot " + movementId + " не соответствует поставке/товару/количеству.");
       }
-      var movementEffective = di3ToDate_(ledger[7], "StockLedger.effective_at").getTime();
+      var movementEffective = di3ToDate(ledger[7], "StockLedger.effective_at").getTime();
       var relationEffective = new Date(relation.effective_at).getTime();
       if (new Date(lot[6]).getTime() !== movementEffective || new Date(lot[7]).getTime() !== new Date(ledger[8]).getTime()) {
         throw new Error(label + ": timestamps FIFO lot " + movementId + " не совпадают с StockLedger.");
