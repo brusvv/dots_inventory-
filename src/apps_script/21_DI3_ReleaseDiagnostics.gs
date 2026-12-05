@@ -120,7 +120,7 @@ function di3RunInstallationDiagnostics() {
     warnings.push("Не удалось проверить FIFO-целостность: " + (fifoIntegrityError.message || String(fifoIntegrityError)));
   }
 
-  var configuredTimeZone = di3GetConfiguredTimeZone_();
+  var configuredTimeZone = di3GetConfiguredTimeZone();
   var spreadsheetTimeZone = "";
   try { spreadsheetTimeZone = ss.getSpreadsheetTimeZone(); } catch (timeZoneError) {}
   var scriptTimeZone = di3GetScriptTimeZone_();
