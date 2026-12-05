@@ -259,7 +259,7 @@ function di3GetProductFormOptionIndex_(skipPublicCodeEnsure) {
  * be persisted or reused across separate executions.
  */
 function di3LoadSupplyFormLineSnapshot_(readOnlyCatalog) {
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   return {
     values: sheet.getRange(DI3_SUPPLY_FORM.firstLine, 1, DI3_SUPPLY_FORM.lineCount, 4).getValues(),
     products: di3GetProductFormOptionIndex_(readOnlyCatalog === true),
@@ -342,7 +342,7 @@ function di3ValidateSupplyPlanningDates_(orderCreatedInStoreDate, expectedReceiv
  * When saving a draft, preserve the one pending next-stage value typed by the user.
  */
 function di3ReadSupplyStageDateTime_(sheet, dateCell, label, optional) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var dateValue = sheet.getRange(dateCell).getValue();
   var rowNumber = String(dateCell).replace(/^[A-Z]+/, "");
   var timeValue = sheet.getRange("H" + rowNumber).getDisplayValue();
@@ -703,7 +703,7 @@ function di3SupplyLineIdentityKey_(line) {
 
 function di3SaveSupplyDraft(options) {
   options = options || {};
-  var initialSheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var initialSheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   if (String(initialSheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "") === "FULL_EDIT") {
     throw new Error("Включено «Полное редактирование поставки». Используй «Сохранить изменения поставки», чтобы не обойти аудит корректировки.");
   }
@@ -715,7 +715,7 @@ function di3SaveSupplyDraft(options) {
   var requireExisting = options.requireExisting === true;
   return di3WithLock_(function () {
     di3EnsureCoreFoundationSchemas_();
-    var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+    var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
     var existing = di3ResolveSupplyDraftEditTarget_(sheet);
     if (requireExisting && !existing) {
       throw new Error("Команда «Обновить черновик» доступна только для уже загруженной поставки. Выбери её в B2 и дождись загрузки формы.");
@@ -830,7 +830,7 @@ function di3SaveSupplyDraft(options) {
     var removedItems = oldItems.filter(function (item) { return !retainedItemIds[String(item.supply_item_id)]; });
     if (removedItems.length) {
       removedItems.sort(function (a, b) { return b.row_number - a.row_number; })
-        .forEach(function (item) { di3GetSheetOrThrow_("V3_SupplyItems").deleteRow(item.row_number); });
+        .forEach(function (item) { di3GetSheetOrThrow("V3_SupplyItems").deleteRow(item.row_number); });
     }
 
     if (existing) {
@@ -933,7 +933,7 @@ function di3GetSupplyDraftSummary() {
 
 /** Preview never creates pack variants or writes document records. */
 function di3PreviewSupplyForm() {
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var lines = di3ResolveSupplyFormLines_(false, true);
   var form = sheet.getRange("B5:B7").getValues().map(function (row) { return row[0]; });
   var plan = di3BuildSupplyFinancialPlan_({
@@ -951,7 +951,7 @@ function di3PreviewSupplyForm() {
 }
 
 function di3RenderSupplyFinancialPreview_(plan) {
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var rows = plan.lines.map(function (line) {
     return [
       line.base_line_amount, line.allocated_seller_discount,
@@ -1055,7 +1055,7 @@ function di3RefreshSupplyFormValidations(options) {
 
 /** Read-only diagnosis of the loaded supply and the active factual-date input. */
 function di3DiagnoseSupplyStageInputState() {
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   var supply = supplyId ? di3GetSupplyById_(supplyId) : null;
   var rawStatus = supply ? String(supply.status || "") : "";
@@ -1238,7 +1238,7 @@ function di3GetSupplyFormStateHash_(sheet) {
 }
 
 function di3SetSupplyFormStateBaseline_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var hash = di3GetSupplyFormStateHash_(sheet);
   sheet.getRange(DI3_SUPPLY_FORM.formStateBaseline).setValue(hash);
   sheet.getRange(DI3_SUPPLY_FORM.pendingSelector + ":" + DI3_SUPPLY_FORM.previousSelector).clearContent();
@@ -1272,7 +1272,7 @@ function di3HasSupplyFormUserData_(sheet) {
 
 /** True means the current editable form differs from the last explicit load/reset baseline. */
 function di3HasUnsavedSupplyFormChanges_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var baseline = String(sheet.getRange(DI3_SUPPLY_FORM.formStateBaseline).getValue() || "").trim();
   if (!baseline) return di3HasSupplyFormUserData_(sheet); // Legacy form: fail safe.
   return di3GetSupplyFormStateHash_(sheet) !== baseline;
@@ -1295,7 +1295,7 @@ function di3GetCurrentSupplyFormSelector_(sheet) {
 
 function di3NewSupplyForm(options) {
   options = options || {};
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   if (String(sheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "") === "FULL_EDIT") {
     throw new Error("Сначала сохрани или отмени полную корректировку поставки. Новая поставка не должна очищать несохранённые изменения.");
   }
@@ -1327,7 +1327,7 @@ function di3PreviewSupplyDraft() {
 
 function di3LoadSelectedSupplyDraft(options) {
   options = options || {};
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   if (String(sheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "") === "FULL_EDIT") {
     var activeNumber = di3GetCurrentSupplyFormSelector_(sheet);
     sheet.getRange(DI3_SUPPLY_FORM.selector).setValue(activeNumber);
