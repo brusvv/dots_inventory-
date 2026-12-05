@@ -276,3 +276,111 @@ M1 is complete only when all items below are checked:
 ## 9. Safety
 
 No production module was moved, renamed, split or edited during this M1 inventory. The source manifest, bootstrap module list, Apps Script project and spreadsheets were not changed. No setup, schema migration, backup restore, FIFO rebuild, stock/supply/order mutation, deployment or runtime probe was executed. N-02 remains deferred.
+
+
+## 10. Exact-source AST and test-runner compatibility audit
+
+### 10.1 AST evidence applicable to the current 67-module source
+
+The latest complete Apps Script AST/quality-gate run on the current source snapshot is Quality Gates run **47260235709**, head `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`. A compare from that source/test checkpoint to the inspected M1 HEAD `249504388530111fdc97d4fea822765185a89b31` shows no changes under `src/apps_script/`, `tests/apps_script/` or `runtime/probes/`; the AST analyzer and build tools also did not change in that interval. Thus the AST result applies to the exact current production source contents, although the workflow itself was not rerun on the later documentation-only HEAD.
+
+Quality Gates run #47260235709, job #144797603885, reports:
+
+| Metric | Result |
+|---|---:|
+| Production source files analyzed | 67 |
+| Top-level symbols / unique global names | 868 / 868 |
+| Function call edges | 3,011 |
+| Cross-file call edges | 1,936 |
+| Production file dependency edges | 359 |
+| Duplicate global names | 0 |
+| Parse errors | 0 |
+| Callback references / unresolved | 90 / 0 |
+| Operation registry entries / unresolved handlers | 7 / 0 |
+| Embedded `google.script.run` calls / unresolved RPCs | 2 / 0 |
+| Top-level variable initializers | 103 |
+| Cross-file initializer references / file edges | 5 / 2 |
+| Top-level initializer SCCs | 0 |
+| Production SCCs (size greater than one) | 0 |
+| Member calls on global objects | 79 |
+| Dynamic dispatch sites | 32 |
+| Unresolved direct call names | 11 |
+| Global binding writes / object-member mutations | 4 / 2 |
+| Test runners inspected | 13 |
+
+The two initializer edges remain:
+- `00_DI3_AppConfig.gs` before `29_DI3_SettingsRepository.gs` (`DI3_APP_CONFIG`);
+- `11_DI3_SupplyDomain.gs` before `36_DI3_SupplyFullEdit.gs` (`DI3_SUPPLY_STATUS`, four initializer references).
+
+The 11 unresolved direct-call names are `String`, `Number`, `isNaN`, `assign`, `Boolean`, `encodeURIComponent`, `build`, `callback`, `predicate`, `handler` and `makeId`. The report itself flags these for manual classification; they must not be treated as 11 confirmed missing production functions. The common built-ins are expected; the remaining context-dependent names need inspection.
+
+Top dependency edges in the current source snapshot:
+
+| Caller | Callee | Direct call sites |
+|---|---|---:|
+| `24_DI3_IncrementalFifo.gs` | `00_DI3_SchemaRegistry.gs` | 78 |
+| `36_DI3_SupplyFullEdit.gs` | `11_DI3_SupplyDomain.gs` | 53 |
+| `58_DI3_SupplyCorrectionOperation.gs` | `00_DI3_SchemaRegistry.gs` | 45 |
+| `17_DI3_OrderWorkspace.gs` | `00_DI3_RuntimeServices.gs` | 41 |
+| `10_DI3_ProductCatalog.gs` | `00_DI3_RuntimeServices.gs` | 37 |
+| `12_DI3_SupplyReceiving.gs` | `11_DI3_SupplyDomain.gs` | 35 |
+| `github_updater/43_DI3_GitHubBranchSelector.gs` | `github_updater/43_DI3_GitHubApiClient.gs` | 35 |
+| `34_DI3_HistoricalSupply.gs` | `11_DI3_SupplyDomain.gs` | 34 |
+| `16_DI3_OrderWorkflow.gs` | `00_DI3_SchemaRegistry.gs` | 32 |
+| `24_DI3_IncrementalFifo.gs` | `54_DI3_SupplyCorrectionFifoIntegration.gs` | 32 |
+
+The current production graph has **zero file-level SCCs**, which is an important improvement over the older A0 graph. This does not mean the architecture is layered: 359 directed production file-dependency edges and the large cross-file call counts above still show substantial coupling. Zero SCC is a cycle result, not a low-coupling or single-responsibility result.
+
+### 10.2 Test-runner path risks before folder moves
+
+The AST audit inspected 13 runners and found 20 literal `.gs` path entries plus six dynamic `.gs` directory scans.
+
+Three runners dynamically scan both `src/apps_script/` and `tests/apps_script/` using **non-recursive** `fs.readdirSync(directory)`:
+- `tools/run_core_domain_tests.js`;
+- `tools/run_historical_supply_tests.js`;
+- `tools/run_supply_correction_tests.js`.
+
+They currently work because all production and QA modules are flat in those directories. Once modules are nested, they will silently stop loading nested files unless changed to a deterministic recursive walk or explicit generated manifest. This is a **hard precondition** for source/QA folder migration.
+
+The other ten inspected runners use explicit `.gs` path arrays and must be updated whenever a referenced file moves:
+- `run_catalog_order_ux_tests.js`;
+- `run_fifo_replay_tests.js`;
+- `run_finance_schema_tests.js`;
+- `run_github_deployment_manager_tests.js`;
+- `run_historical_supply_batch_import_tests.js`;
+- `run_order_domain_tests.js`;
+- `run_supply_workspace_ux_tests.js`;
+- `run_system_safety_ux_tests.js`;
+- `run_trigger_lifecycle_tests.js`;
+- `run_warehouse_dashboard_tests.js`.
+
+`tools/check_syntax.sh` already uses recursive `find` across production, QA, runtime-probe and staging roots. `tools/build/build_apps_script.js` already recursively discovers production `.gs` files and compares the discovered set with the explicit manifest. The builder's fixture tests prove deterministic output, missing/unlisted source detection, duplicate-global rejection, initializer order/cycle checks and artifact integrity. Do not rewrite these working recursive mechanisms unnecessarily.
+
+### 10.3 CI and test evidence
+
+All three workflows passed on exact source/test checkpoint `6dfbaf6`:
+- Apps Script Quality Gates #47260235709;
+- Package Build #47260235720;
+- Release Pipeline #47260235729.
+
+The quality-gate job completed syntax checks for 101 `.gs` files, AST analyzer tests, the 67-module AST scan, 10 builder tests, a 67-module production bundle build (1,416,871 bytes; SHA-256 `2f0ff1c024260893157a7aa258f6c8b8b15c90aa44371cbdcef039d3eae6835e`) and all configured regression suites.
+
+This is source/Node/CI evidence only. It does not establish Apps Script editor/API import, live triggers, Drive backup/restore, actual Google Sheets UI or disposable-workbook runtime acceptance.
+
+## 11. Revised M1 exit status
+
+The exact-source AST dependency graph and current test-runner loading strategies have now been inspected. The remaining M1 work is narrower and explicit:
+
+- [x] Verify all 67 production manifest paths exist and inspect source declarations.
+- [x] Map first-pass responsibility/layer/target path for all 67 modules.
+- [x] Inventory 19 QA modules and 13 runtime probes separately.
+- [x] Obtain AST evidence applicable to the exact current production source contents: 0 parse errors, 0 duplicate globals, 0 production SCCs.
+- [x] Inventory 13 test runners and identify recursive vs explicit path loading.
+- [ ] Manually classify the 11 unresolved direct-call names, 32 dynamic dispatch sites, 79 global-object member-call sites and global writes/mutations.
+- [ ] Review all 90 callback references, seven operation handlers and two HtmlService RPCs against public API ownership and entrypoint inventory (the AST confirms resolution, not architectural ownership).
+- [ ] Produce the production-only function-to-function/module-to-module API ownership matrix and identify cross-file calls to underscore helpers.
+- [ ] Map each function to the actual runner/suite and acceptance evidence, not only by test filename.
+- [ ] Fix the three non-recursive full-tree runners before any nested source/QA migration; add tests proving nested files load exactly once and in deterministic order.
+- [ ] Review and approve exact target paths and migration slices before the first source move.
+
+**M1 status remains PARTIAL.** The structural AST gate is green and the dependency graph is acyclic, but function ownership, dynamic dispatch/API boundaries and runner migration preconditions still need to be closed.
