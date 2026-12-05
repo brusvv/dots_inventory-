@@ -406,3 +406,13 @@ AST after migration: 1,266 private cross-module call edges / 192 targets / 44 ca
 SchemaRegistry owns registered-table reads. Cross-module consumers now use `di3ReadTableValues(sheetName)`, which delegates to the unchanged `di3ReadTableValues_` implementation. It retains schema-defined width, empty-table behavior and the private implementation as a test seam. Same-module fallback composition remains private. All 87 calls across 21 production callers and three runtime probes were migrated.
 
 AST after migration: 1,179 private cross-module call edges / 191 targets / 44 callers / 244 pairs. SchemaRegistry has 316 calls / 21 helpers / 33 callers; RuntimeServices remains at zero. The next read contract, multi-key row lookup, is separate from append/update mutations.
+
+
+
+## S3b boundary decision — SchemaRegistry multi-key reads (2026-12-05)
+
+**Verified source/test HEAD:** `2fdb6af4fe768a9e0a0d28a9226b627fea182424`. All three CI workflow families PASS.
+
+SchemaRegistry owns multi-key row selection. Cross-module consumers now use `di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values)`, which delegates to the unchanged private implementation. Its validation, key de-duplication, single-key delegation, contiguous range batching and physical row-number results remain unchanged. Same-module calls and private test seams remain intact. All 70 calls across 14 production callers and the C08 runtime probe were migrated.
+
+AST after migration: 1,109 private cross-module call edges / 190 targets / 44 callers / 243 pairs. SchemaRegistry has 246 calls / 20 helpers / 32 callers; RuntimeServices remains at zero. The next read contract is single-key lookup, separate from append/update mutations.
