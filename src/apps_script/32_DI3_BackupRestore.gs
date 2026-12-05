@@ -326,7 +326,7 @@ function di3ParseBackupManifestFromDescription_(description) {
 }
 
 function di3WorkbookHasExistingContent_() {
-  return di3GetSpreadsheet_().getSheets().some(function (sheet) {
+  return di3GetSpreadsheet().getSheets().some(function (sheet) {
     return Number(sheet.getLastRow()) > 0 || Number(sheet.getLastColumn()) > 0;
   });
 }
@@ -336,7 +336,7 @@ function di3CreateSpreadsheetBackupInternal_(reason) {
   if (typeof DriveApp === "undefined") throw new Error("Backup остановлен: Google Drive недоступен или разрешение не предоставлено.");
   var startedAtMs = Date.now();
   var startedAt = new Date(startedAtMs);
-  var spreadsheet = di3GetSpreadsheet_();
+  var spreadsheet = di3GetSpreadsheet();
   if (!spreadsheet || typeof spreadsheet.getId !== "function" || !spreadsheet.getId()) {
     throw new Error("Backup остановлен: не удалось определить текущую Google-таблицу.");
   }
@@ -495,7 +495,7 @@ function di3CreateSpreadsheetBackup() {
   // Toast is deliberately outside the critical section so UI latency does not
   // extend the global mutation lock.
   try {
-    di3GetSpreadsheet_().toast(
+    di3GetSpreadsheet().toast(
       "Резервная копия: " + result.backup_file_name + " · " + result.verification_level +
       " · wait " + result.timing.lock_wait_ms + " ms · held " + result.timing.lock_held_ms + " ms",
       "Backup · VERIFIED", 10
@@ -649,7 +649,7 @@ function di3PruneSpreadsheetBackups_(scope, options) {
 
 function di3PruneSpreadsheetBackupsFromMenu() {
   var ui = SpreadsheetApp.getUi();
-  var spreadsheet = di3GetSpreadsheet_();
+  var spreadsheet = di3GetSpreadsheet();
   var folder = di3GetBackupFolder_();
   var scope = {
     source_spreadsheet_id: spreadsheet.getId(),
@@ -728,7 +728,7 @@ function di3GetVerifiedBackupFile_(backupFileId) {
 }
 
 function di3GetCurrentSpreadsheetParentFolder_() {
-  var currentFile = DriveApp.getFileById(di3GetSpreadsheet_().getId());
+  var currentFile = DriveApp.getFileById(di3GetSpreadsheet().getId());
   var parents = currentFile.getParents();
   return parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
 }
@@ -737,7 +737,7 @@ function di3GetCurrentSpreadsheetParentFolder_() {
 function di3RestoreSpreadsheetBackup(backupFileId) {
   return di3WithLock_(function () {
     var verified = di3GetVerifiedBackupFile_(backupFileId);
-    var current = di3GetSpreadsheet_();
+    var current = di3GetSpreadsheet();
     if (verified.file.getId() === current.getId()) throw new Error("Нельзя восстанавливать текущую рабочую таблицу из самой себя.");
     var folder = di3GetCurrentSpreadsheetParentFolder_();
     var timezone = di3GetConfiguredTimeZone_();
@@ -796,7 +796,7 @@ function di3RestoreBackupFolderBindingFromCurrentFile_() {
   if (typeof DriveApp === "undefined") {
     return { status: "NOT_AVAILABLE", folder_id: "", warnings: ["Google Drive недоступен; папка резервных копий не привязана."] };
   }
-  var currentFile = DriveApp.getFileById(di3GetSpreadsheet_().getId());
+  var currentFile = DriveApp.getFileById(di3GetSpreadsheet().getId());
   var description = String(currentFile.getDescription() || "");
   if (description.indexOf("DI3_RESTORE_V1:") !== 0) {
     return { status: "NOT_RESTORED_COPY", folder_id: "", warnings: warnings };
@@ -845,7 +845,7 @@ function di3RepairInstallableTriggersAfterRestore() {
     backup_folder_binding: backupFolder, diagnostics: diagnostics,
     warnings: backupFolder.warnings || []
   };
-  try { di3GetSpreadsheet_().toast("Общие триггеры установлены и проверены.", "Dots Inventory · Triggers", 8); } catch (ignoreToast) {}
+  try { di3GetSpreadsheet().toast("Общие триггеры установлены и проверены.", "Dots Inventory · Triggers", 8); } catch (ignoreToast) {}
   return result;
 }
 
