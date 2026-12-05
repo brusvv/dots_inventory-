@@ -202,3 +202,9 @@ Cross-module consumers now use `di3ReadRowsByColumnValue(sheetName, columnIndexZ
 ## SchemaRegistry append-rows API — 2026-12-05
 
 Cross-module consumers now use `di3AppendTableRows(sheetName, rows)`. The facade delegates to `di3AppendTableRows_`, preserving empty-input behavior, schema-width validation, capacity preparation, Products public-code text formatting, batch writes and the return count. Private implementation monkey-patches and fault-injection probes remain effective. All 49 cross-module calls across 16 production callers were migrated. Latest verified source/test HEAD: `0b9d1acd743088b0ae9c775ad5988271fcbe1fb6`; all three CI workflow families pass.
+
+
+
+## SchemaRegistry AppMeta APIs — 2026-12-05
+
+Cross-module consumers now use `di3GetAppMetaValue(key)` and `di3SetAppMetaValue(key, value)`. The facades delegate to the original private helpers, preserving missing-key `null`, update-or-append behavior, timestamp updates and physical row-number return. Same-module calls to private row-read/append implementations and private test seams remain intact. All 39 cross-module calls across eight production callers were migrated. Latest verified source/test HEAD: `05a961e40d6026f8f334295b6655a3ffea0f2c62`; all three CI workflow families pass.
