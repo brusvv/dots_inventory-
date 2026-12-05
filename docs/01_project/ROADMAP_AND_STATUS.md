@@ -275,3 +275,15 @@ The public `di3GetActorEmail()` facade now owns cross-module actor-email access.
 Fresh AST: **1,277** private cross-module calls / **193** targets / **44** caller modules / **248** file pairs. Cumulative reduction from baseline: **477** calls (1,754 → 1,277). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 RuntimeServices now has 11 remaining cross-module private calls to `di3DocumentProperties_` only. Next, review that adapter's availability/error contract independently. This remains source/CI work only; no deployment or working spreadsheet changes were made.
+
+
+
+## S2g AST update — RuntimeServices boundary closure (2026-12-05)
+
+**Verified source/test HEAD:** `c43acc46397cc1f7c009a79cf448d33b01041f32`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3DocumentProperties()` facade is now used by all 11 cross-module callers across SchemaRegistry, ProductCatalog and OrderWorkspace. The existing private implementation retains the availability guard and error contract; Core Foundation tests cover delegation.
+
+Fresh AST: **1,266** private cross-module calls / **192** targets / **44** caller modules / **245** file pairs. Cumulative reduction from baseline: **488** calls (1,754 → 1,266). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+**RuntimeServices now has zero cross-module private calls** (0 helpers / 0 callers). B2 boundary closure is complete at source/CI level. The next major hotspot is SchemaRegistry: 403 calls / 22 helpers / 34 callers. No deployment or working spreadsheet changes were made.
