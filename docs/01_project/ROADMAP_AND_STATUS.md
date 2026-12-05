@@ -395,3 +395,15 @@ The public `di3PreflightHasBodyValues(sheet, startColumn, width)` facade now ser
 Fresh AST: **919** private cross-module calls / **182** targets / **44** caller modules / **228** file pairs. Cumulative reduction from baseline: **835** calls (1,754 → 919). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 56 calls / 12 helpers / 17 callers. RuntimeServices remains at zero. Next candidates are header normalization (10), form-request token helpers (9) and single-row reads (8 each).
+
+
+
+## S3j AST update — header normalization API (2026-12-05)
+
+**Verified source/test HEAD:** `c2ece104662aca92a60391b339425999074827ab`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3NormalizeHeader(value)` facade now serves cross-module header normalization. All 10 calls across three production callers were migrated. Nullish-to-empty conversion, trimming and internal whitespace collapse remain unchanged. Core Foundation tests cover delegation.
+
+Fresh AST: **909** private cross-module calls / **181** targets / **44** caller modules / **226** file pairs. Cumulative reduction from baseline: **845** calls (1,754 → 909). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 46 calls / 11 helpers / 15 callers. RuntimeServices remains at zero. Next candidates: form-request token lifecycle helpers and single-row repository reads.
