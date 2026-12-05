@@ -260,6 +260,12 @@ Add two small public facades in DateCore (candidate names, not yet approved):
 
 Each facade delegates to the existing private implementation in the same module. Replace cross-module calls to `di3ToDate_`/`di3ToMillis_` with the public facade names. Keep private helpers and same-module calls unchanged. This is an API-boundary refactor only: no algorithm, rounding, timezone, null handling or date interpretation changes.
 
+### Existing test compatibility
+
+- `05_DI3_CoreTests.gs` directly tests date conversion, millisecond conversion, invalid-date rejection and the invalid-date fallback.
+- `18_DI3_OrderTests.gs` temporarily replaces `di3ToDate_` and `di3ToMillis_` in test fixtures. Keep the existing private implementations and have the public facades delegate to them so these existing test seams continue to work.
+- The focused runners that must be included in the exact acceptance batch are `run_core_domain_tests.js` and `run_order_domain_tests.js`, plus FIFO, supply, finance, historical-supply, Supply Correction and System Safety suites that exercise the same date primitives.
+
 ### Acceptance for this slice
 
 1. Before/after AST report shows exactly 72 fewer cross-module private-helper edges (35 + 37), unless a caller audit reveals additional call sites not included in the current AST count.
