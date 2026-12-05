@@ -636,3 +636,29 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 **Next bounded candidates:** `di3GetAppMetaValue_` (24 calls) and `di3EnsureCoreFoundationSchemas_` (20 calls). Keep metadata access and schema bootstrap separate; do not infer a generic repository facade from the append API.
+
+
+
+## S3e AST update — public AppMeta repository APIs (2026-12-05)
+
+**Verified source/test HEAD:** `05a961e40d6026f8f334295b6655a3ffea0f2c62`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3GetAppMetaValue(key)` public facade.
+- [x] Add `di3SetAppMetaValue(key, value)` public facade.
+- [x] Replace all 39 cross-module calls (24 reads + 15 writes) across eight production callers.
+- [x] Preserve missing-key `null`, update-or-append behavior, timestamp updates and row-number return semantics.
+- [x] Keep same-module private calls to the row reader and append writer unchanged.
+- [x] Preserve private-helper monkey-patches and add Core Foundation facade delegation coverage.
+- [x] Verify AST has zero cross-module private calls to both AppMeta helpers.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **980** cross-module private call edges, **186** helper targets, **44** caller modules and **239** file pairs. Cumulative reduction from baseline: **774** calls (1,754 → 980). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 117 | 16 | 28 |
+| RuntimeServices | 0 | 0 | 0 |
+
+**Next bounded candidate:** `di3EnsureCoreFoundationSchemas_` (20 calls / 13 callers). Inspect its schema validation, repair and creation behavior before exposing the facade; do not combine it with individual schema migration helpers.
