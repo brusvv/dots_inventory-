@@ -374,3 +374,9 @@ SchemaRegistry now exposes `di3FindRowByFirstColumn(sheetName, key)` for cross-m
 ## SchemaRegistry contiguous row-update API checkpoint — 2026-12-05
 
 SchemaRegistry now exposes `di3ApplyContiguousRowUpdates(sheetName, updates)` for cross-module mutations. Thirteen calls across eight production modules were migrated; schema-width validation, sorting, contiguous batching, Products code formatting and return-count behavior remain in the private implementation. Latest AST (HEAD `8131f50390085062d36003e8c8b215455f6a3186`) reports 932 cross-module private calls / 183 targets / 44 callers / 228 pairs. SchemaRegistry has 69 remaining calls; RuntimeServices remains at zero.
+
+
+
+## SchemaRegistry preflight body-detection API checkpoint — 2026-12-05
+
+SchemaRegistry now exposes `di3PreflightHasBodyValues(sheet, startColumn, width)` for cross-module migration-safety checks. Thirteen calls across six production modules were migrated; available-width clamping, no-body false behavior and raw-value detection remain unchanged. Latest AST (HEAD `807037349f2cc7f8a70537821bd4da6e93d58257`) reports 919 cross-module private calls / 182 targets / 44 callers / 228 pairs. SchemaRegistry has 56 remaining calls; RuntimeServices remains at zero.
