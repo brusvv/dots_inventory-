@@ -117,3 +117,21 @@ Current helper declarations in `00_DI3_SchemaRegistry.gs` include table reads/wr
 - [ ] Approve first extraction slice and its exact runner/manifest update set.
 
 **Status: B1/B2 caller matrix first pass complete; facade design and implementation gates remain open.**
+
+
+## 5. AST verification and private-helper baseline
+
+The AST analyzer was extended to report cross-module calls to underscore-suffixed production functions. Quality Gates #47525235710 on commit `a53f8178a81733b6ff63d17b3f87209ede8e2ae7` passed.
+
+- **1,754** production cross-module private-helper call edges.
+- **204** distinct private helper targets.
+- **47** caller modules out of 67.
+- **303** distinct caller → owner file pairs.
+
+The exact AST top edges confirm the token-scan matrix's most important paths: IncrementalFifo → SchemaRegistry (78), SupplyFullEdit → SupplyDomain (53), SupplyCorrectionOperation → SchemaRegistry (45), OrderWorkspace → RuntimeServices (41), ProductCatalog → RuntimeServices (37), and the other high-volume pairs recorded in M1.
+
+Top private-helper target calls across the full production graph are: `di3GetSpreadsheet_` 148, `di3ReadTableValues_` 87, `di3GetSheetOrThrow_` 86, `di3ReadRowsByColumnValues_` 70, `di3AppendTableRows_` 49, `di3MoneyFromMinorUnits_` 41, `di3ReadRowsByColumnValue_` 41, `di3WithLock_` 38, `di3ToMillis_` 37 and `di3MakeUuid_` 36.
+
+This confirms that B1/B2 are the first infrastructure seams, but not the only API debt. Date, money, identity, supply policy and FIFO primitives are also consumed cross-file as private implementation details. M2 should prioritize high fan-out shared primitives before broad domain folder moves.
+
+The AST report now includes `crossModulePrivateCalls` and `crossModulePrivateCallSummary`, with caller function, target helper, file paths and source line. The check is report-only for now; no baseline violation is silently allowlisted or treated as a new CI failure.
