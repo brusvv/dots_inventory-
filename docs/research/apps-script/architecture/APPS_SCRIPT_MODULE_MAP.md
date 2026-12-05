@@ -231,7 +231,6 @@ The table below records the 12 QA modules carried from the dev baseline. On the 
 | `40_DI3_CatalogOrderUxTests.gs` | `tests/regression/catalog-orders/` |
 | `41_DI3_SystemSafetyUxTests.gs` | `tests/recovery/` |
 | `42_DI3_FinanceSchemaTests.gs` | `tests/integration/finance/` |
-| `42_DI3_TriggerLifecycleTests.gs` | `tests/integration/triggers/` |
 
 `47_DI3_GitHubInstallLifecycleProbe.gs` is a runtime lifecycle probe, not ordinary production code. In the current feature branch it is located at `runtime/probes/installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs`; keep runtime probes in a separate tree and require a disposable project/workbook for mutation-capable acceptance.
 
