@@ -173,7 +173,7 @@ function di3SetupOrderForm() {
 
 function di3ReadOrderFormCommand_(options) {
   options = options || {};
-  var sheet = di3GetSheetOrThrow_(DI3_ORDER_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   var optionIndex = di3GetOrderProductOptionIndex_(options);
   var formRows = sheet.getRange(DI3_ORDER_FORM.firstLine, 1, DI3_ORDER_FORM.lineCount, 3).getValues();
   var lines = formRows.map(function (row, index) {
@@ -256,7 +256,7 @@ function di3BuildOrderPreviewPlan_(command) {
 }
 
 function di3PreviewOrderForm() {
-  var sheet = di3GetSheetOrThrow_(DI3_ORDER_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   var command = di3ReadOrderFormCommand_({ readOnly: true });
   var plan = di3BuildOrderPreviewPlan_(command);
   sheet.getRange("F5").setValue("Комиссия площадке (" + (plan.commission_payer === "BUYER" ? "покупатель" : "продавец") + ")");
@@ -285,7 +285,7 @@ function di3BuildOrderFormStatePayload_(fields) {
 }
 
 function di3GetOrderFormStateHash_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_ORDER_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   return di3BuildManualOperationPayloadHash_(di3BuildOrderFormStatePayload_({
     settings: sheet.getRange("B3:B8").getValues(),
     lines: sheet.getRange(DI3_ORDER_FORM.firstLine, 1, DI3_ORDER_FORM.lineCount, 3).getValues()
@@ -293,7 +293,7 @@ function di3GetOrderFormStateHash_(sheet) {
 }
 
 function di3HasOrderFormUserData_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_ORDER_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   var settings = sheet.getRange("B3:B8").getValues().map(function (row) { return row[0]; });
   var enabled = settings[0] === true || settings[2] === true;
   var rates = Number(settings[1] || 0) !== 0 || Number(settings[3] || 0) !== 0;
@@ -305,13 +305,13 @@ function di3HasOrderFormUserData_(sheet) {
 }
 
 function di3HasUnsavedOrderFormChanges_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_ORDER_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   var baseline = di3DocumentProperties_().getProperty("DI3_ORDER_FORM_STATE_BASELINE");
   return baseline ? di3GetOrderFormStateHash_(sheet) !== baseline : di3HasOrderFormUserData_(sheet);
 }
 
 function di3SetOrderFormStateBaseline_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_ORDER_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   var hash = di3GetOrderFormStateHash_(sheet);
   di3DocumentProperties_().setProperty("DI3_ORDER_FORM_STATE_BASELINE", hash);
   return hash;
@@ -326,7 +326,7 @@ function di3ConfirmOrderFormDiscard_() {
 
 function di3NewOrderForm(options) {
   options = options || {};
-  var sheet = di3GetSheetOrThrow_(DI3_ORDER_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   if (di3HasUnsavedOrderFormChanges_(sheet) && options.skipUnsavedConfirmation !== true && !di3ConfirmOrderFormDiscard_()) {
     return { status: "CANCELLED_BY_USER", cleared: false };
   }
@@ -532,7 +532,7 @@ function di3GetOrderTransitionConfirmationText_(order, nextStatus, effectiveAt) 
 }
 
 function di3FindOrderRegisterRowById_(sheet, orderId) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_ORDER_REGISTER_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_REGISTER_SHEET);
   var lastRow = sheet.getLastRow();
   if (lastRow < 4 || !orderId) return 0;
   var ids = sheet.getRange(4, 18, lastRow - 3, 1).getValues();
@@ -558,7 +558,7 @@ function di3TransitionSelectedOrder_(status) {
   // The date in column P is a one-shot effective-date input for the next transition.
   // Clear it only when the status actually changed or a PREPARED movement was recovered.
   if (["UPDATED", "COMMITTED"].indexOf(String(result.status)) !== -1) {
-    var sheet = di3GetSheetOrThrow_(DI3_ORDER_REGISTER_SHEET);
+    var sheet = di3GetSheetOrThrow(DI3_ORDER_REGISTER_SHEET);
     var currentRow = di3FindOrderRegisterRowById_(sheet, selected.order_id);
     if (currentRow) sheet.getRange(currentRow, 16, 1, 2).clearContent();
     if (typeof di3RefreshWarehouseViewsAfterCommit_ === "function") di3RefreshWarehouseViewsAfterCommit_("Заказ " + selected.order_number);
@@ -652,7 +652,7 @@ function di3SetupHistoricalSaleForm() {
 }
 
 function di3RefreshHistoricalSaleFormValidations() {
-  var sheet = di3GetSheetOrThrow_("Историческая продажа");
+  var sheet = di3GetSheetOrThrow("Историческая продажа");
   var products = di3GetOrderProductOptionIndex_();
   if (products.options.length) {
     sheet.getRange("A18:A36").setDataValidation(
@@ -675,7 +675,7 @@ function di3BuildHistoricalDateTime_(dateValue, timeValue, label) {
 
 function di3ReadHistoricalSaleFormCommand_(options) {
   options = options || {};
-  var sheet = di3GetSheetOrThrow_("Историческая продажа");
+  var sheet = di3GetSheetOrThrow("Историческая продажа");
   var products = di3GetOrderProductOptionIndex_(options);
   var rows = sheet.getRange("A18:C36").getValues();
   var lines = rows.map(function (row, index) {
@@ -725,7 +725,7 @@ function di3PreviewHistoricalSaleForm(command) {
     discount_enabled: command.discount_enabled,
     discount_rate: command.discount_rate
   });
-  var sheet = di3GetSheetOrThrow_("Историческая продажа");
+  var sheet = di3GetSheetOrThrow("Историческая продажа");
   sheet.getRange("F4").setValue("Товары");
   sheet.getRange("F5").setValue("Комиссия (" + (plan.commission_payer === "BUYER" ? "покупатель" : "продавец") + ")");
   sheet.getRange("F6").setValue("Скидка");
@@ -757,7 +757,7 @@ function di3SaveHistoricalSaleForm() {
   );
   if (confirmation !== ui.Button.YES) return { status: "CANCELLED_BY_USER", created: false };
   var result = di3CreateHistoricalSale(command);
-  var sheet = di3GetSheetOrThrow_("Историческая продажа");
+  var sheet = di3GetSheetOrThrow("Историческая продажа");
   sheet.getRange("B4:B6").clearContent();
   sheet.getRange("C5:C6").clearContent();
   sheet.getRange("B7").setValue(true);
