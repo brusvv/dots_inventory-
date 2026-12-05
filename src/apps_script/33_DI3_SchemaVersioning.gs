@@ -301,7 +301,7 @@ function di3SetSchemaMigrationStatus_(rowNumber, status, errorText) {
 function di3CreateSchemaMigrationRecord_(definition, backup) {
   var actor = di3GetActorEmail();
   var backupId = backup && backup.backup_file_id ? String(backup.backup_file_id) : "";
-  di3AppendTableRows_("SchemaMigrations", [[
+  di3AppendTableRows("SchemaMigrations", [[
     di3MakeUuid(), definition.key, definition.from, definition.to,
     "STARTED", new Date(), "", backupId, definition.details, "", actor
   ]]);
