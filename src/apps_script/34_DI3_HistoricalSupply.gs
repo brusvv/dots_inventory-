@@ -8,7 +8,7 @@ var DI3_HISTORICAL_SUPPLY_MODE_VALUE = "HISTORICAL_CREATE";
 
 function di3StartHistoricalSupplyEntry() {
   var ui = SpreadsheetApp.getUi();
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   if (String(sheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "") === "FULL_EDIT") {
     throw new Error("Сначала сохрани или отмени полное редактирование поставки. Внесение старой поставки не должно очищать активную корректировку.");
   }
@@ -78,7 +78,7 @@ function di3ValidateHistoricalSupplyDates_(input) {
 }
 
 function di3GetHistoricalSupplyFormSnapshot_() {
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var dates = di3ValidateHistoricalSupplyDates_({
     order_date: sheet.getRange("G2").getValue(),
     expected_date: sheet.getRange("G3").getValue(),
@@ -121,7 +121,7 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
   var awaitingColumn = headers.indexOf("awaiting_at") + 1;
   var first = statusColumn;
   var width = updatedColumn - first + 1;
-  var range = di3GetSheetOrThrow_("V3_Supplies").getRange(supply.row_number, first, 1, width);
+  var range = di3GetSheetOrThrow("V3_Supplies").getRange(supply.row_number, first, 1, width);
   var row = range.getValues()[0];
   row[0] = DI3_SUPPLY_STATUS.AWAITING;
   row[sentColumn - first] = new Date(sentAt.getTime());
@@ -143,7 +143,7 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
 function di3BuildHistoricalSupplyCommitPreflight_() {
   return di3WithLock_(function () {
     di3EnsureStockCoreSchemas_();
-    var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+    var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
     var mode = String(sheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "");
     if (mode !== DI3_HISTORICAL_SUPPLY_MODE_VALUE) {
       throw new Error("Сначала выбери «Поставки» → «Внести старую поставку». Эта команда не предназначена для обычных новых или загруженных поставок.");
@@ -278,7 +278,7 @@ function di3FinalizeHistoricalSupplyReceipt_(sheet, supplyId, sourceLabel, recei
 /** Apply a previously confirmed historical-supply request under the mutation lock. */
 function di3CommitHistoricalSupplyEntryLocked_(preflight) {
   di3EnsureStockCoreSchemas_();
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var mode = String(sheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "");
   if (mode !== DI3_HISTORICAL_SUPPLY_MODE_VALUE) {
     throw new Error("Режим исторической поставки изменился после подтверждения. Ничего не проведено; повтори команду после проверки формы.");
@@ -398,7 +398,7 @@ function di3CommitHistoricalSupplyEntry() {
 }
 
 function di3DiagnoseHistoricalSupplyMode() {
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   var supply = supplyId ? di3GetSupplyById_(supplyId) : null;
   var receipt = supply ? di3GetSupplyReceiptOperation_(supplyId) : null;
