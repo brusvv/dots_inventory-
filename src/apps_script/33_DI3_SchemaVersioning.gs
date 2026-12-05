@@ -299,7 +299,7 @@ function di3SetSchemaMigrationStatus_(rowNumber, status, errorText) {
 }
 
 function di3CreateSchemaMigrationRecord_(definition, backup) {
-  var actor = di3GetActorEmail_();
+  var actor = di3GetActorEmail();
   var backupId = backup && backup.backup_file_id ? String(backup.backup_file_id) : "";
   di3AppendTableRows_("SchemaMigrations", [[
     di3MakeUuid(), definition.key, definition.from, definition.to,
