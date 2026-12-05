@@ -63,7 +63,7 @@ function di3ApplyOrderBusinessDateMigration_() {
   return { status: "APPLIED", orders: rowCount, rows_backfilled: backfilled, header: targetHeader };
 }
 function di3GetSchemaVersion_() {
-  var raw = di3GetAppMetaValue_("schema_version");
+  var raw = di3GetAppMetaValue("schema_version");
   if (raw === null || raw === undefined || String(raw).trim() === "") return 0;
   var value = Number(raw);
   if (!Number.isInteger(value) || value < 0) {
@@ -332,7 +332,7 @@ function di3EnsureSchemaVersioning_(backup) {
     }
     var currentCleanVersion = di3GetSchemaVersion_();
     if (currentCleanVersion === 0) {
-      di3SetAppMetaValue_("schema_version", DI3_SCHEMA_VERSION);
+      di3SetAppMetaValue("schema_version", DI3_SCHEMA_VERSION);
       currentCleanVersion = di3GetSchemaVersion_();
       changed = true;
     }
@@ -361,7 +361,7 @@ function di3EnsureSchemaVersioning_(backup) {
     changed = true;
   }
   if (baseline.status !== "COMPLETED") {
-    if (current === 0) { di3SetAppMetaValue_("schema_version", 1); current = 1; }
+    if (current === 0) { di3SetAppMetaValue("schema_version", 1); current = 1; }
     else if (current !== 1) throw new Error("Невозможно продолжить baseline migration: текущая версия " + current + ".");
     di3SetSchemaMigrationStatus_(baseline.row_number, "COMPLETED", "");
     changed = true;
@@ -386,7 +386,7 @@ function di3EnsureSchemaVersioning_(backup) {
     } else {
       throw new Error("Неизвестная миграция схемы: " + definition.key);
     }
-    if (di3GetSchemaVersion_() < definition.to) { di3SetAppMetaValue_("schema_version", definition.to); changed = true; }
+    if (di3GetSchemaVersion_() < definition.to) { di3SetAppMetaValue("schema_version", definition.to); changed = true; }
     if (record.status !== "COMPLETED") { di3SetSchemaMigrationStatus_(record.row_number, "COMPLETED", ""); changed = true; }
   });
   var finalVersion = di3GetSchemaVersion_();
