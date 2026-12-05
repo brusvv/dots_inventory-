@@ -143,6 +143,26 @@ function di3PrepareNewSheet_(sheet, minimumRows, minimumColumns) {
   return sheet;
 }
 
+/** Public cross-module facade for safely trimming unused sheet grid. */
+function di3CompactSheet(sheet, minimumRows, minimumColumns) {
+  return di3CompactSheet_(sheet, minimumRows, minimumColumns);
+}
+
+/** Public cross-module facade for ensuring the requested sheet dimensions. */
+function di3EnsureSheetCapacity(sheet, requiredRows, requiredColumns) {
+  return di3EnsureSheetCapacity_(sheet, requiredRows, requiredColumns);
+}
+
+/** Public cross-module facade for safely freezing header rows. */
+function di3SetFrozenRowsSafely(sheet, requestedRows) {
+  return di3SetFrozenRowsSafely_(sheet, requestedRows);
+}
+
+/** Public cross-module facade for preparing a compact new sheet. */
+function di3PrepareNewSheet(sheet, minimumRows, minimumColumns) {
+  return di3PrepareNewSheet_(sheet, minimumRows, minimumColumns);
+}
+
 function di3DocumentProperties_() {
   var properties = PropertiesService.getDocumentProperties();
   if (!properties) throw new Error("DocumentProperties недоступны. Убедись, что Apps Script привязан к Google-таблице.");
