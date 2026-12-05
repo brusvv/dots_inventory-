@@ -662,3 +662,28 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 **Next bounded candidate:** `di3EnsureCoreFoundationSchemas_` (20 calls / 13 callers). Inspect its schema validation, repair and creation behavior before exposing the facade; do not combine it with individual schema migration helpers.
+
+
+
+## S3f AST update — public core-schema ensure service (2026-12-05)
+
+**Verified source/test HEAD:** `98749feb72dcbe7f9d0a702bbe23d448c3ec64a0`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)` public facade.
+- [x] Replace all 20 cross-module calls across 13 production callers.
+- [x] Preserve the explicit authorization gate: only `true` enables the planned migration path; omitted/false remains non-migrating.
+- [x] Preserve schema validation, blank-sheet initialization, additive repair, formatting and compaction behavior in the private implementation.
+- [x] Add Core Foundation tests for explicit `true` and omitted argument delegation.
+- [x] Verify AST has zero cross-module private calls to `di3EnsureCoreFoundationSchemas_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **960** cross-module private call edges, **185** helper targets, **44** caller modules and **233** file pairs. Cumulative reduction from baseline: **794** calls (1,754 → 960). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 97 | 15 | 22 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Remaining SchemaRegistry candidates are lower-fan-out helpers. Review first-column lookup (15), contiguous row updates (13) and preflight body detection (13) as distinct read/write contracts.
