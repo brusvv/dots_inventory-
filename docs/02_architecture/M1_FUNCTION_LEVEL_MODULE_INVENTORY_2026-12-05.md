@@ -378,7 +378,8 @@ The exact-source AST dependency graph and current test-runner loading strategies
 - [x] Inventory 13 test runners and identify recursive vs explicit path loading.
 - [x] Manually classify all 11 unresolved direct-call names as built-ins or local function values; identify the four global binding writes and two global-object mutations.
 - [ ] Complete site-by-site ownership classification of 32 dynamic dispatch sites and 79 global-object member calls.
-- [ ] Review all 90 callback references, seven operation handlers and two HtmlService RPCs against public API ownership and entrypoint inventory (the AST confirms resolution, not architectural ownership).
+- [x] Resolve and map all 90 callback references (88 menu items + two installable trigger handlers), seven operation handlers and two HtmlService RPCs to their owner modules.
+- [ ] Decide which public candidates are stable cross-module facades versus UI/trigger entrypoints or accidentally public helpers.
 - [ ] Produce the production-only function-to-function/module-to-module API ownership matrix and identify cross-file calls to underscore helpers.
 - [ ] Map each function to the actual runner/suite and acceptance evidence, not only by test filename.
 - [x] Fix the three non-recursive full-tree runners; add tests proving nested discovery, deterministic order, duplicate-basename rejection and invalid-root rejection.
