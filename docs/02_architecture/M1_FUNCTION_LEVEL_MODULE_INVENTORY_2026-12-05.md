@@ -714,3 +714,15 @@ Added public `di3DocumentProperties()` over the unchanged `di3DocumentProperties
 Fresh AST totals: **1,266** cross-module private call edges, **192** helper targets, **44** caller modules and **245** file pairs. Cumulative reduction from the original 1,754 baseline: **488** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 **RuntimeServices now has zero cross-module private calls.** Its cross-module platform boundary is closed for the currently inventoried helper set. SchemaRegistry remains at 403 edges / 22 helpers / 34 callers and is the next major ownership hotspot.
+
+
+
+## SchemaRegistry S3a — public table-read API (2026-12-05)
+
+**Verified source/test HEAD:** `2fe4e6d694ea5069278316b02ae562a25702d5e3`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3ReadTableValues(sheetName)` as the public SchemaRegistry facade over `di3ReadTableValues_(sheetName)`. All 87 cross-module calls across 21 production callers now use the public API. The private implementation remains unchanged, and same-module composition inside SchemaRegistry remains private. Existing test monkey-patches of `di3ReadTableValues_` remain effective through the wrapper. Three runtime probes were also switched to the public API.
+
+Fresh AST totals: **1,179** cross-module private call edges, **191** helper targets, **44** caller modules and **244** file pairs. Cumulative reduction from the original 1,754 baseline: **575** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **316** cross-module private calls / **21** helper targets / **33** caller modules. RuntimeServices remains closed at zero cross-module private calls. Next SchemaRegistry candidates should be reviewed independently by read/query versus write/mutation contract; the next highest fan-out is `di3ReadRowsByColumnValues_` (70 calls).
