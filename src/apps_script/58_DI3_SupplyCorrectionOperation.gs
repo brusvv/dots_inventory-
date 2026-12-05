@@ -126,7 +126,7 @@ function di3BuildSupplyCorrectionPrerequisiteAudit_(sheetNames, headersByName, a
 
 /** Runtime wrapper around the pure prerequisite audit; performs reads only. */
 function di3AssertSupplyCorrectionRuntimeReady_(recoveryContext) {
-  var spreadsheet = di3GetSpreadsheet_();
+  var spreadsheet = di3GetSpreadsheet();
   var sheetNames = spreadsheet.getSheets().map(function (sheet) { return sheet.getName(); });
   var headersByName = Object.create(null);
   DI3_CORE_TABLE_NAMES.forEach(function (name) {
