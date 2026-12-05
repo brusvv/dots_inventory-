@@ -186,7 +186,7 @@ function di3RegisterPreparedOperation_(spec) {
   // Persist payload first. An orphan payload is harmless; PREPARED without a
   // payload would be an unrecoverable stock/document operation. Verify the
   // immutable payload before publishing the PREPARED operation row.
-  di3AppendTableRows_("OperationPayloads", [[operationId, payloadJson, startedAt]]);
+  di3AppendTableRows("OperationPayloads", [[operationId, payloadJson, startedAt]]);
   var persistedPayloads = di3ReadRowsByColumnValues("OperationPayloads", 0, [operationId]);
   if (!persistedPayloads || persistedPayloads.length !== 1) {
     throw new Error("Не удалось однозначно подтвердить запись immutable payload операции " + operationId + ".");
@@ -208,7 +208,7 @@ function di3RegisterPreparedOperation_(spec) {
     operationId, idempotencyKey, operationType, documentType, documentId,
     "PREPARED", requestedHash, startedAt, "", "", actor
   ];
-  di3AppendTableRows_("Operations", [operationValues]);
+  di3AppendTableRows("Operations", [operationValues]);
   var createdRows = di3ReadRowsByColumnValues("Operations", 0, [operationId]);
   if (!createdRows || createdRows.length !== 1) {
     throw new Error("Не удалось однозначно подтвердить создание записи Operations для " + operationId + ".");
@@ -360,7 +360,7 @@ function di3StartOperationAttempt_(operationRecord) {
   var values = [attemptId, operationId, maxAttempt + 1, String(operationRecord.values[2] || ""),
     currentStatus, executionMode, startedAt, "", "STARTED", "", "", actor];
   // Audit row must be durable before the domain handler can write business data.
-  di3AppendTableRows_("OperationAttempts", [values]);
+  di3AppendTableRows("OperationAttempts", [values]);
   var createdRows = di3ReadRowsByColumnValues("OperationAttempts", 0, [attemptId]);
   if (!createdRows || createdRows.length !== 1) {
     throw new Error("Не удалось однозначно подтвердить запись попытки OperationAttempts.");
@@ -864,7 +864,7 @@ function di3RequeueQuarantinedOperation(operationId, confirmation, reason) {
     // starts a new bounded retry epoch without deleting earlier attempts.
     var reviewValues = [reviewId, id, 0, String(record.values[2] || ""),
       "QUARANTINED", "MANUAL_REOPEN", now, now, "REQUEUE_REQUESTED", "MANUAL_REVIEW", auditMessage, actor];
-    di3AppendTableRows_("OperationAttempts", [reviewValues]);
+    di3AppendTableRows("OperationAttempts", [reviewValues]);
     var persistedReviews = di3ReadRowsByColumnValues("OperationAttempts", 0, [reviewId]);
     if (!persistedReviews || persistedReviews.length !== 1) {
       throw new Error("Не удалось однозначно подтвердить запись ручной сверки OperationAttempts для " + id + ". Статус операции не изменён.");
