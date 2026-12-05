@@ -52,9 +52,17 @@ Keep these separate in reports and the RC9 checklist:
 
 A Node test passing does not prove that Apps Script services, installed triggers, Drive backup/restore, concurrent executions or actual spreadsheet rendering work.
 
-## Current repository test suites
+## Current modular feature-branch inventory — 2026-12-05
 
-The following are the current maintained source-level suites and validation entry points in `dev`. Their lifecycle is ACTIVE; their latest run result must be taken from the RC9 checklist and the CI run for the exact commit, not inferred from this table.
+The current `feature/apps-script-modular-architecture` tree has **67 production modules**, **19 QA modules** under `tests/apps_script/`, and **13 runtime probe/fixture files** under `runtime/probes/`. QA files are outside `src/apps_script/`, outside `source-manifest.json` and outside the production candidate bundle.
+
+The 19 QA modules are: 12 test families carried from the dev baseline, six Supply Correction modules, and `42_DI3_TriggerLifecycleTests.gs` added on the modular branch. Their exact module-to-runner associations are in [M1 function-level module inventory](../02_architecture/M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md).
+
+The three full-tree runners now use a shared recursive loader; focused runners retain explicit file lists. Quality Gates #47523132864 verifies the new loader with 3/3 fixture tests and passes the full configured regression sequence. Ten explicit-path runners must be updated as their referenced modules move into nested folders.
+
+## Dev-baseline test suites
+
+The following table records the maintained source-level suites and validation entry points present in the `dev` baseline when this lifecycle document was established. Their lifecycle is ACTIVE; their latest run result must be taken from the RC9 checklist and CI for the exact commit, not inferred from this table. The modular feature branch adds the Trigger Lifecycle and Supply Correction runner entries noted below.
 
 | Area | Entry point | Main coverage |
 |---|---|---|
@@ -69,13 +77,19 @@ The following are the current maintained source-level suites and validation entr
 | System safety | `node tools/run_system_safety_ux_tests.js` | Operation/recovery and safety UX. |
 | Warehouse dashboard | `node tools/run_warehouse_dashboard_tests.js` | Dashboard source-level regression. |
 | Finance | `node tools/run_finance_schema_tests.js` | Finance schema and calculation contracts. |
+| Trigger lifecycle | `node tools/run_trigger_lifecycle_tests.js` | Managed edit-trigger lifecycle (modular-branch QA module). |
+| Supply Correction | `node tools/run_supply_correction_tests.js` | Source audit, relation journal, FIFO preview/integration, execution core and PackVariant projection. |
 | GitHub updater | `node tools/run_github_deployment_manager_tests.js` | Release, backup, preview, installer and rollback behavior. |
 | Git tree preflight | `node tools/test_github_branch_tree_preflight.js` | Branch tree validation and fail-closed download preflight. |
 | Runtime source audit | `node --test tools/tests/audit_apps_script_snapshot.test.js` | Snapshot auditor and read-only runtime source-audit probe contract. |
 | Release manifest | `node tools/test_release_manifest.js` | Release manifest validation. |
 | Release tag policy | `bash tools/test_release_tag_policy.sh` | Release tag policy. |
 
-Pure and structural Apps Script test modules remain beside application source in `src/apps_script/`: `05_DI3_CoreTests.gs`, `09_DI3_StockCoreTests.gs`, `13_DI3_CatalogAndSupplyTests.gs`, `14_DI3_SupplyReceivingTests.gs`, `18_DI3_OrderTests.gs`, `35_DI3_HistoricalSupplyTests.gs`, `37_DI3_SupplyFullEditTests.gs`, and `38`–`42` test modules. They are not a separate legacy folder. `25_DI3_GridSafetyTests.gs` was not a pure unit suite: it created and compacted a real Sheets tab, so it has been moved to `runtime/probes/active/DI3_GRID_SAFETY_RUNTIME_PROBE.gs` and is no longer shipped in the Apps Script source set. `47_DI3_GitHubInstallLifecycleProbe.gs` remains in source intentionally as a read-only complete-file-set installer acceptance fixture. The older `48_DI3_GitHubInstallNewFileProbe.gs` was a one-off RT-04 new-file installation probe; after confirming it is not part of `modules[]` or the current acceptance inventory, it is removed together with its source-manifest exclusion. The maintained D-09 lifecycle fixture supersedes its purpose. Whether a given function was run locally, in Apps Script, or through a VM runner must be established from the runner/CI evidence.
+### Historical dev source layout (not the modular feature branch)
+
+In the older `dev` baseline, pure and structural Apps Script test modules remained beside application source in `src/apps_script/`: `05_DI3_CoreTests.gs`, `09_DI3_StockCoreTests.gs`, `13_DI3_CatalogAndSupplyTests.gs`, `14_DI3_SupplyReceivingTests.gs`, `18_DI3_OrderTests.gs`, `35_DI3_HistoricalSupplyTests.gs`, `37_DI3_SupplyFullEditTests.gs`, and `38`–`42` test modules. This is not the modular feature-branch layout. In `feature/apps-script-modular-architecture`, the 19 QA modules are stored under `tests/apps_script/`, and the D-09 fixture is under `runtime/probes/installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs`.
+
+`25_DI3_GridSafetyTests.gs` was not a pure unit suite: it created and compacted a real Sheets tab, so its runtime behavior is represented by `runtime/probes/active/DI3_GRID_SAFETY_RUNTIME_PROBE.gs`. The older `48_DI3_GitHubInstallNewFileProbe.gs` was a one-off RT-04 new-file installation probe; it is not part of the current production manifest or runtime acceptance inventory. The maintained D-09 lifecycle fixture is a separate read-only installer test asset, not a production module. Whether a function was run locally, in Apps Script, or through a VM runner must be established from the runner/CI evidence.
 
 ## Runtime probe inventory
 
@@ -94,6 +108,8 @@ Runtime probes are temporary diagnostic assets, not production modules. Read [RU
 | [`needs_refactor/DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs`](../../runtime/probes/needs_refactor/DI3_SUPPLY_CANCEL_FAULT_INJECTION_PROBE.gs) | `NEEDS_REFACTOR` | Permanently cancels two test supplies and injects failures. RC8-specific preconditions and cancellation semantics must be reconciled with current supply lifecycle and RC9 scope. |
 | [`needs_refactor/DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs`](../../runtime/probes/needs_refactor/DI3_SUPPLY_CATALOG_RUNTIME_PROBE.gs) | `NEEDS_REFACTOR` | Its assertions explicitly expect schema version 2 and RC8 migration keys, while current project baseline is v4. It will produce misleading results on the current baseline until rewritten. |
 | [`needs_refactor/DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs`](../../runtime/probes/needs_refactor/DI3_SUPPLY_EDIT_CANCEL_RUNTIME_PROBE.gs) | `NEEDS_REFACTOR` | Its header says v3/RC8 and it expects a 13-column register; current `DI3_SUPPLY_REGISTER_HEADERS` contains 14 columns. Refresh before use. |
+| [`installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs`](../../runtime/probes/installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs) | `ACTIVE` | Read-only D-09 complete-file-set installer fixture; include only in the dedicated updater lifecycle test payload. |
+| [`61_DI3_SupplyCorrectionRuntimeProbe.gs`](../../runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs) | `ACTIVE` | Read-only full-workbook before/after snapshot for Supply Correction preview; restored disposable workbook only. |
 
 **Execution rule:** do not run `NEEDS_REFACTOR` or `REVIEW_REQUIRED` probes as current RC9 acceptance tests. Refactor a `NEEDS_REFACTOR` probe against current source, run static/syntax checks, review whether it mutates business data, then reclassify it as ACTIVE. For `REVIEW_REQUIRED`, first decide whether it deserves refactoring, legacy retention, retirement or deletion. For mutating probes, require a disposable restored workbook, a verified backup and separate explicit approval for the exact operation.
 
