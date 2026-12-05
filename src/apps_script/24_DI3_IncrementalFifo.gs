@@ -1991,7 +1991,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
 
 /** Ensures the incremental FIFO projection is bootstrapped. Full replay remains the verification baseline. */
 function di3EnsureIncrementalFifoReady_() {
-  if (!di3GetSpreadsheet_().getSheetByName("_AppMeta")) return { status: "SCHEMAS_NOT_READY" };
+  if (!di3GetSpreadsheet().getSheetByName("_AppMeta")) return { status: "SCHEMAS_NOT_READY" };
   var version = di3GetAppMetaValue_("fifo_state_version");
   var cursorRaw = di3GetAppMetaValue_("fifo_ledger_sequence_cursor");
   var cursor = cursorRaw === "" || cursorRaw == null ? null : Number(cursorRaw);
