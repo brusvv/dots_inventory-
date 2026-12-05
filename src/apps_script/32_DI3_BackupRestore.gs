@@ -296,7 +296,7 @@ function di3VerifySpreadsheetBackupSnapshot_(spreadsheet, expectedSheets) {
 
 function di3GetBackupWorkbookMetadata_() {
   function safeMeta(key) {
-    try { return typeof di3GetAppMetaValue_ === "function" ? di3GetAppMetaValue_(key) : null; }
+    try { return typeof di3GetAppMetaValue === "function" ? di3GetAppMetaValue(key) : null; }
     catch (ignore) { return null; }
   }
   var pendingCount = null;
