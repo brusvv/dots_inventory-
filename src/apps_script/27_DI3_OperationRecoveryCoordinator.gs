@@ -21,7 +21,7 @@ function di3RecoverAllPendingOperations() {
     // If a pending full-edit operation was completed for the document currently
     // loaded in the form, clear the edit lock and reload the authoritative row.
     // This is a form projection only; the operation handler has already committed.
-    var activeForm = di3GetSpreadsheet_().getSheetByName(DI3_SUPPLY_FORM_SHEET);
+    var activeForm = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
     if (activeForm && String(activeForm.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "") === "FULL_EDIT") {
       var activeSupplyId = String(activeForm.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "");
       var recoveredActiveEdit = (supplyEdits.results || []).some(function (result) {
