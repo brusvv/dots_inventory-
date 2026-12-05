@@ -539,6 +539,25 @@ function analyzeSources(inputs, runnerInputs = []) {
     uniqueEdges.set(key, edge);
   }
   const edges = [...uniqueEdges.values()];
+  const crossModulePrivateCalls = edges.flatMap(edge => {
+    if (!edge.crossFile || !edge.to.endsWith("_") || sourceKindForFile(edge.file) !== "application") return [];
+    const target = globalSymbols.get(edge.to)?.find(entry =>
+      entry.file !== edge.file && sourceKindForFile(entry.file) === "application"
+    );
+    if (!target) return [];
+    return [{
+      from: edge.from,
+      to: edge.to,
+      fromFile: edge.file,
+      toFile: target.file,
+      line: edge.line
+    }];
+  }).sort((left, right) =>
+    left.fromFile.localeCompare(right.fromFile) ||
+    left.toFile.localeCompare(right.toFile) ||
+    left.to.localeCompare(right.to) ||
+    left.line - right.line
+  );
   const fileEdgesMap = new Map();
   const dependencyEdgeCounts = new Map();
   for (const edge of edges.filter(x => x.crossFile)) {
@@ -991,6 +1010,7 @@ function analyzeSources(inputs, runnerInputs = []) {
       duplicateGlobalNames: duplicateGlobals.length,
       functionCallEdges: edges.length,
       crossFileCallEdges: edges.filter(x => x.crossFile).length,
+      crossModulePrivateCallEdges: crossModulePrivateCalls.length,
       callbackReferences: callbackReferences.length,
       unresolvedCallbackReferences: callbackReferences.filter(x => !x.resolved).length,
       parseErrors: parseErrors.length,
@@ -1090,6 +1110,7 @@ function analyzeSources(inputs, runnerInputs = []) {
     },
     functionInventory,
     callEdges: edges,
+    crossModulePrivateCalls,
     fileDependencies: [...fileEdgesMap.entries()].map(([edge, calls]) => ({ edge, calls })).sort((a,b) => b.calls-a.calls),
     dependencyGraph: {
       applicationFiles,
@@ -1271,6 +1292,7 @@ function main() {
       "Unique global names: " + report.totals.uniqueGlobalNames,
       "Function call edges: " + report.totals.functionCallEdges,
       "Cross-file call edges: " + report.totals.crossFileCallEdges,
+      "Cross-module private-helper call edges: " + report.totals.crossModulePrivateCallEdges,
       "Duplicate global names: " + report.totals.duplicateGlobalNames,
       "Callback references: " + report.totals.callbackReferences,
       "Unresolved callback references: " + report.totals.unresolvedCallbackReferences,
@@ -1384,6 +1406,11 @@ function main() {
       "",
       "Top cross-file dependencies:",
       ...(report.fileDependencies.slice(0, 15).map(item => "  " + item.edge + ": " + item.calls)),
+      "",
+      "Cross-module private-helper call sites (first 30):",
+      ...report.crossModulePrivateCalls.slice(0, 30).map(item =>
+        "  " + item.fromFile + ":" + item.line + " " + item.from + " -> " + item.to + " in " + item.toFile
+      ),
       "",
       "Most frequent unresolved direct calls (often platform APIs or dynamic/local calls; manual classification required):",
       ...(report.unresolvedDirectCalls.slice(0, 15).map(item => "  " + item.name + ": " + item.count))
