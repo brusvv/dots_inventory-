@@ -226,7 +226,7 @@ function di3RegisterPreparedOperation_(spec) {
  */
 function di3GetMovementFifoCostWithinOperation_(movementId) {
   // StockAllocations is the active projection; query only the movement being committed.
-  var rows = di3ReadRowsByColumnValue_("StockAllocations", 2, movementId).map(function (match) { return match.values; }).filter(function (row) {
+  var rows = di3ReadRowsByColumnValue("StockAllocations", 2, movementId).map(function (match) { return match.values; }).filter(function (row) {
     return String(row[5]) === "CONSUME";
   });
   var quantity = 0, knownQuantity = 0, unknownQuantity = 0, knownCostMinor = 0;
@@ -272,7 +272,7 @@ function di3GetMovementFinancialResultWithinOperation_(movementId) {
 /** Execute one already-registered operation using only its persisted payload. */
 function di3GetOperationAttemptRows_(operationId) {
   if (!operationId || !di3GetSpreadsheet().getSheetByName("OperationAttempts")) return [];
-  return di3ReadRowsByColumnValue_("OperationAttempts", 1, String(operationId));
+  return di3ReadRowsByColumnValue("OperationAttempts", 1, String(operationId));
 }
 
 function di3GetOperationRecoveryPolicy_() {
