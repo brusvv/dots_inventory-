@@ -14,7 +14,7 @@ Continue development on `feature/apps-script-modular-architecture` as the single
 The modular branch already carries the established dev regression families and the additional Supply Correction regression coverage. The test sources are kept separately from production application modules:
 
 - `src/apps_script/`: production application source; the checked-in manifest declares **67 production modules**.
-- `tests/apps_script/`: Apps Script-compatible QA test source; the documented inventory contains **18 test modules**.
+- `tests/apps_script/`: Apps Script-compatible QA test source; the verified current inventory contains **19 test modules**.
 - `runtime/probes/`: runtime acceptance/diagnostic probes; never part of the production bundle.
 - `tools/`: Node VM runners, static checks, manifest validation and packaging.
 
@@ -39,7 +39,7 @@ The modular branch retains the 12 established test-module families present in th
 | `41_DI3_SystemSafetyUxTests.gs` | System safety and operation guards |
 | `42_DI3_FinanceSchemaTests.gs` | Finance schema mapping |
 
-The modular branch adds six Supply Correction test modules, bringing the documented QA inventory to 18:
+The modular branch adds six Supply Correction test modules to the 12 dev baseline modules (18 total), and adds one managed Trigger Lifecycle test module, bringing the current QA inventory to **19**:
 
 | Test module | Coverage |
 |---|---|
@@ -49,6 +49,12 @@ The modular branch adds six Supply Correction test modules, bringing the documen
 | `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO integration |
 | `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | Correction execution core |
 | `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariants projection |
+
+### Additional modular-branch test module
+
+| Test module | Coverage |
+|---|---|
+| `42_DI3_TriggerLifecycleTests.gs` | Managed Apps Script edit-trigger lifecycle |
 
 The table records suite lineage and module ownership; it does not claim byte-for-byte identity with the old dev files. Source changes made during modularization must continue to be validated by the current branch's runners.
 
@@ -77,7 +83,7 @@ These are exact-commit source/CI results, not Apps Script runtime acceptance. Re
 
 ## Documentation count reconciliation
 
-The branch documentation had a count inconsistency: `tests/apps_script/README.md` and the explicit inventory in `SOURCE_MODULE_INDEX.md` describe 18 QA modules, while the Roadmap and RC9 checklist said 19. The documented module list contains 12 baseline modules plus six Supply Correction modules = **18**. Use 18 as the current documented inventory unless a fresh tree inventory proves a new module has been added; update all related docs and package assertions together if that changes.
+The branch documentation previously had a count inconsistency. A fresh tree and manifest-external QA inventory confirms **19** modules: 12 dev baseline modules + six Supply Correction modules + the modular-branch `42_DI3_TriggerLifecycleTests.gs`. The current source index, QA folder README, test lifecycle documentation and RC9 checklist must all use 19. The older 18-module count is retained only as the historical 12+6 lineage before Trigger Lifecycle was added.
 
 ## Integration plan for dev
 
