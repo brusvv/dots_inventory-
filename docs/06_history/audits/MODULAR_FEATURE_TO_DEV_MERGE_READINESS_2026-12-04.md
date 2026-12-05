@@ -466,3 +466,17 @@ Immediately before this follow-up commit, the verified feature HEAD was `ef82a23
 No `src/apps_script/`, `tests/apps_script/` or `runtime/probes/` files changed in the 46 commits after source/test checkpoint `6dfbaf6`. Package Build #47518838891 and Release Pipeline #47518838874 passed on the documentation checkpoint. The source/test CI evidence remains the earlier 6dfbaf checkpoint; rerun all required checks after the next source or manifest change.
 
 No source modules were moved in this documentation pass. The physical folder migration and function-level inventory remain open. No merge, rebase, production runtime operation or N-02 fault injection was performed.
+
+
+## 20. Documentation overlap decisions — 2026-12-05
+
+The overlapping documentation was compared directly between current `dev` and the modular feature branch.
+
+- Root `README.md`: retain the feature version, which contains the additional menu, backup-retention, module-standards and modularization-plan links. Its branch provenance requirements are consistent with PR #21.
+- `docs/04_platform/GIT_BRANCH_WORKFLOW.md`: retain the feature-specific workflow and add the trusted-base bootstrap-fallback explanation from dev, including the fact that PR #21's green run did not prove fallback execution.
+- `docs/06_history/BRANCH_PROVENANCE.md`: append the exact PR #21 branch entry from dev. It records branch `fix/integration-tooling-bootstrap`, creation time `2026-12-04T10:38:26Z`, base SHA `12016de2f07441b12ce06df4fc88e1512602e92e`, owner, purpose, dependency and merged PR URL.
+- `docs/06_history/README.md`: retain the feature version; it has additional modular lineage and the correctly relocated research paths.
+- `.github/pull_request_template.md`: identical on both branches.
+- `.github/workflows/branch-provenance.yml`: retain the intentional difference for now. `dev` has a bootstrap fallback for a target without the validator; feature invokes the trusted-base validator directly. The current dev branch contains the validator. Do not transplant the fallback without fixture-driven tests.
+
+The documentation portion of the overlap is reconciled. The remaining behavior-level review concerns `package-installation.yml`, `quality-gates.yml`, `create_branch.js`, `test_branch_provenance.js` and `validate_branch_provenance.js`. The final 11-path integration review is therefore still open; this is not authorization to merge.
