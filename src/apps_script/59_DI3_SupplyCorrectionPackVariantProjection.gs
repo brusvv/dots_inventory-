@@ -163,7 +163,7 @@ function di3ReadPackVariantReconciliationRows_(productIds) {
 
   var supplyRows;
   if (hasBlankSupplyId) {
-    supplyRows = di3ReadTableValues_("V3_Supplies");
+    supplyRows = di3ReadTableValues("V3_Supplies");
   } else {
     var supplyMatches = di3ReadRowsByColumnValues_(
       "V3_Supplies", supplyIdIndex, Object.keys(supplyIds));
