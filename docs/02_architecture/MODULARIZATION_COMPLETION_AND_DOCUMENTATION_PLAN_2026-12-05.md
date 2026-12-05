@@ -364,3 +364,26 @@ M2 now has a proposed first slice:
 - S1b: in a separate rename-only change, move DateCore to `src/apps_script/core/dates/`, update manifest path and seven explicit-path runners, add folder README and preserve manifest order. Three full-tree runners already recurse.
 
 Both steps remain proposals pending review of facade names and caller compatibility. No production code change or file move was made.
+
+
+## Execution checkpoint — DateCore S1a complete (2026-12-05)
+
+**Verified feature HEAD:** `317e6fe6dd30508a62b29fe48e895c5bfbbe009d`
+
+S1a is complete. Public facades `di3ToDate(value, fieldName)` and `di3ToMillis(value)` are implemented in DateCore, covered by tests, and used by all 17 production caller modules. All 72 cross-module private calls to `di3ToDate_`/`di3ToMillis_` were replaced; the private helpers remain only as DateCore implementations and as intentional test monkey-patch seams.
+
+The fresh AST artifact reports 1,682 cross-module private call edges, down from 1,754; private helper targets fell from 204 to 202 and file pairs from 303 to 286. Duplicate globals, parse errors, unresolved callback references and production SCCs remain zero. The exact HEAD passed all three workflows: Apps Script Quality Gates, Package Build and Release Pipeline.
+
+**S1a exit gate: PASS (source and CI).** This does not imply Apps Script runtime acceptance.
+
+### Next: S1b — DateCore physical move
+
+- [ ] Move only `src/apps_script/00_DI3_DateCore.gs` to `src/apps_script/core/dates/00_DI3_DateCore.gs`.
+- [ ] Update `tools/build/source-manifest.json` in the same change; preserve the existing manifest order and the expected count of 67 production modules.
+- [ ] Update the seven explicit-path test runners identified in the DateCore move audit; keep the three recursive full-tree runners unchanged unless the move reveals a concrete issue.
+- [ ] Update path references in architecture/index documentation.
+- [ ] Verify basename uniqueness, manifest resolution, bootstrap closure, AST dependencies and all regression suites.
+- [ ] Compare the pre-move and post-move production bundle bytes; require exact equality because this is a path-only move with unchanged manifest order and source content.
+- [ ] Keep runtime acceptance separate; do not deploy or modify the working spreadsheet.
+
+No other production file move is included in S1b.
