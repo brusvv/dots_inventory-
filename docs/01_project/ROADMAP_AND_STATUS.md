@@ -17,7 +17,7 @@
 - The M1 inventory now includes top-level public-function candidates, 88 menu handlers, two installable trigger callbacks, seven operation handlers and two HtmlService RPCs, all resolved to current owner modules. Sampled high-volume dependencies reveal cross-module calls to underscore-suffixed helpers in SchemaRegistry, RuntimeServices, SupplyDomain and the FIFO correction overlay; the complete API ownership matrix remains open.
 - M2 boundary design is documented for six seams: SchemaRegistry/repositories, RuntimeServices/Apps Script adapters, SupplyDomain/lifecycle, IncrementalFifo/correction overlay, OperationExecutor/operation state, and presentation/entrypoints. The pre-DateCore baseline reported 1,754 cross-module private-helper call edges (204 helper targets, 47 caller modules, 303 file pairs). After S1a, the current AST reports 1,682 edges (202 targets, 47 caller modules, 286 file pairs). No production source move has started. [M2 boundary decisions](../02_architecture/M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md) · [B1/B2 caller matrix](../02_architecture/M2_B1_B2_CALLER_MATRIX_2026-12-05.md).
 - The DateCore API slice is complete: `di3ToDate(value, fieldName)` and `di3ToMillis(value)` are used by all 17 production caller modules; all 72 private cross-module calls were replaced. The private helpers remain as the single implementation and test compatibility seam.
-- DateCore has been moved to `src/apps_script/core/dates/00_DI3_DateCore.gs`; its manifest position remains #2 and the seven explicit-path runners have been updated. Raw bundle bytes change only in source-provenance markers; normalized bundle content is byte-identical. RuntimeServices now owns the public `di3GetSpreadsheet()` facade and `di3MakeUuid()`; all 184 corresponding private cross-module calls were replaced and verified by AST.
+- DateCore has been moved to `src/apps_script/core/dates/00_DI3_DateCore.gs`; its manifest position remains #2 and the seven explicit-path runners have been updated. Raw bundle bytes change only in source-provenance markers; normalized bundle content is byte-identical. RuntimeServices now owns public `di3GetSpreadsheet()`, `di3MakeUuid()` and `di3GetSheetOrThrow()` facades; all 270 corresponding private cross-module calls were replaced and verified by AST.
 - Next execution step: continue function-level ownership review for SchemaRegistry and RuntimeServices, classify the remaining dynamic/member calls, and select the next bounded API/move slice. Do not start bulk folder migration.
 
 Plan and acceptance sequence: [Modularization completion and documentation reconciliation plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
@@ -211,3 +211,23 @@ Plan and acceptance sequence: [Modularization completion and documentation recon
 - AST private-call debt: 1,498 edges / 200 targets / 44 caller modules / 275 file pairs. Zero duplicate globals, parse errors, unresolved callbacks or production SCCs.
 - Quality Gates and Package Build pass on runner-fixed HEAD `c3b6ee84d4ef31fe17c6731f2e8db62a0a08d801`; Release Pipeline passed immediately before the runner-only correction.
 - Next candidate is `di3GetSheetOrThrow(sheetName)` (86 calls); lock handling remains separate due to reentrancy/flush/release semantics.
+
+
+## S2c AST update — public sheet accessor (2026-12-05)
+
+**Verified source/test HEAD:** `da570798e819693beae741bc0fe5088107c28e9f`. All three workflows PASS on this exact HEAD.
+
+The public `di3GetSheetOrThrow(sheetName)` facade now belongs to RuntimeServices and delegates to the original `di3GetSheetOrThrow_` implementation. All 86 cross-module calls across 18 production callers were migrated. The missing-sheet error contract is unchanged; Core Foundation tests cover delegation, and existing StockCore/Catalog/Order/Supply Correction test monkey-patches remain on the private helper.
+
+Fresh AST totals: **1,412** cross-module private call edges, **199** helper targets, **44** caller modules and **273** file pairs. There are zero cross-module private calls to `di3ToDate_`, `di3ToMillis_`, `di3MakeUuid_`, `di3GetSpreadsheet_` and `di3GetSheetOrThrow_`. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 403 | 22 | 34 |
+| RuntimeServices | 146 | 7 | 28 |
+
+RuntimeServices' remaining private calls: `di3WithLock_` (38), `di3CompactSheet_` (28), `di3EnsureSheetCapacity_` (21), `di3SetFrozenRowsSafely_` (20), `di3PrepareNewSheet_` (16), `di3GetActorEmail_` (12), `di3DocumentProperties_` (11).
+
+**Next bounded candidate:** `di3WithLock_(callback)` (38 calls). Treat as a separate higher-risk contract: preserve synchronous nesting/re-entrancy, ScriptLock acquisition, flush-before-release, error precedence and release behavior. Do not combine with sheet-layout helpers.
