@@ -118,7 +118,7 @@ function di3EnsureSettingsRepository_() {
   var timeZoneRow = di3GetSettingsRows_().filter(function (row) { return row.setting_key === "time_zone"; })[0];
   var configuredTimeZone = di3GetConfiguredTimeZone_();
   if (timeZoneRow && timeZoneRow.setting_value !== configuredTimeZone) {
-    di3GetSheetOrThrow_("Settings").getRange(timeZoneRow.row_number, 1, 1, 7).setValues([[
+    di3GetSheetOrThrow("Settings").getRange(timeZoneRow.row_number, 1, 1, 7).setValues([[
       "time_zone", configuredTimeZone, DI3_SETTINGS_DEFINITIONS.time_zone.value_type, false,
       DI3_SETTINGS_DEFINITIONS.time_zone.description, new Date(), di3SettingsActor_()
     ]]);
@@ -197,7 +197,7 @@ function di3SetSettingValueUnlocked_(key, value) {
   var row = [name, normalized, definition.value_type, definition.is_editable,
     definition.description, now, di3SettingsActor_()];
   if (matches.length) {
-    di3GetSheetOrThrow_("Settings").getRange(matches[0].row_number, 1, 1, row.length).setValues([row]);
+    di3GetSheetOrThrow("Settings").getRange(matches[0].row_number, 1, 1, row.length).setValues([row]);
     return { updated: true, key: name, value: normalized };
   }
   di3AppendTableRows_("Settings", [row]);
