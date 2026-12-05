@@ -112,14 +112,14 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     includes(source, "di3GetFifoIntegrityDiagnostics_()");
     equal(source.indexOf("di3RunFullFifoRebuild") === -1, true);
     equal(source.indexOf("di3RebuildFifoAllocations_") === -1, true);
-    equal(source.indexOf("di3WithLock_") === -1, true);
+    equal(source.indexOf("di3WithLock") === -1, true);
     includes(source, "mode: \"READ_ONLY\"");
   });
 
   test("full FIFO rebuild prompts before acquiring the lock or creating a backup", function () {
     var source = di3RunFullFifoRebuild.toString();
     var prompt = source.indexOf("ui.alert(");
-    var lock = source.indexOf("di3WithLock_(");
+    var lock = source.indexOf("di3WithLock(");
     var backup = source.indexOf("di3CreateSpreadsheetBackupInternal_");
     equal(prompt >= 0 && lock > prompt && backup > lock, true);
     includes(source, "CANCELLED_BY_USER");
@@ -176,11 +176,11 @@ function di3RunSupplyWorkspaceUxUnitTests() {
   test("historical supply confirmation dialog is outside the ScriptLock critical section", function () {
     var source = di3CommitHistoricalSupplyEntry.toString();
     var alertAt = source.indexOf("ui.alert(");
-    var lockAfterConfirmation = source.indexOf("di3WithLock_(function () { return di3CommitHistoricalSupplyEntryLocked_(preflight); })", alertAt);
+    var lockAfterConfirmation = source.indexOf("di3WithLock(function () { return di3CommitHistoricalSupplyEntryLocked_(preflight); })", alertAt);
     equal(alertAt >= 0 && lockAfterConfirmation > alertAt, true);
     var preflight = di3BuildHistoricalSupplyCommitPreflight_.toString();
     equal(preflight.indexOf("getUi") === -1 && preflight.indexOf("alert(") === -1, true);
-    includes(preflight, "di3WithLock_");
+    includes(preflight, "di3WithLock");
     var lockedCommit = di3CommitHistoricalSupplyEntryLocked_.toString();
     equal(lockedCommit.indexOf("getUi") === -1 && lockedCommit.indexOf("alert(") === -1, true);
   });
