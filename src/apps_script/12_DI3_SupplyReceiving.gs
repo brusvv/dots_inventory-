@@ -815,10 +815,10 @@ function di3SetupSupplyRegisterSheet() {
   var created = false;
   if (!sheet) {
     sheet = ss.insertSheet(DI3_SUPPLY_REGISTER_SHEET);
-    di3PrepareNewSheet_(sheet, 3, DI3_SUPPLY_REGISTER_HEADERS.length);
+    di3PrepareNewSheet(sheet, 3, DI3_SUPPLY_REGISTER_HEADERS.length);
     created = true;
   }
-  di3EnsureSheetCapacity_(sheet, Math.max(3, sheet.getLastRow()), DI3_SUPPLY_REGISTER_HEADERS.length);
+  di3EnsureSheetCapacity(sheet, Math.max(3, sheet.getLastRow()), DI3_SUPPLY_REGISTER_HEADERS.length);
   if (!created && sheet.getLastRow() > 0) {
     var current = sheet.getRange(3, 1, 1, DI3_SUPPLY_REGISTER_HEADERS.length).getDisplayValues()[0].map(di3NormalizeHeader_);
     var previousCurrent = sheet.getRange(3, 1, 1, 13).getDisplayValues()[0].map(di3NormalizeHeader_);
@@ -849,13 +849,13 @@ function di3SetupSupplyRegisterSheet() {
   sheet.getRange("A1:N1").setBackground("#17243A").setFontColor("#FFFFFF").setFontWeight("bold").setFontSize(14);
   sheet.getRange("A2:N2").setBackground("#EAF0F7").setFontColor("#40516A");
   sheet.getRange("A3:N3").setBackground("#253B59").setFontColor("#FFFFFF").setFontWeight("bold");
-  di3SetFrozenRowsSafely_(sheet, 3);
+  di3SetFrozenRowsSafely(sheet, 3);
   [190, 150, 220, 145, 160, 200, 145, 160, 150, 130, 280, 90, 145, 120].forEach(function (width, index) {
     sheet.setColumnWidth(index + 1, width);
   });
   sheet.hideColumns(12);
   sheet.showColumns(13, 2);
-  di3CompactSheet_(sheet, Math.max(3, sheet.getLastRow()), DI3_SUPPLY_REGISTER_HEADERS.length);
+  di3CompactSheet(sheet, Math.max(3, sheet.getLastRow()), DI3_SUPPLY_REGISTER_HEADERS.length);
   sheet.setHiddenGridlines(true);
   di3RefreshSupplyRegister(preservedDateTimesById);
   return { status: "READY", sheet: DI3_SUPPLY_REGISTER_SHEET, columns: DI3_SUPPLY_REGISTER_HEADERS.length, upgraded: !created };
@@ -885,7 +885,7 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
     return di3CompareSupplyOrderChronology_(a[3], a[0], a[1], b[3], b[0], b[1]);
   });
   var oldCount = Math.max(0, sheet.getLastRow() - 3);
-  di3EnsureSheetCapacity_(sheet, Math.max(3, 3 + rows.length), DI3_SUPPLY_REGISTER_HEADERS.length);
+  di3EnsureSheetCapacity(sheet, Math.max(3, 3 + rows.length), DI3_SUPPLY_REGISTER_HEADERS.length);
   if (rows.length) {
     // Persist the complete target projection before clearing stale trailing rows.
     // A retry can then recover user-entered date/time values by immutable supply_id.
@@ -915,10 +915,10 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
     var emptyFilter = sheet.getFilter();
     if (emptyFilter && typeof emptyFilter.remove === "function") emptyFilter.remove();
   }
-  di3SetFrozenRowsSafely_(sheet, 3);
+  di3SetFrozenRowsSafely(sheet, 3);
   sheet.hideColumns(12);
   sheet.showColumns(13, 2);
-  di3CompactSheet_(sheet, Math.max(3, 3 + rows.length), DI3_SUPPLY_REGISTER_HEADERS.length);
+  di3CompactSheet(sheet, Math.max(3, 3 + rows.length), DI3_SUPPLY_REGISTER_HEADERS.length);
   return { refreshed: true, supplies: rows.length, max_rows: sheet.getMaxRows(), max_columns: sheet.getMaxColumns() };
 }
 
