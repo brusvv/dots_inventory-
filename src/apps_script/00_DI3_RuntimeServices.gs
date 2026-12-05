@@ -259,6 +259,11 @@ function di3CaptureActorContext_(sessionApi) {
 }
 
 /** Backwards-compatible string accessor for existing audit columns. */
+/** Public cross-module facade for the active user's audit identity. */
+function di3GetActorEmail() {
+  return di3GetActorEmail_();
+}
+
 function di3GetActorEmail_() {
   return di3CaptureActorContext_().email;
 }
