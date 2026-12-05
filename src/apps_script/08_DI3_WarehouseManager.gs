@@ -241,7 +241,7 @@ function di3BuildWarehouseManualMovementConfirmationText_(payload, productLabel,
     "Движение: " + (inbound ? "Приход" : "Расход"),
     "Товар: " + String(productLabel || payload.product_id || ""),
     "Основание: " + String(reasonLabel || payload.reason_code || ""),
-    "Дата и время: " + (isNaN(date.getTime()) ? String(payload.effective_at || "") : Utilities.formatDate(date, di3GetConfiguredTimeZone_(), "dd.MM.yyyy HH:mm")),
+    "Дата и время: " + (isNaN(date.getTime()) ? String(payload.effective_at || "") : Utilities.formatDate(date, di3GetConfiguredTimeZone(), "dd.MM.yyyy HH:mm")),
     "Количество: " + Number(payload.quantity || 0) + " шт."
   ];
   if (inbound) {
