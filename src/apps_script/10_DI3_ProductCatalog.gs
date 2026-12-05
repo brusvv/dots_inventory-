@@ -526,7 +526,7 @@ function di3SaveProductForm() {
     // Validate/create the optional pack before changing product fields. If the
     // variant is invalid or disabled, the product edit remains untouched.
     var variant = units == null ? null : di3GetOrCreatePackVariant_(String(oldProduct.product_id), units, "PRODUCT_CATALOG");
-    di3ApplyContiguousRowUpdates_("Products", [{ row_number: oldProduct.row_number, values: row }]);
+    di3ApplyContiguousRowUpdates("Products", [{ row_number: oldProduct.row_number, values: row }]);
     di3RefreshProductsSheet();
     sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).clearContent();
     sheet.getRange("B6:B15").clearContent();
