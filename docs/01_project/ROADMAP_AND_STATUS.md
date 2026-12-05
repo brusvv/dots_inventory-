@@ -12,7 +12,8 @@
 - **Status:** source decomposition advanced; physical folder migration incomplete; function-level responsibility mapping incomplete; disposable Apps Script runtime acceptance remains open.
 - The previous source index listed 18 QA modules. The actual current tree contains 19, including `42_DI3_TriggerLifecycleTests.gs`; the source index and current checklist are being reconciled.
 - The target folder layout remains proposed in `APPS_SCRIPT_MODULE_MAP.md`. Do not bulk-move mixed-responsibility files or treat folder placement as proof of architectural separation.
-- Next execution step: M1 function-level inventory for all 67 production modules, 19 QA modules and 13 runtime probes, followed by bounded domain/layer migrations and exact CI/build gates.
+- M1 first-pass inventory is now documented for all 67 production modules, 19 QA modules and 13 runtime probes, including proposed target paths and mixed-responsibility splits. M1 remains PARTIAL pending exact-current-HEAD dependency/API/callback/RPC/operation-handler/global-write mapping and function-to-test traceability. No source modules have been moved. [M1 inventory](../02_architecture/M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md).
+- Next execution step: finish the exact-current-HEAD static dependency and API audit, then review target path assignments before any source move.
 
 Plan and acceptance sequence: [Modularization completion and documentation reconciliation plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
 
