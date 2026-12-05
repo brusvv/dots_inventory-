@@ -105,7 +105,7 @@ function di3ApplyNextSupplyStageFromForm() {
     var ui = SpreadsheetApp.getUi();
     var confirmation = ui.alert(
       "Подтверждение приёмки поставки",
-      "Будет принята поставка " + supply.supply_number + " датой " + Utilities.formatDate(effectiveAt, di3GetConfiguredTimeZone_(), "dd.MM.yyyy HH:mm") + ". Операция создаст складские движения, FIFO-партии и обновит себестоимость. Продолжить?",
+      "Будет принята поставка " + supply.supply_number + " датой " + Utilities.formatDate(effectiveAt, di3GetConfiguredTimeZone(), "dd.MM.yyyy HH:mm") + ". Операция создаст складские движения, FIFO-партии и обновит себестоимость. Продолжить?",
       ui.ButtonSet.YES_NO
     );
     if (confirmation !== ui.Button.YES) return { status: "CANCELLED_BY_USER", supply_number: supply.supply_number };
