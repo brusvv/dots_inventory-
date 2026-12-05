@@ -750,3 +750,15 @@ Added `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` as the 
 Fresh AST totals: **1,068** cross-module private call edges, **189** helper targets, **44** caller modules and **243** file pairs. Cumulative reduction from the original 1,754 baseline: **686** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **205** cross-module private calls / **19** helper targets / **32** caller modules. RuntimeServices remains closed at zero. Next SchemaRegistry candidates include append rows (49 calls), app metadata read (24) and core schema ensure (20); treat write and schema-bootstrap behavior as separate contracts.
+
+
+
+## SchemaRegistry S3d — public append-rows API (2026-12-05)
+
+**Verified source/test HEAD:** `0b9d1acd743088b0ae9c775ad5988271fcbe1fb6`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3AppendTableRows(sheetName, rows)` as the public SchemaRegistry facade over `di3AppendTableRows_`. All 49 cross-module calls across 16 production callers now use the public API. The private implementation retains empty-input return (0), schema-width validation, sheet-capacity preparation, Products public-code text formatting, batched setValues write and rows.length return. Existing private-helper monkey-patches and fault-injection probes remain effective through the wrapper. Static source checks in Supply Full Edit and System Safety now assert the public API or explicitly cover both names where appropriate.
+
+Fresh AST totals: **1,019** cross-module private call edges, **188** helper targets, **44** caller modules and **241** file pairs. Cumulative reduction from the original 1,754 baseline: **735** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **156** cross-module private calls / **18** helper targets / **30** caller modules. RuntimeServices remains closed at zero. Next candidates include `di3GetAppMetaValue_` (24 calls) and `di3EnsureCoreFoundationSchemas_` (20 calls); metadata access and schema bootstrap remain distinct contracts.
