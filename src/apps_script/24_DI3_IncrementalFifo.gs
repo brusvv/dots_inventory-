@@ -196,7 +196,7 @@ function di3UpdateLotRemainingRows_(lotRows, remainingByLotId) {
       updates.push({ row_number: Number(row._di3RowNumber || index + 2), values: values });
     }
   });
-  if (updates.length) di3ApplyContiguousRowUpdates_("StockLots", updates);
+  if (updates.length) di3ApplyContiguousRowUpdates("StockLots", updates);
   (lotRows || []).forEach(function (row) {
     var lotId = String(row[0]);
     if (Object.prototype.hasOwnProperty.call(remainingByLotId, lotId)) row[13] = Number(remainingByLotId[lotId]);
