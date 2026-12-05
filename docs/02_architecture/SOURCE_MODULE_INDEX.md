@@ -149,3 +149,20 @@ Runtime probes are not production modules. Follow [Test lifecycle and status](..
 - Keep runtime probes and fixtures outside the production manifest.
 
 No source file was moved as part of this inventory. The next gate is the exact-current-HEAD parser/dependency/API/callback inventory described in M1.
+
+
+
+## RuntimeServices public API checkpoint — 2026-12-05
+
+The RuntimeServices module now exposes public cross-module facades for UUID generation, active spreadsheet/sheet access, synchronous lock lifecycle, and sheet-layout operations:
+
+- `di3MakeUuid()`
+- `di3GetSpreadsheet()`
+- `di3GetSheetOrThrow(sheetName)`
+- `di3WithLock(callback)`
+- `di3CompactSheet(sheet, minimumRows, minimumColumns)`
+- `di3EnsureSheetCapacity(sheet, requiredRows, requiredColumns)`
+- `di3SetFrozenRowsSafely(sheet, requestedRows)`
+- `di3PrepareNewSheet(sheet, minimumRows, minimumColumns)`
+
+The underscore-suffixed implementations remain private implementation/test seams. Same-module implementation calls are intentionally not routed through public wrappers. The latest source/test HEAD is `36292d674addfd858ba9c0e8f6dedcf1023c477d`; all three CI workflow families pass. The source manifest still contains 67 production modules.
