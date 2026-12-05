@@ -198,7 +198,7 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
       }
       return;
     }
-    rows.push([di3MakeUuid_()].concat(expectedTail));
+    rows.push([di3MakeUuid()].concat(expectedTail));
   });
   if (rows.length) di3AppendTableRows_("ProductCostHistory", rows);
 
