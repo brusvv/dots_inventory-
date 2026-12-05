@@ -466,3 +466,13 @@ AST after migration: 960 private cross-module call edges / 185 targets / 44 call
 SchemaRegistry now exposes `di3FindRowByFirstColumn(sheetName, key)` as its public first-column lookup API. The facade delegates to the unchanged private helper, retaining the existing single-key repository read and physical row-number result. Private test seams remain intact. All 15 calls across six production callers and the C04 runtime probe were migrated; SC-01 now expects the public name.
 
 AST after migration: 945 private cross-module call edges / 184 targets / 44 callers / 231 pairs. SchemaRegistry has 82 calls / 14 helpers / 20 callers; RuntimeServices remains at zero. Remaining candidates include contiguous row updates and preflight body detection, separate read/write contracts.
+
+
+
+## S3h boundary decision — SchemaRegistry contiguous row updates (2026-12-05)
+
+**Verified source/test HEAD:** `8131f50390085062d36003e8c8b215455f6a3186`. All three CI workflow families PASS.
+
+SchemaRegistry now exposes `di3ApplyContiguousRowUpdates(sheetName, updates)` for cross-module row mutations. The facade delegates to the unchanged private implementation, retaining validation, ascending sorting, contiguous grouping, batched writes, Products code formatting and return-count semantics. All 13 calls across eight production callers were migrated.
+
+AST after migration: 932 private cross-module call edges / 183 targets / 44 callers / 228 pairs. SchemaRegistry has 69 calls / 13 helpers / 17 callers; RuntimeServices remains at zero. Preflight validation and row mutation remain separate contracts.
