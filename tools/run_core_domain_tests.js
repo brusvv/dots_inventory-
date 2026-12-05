@@ -7,12 +7,8 @@ const vm = require("node:vm");
 const crypto = require("node:crypto");
 
 const root = path.resolve(__dirname, "..");
-const sourceDir = path.join(root, "src/apps_script");
-const testDir = path.join(root, "tests/apps_script");
-const files = [
-  ...fs.readdirSync(sourceDir).filter((name) => name.endsWith(".gs")).map((name) => path.join(sourceDir, name)),
-  ...fs.readdirSync(testDir).filter((name) => name.endsWith(".gs")).map((name) => path.join(testDir, name))
-].sort((left, right) => path.basename(left).localeCompare(path.basename(right)));
+const { listAppsScriptFiles } = require("./test_support/gs_file_loader");
+const files = listAppsScriptFiles(root, ["src/apps_script", "tests/apps_script"]);
 
 // Load the same complete source snapshot used by the historical-supply runner.
 // These entry points are pure unit tests; no SpreadsheetApp/Drive operation is invoked.
