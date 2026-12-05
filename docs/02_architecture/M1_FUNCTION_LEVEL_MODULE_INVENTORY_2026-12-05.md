@@ -702,3 +702,15 @@ Added the public `di3GetActorEmail()` facade over the unchanged `di3GetActorEmai
 Fresh AST totals: **1,277** cross-module private call edges, **193** helper targets, **44** caller modules and **248** file pairs. Cumulative reduction from the original 1,754 baseline: **477** calls. Zero duplicate global names, parse errors, unresolved callback references and production SCCs; all 67 production modules remain present.
 
 RuntimeServices now has only **11** cross-module private calls to one remaining helper: `di3DocumentProperties_`. The actor identity helper has zero cross-module private calls. Next, evaluate DocumentProperties as a separate platform adapter contract.
+
+
+
+## RuntimeServices boundary closure — DocumentProperties API (2026-12-05)
+
+**Verified source/test HEAD:** `c43acc46397cc1f7c009a79cf448d33b01041f32`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added public `di3DocumentProperties()` over the unchanged `di3DocumentProperties_()` implementation and migrated all 11 cross-module calls across three production callers (SchemaRegistry, ProductCatalog and OrderWorkspace). The availability guard and actionable error text remain in the private implementation; Core Foundation tests verify wrapper delegation.
+
+Fresh AST totals: **1,266** cross-module private call edges, **192** helper targets, **44** caller modules and **245** file pairs. Cumulative reduction from the original 1,754 baseline: **488** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+**RuntimeServices now has zero cross-module private calls.** Its cross-module platform boundary is closed for the currently inventoried helper set. SchemaRegistry remains at 403 edges / 22 helpers / 34 callers and is the next major ownership hotspot.
