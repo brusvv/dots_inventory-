@@ -15,8 +15,8 @@ The project has achieved meaningful **source-level decomposition**: 67 productio
 
 However, the modularization is **not complete as a layered folder architecture**:
 
-- 56 of 67 production modules remain directly in `src/apps_script/`.
-- Only 11 production modules are grouped under `src/apps_script/github_updater/`.
+- 55 of 67 production modules remain directly in `src/apps_script/`.
+- 11 production modules are grouped under `src/apps_script/github_updater/` and one is under `src/apps_script/core/dates/`.
 - All 19 QA modules remain directly under `tests/apps_script/`.
 - The architecture map describes a proposed target tree; most of that tree has not been implemented.
 - Several existing files are still mixed-responsibility modules. A file move alone will not resolve those boundaries.
@@ -68,10 +68,10 @@ These paths require semantic reconciliation before the modular feature is integr
 
 | Area | Verified count | Current placement |
 |---|---:|---|
-| Production Apps Script modules | 67 | 56 at `src/apps_script/` root; 11 in `github_updater/` |
+| Production Apps Script modules | 67 | 55 at `src/apps_script/` root; 11 in `github_updater/`; 1 in `core/dates/` |
 | QA Apps Script modules | 19 | All directly under `tests/apps_script/` |
 | Runtime probe `.gs` files | 13 | Under `runtime/probes/` subfolders |
-| Production subdirectories | 1 | `src/apps_script/github_updater/` |
+| Production subdirectories | 2 | `src/apps_script/github_updater/`; `src/apps_script/core/dates/` |
 
 The exact production inventory is `tools/build/source-manifest.json`, with `expectedModuleCount: 67`. The manifest's ordered list is the build authority; directory enumeration must not replace it implicitly.
 
@@ -378,12 +378,23 @@ The fresh AST artifact reports 1,682 cross-module private call edges, down from 
 
 ### Next: S1b — DateCore physical move
 
-- [ ] Move only `src/apps_script/00_DI3_DateCore.gs` to `src/apps_script/core/dates/00_DI3_DateCore.gs`.
-- [ ] Update `tools/build/source-manifest.json` in the same change; preserve the existing manifest order and the expected count of 67 production modules.
-- [ ] Update the seven explicit-path test runners identified in the DateCore move audit; keep the three recursive full-tree runners unchanged unless the move reveals a concrete issue.
-- [ ] Update path references in architecture/index documentation.
-- [ ] Verify basename uniqueness, manifest resolution, bootstrap closure, AST dependencies and all regression suites.
-- [ ] Compare the pre-move and post-move production bundle bytes; require exact equality because this is a path-only move with unchanged manifest order and source content.
-- [ ] Keep runtime acceptance separate; do not deploy or modify the working spreadsheet.
+- [x] Move only `src/apps_script/00_DI3_DateCore.gs` to `src/apps_script/core/dates/00_DI3_DateCore.gs`.
+- [x] Update `tools/build/source-manifest.json` in the same change; preserve the existing manifest order and the expected count of 67 production modules.
+- [x] Update the seven explicit-path test runners identified in the DateCore move audit; keep the three recursive full-tree runners unchanged.
+- [x] Update path references in architecture/index documentation.
+- [x] Verify basename uniqueness, manifest resolution, bootstrap closure, AST dependencies and all regression suites.
+- [x] Compare the pre-move and post-move production bundle: after removing the two source-provenance marker lines containing the module path, bundle content is byte-identical. Raw bundle bytes differ only because those markers intentionally expose the current source path.
+- [x] Keep runtime acceptance separate; no deployment or working-spreadsheet mutation was performed.
 
 No other production file move is included in S1b.
+
+
+### S1b completion evidence — 2026-12-05
+
+**Move commit:** `355d502a5f212a532acc9651c423d3db61e81dc9`.
+
+The move was applied as one Git tree commit: the old path is absent, the new path exists, and the original DateCore blob SHA is unchanged. Manifest count remains 67, `expectedModuleCount=67`, `orderStrategy=legacy-explicit`, and DateCore remains at module index 2. Exactly seven explicit-path runners were updated; the three recursive full-tree runners were left unchanged.
+
+The pre-move candidate bundle (source/test HEAD `317e6fe6dd30508a62b29fe48e895c5bfbbe009d`) and post-move installation bundle were compared. Raw bundle SHA changes because the builder embeds the source path in BEGIN/END provenance markers. After removing only those marker lines, the entire bundle is byte-identical: normalized SHA-256 `35f565e42e8c3326476ecb9bddf0e9284e67e92081181c330829fd011c40bb9b` on both sides. All 67 source sections remain present.
+
+Quality Gates, Package Build and Release Pipeline all PASS on the exact move commit. This closes S1b at source/CI/package level; Apps Script runtime acceptance remains separate.
