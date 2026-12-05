@@ -139,7 +139,7 @@ function di3CreateProduct(command) {
     if (salePrice !== "" && (!Number.isFinite(salePrice) || salePrice < 0)) {
       throw new Error("Цена продажи должна быть неотрицательным числом.");
     }
-    var productId = di3MakeUuid_();
+    var productId = di3MakeUuid();
     var now = new Date();
     var row = [
       productId, identityKey, brand, model, diameterResult.value,
@@ -824,7 +824,7 @@ function di3PostManualStockMovement(command) {
     // in the immutable event envelope for deterministic FIFO ties.
     var storedPayload = Object.assign({}, payload, { recorded_at: startedAt.toISOString() });
     di3AssignLedgerSequencesToLines_([storedPayload]);
-    var movementId = di3MakeUuid_();
+    var movementId = di3MakeUuid();
     var operation = di3RegisterPreparedOperation_({
       idempotency_key: idempotencyKey,
       operation_type: "MANUAL_STOCK_MOVEMENT",
@@ -871,7 +871,7 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
   var lotRow = null;
   if (storedPayload.direction === "IN") {
     lotRow = lotRecord ? lotRecord.values : [
-      di3MakeUuid_(), storedPayload.product_id, movementId, "MANUAL", storedPayload.reason_code,
+      di3MakeUuid(), storedPayload.product_id, movementId, "MANUAL", storedPayload.reason_code,
       "", effectiveAt, recordedAt, storedPayload.quantity,
       storedPayload.cost_status === "UNKNOWN" ? "" : storedPayload.unit_cost,
       storedPayload.cost_status, di3GetBaseCurrency_(), storedPayload.note, "",
