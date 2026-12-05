@@ -376,9 +376,9 @@ function di3BuildStockJournalRows_(options) {
   if (pendingOperations.length && options.allowPending !== true) {
     throw new Error("Есть незавершённые складские операции (" + pendingOperations.length + "). Сначала запусти восстановление складских операций.");
   }
-  var ledger = di3ReadTableValues_("StockLedger");
-  var details = di3ReadTableValues_("StockMovementDetails");
-  var lots = di3ReadTableValues_("StockLots");
+  var ledger = di3ReadTableValues("StockLedger");
+  var details = di3ReadTableValues("StockMovementDetails");
+  var lots = di3ReadTableValues("StockLots");
   var active = di3GetActiveRunAllocations_();
   var products = di3LoadProductsIndex_().byId;
   var codes = di3GetProductPublicCodeMap_();
