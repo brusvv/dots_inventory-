@@ -762,3 +762,27 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next candidates: header normalization (10), form-request token helpers (9), single-row reads (8) and column-value lookup (8). Keep read validation separate from write operations.
+
+
+
+## S3j AST update — public header normalization service (2026-12-05)
+
+**Verified source/test HEAD:** `c2ece104662aca92a60391b339425999074827ab`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3NormalizeHeader(value)` public SchemaRegistry facade.
+- [x] Replace all 10 cross-module calls across three production callers.
+- [x] Preserve nullish-to-empty conversion, trim and whitespace-run collapse behavior.
+- [x] Add Core Foundation delegation coverage.
+- [x] Verify AST has zero cross-module private calls to `di3NormalizeHeader_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **909** cross-module private call edges, **181** helper targets, **44** caller modules and **226** file pairs. Cumulative reduction from baseline: **845** calls (1,754 → 909). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 46 | 11 | 15 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next candidates: form-request token lifecycle helpers (9 + 4 + 2 calls) and single-row repository reads (8 calls each). Preserve the token lifecycle and legacy adoption contracts as a coherent but separately reviewed API slice.
