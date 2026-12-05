@@ -403,7 +403,7 @@ function di3GetFinanceDashboardData(filters) {
 }
 
 function di3SetupFinanceDashboard() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_FINANCE_DASHBOARD_SHEET);
   var created = false;
   if (!sheet) { sheet = ss.insertSheet(DI3_FINANCE_DASHBOARD_SHEET); di3PrepareNewSheet_(sheet, 40, 17); created = true; }
@@ -472,7 +472,7 @@ function di3SetupFinanceDashboard() {
 }
 
 function di3RefreshFinanceDashboardProductOptions() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_FINANCE_DASHBOARD_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_FINANCE_DASHBOARD_SHEET);
   if (!sheet) throw new Error("Сначала создай лист «Финансы».");
   var products = di3ListAllProductsForWarehouse_();
   var codeMap = di3GetProductPublicCodeMap_();
@@ -485,7 +485,7 @@ function di3RefreshFinanceDashboardProductOptions() {
 }
 
 function di3RefreshFinanceDashboard() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_FINANCE_DASHBOARD_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_FINANCE_DASHBOARD_SHEET);
   if (!sheet) throw new Error("Сначала запусти setupDotsInventoryV3().");
   var start = sheet.getRange("B3").getValue();
   var end = sheet.getRange("D3").getValue();
@@ -634,8 +634,8 @@ function di3RefreshFinanceDashboard() {
 }
 
 function di3OpenFinanceDashboard() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_FINANCE_DASHBOARD_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_FINANCE_DASHBOARD_SHEET);
   if (!sheet) throw new Error("Лист «Финансы» не найден. Запусти setupDotsInventoryV3().");
-  di3GetSpreadsheet_().setActiveSheet(sheet);
+  di3GetSpreadsheet().setActiveSheet(sheet);
   return { opened: true, sheet: DI3_FINANCE_DASHBOARD_SHEET };
 }
