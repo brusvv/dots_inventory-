@@ -12,7 +12,7 @@ var DI3_SCHEMA_MIGRATION_DEFINITIONS = Object.freeze([
 ]);
 
 function di3ApplyOrderBusinessDateMigration_() {
-  var sheet = di3GetSheetOrThrow_("V3_Orders");
+  var sheet = di3GetSheetOrThrow("V3_Orders");
   var expectedPrefix = DI3_TABLE_SCHEMAS.V3_Orders.slice(0, 29);
   var targetHeader = "business_date";
   if (sheet.getMaxColumns() < 30) sheet.insertColumnsAfter(sheet.getMaxColumns(), 30 - sheet.getMaxColumns());
@@ -288,7 +288,7 @@ function di3GetSchemaVersioningReport_() {
 }
 
 function di3SetSchemaMigrationStatus_(rowNumber, status, errorText) {
-  var sheet = di3GetSheetOrThrow_("SchemaMigrations");
+  var sheet = di3GetSheetOrThrow("SchemaMigrations");
   var row = sheet.getRange(Number(rowNumber), 1, 1, DI3_TABLE_SCHEMAS.SchemaMigrations.length).getValues()[0];
   row[4] = status;
   if (!row[5]) row[5] = new Date();
@@ -372,12 +372,12 @@ function di3EnsureSchemaVersioning_(backup) {
     if (!record) { record = di3CreateSchemaMigrationRecord_(definition, backup); changed = true; }
     if (record.status !== "STARTED" && record.status !== "COMPLETED") throw new Error("Нельзя продолжить миграцию " + definition.key + " со статусом " + record.status + ".");
     if (definition.key === "RC8_SUPPLY_PLANNING_DATES_V2") {
-      var supplySheet = di3GetSheetOrThrow_("V3_Supplies");
+      var supplySheet = di3GetSheetOrThrow("V3_Supplies");
       var expectedSupplyTail = ["supplier_order_date", "expected_received_date"];
       var actualSupplyTail = supplySheet.getRange(1, 18, 1, 2).getDisplayValues()[0].map(di3NormalizeHeader_);
       if (actualSupplyTail.join("|") !== expectedSupplyTail.join("|")) throw new Error("Миграция " + definition.key + " не завершена: заголовки V3_Supplies!R:S не готовы.");
     } else if (definition.key === "RC8_ORDER_COMMISSION_PAYER_V3") {
-      var orderSheet = di3GetSheetOrThrow_("V3_Orders");
+      var orderSheet = di3GetSheetOrThrow("V3_Orders");
       var payerHeader = di3NormalizeHeader_(orderSheet.getRange(1, 29).getDisplayValue());
       if (payerHeader !== "commission_payer") throw new Error("Миграция " + definition.key + " не завершена: заголовок V3_Orders!AC1 не готов.");
     } else if (definition.key === "RC8_ORDER_BUSINESS_DATE_V4") {
