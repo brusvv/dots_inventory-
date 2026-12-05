@@ -13,7 +13,7 @@ function di3ReadTaggedRowsByColumnValue_(sheetName, columnIndexZeroBased, value)
 
 /** Return matching rows for several keys, retaining physical sheet row numbers. */
 function di3ReadTaggedRowsByColumnValues_(sheetName, columnIndexZeroBased, values) {
-  return di3ReadRowsByColumnValues_(sheetName, columnIndexZeroBased, values).map(function (match) {
+  return di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values).map(function (match) {
     var row = match.values;
     row._di3RowNumber = Number(match.row_number);
     return row;
@@ -359,7 +359,7 @@ function di3AppendFifoArchiveRowsIdempotently_(tableName, rows) {
     if (!id || expectedIds[id]) throw new Error(tableName + ": duplicate or blank expected archive_row_id " + id + ".");
     expectedIds[id] = true;
   });
-  var existing = di3ReadRowsByColumnValues_(tableName, 0, ids);
+  var existing = di3ReadRowsByColumnValues(tableName, 0, ids);
   var existingById = Object.create(null);
   existing.forEach(function (match) {
     var id = String(match.values[0]);
@@ -1748,7 +1748,7 @@ function di3UpsertFifoProductStateRows_(stateRowsToWrite) {
   if (productIds.some(function (id) { return !id; }) || new Set(productIds).size !== productIds.length) {
     throw di3FifoReplayIntegrityError_("FifoProductState: empty or duplicate product_id in target rows.");
   }
-  var existing = di3ReadRowsByColumnValues_("FifoProductState", 0, productIds);
+  var existing = di3ReadRowsByColumnValues("FifoProductState", 0, productIds);
   var rowById = Object.create(null);
   existing.forEach(function (match) {
     var id = String(match.values[0] || "");
@@ -1766,7 +1766,7 @@ function di3UpsertFifoProductStateRows_(stateRowsToWrite) {
 
   // FIFO replay must not commit with a stale incremental product-state cache.
   // Read-back also makes partial updates/append safe to resume on the next run.
-  var verified = di3ReadRowsByColumnValues_("FifoProductState", 0, productIds);
+  var verified = di3ReadRowsByColumnValues("FifoProductState", 0, productIds);
   var verifiedById = Object.create(null);
   verified.forEach(function (match) {
     var id = String(match.values[0] || "");
