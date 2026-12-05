@@ -136,7 +136,7 @@ function di3BuildOrderFinancialPlan_(input) {
  * Existing orders default to BUYER to preserve the previous fee policy.
  */
 function di3UpgradeOrderSettlementSchema_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName("V3_Orders");
   if (!sheet) return { upgraded: false, reason: "SHEET_NOT_CREATED" };
   if (sheet.getLastRow() === 0) return { upgraded: false, reason: "EMPTY_SHEET" };
@@ -292,7 +292,7 @@ function di3GenerateOrderNumber_(createdAt) {
 }
 
 function di3GetDeliveryMethodNames_() {
-  if (!di3GetSpreadsheet_().getSheetByName("V3_DeliveryMethods")) return [];
+  if (!di3GetSpreadsheet().getSheetByName("V3_DeliveryMethods")) return [];
   return di3ReadTableValues_("V3_DeliveryMethods").filter(function (row) {
     return di3NormalizeText_(row[1]) && row[2] !== false && String(row[2]).toLowerCase() !== "false";
   }).sort(function (a, b) { return (Number(a[3]) || 0) - (Number(b[3]) || 0); })
