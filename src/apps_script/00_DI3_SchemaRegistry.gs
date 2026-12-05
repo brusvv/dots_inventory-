@@ -242,7 +242,7 @@ function di3EnsureCoreFoundationSchemas_(allowPlannedSchemaMigrations) {
 function di3GetHeaderMap_(sheetName) {
   var headers = DI3_TABLE_SCHEMAS[sheetName];
   if (!headers) throw new Error('Неизвестная схема: ' + sheetName);
-  var sheet = di3GetSheetOrThrow_(sheetName);
+  var sheet = di3GetSheetOrThrow(sheetName);
   var actual = sheet.getRange(1, 1, 1, headers.length).getDisplayValues()[0]
     .map(di3NormalizeHeader_);
   var map = {};
@@ -256,7 +256,7 @@ function di3GetHeaderMap_(sheetName) {
 }
 
 function di3ReadTableValues_(sheetName) {
-  var sheet = di3GetSheetOrThrow_(sheetName);
+  var sheet = di3GetSheetOrThrow(sheetName);
   var width = DI3_TABLE_SCHEMAS[sheetName].length;
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
@@ -278,7 +278,7 @@ function di3ReadRowsByColumnValue_(sheetName, columnIndexZeroBased, value) {
   }
   if (value == null || String(value) === "") return [];
 
-  var sheet = di3GetSheetOrThrow_(sheetName);
+  var sheet = di3GetSheetOrThrow(sheetName);
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
   var target = String(value);
@@ -341,7 +341,7 @@ function di3ReadRowsByColumnValuesViaTextFinder_(sheetName, columnIndexZeroBased
   values.forEach(function (value) { if (value != null && String(value) !== "") targets[String(value)] = true; });
   var keys = Object.keys(targets);
   if (!keys.length) return [];
-  var sheet = di3GetSheetOrThrow_(sheetName);
+  var sheet = di3GetSheetOrThrow(sheetName);
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
   var searchRange = sheet.getRange(2, columnIndex + 1, lastRow - 1, 1);
@@ -411,7 +411,7 @@ function di3GetAppMetaValue_(key) {
 
 function di3SetAppMetaValue_(key, value) {
   var match = di3ReadRowByColumnValue_("_AppMeta", 0, String(key));
-  var sheet = di3GetSheetOrThrow_("_AppMeta");
+  var sheet = di3GetSheetOrThrow("_AppMeta");
   if (match) {
     sheet.getRange(Number(match.row_number), 2, 1, 2).setValues([[value, new Date()]]);
     return Number(match.row_number);
@@ -442,7 +442,7 @@ function di3ReadRowsByColumnValues_(sheetName, columnIndexZeroBased, values) {
   if (!targetKeys.length) return [];
   if (targetKeys.length === 1) return di3ReadRowsByColumnValue_(sheetName, columnIndex, targetKeys[0]);
 
-  var sheet = di3GetSheetOrThrow_(sheetName);
+  var sheet = di3GetSheetOrThrow(sheetName);
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
   var keyValues = sheet.getRange(2, columnIndex + 1, lastRow - 1, 1).getValues();
@@ -481,7 +481,7 @@ function di3ReadTableColumnValues_(sheetName, columnIndexZeroBased) {
   if (!Number.isInteger(columnIndex) || columnIndex < 0 || columnIndex >= schema.length) {
     throw new Error("Некорректный индекс колонки для " + sheetName + ": " + columnIndexZeroBased);
   }
-  var sheet = di3GetSheetOrThrow_(sheetName);
+  var sheet = di3GetSheetOrThrow(sheetName);
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
   return sheet.getRange(2, columnIndex + 1, lastRow - 1, 1).getValues().map(function (row) { return row[0]; });
@@ -495,7 +495,7 @@ function di3AppendTableRows_(sheetName, rows) {
       throw new Error(sheetName + ': строка ' + (index + 1) + ' имеет неверную ширину.');
     }
   });
-  var sheet = di3GetSheetOrThrow_(sheetName);
+  var sheet = di3GetSheetOrThrow(sheetName);
   var startRow = Math.max(sheet.getLastRow(), 1) + 1;
   var requiredLastRow = startRow + rows.length - 1;
   di3EnsureSheetCapacity_(sheet, requiredLastRow, width);
@@ -508,7 +508,7 @@ function di3ApplyContiguousRowUpdates_(sheetName, updates) {
   if (!updates || !updates.length) return 0;
   var width = DI3_TABLE_SCHEMAS[sheetName].length;
   var sorted = updates.slice().sort(function (a, b) { return a.row_number - b.row_number; });
-  var sheet = di3GetSheetOrThrow_(sheetName);
+  var sheet = di3GetSheetOrThrow(sheetName);
   var groups = [];
   sorted.forEach(function (item) {
     if (!Array.isArray(item.values) || item.values.length !== width) {
