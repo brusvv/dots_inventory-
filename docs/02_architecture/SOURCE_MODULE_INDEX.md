@@ -172,3 +172,9 @@ The underscore-suffixed implementations remain private implementation/test seams
 ## RuntimeServices actor identity API — 2026-12-05
 
 Cross-module consumers now call `di3GetActorEmail()`. The wrapper delegates to the existing `di3GetActorEmail_()` implementation, preserving active-user identity capture and the empty-string result when the identity is unavailable. The private implementation remains a test seam; existing focused tests continue to monkey-patch it. Latest verified source/test HEAD: `df0669bc53515699c0593299f61776389a73e21e`; all three CI workflow families pass.
+
+
+
+## RuntimeServices boundary closure — 2026-12-05
+
+Cross-module consumers now use `di3DocumentProperties()`; its wrapper delegates to the original `di3DocumentProperties_()` implementation, preserving the existing availability check and error contract. Core Foundation tests cover delegation. Together with the previously documented public facades, RuntimeServices now has **zero cross-module private calls** in the latest AST (HEAD `c43acc46397cc1f7c009a79cf448d33b01041f32`). RuntimeServices retains the implementation details; callers use the public API.
