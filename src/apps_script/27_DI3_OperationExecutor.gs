@@ -133,7 +133,7 @@ function di3ReadVerifiedOperationPayload_(operationRecord) {
 function di3GetOperationInitiatorActor_(operationId) {
   var id = String(operationId || "").trim();
   if (!id) return di3GetActorEmail();
-  var operation = di3FindRowByFirstColumn_("Operations", id);
+  var operation = di3FindRowByFirstColumn("Operations", id);
   if (!operation || !operation.values) return "";
   return String(operation.values[10] || "").trim();
 }
@@ -251,7 +251,7 @@ function di3GetMovementFifoCostWithinOperation_(movementId) {
 }
 
 function di3GetMovementFinancialResultWithinOperation_(movementId) {
-  var detail = di3FindRowByFirstColumn_("StockMovementDetails", movementId);
+  var detail = di3FindRowByFirstColumn("StockMovementDetails", movementId);
   if (!detail) throw new Error("Не найдено описание складского движения " + movementId + ".");
   var row = detail.values;
   var movementType = String(row[2]);
@@ -685,7 +685,7 @@ function di3ExecutePreparedOperationLocked_(operationRecord) {
       // A Sheets write can persist and still surface an acknowledgement error;
       // blindly writing failureStatus here could downgrade a committed business
       // operation to PREPARED/RETRYABLE after its final COMMITTED write succeeded.
-      var latestOperation = di3FindRowByFirstColumn_("Operations", operationId);
+      var latestOperation = di3FindRowByFirstColumn("Operations", operationId);
       if (!latestOperation || !latestOperation.values) {
         throw new Error("Не удалось повторно прочитать операцию " + operationId + " перед фиксацией ошибки.");
       }
@@ -706,7 +706,7 @@ function di3ExecutePreparedOperationLocked_(operationRecord) {
       // lost. Re-read once to report the durable result accurately; never issue
       // another status write from this recovery path.
       try {
-        var afterStatusWrite = di3FindRowByFirstColumn_("Operations", operationId);
+        var afterStatusWrite = di3FindRowByFirstColumn("Operations", operationId);
         var afterStatus = afterStatusWrite && afterStatusWrite.values
           ? String(afterStatusWrite.values[5] || "") : "";
         if (["COMMITTED", "REJECTED", "QUARANTINED"].indexOf(afterStatus) !== -1 || afterStatus === failureStatus) {
