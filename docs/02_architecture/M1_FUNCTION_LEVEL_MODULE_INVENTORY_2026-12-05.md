@@ -540,3 +540,31 @@ The 90 AST callback references resolve to global symbols, but this candidate lis
 3. accidentally public helper that should become underscore-private or move behind a smaller facade.
 
 Do not bulk-rename public candidates to underscore or rename entrypoints. First map callers and menu/trigger/RPC strings, then freeze a compatibility table for each bounded migration slice.
+
+
+## 17. Callback, trigger, operation-handler and HtmlService RPC ownership
+
+The AST report's **90 callback references** are resolved. Source inspection identifies 88 menu-item handlers in `22_DI3_MenuAndFilterUtils.gs` and two installable-trigger handler strings:
+
+- Menu handlers: **88** `addItem(label, handlerName)` string references. All 88 names are present as top-level public function candidates in the current source inventory.
+- Installable onEdit trigger: `ScriptApp.newTrigger("di3UnifiedOnEdit")` in `25_DI3_TriggerLifecycle.gs`.
+- Installable onOpen trigger: `ScriptApp.newTrigger("di3SupplyOnOpen")` in `08_DI3_WarehouseManager.gs`.
+- Managed edit-handler compatibility list: `di3UnifiedOnEdit`, `di3WarehouseManagerOnEdit`, `di3ProductCatalogOnEdit`, `di3SupplyFormOnEdit`, `di3WarehouseViewsOnEdit`. The unified dispatcher routes to the four specialized workspace handlers by sheet name.
+
+All seven operation registry handlers resolve:
+
+| Operation type | Handler | Current owner module |
+|---|---|---|
+| `MANUAL_STOCK_MOVEMENT` | `di3ApplyManualStockOperation_` | `07_DI3_StockCore.gs` |
+| `SUPPLY_RECEIVE` | `di3ApplySupplyReceiptOperation_` | `12_DI3_SupplyReceiving.gs` |
+| `SUPPLY_CORRECTION` | `di3ApplySupplyCorrectionOperation_` | `58_DI3_SupplyCorrectionOperation.gs` |
+| `SUPPLY_DOCUMENT_EDIT` | `di3ApplySupplyDocumentEditOperation_` | `36_DI3_SupplyFullEdit.gs` |
+| `ORDER_DISPATCH` | `di3ApplyOrderDispatchOperation_` | `16_DI3_OrderWorkflow.gs` |
+| `ORDER_RETURN` | `di3ApplyOrderReturnOperation_` | `16_DI3_OrderWorkflow.gs` |
+| `ORDER_CREATE` | `di3ApplyOrderCreateOperation_` | `15_DI3_OrderDomain.gs` |
+
+Both embedded HtmlService RPC calls are in `32_DI3_BackupRestore.gs` and resolve to functions in the same module:
+- `di3GetSpreadsheetBackupsForRestoreDialog()` — read/prepare the verified backup list for the restore dialog.
+- `di3RestoreSpreadsheetBackupFromDialog(fileId)` — perform the explicit confirmed restore into a new spreadsheet.
+
+This closes reference resolution and owner-module mapping for the callback/trigger/operation/RPC surfaces. It does **not** yet decide whether every one of the 88 menu functions should remain a public facade or whether some UI commands should be thin entrypoints delegating to application use cases. That ownership/design review remains open.
