@@ -298,3 +298,22 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next SchemaRegistry candidate: `di3ReadRowsByColumnValue_` (41 calls). Preserve exact-match semantics and physical row numbers; keep writes as a separate slice.
+
+
+
+## S3c AST update — single-key SchemaRegistry read API (2026-12-05)
+
+**Verified source/test HEAD:** `96ff626689a7d2e5613299a9067a98b19f43bbe7`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 41 cross-module calls to `di3ReadRowsByColumnValue_` were replaced across 10 production callers. The public `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` facade preserves the private implementation's exact-match, validation, fallback and row-number behavior. Same-module multi-key delegation and private test monkey-patches remain intact. C08, C04 and Supply Cancel runtime probes now use the public facade; the Supply Correction static source assertion was updated.
+
+Fresh AST totals: **1,068** calls / **189** targets / **44** caller modules / **243** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 205 | 19 | 32 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next SchemaRegistry candidates: `di3AppendTableRows_` (49), `di3GetAppMetaValue_` (24) and `di3EnsureCoreFoundationSchemas_` (20). Keep mutation, metadata and schema-bootstrap slices separate.
