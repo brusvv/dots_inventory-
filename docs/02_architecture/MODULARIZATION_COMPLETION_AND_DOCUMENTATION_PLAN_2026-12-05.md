@@ -267,7 +267,7 @@ The following documents must agree on the same live facts:
 
 Remaining M1 gates: site-by-site ownership for 32 dynamic dispatch and 79 global-object member-call sites; stable public facade vs entrypoint classification; full cross-module private-helper/API matrix; function-to-test traceability.
 
-M2 has documented six priority seams in [M2 module boundary decisions](M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md) and a first-pass [B1/B2 caller matrix](M2_B1_B2_CALLER_MATRIX_2026-12-05.md). The AST now measures **1,754** cross-module private-helper call edges across 204 targets, 47 caller modules and 303 file pairs. The next work item is to classify the highest-fan-out helper targets, reconcile the B1/B2 token scan against the full AST report, and agree the first repository/adapter facade contracts. **Do not move or split production modules until those contracts and the first bounded migration slice are reviewed.**
+M2 has documented six priority seams in [M2 module boundary decisions](M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md) and a first-pass [B1/B2 caller matrix](M2_B1_B2_CALLER_MATRIX_2026-12-05.md). The AST now measures **1,754** cross-module private-helper call edges across 204 targets, 47 caller modules and 303 file pairs. The next work item is to review the proposed low-risk DateCore facade slice (`di3ToDate_`/`di3ToMillis_`, 72 cross-module calls) and finish the highest-fan-out B1/B2 helper ownership matrix. **Do not move or split production modules until those contracts and the first bounded migration slice are reviewed.**
 
 The folder migration is not complete, disposable Apps Script runtime acceptance remains open, and the modular feature branch is not yet ready for final dev integration.
 
