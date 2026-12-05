@@ -278,3 +278,27 @@ Each facade delegates to the existing private implementation in the same module.
 **Why this is a good first slice:** it is pure, has clear ownership, has no persistence/UI behavior, and provides a measurable reduction in private-helper debt before the higher-risk SchemaRegistry/RuntimeServices split.
 
 **Status:** proposal only. Do not implement or move the file until the public facade names and affected caller list are reviewed.
+
+
+### Candidate physical move after the API facade — DateCore folder placement
+
+Once S1's public facades are reviewed and merged into the source branch, the physical move can be a separate rename-only change:
+
+- Old path: `src/apps_script/00_DI3_DateCore.gs`.
+- Proposed path: `src/apps_script/core/dates/00_DI3_DateCore.gs`.
+- Preserve the manifest's exact module order; change only the path for this entry.
+- Update the seven explicit-path runners that currently list DateCore:
+  - `run_catalog_order_ux_tests.js`
+  - `run_fifo_replay_tests.js`
+  - `run_finance_schema_tests.js`
+  - `run_order_domain_tests.js`
+  - `run_supply_workspace_ux_tests.js`
+  - `run_system_safety_ux_tests.js`
+  - `run_warehouse_dashboard_tests.js`
+- The three full-tree runners already recurse and need no DateCore-specific path change.
+- Add `src/apps_script/core/dates/README.md` and update the root source README, source index, manifest docs and target module map.
+- Keep DateTimeCore separate: it calls Apps Script `Utilities.formatDate/parseDate` and configured timezone services, so it belongs to the platform/date-time adapter boundary, not the pure DateCore folder.
+
+**Move-only acceptance:** the production bundle JavaScript bytes should remain identical because file content and explicit manifest order do not change (the source-map/path metadata may change). Run all seven explicit runners, three full-tree runners, AST, builder, package installation and Release Pipeline on the exact candidate. The private-helper count should be unchanged by a pure path move; it should already have fallen after S1a.
+
+**Status:** proposal only; do not move until S1a public API contract is approved.
