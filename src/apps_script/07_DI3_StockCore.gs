@@ -305,9 +305,9 @@ function di3GetProductFifoValuation(productId) {
   di3AssertNoPendingStockOperations_();
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
   di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
-  var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadRowsByColumnValue_("StockLots", 1, productId).map(function (match) { return match.values; }), correctionMap);
+  var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadRowsByColumnValue("StockLots", 1, productId).map(function (match) { return match.values; }), correctionMap);
   lots = di3ApplySupplyCorrectionReturnLotValuations_(lots, correctionMap.return_lot_revaluations || []);
-  var allocations = di3ReadRowsByColumnValue_("StockAllocations", 4, productId).map(function (match) { return match.values; });
+  var allocations = di3ReadRowsByColumnValue("StockAllocations", 4, productId).map(function (match) { return match.values; });
   return di3BuildProductValuation_(productId, lots, allocations);
 }
 
@@ -571,7 +571,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
   if (![30, 90, 180].includes(count)) throw new Error("Поддерживаются периоды 30, 90 или 180 дней.");
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
   di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
-  var ledgerRows = di3ReadRowsByColumnValue_("StockLedger", 3, productId).map(function (match) { return match.values; })
+  var ledgerRows = di3ReadRowsByColumnValue("StockLedger", 3, productId).map(function (match) { return match.values; })
     .filter(function (row) { return correctionMap.superseded_movement_ids.indexOf(String(row[0] || "")) === -1; });
   var movementIds = [];
   var movementSet = Object.create(null);
@@ -585,7 +585,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
   var detailRows = movementIds.length
     ? di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; })
     : [];
-  var allProductLots = di3ReadRowsByColumnValue_("StockLots", 1, productId).map(function (match) { return match.values; });
+  var allProductLots = di3ReadRowsByColumnValue("StockLots", 1, productId).map(function (match) { return match.values; });
   var lotRows = di3FilterSupplyCorrectionSupersededLotRows_(allProductLots, correctionMap);
   lotRows = di3ApplySupplyCorrectionReturnLotValuations_(lotRows, correctionMap.return_lot_revaluations || []);
   var ordered = di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, correctionMap, allProductLots);
@@ -758,7 +758,7 @@ function di3AssertNoBackdatedMovementBeforeReturnedOrder_(productId, effectiveAt
   if (!orderSheet || !itemSheet || orderSheet.getLastRow() < 2 || itemSheet.getLastRow() < 2) return true;
   var movementDate = di3ToDate(effectiveAt, "Дата операции").getTime();
   var returnedOrders = Object.create(null);
-  di3ReadRowsByColumnValue_("V3_Orders", 3, "Возврат").forEach(function (match) {
+  di3ReadRowsByColumnValue("V3_Orders", 3, "Возврат").forEach(function (match) {
     var row = match.values;
     if (!row[17]) return;
     var dispatchDate = di3ToDate(row[17], "Дата отправки возвращённого заказа").getTime();
@@ -767,7 +767,7 @@ function di3AssertNoBackdatedMovementBeforeReturnedOrder_(productId, effectiveAt
   var returnedOrderIds = Object.keys(returnedOrders);
   if (!returnedOrderIds.length) return true;
   var affectedOrderIds = Object.create(null);
-  di3ReadRowsByColumnValue_("V3_OrderItems", 3, productId).forEach(function (match) {
+  di3ReadRowsByColumnValue("V3_OrderItems", 3, productId).forEach(function (match) {
     var row = match.values;
     var orderId = String(row[1] || "");
     if (orderId && Object.prototype.hasOwnProperty.call(returnedOrders, orderId)) affectedOrderIds[orderId] = true;
