@@ -415,7 +415,7 @@ function di3EnsureSupplyCostHistory_(supply, payload) {
     return "SUPPLY_RECEIPT:" + payload.supply_id + ":" + line.supply_item_id;
   });
   var existingMatches = sourceKeys.length
-    ? di3ReadRowsByColumnValues_("ProductCostHistory", 7, sourceKeys) : [];
+    ? di3ReadRowsByColumnValues("ProductCostHistory", 7, sourceKeys) : [];
   var existingSourceKeys = Object.create(null);
   existingMatches.forEach(function (match) {
     existingSourceKeys[String(match.values[7] || "")] = true;
@@ -475,9 +475,9 @@ function di3CompleteSupplyReceipt_(supply, operationId, operationRowNumber, payl
   var movementIds = rows.ledger.map(function (row) { return String(row[0]); });
 
   // Read only the candidate event keys to make a partial-retry idempotent.
-  var existingLedger = di3ReadRowsByColumnValues_("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
-  var existingDetails = di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; });
-  var existingLots = di3ReadRowsByColumnValues_("StockLots", 2, movementIds).map(function (match) { return match.values; });
+  var existingLedger = di3ReadRowsByColumnValues("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
+  var existingDetails = di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; });
+  var existingLots = di3ReadRowsByColumnValues("StockLots", 2, movementIds).map(function (match) { return match.values; });
   var ledgerKeys = Object.create(null), detailIds = Object.create(null), lotMovementIds = Object.create(null);
   existingLedger.forEach(function (row) { ledgerKeys[String(row[2])] = true; });
   existingDetails.forEach(function (row) { detailIds[String(row[0])] = true; });
@@ -494,9 +494,9 @@ function di3CompleteSupplyReceipt_(supply, operationId, operationRowNumber, payl
   di3AppendTableRows_("StockLots", missingLots);
 
   // Verify only event components belonging to this receipt, not the full repositories.
-  var savedLedger = di3ReadRowsByColumnValues_("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
-  var savedDetails = di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; });
-  var savedLots = di3ReadRowsByColumnValues_("StockLots", 2, movementIds).map(function (match) { return match.values; });
+  var savedLedger = di3ReadRowsByColumnValues("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
+  var savedDetails = di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; });
+  var savedLots = di3ReadRowsByColumnValues("StockLots", 2, movementIds).map(function (match) { return match.values; });
   var savedLedgerKeys = Object.create(null), savedDetailIds = Object.create(null), savedLotMovementIds = Object.create(null);
   savedLedger.forEach(function (row) { savedLedgerKeys[String(row[2])] = true; });
   savedDetails.forEach(function (row) { savedDetailIds[String(row[0])] = true; });
