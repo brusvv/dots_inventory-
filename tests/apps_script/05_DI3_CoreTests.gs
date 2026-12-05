@@ -112,6 +112,18 @@ function di3RunCoreFoundationUnitTests() {
   });
 
 
+  test("RuntimeServices public lock facade delegates to the legacy lock lifecycle", function () {
+    var original = di3WithLock_;
+    var calls = 0;
+    try {
+      di3WithLock_ = function (callback) { calls++; return callback(); };
+      equal(di3WithLock(function () { return "LOCKED"; }), "LOCKED");
+      equal(calls, 1);
+    } finally {
+      di3WithLock_ = original;
+    }
+  });
+
   test("RuntimeServices public sheet facade delegates and preserves the legacy missing-sheet contract", function () {
     var original = di3GetSheetOrThrow_;
     var expected = { marker: "sheet" };
