@@ -44,7 +44,7 @@ function di3BuildOrderDispatchPayload_(order, items, effectiveAt, options) {
       quantity: Number(item.quantity),
       sale_unit_price: Number(item.sale_unit_price),
       line_revenue: Number(item.line_revenue),
-      movement_id: di3MakeUuid_(),
+      movement_id: di3MakeUuid(),
       event_key: "ORDER_DISPATCH:" + order.order_id + ":" + item.order_item_id,
       display_code: "MOV-" + String(sequence).padStart(6, "0")
     };
@@ -157,7 +157,7 @@ function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt
   });
   if (exists) return false;
   di3AppendTableRows_("DocumentStatusHistory", [[
-    di3MakeUuid_(), "ORDER", orderId, oldStatus || "", newStatus,
+    di3MakeUuid(), "ORDER", orderId, oldStatus || "", newStatus,
     effectiveAt, operationId ? di3GetOperationInitiatorActor_(operationId) : di3GetActorEmail_(), operationId || "", comment || ""
   ]]);
   return true;
@@ -362,8 +362,8 @@ function di3BuildOrderReturnPayload_(order, items, effectiveAt) {
         pack_variant_id: String(sourceLot[5] || ""),
         original_dispatch_movement_id: String(item.dispatch_movement_id),
         source_lot_id: String(allocation[3]),
-        movement_id: di3MakeUuid_(),
-        lot_id: di3MakeUuid_(),
+        movement_id: di3MakeUuid(),
+        lot_id: di3MakeUuid(),
         event_key: "ORDER_RETURN:" + order.order_id + ":" + item.order_item_id + ":" + index,
         display_code: "MOV-" + String(sequence).padStart(6, "0")
       });
@@ -817,7 +817,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
     if (movementId && snapshotChanged) {
       var previousMinor = latest ? latest.cost_minor : null;
       snapshotsToAppend.push([
-        di3MakeUuid_(), orderId, itemId, latest ? latest.version + 1 : 1,
+        di3MakeUuid(), orderId, itemId, latest ? latest.version + 1 : 1,
         String(fifoRunId || (activeRun ? activeRun.run_id : "")),
         nextMinor == null ? "" : nextMinor, status, Number(row[5]), now,
         String(reason || "FIFO_RECALCULATION"), latest ? latest.snapshot_id : "",
