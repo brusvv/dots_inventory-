@@ -208,7 +208,7 @@ function di3DeleteStockAllocationRows_(predicate, productId) {
   var sheet = di3GetSheetOrThrow("StockAllocations");
   var rows = productId
     ? di3ReadTaggedRowsByColumnValue_("StockAllocations", 4, productId)
-    : di3ReadTableValues_("StockAllocations");
+    : di3ReadTableValues("StockAllocations");
   var rowNumbers = [];
   rows.forEach(function (row, index) {
     if (predicate(row)) rowNumbers.push(Number(row._di3RowNumber || index + 2));
@@ -769,9 +769,9 @@ function di3BuildCorrectionAwareProductFifoReplayInputFingerprint_(
 function di3RecoverPendingFifoReplaysForRun_(run, reason) {
   var pending = di3GetPendingFifoReplayEventsForRun_(run.run_id);
   if (!pending.length) return { recovered: 0, products: [], full_replay: false };
-  var ledgerRows = di3ReadTableValues_("StockLedger");
-  var detailRows = di3ReadTableValues_("StockMovementDetails");
-  var lotRows = di3ReadTableValues_("StockLots");
+  var ledgerRows = di3ReadTableValues("StockLedger");
+  var detailRows = di3ReadTableValues("StockMovementDetails");
+  var lotRows = di3ReadTableValues("StockLots");
   var recoveredProducts = Object.create(null);
   var fullReplayRecovered = false;
   var replayedMovements = 0, recoveredAllocations = 0, recoveredRemoved = 0, recoveredLots = 0;
@@ -1016,10 +1016,10 @@ function di3CommitFifoReplayEventsForRun_(runId) {
     // Do not append COMMITTED merely because the write routine returned.
     // Re-read the active projection and prove that both allocation rows and
     // physical lot balances equal the target snapshot recorded by PREPARED.
-    var activeAllocations = di3ReadTableValues_("StockAllocations").filter(function (allocation) {
+    var activeAllocations = di3ReadTableValues("StockAllocations").filter(function (allocation) {
       return !scopedProductIds || scopedProductIds.indexOf(String(allocation[4])) >= 0;
     }).map(function (allocation) { return allocation.slice(0, 14); });
-    var activeLots = di3ReadTableValues_("StockLots").filter(function (lot) {
+    var activeLots = di3ReadTableValues("StockLots").filter(function (lot) {
       return !scopedProductIds || scopedProductIds.indexOf(String(lot[1])) >= 0;
     });
     var actualAllocationFingerprint = di3BuildFifoAllocationSnapshotFingerprint_(activeAllocations);
@@ -1262,7 +1262,7 @@ function di3RestoreLotRemainingSnapshot_(lotRows) {
 function di3AssertFifoProjectionReadBack_(predicate, expectedAllocationRows, lotRows, remainingByLotId, productId, replayId) {
   var actualAllocationRows = (productId
     ? di3ReadTaggedRowsByColumnValue_("StockAllocations", 4, productId)
-    : di3ReadTableValues_("StockAllocations")).filter(predicate).map(function (row) {
+    : di3ReadTableValues("StockAllocations")).filter(predicate).map(function (row) {
       return row.slice(0, 14);
     });
   var expectedAllocations = (expectedAllocationRows || []).map(function (row) { return row.slice(0, 14); });
@@ -1275,7 +1275,7 @@ function di3AssertFifoProjectionReadBack_(predicate, expectedAllocationRows, lot
 
   var actualLotRows = productId
     ? di3ReadTaggedRowsByColumnValue_("StockLots", 1, productId)
-    : di3ReadTableValues_("StockLots");
+    : di3ReadTableValues("StockLots");
   var actualLotFingerprint = di3BuildFifoFingerprint_(
     di3BuildFifoLotCacheSnapshot_(actualLotRows, null, productId)
   );
@@ -1291,7 +1291,7 @@ function di3AssertFifoProjectionReadBack_(predicate, expectedAllocationRows, lot
 function di3ReplaceFifoProjectionSafely_(predicate, newAllocationRows, lotRows, remainingByLotId, productId, replayContext) {
   var previousRows = (productId
     ? di3ReadTaggedRowsByColumnValue_("StockAllocations", 4, productId)
-    : di3ReadTableValues_("StockAllocations")).filter(predicate);
+    : di3ReadTableValues("StockAllocations")).filter(predicate);
   var prepared = replayContext
     ? di3PrepareFifoReplay_(replayContext, predicate, productId, previousRows)
     : null;
@@ -1339,7 +1339,7 @@ function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, de
   var physicalLotRows = lotRows || [];
   var allSourceLotRows = null;
   if ((correctionMap.relations || []).length) {
-    allSourceLotRows = di3ReadTableValues_("StockLots");
+    allSourceLotRows = di3ReadTableValues("StockLots");
     var orderedProductLots = di3ApplySupplyCorrectionFifoOrderAliases_(
       allLedgerRows || [], physicalLotRows, correctionMap, allSourceLotRows
     );
@@ -1356,14 +1356,14 @@ function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, de
   );
   if (plan.mode === "NO_NEW_EVENTS") return { mode: plan.mode, movements_replayed: 0, allocations_created: 0, allocations_replaced: 0, lots_updated: 0, movement_costs: {} };
   if (plan.mode === "PRODUCT_REPLAY_REQUIRED") {
-    var replayLedgerRows = Array.isArray(allLedgerRows) ? allLedgerRows : di3ReadTableValues_("StockLedger");
+    var replayLedgerRows = Array.isArray(allLedgerRows) ? allLedgerRows : di3ReadTableValues("StockLedger");
     var replayDetailRows = detailRows;
     var replayLotRows = physicalLotRows;
     var correctionSnapshot = null;
     if ((correctionMap.relations || []).length) {
-      var fullLedgerRows = di3ReadTableValues_("StockLedger");
-      var fullDetailRows = di3ReadTableValues_("StockMovementDetails");
-      allSourceLotRows = allSourceLotRows || di3ReadTableValues_("StockLots");
+      var fullLedgerRows = di3ReadTableValues("StockLedger");
+      var fullDetailRows = di3ReadTableValues("StockMovementDetails");
+      allSourceLotRows = allSourceLotRows || di3ReadTableValues("StockLots");
       correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
         fullLedgerRows, fullDetailRows, allSourceLotRows, correctionMap
       );
@@ -1427,22 +1427,22 @@ function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, de
 function di3PreflightFifoForProducts_(candidateLedgerRows, candidateDetailRows, candidateLotRows, productIds, existingLedgerRows) {
   // Callers that already loaded the current ledger can pass that exact pre-write
   // snapshot; avoid an otherwise redundant full-table read during preflight.
-  var currentLedgerRows = Array.isArray(existingLedgerRows) ? existingLedgerRows : di3ReadTableValues_("StockLedger");
+  var currentLedgerRows = Array.isArray(existingLedgerRows) ? existingLedgerRows : di3ReadTableValues("StockLedger");
   var currentIds = {};
   currentLedgerRows.forEach(function (row) { currentIds[String(row[0])] = true; });
   var newRows = (candidateLedgerRows || []).filter(function (row) { return !currentIds[String(row[0])]; });
   var newProductIds = {};
   newRows.forEach(function (row) { if (row[3]) newProductIds[String(row[3])] = true; });
   (productIds || []).forEach(function (id) { if (id && newProductIds[String(id)]) newProductIds[String(id)] = true; });
-  var stateRows = di3ReadTableValues_("FifoProductState");
-  var activeAllocations = di3ReadTableValues_("StockAllocations");
+  var stateRows = di3ReadTableValues("FifoProductState");
+  var activeAllocations = di3ReadTableValues("StockAllocations");
   var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
     ? di3ReadSupplyCorrectionEffectiveMovementMap_()
     : { relations: [], fingerprint: "" };
   var preflightLotRows = candidateLotRows || [];
   var allSourceLots = null;
   if ((correctionMap.relations || []).length) {
-    allSourceLots = di3ReadTableValues_("StockLots");
+    allSourceLots = di3ReadTableValues("StockLots");
     (candidateLotRows || []).forEach(function (candidateLot) {
       if (!allSourceLots.some(function (row) { return String(row[0]) === String(candidateLot[0]); })) {
         allSourceLots.push(candidateLot.slice());
@@ -1538,13 +1538,13 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
     : { relations: [], fingerprint: "" };
   var correctionLedgerRows = null, correctionDetailRows = null, correctionLotRows = null;
   if ((correctionMap.relations || []).length) {
-    correctionLedgerRows = di3ReadTableValues_("StockLedger");
+    correctionLedgerRows = di3ReadTableValues("StockLedger");
     var correctionMovementIds = Object.create(null);
     correctionLedgerRows.forEach(function (row) { correctionMovementIds[String(row[0])] = true; });
     newRows.forEach(function (row) {
       if (!correctionMovementIds[String(row[0])]) correctionLedgerRows.push(row.slice());
     });
-    correctionDetailRows = di3ReadTableValues_("StockMovementDetails");
+    correctionDetailRows = di3ReadTableValues("StockMovementDetails");
     var correctionDetailIds = Object.create(null);
     correctionDetailRows.forEach(function (row) { correctionDetailIds[String(row[0])] = true; });
     (candidateDetailRows || []).forEach(function (row) {
@@ -1553,7 +1553,7 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
         correctionDetailIds[String(row[0])] = true;
       }
     });
-    correctionLotRows = di3ReadTableValues_("StockLots");
+    correctionLotRows = di3ReadTableValues("StockLots");
     var correctionLotIds = Object.create(null);
     correctionLotRows.forEach(function (row) { correctionLotIds[String(row[0])] = true; });
     (candidateLotRows || []).forEach(function (row) {
@@ -1624,15 +1624,15 @@ function di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candid
     : { relations: [], fingerprint: "" };
   var fullCorrectionLedger = null, fullCorrectionDetails = null, fullCorrectionLots = null;
   if ((correctionMap.relations || []).length) {
-    fullCorrectionLedger = di3ReadTableValues_("StockLedger");
+    fullCorrectionLedger = di3ReadTableValues("StockLedger");
     if (!fullCorrectionLedger.some(function (row) { return String(row[0]) === String(candidate[0]); })) {
       fullCorrectionLedger.push(candidate.slice());
     }
-    fullCorrectionDetails = di3ReadTableValues_("StockMovementDetails");
+    fullCorrectionDetails = di3ReadTableValues("StockMovementDetails");
     if (candidateDetailRow && !fullCorrectionDetails.some(function (row) { return String(row[0]) === String(candidateDetailRow[0]); })) {
       fullCorrectionDetails.push(candidateDetailRow.slice());
     }
-    fullCorrectionLots = di3ReadTableValues_("StockLots");
+    fullCorrectionLots = di3ReadTableValues("StockLots");
     if (candidateLotRow && !fullCorrectionLots.some(function (row) { return String(row[0]) === String(candidateLotRow[0]); })) {
       fullCorrectionLots.push(candidateLotRow.slice());
     }
@@ -1812,9 +1812,9 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
   var ledgerRows = null, detailRows = null, lotRows = null, allLotRows = null, newLedgerRows = [];
   var productIds = [], candidateReplay = null, effectiveSnapshot = null;
   if (isFullReplay) {
-    ledgerRows = di3ReadTableValues_("StockLedger");
-    detailRows = di3ReadTableValues_("StockMovementDetails");
-    lotRows = di3ReadTableValues_("StockLots");
+    ledgerRows = di3ReadTableValues("StockLedger");
+    detailRows = di3ReadTableValues("StockMovementDetails");
+    lotRows = di3ReadTableValues("StockLots");
     effectiveSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
       ledgerRows, detailRows, lotRows, correctionMap
     );
@@ -1909,7 +1909,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
         var ledgerTailForProduct = newLedgerRows.filter(function (row) { return String(row[3]) === productId; });
         var productLots = di3ReadTaggedRowsByColumnValue_("StockLots", 1, productId);
         if ((correctionMap.relations || []).length) {
-          var sourceLotsForAliases = di3ReadTableValues_("StockLots");
+          var sourceLotsForAliases = di3ReadTableValues("StockLots");
           productLots = di3ApplySupplyCorrectionFifoOrderAliases_(
             [], productLots, correctionMap, sourceLotsForAliases
           ).lot_rows;
@@ -2166,20 +2166,20 @@ function di3BuildFifoReplayArchiveDiagnostics_(runRows, allocationArchiveRows, l
 
 function di3GetFifoReplayArchiveDiagnostics_() {
   return di3BuildFifoReplayArchiveDiagnostics_(
-    di3ReadTableValues_("FifoAllocationRuns"),
-    di3ReadTableValues_("FifoAllocationArchive"),
-    di3ReadTableValues_("FifoLotCacheArchive"),
-    di3ReadTableValues_("FifoReplayEvents")
+    di3ReadTableValues("FifoAllocationRuns"),
+    di3ReadTableValues("FifoAllocationArchive"),
+    di3ReadTableValues("FifoLotCacheArchive"),
+    di3ReadTableValues("FifoReplayEvents")
   );
 }
 
 /** Read-only integrity check for FIFO ledger, active allocations, lot caches and per-product cursors. */
 function di3GetFifoIntegrityDiagnostics_() {
-  var ledgerRows = di3ReadTableValues_("StockLedger");
-  var detailRows = di3ReadTableValues_("StockMovementDetails");
-  var lotRows = di3ReadTableValues_("StockLots");
-  var allocationRows = di3ReadTableValues_("StockAllocations");
-  var stateRows = di3ReadTableValues_("FifoProductState");
+  var ledgerRows = di3ReadTableValues("StockLedger");
+  var detailRows = di3ReadTableValues("StockMovementDetails");
+  var lotRows = di3ReadTableValues("StockLots");
+  var allocationRows = di3ReadTableValues("StockAllocations");
+  var stateRows = di3ReadTableValues("FifoProductState");
   var replayArchiveDiagnostics = di3GetFifoReplayArchiveDiagnostics_();
   var errors = replayArchiveDiagnostics.errors.slice();
   var warnings = replayArchiveDiagnostics.warnings.slice();
