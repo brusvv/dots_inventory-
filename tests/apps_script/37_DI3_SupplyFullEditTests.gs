@@ -96,8 +96,8 @@ function di3RunSupplyFullEditUnitTests() {
   });
   test("document edit handler never writes receipt, ledger, lots or FIFO projections", function () {
     var source = di3ApplySupplyDocumentEditOperation_.toString();
-    equal(/di3AppendTableRows_\(\s*["']StockLedger/.test(source), false);
-    equal(/di3AppendTableRows_\(\s*["']StockLots/.test(source), false);
+    equal(/di3AppendTableRows_?\(\s*["']StockLedger/.test(source), false);
+    equal(/di3AppendTableRows_?\(\s*["']StockLots/.test(source), false);
     equal(/di3RebuildFifoAllocations_\s*\(/.test(source), false);
     equal(/di3CreateSupplyReceiptOperation_\s*\(/.test(source), false);
   });
@@ -297,7 +297,7 @@ function di3RunSupplyFullEditUnitTests() {
     equal(snapshotSource.indexOf("di3GetProductFormOptionIndex_(readOnlyCatalog === true)") !== -1, true);
     var indexSource = di3GetProductFormOptionIndex_.toString();
     equal(indexSource.indexOf("if (skipPublicCodeEnsure !== true)") !== -1, true);
-    equal(source.indexOf("di3AppendTableRows_") === -1, true);
+    equal(source.indexOf("di3AppendTableRows") === -1, true);
     equal(source.indexOf("di3RebuildFifoAllocations_") === -1, true);
     var handler = di3SupplyFormOnEdit.toString();
     equal(handler.indexOf("di3IsSupplyFullEditFinancialInputRange_") !== -1, true);
