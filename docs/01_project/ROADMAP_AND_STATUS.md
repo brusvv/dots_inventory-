@@ -323,3 +323,15 @@ The public `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` fa
 Fresh AST: **1,068** private cross-module calls / **189** targets / **44** caller modules / **243** file pairs. Cumulative reduction from baseline: **686** calls (1,754 → 1,068). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 205 calls / 19 helpers / 32 callers. RuntimeServices remains at zero. Next candidates are append rows (49), app metadata reads (24) and schema ensure (20), each to be handled as a separate contract.
+
+
+
+## S3d AST update — SchemaRegistry append-rows service (2026-12-05)
+
+**Verified source/test HEAD:** `0b9d1acd743088b0ae9c775ad5988271fcbe1fb6`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3AppendTableRows(sheetName, rows)` facade now serves cross-module table appends. All 49 calls across 16 production callers were migrated. The private implementation retains empty-input behavior, schema-width validation, capacity preparation, Products public-code text formatting, batched writes and return count. Test monkey-patches and fault-injection probes remain intact; static source assertions were updated to the public API.
+
+Fresh AST: **1,019** private cross-module calls / **188** targets / **44** caller modules / **241** file pairs. Cumulative reduction from baseline: **735** calls (1,754 → 1,019). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 156 calls / 18 helpers / 30 callers. RuntimeServices remains at zero. Next candidates: app metadata read (24 calls) and core schema ensure (20 calls), treated as separate contracts.
