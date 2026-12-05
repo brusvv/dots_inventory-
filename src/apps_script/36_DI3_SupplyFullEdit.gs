@@ -809,7 +809,7 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
   di3ApplyContiguousRowUpdates_("V3_Supplies", [{ row_number: supply.row_number, values: targetParent }]);
 
   if (itemPlan.item_updates.length) di3ApplyContiguousRowUpdates_("V3_SupplyItems", itemPlan.item_updates);
-  if (itemPlan.item_appends.length) di3AppendTableRows_("V3_SupplyItems", itemPlan.item_appends);
+  if (itemPlan.item_appends.length) di3AppendTableRows("V3_SupplyItems", itemPlan.item_appends);
   itemPlan.remove_row_numbers.sort(function (a, b) { return b - a; })
     .forEach(function (rowNumber) { itemsSheet.deleteRow(rowNumber); });
 
@@ -830,7 +830,7 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
         "Полная корректировка поставки: " + String(payload.reason || "")
       ];
     });
-    if (missingHistoryRows.length) di3AppendTableRows_("DocumentStatusHistory", missingHistoryRows);
+    if (missingHistoryRows.length) di3AppendTableRows("DocumentStatusHistory", missingHistoryRows);
   }
   di3RefreshSupplyRegister();
   return {
