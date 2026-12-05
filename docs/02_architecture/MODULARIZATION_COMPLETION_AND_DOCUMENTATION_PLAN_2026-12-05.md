@@ -117,7 +117,8 @@ Apps Script source files share a global runtime. Physical directories are reposi
 - [x] Verify production, QA and runtime-probe counts from the actual tree.
 - [x] Verify the manifest's exact production count and explicit ordering.
 - [x] Record that the module map is proposed and the source tree is not yet folder-complete.
-- [ ] Reconcile the 11 dev-only integration-tooling paths by intent and behavior, not by blindly choosing one branch's version.
+- [x] Reconcile documentation intent across README, branch workflow, provenance register and history index; preserve feature-specific architecture/history links and record the merged PR #21 provenance entry.
+- [ ] Reconcile the remaining workflow/tooling differences across the 11 dev-only paths, including package/quality workflows, branch-provenance fallback and the three branch helper/validator scripts.
 - [ ] Refresh all branch/provenance and merge-readiness documentation after reconciliation.
 
 **Exit gate:** one agreed baseline with no stale branch SHAs, no unexplained test-count mismatch and no document claiming the proposed folder tree already exists.
@@ -271,3 +272,17 @@ The header and Section 2 record the initial live baseline used to create this pl
 - Package Build run #47518838891 and Release Pipeline run #47518838874 completed successfully on the documentation checkpoint. No Apps Script source changed; the existing source/test CI evidence remains tied to `6dfbaf6`.
 
 The new 580/38/198 compare replaces the initial 566/38/195 snapshot for future planning. The feature remains behind `dev` by 38 commits, so final integration still requires a fresh semantic reconciliation.
+
+
+## 9. Documentation branch reconciliation — 2026-12-05
+
+The documentation review compared the dev and feature versions of the overlapping branch-governance files.
+
+- `README.md`: keep the feature version as the richer project entrypoint; it already contains the menu, backup-retention, module-standards and modularization-plan links, plus the provenance requirements.
+- `docs/04_platform/GIT_BRANCH_WORKFLOW.md`: keep the feature-specific full workflow and add the dev-side explanation of the trusted-base bootstrap fallback. Document that the current `dev` has the validator and that the fallback was not proven to execute in PR #21's green workflow.
+- `docs/06_history/BRANCH_PROVENANCE.md`: append the exact `fix/integration-tooling-bootstrap` entry from PR #21, including its recorded creation timestamp, base SHA, purpose, owner and merged PR reference. Do not fabricate a provenance entry for the long-lived modular branch.
+- `docs/06_history/README.md`: retain the feature version because it includes the modular refactoring lineage and current moved research paths; its branch-provenance workflow link and bootstrap caveat are already present.
+- `.github/pull_request_template.md`: dev and feature copies are identical; no change required.
+- `.github/workflows/branch-provenance.yml`: retain the difference intentionally for now. The dev version has a bootstrap fallback for a trusted base without the validator; the feature version invokes the trusted-base validator directly, which exists on that branch. Do not copy the inline fallback into feature without a need and fixture-driven test coverage.
+
+The remaining semantic review is code/workflow integration, not documentation: `package-installation.yml`, `quality-gates.yml`, `create_branch.js`, `test_branch_provenance.js` and `validate_branch_provenance.js` still need exact behavior-level comparison before a final feature-to-dev PR.
