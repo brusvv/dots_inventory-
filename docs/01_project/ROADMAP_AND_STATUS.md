@@ -287,3 +287,15 @@ The public `di3DocumentProperties()` facade is now used by all 11 cross-module c
 Fresh AST: **1,266** private cross-module calls / **192** targets / **44** caller modules / **245** file pairs. Cumulative reduction from baseline: **488** calls (1,754 → 1,266). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 **RuntimeServices now has zero cross-module private calls** (0 helpers / 0 callers). B2 boundary closure is complete at source/CI level. The next major hotspot is SchemaRegistry: 403 calls / 22 helpers / 34 callers. No deployment or working spreadsheet changes were made.
+
+
+
+## S3a AST update — SchemaRegistry table-read service (2026-12-05)
+
+**Verified source/test HEAD:** `2fe4e6d694ea5069278316b02ae562a25702d5e3`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3ReadTableValues(sheetName)` facade now serves cross-module table reads. All 87 calls across 21 production callers were migrated; same-module implementation calls and private test seams remain intact. Three runtime probes were also migrated.
+
+Fresh AST: **1,179** private cross-module calls / **191** targets / **44** caller modules / **244** file pairs. Cumulative reduction from baseline: **575** calls (1,754 → 1,179). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 316 calls / 21 helpers / 33 callers. RuntimeServices remains at zero cross-module private calls. Next candidate: multi-key row reads (`di3ReadRowsByColumnValues_`, 70 calls), with its matching and row-number semantics reviewed separately from writes.
