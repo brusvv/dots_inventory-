@@ -663,7 +663,7 @@ function di3EnsureSupplyCorrectionSourceRows_(operationId, payload) {
         throw new Error(label + ": существующая строка " + key + " отличается от immutable payload.");
       }
     });
-    if (append.length) di3AppendTableRows_(tableName, append);
+    if (append.length) di3AppendTableRows(tableName, append);
     var verified = keys.length ? di3ReadRowsByColumnValues(tableName, lookupColumn, keys) : [];
     var verifiedByKey = Object.create(null);
     verified.forEach(function (match) {
@@ -864,7 +864,7 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
     throw new Error("V3_SupplyItems " + id + " отличается от source и target snapshots.");
   });
   if (updates.length) di3ApplyContiguousRowUpdates_("V3_SupplyItems", updates);
-  if (appends.length) di3AppendTableRows_("V3_SupplyItems", appends);
+  if (appends.length) di3AppendTableRows("V3_SupplyItems", appends);
 
   var deleteRows = [];
   Object.keys(beforeById).forEach(function (id) {
