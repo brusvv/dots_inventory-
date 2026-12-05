@@ -359,3 +359,15 @@ The public `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)` facade
 Fresh AST: **960** private cross-module calls / **185** targets / **44** caller modules / **233** file pairs. Cumulative reduction from baseline: **794** calls (1,754 → 960). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 97 calls / 15 helpers / 22 callers. RuntimeServices remains at zero. Remaining SchemaRegistry candidates are low fan-out: first-column lookup (15), contiguous updates (13) and preflight body detection (13).
+
+
+
+## S3g AST update — first-column SchemaRegistry lookup (2026-12-05)
+
+**Verified source/test HEAD:** `807d02ef390b65e45e9d0e44356d159fde6c0373`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3FindRowByFirstColumn(sheetName, key)` facade now serves cross-module first-column lookups. All 15 calls across six production callers were migrated. The private implementation retains the existing single-key reader delegation and row-number result. Test monkey-patches remain intact; C04 and SC-01 now use/expect the public API. Corrected the stale comment that mislabeled this helper as UUID generation.
+
+Fresh AST: **945** private cross-module calls / **184** targets / **44** caller modules / **231** file pairs. Cumulative reduction from baseline: **809** calls (1,754 → 945). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 82 calls / 14 helpers / 20 callers. RuntimeServices remains at zero. Remaining highest-fan-out helpers are contiguous row updates and preflight body detection (13 each).
