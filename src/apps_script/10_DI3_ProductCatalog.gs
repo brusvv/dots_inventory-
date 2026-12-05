@@ -46,13 +46,13 @@ function di3SetupProductsSheet() {
   var created = false;
   if (!sheet) {
     sheet = ss.insertSheet(DI3_PRODUCTS_UI_SHEET);
-    di3PrepareNewSheet_(sheet, 4, DI3_PRODUCTS_UI_COLUMN_COUNT);
+    di3PrepareNewSheet(sheet, 4, DI3_PRODUCTS_UI_COLUMN_COUNT);
     created = true;
   }
   if (created || sheet.getLastRow() === 0) {
     di3BuildProductRegisterLayout_(sheet);
   } else {
-    di3EnsureSheetCapacity_(sheet, Math.max(4, sheet.getLastRow()), DI3_PRODUCTS_UI_COLUMN_COUNT);
+    di3EnsureSheetCapacity(sheet, Math.max(4, sheet.getLastRow()), DI3_PRODUCTS_UI_COLUMN_COUNT);
     var currentHeaders = sheet.getRange(4, 1, 1, DI3_PRODUCTS_UI_COLUMN_COUNT).getDisplayValues()[0];
     var expectedHeaders = DI3_PRODUCTS_UI_HEADERS.concat(DI3_PRODUCTS_FIFO_HEADERS);
     var currentMatches = currentHeaders.length === DI3_PRODUCTS_UI_COLUMN_COUNT &&
@@ -88,17 +88,17 @@ function di3SetupProductsSheet() {
       throw new Error('Лист «Продукты» имеет неизвестную структуру. Автоматическая перезапись запрещена; используй резервную копию и проверь заголовки.');
     }
   }
-  di3EnsureSheetCapacity_(sheet, Math.max(4, sheet.getLastRow()), DI3_PRODUCTS_UI_COLUMN_COUNT);
-  di3SetFrozenRowsSafely_(sheet, 4);
+  di3EnsureSheetCapacity(sheet, Math.max(4, sheet.getLastRow()), DI3_PRODUCTS_UI_COLUMN_COUNT);
+  di3SetFrozenRowsSafely(sheet, 4);
   sheet.setHiddenGridlines(true);
   di3RefreshProductsSheet();
-  di3CompactSheet_(sheet, Math.max(4, sheet.getLastRow()), DI3_PRODUCTS_UI_COLUMN_COUNT);
+  di3CompactSheet(sheet, Math.max(4, sheet.getLastRow()), DI3_PRODUCTS_UI_COLUMN_COUNT);
   return { status: "READY", sheet: DI3_PRODUCTS_UI_SHEET, rows: Math.max(0, sheet.getLastRow() - 4),
     columns: DI3_PRODUCTS_UI_COLUMN_COUNT, max_rows: sheet.getMaxRows(), max_columns: sheet.getMaxColumns() };
 }
 
 function di3BuildProductRegisterLayout_(sheet) {
-  di3EnsureSheetCapacity_(sheet, Math.max(4, sheet.getLastRow()), DI3_PRODUCTS_UI_COLUMN_COUNT);
+  di3EnsureSheetCapacity(sheet, Math.max(4, sheet.getLastRow()), DI3_PRODUCTS_UI_COLUMN_COUNT);
   // Older releases merged shorter title ranges; release them before expanding to U.
   sheet.getRange("A1:U3").breakApart();
   sheet.getRange("A1:I1").merge();
@@ -136,7 +136,7 @@ function di3MigrateLegacyProductRegisterLayout_(sheet) {
   var form = ss.getSheetByName(DI3_PRODUCT_FORM_SHEET);
   if (!form) {
     form = ss.insertSheet(DI3_PRODUCT_FORM_SHEET);
-    di3PrepareNewSheet_(form, 17, 2);
+    di3PrepareNewSheet(form, 17, 2);
     di3BuildProductFormLayout_(form);
   }
   var existingFormValues = form.getRange("B4:B15").getValues().map(function (row) { return row[0]; });
@@ -151,7 +151,7 @@ function di3MigrateLegacyProductRegisterLayout_(sheet) {
   sheet.getBandings().forEach(function (banding) { banding.remove(); });
   sheet.getRange(1, 1, lastRow, Math.min(DI3_PRODUCTS_UI_COLUMN_COUNT, sheet.getMaxColumns())).clearContent();
   di3BuildProductRegisterLayout_(sheet);
-  di3SetFrozenRowsSafely_(sheet, 4);
+  di3SetFrozenRowsSafely(sheet, 4);
   return { migrated: true, preserved_form_values: oldValues.filter(function (v) { return v !== "" && v != null; }).length };
 }
 
@@ -162,12 +162,12 @@ function di3SetupProductFormSheet() {
   var created = false;
   if (!sheet) {
     sheet = ss.insertSheet(DI3_PRODUCT_FORM_SHEET);
-    di3PrepareNewSheet_(sheet, 17, 2);
+    di3PrepareNewSheet(sheet, 17, 2);
     created = true;
   }
   if (created || sheet.getLastRow() === 0) di3BuildProductFormLayout_(sheet);
   else {
-    di3EnsureSheetCapacity_(sheet, Math.max(17, sheet.getLastRow()), 2);
+    di3EnsureSheetCapacity(sheet, Math.max(17, sheet.getLastRow()), 2);
     var expected = ["Карточка продукта", "Выбери существующий товар для редактирования или оставь поле пустым для нового", "Товар для редактирования"];
     if (String(sheet.getRange("A1").getValue()) !== expected[0] || String(sheet.getRange("A4").getValue()) !== expected[2]) {
       throw new Error('Лист «Карточка продукта» имеет неизвестную структуру. Автоматическая перезапись запрещена.');
@@ -187,10 +187,10 @@ function di3SetupProductFormSheet() {
   // Plain text prevents Google Sheets locale auto-parsing 6.5 / 6,5 as a date.
   sheet.getRange("B8").setNumberFormat("@");
   sheet.setHiddenGridlines(true);
-  di3SetFrozenRowsSafely_(sheet, 4);
+  di3SetFrozenRowsSafely(sheet, 4);
   di3RefreshProductFormValidations();
   di3InstallProductCatalogTrigger_();
-  di3CompactSheet_(sheet, 17, 2);
+  di3CompactSheet(sheet, 17, 2);
   return { status: "READY", sheet: DI3_PRODUCT_FORM_SHEET, rows: 17, columns: 2 };
 }
 
@@ -224,7 +224,7 @@ function di3BuildProductFormLayout_(sheet) {
   sheet.getRange("B8").setNumberFormat("@");
   sheet.getRange("B14").setNumberFormat("#,##0.00 ₽");
   sheet.getRange("B15").setNumberFormat("0");
-  di3SetFrozenRowsSafely_(sheet, 4);
+  di3SetFrozenRowsSafely(sheet, 4);
 }
 
 function di3RefreshProductFormValidations() {
@@ -322,7 +322,7 @@ function di3RefreshProductsSheet() {
   });
   var startRow = 5;
   var requiredRows = Math.max(4, startRow + rows.length - 1);
-  di3EnsureSheetCapacity_(sheet, requiredRows, DI3_PRODUCTS_UI_COLUMN_COUNT);
+  di3EnsureSheetCapacity(sheet, requiredRows, DI3_PRODUCTS_UI_COLUMN_COUNT);
   var oldCount = Math.max(0, sheet.getLastRow() - 4);
   if (oldCount) sheet.getRange(startRow, 1, oldCount, DI3_PRODUCTS_UI_COLUMN_COUNT).clearContent();
   if (rows.length) {
@@ -341,7 +341,7 @@ function di3RefreshProductsSheet() {
   sheet.getRange("A4:L4").setBackground("#253B59").setFontColor("#FFFFFF").setFontWeight("bold");
   sheet.getRange("M4:R4").setBackground("#1F6B62").setFontColor("#FFFFFF").setFontWeight("bold");
   sheet.getRange("S4:U4").setBackground("#475569").setFontColor("#FFFFFF").setFontWeight("bold");
-  di3SetFrozenRowsSafely_(sheet, 4);
+  di3SetFrozenRowsSafely(sheet, 4);
   sheet.getBandings().forEach(function (banding) { banding.remove(); });
   if (rows.length) {
     var productBodyRange = sheet.getRange(startRow, 1, rows.length, DI3_PRODUCTS_UI_COLUMN_COUNT);
@@ -359,7 +359,7 @@ function di3RefreshProductsSheet() {
   // catalogue columns first, then hide only the new technical ID column L.
   sheet.showColumns(1, DI3_PRODUCTS_UI_COLUMN_COUNT);
   sheet.hideColumns(12);
-  di3CompactSheet_(sheet, requiredRows, DI3_PRODUCTS_UI_COLUMN_COUNT);
+  di3CompactSheet(sheet, requiredRows, DI3_PRODUCTS_UI_COLUMN_COUNT);
 
   // B4 is a static VALUE_IN_LIST validation, not a live formula over Products.
   // Refresh it whenever the catalogue register refreshes so bulk imports and
