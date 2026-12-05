@@ -806,9 +806,9 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
     // The document row may move only through controlled sheet maintenance. Find it again by ID.
     payload.supply_row_number = Number(supply.row_number);
   }
-  di3ApplyContiguousRowUpdates_("V3_Supplies", [{ row_number: supply.row_number, values: targetParent }]);
+  di3ApplyContiguousRowUpdates("V3_Supplies", [{ row_number: supply.row_number, values: targetParent }]);
 
-  if (itemPlan.item_updates.length) di3ApplyContiguousRowUpdates_("V3_SupplyItems", itemPlan.item_updates);
+  if (itemPlan.item_updates.length) di3ApplyContiguousRowUpdates("V3_SupplyItems", itemPlan.item_updates);
   if (itemPlan.item_appends.length) di3AppendTableRows("V3_SupplyItems", itemPlan.item_appends);
   itemPlan.remove_row_numbers.sort(function (a, b) { return b - a; })
     .forEach(function (rowNumber) { itemsSheet.deleteRow(rowNumber); });
