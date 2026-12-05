@@ -373,10 +373,10 @@ function di3AuditSupplyCorrectionSource(supplyId) {
     var ledgerMatches = di3ReadRowsByColumnValue_("StockLedger", 5, id).filter(function (match) {
       return String(match.values[1]) === operationId;
     });
-    var detailMatches = movementIds.length ? di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds) : [];
-    var lotMatches = movementIds.length ? di3ReadRowsByColumnValues_("StockLots", 2, movementIds) : [];
+    var detailMatches = movementIds.length ? di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds) : [];
+    var lotMatches = movementIds.length ? di3ReadRowsByColumnValues("StockLots", 2, movementIds) : [];
     var lotIds = (payload.lines || []).map(function (line) { return String(line && line.lot_id || ""); }).filter(Boolean);
-    var allocationMatches = lotIds.length ? di3ReadRowsByColumnValues_("StockAllocations", 3, lotIds) : [];
+    var allocationMatches = lotIds.length ? di3ReadRowsByColumnValues("StockAllocations", 3, lotIds) : [];
     var source = di3BuildSupplyCorrectionSourceMap_(operationMatch, payload, ledgerMatches, detailMatches, lotMatches, currentItems, allocationMatches);
     return {
       status: "READY",
