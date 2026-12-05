@@ -1,0 +1,188 @@
+# Актуальное состояние проекта — 05.12.2026
+
+> Обновлено после объединения PR #21. Ниже зафиксировано текущее состояние модульной ветки и план завершения физической модульной структуры. Более ранние записи сохранены как исторические snapshots.
+
+## Modularization completion — 2026-12-05
+
+- Verified refs: `dev` = `0baab5d0dfb85b03922daf5af970197bba50c5b3`; `feature/apps-script-modular-architecture` = `6b5cfc2c2c00b743d22abe9b03611a911f680a0f`; `main` = `5db36940454b7eb33e120c7d55b3d5c2ee266f2e`.
+- Initial compare at audit start: feature was **566 ahead / 38 behind** `dev`, with 195 changed paths. After documentation reconciliation, the refreshed compare immediately before the latest documentation commit was **580 ahead / 38 behind**, with 198 changed paths and the same merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`. PR #21 was merged into `dev` as `0baab5d0dfb85b03922daf5af970197bba50c5b3`; PR #22 remains integrated into the modular feature branch.
+- Current feature tree: **67 production modules**, **19 QA modules**, **13 runtime probe .gs files**. 56 production modules remain in the root of `src/apps_script/`; 11 are under `github_updater/`. The other proposed layer/domain folders are not yet implemented.
+- `tools/build/source-manifest.json` remains the authoritative ordered production inventory (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). Folder moves must update the manifest, bootstrap list, runners and packaging paths while preserving deterministic concatenation order.
+- The current AST/CI evidence belongs to source/test HEAD `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`: Quality Gates, Package Build and Release Pipeline passed; AST reported zero production dependency SCCs. The current feature HEAD is 32 commits after that checkpoint; the intervening changes are documentation and integration-tooling/workflow paths, not production source, QA modules or runtime probes. Rerun all gates after any source/manifest change.
+- **Status:** source decomposition advanced; physical folder migration incomplete; function-level responsibility mapping incomplete; disposable Apps Script runtime acceptance remains open.
+- The previous source index listed 18 QA modules. The actual current tree contains 19, including `42_DI3_TriggerLifecycleTests.gs`; the source index and current checklist are being reconciled.
+- The target folder layout remains proposed in `APPS_SCRIPT_MODULE_MAP.md`. Do not bulk-move mixed-responsibility files or treat folder placement as proof of architectural separation.
+- Documentation overlap across README, Git branch workflow, branch provenance register and history index has been reconciled between `dev` and the modular feature branch. The remaining 11-path integration review is open for package/quality workflows and branch helper/validator behavior.
+- Next execution step: M1 function-level inventory for all 67 production modules, 19 QA modules and 13 runtime probes, followed by bounded domain/layer migrations and exact CI/build gates.
+
+Plan and acceptance sequence: [Modularization completion and documentation reconciliation plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
+
+> Эта запись дополняет общую сводку ниже и фиксирует последние результаты GitHub Updater / Backup и Supply Correction. Исторические статусы ниже не переопределяют новые runtime-данные.
+
+## Modular source architecture — 2026-12-04 (historical snapshot)
+
+- Current production source manifest contains **67 application modules**; 18 QA modules remain in `tests/apps_script/`, and 13 runtime probes remain under `runtime/probes/`.
+- The updater dependency cycle remains broken: the shared GitHub API Client is a leaf consumed by Branch Selector and Deployment Manager.
+- The latest CI-validated source/test HEAD is `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`. Quality Gates #47260235709, Package Build #47260235720 and Release Pipeline #47260235729 all PASS.
+- Bounded extractions now separate FIFO replay core/hooks, trigger lifecycle, MoneyMathCore, SchemaDefinitions, DateTimeCore, RuntimeServices, product-save entrypoints, supply repository and form lifecycle/events, operation recovery coordination, FIFO rebuild UI, and order workspace projection hooks.
+- Cross-layer dependencies were inverted: FIFO no longer calls OrderWorkflow; OrderWorkflow no longer calls OrderWorkspace; SupplyReceiving no longer calls OrderWorkspace; WarehouseViews no longer calls FifoHistoryWorkspace; SettingsRepository no longer calls OrderDomain for actor identity.
+- The current AST audit checks 101 `.gs` files. It reports zero parse errors, zero unresolved callback references, zero top-level initializer SCCs and **zero production dependency SCCs**. Duplicate-global analyzer tests passed.
+- The 67-module source/test commit `6dfbaf6` passed Core Foundation (17/17), Catalog and Supply Domain (22/22), Supply Receiving (22/22), Supply Full Edit (41/41), Historical Supply batch staging (11/11), FIFO replay (61/61), Order Domain (28/28), Trigger Lifecycle (3/3), Supply Workspace UX (17/17), Historical Supply (12/12), Supply Correction (137/137), Catalog and Order UX (22/22), System Safety (44/44), Warehouse Dashboard (12/12), Finance Schema (4/4), and all other configured suites.
+- Integration preflight after the acyclic source milestone: feature HEAD `ccec4205cccb8dfe3104317e570bc05ac4dfba22`, dev HEAD `12016de2f07441b12ce06df4fc88e1512602e92e`, merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`; feature is 535 commits ahead and 9 behind, with 193 changed paths.
+- The 9 dev-only commits touch six paths: PR template, branch-provenance workflow, README, branch workflow guide, provenance register and history index. Three are add/add files; all six are changed on both branches and require explicit intent reconciliation.
+- Provenance is a PR gate: dev's workflow checks required PR-body fields, while the feature's validator checks the PR body against the head-branch register and trusted PR base. The feature validator allowlists only `feature/github-updater-menu-folder`; the current feature branch has no provenance-register entry and its exact creation-time/base SHA are not recovered. Do not substitute the current merge base or invent a timestamp. No PR should be opened until the origin is recovered or the owner explicitly approves a documented legacy exception and validator change.
+- No PR exists for `feature/apps-script-modular-architecture`; open PR #17 is a separate Draft for `feature/supply-correction-dev-port`. No merge, rebase or branch synchronization was performed.
+- Disposable Apps Script runtime acceptance, D-09 live acceptance and operational safety gates remain open. No merge to `dev`/`main`, release or deployment was performed; the working spreadsheet and production Apps Script project were not modified.
+
+## Supply Correction — module-boundary reconciliation (2026-12-03, latest documentation checkpoint)
+
+- Live branch before this documentation-only commit: `6e4e46a3ace1035acddec8e0ab6dd334be1074fd` on `feature/apps-script-modular-architecture`.
+- The authoritative module split is: application modules 48, 50, 52, 54, 56, 58, 59; test-only modules 49, 51, 53, 55, 57, 60; read-only runtime probe 61 at `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs`.
+- Only the seven application modules are included in `source-manifest.json`. Test modules and probe 61 are excluded from the production manifest/bundle. Module 61 is not under `src/apps_script/`.
+- The manifest `expectedModuleCount` is 51. Repository inventory at the audited HEAD matched the documented split.
+- Documentation-only compare from code/test HEAD `3f366cfdf9aa116fe514689a80d76ea8672484c1` to audited HEAD `6e4e46a3ace1035acddec8e0ab6dd334be1074fd`: eight commits, with no changes in `src/`, `runtime/`, `tools/` or `.github/`.
+- Exact code/test HEAD CI: Quality Gates #1337, Release Pipeline #1540 and installation bundle #1455 all PASS; Supply Correction 137/137, FIFO replay 57/57, System Safety 42/42. This is source/CI evidence, not live runtime acceptance.
+- Runtime acceptance remains NOT RUN / OPEN. ORDER_RETURN, repeated-correction, C-06 same-PREPARED, SC-04 and N-02 restrictions remain unchanged; N-02 is deferred by user request.
+- `main` and `dev` were not changed; no merge, release, publication or deployment was performed.
+- Full evidence: [Supply Correction module-boundary documentation reconciliation](../06_history/audits/SUPPLY_CORRECTION_MODULE_BOUNDARY_RECONCILIATION_2026-12-03.md).
+
+## Интеграция updater/menu branch — результат
+
+- `feature/github-updater-menu-folder` объединена в `feature/apps-script-modular-architecture` через [PR #20](https://github.com/brusvv/dots_inventory-/pull/20).
+- Merge commit: `39d2f7937504f1b99484bfbae84da96641bb808e`. Ветка-источник опережала целевую на 208 коммитов и не имела уникальных коммитов в целевой ветке; PR mergeable, конфликтов не было.
+- `main` и `dev` не изменялись. Исходную feature-ветку пока не удалять.
+- CI на merge commit `39d2f7937504f1b99484bfbae84da96641bb808e` прошёл всеми четырьмя workflow: Apps Script quality gates, Release pipeline, package build и GitHub branch selector checks. Документационные обновления после merge не меняли исходники.
+- Проверка Apps Script Dry Run подтверждена оператором: проверенных копий 0, кандидатов 0, защищённых файлов 0; Drive не изменялся. Популированный тестовый набор и фактическая YES-очистка остаются отдельной runtime-приёмкой.
+- Расширение `docs/07_user_guide/MENU_REFERENCE.md` до подробной инструкции со скриншотами и пошаговыми сценариями остаётся в backlog и не блокировало merge.
+
+
+
+- Ветка `feature/github-updater-menu-folder` завершила запланированный объём по GitHub Updater menu/folder, резервному копированию и справочнику меню.
+- Сравнение с `feature/apps-script-modular-architecture`: целевая ветка находится на merge-base; updater/menu branch опережает её на 206 коммитов и не отстаёт. Это позволяет рассматривать её как интеграционный кандидат, но перед merge требуется финальный review и CI на актуальном HEAD.
+- План: проверить Actions на точном финальном HEAD → просмотреть diff → объединить только в `feature/apps-script-modular-architecture` → проверить CI на новом HEAD целевой ветки.
+- `main` и `dev` не являются целями этого merge; Preview/Stable публикация и production update не входят в эту операцию.
+- Расширение `docs/07_user_guide/MENU_REFERENCE.md` до подробной инструкции со скриншотами и пошаговыми сценариями отложено в backlog и не блокирует интеграцию.
+
+## GitHub Updater и Backup — обновление 03.12.2026
+
+- Рабочая ветка: `feature/github-updater-menu-folder`; `main` и `dev` не изменялись.
+- На disposable Apps Script project выполнена подтверждённая установка commit `82dc251177a1f86c1034e5cc2178b847aeb24991`: `INSTALLED_AND_VERIFIED`, 82 файла, post-write read-back/fingerprint прошли; `projects.updateContent` занял около 7.5 s. Это не является приёмкой всего Dots Inventory runtime.
+- Performance measurements собраны для update check, Preview, подтверждённого install, backup и retention. Крупные измеренные этапы: branch manifest/source fetch, Apps Script getContent/updateContent и Drive backup verification/retention. Микрооптимизации без сопоставимого baseline не выполнять.
+- Для полных копий Google Sheets добавлена retention policy: сохранять 10 последних VERIFIED full copies именно текущей таблицы; неизвестные, повреждённые и относящиеся к другим таблицам файлы защищаются. Автоматическая очистка запускается после успешного создания новой копии.
+- Добавлена отдельная ручная команда очистки: сначала Dry Run показывает кандидатов и защищённые файлы, затем отдельное YES отправляет только старые подтверждённые копии в корзину. Реальная Drive-приёмка этой команды ещё не выполнена.
+- Резервные копии исходников Apps Script имеют отдельную retention policy; её нельзя путать с retention полных копий таблицы.
+- До завершения тестов не запускать ручную очистку на пользовательской Drive-папке. Сначала обновить disposable Apps Script project и проверить Dry Run, NO, затем на специально подготовленных тестовых backup-файлах — YES.
+- CI для последнего коммита с изменением тестов должен быть подтверждён отдельно; CI PASS не заменяет проверку Apps Script/Drive runtime.
+
+## Следующие действия по updater/backup
+
+1. Дождаться CI на последнем commit и исправить возможные регрессии.
+2. Установить новую версию на disposable project; проверить наличие команды в меню «Система → Резервное копирование».
+3. Проверить Dry Run и NO: Drive не должен измениться.
+4. Создать тестовый набор старых VERIFIED-копий/sidecar и защищённых файлов; только после отдельного подтверждения проверить YES, keep_last=10 и отчёт.
+5. Закрыть оставшиеся runtime evidence caveats: N11 independent fingerprints/cleanup, RT-05 triggers и non-marker Script Properties; RT-09…RT-12 остаются automated-harness PASS / live runtime OPEN.
+6. Вернуться к общему RC9 runtime acceptance: чистая установка/повторный Dry Run, затем F/C и складско-финансовый end-to-end. Не смешивать updater acceptance с бизнес-приёмкой.
+
+
+## GitHub Updater — актуальная точка 02.12.2026
+
+- Проверяемая ветка: `feature/github-updater-menu-folder`; performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274`. Изменения затрагивают только диагностические таймеры и regression tests; алгоритм установки и защитные проверки не ослаблялись. `main` и `dev` не менялись.
+- Выполнен source audit текущего updater flow и CI; критического дефекта, требующего остановки ветки, не обнаружено. CI на исходном проверенном source/test HEAD прошёл; последующие изменения в этой ветке фиксировали runtime evidence и документацию.
+- Live runtime acceptance выполняется на отдельном disposable Apps Script project, не на production RC8.
+- RT-01: PASS с оговоркой — update check вернул `UP_TO_DATE`; независимые before/after fingerprint и sheet aggregates отдельно не представлены.
+- RT-02: PASS — Drive source backup `VERIFIED`, 81 файл, повторное чтение и SHA-256 подтверждены.
+- RT-03: PASS по подтверждённому оператором NO/cancel; в присланном журнале нет write-stage, но отдельного API write-call counter нет.
+- RT-04: PASS WITH EVIDENCE CAVEAT — изменённый и новый `SERVER_JS` установлены, post-write read-back/fingerprint `VERIFIED`; оператор подтвердил выполнение новой probe-функции без ошибки, но не приложил её возвращаемый объект. Независимая сверка побочных состояний не представлена.
+- RT-05: PASS — rollback завершился `ROLLED_BACK_AND_VERIFIED`, `write_performed:true`; 81 файл восстановлен и повторно сверен, текущий `appsscript.json` сохранён, RT-04 new-file probe удалена. Перед откатом создан и проверен protective backup (82 файла; SHA-256 записан в runtime smoke report). Оператор подтвердил, что данные таблицы и deployments не затронуты. Независимое сравнение triggers и прочих Script Properties остаётся открытым evidence item.
+- RT-06: PASS — project fingerprint drift после Preview обнаружен; установщик остановлен до `projects.updateContent`.
+- RT-07: PASS — продвижение branch HEAD после Preview обнаружено; устаревший Preview отклонён до записи.
+- RT-08: PASS — контролируемый ScriptLock holder заблокировал второй installer; `LOCK_NOT_ACQUIRED`, `write_performed:false`, API write не выполнялся. Отдельный post-holder availability probe log не представлен; освобождение lock следует из `finally` в source и regression tests, но отдельное runtime подтверждение остаётся evidence caveat.
+- RT-09: AUTOMATED HARNESS PASS, live runtime acceptance OPEN — сквозные тесты HTTP 500 и transport timeout проходят через реальный installer + API wrapper с подменённым UrlFetchApp; подтверждены `UPDATE_RESULT_UNCERTAIN`, `write_performed: UNKNOWN`, один запрос без retry, сохранение backup reference и освобождение ScriptLock. OAuth token failure до fetch классифицируется как `UPDATE_FAILED_BEFORE_WRITE` / `write_performed:false`. Все четыре GitHub Actions прошли на `3707ec8`. Живой неоднозначный `projects.updateContent` намеренно не вызывался.
+- RT-10: AUTOMATED HARNESS PASS, live runtime acceptance OPEN — post-write read-back unavailable и fingerprint mismatch проверены сквозным installer harness. Подтверждены `write_performed:true`, backup reference, отсутствие retry/automatic rollback и metadata success write, освобождение ScriptLock и предупреждения UI. Все 4 Actions PASS на `67ed9a4`; 101 deployment-manager tests passed. Подробные логи: [runtime smoke test](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+- RT-11: AUTOMATED HARNESS PASS, live runtime acceptance OPEN — regression tests реального Preview builder подтверждают сохранение unmanaged `SERVER_JS`, `appsscript.json` и non-server files; сквозной installer harness проверяет передачу полного target set, post-write read-back/fingerprint, lock release и запись metadata только после успешной проверки. Важное ограничение: PREVIEW_READY в end-to-end harness — контролируемая фикстура; сборка target set покрыта отдельными preview-builder tests. Все 4 Actions PASS на `7ca89a1`; 102 deployment-manager tests passed. Логи: [runtime smoke test](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+- RT-12: AUTOMATED HARNESS PASS, live runtime acceptance OPEN — rollback повторно открывает выбранный backup после YES; при недоступности или изменении payload SHA-256 операция останавливается до `projects.updateContent`, ScriptLock освобождается. Оба fail-closed сценария подтверждены; 4 Actions PASS на `78df82e`, 103 deployment-manager tests passed. Логи: [runtime smoke test](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+- Подробные логи, timing breakdown и ограничения доказательств: [GitHub Updater runtime smoke test](../04_platform/github_updater/GITHUB_UPDATER_RUNTIME_SMOKE_TEST_2026-12-02.md).
+- RT-01…RT-08 выполнены на disposable Apps Script project с оговорками по независимым доказательствам; RT-09…RT-12 закрыты на уровне automated harness, но live runtime acceptance остаётся OPEN. Исполнительный чек-лист синхронизирован с этим разделением статусов. Следующие шаги: закрыть доступные evidence caveats (особенно RT-05 triggers/Script Properties и N11 fingerprints/cleanup), затем провести отдельный Updater Performance Audit на disposable project. Live RT-09…RT-12 остаются OPEN; опасные неоднозначные write-failure сценарии не нужно имитировать ради замеров. До фиксации сопоставимого baseline не менять код ради микрооптимизаций и не ослаблять проверки целостности, backup, fingerprint/HEAD guards или post-write verification.
+- Performance Audit: исправлен дефект `unattributed_ms`, добавлены отдельные тайминги fetchAll batches, Git blob/SHA-256, Apps Script getContent/updateContent, Preview fingerprint, backup re-verification и retention. Source checkpoint `d4bb92b535a9a16baa5a78dfe0a5f386c36c0274`; 105 deployment-manager tests, 15 Git tree preflight tests, Apps Script quality gates, Release Pipeline и package build — PASS (package/release workflows подтверждены на docs commit `88875a8`, source checkpoint не менялся). Live baseline ещё не снят; нужен запуск на disposable bound Apps Script project.
+- До завершения P0 и применимых P1 runtime evidence статус остаётся **RUNTIME ACCEPTANCE OPEN**. CI PASS не закрывает runtime gate.
+
+## Git branch model — проверка 30.11.2026
+
+- `dev` — текущая интеграционная ветка; snapshot HEAD на момент аудита: `79bb35067e6bfd839cd2a9c6d84606908c837259`.
+- `main` — Stable baseline; отстаёт от `dev` на 135 коммитов. Это не разрешение на массовый merge.
+- `feature/github-preview-releases` — устаревший branch pointer, не постоянная Preview-ветка. Preview — канал публикации аннотированного тега.
+- Интегрированный Preview-кандидат следует создавать как `release/<version>` от актуального `dev`; Stable tag допускается только на коммите, достижимом из `main`.
+- Ветки `feature/order-product-lifecycle-compare-preview` и `feature/supply-correction-fifo-replay` содержат diverged supply-correction реализацию, отсутствующую в `dev`; не переносить целиком, провести отдельный file/behavior audit.
+- `main` и `dev` на момент аудита не защищены branch protection. Рекомендации и точные SHA: [Branch topology audit](../06_history/audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md).
+
+
+## GitHub updater — итоговый source-аудит 29.11.2026
+
+- Проверенный source/test snapshot: `d90f88c324b68e96844556868af61d2b9b5b3b37` (исторический аудит 29.11; не считать текущим HEAD `dev`).
+- CI на этом exact commit: [Release pipeline checks](https://github.com/brusvv/dots_inventory-/actions/runs/46291346460) — PASS; [installation package](https://github.com/brusvv/dots_inventory-/actions/runs/46291346462) — PASS.
+- Это source/Node CI и статический аудит. D-03–D-07 live Apps Script / Drive runtime acceptance остаётся OPEN; CI не закрывает runtime.
+- Source audit охватил startup, branch selector/resolution, Git tree preflight, release manifest, update check, preview, confirmed install, backup/retention, rollback, menu wiring и lifecycle probe. Критических дефектов, требующих остановить ветку, не выявлено.
+
+### Подтверждённое поведение
+
+- Startup entry point read-only; проверяет привязку к Spreadsheet и наличие updater функций. Не является bootstrap/первой установкой.
+- Branch selector проверяет безопасное имя, получает список веток с пагинацией, сохраняет выбранную ветку и commit; перед Preview/Install разрешает текущий HEAD заново.
+- Branch source загружается по immutable commit SHA; Git tree проверяется на truncation, допустимые корневые .gs, обычные blob entries, уникальность имён, размеры и лимиты. Загруженные исходники сверяются с Git blob SHA-1 и SHA-256.
+- Preview сохраняет фактический appsscript.json, non-SERVER_JS файлы и локальные unmanaged SERVER_JS; не планирует удалений и не вызывает projects.updateContent.
+- Installer повторно сверяет полный fingerprint после Preview, после backup и непосредственно перед записью; для branch channel проверяет HEAD ещё раз.
+- Backup перед install повторно открывается из Drive и сверяется по Script ID, payload/file hashes, метаданным, имени и папке.
+- NO/cancel не вызывает updateContent. Installer и rollback используют общий ScriptLock; lock contention возвращает LOCK_NOT_ACQUIRED без записи.
+- После записи выполняется read-back и полный fingerprint compare. Неопределённый результат API, недоступный read-back и несовпадение файлов получают отдельные статусы; автоматический retry/rollback не выполняется.
+- Rollback повторно читает выбранный backup после YES, проверяет его неизменность, сохраняет текущий appsscript.json, создаёт защитный backup текущего состояния и проверяет итоговый набор файлов.
+- Установщик не запускает deployment, setup, миграции схемы, FIFO rebuild или операции с данными таблицы.
+
+### GitHub Branch Selector — уточнения аудита
+
+- Выбор ветки — это сохранённый источник обновления, а не отдельный release channel: если он задан, updater использует ветку вместо Stable/Preview до явного сброса выбора.
+- Список веток загружается с пагинацией; небезопасные имена отбрасываются, выбранное имя повторно валидируется.
+- При выборе сохраняются branch name и commit SHA; при последующей проверке/Preview HEAD разрешается заново, исходники привязываются к immutable commit SHA, а перед записью HEAD проверяется ещё раз.
+- Если ветка продвинулась после Preview или изменился сохранённый выбор, запись блокируется. Проверка/Preview обновляет сохранённый `DI3_GITHUB_SELECTED_COMMIT` на текущий HEAD; это изменение Script Properties, хотя содержимое Apps Script и таблицы остаётся read-only.
+- Ветка должна содержать согласованный updater-набор и не более 200 допустимых корневых `.gs` файлов; проверяются Git tree, blob SHA-1, размер и SHA-256.
+- Наблюдение: при выборе ветки из Preview сохраняются unmanaged локальные `SERVER_JS`, отсутствующие в manifest. Это безопасно для локальных дополнений, но устаревшие модули продукта могут пережить обновление. Нужен явный реестр управляемых файлов и отдельное подтверждение удаления; автоматическое удаление не вводить.
+
+### Риски и улучшения, добавленные в backlog
+
+1. **UPD-01 — Retention integrity gate (P1).** Перед перемещением старого INSTALL_SUCCESS backup в корзину повторно прочитать его содержимое и проверить envelope checksum, Script ID, payload SHA-256 и per-file hashes. При любой ошибке — оставить файл нетронутым, записать его в protected/errors и не удалять. Добавить тесты на подменённый payload, description и повреждённый backup.
+2. **UPD-02 — Backup creation concurrency (P2).** Снизить число лишних INSTALL_PENDING / ROLLBACK_PROTECTION backup при параллельных подтверждениях. Не держать ScriptLock во время UI-диалога. Рассмотреть короткую сериализацию/дедупликацию создания backup и повторную проверку актуальности перед подтверждением; запись по-прежнему защищать общим lock и fingerprint guard.
+3. **UPD-03 — Uncertain-write recovery runbook (P1).** Документировать read-only диагностику после UPDATE_RESULT_UNCERTAIN / POST_WRITE_VERIFICATION_UNAVAILABLE / POST_WRITE_VERIFICATION_FAILED и rollback-эквивалентов: сравнить фактический fingerprint с baseline и ожидаемым target; определить exact-target / exact-baseline / unknown-or-partial; запретить повторный install до классификации; восстановление из pre-operation backup выполнять только после отдельного YES.
+4. **UPD-04 — Runtime acceptance evidence (P0 release gate).** На disposable Apps Script project пройти D-03/D-04/D-05/D-06: source inspection, Drive backup/read-back, Preview, NO, YES/install/read-back, ветка moved между Preview и YES, lock contention, rollback, отказ API и восстановление после неопределённого результата. Сохранить execution IDs, before/after fingerprints, backup IDs и timestamps; не использовать production RC8.
+5. **UPD-05 — Runtime retention acceptance (P2).** Проверить реальное поведение retention на тестовой папке: keep_last, равные timestamps, повреждённые/неизвестные metadata, manual и rollback backup protection, ошибки Drive setTrashed. До проверки не менять retention policy и не выполнять ручную очистку.
+6. **UPD-06 — Managed source-file lifecycle (P2).** Разделить управляемые продуктовые `SERVER_JS` и пользовательские unmanaged modules. Preview должен показывать устаревшие управляемые файлы, отсутствующие в новом manifest, отдельным списком; удаление — только после явного подтверждения. До появления надёжного реестра ничего автоматически не удалять.
+7. **UPD-07 — Branch selection / Preview state (P2).** Разделить постоянный выбранный branch и временный commit конкретного Preview. Не перезаписывать `DI3_GITHUB_SELECTED_COMMIT` в read-only check/Preview; хранить resolved commit в объекте Preview, а перед Install сверять текущий выбор и HEAD. Сброс/смена ветки должны однозначно инвалидировать старый Preview.
+
+### Текущие runtime свидетельства и границы
+
+- N11-A installer lock contention: controlled holder overlap и структурированный LOCK_NOT_ACQUIRED / write_performed:false — подтверждены; независимая before/after fingerprint сверка и финальная очистка ещё не закрыты.
+- N11-B rollback lock contention: controlled holder overlap и LOCK_NOT_ACQUIRED / write_performed:false — подтверждены; fingerprint сверка и финальная очистка ещё не закрыты.
+- N11-C post-holder lock availability — PASS. Это не заменяет проверку собственных finally путей installer/rollback в runtime; они пока подтверждены regression tests.
+- Итог N11: PARTIAL / NOT CLOSED. Не удалять временный helper до завершения fingerprint/cleanup evidence.
+- PR #7 и PR #10 закрыты без merge; их исторический draft-флаг не означает, что PR всё ещё открыт. Runtime acceptance остаётся незакрытым P0 gate. Не выполнять merge, tag/release, Preview/Stable publication или production update без отдельного разрешения.
+
+## GitHub / Release Pipeline
+
+- Integration branch: `dev`; Stable branch: `main`. Preview публикуется отдельным annotated prerelease tag с declared source branch.
+- `feature/github-preview-releases` — устаревший branch pointer, отстающий от `dev`; не использовать его как актуальный источник разработки или как постоянную Preview-ветку.
+- Последний проверенный source/test commit: `05d0fafe634f7bb7086faa2c46df0082468bf085`.
+- На source/test commit `05d0fafe` все три проверки прошли:
+  - [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46086131557) — PASS; GitHub Deployment Manager **57/57**.
+  - [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46086131571) — PASS; snapshot auditor **8/8**.
+  - [Package build](https://github.com/brusvv/dots_inventory-/actions/runs/46086131632) — PASS.
+- Последний source/test diff включает повторную проверку выбранного rollback backup после YES и fail-closed тест при исчезновении backup до записи.
+- R0 probe теперь включает manifest/scopes, полный fingerprint, trigger/deployment inventory, Script Properties key names only, и проверку backup metadata/folder membership. OAuth API redirects отключены; probe tests 8/8.
+- Документационный HEAD `e75ecf81` прошёл все три workflow: [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46086182306), [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46086182316), [Package build](https://github.com/brusvv/dots_inventory-/actions/runs/46086182302) — PASS. Следующий roadmap-only commit `bf25734` также прошёл [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46086216437) и [Package build](https://github.com/brusvv/dots_inventory-/actions/runs/46086216446). Последний проверенный HEAD `4aae90b` прошёл все три workflow: [Release Pipeline](https://github.com/brusvv/dots_inventory-/actions/runs/46086254111), [Apps Script quality gates](https://github.com/brusvv/dots_inventory-/actions/runs/46086254057), [Package build](https://github.com/brusvv/dots_inventory-/actions/runs/46086254100) — PASS; snapshot auditor 8/8.
+- D-03–D-06: source review/regression coverage выполнены; live Apps Script / Drive runtime acceptance не выполнена и остаётся отдельным этапом.
+- PR #7 остаётся Draft; merge, tags, Preview/Stable publication и production update не выполнялись.
+
+## Приоритеты и ограничения
+
+1. Завершать безопасный source-side аудит и поддерживать CI/docs в согласованном состоянии.
+2. Получить read-only R0 evidence: точные расхождения source snapshot, manifest/scopes, deployments, trigger handlers, Script Properties key names/presence, project fingerprint и backup metadata. Секретные значения Script Properties не извлекать. Вставка/удаление временного probe-файла — отдельная запись исходников и требует отдельного подтверждения.
+3. Затем — согласованная runtime-приёмка D-03–D-07 и функциональных направлений только на disposable project/workbook.
+4. Supply Workspace, Dashboard, FIFO/returns и Finance остаются source-ready/partially accepted в соответствии с исполняемым чек-листом; runtime evidence не подменять CI.
+
+**N-02 runtime fault-injection явно отложен владельцем. Не запускать, не добавлять в текущую очередь исполнения и не трактовать как текущий блокер до отдельного возобновления.**
