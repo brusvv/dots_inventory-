@@ -33,7 +33,7 @@ function di3AssertMoneyMinorUnitsReady_() {
 function di3UpgradeStockLotsMoneySchema_(forceBackfill) {
   var sheet = di3GetSpreadsheet().getSheetByName("StockLots");
   if (!sheet || sheet.getLastRow() === 0) return { upgraded: false, reason: "SHEET_NOT_CREATED_OR_EMPTY" };
-  var header = sheet.getMaxColumns() >= 15 ? di3NormalizeHeader_(sheet.getRange(1, 15).getDisplayValue()) : "";
+  var header = sheet.getMaxColumns() >= 15 ? di3NormalizeHeader(sheet.getRange(1, 15).getDisplayValue()) : "";
   if (header && header !== "total_cost_minor") throw new Error("StockLots: колонка O занята заголовком «" + header + "». Миграция остановлена.");
   if (!header && di3PreflightHasBodyValues(sheet, 15, 1)) throw new Error("StockLots: колонка O содержит данные при пустом заголовке. Миграция остановлена без перезаписи.");
   if (sheet.getMaxColumns() < 15) sheet.insertColumnsAfter(sheet.getMaxColumns(), 15 - sheet.getMaxColumns());
@@ -72,7 +72,7 @@ function di3UpgradeStockLotsMoneySchema_(forceBackfill) {
 function di3UpgradeStockAllocationsMoneySchema_() {
   var sheet = di3GetSpreadsheet().getSheetByName("StockAllocations");
   if (!sheet || sheet.getLastRow() === 0) return { upgraded: false, reason: "SHEET_NOT_CREATED_OR_EMPTY" };
-  var header = sheet.getMaxColumns() >= 14 ? di3NormalizeHeader_(sheet.getRange(1, 14).getDisplayValue()) : "";
+  var header = sheet.getMaxColumns() >= 14 ? di3NormalizeHeader(sheet.getRange(1, 14).getDisplayValue()) : "";
   if (header && header !== "allocated_cost_minor") throw new Error("StockAllocations: колонка N занята заголовком «" + header + "». Миграция остановлена.");
   if (!header && di3PreflightHasBodyValues(sheet, 14, 1)) throw new Error("StockAllocations: колонка N содержит данные при пустом заголовке. Миграция остановлена без перезаписи.");
   if (sheet.getMaxColumns() < 14) sheet.insertColumnsAfter(sheet.getMaxColumns(), 14 - sheet.getMaxColumns());
