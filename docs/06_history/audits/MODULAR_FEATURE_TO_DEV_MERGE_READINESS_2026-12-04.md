@@ -301,3 +301,62 @@ The two provenance implementations are not interchangeable:
 Do not infer the branch's creation SHA from the present merge base and do not invent a timestamp. The current feature branch is not allowlisted for the legacy exception. Before opening a PR, either recover the exact origin from authoritative repository evidence or obtain explicit owner approval for a documented legacy exception and corresponding validator change. Reconcile the two provenance workflows so the eventual PR is validated by the intended trusted-base policy.
 
 No PR exists for `feature/apps-script-modular-architecture`. Open PR #17 is a separate Draft from `feature/supply-correction-dev-port`; it is not this branch. No merge, rebase, branch synchronization, release, deployment or runtime mutation was performed.
+
+
+## 16. Follow-up — live integration reconciliation check (2026-12-05)
+
+This section supersedes the branch counts in section 15 and records a fresh comparison after the integration-tooling and test-coverage documentation commits.
+
+### 16.1 Current refs
+
+- `feature/apps-script-modular-architecture` HEAD: `1d5827d7e8d035ef4dfdcf95ed65d21043251352`.
+- `dev` HEAD: `12016de2f07441b12ce06df4fc88e1512602e92e`.
+- Common merge base: `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
+- Feature branch: **564 commits ahead / 9 behind**.
+- Current compare reports **195 changed paths**. This is a live comparison count and replaces the earlier 193-path snapshot.
+
+The source/test milestone remains the 67-production-module checkpoint `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`. The current branch additionally contains documentation and integration-tooling commits. QA inventory is **18 modules**, not 19; the 18-count reconciliation is recorded in `DEV_TEST_COVERAGE_RECONCILIATION_2026-12-05.md`. The 19-module figure in section 15 is superseded and must not be reused.
+
+### 16.2 Six overlapping paths — reconciliation decisions
+
+The live compare confirms the same six paths:
+
+| Path | Compare status | Reconciliation decision |
+|---|---|---|
+| `.github/pull_request_template.md` | add/add | Keep the feature template's generated provenance block, including responsible owner and dependency. It matches the strict validator and branch helper. |
+| `.github/workflows/branch-provenance.yml` | add/add | Keep the trusted-base validation design, but do not treat it as operational on current `dev` until its trusted validator dependency is present there. See §16.3. |
+| `docs/06_history/BRANCH_PROVENANCE.md` | add/add | Merge append-only. Preserve all proven dev-side entries and all feature-side entries; do not replace the register with either branch's copy. Keep the explicit legacy exception narrow. |
+| `README.md` | modified on both | Keep the feature's expanded branch workflow links and current project navigation, while retaining the dev-side branch-provenance requirement. |
+| `docs/04_platform/GIT_BRANCH_WORKFLOW.md` | modified on both | Prefer the feature's helper-based, SHA-pinned procedure and explicit no-guessing rule. Retain any dev guidance not contradicted by the helper, especially approved-base review and safe PR/merge procedure. |
+| `docs/06_history/README.md` | modified on both | Keep the feature's more accurate description of strict trusted-base validation and the register; update links only if the final reconciled paths change. |
+
+The three add/add files are not simple duplicate additions: their implementations and required fields differ. The three overlapping documents also contain substantive content on both sides and must be reconciled semantically, not resolved by accepting one side wholesale.
+
+### 16.3 Bootstrap dependency: strict validator is not yet executable on dev
+
+A fresh read of the current `dev` tree established:
+
+- `.github/workflows/branch-provenance.yml` on `dev` runs an inline format/completeness check against the PR description only.
+- `tools/validate_branch_provenance.js` is **absent** from `dev`.
+- `tools/create_branch.js` is **absent** from `dev`.
+- The feature workflow checks out the trusted PR base into the workspace, checks out the PR head into `pr-head/`, and invokes `node tools/validate_branch_provenance.js` from the trusted-base workspace while pointing the register path at the PR-head checkout.
+
+Therefore the feature workflow is designed to execute trusted validator code from the target branch, but the current target branch does not yet contain that validator. Simply opening a PR from this feature branch to current `dev` would not make the feature's workflow definition trusted or active for that PR, and the present `dev` workflow does not provide the register-to-description consistency check.
+
+PR #21 (`fix/integration-tooling-bootstrap` → `dev`) is still open and Draft, and has not been merged. It is the existing bootstrap path for bringing the helper/validator and stricter workflow into `dev`. Do not merge it without the owner's separate explicit approval. After an approved bootstrap merge, verify that the validator and helper are present on the new `dev` HEAD and that the trusted-base workflow runs successfully before opening the modular architecture PR.
+
+### 16.4 Remaining provenance blocker for the modular branch
+
+The feature register still has no provenance entry for `feature/apps-script-modular-architecture`. Its exact branch-creation timestamp and original base SHA are not established by the evidence inspected here. The current merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e` is not proof of the original creation SHA.
+
+The validator's legacy allowlist currently contains only `feature/github-updater-menu-folder`. Do not add the modular branch to that allowlist or invent a timestamp/base SHA without explicit owner approval. The strict PR check cannot be considered satisfied until the origin is recovered from authoritative evidence or the owner explicitly approves a narrowly documented legacy exception.
+
+### 16.5 Safe next sequence
+
+1. Keep this architecture branch unchanged with respect to `dev` and `main`; do not merge, rebase or force-push.
+2. Obtain the owner's decision on PR #21 separately. If approved and merged, verify the new `dev` workflow and trusted validator on the exact resulting base SHA.
+3. Recover the modular branch's original provenance from authoritative evidence, or request an explicit decision on a narrow legacy exception. Do not infer either field.
+4. Complete the six-path semantic reconciliation against refreshed refs after the bootstrap decision.
+5. Re-run the full compare, inspect every changed path and rename/deletion, then prepare a Draft PR only when provenance and target-branch CI are valid.
+
+No source modules, tests, workflows, `dev`, `main`, production Apps Script project or workbook were changed in this follow-up. No PR was opened or merged, no branch was rebased, and no runtime operation or N-02 fault injection was performed.
