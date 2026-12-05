@@ -194,7 +194,7 @@ function di3ReconcileCurrentPackVariantsForProducts_(productIds) {
       target ? target.pack_variant_id : "", updatedAt);
     if (update) updates.push(update);
   });
-  if (updates.length) di3ApplyContiguousRowUpdates_("PackVariants", updates);
+  if (updates.length) di3ApplyContiguousRowUpdates("PackVariants", updates);
 
   // The operation must not become COMMITTED while current-variant flags remain stale.
   // A partial range update is safe to retry because the next pass recomputes the target.
