@@ -1,8 +1,13 @@
 /** Dots Inventory v3 schema registry. Standalone application schema; no external data import is included. */
 
-/** Generates internal opaque IDs. UUIDs are never shown in the user-facing sheets. */
+/** Finds a registered row by its first key column. */
 function di3FindRowByFirstColumn_(sheetName, key) {
   return di3ReadRowByColumnValue_(sheetName, 0, key);
+}
+
+/** Public cross-module facade for first-column row lookup. */
+function di3FindRowByFirstColumn(sheetName, key) {
+  return di3FindRowByFirstColumn_(sheetName, key);
 }
 
 function di3FindRowByColumnValue_(sheetName, columnIndexZeroBased, value) {
