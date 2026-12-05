@@ -97,7 +97,7 @@ function di3GetSchemaMigrationRows_() {
  * Existing business rows and legacy headers can never enter this path.
  */
 function di3GetCleanBaselineState_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var metaSheet = ss.getSheetByName("_AppMeta");
   var currentVersion = 0;
   var migrations = [];
@@ -184,7 +184,7 @@ function di3GetSchemaVersioningReport_() {
   var warnings = [];
   var plannedChanges = [];
   var currentVersion = 0;
-  var spreadsheet = di3GetSpreadsheet_();
+  var spreadsheet = di3GetSpreadsheet();
   var metaSheet = spreadsheet.getSheetByName("_AppMeta");
   if (metaSheet) {
     try { currentVersion = di3GetSchemaVersion_(); }
@@ -314,7 +314,7 @@ function di3EnsureSchemaVersioning_(backup) {
   if (report.issues.length) throw new Error("Schema Versioning заблокирован: " + report.issues.join("; "));
   var schemaIssues = di3ValidateExistingCoreSchemas_();
   if (schemaIssues.length) throw new Error("Нельзя зарегистрировать schema_version до подтверждения всех заголовков: " + schemaIssues.join("; "));
-  var missingSheets = DI3_CORE_TABLE_NAMES.filter(function (name) { return !di3GetSpreadsheet_().getSheetByName(name); });
+  var missingSheets = DI3_CORE_TABLE_NAMES.filter(function (name) { return !di3GetSpreadsheet().getSheetByName(name); });
   if (missingSheets.length) throw new Error("Нельзя зарегистрировать schema_version: отсутствуют системные таблицы " + missingSheets.join(", ") + ".");
 
   var cleanState = di3GetCleanBaselineState_();
