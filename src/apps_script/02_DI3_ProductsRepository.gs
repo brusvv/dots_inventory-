@@ -67,7 +67,7 @@ function di3ProductToRow_(product, productId, timestamp, stored) {
 function di3RepairDateCoercedProductDiameters() {
   return di3WithLock_(function () {
     var ss = di3GetSpreadsheet();
-    var sheet = di3GetSheetOrThrow_("Products");
+    var sheet = di3GetSheetOrThrow("Products");
     var lastRow = sheet.getLastRow();
     if (lastRow < 2) return { status: "NO_PRODUCTS", scanned: 0, repaired: 0, unresolved: [] };
 
