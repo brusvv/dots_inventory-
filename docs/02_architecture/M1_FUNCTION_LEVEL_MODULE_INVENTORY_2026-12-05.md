@@ -182,27 +182,27 @@ The "target path(s)" column is function-level. When multiple paths are shown, th
 
 ### 4.1 QA modules (19)
 
-| QA module | Main production area(s) covered |
-|---|---|
-| `05_DI3_CoreTests.gs` | Core configuration/date/money/identity foundations |
-| `09_DI3_StockCoreTests.gs` | StockCore, FIFO replay and valuation |
-| `13_DI3_CatalogAndSupplyTests.gs` | Product repository, identity, pack variants, catalog and supply domain |
-| `14_DI3_SupplyReceivingTests.gs` | Supply receiving/lifecycle/cancellation |
-| `18_DI3_OrderTests.gs` | Order domain, workflow, commission and returns |
-| `35_DI3_HistoricalSupplyTests.gs` | Historical supply entry |
-| `37_DI3_SupplyFullEditTests.gs` | Supply full edit |
-| `38_DI3_WarehouseDashboardTests.gs` | Warehouse dashboard/read model |
-| `39_DI3_SupplyWorkspaceUxTests.gs` | Supply workspace, form lifecycle and FIFO menu safety |
-| `40_DI3_CatalogOrderUxTests.gs` | Catalog/order UI and navigation |
-| `41_DI3_SystemSafetyUxTests.gs` | Operations, recovery, backup, migrations and safety confirmations |
-| `42_DI3_FinanceSchemaTests.gs` | Finance schema and dashboard column mapping |
-| `42_DI3_TriggerLifecycleTests.gs` | Managed trigger lifecycle |
-| `49_DI3_SupplyCorrectionTests.gs` | Supply Correction source audit |
-| `51_DI3_SupplyCorrectionRelationTests.gs` | Correction relation journal |
-| `53_DI3_SupplyCorrectionFifoPreviewTests.gs` | Candidate FIFO preview |
-| `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | Effective FIFO overlay/integration |
-| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | Correction execution core/staged persistence |
-| `60_DI3_SupplyCorrectionPackVariantTests.gs` | PackVariant projection reconciliation |
+| QA module | Runner / entrypoint | Main production area(s) covered |
+|---|---|---|
+| `05_DI3_CoreTests.gs` | `run_core_domain_tests.js` / `di3RunCoreFoundationUnitTests` | Core configuration/date/money/identity foundations |
+| `09_DI3_StockCoreTests.gs` | `run_fifo_replay_tests.js` / `di3RunStockCoreUnitTests` | StockCore, FIFO replay and valuation |
+| `13_DI3_CatalogAndSupplyTests.gs` | `run_core_domain_tests.js` / `di3RunCatalogAndSupplyUnitTests` | Product repository, identity, pack variants, catalog and supply domain |
+| `14_DI3_SupplyReceivingTests.gs` | `run_core_domain_tests.js` / `di3RunSupplyReceivingUnitTests` | Supply receiving/lifecycle/cancellation |
+| `18_DI3_OrderTests.gs` | `run_order_domain_tests.js` / order test entrypoint | Order domain, workflow, commission and returns |
+| `35_DI3_HistoricalSupplyTests.gs` | `run_historical_supply_tests.js` / `di3RunHistoricalSupplyUnitTests` | Historical supply entry |
+| `37_DI3_SupplyFullEditTests.gs` | `run_core_domain_tests.js` / `di3RunSupplyFullEditUnitTests` | Supply full edit |
+| `38_DI3_WarehouseDashboardTests.gs` | `run_warehouse_dashboard_tests.js` | Warehouse dashboard/read model |
+| `39_DI3_SupplyWorkspaceUxTests.gs` | `run_supply_workspace_ux_tests.js` | Supply workspace, form lifecycle and FIFO menu safety |
+| `40_DI3_CatalogOrderUxTests.gs` | `run_catalog_order_ux_tests.js` | Catalog/order UI and navigation |
+| `41_DI3_SystemSafetyUxTests.gs` | `run_system_safety_ux_tests.js` | Operations, recovery, backup, migrations and safety confirmations |
+| `42_DI3_FinanceSchemaTests.gs` | `run_finance_schema_tests.js` | Finance schema and dashboard column mapping |
+| `42_DI3_TriggerLifecycleTests.gs` | `run_trigger_lifecycle_tests.js` | Managed trigger lifecycle |
+| `49_DI3_SupplyCorrectionTests.gs` | `run_supply_correction_tests.js` | Supply Correction source audit |
+| `51_DI3_SupplyCorrectionRelationTests.gs` | `run_supply_correction_tests.js` | Correction relation journal |
+| `53_DI3_SupplyCorrectionFifoPreviewTests.gs` | `run_supply_correction_tests.js` | Candidate FIFO preview |
+| `55_DI3_SupplyCorrectionFifoIntegrationTests.gs` | `run_supply_correction_tests.js` | Effective FIFO overlay/integration |
+| `57_DI3_SupplyCorrectionExecutionCoreTests.gs` | `run_supply_correction_tests.js` | Correction execution core/staged persistence |
+| `60_DI3_SupplyCorrectionPackVariantTests.gs` | `run_supply_correction_tests.js` | PackVariant projection reconciliation |
 
 The QA files are currently flat. Candidate future folders should follow the test concern (core, catalog-supply, stock-fifo, orders-returns, UX, safety-recovery, finance-schema, trigger-lifecycle, supply-correction). Do not move them until every Node runner has deterministic recursive or explicit-manifest discovery and proves each test loads exactly once.
 
