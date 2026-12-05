@@ -169,6 +169,11 @@ function di3DocumentProperties_() {
   return properties;
 }
 
+/** Public cross-module facade for document-scoped script properties. */
+function di3DocumentProperties() {
+  return di3DocumentProperties_();
+}
+
 /** Public cross-module facade for the synchronous ScriptLock lifecycle. */
 function di3WithLock(callback) {
   return di3WithLock_(callback);
