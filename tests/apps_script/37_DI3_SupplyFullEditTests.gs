@@ -370,7 +370,7 @@ function di3RunSupplyFullEditUnitTests() {
     var source = di3ApplySupplyDocumentEditOperation_.toString();
     equal(source.indexOf("di3ReadRowsByColumnValues(\"V3_SupplyItems\", 0, lookupIds)") !== -1, true);
     equal(/di3FindRowByFirstColumn_\s*\(\s*[\"']V3_SupplyItems/.test(source), false);
-    equal(source.indexOf("di3BuildSupplyFullEditItemProjectionPlan_") < source.indexOf("di3ApplyContiguousRowUpdates_(\"V3_Supplies\""), true);
+    equal(source.indexOf("di3BuildSupplyFullEditItemProjectionPlan_") < source.indexOf("di3ApplyContiguousRowUpdates(\"V3_Supplies\""), true);
   });
 
   test("full edit validation and materialization share one form/catalogue snapshot", function () {
