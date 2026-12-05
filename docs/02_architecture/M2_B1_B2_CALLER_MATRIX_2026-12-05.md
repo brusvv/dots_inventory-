@@ -135,3 +135,31 @@ Top private-helper target calls across the full production graph are: `di3GetSpr
 This confirms that B1/B2 are the first infrastructure seams, but not the only API debt. Date, money, identity, supply policy and FIFO primitives are also consumed cross-file as private implementation details. M2 should prioritize high fan-out shared primitives before broad domain folder moves.
 
 The AST report now includes `crossModulePrivateCalls` and `crossModulePrivateCallSummary`, with caller function, target helper, file paths and source line. The check is report-only for now; no baseline violation is silently allowlisted or treated as a new CI failure.
+
+
+## Fresh AST reconciliation and facade migration — 2026-12-05
+
+**Verified source/test HEAD:** `c3b6ee84d4ef31fe17c6731f2e8db62a0a08d801` (Quality Gates PASS).
+
+The current AST artifact now confirms the first three public API migrations:
+
+- DateCore: all 72 cross-module calls to `di3ToDate_`/`di3ToMillis_` were replaced.
+- RuntimeServices UUID: all 36 cross-module calls to `di3MakeUuid_` were replaced by `di3MakeUuid()`; the wrapper delegates to the original implementation and Core Foundation tests verify this seam.
+- Spreadsheet access: all 148 cross-module calls to `di3GetSpreadsheet_` were replaced by `di3GetSpreadsheet()`. The existing public facade was moved from SchemaRegistry to RuntimeServices, its owner module. The old helper remains the implementation and test monkey-patch seam.
+
+No cross-module private calls remain to those four helpers. Current AST totals: **1,498** cross-module private call edges, **200** private helper targets, **44** caller modules and **275** file pairs, compared with the pre-DateCore baseline of 1,754 / 204 / 47 / 303. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+### Updated B1/B2 exact call-site counts
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 403 | 22 | 34 |
+| RuntimeServices | 232 | 8 | 30 |
+
+SchemaRegistry's highest fan-out helpers remain `di3ReadTableValues_` (87), `di3ReadRowsByColumnValues_` (70), `di3AppendTableRows_` (49), `di3ReadRowsByColumnValue_` (41), `di3GetAppMetaValue_` (24) and `di3EnsureCoreFoundationSchemas_` (20).
+
+RuntimeServices' remaining private call targets are `di3GetSheetOrThrow_` (86), `di3WithLock_` (38), `di3CompactSheet_` (28), `di3EnsureSheetCapacity_` (21), `di3SetFrozenRowsSafely_` (20), `di3PrepareNewSheet_` (16), `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11). The former `di3MakeUuid_` and `di3GetSpreadsheet_` cross-module call edges are zero.
+
+All three workflow families were validated for the latest source changes: Quality Gates PASS on `c3b6ee84d4ef31fe17c6731f2e8db62a0a08d801`; Package Build PASS on the same HEAD; Release Pipeline PASS on the immediately preceding source HEAD before the runner-only fix. The runner fix added RuntimeServices to the explicit Trigger Lifecycle test runner, resolving the only regression found in the first run.
+
+**Next contract candidate:** `di3GetSheetOrThrow_(sheetName)` has 86 cross-module calls. Before changing it, review all callers and tests; preserve its current missing-sheet error contract and keep the private implementation as the compatibility seam. Do not combine it with the higher-risk lock contract `di3WithLock_`.
