@@ -179,7 +179,7 @@ function di3GetFinanceDashboardData(filters) {
   });
   var recognizedOrderIds = recognizedOrders.map(function (row) { return String(row[orderCol.order_id] || ""); }).filter(Boolean);
   var itemMatches = recognizedOrderIds.length
-    ? di3ReadRowsByColumnValues_("V3_OrderItems", itemCol.order_id, recognizedOrderIds)
+    ? di3ReadRowsByColumnValues("V3_OrderItems", itemCol.order_id, recognizedOrderIds)
     : [];
   var itemsByOrder = Object.create(null);
   itemMatches.forEach(function (match) {
@@ -193,7 +193,7 @@ function di3GetFinanceDashboardData(filters) {
   });
   var recognizedItemIds = itemMatches.map(function (match) { return String(match.values[itemCol.order_item_id] || ""); }).filter(Boolean);
   var snapshotMatches = recognizedItemIds.length
-    ? di3ReadRowsByColumnValues_("OrderCostSnapshots", snapshotCol.order_item_id, recognizedItemIds)
+    ? di3ReadRowsByColumnValues("OrderCostSnapshots", snapshotCol.order_item_id, recognizedItemIds)
     : [];
   var latestSnapshots = di3FinanceResolveLatestOrderCosts_(snapshotMatches.map(function (match) { return match.values; }));
   var sales = {
@@ -291,7 +291,7 @@ function di3GetFinanceDashboardData(filters) {
     return String(row[supplyCol.status]) === DI3_SUPPLY_STATUS.RECEIVED && di3FinanceIsInRange_(row[supplyCol.received_at], start, end);
   });
   var supplyIds = deliveredSupplies.map(function (row) { return String(row[supplyCol.supply_id] || ""); }).filter(Boolean);
-  var supplyItemMatches = supplyIds.length ? di3ReadRowsByColumnValues_("V3_SupplyItems", supplyItemCol.supply_id, supplyIds) : [];
+  var supplyItemMatches = supplyIds.length ? di3ReadRowsByColumnValues("V3_SupplyItems", supplyItemCol.supply_id, supplyIds) : [];
   var supplyItemsById = Object.create(null);
   supplyItemMatches.forEach(function (match) {
     var row = match.values;
