@@ -641,3 +641,8 @@ The analyzer report stores every direct call edge, caller function, target funct
 - Prioritize by call count and fan-out: RuntimeServices/SchemaRegistry, MoneyMathCore/DateCore, SupplyDomain, SupplyRepository and FIFO correction overlay.
 
 M1 remains PARTIAL. The analyzer now gives an exact measurable baseline, but the 1,754 call sites still need owner-by-owner classification and migration.
+
+
+### Latest AST schema-v3 verification
+
+The AST analyzer's report schema was versioned to `v3` to include the complete cross-module private-helper edge list and hotspot summaries. Quality Gates run **#47525405140** on commit `5f37b0817c00bcb5655c51426625f9f27aebea67` and Package Build run **#47525405106** both passed. The v3 report reproduces the same baseline: **1,754** private-helper edges, 204 target functions, 47 caller modules and 303 file pairs; production SCC count remains zero. The full `crossModulePrivateCalls` array is now present in the uploaded AST JSON artifact.
