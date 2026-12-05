@@ -370,7 +370,7 @@ function di3AuditSupplyCorrectionSource(supplyId) {
       throw new Error("Номер поставки в V3_Supplies не совпадает с исходным receipt payload.");
     }
     var movementIds = (payload.lines || []).map(function (line) { return String(line && line.movement_id || ""); }).filter(Boolean);
-    var ledgerMatches = di3ReadRowsByColumnValue_("StockLedger", 5, id).filter(function (match) {
+    var ledgerMatches = di3ReadRowsByColumnValue("StockLedger", 5, id).filter(function (match) {
       return String(match.values[1]) === operationId;
     });
     var detailMatches = movementIds.length ? di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds) : [];
