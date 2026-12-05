@@ -141,7 +141,7 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
 
 /** Build a read-only confirmation snapshot while holding the lock only briefly. */
 function di3BuildHistoricalSupplyCommitPreflight_() {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureStockCoreSchemas_();
     var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
     var mode = String(sheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "");
@@ -387,14 +387,14 @@ function di3CommitHistoricalSupplyEntry() {
   // and the exact request fingerprint are checked again after the user confirms.
   var preflight = di3BuildHistoricalSupplyCommitPreflight_();
   if (preflight.action === "ALREADY_RECEIVED") {
-    return di3WithLock_(function () { return di3CommitHistoricalSupplyEntryLocked_(preflight); });
+    return di3WithLock(function () { return di3CommitHistoricalSupplyEntryLocked_(preflight); });
   }
   var ui = SpreadsheetApp.getUi();
   var confirmation = ui.alert(preflight.confirmation_title, preflight.confirmation_message, ui.ButtonSet.YES_NO);
   if (confirmation !== ui.Button.YES) {
     return { status: "CANCELLED_BY_USER", supply_number: preflight.supply_number || "" };
   }
-  return di3WithLock_(function () { return di3CommitHistoricalSupplyEntryLocked_(preflight); });
+  return di3WithLock(function () { return di3CommitHistoricalSupplyEntryLocked_(preflight); });
 }
 
 function di3DiagnoseHistoricalSupplyMode() {
