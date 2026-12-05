@@ -5,7 +5,7 @@ const vm = require("vm");
 const root = path.resolve(__dirname, "..");
 const context = vm.createContext({ console, Date, JSON, Math, Number, String, Object, Array, RegExp, Error, isNaN, parseInt, parseFloat });
 for (const file of [
-  "src/apps_script/00_DI3_DateCore.gs",
+  "src/apps_script/core/dates/00_DI3_DateCore.gs",
   "src/apps_script/00_DI3_SchemaDefinitions.gs",
   "src/apps_script/00_DI3_RuntimeServices.gs",
   "src/apps_script/00_DI3_SchemaRegistry.gs",

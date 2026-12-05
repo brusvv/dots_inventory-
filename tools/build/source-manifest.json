@@ -14,7 +14,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/00_DI3_DateCore.gs",
+      "path": "src/apps_script/core/dates/00_DI3_DateCore.gs",
       "role": "application"
     },
     {
