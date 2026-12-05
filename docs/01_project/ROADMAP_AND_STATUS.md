@@ -13,6 +13,7 @@
 - The previous source index listed 18 QA modules. The actual current tree contains 19, including `42_DI3_TriggerLifecycleTests.gs`; the source index and current checklist are being reconciled.
 - The target folder layout remains proposed in `APPS_SCRIPT_MODULE_MAP.md`. Do not bulk-move mixed-responsibility files or treat folder placement as proof of architectural separation.
 - M1 first-pass inventory is now documented for all 67 production modules, 19 QA modules and 13 runtime probes, including proposed target paths and mixed-responsibility splits. M1 remains PARTIAL pending exact-current-HEAD dependency/API/callback/RPC/operation-handler/global-write mapping and function-to-test traceability. No source modules have been moved. [M1 inventory](../02_architecture/M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md).
+- The three non-recursive full-tree test runners now use a shared deterministic recursive loader; duplicate basenames and invalid roots fail closed. New loader tests pass 3/3 and Apps Script Quality Gates #47523132864 is green. Ten explicit-path runners still need path updates as files move.
 - Next execution step: finish the exact-current-HEAD static dependency and API audit, then review target path assignments before any source move.
 
 Plan and acceptance sequence: [Modularization completion and documentation reconciliation plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
