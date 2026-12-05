@@ -3,6 +3,14 @@
 Date: 2026-11-30  
 Status: proposed target architecture; file assignments remain provisional and have been refined by the A0.0–A0.7 static audits. The Supply Correction table in section 6 is a historical compare-preview reference, not a current production source inventory. See [A0.7 layer boundary and cycle-break plan](../a0-audits/A0_7_LAYER_BOUNDARY_AND_CYCLE_BREAK_PLAN.md) for observed mixed responsibilities and confirmed cycles.
 
+
+
+## Current implementation status — 2026-12-05
+
+This document remains a **target architecture and migration map**, not a description of the current physical tree. The current feature branch has 67 production modules: 56 are directly under `src/apps_script/` and 11 are under `src/apps_script/github_updater/`. The 19 QA modules remain flat under `tests/apps_script/`; runtime probes are separately grouped under `runtime/probes/`. Therefore the layered folders shown below are mostly proposed and have not yet been created.
+
+Source-level extraction has already produced smaller modules and an AST snapshot with zero production dependency SCCs, but that does not mean every file has one responsibility or that the folder migration is complete. Continue with the function-level inventory and bounded migration gates in [Modularization completion plan](../../../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md). Do not move mixed-responsibility files unchanged merely to match the proposed tree.
+
 ## 1. Architectural goal
 
 Move from a flat set of Apps Script files to a layered, modular source tree with explicit responsibility and dependency direction. The refactor must separate business rules from spreadsheet I/O, UI, platform adapters, tests, and operational probes.
