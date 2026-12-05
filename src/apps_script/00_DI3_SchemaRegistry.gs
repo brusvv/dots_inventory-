@@ -607,7 +607,7 @@ function di3BuildEffectiveDateTime_(dateValue, timeValue, label) {
   if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) {
     throw new Error(label + ": обязательное время должно быть в формате HH:mm (24 часа).");
   }
-  var timezone = di3GetConfiguredTimeZone_();
+  var timezone = di3GetConfiguredTimeZone();
   var dateText = Utilities.formatDate(dateValue, timezone, "yyyy-MM-dd");
   var canonicalText = dateText + " " + time;
   var parsed = Utilities.parseDate(canonicalText, timezone, "yyyy-MM-dd HH:mm");
