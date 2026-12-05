@@ -73,7 +73,7 @@ function di3EnsureProductPublicCodes_() {
     byProduct[productId] = true;
     usedCodes[code] = true;
   });
-    di3AppendTableRows_("ProductPublicCodes", rows);
+    di3AppendTableRows("ProductPublicCodes", rows);
     return { added: rows.length };
   });
 }
@@ -147,7 +147,7 @@ function di3CreateProduct(command) {
       di3NormalizeText_(command.material), di3NormalizeText_(command.thickness),
       di3NormalizeText_(command.foam), salePrice, true, now, now, now
     ];
-    di3AppendTableRows_("Products", [row]);
+    di3AppendTableRows("Products", [row]);
     di3EnsureProductPublicCodes_();
     var variant = null;
     if (normalizedUnitsPerPack !== "" && normalizedUnitsPerPack != null) {
@@ -888,9 +888,9 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
     throw preflightError;
   }
 
-  if (!existingMovement) di3AppendTableRows_("StockLedger", [ledgerRow]);
-  if (!detailsRecord) di3AppendTableRows_("StockMovementDetails", [detailRow]);
-  if (storedPayload.direction === "IN" && !lotRecord) di3AppendTableRows_("StockLots", [lotRow]);
+  if (!existingMovement) di3AppendTableRows("StockLedger", [ledgerRow]);
+  if (!detailsRecord) di3AppendTableRows("StockMovementDetails", [detailRow]);
+  if (storedPayload.direction === "IN" && !lotRecord) di3AppendTableRows("StockLots", [lotRow]);
 
   var fifoResult = di3RebuildFifoAllocations_("MANUAL_STOCK_MOVEMENT", [storedPayload.product_id], { operation_id: String(operationRecord.values[0] || "") });
   var cost = storedPayload.direction === "OUT"
