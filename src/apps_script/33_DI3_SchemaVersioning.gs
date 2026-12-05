@@ -73,7 +73,7 @@ function di3GetSchemaVersion_() {
 }
 
 function di3GetSchemaMigrationRows_() {
-  return di3ReadTableValues_("SchemaMigrations").map(function (values, index) {
+  return di3ReadTableValues("SchemaMigrations").map(function (values, index) {
     return {
       row_number: index + 2,
       migration_id: String(values[0] || ""),
