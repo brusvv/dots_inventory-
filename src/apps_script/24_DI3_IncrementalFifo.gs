@@ -457,7 +457,7 @@ function di3ResolveQuarantinedFifoReplay(replayId, confirmation, reason) {
     throw new Error("Опиши ручную сверку не менее чем в 30 символах.");
   }
 
-  var result = di3WithLock_(function () {
+  var result = di3WithLock(function () {
     var latest = di3GetLatestFifoReplayEvent_(id);
     if (!latest || String(latest.values[3]) !== "QUARANTINED") {
       throw new Error("Разрешить можно только replay с последним событием QUARANTINED.");
