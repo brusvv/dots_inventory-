@@ -69,7 +69,7 @@ function di3BuildSupplyCorrectionPreviewRuntimeSnapshot_() {
 }
 
 function di3RunSupplyCorrectionPreviewRuntimeProbe(supplyId, correctionSpec) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var before = di3BuildSupplyCorrectionPreviewRuntimeSnapshot_();
     var beforeFingerprint = di3BuildManualOperationPayloadHash_(before);
     var preview;
