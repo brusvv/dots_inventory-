@@ -55,6 +55,7 @@ The builder fails closed if any integrity check fails or the configured byte bud
 - The builder recursively discovers nested production `.gs` files and compares the exact discovered application set with the manifest. It rejects syntax errors, duplicate top-level global names, source-set drift, missing files, test/probe inclusion, path traversal and initializer cycles/order violations.
 - Three full-tree Node test runners now use `tools/test_support/gs_file_loader.js` for deterministic recursive source/test discovery; its fixture tests pass 3/3 in Quality Gates #47523132864. Ten focused runners use explicit file lists and must be updated as individual modules move.
 - The builder does not yet enforce strict function dependency layering or automatically reorder function dependencies. Keep `legacy-explicit` order until source decomposition and a separate order audit justify a change.
+- AST report schema v3 (Quality Gates #47525405140) records **1,754** cross-module private-helper call edges across 204 targets, 47 caller modules and 303 file pairs. This is report-only legacy debt; each bounded extraction must reduce the count and introduce no new violations.
 - The D-09 updater lifecycle fixture is under `runtime/probes/installer-fixtures/` and is packaged separately from general runtime probes.
 
 This is a candidate build artifact, not a production deployment or approval to replace a live Apps Script project. Validate Apps Script import, initialization behavior and runtime acceptance on a disposable project first.
