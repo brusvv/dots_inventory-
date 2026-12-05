@@ -328,3 +328,21 @@ The AST analyzer was extended to emit all production cross-module private-helper
 - Private-helper baseline remains **1,754 edges / 204 targets / 47 caller modules / 303 file pairs**.
 - Production dependency SCCs remain **0**; no production source module changed.
 - The complete private-call array and hotspot summaries are included in the uploaded AST JSON artifact. The check remains report-only while the existing debt is remediated in bounded slices.
+
+
+## 12. Live checkpoint after M2 caller matrix and DateCore slice proposal — 2026-12-05
+
+Verified immediately before this update:
+
+- Feature branch: `2c8bad12395c7df4558458ccab7faf891744915a`.
+- `dev`: `0baab5d0dfb85b03922daf5af970197bba50c5b3` (unchanged).
+- `main`: `8fb6458d01c6128fe4a3e519cf4a4bf557c32f8b`; tree hash remains identical to pre-correction `main`.
+- Feature-to-dev compare: **674 ahead / 38 behind**, 205 changed paths, merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
+
+Current feature tree: 67 production modules (56 at source root, 11 under `github_updater/`), 19 QA modules and 13 runtime probes. No source, QA or runtime-probe `.gs` files have been moved.
+
+Quality Gates #47525405140 and Package Build #47525405106 passed on tooling commit `5f37b0817c00bcb5655c51426625f9f27aebea67`. AST report schema v3 records 1,754 cross-module private-helper call edges across 204 helper functions, 47 caller modules and 303 file pairs; production SCC count remains zero.
+
+M1 remains PARTIAL. M2 has six boundary proposals, a first-pass SchemaRegistry/RuntimeServices caller matrix and a proposed DateCore API slice that would remove 72 cross-module private calls. The candidate public facade names `di3ToDate` and `di3ToMillis` are proposals only; no production implementation or folder move has been performed.
+
+Next: review the DateCore facade contract and affected caller list, then implement only after the public API/compatibility contract is agreed. Runtime acceptance, RC9 business acceptance and final dev integration remain open.
