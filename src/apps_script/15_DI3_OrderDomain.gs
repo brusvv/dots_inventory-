@@ -179,7 +179,7 @@ function di3UpgradeOrderSettlementSchema_() {
   if (!tailBlank && !tailCurrent) {
     throw new Error("Нельзя обновить V3_Orders: новые поля расчётов заняты неизвестными заголовками.");
   }
-  if (tailBlank && di3PreflightHasBodyValues_(sheet, appendStart + 1, targetWidth - appendStart)) {
+  if (tailBlank && di3PreflightHasBodyValues(sheet, appendStart + 1, targetWidth - appendStart)) {
     throw new Error("Нельзя обновить V3_Orders: новые колонки содержат данные при пустых заголовках. Миграция остановлена без перезаписи.");
   }
   if (tailBlank) sheet.getRange(1, appendStart + 1, 1, expectedTail.length).setValues([expectedTail]);
