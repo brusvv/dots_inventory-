@@ -218,7 +218,7 @@ function di3ReadSupplyCorrectionOperationRows_(relationRows) {
   });
   var keys = Object.keys(ids);
   return keys.length
-    ? di3ReadRowsByColumnValues_("Operations", operationIdIndex, keys).map(function (match) { return match.values; })
+    ? di3ReadRowsByColumnValues("Operations", operationIdIndex, keys).map(function (match) { return match.values; })
     : [];
 }
 
@@ -245,7 +245,7 @@ function di3ReadSupplyCorrectionReturnLotRevaluations_(operationRows, includeOpe
       new Set(operationIds).size !== operationIds.length) {
     throw new Error("Supply correction return valuation: empty or duplicate operation_id.");
   }
-  var payloadMatches = di3ReadRowsByColumnValues_("OperationPayloads", 0, operationIds);
+  var payloadMatches = di3ReadRowsByColumnValues("OperationPayloads", 0, operationIds);
   var payloadsByOperation = Object.create(null);
   payloadMatches.forEach(function (match) {
     var row = match && match.values;
