@@ -28,6 +28,11 @@ function di3GetSheetOrThrow_(sheetName) {
   return sheet;
 }
 
+/** Public cross-module facade for resolving an existing system sheet. */
+function di3GetSheetOrThrow(sheetName) {
+  return di3GetSheetOrThrow_(sheetName);
+}
+
 function di3EnsureSheetCapacity_(sheet, requiredRows, requiredColumns) {
   requiredRows = Math.max(1, Number(requiredRows) || 1);
   requiredColumns = Math.max(1, Number(requiredColumns) || 1);
