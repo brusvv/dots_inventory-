@@ -431,3 +431,22 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next candidates: header normalization (10), form-request token helpers (9), single-row reads (8) and column-value lookup (8).
+
+
+
+## S3j AST update — header normalization API (2026-12-05)
+
+**Verified source/test HEAD:** `c2ece104662aca92a60391b339425999074827ab`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 10 cross-module calls to `di3NormalizeHeader_` were replaced across three production callers. The public `di3NormalizeHeader(value)` facade preserves nullish-to-empty, trim and whitespace-collapse behavior. Core Foundation tests cover delegation.
+
+Fresh AST totals: **909** calls / **181** targets / **44** caller modules / **226** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 46 | 11 | 15 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next candidates: form-request token lifecycle helpers and single-row repository reads.
