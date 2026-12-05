@@ -1020,7 +1020,7 @@ function analyzeSources(inputs, runnerInputs = []) {
 
   const runnerAnalysis = analyzeRunnerSources(runnerInputs);
   return {
-    format: "dots-inventory-apps-script-ast-audit/v2",
+    format: "dots-inventory-apps-script-ast-audit/v3",
     parser: "TypeScript compiler API",
     files: files.map(file => ({ path: file.path, bytes: file.bytes, topLevelSymbols: file.symbols.length, symbols: file.symbols.map(({ node, ...item }) => item) })),
     totals: {
