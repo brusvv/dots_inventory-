@@ -89,6 +89,8 @@ This section supersedes the older feature-branch numbering note above when worki
 
 ### Production source
 
+**Physical folder status at 2026-12-05:** 67 production modules are present. 56 remain directly under `src/apps_script/`; the 11 GitHub Updater modules are grouped under `src/apps_script/github_updater/`. No other production subfolders have been created yet. The manifest is the authoritative ordered inventory; the proposed layered folder tree in the architecture research map is not yet implemented.
+
 The production manifest contains **67 application modules** under `src/apps_script/`. The exact ordered inventory is `tools/build/source-manifest.json`. The production source root must not contain QA test modules.
 
 The `06_DI3_FifoReplayCore.gs` module holds deterministic FIFO replay and fingerprint primitives. `06_DI3_FifoReplayHooks.gs` provides a neutral post-replay projection hook registry: the FIFO engine no longer imports OrderWorkflow to refresh order snapshots. OrderWorkflow registers the order-snapshot projection callback.
@@ -122,7 +124,7 @@ The GitHub Updater shared API/transport module is `43_DI3_GitHubApiClient.gs`. B
 
 For the test lineage and integration decision, see [Dev test coverage carried into the modular architecture branch](../06_history/audits/DEV_TEST_COVERAGE_RECONCILIATION_2026-12-05.md).
 
-All **18 Apps Script test modules** have been moved to tests/apps_script/:
+All **19 Apps Script test modules** have been moved to tests/apps_script/:
 
 | Test module | Coverage |
 |---|---|
@@ -138,6 +140,7 @@ All **18 Apps Script test modules** have been moved to tests/apps_script/:
 | 40_DI3_CatalogOrderUxTests.gs | Catalog / Order UX |
 | 41_DI3_SystemSafetyUxTests.gs | System safety and operation guards |
 | 42_DI3_FinanceSchemaTests.gs | Finance schema mapping |
+| 42_DI3_TriggerLifecycleTests.gs | Managed trigger lifecycle |
 | 49_DI3_SupplyCorrectionTests.gs | Supply Correction source audit |
 | 51_DI3_SupplyCorrectionRelationTests.gs | Supply Correction relation journal |
 | 53_DI3_SupplyCorrectionFifoPreviewTests.gs | Candidate FIFO preview |
@@ -159,6 +162,6 @@ The Supply Correction read-only probe remains runtime/probes/61_DI3_SupplyCorrec
 - tools/check_syntax.sh checks production source, tests/apps_script/, runtime/probes/ and staging.
 - Full-tree Node runners load production source and QA test source as separate directories, then sort by basename to preserve the previous deterministic load order.
 - Explicit suite runners reference their test module from tests/apps_script/.
-- The installation ZIP stores the 18 test modules under QA_Tools/Apps_Script_Tests/; only the one-file candidate bundle goes under Apps_Script/.
+- The installation ZIP stores the 19 test modules under QA_Tools/Apps_Script_Tests/; only the one-file candidate bundle goes under Apps_Script/.
 
 This is a source-tree separation and CI packaging change. It does not constitute live Apps Script runtime acceptance.
