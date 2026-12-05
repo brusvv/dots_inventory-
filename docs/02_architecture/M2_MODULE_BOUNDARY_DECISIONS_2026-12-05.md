@@ -386,3 +386,13 @@ AST after migration: 1,289 private cross-module call edges / 194 targets / 44 ca
 Actor identity capture remains owned by RuntimeServices. Cross-module consumers use `di3GetActorEmail()`, which delegates to the unchanged `di3GetActorEmail_()` implementation. The contract is intentionally narrow: active-user email only, no effective-user fallback, and an empty string when identity cannot be established. Private-helper monkey-patches remain available for focused tests.
 
 All 12 cross-module calls across nine production callers were migrated. AST after migration: 1,277 private cross-module call edges / 193 targets / 44 callers / 248 file pairs. RuntimeServices now has only 11 calls to `di3DocumentProperties_`; keep that separate platform adapter as the next candidate.
+
+
+
+## S2g boundary decision — DocumentProperties and B2 closure (2026-12-05)
+
+**Verified source/test HEAD:** `c43acc46397cc1f7c009a79cf448d33b01041f32`. All three CI workflow families PASS.
+
+DocumentProperties remains owned by RuntimeServices. Cross-module consumers use `di3DocumentProperties()`, which delegates to the existing `di3DocumentProperties_()` implementation without changing its availability guard or error message. All 11 cross-module calls across three callers were migrated and Core Foundation tests cover delegation.
+
+AST after migration: 1,266 private cross-module call edges / 192 targets / 44 callers / 245 file pairs. RuntimeServices has zero cross-module private calls, closing B2 at source/CI level. SchemaRegistry remains at 403 calls / 22 helpers / 34 callers and is the next boundary to address.
