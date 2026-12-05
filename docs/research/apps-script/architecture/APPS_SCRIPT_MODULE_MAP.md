@@ -368,3 +368,9 @@ SchemaRegistry now exposes `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMig
 ## SchemaRegistry first-column lookup API checkpoint — 2026-12-05
 
 SchemaRegistry now exposes `di3FindRowByFirstColumn(sheetName, key)` for cross-module first-column lookups. Fifteen calls across six production modules were migrated; the private implementation and physical row-number result remain unchanged. Private test monkey-patches remain intact, and C04/SC-01 now use the public API. Latest AST (HEAD `807d02ef390b65e45e9d0e44356d159fde6c0373`) reports 945 cross-module private calls / 184 targets / 44 callers / 231 pairs. SchemaRegistry has 82 remaining calls; RuntimeServices remains at zero.
+
+
+
+## SchemaRegistry contiguous row-update API checkpoint — 2026-12-05
+
+SchemaRegistry now exposes `di3ApplyContiguousRowUpdates(sheetName, updates)` for cross-module mutations. Thirteen calls across eight production modules were migrated; schema-width validation, sorting, contiguous batching, Products code formatting and return-count behavior remain in the private implementation. Latest AST (HEAD `8131f50390085062d36003e8c8b215455f6a3186`) reports 932 cross-module private calls / 183 targets / 44 callers / 228 pairs. SchemaRegistry has 69 remaining calls; RuntimeServices remains at zero.
