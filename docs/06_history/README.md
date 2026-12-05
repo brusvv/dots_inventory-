@@ -25,6 +25,8 @@ This section preserves dated implementation notes, historical context snapshots,
 
 ## Historical audits — `audits/`
 
+- [DEV_TEST_COVERAGE_RECONCILIATION_2026-12-05.md](audits/DEV_TEST_COVERAGE_RECONCILIATION_2026-12-05.md) — records which dev regression families are retained in the modular branch, the six added Supply Correction suites, QA/production/runtime separation and the test integration plan.
+
 - [MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md](audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md) — exact-head branch comparison, integration conflicts, CI evidence, confirmed release-manifest blocker, runtime gates and continuation procedure.
 
 - [BRANCH_TOPOLOGY_AUDIT_2026-11-30.md](audits/BRANCH_TOPOLOGY_AUDIT_2026-11-30.md) — branch comparison snapshot, PR lineage, CI trigger corrections and safe cleanup/migration recommendations.
