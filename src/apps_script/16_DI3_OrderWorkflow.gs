@@ -99,7 +99,7 @@ function di3UpdateOrderItemsDispatchLinks_(payload) {
     updates.push({ row_number: match.row_number, values: values });
   });
   if (Object.keys(matchedItems).length !== payload.lines.length) throw new Error("Не удалось сопоставить все позиции заказа со списаниями.");
-  if (updates.length) di3ApplyContiguousRowUpdates_("V3_OrderItems", updates);
+  if (updates.length) di3ApplyContiguousRowUpdates("V3_OrderItems", updates);
 }
 
 function di3WriteOrderStatus_(order, newStatus, effectiveAt, operationId, note) {
@@ -852,7 +852,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
       return { values: row };
     }), "OrderCostSnapshots");
   }
-  di3ApplyContiguousRowUpdates_("V3_OrderItems", itemUpdates);
+  di3ApplyContiguousRowUpdates("V3_OrderItems", itemUpdates);
   di3AssertOrderProjectionRowsPersisted_("V3_OrderItems", 0, itemUpdates, "V3_OrderItems FIFO cost projection");
 
   var orderKeys = Object.keys(costsByOrder);
@@ -881,7 +881,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
       orderUpdates.push({ row_number: match.row_number, values: values });
     }
   });
-  di3ApplyContiguousRowUpdates_("V3_Orders", orderUpdates);
+  di3ApplyContiguousRowUpdates("V3_Orders", orderUpdates);
   di3AssertOrderProjectionRowsPersisted_("V3_Orders", 0, orderUpdates, "V3_Orders FIFO financial projection");
   return { orders: orderUpdates.length, items: itemUpdates.length, snapshots: snapshotsToAppend.length };
 }
