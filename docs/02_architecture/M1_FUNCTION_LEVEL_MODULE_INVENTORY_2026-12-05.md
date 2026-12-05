@@ -376,7 +376,8 @@ The exact-source AST dependency graph and current test-runner loading strategies
 - [x] Inventory 19 QA modules and 13 runtime probes separately.
 - [x] Obtain AST evidence applicable to the exact current production source contents: 0 parse errors, 0 duplicate globals, 0 production SCCs.
 - [x] Inventory 13 test runners and identify recursive vs explicit path loading.
-- [ ] Manually classify the 11 unresolved direct-call names, 32 dynamic dispatch sites, 79 global-object member-call sites and global writes/mutations.
+- [x] Manually classify all 11 unresolved direct-call names as built-ins or local function values; identify the four global binding writes and two global-object mutations.
+- [ ] Complete site-by-site ownership classification of 32 dynamic dispatch sites and 79 global-object member calls.
 - [ ] Review all 90 callback references, seven operation handlers and two HtmlService RPCs against public API ownership and entrypoint inventory (the AST confirms resolution, not architectural ownership).
 - [ ] Produce the production-only function-to-function/module-to-module API ownership matrix and identify cross-file calls to underscore helpers.
 - [ ] Map each function to the actual runner/suite and acceptance evidence, not only by test filename.
