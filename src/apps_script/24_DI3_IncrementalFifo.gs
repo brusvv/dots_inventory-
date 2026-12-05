@@ -1674,11 +1674,11 @@ function di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candid
 function di3SetFifoLedgerSequenceCursor_(sequence) {
   sequence = Number(sequence);
   if (!Number.isSafeInteger(sequence) || sequence < 0) throw new Error("Некорректный fifo_ledger_sequence_cursor.");
-  di3SetAppMetaValue_("fifo_ledger_sequence_cursor", sequence);
+  di3SetAppMetaValue("fifo_ledger_sequence_cursor", sequence);
   // The cursor controls which immutable ledger events the next incremental
   // replay will read. Advancing it is therefore a commit boundary, not a
   // best-effort cache write.
-  var verified = di3GetAppMetaValue_("fifo_ledger_sequence_cursor");
+  var verified = di3GetAppMetaValue("fifo_ledger_sequence_cursor");
   if (verified === "" || verified === null || verified === undefined ||
       !Number.isSafeInteger(Number(verified)) || Number(verified) !== sequence) {
     throw di3FifoReplayIntegrityError_("Не удалось подтвердить сохранение fifo_ledger_sequence_cursor: ожидалось " +
@@ -1796,9 +1796,9 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
     if (pendingOperationRun.scope_type === "FULL") isFullReplay = true;
     else if (isFullReplay) throw new Error("Нельзя запускать отдельный full rebuild поверх незавершённого operation-backed FIFO run.");
   }
-  var cursorRaw = di3GetAppMetaValue_("fifo_ledger_sequence_cursor");
+  var cursorRaw = di3GetAppMetaValue("fifo_ledger_sequence_cursor");
   var cursor = cursorRaw == null || cursorRaw === "" ? null : Number(cursorRaw);
-  var stateVersion = di3GetAppMetaValue_("fifo_state_version");
+  var stateVersion = di3GetAppMetaValue("fifo_state_version");
   if (!isFullReplay && (String(stateVersion) !== DI3_FIFO_STATE_VERSION ||
       !Number.isSafeInteger(cursor) || cursor < 0 || cursor > maxLedgerSequence)) isFullReplay = true;
 
@@ -1806,7 +1806,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
   // committed relation map invalidates the prior projection and forces a full
   // replay, including REMOVE-only products with no new ledger tail.
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_(operationId);
-  var storedCorrectionFingerprint = String(di3GetAppMetaValue_("fifo_supply_correction_fingerprint") || "");
+  var storedCorrectionFingerprint = String(di3GetAppMetaValue("fifo_supply_correction_fingerprint") || "");
   if (!isFullReplay && storedCorrectionFingerprint !== correctionMap.fingerprint) isFullReplay = true;
 
   var ledgerRows = null, detailRows = null, lotRows = null, allLotRows = null, newLedgerRows = [];
@@ -1966,7 +1966,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
     }
     if (fullReplayStateRows) di3UpsertFifoProductStateRows_(fullReplayStateRows);
     di3SetFifoLedgerSequenceCursor_(maxLedgerSequence);
-    di3SetAppMetaValue_("fifo_state_version", DI3_FIFO_STATE_VERSION);
+    di3SetAppMetaValue("fifo_state_version", DI3_FIFO_STATE_VERSION);
     di3CommitFifoReplayEventsForRun_(run.run_id);
     di3UpdateFifoRunStatus_(run.row_number, "COMMITTED", new Date(), "", created);
     // Store only after the projection and replay run are committed. If the
@@ -1975,7 +1975,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
       return String(relation.operation_id) === operationId;
     });
     if (!hasPendingCorrectionForRun) {
-      di3SetAppMetaValue_("fifo_supply_correction_fingerprint", correctionMap.fingerprint);
+      di3SetAppMetaValue("fifo_supply_correction_fingerprint", correctionMap.fingerprint);
     }
     return {
       run_id: run.run_id, run_sequence: run.run_sequence,
@@ -1992,8 +1992,8 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
 /** Ensures the incremental FIFO projection is bootstrapped. Full replay remains the verification baseline. */
 function di3EnsureIncrementalFifoReady_() {
   if (!di3GetSpreadsheet().getSheetByName("_AppMeta")) return { status: "SCHEMAS_NOT_READY" };
-  var version = di3GetAppMetaValue_("fifo_state_version");
-  var cursorRaw = di3GetAppMetaValue_("fifo_ledger_sequence_cursor");
+  var version = di3GetAppMetaValue("fifo_state_version");
+  var cursorRaw = di3GetAppMetaValue("fifo_ledger_sequence_cursor");
   var cursor = cursorRaw === "" || cursorRaw == null ? null : Number(cursorRaw);
   var sequenceIndex = di3ReadLedgerSequenceIndex_();
   var maxLedgerSequence = sequenceIndex.max_sequence;
@@ -2010,7 +2010,7 @@ function di3EnsureIncrementalFifoReady_() {
   var result = sequenceIndex.movement_count
     ? di3RebuildFifoAllocations_("FIFO_INCREMENTAL_BOOTSTRAP", null)
     : { mode: "EMPTY", allocations_created: 0, movements_replayed: 0 };
-  di3SetAppMetaValue_("fifo_state_version", DI3_FIFO_STATE_VERSION);
+  di3SetAppMetaValue("fifo_state_version", DI3_FIFO_STATE_VERSION);
   di3SetFifoLedgerSequenceCursor_(maxLedgerSequence);
   if (!sequenceIndex.movement_count) di3UpsertFifoProductStateRows_([]);
   return { status: "READY", bootstrap: result, max_ledger_sequence: maxLedgerSequence };
@@ -2298,8 +2298,8 @@ function di3GetFifoIntegrityDiagnostics_() {
     }
   });
 
-  var version = di3GetAppMetaValue_("fifo_state_version");
-  var cursorRaw = di3GetAppMetaValue_("fifo_ledger_sequence_cursor");
+  var version = di3GetAppMetaValue("fifo_state_version");
+  var cursorRaw = di3GetAppMetaValue("fifo_ledger_sequence_cursor");
   var cursor = cursorRaw === "" || cursorRaw == null ? null : Number(cursorRaw);
   if (String(version) !== DI3_FIFO_STATE_VERSION) warnings.push("FIFO state version требует bootstrap: " + String(version || "отсутствует") + ".");
   if (cursor == null || !Number.isSafeInteger(cursor) || cursor !== maxLedgerSequence) {
@@ -2327,10 +2327,10 @@ function di3GetFifoIntegrityDiagnostics_() {
       fifo_state_version: String(version || ""),
       fifo_ledger_sequence_cursor: cursor,
       max_ledger_sequence: maxLedgerSequence,
-      money_fifo_schema_version: String(di3GetAppMetaValue_("money_fifo_schema_version") || ""),
-      money_fifo_migration_status: String(di3GetAppMetaValue_("money_fifo_migration_status") || ""),
-      money_fifo_ready: String(di3GetAppMetaValue_("money_fifo_schema_version") || "") === DI3_MONEY_FIFO_SCHEMA_VERSION &&
-        String(di3GetAppMetaValue_("money_fifo_migration_status") || "") === "READY"
+      money_fifo_schema_version: String(di3GetAppMetaValue("money_fifo_schema_version") || ""),
+      money_fifo_migration_status: String(di3GetAppMetaValue("money_fifo_migration_status") || ""),
+      money_fifo_ready: String(di3GetAppMetaValue("money_fifo_schema_version") || "") === DI3_MONEY_FIFO_SCHEMA_VERSION &&
+        String(di3GetAppMetaValue("money_fifo_migration_status") || "") === "READY"
     }
   };
 }
