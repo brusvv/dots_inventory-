@@ -1,0 +1,225 @@
+# M2 — Module boundary decisions and migration contracts
+
+**Audit date:** 2026-12-05  
+**Working branch:** `feature/apps-script-modular-architecture`  
+**Design baseline HEAD:** `2d4361abbd5bcdd470cd0940b97a0712e88d1f3f`  
+**Source inventory:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)  
+**Target taxonomy:** [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md)
+
+> M2 is a boundary-design document. It does not authorize source moves, API renames, behavior changes or runtime operations. Exact public names and extraction order must be frozen only after the complete call-site matrix is reviewed.
+
+## 1. M2 goal
+
+Turn the provisional M1 target paths into reviewed module contracts. The goal is not to maximize file count; it is to make each module own one stable responsibility and communicate across layers through explicit public contracts.
+
+The current 67-module graph is acyclic, but it still has 359 production file-dependency edges and 1,936 cross-file call edges. Several high-volume callers invoke underscore-suffixed helpers from other files. Therefore the main M2 task is **API ownership and responsibility inversion**, not merely directory creation.
+
+## 2. Boundary rules to apply
+
+1. **One owner per rule.** A business invariant belongs in Domain; orchestration belongs in Application; persistence belongs in Infrastructure; user interaction belongs in Presentation; Apps Script/GitHub APIs belong in Platform.
+2. **Cross-file calls are public contracts.** A function ending in `_` is private to its owning module. Another module must not call it.
+3. **No hidden global service locator.** Shared state and mutable registries must be enumerated and limited. The only currently observed global binding writes are the lock-depth counter; the two mutable global registries are FIFO and Order Workspace projection hooks.
+4. **Do not break stable entrypoints.** Existing menu, trigger, HTML RPC and externally invoked Apps Script function names remain stable until a compatibility plan says otherwise.
+5. **No business logic in repositories or UI.** Repositories map/read/write; presentation collects input and renders; application orchestrates; domain calculates and validates.
+6. **Preserve deterministic load order.** Apps Script uses a shared global namespace. The explicit manifest and its two initializer dependencies remain authoritative.
+7. **Do not rewrite business history.** FIFO ledgers, committed operations, operation payloads, correction relations and source archives remain immutable/append-only as designed.
+
+## 3. Priority boundary seams
+
+### B1 — SchemaRegistry and spreadsheet repository
+
+**Observed problem**
+
+`00_DI3_SchemaRegistry.gs` is the largest shared dependency hub. The current AST top edges include:
+- IncrementalFifo → SchemaRegistry: 78 call sites;
+- SupplyCorrectionOperation → SchemaRegistry: 45;
+- OrderWorkflow → SchemaRegistry: 32;
+- StockCore → SchemaRegistry: 27;
+- OperationExecutor → SchemaRegistry: 26.
+
+Callers directly invoke private helpers such as `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3ReadRowsByColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_`, `di3FindRowByFirstColumn_`, `di3GetAppMetaValue_` and `di3SetAppMetaValue_`.
+
+**Target responsibility**
+
+- `infrastructure/schema/`: schema definitions, header mapping, schema metadata and version persistence.
+- `infrastructure/repositories/`: generic table/repository operations and domain-specific repository adapters.
+- `application/commands/migrations/`: schema migration orchestration and preflight.
+- `contracts/schemas/`: stable schema/table contracts where a shared contract is genuinely required.
+
+**Boundary decision**
+
+Create a narrow, documented repository facade for table reads, row lookup, append/update, and app metadata. Do not expose the entire SchemaRegistry implementation. Split schema-definition/metadata policy from Sheets I/O and migration orchestration. Keep table names and column contracts explicit.
+
+**Required proof**
+
+- Exact current call-site matrix for every SchemaRegistry function.
+- No external module calls to underscore-suffixed SchemaRegistry helpers after migration.
+- Existing schema/header, finance, supply, stock, order, FIFO, operation and backup tests pass.
+- Deterministic build and AST dependency graph remain valid.
+- No schema migration is executed during refactor.
+
+### B2 — RuntimeServices and Apps Script adapters
+
+**Observed problem**
+
+`00_DI3_RuntimeServices.gs` combines spreadsheet/sheet access, grid capacity, sheet preparation, document properties, locking and actor/session context. Top AST edges include OrderWorkspace (41), ProductCatalog (37), WarehouseViews (31), SupplyReceiving (30), SchemaRegistry (26) and SupplyDomain/SettingsRepository (24 each).
+
+Cross-module private helper usage includes `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_`, `di3DocumentProperties_` and `di3WithLock_`.
+
+**Target responsibility**
+
+- `platform/apps-script/`: SpreadsheetApp/ScriptApp/PropertiesService access and platform-specific sheet adapters.
+- `infrastructure/locking/`: ScriptLock implementation and lock-depth/reentrancy handling.
+- `infrastructure/google-sheets/`: generic sheet preparation and range/grid helpers.
+- `application/`: actor resolution policy only if it depends on business operation context; actual user/session adapter remains platform-side.
+
+**Boundary decision**
+
+Split platform service access from lock orchestration and spreadsheet structural helpers. Expose a minimal public adapter contract for spreadsheet/sheet access and lock execution. Avoid letting Presentation depend on private RuntimeServices functions.
+
+**Required proof**
+
+- Lock-depth counter is the only global binding write and remains balanced on success/error paths.
+- Lock contention tests and System Safety suite pass.
+- Sheet/grid helpers preserve frozen panes, filters, dimensions and data.
+- No live spreadsheet is touched; grid mutation probes remain disposable-only.
+
+### B3 — SupplyDomain, Receiving, Historical Supply and Full Edit
+
+**Observed problem**
+
+`11_DI3_SupplyDomain.gs` mixes status/date/financial rules, supply draft workflow, repository calls, form state and presentation helpers. It has 53 direct call sites from SupplyFullEdit, 35 from SupplyReceiving and 34 from HistoricalSupply.
+
+The callers use many private helpers across files, including status normalization/labels, financial plan, date parsing/validation, stage input, supply lookup/item mapping, form line resolution, form baseline and unsaved-change checks.
+
+**Target responsibility**
+
+- `domain/supplies/`: status model, lifecycle invariants, supply date policy, line identity and financial allocation rules.
+- `application/supplies/`: draft, receiving, cancellation, historical import and full-edit use cases.
+- `infrastructure/repositories/`: supply/pack-variant persistence and table mapping.
+- `presentation/supplies/`: forms, form mode, validation display, register, preview and event handlers.
+- `entrypoints/`: stable menu and trigger functions.
+
+**Boundary decision**
+
+Extract a pure supply policy contract first (status/date/financial-plan/line identity). Then split draft and lifecycle use cases from repository mapping and form UI. Full Edit and Historical Supply must consume the same supply policy contract, not each other's UI helpers. Keep receiving/cancellation as application use cases and preserve current status transitions.
+
+**Required proof**
+
+- No direct UI/workspace calls from Supply Domain.
+- No cross-file calls to private SupplyDomain helpers.
+- Supply lifecycle remains: Оформлена → Отправлена → Ожидает получения → Получена.
+- Supply Full Edit cannot mutate received supply stock history; received-supply changes continue through Supply Correction.
+- Catalog/Supply, Receiving, Historical Supply, Full Edit, Supply Workspace UX and Supply Correction suites pass.
+- Supply number/date/pack variant/financial allocation invariants remain unchanged.
+
+### B4 — Incremental FIFO and Supply Correction overlay
+
+**Observed problem**
+
+`24_DI3_IncrementalFifo.gs` is a mixed ledger/replay/persistence/recovery module. It has 78 SchemaRegistry calls, 26 FifoReplayCore calls, 22 RuntimeServices calls and 32 calls into SupplyCorrectionFifoIntegration. The latter exports only private helpers which IncrementalFifo calls directly.
+
+**Target responsibility**
+
+- `domain/fifo/`: deterministic event ordering, lot allocation, replay calculations and correction overlay semantics.
+- `infrastructure/repositories/`: append-only StockLedger, allocation/lot persistence, archive and snapshot storage.
+- `application/fifo/`: replay orchestration, incremental execution, rebuild/recovery coordination.
+- `application/commands/supply-correction/`: correction operation orchestration.
+- `domain/supply-correction/`: correction relation invariants and effective movement semantics.
+- `presentation/fifo/`: history, diagnostics and explicit rebuild UI.
+
+**Boundary decision**
+
+Keep one shared FIFO engine. Supply Correction must produce a validated effective event view/overlay consumed by the same replay core. Replace private cross-file calls with a documented correction-overlay contract. Do not duplicate FIFO ordering/allocation logic inside Supply Correction.
+
+**Required proof**
+
+- Existing event order, source order aliases, movement IDs, lot identity, return-lot valuation and projection fingerprints remain stable.
+- StockLedger and operation history remain append-only.
+- FIFO replay/recovery, Supply Correction preview/integration and operation recovery tests pass.
+- Preview remains read-only; mutating correction remains explicit, confirmed and fail-closed.
+- No FIFO rebuild/replay is executed on the production workbook.
+
+### B5 — OperationExecutor and operation state
+
+**Observed problem**
+
+`27_DI3_OperationExecutor.gs` owns operation registration/handler registry, immutable payload validation, journal, retries, execution, quarantine and recovery report UI. It calls SchemaRegistry and RuntimeServices private helpers. It is coupled to domain handler names and operation journal storage.
+
+**Target responsibility**
+
+- `application/operations/`: generic operation lifecycle, idempotency, retry policy, handler dispatch and recovery orchestration.
+- `infrastructure/repositories/operations/`: Operations, OperationPayloads and OperationAttempts journal persistence.
+- `infrastructure/locking/`: shared lock implementation.
+- `contracts/operations/`: immutable payload/journal/handler contract.
+- `presentation/shared/` or `presentation/dialogs/`: recovery report and confirmation UI.
+- Domain modules own the seven business handlers (stock movement, supply receipt, supply correction, supply document edit, order dispatch, order return, order create).
+
+**Boundary decision**
+
+Executor may depend on an operation repository, lock port and handler registry contract; it must not contain domain-specific FIFO/stock/order rules or render UI. The seven current handler names and operation types remain unchanged through the first extraction.
+
+**Required proof**
+
+- Payload hashes and immutable envelopes unchanged.
+- PREPARED/RETRYABLE/COMMITTED/REJECTED/QUARANTINED semantics unchanged.
+- Idempotency, attempt journal and fail-closed handler dispatch tests pass.
+- No automatic retry/rollback is introduced for uncertain writes.
+- Operation history and payloads are not rewritten.
+
+### B6 — Presentation workspaces and stable entrypoints
+
+**Observed problem**
+
+ProductCatalog, WarehouseManager, SupplyDomain, SupplyReceiving, OrderWorkspace, WarehouseViews, FifoHistoryWorkspace, PeriodGuard, BackupRestore and MenuAndFilterUtils still mix UI, workflow and storage responsibilities.
+
+**Target responsibility**
+
+- `presentation/`: menus, forms, workspaces, dialogs, dashboards and view rendering.
+- `entrypoints/`: thin stable public menu/trigger/HTML RPC functions.
+- `application/`: use cases invoked by entrypoints.
+- `infrastructure/`: persistence and Apps Script service adapters.
+
+**Boundary decision**
+
+Keep all 88 menu item handler strings, two installable trigger handler names and two HtmlService RPC method names stable while moving implementation behind them. Entrypoints should validate/translate user input and delegate; they should not contain business rules or direct repository loops.
+
+**Required proof**
+
+- AST callback references remain fully resolved.
+- Menu structure, command availability by status and HTML RPC names remain unchanged.
+- All relevant UX and System Safety tests pass.
+- Disposable manual UI acceptance is performed after the source moves; Node tests do not prove rendering.
+
+## 4. Recommended extraction order
+
+1. **Contract baseline:** finish the exact current call-site matrix and freeze public facade/entrypoint names. Add a warning-only report for cross-file underscore-helper calls.
+2. **Runtime/Sheets ports:** establish the narrow spreadsheet, locking and repository interfaces; retain old helper wrappers temporarily.
+3. **Schema/repository seam:** migrate generic table operations behind the repository facade; update callers in small groups.
+4. **Pure foundations:** keep DateCore, DateTimeCore, MoneyMathCore, ProductIdentity and FifoReplayCore free of Apps Script services.
+5. **Catalog/PackVariants:** separate identity/invariants, persistence and catalog form UI.
+6. **Supply:** extract shared policy, then draft/receiving/cancellation/historical/full-edit use cases and presentation.
+7. **Operation subsystem:** isolate journal and executor behind ports; retain all seven handler names.
+8. **FIFO and correction overlay:** extract ledger/archive persistence and effective correction overlay while preserving one replay engine.
+9. **Orders/returns/finance:** separate domain rules, application workflows, read models and UI.
+10. **Updater/backup and final presentation cleanup:** preserve bootstrap closure, immutable source pins, backup/rollback safeguards and all stable entrypoints.
+
+Do not start with broad file moves. Each extraction should be one small, reviewable change with an explicit old-path/new-path map and a test runner list.
+
+## 5. Cross-cutting checks before every extraction
+
+- [ ] Source owner and function list reviewed.
+- [ ] Exact direct callers and cross-file private-helper references recorded.
+- [ ] Public facade and stable entrypoint names frozen.
+- [ ] Global initializer order and mutable global state reviewed.
+- [ ] Menu/trigger/HTML RPC/operation registry references updated and statically resolved.
+- [ ] Manifest path and explicit order updated in the same change as any file move.
+- [ ] Bootstrap module list updated if the moved module is part of updater bootstrap.
+- [ ] All explicit test runners updated; recursive runners load the nested source exactly once.
+- [ ] Folder README, module map, source index and QA mapping updated.
+- [ ] Build, AST, focused regressions and full Quality Gates pass on exact HEAD.
+- [ ] No live Apps Script/workbook mutation is performed as part of source extraction.
+
+## 6. Current M2 status
+
+**M2 is design-in-progress.** The six high-priority seams and their target responsibilities are documented. The next task is to finish the exact public/private call-site matrix for B1 and B2, then review the proposed repository/adapter facades. No production source has been moved or changed by this M2 document.
