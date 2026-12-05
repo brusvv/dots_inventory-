@@ -355,3 +355,22 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next SchemaRegistry candidate: `di3EnsureCoreFoundationSchemas_` (20 calls / 13 callers). Treat schema validation/bootstrap as its own boundary contract.
+
+
+
+## S3f AST update — core-schema ensure API (2026-12-05)
+
+**Verified source/test HEAD:** `98749feb72dcbe7f9d0a702bbe23d448c3ec64a0`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 20 cross-module calls to `di3EnsureCoreFoundationSchemas_` were replaced across 13 production callers. The public `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)` facade preserves the migration authorization contract: only explicit `true` enables the planned setup/migration path. Core Foundation tests cover both explicit and omitted argument forwarding.
+
+Fresh AST totals: **960** calls / **185** targets / **44** caller modules / **233** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 97 | 15 | 22 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next candidates: first-column lookup (15), contiguous row updates (13) and preflight body detection (13). Preserve their separate read/mutation contracts.
