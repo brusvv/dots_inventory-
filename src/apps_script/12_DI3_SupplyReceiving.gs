@@ -166,7 +166,7 @@ function di3SupplyStatusHistoryEventMatches_(row, supplyId, oldStatus, newStatus
   if (String(row[3] || "") !== String(oldStatus || "") || String(row[4]) !== String(newStatus)) return false;
   if (String(row[7] || "") !== String(operationId || "")) return false;
   if (!row[5] || !effectiveAt) return false;
-  return di3ToMillis_(row[5]) === di3ToMillis_(effectiveAt);
+  return di3ToMillis(row[5]) === di3ToMillis(effectiveAt);
 }
 
 function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment) {
@@ -228,7 +228,7 @@ function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
       var alreadyDate = supply[alreadyDateField] || di3ParseSupplyEffectiveDate_(effectiveAt, null);
       // Re-apply the complete status projection so a retry can repair a
       // previously interrupted status/date/updated_at write as one operation.
-      di3SetSupplyStatusCell_(supply, nextStatus, di3ToDate_(alreadyDate, "Дата этапа поставки"));
+      di3SetSupplyStatusCell_(supply, nextStatus, di3ToDate(alreadyDate, "Дата этапа поставки"));
       di3EnsureSupplyStatusHistory_(supply.supply_id, "", nextStatus, alreadyDate, "", "Восстановление истории статуса");
       di3RefreshSupplyRegister();
       return { status: "ALREADY_IN_STATUS", supply_number: supply.supply_number, new_status: nextStatus, effective_at: alreadyDate };
@@ -236,7 +236,7 @@ function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
     di3ValidateSupplyStatusTransition_(currentStatus, nextStatus);
     var date = di3ParseSupplyEffectiveDate_(effectiveAt, null);
     var previousDate = di3GetSupplyPreviousDate_(supply, nextStatus);
-    if (previousDate && date.getTime() < di3ToMillis_(previousDate)) {
+    if (previousDate && date.getTime() < di3ToMillis(previousDate)) {
       if (nextStatus === DI3_SUPPLY_STATUS.SENT && supply.supplier_order_date) {
         throw new Error("Дата отправки не может быть раньше даты создания заказа в магазине (G2).");
       }
@@ -575,7 +575,7 @@ function di3ReceiveSupply_(supply, effectiveAt) {
   }
   var date = di3ParseSupplyEffectiveDate_(effectiveAt, null);
   if (date.getTime() > Date.now() + 5 * 60 * 1000) throw new Error("Нельзя принять поставку будущей датой.");
-  if (supply.awaiting_at && date.getTime() < di3ToMillis_(supply.awaiting_at)) {
+  if (supply.awaiting_at && date.getTime() < di3ToMillis(supply.awaiting_at)) {
     throw new Error("Дата получения не может быть раньше даты «Ожидает получения».");
   }
   di3AssertPeriodOpen_(date, "Приёмка поставки");
