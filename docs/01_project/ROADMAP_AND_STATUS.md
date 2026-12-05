@@ -335,3 +335,15 @@ The public `di3AppendTableRows(sheetName, rows)` facade now serves cross-module 
 Fresh AST: **1,019** private cross-module calls / **188** targets / **44** caller modules / **241** file pairs. Cumulative reduction from baseline: **735** calls (1,754 → 1,019). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 156 calls / 18 helpers / 30 callers. RuntimeServices remains at zero. Next candidates: app metadata read (24 calls) and core schema ensure (20 calls), treated as separate contracts.
+
+
+
+## S3e AST update — SchemaRegistry AppMeta APIs (2026-12-05)
+
+**Verified source/test HEAD:** `05a961e40d6026f8f334295b6655a3ffea0f2c62`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3GetAppMetaValue(key)` and `di3SetAppMetaValue(key, value)` facades now serve cross-module AppMeta access. All 39 calls across eight production callers were migrated. Missing-key `null`, update-or-append behavior, timestamp updates and row-number return semantics remain unchanged. Same-module private calls and test monkey-patches remain intact.
+
+Fresh AST: **980** private cross-module calls / **186** targets / **44** caller modules / **239** file pairs. Cumulative reduction from baseline: **774** calls (1,754 → 980). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 117 calls / 16 helpers / 28 callers. RuntimeServices remains at zero. Next candidate: core foundation schema ensure (20 calls / 13 callers), with its validation and repair contract reviewed before migration.
