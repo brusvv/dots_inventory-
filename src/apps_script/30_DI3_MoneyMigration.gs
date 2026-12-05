@@ -19,7 +19,7 @@ function di3RunMoneyMinorUnitsMigration() {
     di3EnsureCoreFoundationSchemas_();
     di3UpgradeStockLotsMoneySchema_(true);
     di3AssertNoPendingStockOperations_();
-    di3SetAppMetaValue_("money_fifo_migration_status", "PREPARED");
+    di3SetAppMetaValue("money_fifo_migration_status", "PREPARED");
     try {
       var lotRows = di3ReadTableValues("StockLots");
       lotRows.forEach(function (row, index) {
@@ -33,11 +33,11 @@ function di3RunMoneyMinorUnitsMigration() {
       var rebuild = di3RebuildFifoAllocations_("MONEY_MINOR_UNITS_MIGRATION", null);
       var diagnostics = di3GetFifoIntegrityDiagnostics_();
       if (diagnostics.errors.length) throw new Error("После пересчёта FIFO найдены ошибки: " + diagnostics.errors.join("; "));
-      di3SetAppMetaValue_("money_fifo_schema_version", DI3_MONEY_FIFO_SCHEMA_VERSION);
-      di3SetAppMetaValue_("money_fifo_migration_status", "READY");
+      di3SetAppMetaValue("money_fifo_schema_version", DI3_MONEY_FIFO_SCHEMA_VERSION);
+      di3SetAppMetaValue("money_fifo_migration_status", "READY");
       return { status: "READY", backup: migrationBackup, rebuild: rebuild, diagnostics: diagnostics.summary };
     } catch (error) {
-      try { di3SetAppMetaValue_("money_fifo_migration_status", "MIGRATION_FAILED"); } catch (ignore) {}
+      try { di3SetAppMetaValue("money_fifo_migration_status", "MIGRATION_FAILED"); } catch (ignore) {}
       throw error;
     }
   });
