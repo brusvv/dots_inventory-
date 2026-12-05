@@ -161,7 +161,7 @@ function di3SetupWarehouseManager() {
   var created = false;
   if (!sheet) {
     sheet = ss.insertSheet(DI3_WAREHOUSE_MANAGER_SHEET);
-    di3PrepareNewSheet_(sheet, 13, 5);
+    di3PrepareNewSheet(sheet, 13, 5);
     created = true;
   }
   if (created || sheet.getLastRow() === 0) {
@@ -195,7 +195,7 @@ function di3SetupWarehouseManager() {
     sheet.setRowHeight(1, 34);
     sheet.setRowHeight(2, 32);
     sheet.setRowHeights(3, 9, 30);
-    di3SetFrozenRowsSafely_(sheet, 2);
+    di3SetFrozenRowsSafely(sheet, 2);
   } else {
     var expected = ["Тип движения", "Дата операции", "Товар", "Основание", "Количество, шт."];
     var actual = sheet.getRange("A3:A7").getDisplayValues().map(function (r) { return r[0]; });
@@ -221,7 +221,7 @@ function di3SetupWarehouseManager() {
   if (created) di3GetFormRequestToken_("WAREHOUSE");
   else if (sheet.getMaxColumns() >= 14) di3AdoptLegacyFormRequestToken_("WAREHOUSE", sheet, "N2");
   else di3GetFormRequestToken_("WAREHOUSE");
-  di3CompactSheet_(sheet, 13, 5);
+  di3CompactSheet(sheet, 13, 5);
   sheet.setHiddenGridlines(true);
   di3RefreshWarehouseManagerValidations();
   di3InstallWarehouseManagerTrigger_();
