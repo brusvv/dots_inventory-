@@ -171,7 +171,7 @@ function di3BuildHistoricalSupplyCommitPreflight_() {
         received_at: resumeDate.toISOString(),
         confirmation_title: "Продолжить незавершённую приёмку",
         confirmation_message: "Для поставки " + supply.supply_number + " уже существует подготовленная операция приёмки с неизменяемой датой " +
-          Utilities.formatDate(resumeDate, di3GetConfiguredTimeZone_(), "dd.MM.yyyy HH:mm") + ". Будут продолжены именно эта операция и её исходные складские движения. Продолжить?"
+          Utilities.formatDate(resumeDate, di3GetConfiguredTimeZone(), "dd.MM.yyyy HH:mm") + ". Будут продолжены именно эта операция и её исходные складские движения. Продолжить?"
       };
     }
 
@@ -201,10 +201,10 @@ function di3BuildHistoricalSupplyCommitPreflight_() {
     di3AssertPeriodOpen_(snapshot.received_at, "Историческая приёмка");
     var totalUnits = snapshot.plan.lines.reduce(function (sum, line) { return sum + Number(line.received_units || 0); }, 0);
     var datesText = [
-      "Заказ: " + Utilities.formatDate(snapshot.order_date, di3GetConfiguredTimeZone_(), "dd.MM.yyyy"),
-      "Отправка: " + Utilities.formatDate(snapshot.sent_at, di3GetConfiguredTimeZone_(), "dd.MM.yyyy HH:mm"),
-      "Ожидание получения: " + Utilities.formatDate(snapshot.awaiting_at, di3GetConfiguredTimeZone_(), "dd.MM.yyyy HH:mm"),
-      "Получение: " + Utilities.formatDate(snapshot.received_at, di3GetConfiguredTimeZone_(), "dd.MM.yyyy HH:mm")
+      "Заказ: " + Utilities.formatDate(snapshot.order_date, di3GetConfiguredTimeZone(), "dd.MM.yyyy"),
+      "Отправка: " + Utilities.formatDate(snapshot.sent_at, di3GetConfiguredTimeZone(), "dd.MM.yyyy HH:mm"),
+      "Ожидание получения: " + Utilities.formatDate(snapshot.awaiting_at, di3GetConfiguredTimeZone(), "dd.MM.yyyy HH:mm"),
+      "Получение: " + Utilities.formatDate(snapshot.received_at, di3GetConfiguredTimeZone(), "dd.MM.yyyy HH:mm")
     ].join("\n");
     return {
       action: "COMMIT",
