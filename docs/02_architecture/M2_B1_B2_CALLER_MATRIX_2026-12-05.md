@@ -1,0 +1,118 @@
+# M2 B1/B2 — SchemaRegistry and RuntimeServices caller matrix
+
+**Audit date:** 2026-12-05  
+**Branch:** `feature/apps-script-modular-architecture`  
+**Source inventory:** 67 modules from `tools/build/source-manifest.json`  
+**AST evidence:** Quality Gates #47523132864 (source contents unchanged since source checkpoint `6dfbaf6`)
+
+> This matrix was produced by scanning the exact current source blobs for direct calls to top-level functions declared in `00_DI3_SchemaRegistry.gs` and `00_DI3_RuntimeServices.gs`. Function names are deduplicated per caller module. The matrix identifies static direct-call references; it does not claim exact call-site counts, resolve dynamically computed calls, or replace AST/call-site review. Self-references inside the owning module are excluded.
+
+## 1. SchemaRegistry callers
+
+Current helper declarations in `00_DI3_SchemaRegistry.gs` include table reads/writes, row lookup, schema preflight/upgrades, form request tokens, app metadata and effective date-time construction. Most functions end in `_` and are currently called cross-file, contrary to the module-private naming standard.
+
+| Caller module | SchemaRegistry functions referenced |
+|---|---|
+| `00_DI3_OperationState.gs` | `di3ReadRowsByColumnValuesViaTextFinder_` |
+| `02_DI3_ProductsRepository.gs` | `di3ReadTableValues_` |
+| `02_DI3_SupplyRepository.gs` | `di3ReadRowByColumnValue_` |
+| `03_DI3_PackVariants.gs` | `di3ReadTableValues_`, `di3AppendTableRows_` |
+| `04_DI3_Setup.gs` | `di3UpgradeStockLotsSchema_`, `di3UpgradeSupplyPlanningDatesSchema_`, `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_`, `di3AppendTableRows_` |
+| `07_DI3_StockCore.gs` | `di3FindRowByFirstColumn_`, `di3FindRowByColumnValue_`, `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3ReadRowByColumnValue_`, `di3ReadRowsByColumnValues_`, `di3AppendTableRows_` |
+| `08_DI3_WarehouseManager.gs` | `di3FindRowByColumnValue_`, `di3GetFormRequestToken_`, `di3RotateFormRequestToken_`, `di3AdoptLegacyFormRequestToken_`, `di3BuildEffectiveDateTime_` |
+| `10_DI3_ProductCatalog.gs` | `di3ApplyContiguousRowUpdates_` |
+| `11_DI3_SupplyDomain.gs` | `di3EnsureCoreFoundationSchemas_`, `di3ReadRowsByColumnValue_`, `di3ReadRowByColumnValue_`, `di3ReadRowsByColumnValues_`, `di3ReadTableColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_`, `di3BuildEffectiveDateTime_` |
+| `12_DI3_SupplyReceiving.gs` | `di3FindRowByColumnValue_`, `di3PreflightHasBodyValues_`, `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3ReadRowsByColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_`, `di3BuildEffectiveDateTime_` |
+| `15_DI3_OrderDomain.gs` | `di3FindRowByColumnValue_`, `di3PreflightHasBodyValues_`, `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3ReadRowByColumnValue_`, `di3ReadTableColumnValues_`, `di3AppendTableRows_` |
+| `16_DI3_OrderWorkflow.gs` | `di3FindRowByColumnValue_`, `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3ReadRowByColumnValue_`, `di3ReadRowsByColumnValues_`, `di3ReadTableColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_` |
+| `17_DI3_OrderWorkspace.gs` | `di3GetFormRequestToken_`, `di3RotateFormRequestToken_`, `di3AdoptLegacyFormRequestToken_`, `di3PreflightHasBodyValues_`, `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_`, `di3BuildEffectiveDateTime_` |
+| `19_DI3_WarehouseViews.gs` | `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_` |
+| `20_DI3_FifoHistoryWorkspace.gs` | `di3EnsureCoreFoundationSchemas_` |
+| `21_DI3_ReleaseDiagnostics.gs` | `di3ValidateExistingCoreSchemas_`, `di3ReadTableValues_`, `di3GetAppMetaValue_` |
+| `23_DI3_PeriodGuard.gs` | `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_`, `di3AppendTableRows_` |
+| `24_DI3_IncrementalFifo.gs` | `di3FindRowByFirstColumn_`, `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3GetAppMetaValue_`, `di3SetAppMetaValue_`, `di3ReadRowsByColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_` |
+| `24_DI3_FifoRebuildWorkspace.gs` | `di3EnsureCoreFoundationSchemas_` |
+| `27_DI3_OperationExecutor.gs` | `di3FindRowByFirstColumn_`, `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3ReadRowsByColumnValues_`, `di3AppendTableRows_` |
+| `28_DI3_InstallationPreflight.gs` | `di3NormalizeHeader_`, `di3PreflightHasBodyValues_` |
+| `29_DI3_SettingsRepository.gs` | `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_`, `di3AppendTableRows_` |
+| `30_DI3_MoneyCore.gs` | `di3NormalizeHeader_`, `di3PreflightHasBodyValues_`, `di3ReadTableValues_`, `di3GetAppMetaValue_`, `di3SetAppMetaValue_` |
+| `30_DI3_MoneyMigration.gs` | `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_`, `di3SetAppMetaValue_` |
+| `31_DI3_FinanceDashboard.gs` | `di3ReadTableValues_`, `di3ReadRowsByColumnValues_` |
+| `32_DI3_BackupRestore.gs` | `di3GetAppMetaValue_` |
+| `33_DI3_SchemaVersioning.gs` | `di3NormalizeHeader_`, `di3ValidateExistingCoreSchemas_`, `di3PreflightHasBodyValues_`, `di3ReadTableValues_`, `di3GetAppMetaValue_`, `di3SetAppMetaValue_`, `di3AppendTableRows_` |
+| `36_DI3_SupplyFullEdit.gs` | `di3FindRowByFirstColumn_`, `di3FindRowByColumnValue_`, `di3ReadRowsByColumnValue_`, `di3ReadRowsByColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_` |
+| `github_updater/43_DI3_GitHubDeploymentManager.gs` | `di3GetSpreadsheet` (public, non-underscore facade) |
+| `github_updater/43_DI3_GitHubSourceBackup.gs` | `di3GetSpreadsheet` (public, non-underscore facade) |
+| `48_DI3_SupplyCorrection.gs` | `di3FindRowByFirstColumn_`, `di3ReadRowsByColumnValue_`, `di3ReadRowsByColumnValues_` |
+| `50_DI3_SupplyCorrectionRelations.gs` | `di3ReadRowsByColumnValues_`, `di3ReadTableColumnValues_`, `di3AppendTableRows_` |
+| `54_DI3_SupplyCorrectionFifoIntegration.gs` | `di3ReadTableValues_`, `di3GetAppMetaValue_`, `di3ReadRowsByColumnValues_` |
+| `56_DI3_SupplyCorrectionExecutionCore.gs` | `di3ReadRowsByColumnValues_`, `di3AppendTableRows_` |
+| `58_DI3_SupplyCorrectionOperation.gs` | `di3FindRowByFirstColumn_`, `di3FindRowByColumnValue_`, `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3GetAppMetaValue_`, `di3SetAppMetaValue_`, `di3ReadRowsByColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_` |
+| `59_DI3_SupplyCorrectionPackVariantProjection.gs` | `di3ReadTableValues_`, `di3ReadRowsByColumnValues_`, `di3ApplyContiguousRowUpdates_` |
+
+## 2. RuntimeServices callers
+
+`00_DI3_RuntimeServices.gs` combines spreadsheet access, sheet preparation/grid helpers, DocumentProperties, ScriptLock and actor/session helpers. The following callers use these functions directly across module boundaries.
+
+| Caller module | RuntimeServices functions referenced |
+|---|---|
+| `00_DI3_TimeZoneDiagnostics.gs` | `di3GetSpreadsheet_` |
+| `00_DI3_OperationState.gs` | `di3GetSheetOrThrow_` |
+| `02_DI3_ProductsRepository.gs` | `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3WithLock_` |
+| `03_DI3_PackVariants.gs` | `di3MakeUuid_`, `di3WithLock_` |
+| `04_DI3_Setup.gs` | `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3WithLock_` |
+| `07_DI3_StockCore.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3WithLock_` |
+| `08_DI3_WarehouseManager.gs` | `di3GetSpreadsheet_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_` |
+| `10_DI3_ProductCatalog.gs` | `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_`, `di3DocumentProperties_`, `di3WithLock_` |
+| `10_DI3_ProductCatalogEntrypoints.gs` | `di3GetSpreadsheet_` |
+| `11_DI3_SupplyDomain.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_`, `di3WithLock_`, `di3GetActorEmail_` |
+| `12_DI3_SupplyReceiving.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_`, `di3WithLock_`, `di3GetActorEmail_` |
+| `13_DI3_SupplyFormEvents.gs` | `di3GetSpreadsheet_` |
+| `14_DI3_SupplyFormLifecycle.gs` | `di3GetSpreadsheet_`, `di3GetSheetOrThrow_` |
+| `15_DI3_OrderDomain.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3WithLock_` |
+| `16_DI3_OrderWorkflow.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3WithLock_`, `di3GetActorEmail_` |
+| `17_DI3_OrderWorkspace.gs` | `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_`, `di3DocumentProperties_` |
+| `19_DI3_WarehouseViews.gs` | `di3GetSpreadsheet_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_` |
+| `20_DI3_FifoHistoryWorkspace.gs` | `di3GetSpreadsheet_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_` |
+| `21_DI3_ReleaseDiagnostics.gs` | `di3GetSpreadsheet_` |
+| `22_DI3_MenuAndFilterUtils.gs` | `di3GetSpreadsheet_` |
+| `23_DI3_PeriodGuard.gs` | `di3GetSpreadsheet_`, `di3WithLock_`, `di3GetActorEmail_` |
+| `24_DI3_IncrementalFifo.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3WithLock_`, `di3GetActorEmail_` |
+| `24_DI3_FifoRebuildWorkspace.gs` | `di3WithLock_` |
+| `25_DI3_TriggerLifecycle.gs` | `di3GetSpreadsheet_` |
+| `26_DI3_EventDispatcher.gs` | `di3GetSpreadsheet_` |
+| `27_DI3_OperationExecutor.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3WithLock_`, `di3GetActorEmail_` |
+| `27_DI3_OperationRecoveryCoordinator.gs` | `di3GetSpreadsheet_`, `di3WithLock_` |
+| `28_DI3_InstallationPreflight.gs` | `di3GetSpreadsheet_` |
+| `29_DI3_SettingsRepository.gs` | `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_`, `di3WithLock_`, `di3GetActorEmail_` |
+| `30_DI3_MoneyCore.gs` | `di3GetSpreadsheet_` |
+| `30_DI3_MoneyMigration.gs` | `di3GetSpreadsheet_`, `di3WithLock_` |
+| `31_DI3_FinanceDashboard.gs` | `di3GetSpreadsheet_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_` |
+| `32_DI3_BackupRestore.gs` | `di3GetSpreadsheet_`, `di3WithLock_` |
+| `33_DI3_SchemaVersioning.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3CompactSheet_`, `di3GetActorEmail_` |
+| `34_DI3_HistoricalSupply.gs` | `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3WithLock_` |
+| `36_DI3_SupplyFullEdit.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3WithLock_`, `di3GetActorEmail_` |
+| `50_DI3_SupplyCorrectionRelations.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3WithLock_` |
+| `54_DI3_SupplyCorrectionFifoIntegration.gs` | `di3GetSpreadsheet_` |
+| `56_DI3_SupplyCorrectionExecutionCore.gs` | `di3MakeUuid_` |
+| `58_DI3_SupplyCorrectionOperation.gs` | `di3MakeUuid_`, `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3WithLock_` |
+ 
+## 3. Findings
+
+1. SchemaRegistry is not just a schema manager: it currently serves as a shared repository, row-query utility, metadata store, form-token service, migration helper and date-time builder. Its responsibilities should be split before other domains are reorganized.
+2. RuntimeServices is a shared platform adapter, but the current file also owns lock re-entrancy and actor identity helpers. Separate platform access, locking and actor context behind narrow contracts.
+3. Cross-module use of underscore helpers is widespread. The API boundary should be a documented public facade, not a mechanical suffix removal.
+4. GitHub updater modules currently call the public `di3GetSpreadsheet` function in SchemaRegistry. That dependency points from the updater/platform area back into a generic schema module and should be replaced with a platform-owned spreadsheet adapter.
+5. Many UI/workspace modules depend directly on RuntimeServices for sheet layout operations. Keep those functions in Infrastructure/Platform adapters; Presentation should call use cases/read models and a narrow UI adapter, not own repository logic.
+
+## 4. M2 B1/B2 exit gate
+
+- [x] Current source blobs for all 67 modules scanned for calls to SchemaRegistry and RuntimeServices declarations.
+- [x] Caller module and helper-name matrix recorded above.
+- [ ] Verify token-scan results against AST call edges and classify comments/string false positives.
+- [ ] Decide public repository facade names and compatibility wrappers.
+- [ ] Decide RuntimeServices split into spreadsheet adapter, sheet-layout adapter, lock port and actor context.
+- [ ] Add regression rule: new cross-file calls to underscore-suffixed helpers are rejected (existing baseline violations tracked until removed).
+- [ ] Approve first extraction slice and its exact runner/manifest update set.
+
+**Status: B1/B2 caller matrix first pass complete; facade design and implementation gates remain open.**
