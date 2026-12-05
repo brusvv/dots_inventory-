@@ -4,7 +4,7 @@
 
 ## Modular source architecture — 2026-12-04
 
-- Current production source manifest contains **67 application modules**; 19 QA modules remain in `tests/apps_script/`, and 13 runtime probes remain under `runtime/probes/`.
+- Current production source manifest contains **67 application modules**; 18 QA modules remain in `tests/apps_script/`, and 13 runtime probes remain under `runtime/probes/`.
 - The updater dependency cycle remains broken: the shared GitHub API Client is a leaf consumed by Branch Selector and Deployment Manager.
 - The latest CI-validated source/test HEAD is `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`. Quality Gates #47260235709, Package Build #47260235720 and Release Pipeline #47260235729 all PASS.
 - Bounded extractions now separate FIFO replay core/hooks, trigger lifecycle, MoneyMathCore, SchemaDefinitions, DateTimeCore, RuntimeServices, product-save entrypoints, supply repository and form lifecycle/events, operation recovery coordination, FIFO rebuild UI, and order workspace projection hooks.
