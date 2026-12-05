@@ -646,3 +646,32 @@ M1 remains PARTIAL. The analyzer now gives an exact measurable baseline, but the
 ### Latest AST schema-v3 verification
 
 The AST analyzer's report schema was versioned to `v3` to include the complete cross-module private-helper edge list and hotspot summaries. Quality Gates run **#47525405140** on commit `5f37b0817c00bcb5655c51426625f9f27aebea67` and Package Build run **#47525405106** both passed. The v3 report reproduces the same baseline: **1,754** private-helper edges, 204 target functions, 47 caller modules and 303 file pairs; production SCC count remains zero. The full `crossModulePrivateCalls` array is now present in the uploaded AST JSON artifact.
+
+
+## DateCore API migration checkpoint — 2026-12-05
+
+**Verified source HEAD:** `317e6fe6dd30508a62b29fe48e895c5bfbbe009d`  
+**Scope:** S1a public DateCore facade and cross-module caller migration.
+
+The public API is now implemented and adopted by all 17 production caller modules:
+
+- `di3ToDate(value, fieldName)` is the strict conversion facade; invalid values throw using the existing field-specific validation message.
+- `di3ToMillis(value)` is the tolerant conversion facade; invalid values retain the established `0` sentinel.
+- The original `di3ToDate_` and `di3ToMillis_` implementations remain in DateCore as the single implementation and compatibility seam.
+- Existing test monkey-patches of the private helpers in `18_DI3_OrderTests.gs` remain intact.
+
+All 72 cross-module private calls to these two helpers have been replaced. The current AST artifact for this HEAD reports:
+
+| Metric | Before S1a | After S1a |
+|---|---:|---:|
+| Cross-module private call edges | 1,754 | 1,682 |
+| Private helper targets | 204 | 202 |
+| Caller modules | 47 | 47 |
+| File pairs | 303 | 286 |
+| Duplicate global names | 0 | 0 |
+| Parse errors | 0 | 0 |
+| Production dependency SCCs | 0 | 0 |
+
+No production files were moved and the source manifest/order were not changed. Quality Gates, Package Build and Release Pipeline all passed on the exact source HEAD. This closes S1a at source/CI level; Apps Script runtime acceptance remains separate.
+
+**Next bounded slice:** S1b — move `00_DI3_DateCore.gs` to `src/apps_script/core/dates/00_DI3_DateCore.gs`, update the manifest and the seven explicit-path runners, and prove that the built production bundle is byte-identical to the pre-move bundle. Do not combine this physical move with other refactors.
