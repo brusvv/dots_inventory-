@@ -239,6 +239,11 @@ function di3EnsureCoreFoundationSchemas_(allowPlannedSchemaMigrations) {
   return created;
 }
 
+/** Public cross-module facade for validating and ensuring core schemas. */
+function di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations) {
+  return di3EnsureCoreFoundationSchemas_(allowPlannedSchemaMigrations);
+}
+
 function di3GetHeaderMap_(sheetName) {
   var headers = DI3_TABLE_SCHEMAS[sheetName];
   if (!headers) throw new Error('Неизвестная схема: ' + sheetName);
