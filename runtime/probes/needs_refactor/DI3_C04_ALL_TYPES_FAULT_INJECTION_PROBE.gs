@@ -167,7 +167,7 @@ function di3TmpC04RunCase_(operationType, target, confirmation, action) {
     // lost acknowledgement. Recovery must not replay the domain handler or
     // downgrade COMMITTED; the executor should finish the attempt as COMMITTED.
     var committedAttempts = di3GetOperationAttemptRows_(operationId).slice().sort(function (a, b) { return a.row_number - b.row_number; });
-    var committedPayload = di3ReadVerifiedOperationPayload_(di3FindRowByFirstColumn_("Operations", operationId));
+    var committedPayload = di3ReadVerifiedOperationPayload_(di3FindRowByFirstColumn("Operations", operationId));
     var committedVerification = di3TmpC04VerifyBusinessProjection_(operationType, operationId, committedPayload, created[0]);
     var singleCommittedAttempt = committedAttempts.length === 1 && String(committedAttempts[0].values[8]) === "COMMITTED";
     var callerReceivedCommit = !!(actionResult && actionResult.commit_ack_recovered === true &&
@@ -211,7 +211,7 @@ function di3TmpC04RunCase_(operationType, target, confirmation, action) {
   }
 
   var recovery = di3WithLock(function () { return di3RecoverPreparedOperations_([operationType]); });
-  var latest = di3FindRowByFirstColumn_("Operations", operationId);
+  var latest = di3FindRowByFirstColumn("Operations", operationId);
   var attempts = di3GetOperationAttemptRows_(operationId).slice().sort(function (a, b) { return a.row_number - b.row_number; });
   var payload = di3ReadVerifiedOperationPayload_(latest || operationRecord);
   var verification = di3TmpC04VerifyBusinessProjection_(operationType, operationId, payload, latest);
