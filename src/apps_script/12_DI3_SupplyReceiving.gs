@@ -72,12 +72,12 @@ function di3ParseSupplyEffectiveDate_(value, fallback) {
 
 /** Apply exactly one next status using the corresponding date entered in the form. */
 function di3ApplyNextSupplyStageFromForm() {
-  var formSheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var formSheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   if (String(formSheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "") === "HISTORICAL_CREATE") {
     throw new Error("В режиме «Внести старую поставку» не выполняй последовательные этапы. Заполни G2, даты G5:G7 и времена H5:H7, затем используй «Сохранить и оприходовать старую поставку».");
   }
   var ss = di3GetSpreadsheet();
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   if (!supplyId) throw new Error("Сначала выбери и загрузи поставку в B2. Для новой поставки сначала выполни «Сохранить поставку». ");
   var supply = di3GetSupplyById_(supplyId);
@@ -198,7 +198,7 @@ function di3ValidateSupplyStatusTransition_(currentStatus, nextStatus) {
 }
 
 function di3SetSupplyStatusCell_(supply, newStatus, effectiveAt) {
-  var sheet = di3GetSheetOrThrow_("V3_Supplies");
+  var sheet = di3GetSheetOrThrow("V3_Supplies");
   var headers = DI3_TABLE_SCHEMAS.V3_Supplies;
   var firstColumn = headers.indexOf("status") + 1;
   var updatedColumn = headers.indexOf("updated_at") + 1;
@@ -625,7 +625,7 @@ function di3TransitionSelectedSupply_(nextStatus) {
   var result = di3AdvanceSupplyStatus(selected.supply_number, nextStatus, selected.effective_at);
   var committedStatuses = ["UPDATED", "COMMITTED", "ALREADY_RECEIVED", "ALREADY_IN_STATUS"];
   if (committedStatuses.indexOf(String(result.status)) !== -1) {
-    var register = di3GetSheetOrThrow_(DI3_SUPPLY_REGISTER_SHEET);
+    var register = di3GetSheetOrThrow(DI3_SUPPLY_REGISTER_SHEET);
     // The status/receipt handler already rebuilds the register except for the
     // ALREADY_RECEIVED fast path. Re-find by immutable ID because a refresh can
     // reorder rows and make the originally selected row number stale.
@@ -659,7 +659,7 @@ function di3ReceiveSelectedSupply() { return di3TransitionSelectedSupply_(DI3_SU
 
 /** Write cancellation status and updated_at together without adding a schema column. */
 function di3SetSupplyCancelledCell_(supply, cancelledAt) {
-  var sheet = di3GetSheetOrThrow_("V3_Supplies");
+  var sheet = di3GetSheetOrThrow("V3_Supplies");
   var headers = DI3_TABLE_SCHEMAS.V3_Supplies;
   var firstColumn = headers.indexOf("status") + 1;
   var updatedColumn = headers.indexOf("updated_at") + 1;
