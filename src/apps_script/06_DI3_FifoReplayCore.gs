@@ -3,9 +3,9 @@
  * Keep pure replay planning here; stock persistence and replay orchestration stay in their owning modules.
  */
 function di3FifoEventCompare_(a, b) {
-  var byEffective = di3ToMillis_(a.effective_at) - di3ToMillis_(b.effective_at);
+  var byEffective = di3ToMillis(a.effective_at) - di3ToMillis(b.effective_at);
   if (byEffective) return byEffective;
-  var byRecorded = di3ToMillis_(a.recorded_at) - di3ToMillis_(b.recorded_at);
+  var byRecorded = di3ToMillis(a.recorded_at) - di3ToMillis(b.recorded_at);
   if (byRecorded) return byRecorded;
   // A correction replacement inherits the original receipt's FIFO tie-break
   // identity. Its new immutable movement_id must not move it across events
@@ -17,9 +17,9 @@ function di3FifoEventCompare_(a, b) {
 
 /** Keep same-time FIFO layers in their source receipt order after replacement. */
 function di3FifoLotCompare_(a, b) {
-  var byEffective = di3ToMillis_(a.effective_at) - di3ToMillis_(b.effective_at);
+  var byEffective = di3ToMillis(a.effective_at) - di3ToMillis(b.effective_at);
   if (byEffective) return byEffective;
-  var byRecorded = di3ToMillis_(a.recorded_at) - di3ToMillis_(b.recorded_at);
+  var byRecorded = di3ToMillis(a.recorded_at) - di3ToMillis(b.recorded_at);
   if (byRecorded) return byRecorded;
   var aOrderId = String(a.fifo_order_lot_id || a.lot_id);
   var bOrderId = String(b.fifo_order_lot_id || b.lot_id);
@@ -27,7 +27,7 @@ function di3FifoLotCompare_(a, b) {
 }
 
 function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
-  var cutoffMillis = cutoff == null ? null : di3ToMillis_(cutoff);
+  var cutoffMillis = cutoff == null ? null : di3ToMillis(cutoff);
   var detailsByMovement = {};
   (detailRows || []).forEach(function (row) {
     var id = String(row[0] || "");
@@ -83,8 +83,8 @@ function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
     }
     var detail = detailsByMovement[movementId];
     if (!detail) throw new Error("Для складского движения " + movementId + " отсутствует StockMovementDetails.");
-    var effectiveAt = di3ToDate_(row[7], "StockLedger.effective_at");
-    var recordedAt = di3ToDate_(row[8], "StockLedger.recorded_at");
+    var effectiveAt = di3ToDate(row[7], "StockLedger.effective_at");
+    var recordedAt = di3ToDate(row[8], "StockLedger.recorded_at");
     var effectiveMillis = effectiveAt.getTime();
     if (cutoffMillis !== null && effectiveMillis > cutoffMillis) return;
     var movementType = detail.movement_type;
