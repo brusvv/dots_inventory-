@@ -163,7 +163,7 @@ function di3RunSupplyCorrectionUnitTests() {
   });
   test("SC-01 entry point is structurally read-only", function () {
     var source = di3AuditSupplyCorrectionSource.toString();
-    ["di3FindRowByFirstColumn_", "di3ReadRowsByColumnValue", "di3ReadRowsByColumnValues", "di3BuildSupplyCorrectionSourceMap_"].forEach(function (name) {
+    ["di3FindRowByFirstColumn", "di3ReadRowsByColumnValue", "di3ReadRowsByColumnValues", "di3BuildSupplyCorrectionSourceMap_"].forEach(function (name) {
       equal(source.indexOf(name) !== -1, true);
     });
     ["di3WithLock(", "di3EnsureCoreFoundationSchemas_(", "di3AppendTableRows_(", "di3ExecutePreparedOperation_(", "di3RebuildFifoAllocations_("].forEach(function (name) {
