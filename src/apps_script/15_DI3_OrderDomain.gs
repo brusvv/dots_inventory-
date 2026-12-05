@@ -259,7 +259,7 @@ function di3FindOrderByNumber_(orderNumber) {
 }
 
 function di3GetOrderItems_(orderId) {
-  return di3ReadRowsByColumnValue_("V3_OrderItems", 1, orderId).map(function (match) {
+  return di3ReadRowsByColumnValue("V3_OrderItems", 1, orderId).map(function (match) {
     var item = {};
     DI3_TABLE_SCHEMAS.V3_OrderItems.forEach(function (header, column) { item[header] = match.values[column]; });
     item.row_number = match.row_number;
@@ -512,7 +512,7 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
     di3AssertOrderCreateImmutableRow_(existingOrderRow, payload.order_row, immutableOrderColumns, "заказа");
   }
 
-  var existingItems = di3ReadRowsByColumnValue_("V3_OrderItems", 1, payload.order_id);
+  var existingItems = di3ReadRowsByColumnValue("V3_OrderItems", 1, payload.order_id);
   var existingById = Object.create(null);
   existingItems.forEach(function (match) {
     var id = String(match.values[0] || "");
@@ -532,7 +532,7 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
   });
   di3AppendTableRows_("V3_OrderItems", missingItems);
 
-  var statusExists = di3ReadRowsByColumnValue_("DocumentStatusHistory", 2, payload.order_id).some(function (match) {
+  var statusExists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, payload.order_id).some(function (match) {
     var row = match.values;
     return String(row[1]) === "ORDER" && String(row[4]) === DI3_ORDER_STATUS.NEW;
   });
@@ -541,7 +541,7 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
     new Date(payload.created_at), di3GetOperationInitiatorActor_(operationId), operationId, "Создание заказа"
   ]]);
   var savedOrder = di3GetOrderById_(payload.order_id);
-  var savedItems = di3ReadRowsByColumnValue_("V3_OrderItems", 1, payload.order_id).map(function (match) { return match.values; });
+  var savedItems = di3ReadRowsByColumnValue("V3_OrderItems", 1, payload.order_id).map(function (match) { return match.values; });
   if (!savedOrder || savedItems.length !== payload.item_rows.length) {
     throw new Error("Не удалось подтвердить сохранение заказа и точного набора его позиций.");
   }
