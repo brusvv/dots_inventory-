@@ -7,7 +7,7 @@ function di3RunMoneyMinorUnitsMigration() {
     ui.ButtonSet.YES_NO
   );
   if (answer !== ui.Button.YES) return { status: "CANCELLED_BY_USER", migrated: false };
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var dryRun = typeof di3DryRunInstallation === "function" ? di3DryRunInstallation() : { status: "READY", issues: [] };
     if (dryRun.status !== "READY") {
       throw new Error("Миграция денежных значений остановлена предварительной проверкой: " + (dryRun.issues || []).join("; "));
