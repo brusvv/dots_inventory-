@@ -164,6 +164,25 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public append facade delegates to the legacy writer", function () {
+    var original = di3AppendTableRows_;
+    var calls = 0;
+    try {
+      di3AppendTableRows_ = function (name, rows) {
+        calls++;
+        equal(name, "DocumentStatusHistory");
+        equal(rows.length, 1);
+        equal(rows[0][0], "history-1");
+        return 1;
+      };
+      equal(di3AppendTableRows("DocumentStatusHistory", [["history-1"]]), 1);
+      equal(calls, 1);
+    } finally {
+      di3AppendTableRows_ = original;
+    }
+  });
+
   test("SchemaRegistry public single-key row read facade delegates to the legacy reader", function () {
     var original = di3ReadRowsByColumnValue_;
     var expected = [{ row_number: 5, values: ["supply-1"] }];
