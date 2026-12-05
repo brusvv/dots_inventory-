@@ -386,3 +386,9 @@ SchemaRegistry now exposes `di3PreflightHasBodyValues(sheet, startColumn, width)
 ## SchemaRegistry header normalization API checkpoint — 2026-12-05
 
 SchemaRegistry now exposes `di3NormalizeHeader(value)` for cross-module header normalization. Ten calls across three production modules were migrated; nullish, trim and whitespace-collapse behavior remain unchanged. Latest AST (HEAD `c2ece104662aca92a60391b339425999074827ab`) reports 909 cross-module private calls / 181 targets / 44 callers / 226 pairs. SchemaRegistry has 46 remaining calls; RuntimeServices remains at zero.
+
+
+
+## SchemaRegistry form-token lifecycle API checkpoint — 2026-12-05
+
+SchemaRegistry now exposes public get, rotate and legacy-adopt facades for form request tokens. Fifteen calls across the Warehouse and Order workspaces were migrated; DocumentProperties storage, uppercase key normalization, UUID generation, legacy hidden-cell clearing and token reuse/rotation remain unchanged. Latest AST (HEAD `114710a67ea707060d81e0088c729acab6a1e092`) reports 894 cross-module private calls / 178 targets / 44 callers / 226 pairs. SchemaRegistry has 31 remaining calls; RuntimeServices remains at zero.
