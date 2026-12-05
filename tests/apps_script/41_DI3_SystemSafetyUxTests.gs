@@ -20,7 +20,7 @@ function di3RunSystemSafetyUxUnitTests() {
 
     var preview = source.indexOf("di3GetOperationRecoveryReport_()");
     var prompt = source.indexOf("ui.alert(");
-    var lock = source.indexOf("di3WithLock_(");
+    var lock = source.indexOf("di3WithLock(");
     equal(preview >= 0 && prompt > preview && lock > prompt, true);
     includes(source, "CANCELLED_BY_USER");
   });
@@ -42,7 +42,7 @@ function di3RunSystemSafetyUxUnitTests() {
   test("money migration requires YES before any lock or migration work", function () {
     var source = di3RunMoneyMinorUnitsMigration.toString();
     var prompt = source.indexOf("ui.alert(");
-    var lock = source.indexOf("di3WithLock_(");
+    var lock = source.indexOf("di3WithLock(");
     equal(prompt >= 0 && lock > prompt, true);
     includes(source, "CANCELLED_BY_USER");
     includes(source, "резервная копия");
@@ -755,7 +755,7 @@ function di3RunSystemSafetyUxUnitTests() {
     includes(hold, "LockService.getScriptLock()");
     includes(hold, "PropertiesService.getScriptProperties()");
     includes(hold, "release_requested_at_ms");
-    includes(contend, "di3WithLock_(function ()");
+    includes(contend, "di3WithLock(function ()");
     includes(contend, "di3TmpC06IsMarkerActive_(marker, probeId, Date.now())");
     includes(contend, "OVERLAP_DETECTED");
     includes(contend, "CONTENDED");
@@ -784,7 +784,7 @@ function di3RunSystemSafetyUxUnitTests() {
 
   test("F-13 manual backup reports lock wait/hold duration and toasts after lock release", function () {
     var source = di3CreateSpreadsheetBackup.toString();
-    var lock = source.indexOf("di3WithLock_(");
+    var lock = source.indexOf("di3WithLock(");
     var toast = source.indexOf(".toast(");
     equal(lock >= 0 && toast > lock, true);
     includes(source, "lock_wait_ms");
@@ -860,9 +860,9 @@ function di3RunSystemSafetyUxUnitTests() {
       runtimeGlobal.SpreadsheetApp = spreadsheetApp;
       spreadsheetApp.flush = function () { events.push("flush"); };
 
-      di3WithLock_(function () {
+      di3WithLock(function () {
         events.push("outer");
-        di3WithLock_(function () { events.push("inner"); });
+        di3WithLock(function () { events.push("inner"); });
       });
       equal(events.join("|"), "getScriptLock|tryLock:20000|outer|inner|flush|releaseLock",
         "nested work must reuse one lock and flush before releasing it");
@@ -870,7 +870,7 @@ function di3RunSystemSafetyUxUnitTests() {
       events = [];
       var caught = null;
       try {
-        di3WithLock_(function () { events.push("throw"); throw new Error("expected callback failure"); });
+        di3WithLock(function () { events.push("throw"); throw new Error("expected callback failure"); });
       } catch (error) { caught = error; }
       equal(!!caught, true, "callback errors must propagate");
       equal(events.join("|"), "getScriptLock|tryLock:20000|throw|flush|releaseLock",
@@ -887,7 +887,7 @@ function di3RunSystemSafetyUxUnitTests() {
       };
       var callbackRan = false;
       caught = null;
-      try { di3WithLock_(function () { callbackRan = true; }); }
+      try { di3WithLock(function () { callbackRan = true; }); }
       catch (error) { caught = error; }
       equal(!!caught, true, "lock contention must fail closed");
       equal(callbackRan, false, "business callback must not run without the lock");
