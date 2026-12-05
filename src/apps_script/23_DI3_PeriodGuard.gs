@@ -22,7 +22,7 @@ function di3GetPeriodBounds_(periodKey) {
  * first event for their period; later LOCKED/REOPENED rows supersede them.
  */
 function di3GetLockedPeriods_() {
-  if (!di3GetSpreadsheet_().getSheetByName("PeriodLocks")) return [];
+  if (!di3GetSpreadsheet().getSheetByName("PeriodLocks")) return [];
   return di3ReadTableValues_("PeriodLocks").map(function (row, index) {
     return {
       period_key: String(row[0] || ""),
