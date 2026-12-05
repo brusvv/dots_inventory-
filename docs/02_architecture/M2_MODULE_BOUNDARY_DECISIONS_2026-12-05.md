@@ -34,7 +34,6 @@ The current 67-module graph is acyclic, but it still has 359 production file-dep
 - IncrementalFifo → SchemaRegistry: 78 call sites;
 - SupplyCorrectionOperation → SchemaRegistry: 45;
 - OrderWorkflow → SchemaRegistry: 32;
-- StockCore → SchemaRegistry: 27;
 - OperationExecutor → SchemaRegistry: 26.
 
 Callers directly invoke private helpers such as `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3ReadRowsByColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_`, `di3FindRowByFirstColumn_`, `di3GetAppMetaValue_` and `di3SetAppMetaValue_`.
