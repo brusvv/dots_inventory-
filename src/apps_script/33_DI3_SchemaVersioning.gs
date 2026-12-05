@@ -38,7 +38,7 @@ function di3ApplyOrderBusinessDateMigration_() {
   // Validate every source timestamp before changing the header or any business row.
   createdValues.forEach(function (row, index) {
     if (!row[0]) throw new Error("F-02 migration остановлена: у заказа в строке " + (index + 2) + " отсутствует created_at.");
-    di3ToDate_(row[0], "created_at заказа в строке " + (index + 2));
+    di3ToDate(row[0], "created_at заказа в строке " + (index + 2));
     if (businessDates[index][0] !== "" && businessDates[index][0] != null) {
       di3FormatBusinessDate_(businessDates[index][0]);
       if (businessDates[index][0] instanceof Date &&
@@ -52,7 +52,7 @@ function di3ApplyOrderBusinessDateMigration_() {
   var backfilled = 0;
   var updates = businessDates.map(function (cell, index) {
     if (cell[0] !== "" && cell[0] != null) return [cell[0]];
-    var createdAt = di3ToDate_(createdValues[index][0], "created_at заказа в строке " + (index + 2));
+    var createdAt = di3ToDate(createdValues[index][0], "created_at заказа в строке " + (index + 2));
     var dateText = Utilities.formatDate(createdAt, timezone, "yyyy-MM-dd");
     backfilled++;
     return [Utilities.parseDate(dateText, timezone, "yyyy-MM-dd")];
