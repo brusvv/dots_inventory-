@@ -238,3 +238,9 @@ Cross-module consumers now use `di3PreflightHasBodyValues(sheet, startColumn, wi
 ## SchemaRegistry header normalization API — 2026-12-05
 
 Cross-module consumers now use `di3NormalizeHeader(value)`. The facade delegates to `di3NormalizeHeader_`, preserving nullish-to-empty conversion, trimming and internal whitespace-run collapse. All 10 cross-module calls across three production callers were migrated. Core Foundation tests cover delegation. Latest verified source/test HEAD: `c2ece104662aca92a60391b339425999074827ab`; all three CI workflow families pass.
+
+
+
+## SchemaRegistry form-request token APIs — 2026-12-05
+
+Cross-module consumers now use `di3GetFormRequestToken(formKey)`, `di3RotateFormRequestToken(formKey)` and `di3AdoptLegacyFormRequestToken(formKey, sheet, legacyCellA1)`. The facades preserve uppercase key normalization, DocumentProperties storage, UUID generation, token reuse/rotation and legacy hidden-cell adoption/clearing. Same-module adoption-to-getter composition and private test seams remain intact. All 15 cross-module calls across the two form-workspace callers were migrated. Latest verified source/test HEAD: `114710a67ea707060d81e0088c729acab6a1e092`; all three CI workflow families pass.
