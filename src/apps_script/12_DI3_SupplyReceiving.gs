@@ -177,7 +177,7 @@ function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effective
     );
   });
   if (exists) return false;
-  di3AppendTableRows_("DocumentStatusHistory", [[
+  di3AppendTableRows("DocumentStatusHistory", [[
     di3MakeUuid(), "SUPPLY", supplyId, oldStatus || "", newStatus,
     effectiveAt, operationId ? di3GetOperationInitiatorActor_(operationId) : di3GetActorEmail(), operationId || "", comment || ""
   ]]);
@@ -432,7 +432,7 @@ function di3EnsureSupplyCostHistory_(supply, payload) {
     ]);
     existingSourceKeys[sourceKey] = true;
   });
-  if (rows.length) di3AppendTableRows_("ProductCostHistory", rows);
+  if (rows.length) di3AppendTableRows("ProductCostHistory", rows);
   return rows.length;
 }
 
@@ -489,9 +489,9 @@ function di3CompleteSupplyReceipt_(supply, operationId, operationRowNumber, payl
   var missingLedger = rows.ledger.filter(function (row) { return !ledgerKeys[String(row[2])]; });
   var missingDetails = rows.details.filter(function (row) { return !detailIds[String(row[0])]; });
   var missingLots = rows.lots.filter(function (row) { return !lotMovementIds[String(row[2])]; });
-  di3AppendTableRows_("StockLedger", missingLedger);
-  di3AppendTableRows_("StockMovementDetails", missingDetails);
-  di3AppendTableRows_("StockLots", missingLots);
+  di3AppendTableRows("StockLedger", missingLedger);
+  di3AppendTableRows("StockMovementDetails", missingDetails);
+  di3AppendTableRows("StockLots", missingLots);
 
   // Verify only event components belonging to this receipt, not the full repositories.
   var savedLedger = di3ReadRowsByColumnValues("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
