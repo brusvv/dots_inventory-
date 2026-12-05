@@ -164,7 +164,7 @@ The 67-module count is not a target to preserve. A split may increase the count 
 
 **Exit gate:** reviewed dependency diagram and file/function mapping for each slice; existing public entrypoints and data invariants are documented.
 
-**M2 design checkpoint:** [M2 module boundary decisions](M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md) records six high-priority seams and the proposed repository, platform, domain, application and presentation contracts. M2 remains in progress until the exact public/private call-site matrix and facade names are reviewed; no source move is authorized by the design note.
+**M2 design checkpoint:** [M2 module boundary decisions](M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md) records six high-priority seams. The first-pass [B1/B2 caller matrix](M2_B1_B2_CALLER_MATRIX_2026-12-05.md) now maps SchemaRegistry and RuntimeServices helpers to their callers across all 67 source blobs. M2 remains in progress until AST/token-scan reconciliation, exact public facade contracts and remaining seam caller matrices are reviewed; no source move is authorized by the design note.
 
 ### M3 — Migrate folders in bounded slices
 
