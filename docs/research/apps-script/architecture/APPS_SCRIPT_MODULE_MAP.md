@@ -211,7 +211,7 @@ The operation subsystem should be decomposed around registry, executor, journal,
 | `44_DI3_GitHubInstallPreview.gs` | Application preview orchestration + presentation |
 | `45_DI3_GitHubConfirmedInstaller.gs` | Application install use case + platform adapter |
 | `46_DI3_GitHubCodeRollback.gs` | Application rollback orchestration + platform adapter |
-| `47_DI3_GitHubInstallLifecycleProbe.gs` | Move to `runtime/probes/` or tests; never production bundle |
+| `47_DI3_GitHubInstallLifecycleProbe.gs` | `runtime/probes/installer-fixtures/` — dedicated read-only updater lifecycle fixture; never production bundle |
 
 ## 5. Test and probe separation
 
