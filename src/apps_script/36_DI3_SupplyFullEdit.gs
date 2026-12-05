@@ -48,7 +48,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
       ["PREPARED", "RETRYABLE", "COMMITTED", "QUARANTINED", "REJECTED"].indexOf(String(receiptOperation.values[5])) !== -1) {
     // This is a strict read-only audit. Do not call the operation verifier:
     // that helper quarantines a damaged operation and therefore writes state.
-    var rawPayloadRecord = di3FindRowByFirstColumn_("OperationPayloads", String(receiptOperation.values[0]));
+    var rawPayloadRecord = di3FindRowByFirstColumn("OperationPayloads", String(receiptOperation.values[0]));
     if (!rawPayloadRecord) {
       receiptPayloadIntegrity = "MISSING";
     } else {
