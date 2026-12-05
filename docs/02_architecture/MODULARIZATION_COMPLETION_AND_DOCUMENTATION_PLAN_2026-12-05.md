@@ -485,3 +485,29 @@ Updated owner totals:
 RuntimeServices' only remaining cross-module private targets are `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11). The sheet-layout slice is complete at source/CI level; live Apps Script runtime acceptance remains separate.
 
 **Next bounded candidate:** assess actor identity and DocumentProperties independently. Preserve active-user identity semantics and the DocumentProperties availability/error contract; do not bundle them with one another or with schema repository work.
+
+
+
+## S2f AST update — public actor identity service (2026-12-05)
+
+**Verified source/test HEAD:** `df0669bc53515699c0593299f61776389a73e21e`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3GetActorEmail()` as the public RuntimeServices facade over `di3GetActorEmail_()`.
+- [x] Replace all 12 cross-module calls across nine production callers.
+- [x] Preserve active-user-only identity semantics and the empty-string fallback when identity is unavailable.
+- [x] Preserve private-helper monkey-patches in focused StockCore/System Safety tests; update static cross-module source expectations to the public API.
+- [x] Verify AST has zero cross-module private calls to `di3GetActorEmail_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **1,277** cross-module private call edges, **193** helper targets, **44** caller modules and **248** file pairs. Cumulative reduction from baseline: **477** calls (1,754 → 1,277). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 403 | 22 | 34 |
+| RuntimeServices | 11 | 1 | 11 |
+
+RuntimeServices' only remaining cross-module private target is `di3DocumentProperties_` (11 calls). The actor identity slice is complete at source/CI level; live Apps Script runtime acceptance remains separate.
+
+**Next bounded candidate:** `di3DocumentProperties_()`. Preserve the existing DocumentProperties availability guard and actionable error message; do not broaden this into unrelated properties or settings behavior.
