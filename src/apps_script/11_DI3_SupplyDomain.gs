@@ -1100,7 +1100,7 @@ function di3SetupSupplyForm() {
   var created = false;
   if (!sheet) {
     sheet = ss.insertSheet(DI3_SUPPLY_FORM_SHEET);
-    di3PrepareNewSheet_(sheet, DI3_SUPPLY_FORM.firstLine + DI3_SUPPLY_FORM.lineCount - 1, 14);
+    di3PrepareNewSheet(sheet, DI3_SUPPLY_FORM.firstLine + DI3_SUPPLY_FORM.lineCount - 1, 14);
     created = true;
   }
   if (created || sheet.getLastRow() === 0) {
@@ -1130,7 +1130,7 @@ function di3SetupSupplyForm() {
     sheet.getRange("L9").setBackground("#EEF2F7").setFontWeight("bold");
     sheet.getRange("M9").setBackground("#FFFFFF");
     sheet.getRange("B2:B8").setBackground("#FFFFFF");
-    di3SetFrozenRowsSafely_(sheet, 11);
+    di3SetFrozenRowsSafely(sheet, 11);
     sheet.setColumnWidths(1, 1, 280);
     sheet.setColumnWidths(2, 3, 125);
     sheet.setColumnWidth(4, 170);
@@ -1166,7 +1166,7 @@ function di3SetupSupplyForm() {
   sheet.getRange("L2").setValue("Режим:").setBackground("#EEF2F7").setFontWeight("bold");
   sheet.getRange("L9").setValue("Причина корректировки").setBackground("#EEF2F7").setFontWeight("bold");
   sheet.getRange("M9").setNote("Поле используется в режиме полного редактирования. Укажи причину изменения перед сохранением.");
-  di3CompactSheet_(sheet, DI3_SUPPLY_FORM.firstLine + DI3_SUPPLY_FORM.lineCount - 1, 14);
+  di3CompactSheet(sheet, DI3_SUPPLY_FORM.firstLine + DI3_SUPPLY_FORM.lineCount - 1, 14);
   sheet.hideColumns(14);
   sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).setNote("Служебное поле supply_id текущей поставки. Не изменять вручную.");
   sheet.getRange("N4:N7").setNote("Служебные параметры полного редактирования. Не изменять вручную.");
