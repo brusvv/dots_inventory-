@@ -104,7 +104,7 @@ function di3BuildSupplyCorrectionEffectiveFifoSnapshot_(ledgerRows, detailRows, 
           Number(lot[8]) !== Number(ledger[6])) {
         throw new Error("SupplyCorrectionEvents: FIFO lot " + movementId + " не соответствует поставке/товару/количеству.");
       }
-      var movementAt = di3ToDate_(ledger[7], "StockLedger.effective_at").getTime();
+      var movementAt = di3ToDate(ledger[7], "StockLedger.effective_at").getTime();
       var relationAt = new Date(relation.effective_at).getTime();
       if (new Date(lot[6]).getTime() !== movementAt || new Date(lot[7]).getTime() !== new Date(ledger[8]).getTime()) {
         throw new Error("SupplyCorrectionEvents: effective/recorded timestamps FIFO lot " + movementId + " не совпадают с StockLedger.");
