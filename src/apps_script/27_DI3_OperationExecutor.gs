@@ -394,7 +394,7 @@ function di3GetOperationAttemptStats_() {
   if (!di3GetSpreadsheet().getSheetByName("OperationAttempts")) {
     return { by_operation_id: stats, incomplete: incomplete, manual_reviews: manualReviews };
   }
-  di3ReadTableValues_("OperationAttempts").forEach(function (row, index) {
+  di3ReadTableValues("OperationAttempts").forEach(function (row, index) {
     var operationId = String(row[1] || "");
     if (!operationId) return;
     var item = {
@@ -452,7 +452,7 @@ function di3ResolveStaleOperationAttempts_(operationTypes, nowValue) {
   }
   var now = nowValue instanceof Date ? nowValue : new Date(nowValue || new Date());
   var policy = di3GetOperationRecoveryPolicy_();
-  var operations = di3ReadTableValues_("Operations");
+  var operations = di3ReadTableValues("Operations");
   var operationRowsById = Object.create(null);
   var operationRowsByIdempotencyKey = Object.create(null);
   operations.forEach(function (row, index) {
@@ -469,7 +469,7 @@ function di3ResolveStaleOperationAttempts_(operationTypes, nowValue) {
     }
   });
 
-  var attemptRows = di3ReadTableValues_("OperationAttempts");
+  var attemptRows = di3ReadTableValues("OperationAttempts");
   var attemptIds = Object.create(null);
   var incompleteByOperation = Object.create(null);
   attemptRows.forEach(function (row, index) {
@@ -757,7 +757,7 @@ function di3RecoverPreparedOperationsLocked_(operationTypes) {
   var allowed = {};
   (operationTypes || []).forEach(function (type) { allowed[String(type)] = true; });
   var staleReport = di3ResolveStaleOperationAttempts_(operationTypes, new Date());
-  var rows = di3ReadTableValues_("Operations");
+  var rows = di3ReadTableValues("Operations");
   var attemptStats = di3GetOperationAttemptStats_();
   var incompleteByOperation = Object.create(null);
   attemptStats.incomplete.forEach(function (item) { incompleteByOperation[item.operation_id] = item; });
@@ -887,7 +887,7 @@ function di3PromptRequeueQuarantinedOperation() {
 
 function di3FindUnregisteredPendingOperations_() {
   var registry = di3GetOperationHandlerRegistry_();
-  return di3ReadTableValues_("Operations").reduce(function (result, row, index) {
+  return di3ReadTableValues("Operations").reduce(function (result, row, index) {
     var status = String(row[5] || "");
     var type = String(row[2] || "");
     if (DI3_OPERATION_PENDING_STATUSES.indexOf(status) !== -1 && typeof registry[type] !== "function") {
@@ -906,7 +906,7 @@ function di3FindUnregisteredPendingOperations_() {
 
 /** Read-only inventory of recoverable, quarantined, rejected and unsupported operations. */
 function di3GetOperationRecoveryReport_() {
-  var rows = di3ReadTableValues_("Operations");
+  var rows = di3ReadTableValues("Operations");
   var registry = di3GetOperationHandlerRegistry_();
   var attemptStats = di3GetOperationAttemptStats_();
   var recoverable = [], quarantined = [], rejected = [], unsupported = [], other = [];
