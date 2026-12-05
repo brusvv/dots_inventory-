@@ -176,8 +176,8 @@ function di3ApplyOrderDispatchOperation_(operationRecord, payload) {
   var productIds = payload.lines.map(function (line) { return line.product_id; });
   var eventKeys = rows.ledger.map(function (row) { return String(row[2]); });
   var movementIds = rows.ledger.map(function (row) { return String(row[0]); });
-  var existingLedger = di3ReadRowsByColumnValues_("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
-  var existingDetails = di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; });
+  var existingLedger = di3ReadRowsByColumnValues("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
+  var existingDetails = di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; });
   var ledgerKeys = Object.create(null), detailIds = Object.create(null);
   existingLedger.forEach(function (row) { ledgerKeys[String(row[2])] = true; });
   existingDetails.forEach(function (row) { detailIds[String(row[0])] = true; });
@@ -324,11 +324,11 @@ function di3GetOrderItemReturnAllocations_(allocations, item) {
 
 function di3BuildOrderReturnPayload_(order, items, effectiveAt) {
   var dispatchMovementIds = items.map(function (item) { return String(item.dispatch_movement_id || ""); }).filter(Boolean);
-  var allocationRows = di3ReadRowsByColumnValues_("StockAllocations", 2, dispatchMovementIds)
+  var allocationRows = di3ReadRowsByColumnValues("StockAllocations", 2, dispatchMovementIds)
     .map(function (match) { return match.values; });
   var allocations = di3SelectOrderDispatchConsumeAllocations_(allocationRows, dispatchMovementIds);
   var sourceLotIds = allocations.map(function (row) { return String(row[3]); });
-  var lotRows = sourceLotIds.length ? di3ReadRowsByColumnValues_("StockLots", 0, sourceLotIds).map(function (match) { return match.values; }) : [];
+  var lotRows = sourceLotIds.length ? di3ReadRowsByColumnValues("StockLots", 0, sourceLotIds).map(function (match) { return match.values; }) : [];
   var lotsById = {};
   lotRows.forEach(function (row) { lotsById[String(row[0])] = row; });
   var sourceFifoRunIds = [];
@@ -420,9 +420,9 @@ function di3ApplyOrderReturnOperation_(operationRecord, payload) {
   var productIds = payload.lines.map(function (line) { return line.product_id; });
   var eventKeys = built.ledger.map(function (row) { return String(row[2]); });
   var movementIds = built.ledger.map(function (row) { return String(row[0]); });
-  var existingLedger = di3ReadRowsByColumnValues_("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
-  var existingDetails = di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; });
-  var existingLots = di3ReadRowsByColumnValues_("StockLots", 2, movementIds).map(function (match) { return match.values; });
+  var existingLedger = di3ReadRowsByColumnValues("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
+  var existingDetails = di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; });
+  var existingLots = di3ReadRowsByColumnValues("StockLots", 2, movementIds).map(function (match) { return match.values; });
   var keys = Object.create(null), detailIds = Object.create(null), lotMovementIds = Object.create(null);
   existingLedger.forEach(function (row) { keys[String(row[2])] = true; });
   existingDetails.forEach(function (row) { detailIds[String(row[0])] = true; });
@@ -666,7 +666,7 @@ function di3AssertOrderProjectionRowsPersisted_(tableName, keyColumnIndex, expec
   if (ids.some(function (id) { return !id; }) || new Set(ids).size !== ids.length) {
     throw new Error((label || tableName) + ": пустой или повторный ключ в ожидаемой проекции.");
   }
-  var matches = di3ReadRowsByColumnValues_(tableName, keyColumnIndex, ids);
+  var matches = di3ReadRowsByColumnValues(tableName, keyColumnIndex, ids);
   var actualById = Object.create(null);
   matches.forEach(function (match) {
     var row = match && match.values;
@@ -709,7 +709,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
   if (affectedProductSet) {
     // First identify orders touched by the changed products; then load every line
     // of those orders so order-level totals never omit an unaffected line item.
-    var changedProductItems = di3ReadRowsByColumnValues_("V3_OrderItems", 3, affectedProductKeys);
+    var changedProductItems = di3ReadRowsByColumnValues("V3_OrderItems", 3, affectedProductKeys);
     impactedOrderIds = Object.create(null);
     changedProductItems.forEach(function (match) {
       var row = match.values;
@@ -718,7 +718,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
     });
     var impactedOrderKeys = Object.keys(impactedOrderIds);
     if (!impactedOrderKeys.length) return { orders: 0, items: 0, snapshots: 0 };
-    itemMatches = di3ReadRowsByColumnValues_("V3_OrderItems", 1, impactedOrderKeys);
+    itemMatches = di3ReadRowsByColumnValues("V3_OrderItems", 1, impactedOrderKeys);
   } else {
     itemMatches = di3ReadTableValues("V3_OrderItems").map(function (row, index) {
       return { row_number: index + 2, values: row };
@@ -740,7 +740,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
         movementIds.push(movementId);
       }
     });
-    allocationRows = movementIds.length ? di3ReadRowsByColumnValues_("StockAllocations", 2, movementIds).map(function (match) { return match.values; }) : [];
+    allocationRows = movementIds.length ? di3ReadRowsByColumnValues("StockAllocations", 2, movementIds).map(function (match) { return match.values; }) : [];
   } else {
     var active = di3GetActiveRunAllocations_();
     activeRun = active.run;
@@ -764,7 +764,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
       itemIds.push(itemId);
     }
   });
-  var snapshotMatches = itemIds.length ? di3ReadRowsByColumnValues_("OrderCostSnapshots", 2, itemIds) : [];
+  var snapshotMatches = itemIds.length ? di3ReadRowsByColumnValues("OrderCostSnapshots", 2, itemIds) : [];
   var latestSnapshotByItem = {};
   snapshotMatches.forEach(function (match) {
     var row = match.values;
@@ -857,7 +857,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
 
   var orderKeys = Object.keys(costsByOrder);
   var orderMatches = affectedProductSet
-    ? (orderKeys.length ? di3ReadRowsByColumnValues_("V3_Orders", 0, orderKeys) : [])
+    ? (orderKeys.length ? di3ReadRowsByColumnValues("V3_Orders", 0, orderKeys) : [])
     : di3ReadTableValues("V3_Orders").map(function (row, index) { return { row_number: index + 2, values: row }; });
   var orderUpdates = [];
   orderMatches.forEach(function (match) {
