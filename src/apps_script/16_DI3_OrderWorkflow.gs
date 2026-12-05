@@ -210,7 +210,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
   options = options || {};
   var allowHistoricalBackdate = options.allowHistoricalBackdate === true;
   var hasExplicitEffectiveAt = effectiveAt !== "" && effectiveAt != null;
-  var date = hasExplicitEffectiveAt ? di3ToDate_(effectiveAt, "Дата отправки") : new Date();
+  var date = hasExplicitEffectiveAt ? di3ToDate(effectiveAt, "Дата отправки") : new Date();
   if (date.getTime() > Date.now() + 5 * 60 * 1000) throw new Error("Дата отправки не может быть в будущем.");
   var key = "ORDER_DISPATCH:" + order.order_id;
 
@@ -223,7 +223,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
     if (inTransitOperation) {
       di3AssertNoOtherPendingStockOperations_(key);
       var inTransitPayload = di3ReadVerifiedOperationPayload_(inTransitOperation);
-      if (!hasExplicitEffectiveAt) date = di3ToDate_(inTransitPayload.dispatched_at, "Сохранённая дата отправки");
+      if (!hasExplicitEffectiveAt) date = di3ToDate(inTransitPayload.dispatched_at, "Сохранённая дата отправки");
       if (String(inTransitPayload.dispatched_at || "") !== date.toISOString()) {
         throw new Error("Заказ уже отправлен с другим временем. Историческую дату отправки изменить нельзя.");
       }
@@ -238,14 +238,14 @@ function di3DispatchOrder_(order, effectiveAt, options) {
       }
       return di3CompleteOrderDispatch_(inTransitOperation, null);
     }
-    if (hasExplicitEffectiveAt && order.dispatched_at && di3ToMillis_(order.dispatched_at) !== date.getTime()) {
+    if (hasExplicitEffectiveAt && order.dispatched_at && di3ToMillis(order.dispatched_at) !== date.getTime()) {
       throw new Error("Заказ уже отправлен с другим временем. Историческую дату отправки изменить нельзя.");
     }
     return { status: "ALREADY_DISPATCHED", order_number: order.order_number };
   }
 
   if (String(order.status) !== DI3_ORDER_STATUS.NEW) throw new Error("Отправить можно только заказ со статусом «Новый».");
-  if (!allowHistoricalBackdate && date.getTime() < di3ToMillis_(order.created_at)) {
+  if (!allowHistoricalBackdate && date.getTime() < di3ToMillis(order.created_at)) {
     throw new Error("Дата отправки не может быть раньше создания заказа.");
   }
   var items = di3GetOrderItems_(order.order_id);
@@ -254,7 +254,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
   var existing = di3GetOrderOperationByKey_(key);
   if (existing) {
     var savedPayload = di3ReadVerifiedOperationPayload_(existing);
-    if (!hasExplicitEffectiveAt) date = di3ToDate_(savedPayload.dispatched_at, "Сохранённая дата отправки");
+    if (!hasExplicitEffectiveAt) date = di3ToDate(savedPayload.dispatched_at, "Сохранённая дата отправки");
     if (String(savedPayload.dispatched_at || "") !== date.toISOString()) {
       throw new Error("Для этого заказа уже зарегистрирована операция отправки с другим временем. Повтор с изменённой датой запрещён.");
     }
@@ -455,7 +455,7 @@ function di3ReturnOrder_(order, effectiveAt) {
   if (String(order.status) !== DI3_ORDER_STATUS.RETURNING) throw new Error("Принять возврат можно только для заказа со статусом «Возвращается».");
   var date = di3ParseSupplyEffectiveDate_(effectiveAt, new Date());
   if (date.getTime() > Date.now() + 5 * 60 * 1000) throw new Error("Дата возврата не может быть в будущем.");
-  if (date.getTime() < di3ToMillis_(order.returning_at)) throw new Error("Дата возврата не может быть раньше даты статуса «Возвращается».");
+  if (date.getTime() < di3ToMillis(order.returning_at)) throw new Error("Дата возврата не может быть раньше даты статуса «Возвращается».");
   var key = "ORDER_RETURN:" + order.order_id;
   di3AssertNoOtherPendingStockOperations_(key);
   var existing = di3GetOrderOperationByKey_(key);
@@ -486,8 +486,8 @@ function di3CreateHistoricalSale(command) {
     command.__historical_sale_authorized = true;
     var token = String(command.request_token || "").trim();
     if (!token) throw new Error("Не найден токен формы исторической продажи.");
-    var dispatchAt = di3ToDate_(command.historical_dispatched_at, "Историческая дата отправки");
-    var completionAt = di3ToDate_(command.historical_completed_at, "Историческая дата завершения");
+    var dispatchAt = di3ToDate(command.historical_dispatched_at, "Историческая дата отправки");
+    var completionAt = di3ToDate(command.historical_completed_at, "Историческая дата завершения");
     if (completionAt.getTime() < dispatchAt.getTime()) throw new Error("Завершение не может быть раньше фактической отправки.");
     if (dispatchAt.getTime() > Date.now() + 5 * 60 * 1000 || completionAt.getTime() > Date.now() + 5 * 60 * 1000) {
       throw new Error("Исторические этапы не могут находиться в будущем.");
@@ -508,7 +508,7 @@ function di3CreateHistoricalSale(command) {
       di3DispatchOrder_(order, dispatchAt, { allowHistoricalBackdate: true });
       order = di3GetOrderById_(order.order_id);
     } else if (String(order.status) === DI3_ORDER_STATUS.COMPLETED) {
-      if (!order.dispatched_at || di3ToMillis_(order.dispatched_at) !== dispatchAt.getTime()) {
+      if (!order.dispatched_at || di3ToMillis(order.dispatched_at) !== dispatchAt.getTime()) {
         throw new Error("У заказа уже сохранено другое время отправки. Повтор исторической операции остановлен.");
       }
     } else {
@@ -527,13 +527,13 @@ function di3CreateHistoricalSale(command) {
       di3ChangeOrderNonStockStatus_(order, DI3_ORDER_STATUS.COMPLETED, completionAt);
       order = di3GetOrderById_(order.order_id);
     } else if (String(order.status) === DI3_ORDER_STATUS.COMPLETED) {
-      if (!order.completed_at || di3ToMillis_(order.completed_at) !== completionAt.getTime()) {
+      if (!order.completed_at || di3ToMillis(order.completed_at) !== completionAt.getTime()) {
         throw new Error("У заказа уже сохранено другое время завершения. Повтор исторической операции остановлен.");
       }
     }
     if (String(order.status) !== DI3_ORDER_STATUS.COMPLETED ||
-        di3ToMillis_(order.dispatched_at) !== dispatchAt.getTime() ||
-        di3ToMillis_(order.completed_at) !== completionAt.getTime()) {
+        di3ToMillis(order.dispatched_at) !== dispatchAt.getTime() ||
+        di3ToMillis(order.completed_at) !== completionAt.getTime()) {
       throw new Error("Не удалось подтвердить полный исторический цикл продажи.");
     }
     var committedDispatch = di3GetOrderOperationByKey_("ORDER_DISPATCH:" + order.order_id);
@@ -580,7 +580,7 @@ function di3ChangeOrderNonStockStatus_(order, nextStatus, effectiveAt) {
   };
   var date = di3ParseSupplyEffectiveDate_(effectiveAt, new Date());
   if (date.getTime() > Date.now() + 5 * 60 * 1000) throw new Error("Дата этапа заказа не может быть в будущем.");
-  if (previousDates[nextStatus] && date.getTime() < di3ToMillis_(previousDates[nextStatus])) {
+  if (previousDates[nextStatus] && date.getTime() < di3ToMillis(previousDates[nextStatus])) {
     throw new Error("Дата этапа не может быть раньше предыдущего этапа заказа.");
   }
   di3AssertPeriodOpen_(date, "Изменение статуса заказа");
