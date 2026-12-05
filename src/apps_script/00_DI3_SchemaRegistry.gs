@@ -425,6 +425,16 @@ function di3SetAppMetaValue_(key, value) {
   return sheet.getLastRow();
 }
 
+/** Public cross-module facade for reading an application metadata value. */
+function di3GetAppMetaValue(key) {
+  return di3GetAppMetaValue_(key);
+}
+
+/** Public cross-module facade for setting an application metadata value. */
+function di3SetAppMetaValue(key, value) {
+  return di3SetAppMetaValue_(key, value);
+}
+
 /** Public cross-module facade for a single exact-key repository row read. */
 function di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value) {
   return di3ReadRowsByColumnValue_(sheetName, columnIndexZeroBased, value);
