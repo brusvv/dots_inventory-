@@ -311,3 +311,15 @@ The public `di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values)` 
 Fresh AST: **1,109** private cross-module calls / **190** targets / **44** caller modules / **243** file pairs. Cumulative reduction from baseline: **645** calls (1,754 → 1,109). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 246 calls / 20 helpers / 32 callers. RuntimeServices remains at zero. Next candidate: single-key row lookup (`di3ReadRowsByColumnValue_`, 41 calls), with its exact-match and row-number contract reviewed separately from writes.
+
+
+
+## S3c AST update — single-key SchemaRegistry reads (2026-12-05)
+
+**Verified source/test HEAD:** `96ff626689a7d2e5613299a9067a98b19f43bbe7`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` facade now serves single-key reads. All 41 calls across 10 production callers were migrated. The private implementation retains validation, exact string matching, TextFinder/fallback behavior, row-number metadata and contiguous range reads. Same-module multi-key delegation and test monkey-patches remain intact; C08, C04 and Supply Cancel probes now use the public API.
+
+Fresh AST: **1,068** private cross-module calls / **189** targets / **44** caller modules / **243** file pairs. Cumulative reduction from baseline: **686** calls (1,754 → 1,068). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 205 calls / 19 helpers / 32 callers. RuntimeServices remains at zero. Next candidates are append rows (49), app metadata reads (24) and schema ensure (20), each to be handled as a separate contract.
