@@ -46,6 +46,8 @@ The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` fi
 - [x] Identify test-runner migration blockers: three full-tree runners use non-recursive `readdirSync`; ten others contain explicit path lists.
 - [x] Manually classify all 11 unresolved direct-call names as built-ins or local function values; identify four global binding writes and two hook-registry object mutations.
 - [x] Resolve/map 90 menu and trigger callback references, seven operation registry handlers and two HtmlService RPCs to their owning modules.
+- [x] Extract top-level public-function candidates for all 67 production modules and link them to the M1 responsibility/target-path map.
+- [ ] Classify each public candidate as stable cross-module facade, menu/trigger/HTML entrypoint or accidentally public helper; freeze compatibility names before moves.
 - [ ] Complete site-by-site classification of 32 dynamic dispatch sites and 79 global-object member calls; decide public facade vs entrypoint ownership and map cross-module underscore-helper calls.
 - [x] Make the three full-tree runners recursively load nested `.gs` files exactly once in deterministic order; shared loader tests 3/3 PASS in Quality Gates #47523132864.
 - [ ] Map each function to actual test runners/suites and runtime acceptance evidence.
