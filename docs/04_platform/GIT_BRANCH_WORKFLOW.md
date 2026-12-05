@@ -79,7 +79,7 @@ Use the equivalent exact SHA when the approved base is a tag or release ref. Do 
 
 ## 2A. Record branch provenance (mandatory)
 
-**Preferred automated path:** after confirming the approved base, create the branch with `node tools/create_branch.js <branch-name> --base <approved-base> --task "<task description>"`. The helper checks the clean working tree, fetches and pins the exact base SHA, creates the branch, appends the register entry and prints the PR provenance block. For dependent work, add `--depends-on "<parent-branch>@<full-sha>"`. It deliberately does not push or commit; review and commit the generated register entry with the task changes, then push. See [BRANCH_PROVENANCE.md](../06_history/BRANCH_PROVENANCE.md) for full behavior and the legacy exception policy.
+**Preferred automated path:** after confirming the approved base, create the branch with `node tools/create_branch.js <branch-name> --base <approved-base> --task "<task description>" --owner "<responsible owner>"`. The helper requires an explicit responsible owner, checks the clean working tree, fetches and pins the exact base SHA, validates a supplied dependency against the selected base and current remote head, creates the branch, atomically appends the register entry and prints the PR provenance block. For dependent work, add `--depends-on "<parent-branch>@<full-sha>"`; the dependency branch must equal `--base`, and the SHA must match the fetched base and current remote head. If the register write fails, the helper attempts to switch back and delete the new local branch. It deliberately does not push, commit or open a PR; review and commit the generated register entry with the task changes, then push. See [BRANCH_PROVENANCE.md](../06_history/BRANCH_PROVENANCE.md) for full behavior and the legacy exception policy.
 
 A branch name and its current HEAD are not enough to explain where work originated. Record the immutable starting point at the moment the branch is created.
 
@@ -89,11 +89,12 @@ Append an entry to [BRANCH_PROVENANCE.md](../06_history/BRANCH_PROVENANCE.md) wi
 - actual base branch/tag and full base commit SHA;
 - creation timestamp in UTC;
 - purpose / task ID;
-- dependency branch and exact SHA, if the task intentionally builds on unmerged work;
+- responsible owner (an accountable person or role; do not infer it from local Git configuration);
+- dependency branch and exact SHA, if the task intentionally builds on unmerged work; explain the reason in Purpose or Notes;
 - intended PR target;
 - PR URL when available.
 
-Copy the generated block into the PR description verbatim. The PR validation workflow is authoritative: a missing entry, mismatched base, SHA, timestamp, purpose or dependency fails the check. If a branch is rebased later, keep its original creation provenance unchanged and add a separate note describing the rebase target and commit. Never replace the original base SHA with the latest `dev` SHA.
+Copy the generated block into the PR description verbatim. The PR validation workflow compares the PR target and the register against the PR description, including base SHA, timestamp, purpose, responsible owner and dependency. This is a consistency check, not cryptographic proof of the branch-creation event. If a branch is rebased later, keep its original creation provenance unchanged and add a separate note describing the rebase target and commit. Never replace the original base SHA with the latest `dev` SHA.
 
 **Do not retrofit provenance by guessing.** For existing branches, recover origin only from verifiable evidence. If it cannot be proven, use `NOT RECOVERED` only where the validator allowlists that specific legacy branch; do not broaden the allowlist to make a new PR pass.
 
@@ -230,7 +231,7 @@ Commands and results:
 - Mutating operations performed:
 ```
 
-Use **Draft** while implementation or required evidence is incomplete. A Draft PR is useful for early review, but it is not approval to merge or deploy.
+Open a Draft PR after the first coherent commit is pushed so the intended target branch and scope are visible early. Keep it Draft while implementation or required evidence is incomplete. A Draft PR is not approval to merge or deploy.
 
 Do not open a PR against `main` or another release branch unless the project owner explicitly changes the integration policy.
 
