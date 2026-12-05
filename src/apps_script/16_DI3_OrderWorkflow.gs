@@ -156,7 +156,7 @@ function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt
     return String(row[1]) === "ORDER" && String(row[4]) === String(newStatus);
   });
   if (exists) return false;
-  di3AppendTableRows_("DocumentStatusHistory", [[
+  di3AppendTableRows("DocumentStatusHistory", [[
     di3MakeUuid(), "ORDER", orderId, oldStatus || "", newStatus,
     effectiveAt, operationId ? di3GetOperationInitiatorActor_(operationId) : di3GetActorEmail(), operationId || "", comment || ""
   ]]);
@@ -184,8 +184,8 @@ function di3ApplyOrderDispatchOperation_(operationRecord, payload) {
   di3PreflightFifoForProductsScoped_(rows.ledger, rows.details, [], productIds);
   var missingLedger = rows.ledger.filter(function (row) { return !ledgerKeys[String(row[2])]; });
   var missingDetails = rows.details.filter(function (row) { return !detailIds[String(row[0])]; });
-  di3AppendTableRows_("StockLedger", missingLedger);
-  di3AppendTableRows_("StockMovementDetails", missingDetails);
+  di3AppendTableRows("StockLedger", missingLedger);
+  di3AppendTableRows("StockMovementDetails", missingDetails);
   di3UpdateOrderItemsDispatchLinks_(payload);
   var fifo = di3RebuildFifoAllocations_("ORDER_DISPATCH", productIds, { operation_id: String(operationId || "") });
   order = di3GetOrderById_(payload.order_id);
@@ -428,9 +428,9 @@ function di3ApplyOrderReturnOperation_(operationRecord, payload) {
   existingDetails.forEach(function (row) { detailIds[String(row[0])] = true; });
   existingLots.forEach(function (row) { lotMovementIds[String(row[2])] = true; });
   di3PreflightFifoForProductsScoped_(built.ledger, built.details, built.lots, productIds);
-  di3AppendTableRows_("StockLedger", built.ledger.filter(function (row) { return !keys[String(row[2])]; }));
-  di3AppendTableRows_("StockMovementDetails", built.details.filter(function (row) { return !detailIds[String(row[0])]; }));
-  di3AppendTableRows_("StockLots", built.lots.filter(function (row) { return !lotMovementIds[String(row[2])]; }));
+  di3AppendTableRows("StockLedger", built.ledger.filter(function (row) { return !keys[String(row[2])]; }));
+  di3AppendTableRows("StockMovementDetails", built.details.filter(function (row) { return !detailIds[String(row[0])]; }));
+  di3AppendTableRows("StockLots", built.lots.filter(function (row) { return !lotMovementIds[String(row[2])]; }));
   var fifo = di3RebuildFifoAllocations_("ORDER_RETURN", productIds, { operation_id: String(operationId || "") });
   order = di3GetOrderById_(payload.order_id);
   if (String(order.status) !== DI3_ORDER_STATUS.RETURNED) {
@@ -847,7 +847,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
   // A partial append is detected here; retry reads the persisted latest versions
   // and appends only the still-missing snapshots.
   if (snapshotsToAppend.length) {
-    di3AppendTableRows_("OrderCostSnapshots", snapshotsToAppend);
+    di3AppendTableRows("OrderCostSnapshots", snapshotsToAppend);
     di3AssertOrderProjectionRowsPersisted_("OrderCostSnapshots", 0, snapshotsToAppend.map(function (row) {
       return { values: row };
     }), "OrderCostSnapshots");
