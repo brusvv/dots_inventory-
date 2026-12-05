@@ -13,7 +13,7 @@ function di3RecordApplicationVersion_() {
     sheet.getRange(index + 2, 2, 1, 2).setValues([[DI3_APPLICATION_VERSION, now]]);
     return { key: "application_version", value: DI3_APPLICATION_VERSION, updated: true };
   }
-  di3AppendTableRows_("_AppMeta", [["application_version", DI3_APPLICATION_VERSION, now]]);
+  di3AppendTableRows("_AppMeta", [["application_version", DI3_APPLICATION_VERSION, now]]);
   return { key: "application_version", value: DI3_APPLICATION_VERSION, updated: false };
 }
 
