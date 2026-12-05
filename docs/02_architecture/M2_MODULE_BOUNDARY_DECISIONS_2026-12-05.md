@@ -476,3 +476,13 @@ AST after migration: 945 private cross-module call edges / 184 targets / 44 call
 SchemaRegistry now exposes `di3ApplyContiguousRowUpdates(sheetName, updates)` for cross-module row mutations. The facade delegates to the unchanged private implementation, retaining validation, ascending sorting, contiguous grouping, batched writes, Products code formatting and return-count semantics. All 13 calls across eight production callers were migrated.
 
 AST after migration: 932 private cross-module call edges / 183 targets / 44 callers / 228 pairs. SchemaRegistry has 69 calls / 13 helpers / 17 callers; RuntimeServices remains at zero. Preflight validation and row mutation remain separate contracts.
+
+
+
+## S3i boundary decision — preflight body detection (2026-12-05)
+
+**Verified source/test HEAD:** `807037349f2cc7f8a70537821bd4da6e93d58257`. All three CI workflow families PASS.
+
+SchemaRegistry owns the generic preflight body-range predicate. Cross-module consumers now use `di3PreflightHasBodyValues(sheet, startColumn, width)`, which delegates to the unchanged private helper. It preserves available-width clamping, false for no body/available columns and raw-value detection for non-empty/non-null cells. All 13 calls across six production callers were migrated.
+
+AST after migration: 919 private cross-module call edges / 182 targets / 44 callers / 228 pairs. SchemaRegistry has 56 calls / 12 helpers / 17 callers; RuntimeServices remains at zero. Remaining read/token helpers are separate contracts.
