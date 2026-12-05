@@ -75,7 +75,7 @@ function di3StyleSectionTitle_(range) {
 }
 
 function di3SetupWarehouseDashboard() {
-  di3EnsureCoreFoundationSchemas_();
+  di3EnsureCoreFoundationSchemas();
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
   var created = false;
@@ -297,7 +297,7 @@ function di3RefreshWarehouseDashboard() {
 }
 
 function di3SetupStockJournalSheet() {
-  di3EnsureCoreFoundationSchemas_();
+  di3EnsureCoreFoundationSchemas();
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_STOCK_JOURNAL_SHEET);
   var created = false;
