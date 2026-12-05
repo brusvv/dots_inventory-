@@ -183,7 +183,7 @@ function di3UpgradeOrderSettlementSchema_() {
     throw new Error("Нельзя обновить V3_Orders: новые колонки содержат данные при пустых заголовках. Миграция остановлена без перезаписи.");
   }
   if (tailBlank) sheet.getRange(1, appendStart + 1, 1, expectedTail.length).setValues([expectedTail]);
-  di3SetFrozenRowsSafely_(sheet, 1);
+  di3SetFrozenRowsSafely(sheet, 1);
 
   var lastRow = sheet.getLastRow();
   var rowsUpdated = 0;
@@ -230,7 +230,7 @@ function di3UpgradeOrderSettlementSchema_() {
       }
     });
   }
-  di3CompactSheet_(sheet, Math.max(1, lastRow), targetWidth);
+  di3CompactSheet(sheet, Math.max(1, lastRow), targetWidth);
   return {
     upgraded: tailBlank || rowsUpdated > 0,
     orders: Math.max(0, lastRow - 1),
