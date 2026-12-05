@@ -690,3 +690,15 @@ Fresh AST totals: **1,289** cross-module private call edges, **194** helper targ
 RuntimeServices now owns only **23** cross-module private calls to two remaining helpers: `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11), across 12 caller modules. SchemaRegistry remains at 403 edges / 22 helpers / 34 callers. The four migrated sheet-layout helpers have zero cross-module private calls.
 
 The next bounded RuntimeServices candidates are actor identity and DocumentProperties. Treat them as separate contracts; do not combine them into a single generic adapter migration.
+
+
+
+## RuntimeServices actor identity API checkpoint — 2026-12-05
+
+**Verified source/test HEAD:** `df0669bc53515699c0593299f61776389a73e21e`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added the public `di3GetActorEmail()` facade over the unchanged `di3GetActorEmail_()` implementation and migrated all 12 cross-module calls across nine production callers. The accessor still returns the active user's email string and retains the existing empty-string behavior when identity is unavailable. Test monkey-patches of the private implementation in StockCore/System Safety tests remain valid; static source expectations now assert the public accessor at cross-module call sites.
+
+Fresh AST totals: **1,277** cross-module private call edges, **193** helper targets, **44** caller modules and **248** file pairs. Cumulative reduction from the original 1,754 baseline: **477** calls. Zero duplicate global names, parse errors, unresolved callback references and production SCCs; all 67 production modules remain present.
+
+RuntimeServices now has only **11** cross-module private calls to one remaining helper: `di3DocumentProperties_`. The actor identity helper has zero cross-module private calls. Next, evaluate DocumentProperties as a separate platform adapter contract.
