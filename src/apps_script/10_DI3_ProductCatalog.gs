@@ -479,7 +479,7 @@ function di3GetProductPackVariantsSummary_(productId) {
 }
 
 function di3SaveProductForm() {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureStockCoreSchemas_();
     var sheet = di3GetSpreadsheet().getSheetByName(DI3_PRODUCT_FORM_SHEET);
     if (!sheet) throw new Error('Лист «Карточка продукта» не найден. Запусти di3SetupProductFormSheet().');
