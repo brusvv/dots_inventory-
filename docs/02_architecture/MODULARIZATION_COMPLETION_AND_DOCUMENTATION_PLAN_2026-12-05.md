@@ -398,3 +398,21 @@ The move was applied as one Git tree commit: the old path is absent, the new pat
 The pre-move candidate bundle (source/test HEAD `317e6fe6dd30508a62b29fe48e895c5bfbbe009d`) and post-move installation bundle were compared. Raw bundle SHA changes because the builder embeds the source path in BEGIN/END provenance markers. After removing only those marker lines, the entire bundle is byte-identical: normalized SHA-256 `35f565e42e8c3326476ecb9bddf0e9284e67e92081181c330829fd011c40bb9b` on both sides. All 67 source sections remain present.
 
 Quality Gates, Package Build and Release Pipeline all PASS on the exact move commit. This closes S1b at source/CI/package level; Apps Script runtime acceptance remains separate.
+
+
+## Execution checkpoint — RuntimeServices facade slice (2026-12-05)
+
+Source/test HEAD: `c3b6ee84d4ef31fe17c6731f2e8db62a0a08d801`.
+
+- [x] Add `di3MakeUuid()` public facade and test delegation to `di3MakeUuid_`.
+- [x] Replace all 36 cross-module `di3MakeUuid_` calls across 14 production callers.
+- [x] Move the existing `di3GetSpreadsheet()` facade from SchemaRegistry to RuntimeServices without changing its public name or behavior.
+- [x] Replace all 148 cross-module `di3GetSpreadsheet_` calls across 37 production callers.
+- [x] Preserve private helper implementations and test monkey-patches.
+- [x] Add RuntimeServices to the explicit Trigger Lifecycle test runner after its first CI attempt revealed the missing source fixture.
+- [x] Verify AST has zero remaining cross-module private calls to `di3MakeUuid_` and `di3GetSpreadsheet_`.
+- [x] Verify Quality Gates and Package Build PASS on the exact runner-fixed HEAD; Release Pipeline passed on the preceding source HEAD before the runner-only fix.
+
+Current AST private-call debt: 1,498 edges / 200 helper targets / 44 caller modules / 275 file pairs. B1 SchemaRegistry: 403 edges, 22 helpers, 34 callers. B2 RuntimeServices: 232 edges, eight helpers, 30 callers.
+
+**Next bounded candidate:** `di3GetSheetOrThrow(sheetName)` (86 cross-module private calls). Review call-site semantics and test monkey-patches before adding the public facade; do not combine this with `di3WithLock_` (38 calls), whose lock/re-entrancy/flush/release behavior requires a separate contract and focused regression coverage.
