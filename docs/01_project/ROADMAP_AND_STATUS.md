@@ -1,8 +1,24 @@
-# Актуальное состояние проекта — 04.12.2026
+# Актуальное состояние проекта — 05.12.2026
+
+> Обновлено после объединения PR #21. Ниже зафиксировано текущее состояние модульной ветки и план завершения физической модульной структуры. Более ранние записи сохранены как исторические snapshots.
+
+## Modularization completion — 2026-12-05
+
+- Verified refs: `dev` = `0baab5d0dfb85b03922daf5af970197bba50c5b3`; `feature/apps-script-modular-architecture` = `6b5cfc2c2c00b743d22abe9b03611a911f680a0f`; `main` = `5db36940454b7eb33e120c7d55b3d5c2ee266f2e`.
+- Current compare: feature is **566 commits ahead / 38 behind** `dev`, with merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e` and 195 changed paths. PR #21 was merged into `dev` as `0baab5d0dfb85b03922daf5af970197bba50c5b3`; PR #22 remains integrated into the modular feature branch.
+- Current feature tree: **67 production modules**, **19 QA modules**, **13 runtime probe .gs files**. 56 production modules remain in the root of `src/apps_script/`; 11 are under `github_updater/`. The other proposed layer/domain folders are not yet implemented.
+- `tools/build/source-manifest.json` remains the authoritative ordered production inventory (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). Folder moves must update the manifest, bootstrap list, runners and packaging paths while preserving deterministic concatenation order.
+- The current AST/CI evidence belongs to source/test HEAD `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`: Quality Gates, Package Build and Release Pipeline passed; AST reported zero production dependency SCCs. The current feature HEAD is 32 commits after that checkpoint; the intervening changes are documentation and integration-tooling/workflow paths, not production source, QA modules or runtime probes. Rerun all gates after any source/manifest change.
+- **Status:** source decomposition advanced; physical folder migration incomplete; function-level responsibility mapping incomplete; disposable Apps Script runtime acceptance remains open.
+- The previous source index listed 18 QA modules. The actual current tree contains 19, including `42_DI3_TriggerLifecycleTests.gs`; the source index and current checklist are being reconciled.
+- The target folder layout remains proposed in `APPS_SCRIPT_MODULE_MAP.md`. Do not bulk-move mixed-responsibility files or treat folder placement as proof of architectural separation.
+- Next execution step: M1 function-level inventory for all 67 production modules, 19 QA modules and 13 runtime probes, followed by bounded domain/layer migrations and exact CI/build gates.
+
+Plan and acceptance sequence: [Modularization completion and documentation reconciliation plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
 
 > Эта запись дополняет общую сводку ниже и фиксирует последние результаты GitHub Updater / Backup и Supply Correction. Исторические статусы ниже не переопределяют новые runtime-данные.
 
-## Modular source architecture — 2026-12-04
+## Modular source architecture — 2026-12-04 (historical snapshot)
 
 - Current production source manifest contains **67 application modules**; 18 QA modules remain in `tests/apps_script/`, and 13 runtime probes remain under `runtime/probes/`.
 - The updater dependency cycle remains broken: the shared GitHub API Client is a leaf consumed by Branch Selector and Deployment Manager.
