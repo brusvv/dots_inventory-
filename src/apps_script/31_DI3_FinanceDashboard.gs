@@ -56,7 +56,7 @@ function di3FinanceAllocateMinorByWeights_(amountMinor, weights) {
 
 function di3FinanceNormalizeDate_(value, endOfDay) {
   if (value === "" || value == null) return null;
-  var date = di3ToDate_(value, "Фильтр финансового периода");
+  var date = di3ToDate(value, "Фильтр финансового периода");
   return endOfDay
     ? new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999)
     : new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
@@ -64,7 +64,7 @@ function di3FinanceNormalizeDate_(value, endOfDay) {
 
 function di3FinanceIsInRange_(value, start, end) {
   if (value === "" || value == null) return false;
-  var millis = di3ToMillis_(value);
+  var millis = di3ToMillis(value);
   return millis > 0 && millis >= start.getTime() && millis <= end.getTime();
 }
 
@@ -203,7 +203,7 @@ function di3GetFinanceDashboardData(filters) {
 
   recognizedOrders.forEach(function (order) {
     var orderId = String(order[orderCol.order_id] || "");
-    var orderDate = di3ToDate_(order[orderCol.completed_at] || order[orderCol.settlement_finalized_at], "Дата завершения заказа");
+    var orderDate = di3ToDate(order[orderCol.completed_at] || order[orderCol.settlement_finalized_at], "Дата завершения заказа");
     var orderItems = itemsByOrder[orderId] || [];
     if (!orderItems.length) {
       warnings.push("У завершённого заказа " + String(order[orderCol.order_number] || orderId) + " нет строк V3_OrderItems; финансовые показатели заказа не включены.");
@@ -309,11 +309,11 @@ function di3GetFinanceDashboardData(filters) {
     var lines = supplyItemsById[supplyId] || [];
     var selectedLines = lines.filter(function (line) { return allProducts || String(line[supplyItemCol.product_id]) === selectedProductId; });
     if (!selectedLines.length) return;
-    var receivedAt = di3ToDate_(supply[supplyCol.received_at], "Дата получения поставки");
+    var receivedAt = di3ToDate(supply[supplyCol.received_at], "Дата получения поставки");
     var bucket = bucketFor(receivedAt);
     var days = null;
     if (supply[supplyCol.sent_at] !== "" && supply[supplyCol.sent_at] != null) {
-      var sentAt = di3ToDate_(supply[supplyCol.sent_at], "Дата отправки поставки");
+      var sentAt = di3ToDate(supply[supplyCol.sent_at], "Дата отправки поставки");
       days = (receivedAt.getTime() - sentAt.getTime()) / 86400000;
       if (days < 0) {
         warnings.push("У поставки " + String(supply[supplyCol.supply_number]) + " дата получения раньше даты отправки; срок не рассчитан.");
