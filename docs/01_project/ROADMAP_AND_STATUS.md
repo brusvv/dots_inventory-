@@ -191,3 +191,14 @@ Plan and acceptance sequence: [Modularization completion and documentation recon
 4. Supply Workspace, Dashboard, FIFO/returns и Finance остаются source-ready/partially accepted в соответствии с исполняемым чек-листом; runtime evidence не подменять CI.
 
 **N-02 runtime fault-injection явно отложен владельцем. Не запускать, не добавлять в текущую очередь исполнения и не трактовать как текущий блокер до отдельного возобновления.**
+
+
+## Modularization execution update — DateCore S1a (2026-12-05)
+
+- Verified feature HEAD: `317e6fe6dd30508a62b29fe48e895c5bfbbe009d`.
+- DateCore public facades `di3ToDate(value, fieldName)` and `di3ToMillis(value)` are implemented and covered by tests. Their strict/tolerant behavior preserves the legacy contract; private implementations remain in DateCore for compatibility with intentional test monkey-patches.
+- All 72 cross-module calls to these private helpers have been replaced across 17 production modules.
+- Fresh AST: cross-module private call edges reduced from 1,754 to 1,682; helper targets 204 to 202; file pairs 303 to 286. Duplicate globals, parse errors, unresolved callback references and production SCCs are all zero.
+- Apps Script Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD. This is source/CI evidence, not Apps Script runtime acceptance.
+- **S1a is complete.** No production file was moved; the manifest and concatenation order remain unchanged.
+- Next: S1b is a single-file physical move of DateCore to `src/apps_script/core/dates/`, with a same-change manifest path update, seven explicit-path runner updates, full CI, and byte-identical production bundle verification. No other moves or behavior changes are included.
