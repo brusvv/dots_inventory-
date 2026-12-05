@@ -142,6 +142,8 @@ Do the same for the 19 QA modules and 13 probes, but keep their inventories sepa
 
 **Exit gate:** every source file has an evidence-backed owner, layer, test association and target path; ambiguous modules are explicitly marked for inspection rather than guessed.
 
+**M1 first-pass result:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md) now covers all 67 production manifest paths, 19 QA modules and 13 runtime probes, with provisional responsibility/layer/path mapping and explicit split notes for mixed modules. M1 remains **PARTIAL** until exact-current-HEAD dependency/API/callback/RPC/operation-handler mapping and function-to-test traceability are complete. No source files were moved.
+
 ### M2 — Agree boundaries before moving files
 
 Prioritize the remaining mixed-responsibility seams:
