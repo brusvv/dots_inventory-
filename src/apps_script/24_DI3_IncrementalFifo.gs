@@ -491,7 +491,7 @@ function di3ResolveQuarantinedFifoReplay(replayId, confirmation, reason) {
     var operationStatus = "";
     var operationRecord = null;
     if (operationId) {
-      operationRecord = di3FindRowByFirstColumn_("Operations", operationId);
+      operationRecord = di3FindRowByFirstColumn("Operations", operationId);
       if (!operationRecord) throw new Error("Связанная операция не найдена: " + operationId);
       operationStatus = String(operationRecord.values[5] || "");
       var attempts = di3GetOperationAttemptRows_(operationId);
