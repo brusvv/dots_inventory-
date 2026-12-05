@@ -362,3 +362,9 @@ SchemaRegistry now exposes `di3GetAppMetaValue(key)` and `di3SetAppMetaValue(key
 ## SchemaRegistry core-schema ensure API checkpoint — 2026-12-05
 
 SchemaRegistry now exposes `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)` for cross-module initialization. Twenty calls across 13 production modules were migrated; the explicit `true` authorization remains the only path that permits planned migration, while omitted/false retains non-migrating behavior. Schema validation and additive initialization remain in the private implementation. Latest AST (HEAD `98749feb72dcbe7f9d0a702bbe23d448c3ec64a0`) reports 960 cross-module private calls / 185 targets / 44 callers / 233 pairs. SchemaRegistry has 97 remaining calls; RuntimeServices remains at zero.
+
+
+
+## SchemaRegistry first-column lookup API checkpoint — 2026-12-05
+
+SchemaRegistry now exposes `di3FindRowByFirstColumn(sheetName, key)` for cross-module first-column lookups. Fifteen calls across six production modules were migrated; the private implementation and physical row-number result remain unchanged. Private test monkey-patches remain intact, and C04/SC-01 now use the public API. Latest AST (HEAD `807d02ef390b65e45e9d0e44356d159fde6c0373`) reports 945 cross-module private calls / 184 targets / 44 callers / 231 pairs. SchemaRegistry has 82 remaining calls; RuntimeServices remains at zero.
