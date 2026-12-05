@@ -16,7 +16,7 @@ function di3RunMoneyMinorUnitsMigration() {
     // Money migration changes FIFO cost fields and rebuilds historical allocations.
     // A verified full workbook copy is mandatory before the first mutation.
     var migrationBackup = di3CreateSpreadsheetBackupInternal_("MONEY_MINOR_UNITS_MIGRATION");
-    di3EnsureCoreFoundationSchemas_();
+    di3EnsureCoreFoundationSchemas();
     di3UpgradeStockLotsMoneySchema_(true);
     di3AssertNoPendingStockOperations_();
     di3SetAppMetaValue("money_fifo_migration_status", "PREPARED");
