@@ -834,3 +834,15 @@ Added `di3NormalizeHeader(value)` as the public facade over `di3NormalizeHeader_
 Fresh AST totals: **909** cross-module private call edges, **181** helper targets, **44** caller modules and **226** file pairs. Cumulative reduction from the original 1,754 baseline: **845** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **46** cross-module private calls / **11** helper targets / **15** caller modules. RuntimeServices remains closed at zero. Next candidates include form-request token lifecycle helpers (9 + 4 + 2 calls) and single-row repository reads (8 calls each).
+
+
+
+## SchemaRegistry S3k — public form-request token lifecycle APIs (2026-12-05)
+
+**Verified source/test HEAD:** `114710a67ea707060d81e0088c729acab6a1e092`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added public facades `di3GetFormRequestToken(formKey)`, `di3RotateFormRequestToken(formKey)` and `di3AdoptLegacyFormRequestToken(formKey, sheet, legacyCellA1)`. All 15 cross-module calls (9 get, 4 rotate, 2 adopt) across the two form-workspace callers now use the public APIs. The private implementations retain uppercase key normalization, DocumentProperties storage, UUID generation, existing-token reuse, explicit rotation, legacy hidden-cell adoption/clearing and return-token behavior. The adopt implementation's internal call to the private getter remains private. Core Foundation tests verify all three wrappers' argument/result forwarding.
+
+Fresh AST totals: **894** cross-module private call edges, **178** helper targets, **44** caller modules and **226** file pairs. Cumulative reduction from the original 1,754 baseline: **860** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **31** cross-module private calls / **8** helper targets / **15** caller modules. RuntimeServices remains closed at zero. Next high-fan-out candidates include money conversion (41 calls) and configured timezone access (31 calls); timezone accessor work is particularly relevant to the centralized regional-time configuration.
