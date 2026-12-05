@@ -29,6 +29,6 @@ function di3EndFullSupplyEditMode(reload) {
 
 function di3CancelFullSupplyEditMode() {
   var result = di3EndFullSupplyEditMode(true);
-  di3GetSpreadsheet_().toast("Изменения не сохранены; загружены данные из базы", "Поставки", 5);
+  di3GetSpreadsheet().toast("Изменения не сохранены; загружены данные из базы", "Поставки", 5);
   return result;
 }
