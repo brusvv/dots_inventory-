@@ -268,7 +268,7 @@ function di3GetOrderItems_(orderId) {
 }
 
 function di3GenerateOrderNumber_(createdAt) {
-  var timezone = di3GetConfiguredTimeZone_();
+  var timezone = di3GetConfiguredTimeZone();
   var year = Utilities.formatDate(createdAt, timezone, "yy");
   var month = Number(Utilities.formatDate(createdAt, timezone, "M"));
   var day = Utilities.formatDate(createdAt, timezone, "dd");
@@ -325,7 +325,7 @@ function di3BuildOrderRequestHash_(command) {
 }
 
 function di3FormatBusinessDate_(value) {
-  var timezone = di3GetConfiguredTimeZone_();
+  var timezone = di3GetConfiguredTimeZone();
   var date;
   if (value instanceof Date) date = value;
   else {
@@ -344,7 +344,7 @@ function di3FormatBusinessDate_(value) {
 
 function di3ParseBusinessDate_(value) {
   var raw = di3FormatBusinessDate_(value);
-  return Utilities.parseDate(raw, di3GetConfiguredTimeZone_(), "yyyy-MM-dd");
+  return Utilities.parseDate(raw, di3GetConfiguredTimeZone(), "yyyy-MM-dd");
 }
 
 function di3BuildOrderDraftPayload_(command) {
@@ -361,7 +361,7 @@ function di3BuildOrderDraftPayload_(command) {
     }
     var historicalDispatch = di3ToDate(command.historical_dispatched_at, "Историческая дата отправки");
     var historicalCompletion = di3ToDate(command.historical_completed_at, "Историческая дата завершения");
-    var timezone = di3GetConfiguredTimeZone_();
+    var timezone = di3GetConfiguredTimeZone();
     if (Utilities.formatDate(businessDate, timezone, "yyyy-MM-dd") >
         Utilities.formatDate(historicalDispatch, timezone, "yyyy-MM-dd")) {
       throw new Error("Дата оформления не может быть позже календарной даты отправки.");
@@ -462,7 +462,7 @@ function di3BuildOrderDraftPayload_(command) {
     order_row: orderRow,
     item_rows: itemRows,
     created_at: createdAt.toISOString(),
-    business_date: Utilities.formatDate(businessDate, di3GetConfiguredTimeZone_(), "yyyy-MM-dd"),
+    business_date: Utilities.formatDate(businessDate, di3GetConfiguredTimeZone(), "yyyy-MM-dd"),
     historical_mode: historicalMode,
     historical_dispatched_at: historicalMode ? di3ToDate(command.historical_dispatched_at, "Историческая дата отправки").toISOString() : "",
     historical_completed_at: historicalMode ? di3ToDate(command.historical_completed_at, "Историческая дата завершения").toISOString() : ""
