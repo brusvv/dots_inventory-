@@ -1283,7 +1283,7 @@ function di3ResolveSupplyCorrectionPreviewOperationStatus_(operationStatus) {
 }
 
 function di3PreviewSupplyCorrection(supplyId, correctionSpec) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     // Strictly read-only: missing schemas block the preview instead of being created here.
     var id = String(supplyId || "").trim();
     var spec = correctionSpec || {};
@@ -1359,7 +1359,7 @@ function di3PreviewSupplyCorrection(supplyId, correctionSpec) {
  * Repeating the same correction_id and exact request resumes its immutable op.
  */
 function di3CorrectReceivedSupply(supplyId, correctionSpec) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var id = String(supplyId || "").trim();
     var spec = correctionSpec || {};
     var correctionId = String(spec.correction_id || "").trim();
