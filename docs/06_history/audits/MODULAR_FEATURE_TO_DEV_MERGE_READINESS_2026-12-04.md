@@ -435,7 +435,7 @@ The current source/test evidence remains the 67-module checkpoint `6dfbaf623c9b2
 - Disposable Apps Script runtime acceptance remains open. CI/AST success does not close it.
 - N-02 remains deferred by owner instruction.
 
-Plan: [MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md](../../../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
+Plan: [MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md](../../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
 
 ### 18.4 Safe next sequence
 
