@@ -258,3 +258,16 @@ The following documents must agree on the same live facts:
 The next work item is **M1: function-level inventory and target-path mapping**, not a bulk file move. Once that map is reviewed, proceed with one bounded module slice at a time.
 
 The folder migration is not complete, and the modular feature branch is not yet ready for final dev integration on the basis of this audit alone.
+
+
+## 8. Documentation reconciliation follow-up — 2026-12-05
+
+The header and Section 2 record the initial live baseline used to create this plan. After the documentation updates were committed, a second read-only verification immediately before this follow-up found:
+
+- Feature HEAD: `ef82a2320fb38a718eb3fc872a3f0877519bfea8`.
+- `dev` remained `0baab5d0dfb85b03922daf5af970197bba50c5b3`; `main` remained `5db36940454b7eb33e120c7d55b3d5c2ee266f2e`.
+- Refreshed compare: **580 ahead / 38 behind**, 198 changed paths, same merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
+- The 46 commits from source/test checkpoint `6dfbaf6` to this documentation checkpoint changed 24 paths; none were under `src/apps_script/`, `tests/apps_script/` or `runtime/probes/`.
+- Package Build run #47518838891 and Release Pipeline run #47518838874 completed successfully on the documentation checkpoint. No Apps Script source changed; the existing source/test CI evidence remains tied to `6dfbaf6`.
+
+The new 580/38/198 compare replaces the initial 566/38/195 snapshot for future planning. The feature remains behind `dev` by 38 commits, so final integration still requires a fresh semantic reconciliation.
