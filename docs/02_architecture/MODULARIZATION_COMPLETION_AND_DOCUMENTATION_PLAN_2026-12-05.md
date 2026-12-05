@@ -346,3 +346,21 @@ Quality Gates #47525405140 and Package Build #47525405106 passed on tooling comm
 M1 remains PARTIAL. M2 has six boundary proposals, a first-pass SchemaRegistry/RuntimeServices caller matrix and a proposed DateCore API slice that would remove 72 cross-module private calls. The candidate public facade names `di3ToDate` and `di3ToMillis` are proposals only; no production implementation or folder move has been performed.
 
 Next: review the DateCore facade contract and affected caller list, then implement only after the public API/compatibility contract is agreed. Runtime acceptance, RC9 business acceptance and final dev integration remain open.
+
+
+## 13. Current work checkpoint after DateCore move planning — 2026-12-05
+
+Verified before this update:
+
+- Feature: `e0396ab32969bbbeb3403ff72b19894e29f3307b`.
+- `dev`: `0baab5d0dfb85b03922daf5af970197bba50c5b3`.
+- `main`: `8fb6458d01c6128fe4a3e519cf4a4bf557c32f8b`; its tree remains identical to the pre-correction tree.
+- Compare: **684 ahead / 38 behind**, 205 changed paths; merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
+
+Current tree remains 67 production modules, 19 QA modules and 13 runtime probes. The only production subdirectory is still `github_updater/`; **no module has been physically moved**.
+
+M2 now has a proposed first slice:
+- S1a: add public DateCore facades `di3ToDate` and `di3ToMillis`, preserving existing private implementations and behavior. This is expected to remove 72 cross-module private-helper edges.
+- S1b: in a separate rename-only change, move DateCore to `src/apps_script/core/dates/`, update manifest path and seven explicit-path runners, add folder README and preserve manifest order. Three full-tree runners already recurse.
+
+Both steps remain proposals pending review of facade names and caller compatibility. No production code change or file move was made.
