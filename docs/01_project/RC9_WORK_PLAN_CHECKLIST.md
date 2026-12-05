@@ -58,6 +58,9 @@ The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` fi
 - [ ] Reconcile the full token-scan matrix with AST call edges and review false positives; classify top helper targets by owner and agree exact public repository/adapter facade names.
 - [x] Identify a low-risk first API slice: DateCore `di3ToDate_` / `di3ToMillis_` (35 + 37 cross-module calls); document candidate public facades and affected callers in M2.
 - [ ] Review/approve DateCore facade names and caller list before implementation; preserve current behavior and manifest order.
+- [x] Identify the seven explicit-path runners that must be updated for a later DateCore folder move; three full-tree runners are already recursive.
+- [ ] Implement DateCore public facades after contract review; verify a 72-edge reduction in the AST private-helper report.
+- [ ] Move DateCore to `src/apps_script/core/dates/` in a separate rename-only change; update manifest, seven runners and folder README, preserving manifest order.
 - [ ] Review and approve exact public facade contracts, caller matrix and dependency direction for each bounded slice.
 - [ ] Extend builder/tests for nested source paths, duplicate basenames and deterministic ordering before broad folder moves.
 - [ ] Move one bounded source slice at a time; update manifest/bootstrap/runners/docs in the same change.
