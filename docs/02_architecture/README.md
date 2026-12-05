@@ -3,6 +3,7 @@
 Structural documentation, module inventory and schema design:
 
 - [SOURCE_MODULE_INDEX.md](SOURCE_MODULE_INDEX.md) — verified source inventory and responsibilities.
+- [M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md) — 67-module responsibility map, provisional target paths, mixed-boundary splits and M1 open gates.
 - [MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md](MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md) — current folder-migration status, documentation reconciliation and executable completion gates.
 - [CLEAN_BASELINE_SCHEMA_VERSIONING_DESIGN.md](CLEAN_BASELINE_SCHEMA_VERSIONING_DESIGN.md) — clean baseline and schema-versioning design.
 
