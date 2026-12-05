@@ -263,3 +263,15 @@ The four sheet-layout helpers now expose public RuntimeServices facades. All 85 
 Fresh AST: **1,289** private cross-module calls / **194** targets / **44** caller modules / **257** file pairs. Cumulative reduction from the original baseline is **465** calls (1,754 → 1,289). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 RuntimeServices now has 23 remaining cross-module private calls across 12 callers: `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11). SchemaRegistry remains at 403 calls / 22 helpers / 34 callers. Next, evaluate actor identity and DocumentProperties as separate contracts. This checkpoint is source/CI evidence only; no deployment or working spreadsheet changes were made.
+
+
+
+## S2f AST update — actor identity service (2026-12-05)
+
+**Verified source/test HEAD:** `df0669bc53515699c0593299f61776389a73e21e`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3GetActorEmail()` facade now owns cross-module actor-email access. All 12 cross-module calls across nine production callers were migrated. The active-user-only identity behavior and empty-string fallback are unchanged. Existing test monkey-patches of `di3GetActorEmail_` remain effective through the facade; static call-site expectations now check the public API.
+
+Fresh AST: **1,277** private cross-module calls / **193** targets / **44** caller modules / **248** file pairs. Cumulative reduction from baseline: **477** calls (1,754 → 1,277). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+RuntimeServices now has 11 remaining cross-module private calls to `di3DocumentProperties_` only. Next, review that adapter's availability/error contract independently. This remains source/CI work only; no deployment or working spreadsheet changes were made.
