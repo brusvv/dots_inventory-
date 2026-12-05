@@ -9,6 +9,7 @@ test("resolves cross-file direct calls and callback strings", () => {
     { path: "a.gs", content: 'function alpha() { beta(); SpreadsheetApp.getActive(); } function onOpen() {}' },
     { path: "b.gs", content: 'function beta() {} function installMenu() { ui.addItem("Run", "alpha"); ScriptApp.newTrigger("beta"); }' }
   ]);
+  assert.equal(report.format, "dots-inventory-apps-script-ast-audit/v3");
   assert.equal(report.totals.files, 2);
   assert.equal(report.totals.uniqueGlobalNames, 4);
   assert.ok(report.callEdges.some(edge => edge.to === "beta" && edge.crossFile));
