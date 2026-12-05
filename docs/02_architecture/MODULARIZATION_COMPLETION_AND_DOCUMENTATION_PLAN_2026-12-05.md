@@ -456,3 +456,32 @@ Updated owner totals:
 RuntimeServices now has only six cross-module private helper targets: `di3CompactSheet_` (28), `di3EnsureSheetCapacity_` (21), `di3SetFrozenRowsSafely_` (20), `di3PrepareNewSheet_` (16), `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11).
 
 **Next bounded candidate:** the four sheet-layout helpers form a coherent group of 85 calls across 12 caller modules. Review their call semantics and static tests before exposing public facades. Keep actor identity and DocumentProperties as separate contracts; do not combine them with sheet-grid operations.
+
+
+
+## S2e AST update — public sheet-layout services (2026-12-05)
+
+**Verified source/test HEAD:** `36292d674addfd858ba9c0e8f6dedcf1023c477d`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3CompactSheet(sheet, minimumRows, minimumColumns)` facade.
+- [x] Add `di3EnsureSheetCapacity(sheet, requiredRows, requiredColumns)` facade.
+- [x] Add `di3SetFrozenRowsSafely(sheet, requestedRows)` facade.
+- [x] Add `di3PrepareNewSheet(sheet, minimumRows, minimumColumns)` facade.
+- [x] Replace all 85 cross-module calls across 12 production callers.
+- [x] Preserve private implementations and their same-module internal calls; keep Grid Safety runtime probes on private implementations.
+- [x] Add Core Foundation delegation tests for all four facades.
+- [x] Verify AST has zero cross-module private calls to all four migrated helpers.
+- [x] Verify Quality Gates, Package Build and Release Pipeline PASS on the exact HEAD.
+
+Fresh AST totals: **1,289** cross-module private call edges, **194** helper targets, **44** caller modules and **257** file pairs. Cumulative reduction from baseline: **465** calls (1,754 → 1,289). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 403 | 22 | 34 |
+| RuntimeServices | 23 | 2 | 12 |
+
+RuntimeServices' only remaining cross-module private targets are `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11). The sheet-layout slice is complete at source/CI level; live Apps Script runtime acceptance remains separate.
+
+**Next bounded candidate:** assess actor identity and DocumentProperties independently. Preserve active-user identity semantics and the DocumentProperties availability/error contract; do not bundle them with one another or with schema repository work.
