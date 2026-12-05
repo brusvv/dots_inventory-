@@ -222,3 +222,53 @@ Do not start with broad file moves. Each extraction should be one small, reviewa
 ## 6. Current M2 status
 
 **M2 is design-in-progress.** The six high-priority seams and target responsibilities are documented. A first-pass B1/B2 caller matrix for all 67 source blobs is now recorded in [M2_B1_B2_CALLER_MATRIX_2026-12-05.md](M2_B1_B2_CALLER_MATRIX_2026-12-05.md). Remaining work: verify the token-scan matrix against AST call edges, classify any comment/string false positives, review public facade names and approve the repository/adapter contracts. No production source has been moved or changed by these M2 documents.
+
+
+## 7. Candidate first bounded API slice — DateCore
+
+The current AST private-helper report identifies two high-value pure helpers in `00_DI3_DateCore.gs`:
+
+- `di3ToDate_`: **35** cross-module direct calls.
+- `di3ToMillis_`: **37** cross-module direct calls.
+
+A source scan found callers in these modules:
+
+- `00_DI3_DateTimeCore.gs`
+- `06_DI3_FifoReplayCore.gs`
+- `07_DI3_StockCore.gs`
+- `11_DI3_SupplyDomain.gs`
+- `12_DI3_SupplyReceiving.gs`
+- `15_DI3_OrderDomain.gs`
+- `16_DI3_OrderWorkflow.gs`
+- `17_DI3_OrderWorkspace.gs`
+- `19_DI3_WarehouseViews.gs`
+- `23_DI3_PeriodGuard.gs`
+- `24_DI3_IncrementalFifo.gs`
+- `31_DI3_FinanceDashboard.gs`
+- `33_DI3_SchemaVersioning.gs`
+- `34_DI3_HistoricalSupply.gs`
+- `36_DI3_SupplyFullEdit.gs`
+- `52_DI3_SupplyCorrectionFifoPreview.gs`
+- `54_DI3_SupplyCorrectionFifoIntegration.gs`
+
+### Candidate contract
+
+Add two small public facades in DateCore (candidate names, not yet approved):
+
+- `di3ToDate(value)`
+- `di3ToMillis(value)`
+
+Each facade delegates to the existing private implementation in the same module. Replace cross-module calls to `di3ToDate_`/`di3ToMillis_` with the public facade names. Keep private helpers and same-module calls unchanged. This is an API-boundary refactor only: no algorithm, rounding, timezone, null handling or date interpretation changes.
+
+### Acceptance for this slice
+
+1. Before/after AST report shows exactly 72 fewer cross-module private-helper edges (35 + 37), unless a caller audit reveals additional call sites not included in the current AST count.
+2. The DateCore/Core Foundation suite and all affected FIFO, stock, supply, order, finance, historical-supply, Supply Correction and System Safety runners pass.
+3. No duplicate globals, unresolved callbacks, new initializer dependencies or production SCCs.
+4. Candidate bundle builds deterministically; manifest order and all source paths remain unchanged.
+5. No Apps Script runtime, Sheets mutation, schema migration or FIFO rebuild is performed.
+6. Update the DateCore folder README/API section and M1/M2 caller inventory in the same change.
+
+**Why this is a good first slice:** it is pure, has clear ownership, has no persistence/UI behavior, and provides a measurable reduction in private-helper debt before the higher-risk SchemaRegistry/RuntimeServices split.
+
+**Status:** proposal only. Do not implement or move the file until the public facade names and affected caller list are reviewed.
