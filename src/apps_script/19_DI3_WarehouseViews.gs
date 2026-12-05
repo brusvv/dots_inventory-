@@ -76,7 +76,7 @@ function di3StyleSectionTitle_(range) {
 
 function di3SetupWarehouseDashboard() {
   di3EnsureCoreFoundationSchemas_();
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
   var created = false;
   if (!sheet) { sheet = ss.insertSheet(DI3_WAREHOUSE_DASHBOARD_SHEET); di3PrepareNewSheet_(sheet, 13, 13); created = true; }
@@ -150,7 +150,7 @@ function di3SetupWarehouseDashboard() {
  * Run from the Apps Script editor and inspect the execution log; no sheet data is changed.
  */
 function di3DiagnoseWarehouseDashboardChart() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
   if (!sheet) throw new Error("Лист «Склад» не найден.");
   var helper = sheet.getRange(1, DI3_WAREHOUSE_VALUE_CHART_HELPER_START_COLUMN,
     DI3_WAREHOUSE_VALUE_CHART_MAX_PRODUCTS + 1, 2);
@@ -192,7 +192,7 @@ function di3LogWarehouseDashboardChartDiagnostics() {
 }
 
 function di3RefreshWarehouseDashboard() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
   if (!sheet) throw new Error("Сначала запусти di3SetupWarehouseDashboard().");
   var margin = di3GetTargetGrossMargin_();
   var data = di3GetWarehouseDashboardData(margin);
@@ -298,7 +298,7 @@ function di3RefreshWarehouseDashboard() {
 
 function di3SetupStockJournalSheet() {
   di3EnsureCoreFoundationSchemas_();
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_STOCK_JOURNAL_SHEET);
   var created = false;
   if (!sheet) { sheet = ss.insertSheet(DI3_STOCK_JOURNAL_SHEET); di3PrepareNewSheet_(sheet, 7, 14); created = true; }
@@ -344,7 +344,7 @@ function di3SetupStockJournalSheet() {
 }
 
 function di3RefreshStockJournalFilters() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_STOCK_JOURNAL_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_STOCK_JOURNAL_SHEET);
   if (!sheet) throw new Error("Сначала создай журнал склада.");
   var products = di3ListAllProductsForWarehouse_();
   var codes = di3GetProductPublicCodeMap_();
@@ -458,7 +458,7 @@ function di3BuildStockJournalPendingWarning_(pendingOperations) {
 }
 
 function di3RefreshStockJournal() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_STOCK_JOURNAL_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_STOCK_JOURNAL_SHEET);
   if (!sheet) throw new Error("Сначала запусти di3SetupStockJournalSheet().");
   var directionFilter = String(sheet.getRange(DI3_STOCK_JOURNAL_FILTERS.direction).getValue() || "Все");
   var fromValue = sheet.getRange(DI3_STOCK_JOURNAL_FILTERS.from).getValue();
@@ -521,7 +521,7 @@ function di3RefreshStockJournal() {
 }
 
 function di3ClearStockJournalFilters() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_STOCK_JOURNAL_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_STOCK_JOURNAL_SHEET);
   if (!sheet) return { cleared: false };
   sheet.getRange("D3").clearContent();
   sheet.getRange("F3").clearContent();
@@ -543,7 +543,7 @@ function di3WarehouseViewsOnEdit(e) {
       di3SetTargetGrossMargin_(sheet.getRange("B10").getValue());
     } catch (marginError) {
       sheet.getRange("B10").setValue(di3GetTargetGrossMargin_());
-      try { di3GetSpreadsheet_().toast(marginError.message || String(marginError), "Настройки маржи", 8); } catch (toastError) {}
+      try { di3GetSpreadsheet().toast(marginError.message || String(marginError), "Настройки маржи", 8); } catch (toastError) {}
     }
     di3RefreshWarehouseDashboard();
     return;
@@ -583,22 +583,22 @@ function di3RefreshWarehouseViews() {
   });
   if (failed.length) {
     var details = failed.map(function (key) { return key + ": " + results[key].error; }).join("; ");
-    try { di3GetSpreadsheet_().toast("Не все представления обновлены. Повтори обновление: " + details, "Обновление склада", 10); } catch (ignoreToast) {}
+    try { di3GetSpreadsheet().toast("Не все представления обновлены. Повтори обновление: " + details, "Обновление склада", 10); } catch (ignoreToast) {}
   }
   return results;
 }
 
 function di3OpenWarehouseDashboard() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
   if (!sheet) throw new Error('Лист «Склад» не найден. Запусти setupDotsInventoryV3().');
-  di3GetSpreadsheet_().setActiveSheet(sheet);
+  di3GetSpreadsheet().setActiveSheet(sheet);
   return { opened: true, sheet: DI3_WAREHOUSE_DASHBOARD_SHEET };
 }
 
 function di3OpenStockJournal() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_STOCK_JOURNAL_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_STOCK_JOURNAL_SHEET);
   if (!sheet) throw new Error('Лист «Журнал склада» не найден. Запусти setupDotsInventoryV3().');
-  di3GetSpreadsheet_().setActiveSheet(sheet);
+  di3GetSpreadsheet().setActiveSheet(sheet);
   return { opened: true, sheet: DI3_STOCK_JOURNAL_SHEET };
 }
 
@@ -607,20 +607,20 @@ function di3RefreshWarehouseViewsAfterCommit_(sourceLabel) {
     return di3RefreshWarehouseViews();
   } catch (error) {
     var message = error && error.message ? error.message : String(error);
-    try { di3GetSpreadsheet_().toast('Операция проведена, но обновление представлений не удалось: ' + message, sourceLabel || 'Склад', 8); } catch (ignore) {}
+    try { di3GetSpreadsheet().toast('Операция проведена, но обновление представлений не удалось: ' + message, sourceLabel || 'Склад', 8); } catch (ignore) {}
     return { refreshed: false, error: message };
   }
 }
 
 function di3OpenFifoHistorySheet() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_FIFO_HISTORY_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_FIFO_HISTORY_SHEET);
   if (!sheet) throw new Error('Лист «История FIFO» не найден. Запусти setupDotsInventoryV3().');
-  di3GetSpreadsheet_().setActiveSheet(sheet);
+  di3GetSpreadsheet().setActiveSheet(sheet);
   return { opened: true, sheet: DI3_FIFO_HISTORY_SHEET };
 }
 
 function di3RefreshDependentCatalogViews_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var results = {};
   if (ss.getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET)) results.dashboard = di3RefreshWarehouseDashboard();
   if (ss.getSheetByName(DI3_STOCK_JOURNAL_SHEET)) results.journal_filters = di3RefreshStockJournalFilters();
