@@ -478,6 +478,11 @@ function di3ReadRowsByColumnValues_(sheetName, columnIndexZeroBased, values) {
   return result;
 }
 
+/** Public cross-module facade for multi-key repository row reads. */
+function di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values) {
+  return di3ReadRowsByColumnValues_(sheetName, columnIndexZeroBased, values);
+}
+
 /** Read a single repository column when a caller only needs one index field. */
 function di3ReadTableColumnValues_(sheetName, columnIndexZeroBased) {
   var schema = DI3_TABLE_SCHEMAS[sheetName];
