@@ -12,11 +12,11 @@ function di3UnifiedOnEdit(e) {
     if (settingsResult && settingsResult.refresh_warehouse_dashboard) {
       try {
         di3RefreshWarehouseDashboard();
-        di3GetSpreadsheet_().toast("Целевая маржа сохранена.", "Настройки", 5);
+        di3GetSpreadsheet().toast("Целевая маржа сохранена.", "Настройки", 5);
       } catch (refreshError) {
         try { di3RefreshSettingsWorkspace(); } catch (ignoreRefreshSettings) {}
         try {
-          di3GetSpreadsheet_().toast(refreshError.message || String(refreshError), "Настройки · ошибка", 8);
+          di3GetSpreadsheet().toast(refreshError.message || String(refreshError), "Настройки · ошибка", 8);
         } catch (ignoreToast) {}
       }
     }
