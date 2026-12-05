@@ -188,15 +188,15 @@ The "target path(s)" column is function-level. When multiple paths are shown, th
 | `09_DI3_StockCoreTests.gs` | `run_fifo_replay_tests.js` / `di3RunStockCoreUnitTests` | StockCore, FIFO replay and valuation |
 | `13_DI3_CatalogAndSupplyTests.gs` | `run_core_domain_tests.js` / `di3RunCatalogAndSupplyUnitTests` | Product repository, identity, pack variants, catalog and supply domain |
 | `14_DI3_SupplyReceivingTests.gs` | `run_core_domain_tests.js` / `di3RunSupplyReceivingUnitTests` | Supply receiving/lifecycle/cancellation |
-| `18_DI3_OrderTests.gs` | `run_order_domain_tests.js` / order test entrypoint | Order domain, workflow, commission and returns |
+| `18_DI3_OrderTests.gs` | `run_order_domain_tests.js` / `di3RunOrderDomainUnitTests` | Order domain, workflow, commission and returns |
 | `35_DI3_HistoricalSupplyTests.gs` | `run_historical_supply_tests.js` / `di3RunHistoricalSupplyUnitTests` | Historical supply entry |
 | `37_DI3_SupplyFullEditTests.gs` | `run_core_domain_tests.js` / `di3RunSupplyFullEditUnitTests` | Supply full edit |
-| `38_DI3_WarehouseDashboardTests.gs` | `run_warehouse_dashboard_tests.js` | Warehouse dashboard/read model |
-| `39_DI3_SupplyWorkspaceUxTests.gs` | `run_supply_workspace_ux_tests.js` | Supply workspace, form lifecycle and FIFO menu safety |
-| `40_DI3_CatalogOrderUxTests.gs` | `run_catalog_order_ux_tests.js` | Catalog/order UI and navigation |
-| `41_DI3_SystemSafetyUxTests.gs` | `run_system_safety_ux_tests.js` | Operations, recovery, backup, migrations and safety confirmations |
-| `42_DI3_FinanceSchemaTests.gs` | `run_finance_schema_tests.js` | Finance schema and dashboard column mapping |
-| `42_DI3_TriggerLifecycleTests.gs` | `run_trigger_lifecycle_tests.js` | Managed trigger lifecycle |
+| `38_DI3_WarehouseDashboardTests.gs` | `run_warehouse_dashboard_tests.js` / `di3RunWarehouseDashboardUnitTests` | Warehouse dashboard/read model |
+| `39_DI3_SupplyWorkspaceUxTests.gs` | `run_supply_workspace_ux_tests.js` / `di3RunSupplyWorkspaceUxUnitTests` | Supply workspace, form lifecycle and FIFO menu safety |
+| `40_DI3_CatalogOrderUxTests.gs` | `run_catalog_order_ux_tests.js` / `di3RunCatalogOrderUxUnitTests` | Catalog/order UI and navigation |
+| `41_DI3_SystemSafetyUxTests.gs` | `run_system_safety_ux_tests.js` / `di3RunSystemSafetyUxUnitTests` | Operations, recovery, backup, migrations and safety confirmations |
+| `42_DI3_FinanceSchemaTests.gs` | `run_finance_schema_tests.js` / `di3RunFinanceSchemaUnitTests` | Finance schema and dashboard column mapping |
+| `42_DI3_TriggerLifecycleTests.gs` | `run_trigger_lifecycle_tests.js` / `di3RunTriggerLifecycleUnitTests` | Managed trigger lifecycle |
 | `49_DI3_SupplyCorrectionTests.gs` | `run_supply_correction_tests.js` | Supply Correction source audit |
 | `51_DI3_SupplyCorrectionRelationTests.gs` | `run_supply_correction_tests.js` | Correction relation journal |
 | `53_DI3_SupplyCorrectionFifoPreviewTests.gs` | `run_supply_correction_tests.js` | Candidate FIFO preview |
