@@ -250,9 +250,9 @@ function di3RunOrderDomainUnitTests() {
   });
   test("shared event date-time parser requires strict HH:mm and normalizes seconds", function () {
     var originalUtilities = globalThis.Utilities;
-    var originalTimezone = typeof globalThis.di3GetConfiguredTimeZone_ === "function" ? globalThis.di3GetConfiguredTimeZone_ : null;
+    var originalTimezone = typeof globalThis.di3GetConfiguredTimeZone === "function" ? globalThis.di3GetConfiguredTimeZone : null;
     try {
-      di3GetConfiguredTimeZone_ = function () { return "Test/Zone"; };
+      di3GetConfiguredTimeZone = function () { return "Test/Zone"; };
       globalThis.Utilities = {
         formatDate: function (date, timezone, pattern) {
           if (pattern === "yyyy-MM-dd") return date.getUTCFullYear() + "-" + String(date.getUTCMonth() + 1).padStart(2, "0") + "-" + String(date.getUTCDate()).padStart(2, "0");
@@ -277,8 +277,8 @@ function di3RunOrderDomainUnitTests() {
       }, /не существует/);
     } finally {
       globalThis.Utilities = originalUtilities;
-      if (originalTimezone) globalThis.di3GetConfiguredTimeZone_ = originalTimezone;
-      else delete globalThis.di3GetConfiguredTimeZone_;
+      if (originalTimezone) globalThis.di3GetConfiguredTimeZone = originalTimezone;
+      else delete globalThis.di3GetConfiguredTimeZone;
     }
   });
 
