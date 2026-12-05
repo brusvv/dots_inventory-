@@ -519,6 +519,11 @@ function di3AppendTableRows_(sheetName, rows) {
   return rows.length;
 }
 
+/** Public cross-module facade for appending schema-validated table rows. */
+function di3AppendTableRows(sheetName, rows) {
+  return di3AppendTableRows_(sheetName, rows);
+}
+
 function di3ApplyContiguousRowUpdates_(sheetName, updates) {
   if (!updates || !updates.length) return 0;
   var width = DI3_TABLE_SCHEMAS[sheetName].length;
