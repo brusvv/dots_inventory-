@@ -687,3 +687,29 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Remaining SchemaRegistry candidates are lower-fan-out helpers. Review first-column lookup (15), contiguous row updates (13) and preflight body detection (13) as distinct read/write contracts.
+
+
+
+## S3g AST update — public first-column row lookup (2026-12-05)
+
+**Verified source/test HEAD:** `807d02ef390b65e45e9d0e44356d159fde6c0373`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3FindRowByFirstColumn(sheetName, key)` public SchemaRegistry facade.
+- [x] Replace all 15 cross-module calls across six production callers.
+- [x] Preserve the private implementation and its row/physical row-number result contract.
+- [x] Preserve private-helper monkey-patches in focused tests; add Core Foundation delegation coverage.
+- [x] Move the C04 runtime probe and Supply Correction SC-01 source assertion to the public API.
+- [x] Correct the stale UUID-generation comment above the row lookup implementation.
+- [x] Verify AST has zero cross-module private calls to `di3FindRowByFirstColumn_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **945** cross-module private call edges, **184** helper targets, **44** caller modules and **231** file pairs. Cumulative reduction from baseline: **809** calls (1,754 → 945). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 82 | 14 | 20 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next candidates include contiguous row updates (13), preflight body detection (13), header normalization (10) and form-request token helpers (9). Keep mutation, validation and token lifecycle contracts distinct.
