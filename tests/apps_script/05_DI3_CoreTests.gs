@@ -172,6 +172,19 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("AppConfig public configured timezone facade delegates to the legacy accessor", function () {
+    var original = di3GetConfiguredTimeZone_;
+    var calls = 0;
+    try {
+      di3GetConfiguredTimeZone_ = function () { calls++; return "Europe/Moscow"; };
+      equal(di3GetConfiguredTimeZone(), "Europe/Moscow");
+      equal(calls, 1);
+    } finally {
+      di3GetConfiguredTimeZone_ = original;
+    }
+  });
+
   test("SchemaRegistry public form-token lifecycle facades delegate to legacy helpers", function () {
     var originals = [di3GetFormRequestToken_, di3RotateFormRequestToken_, di3AdoptLegacyFormRequestToken_];
     var sheet = { marker: "legacy-form" };
