@@ -163,3 +163,23 @@ RuntimeServices' remaining private call targets are `di3GetSheetOrThrow_` (86), 
 All three workflow families were validated for the latest source changes: Quality Gates PASS on `c3b6ee84d4ef31fe17c6731f2e8db62a0a08d801`; Package Build PASS on the same HEAD; Release Pipeline PASS on the immediately preceding source HEAD before the runner-only fix. The runner fix added RuntimeServices to the explicit Trigger Lifecycle test runner, resolving the only regression found in the first run.
 
 **Next contract candidate:** `di3GetSheetOrThrow_(sheetName)` has 86 cross-module calls. Before changing it, review all callers and tests; preserve its current missing-sheet error contract and keep the private implementation as the compatibility seam. Do not combine it with the higher-risk lock contract `di3WithLock_`.
+
+
+## S2c AST update — public sheet accessor (2026-12-05)
+
+**Verified source/test HEAD:** `da570798e819693beae741bc0fe5088107c28e9f`. All three workflows PASS on this exact HEAD.
+
+The public `di3GetSheetOrThrow(sheetName)` facade now belongs to RuntimeServices and delegates to the original `di3GetSheetOrThrow_` implementation. All 86 cross-module calls across 18 production callers were migrated. The missing-sheet error contract is unchanged; Core Foundation tests cover delegation, and existing StockCore/Catalog/Order/Supply Correction test monkey-patches remain on the private helper.
+
+Fresh AST totals: **1,412** cross-module private call edges, **199** helper targets, **44** caller modules and **273** file pairs. There are zero cross-module private calls to `di3ToDate_`, `di3ToMillis_`, `di3MakeUuid_`, `di3GetSpreadsheet_` and `di3GetSheetOrThrow_`. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 403 | 22 | 34 |
+| RuntimeServices | 146 | 7 | 28 |
+
+RuntimeServices' remaining private calls: `di3WithLock_` (38), `di3CompactSheet_` (28), `di3EnsureSheetCapacity_` (21), `di3SetFrozenRowsSafely_` (20), `di3PrepareNewSheet_` (16), `di3GetActorEmail_` (12), `di3DocumentProperties_` (11).
+
+**Next bounded candidate:** `di3WithLock_(callback)` (38 calls). Treat as a separate higher-risk contract: preserve synchronous nesting/re-entrancy, ScriptLock acquisition, flush-before-release, error precedence and release behavior. Do not combine with sheet-layout helpers.
