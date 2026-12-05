@@ -572,7 +572,7 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
 
 function di3CreateOrder(command) {
   return di3WithLock(function () {
-    di3EnsureCoreFoundationSchemas_();
+    di3EnsureCoreFoundationSchemas();
     command = command || {};
     if (command.historical_mode === true && command.__historical_sale_authorized !== true) {
       throw new Error("Исторический заказ можно создавать только через di3CreateHistoricalSale().");
