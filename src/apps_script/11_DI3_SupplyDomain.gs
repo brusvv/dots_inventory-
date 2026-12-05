@@ -559,7 +559,7 @@ function di3FindSupplyByNumber_(supplyNumber) {
 }
 
 function di3GetSupplyItems_(supplyId) {
-  return di3ReadRowsByColumnValue_("V3_SupplyItems", 1, supplyId).map(function (match) {
+  return di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId).map(function (match) {
     var record = {};
     DI3_TABLE_SCHEMAS.V3_SupplyItems.forEach(function (header, i) { record[header] = match.values[i]; });
     record.row_number = match.row_number;
@@ -837,7 +837,7 @@ function di3SaveSupplyDraft(options) {
       di3ApplyContiguousRowUpdates_("V3_Supplies", [{ row_number: existing.row_number, values: supplyRow }]);
     }
 
-    var statusExists = di3ReadRowsByColumnValue_("DocumentStatusHistory", 2, supplyId).some(function (match) {
+    var statusExists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId).some(function (match) {
       var row = match.values;
       return String(row[1]) === "SUPPLY" && String(row[4]) === DI3_SUPPLY_STATUS.CREATED;
     });
