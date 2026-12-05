@@ -506,7 +506,7 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
   var immutableOrderColumns = [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 28, 29];
   var existingOrder = di3GetOrderById_(payload.order_id);
   if (!existingOrder) {
-    di3AppendTableRows_("V3_Orders", [payload.order_row]);
+    di3AppendTableRows("V3_Orders", [payload.order_row]);
   } else {
     var existingOrderRow = DI3_TABLE_SCHEMAS.V3_Orders.map(function (header) { return existingOrder[header]; });
     di3AssertOrderCreateImmutableRow_(existingOrderRow, payload.order_row, immutableOrderColumns, "заказа");
@@ -530,13 +530,13 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
       missingItems.push(expectedRow);
     }
   });
-  di3AppendTableRows_("V3_OrderItems", missingItems);
+  di3AppendTableRows("V3_OrderItems", missingItems);
 
   var statusExists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, payload.order_id).some(function (match) {
     var row = match.values;
     return String(row[1]) === "ORDER" && String(row[4]) === DI3_ORDER_STATUS.NEW;
   });
-  if (!statusExists) di3AppendTableRows_("DocumentStatusHistory", [[
+  if (!statusExists) di3AppendTableRows("DocumentStatusHistory", [[
     di3MakeUuid(), "ORDER", payload.order_id, "", DI3_ORDER_STATUS.NEW,
     new Date(payload.created_at), di3GetOperationInitiatorActor_(operationId), operationId, "Создание заказа"
   ]]);
