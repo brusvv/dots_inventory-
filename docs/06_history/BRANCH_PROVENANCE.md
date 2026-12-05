@@ -99,3 +99,15 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Intended PR target (base): `feature/apps-script-modular-architecture`
 - PR: https://github.com/brusvv/dots_inventory-/pull/22
 - Notes: Created directly from the exact feature branch HEAD; no Apps Script production modules or inventory business logic changed.
+
+### `fix/integration-tooling-bootstrap`
+
+- Created at (UTC): `2026-12-04T10:38:26Z`
+- Base ref: `dev`
+- Base commit: `12016de2f07441b12ce06df4fc88e1512602e92e`
+- Purpose: Harden branch creation, provenance validation, and CI integration tooling
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `dev`
+- PR: https://github.com/brusvv/dots_inventory-/pull/21
+- Notes: Merged into `dev` on 2026-12-05 as `0baab5d0dfb85b03922daf5af970197bba50c5b3`. The PR changed branch tooling, workflows and documentation only; no Apps Script production modules or inventory business logic were changed.
