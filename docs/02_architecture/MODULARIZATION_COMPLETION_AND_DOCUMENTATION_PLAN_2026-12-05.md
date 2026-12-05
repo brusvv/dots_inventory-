@@ -786,3 +786,29 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next candidates: form-request token lifecycle helpers (9 + 4 + 2 calls) and single-row repository reads (8 calls each). Preserve the token lifecycle and legacy adoption contracts as a coherent but separately reviewed API slice.
+
+
+
+## S3k AST update — public form-request token lifecycle (2026-12-05)
+
+**Verified source/test HEAD:** `114710a67ea707060d81e0088c729acab6a1e092`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3GetFormRequestToken(formKey)` public facade.
+- [x] Add `di3RotateFormRequestToken(formKey)` public facade.
+- [x] Add `di3AdoptLegacyFormRequestToken(formKey, sheet, legacyCellA1)` public facade.
+- [x] Replace all 15 cross-module calls (9 get / 4 rotate / 2 adopt) across the two form-workspace callers.
+- [x] Preserve uppercase keys, DocumentProperties storage, UUID generation, reuse/rotation semantics, legacy-cell adoption/clearing and token return behavior.
+- [x] Keep same-module adoption-to-getter composition private; add Core Foundation delegation tests for all three APIs.
+- [x] Verify AST has zero cross-module private calls to all three token helpers.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **894** cross-module private call edges, **178** helper targets, **44** caller modules and **226** file pairs. Cumulative reduction from baseline: **860** calls (1,754 → 894). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 31 | 8 | 15 |
+| RuntimeServices | 0 | 0 | 0 |
+
+**Next candidates:** money conversion (41 calls) and configured timezone access (31 calls). Review timezone access as part of the central regional-time configuration contract.
