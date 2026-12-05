@@ -726,3 +726,15 @@ Added `di3ReadTableValues(sheetName)` as the public SchemaRegistry facade over `
 Fresh AST totals: **1,179** cross-module private call edges, **191** helper targets, **44** caller modules and **244** file pairs. Cumulative reduction from the original 1,754 baseline: **575** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **316** cross-module private calls / **21** helper targets / **33** caller modules. RuntimeServices remains closed at zero cross-module private calls. Next SchemaRegistry candidates should be reviewed independently by read/query versus write/mutation contract; the next highest fan-out is `di3ReadRowsByColumnValues_` (70 calls).
+
+
+
+## SchemaRegistry S3b — public multi-key row-read API (2026-12-05)
+
+**Verified source/test HEAD:** `2fdb6af4fe768a9e0a0d28a9226b627fea182424`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values)` as the public SchemaRegistry facade over `di3ReadRowsByColumnValues_`. All 70 cross-module calls across 14 production callers now use the public API. The private implementation retains its input validation, empty/duplicate key handling, single-key delegation, grouped contiguous reads and physical row-number results. Same-module calls remain private; existing monkey-patches in focused tests remain effective. The C08 read probe now requires the public facade.
+
+Fresh AST totals: **1,109** cross-module private call edges, **190** helper targets, **44** caller modules and **243** file pairs. Cumulative reduction from the original 1,754 baseline: **645** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **246** cross-module private calls / **20** helper targets / **32** caller modules. RuntimeServices remains closed at zero. The next read candidate is the single-key lookup `di3ReadRowsByColumnValue_` (41 calls); keep it separate from append/update mutations.
