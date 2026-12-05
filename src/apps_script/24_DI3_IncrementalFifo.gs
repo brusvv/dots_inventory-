@@ -142,8 +142,8 @@ function di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows)
     var event = {
       movement_id: String(row[0]), fifo_order_movement_id: String(row._di3FifoOrderMovementId || row[0]),
       product_id: String(productId), movement_type: type,
-      quantity: Math.abs(delta), effective_at: di3ToDate_(row[7], "StockLedger.effective_at"),
-      recorded_at: di3ToDate_(row[8], "StockLedger.recorded_at"), row_number: Number(row._di3RowNumber || index + 2)
+      quantity: Math.abs(delta), effective_at: di3ToDate(row[7], "StockLedger.effective_at"),
+      recorded_at: di3ToDate(row[8], "StockLedger.recorded_at"), row_number: Number(row._di3RowNumber || index + 2)
     };
     if (type === "IN") {
       var lot = lotByMovement[event.movement_id];
@@ -1096,9 +1096,9 @@ function di3GetFifoProductState_(stateRows, productId) {
 
 function di3CompareEventToState_(event, stateRow) {
   if (!stateRow) return 1;
-  var byEffective = di3ToMillis_(event.effective_at) - di3ToMillis_(stateRow[1]);
+  var byEffective = di3ToMillis(event.effective_at) - di3ToMillis(stateRow[1]);
   if (byEffective) return byEffective;
-  var byRecorded = di3ToMillis_(event.recorded_at) - di3ToMillis_(stateRow[2]);
+  var byRecorded = di3ToMillis(event.recorded_at) - di3ToMillis(stateRow[2]);
   if (byRecorded) return byRecorded;
   return String(event.movement_id).localeCompare(String(stateRow[3]));
 }
@@ -1130,8 +1130,8 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
         String(row._di3FifoOrderLotId) !== String(row[0] || "");
     });
     if (lastMovementIsCorrectionReplacement && events.some(function (event) {
-      return di3ToMillis_(event.effective_at) === di3ToMillis_(state[1]) &&
-        di3ToMillis_(event.recorded_at) === di3ToMillis_(state[2]);
+      return di3ToMillis(event.effective_at) === di3ToMillis(state[1]) &&
+        di3ToMillis(event.recorded_at) === di3ToMillis(state[2]);
     })) {
       return { mode: "PRODUCT_REPLAY_REQUIRED", reason: "CORRECTION_TIE_BREAK_WATERMARK", events: events };
     }
@@ -1171,9 +1171,9 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
 
   function sortLots() {
     availableLots.sort(function (a, b) {
-      var byEffective = di3ToMillis_(a.effective_at) - di3ToMillis_(b.effective_at);
+      var byEffective = di3ToMillis(a.effective_at) - di3ToMillis(b.effective_at);
       if (byEffective) return byEffective;
-      var byRecorded = di3ToMillis_(a.recorded_at) - di3ToMillis_(b.recorded_at);
+      var byRecorded = di3ToMillis(a.recorded_at) - di3ToMillis(b.recorded_at);
       if (byRecorded) return byRecorded;
       return String(a.fifo_order_lot_id || a.lot_id).localeCompare(String(b.fifo_order_lot_id || b.lot_id));
     });
