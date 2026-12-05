@@ -42,15 +42,20 @@ After writing the candidate outputs, the builder verifies:
 
 The builder fails closed if any integrity check fails or the configured byte budget is exceeded. The test suite also compares the bundle, bundle manifest and source map byte-for-byte across repeated builds and injects a tampered bundle to verify detection.
 
-## Important transition constraints
+## Current modular-branch baseline — 2026-12-05
 
-- The explicit source manifest currently includes **52 production application modules**.
-- The QA suite contains **18 Apps Script test modules** under `tests/apps_script/`, outside the production source tree.
-- The D-09 updater lifecycle probe is stored under `runtime/probes/installer-fixtures/` and is packaged separately from the general runtime probes.
-- The prior AST artifact reported two production strongly connected components. The A1.11 GitHub API Client extraction statically breaks the two-file updater cycle; the large domain SCC remains. Refresh the full AST artifact on the current 52-module HEAD before updating the authoritative SCC count.
-- The builder validates the two cross-file top-level initializer dependencies from A0.8 and rejects any unlisted/new initializer dependency.
-- It rejects syntax errors, duplicate top-level global names, source-set drift, missing files, test/probe inclusion, path traversal and initializer cycles/order violations. Both the candidate builder and release-manifest builder apply the same test-file exclusion pattern; the release-manifest contract test also validates the checked-in repository source tree.
-- It does not yet enforce strict function dependency layering or reorder functions topologically.
-- This is a candidate build artifact. It is not yet a production deployment or approval to replace a live Apps Script project. Validate size, initialization behavior and runtime acceptance on a disposable project first.
+- The explicit source manifest contains **67 production modules**. It is the authoritative ordered set; every current entry has package role `application`.
+- The QA suite contains **19 Apps Script test modules** under `tests/apps_script/`, outside the production source tree.
+- There are **13 runtime probe/fixture `.gs` files** under `runtime/probes/`; none belongs in the production manifest.
+- Physical layout is still mostly flat: 56 production modules are in the source root and 11 are under `github_updater/`. The layered/domain folders remain a proposed target, not the current tree.
+- Current-source AST evidence (Quality Gates #47260235709 on source checkpoint `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`; no production/QA/probe source changed after that checkpoint) reports 67 files, 868 unique globals, 1,936 cross-file call edges, 359 production file-dependency edges, zero parse errors, zero duplicate globals and zero production SCCs. This is an acyclic call graph, not proof of low coupling or correct layer boundaries.
+- The two cross-file top-level initializer dependencies remain explicit: AppConfig before SettingsRepository (`DI3_APP_CONFIG`) and SupplyDomain before SupplyFullEdit (`DI3_SUPPLY_STATUS`).
+- The 67-module candidate bundle built in that quality-gate run was 1,416,871 bytes with SHA-256 `2f0ff1c024260893157a7aa258f6c8b8b15c90aa44371cbdcef039d3eae6835e`.
+- The builder recursively discovers nested production `.gs` files and compares the exact discovered application set with the manifest. It rejects syntax errors, duplicate top-level global names, source-set drift, missing files, test/probe inclusion, path traversal and initializer cycles/order violations.
+- Three full-tree Node test runners now use `tools/test_support/gs_file_loader.js` for deterministic recursive source/test discovery; its fixture tests pass 3/3 in Quality Gates #47523132864. Ten focused runners use explicit file lists and must be updated as individual modules move.
+- The builder does not yet enforce strict function dependency layering or automatically reorder function dependencies. Keep `legacy-explicit` order until source decomposition and a separate order audit justify a change.
+- The D-09 updater lifecycle fixture is under `runtime/probes/installer-fixtures/` and is packaged separately from general runtime probes.
+
+This is a candidate build artifact, not a production deployment or approval to replace a live Apps Script project. Validate Apps Script import, initialization behavior and runtime acceptance on a disposable project first.
 
 The CI workflow builds and uploads the candidate bundle separately from the source audit artifact.
