@@ -16,8 +16,8 @@ function di3TmpSupplyCatalogRuntimeProbe() {
     spreadsheet: {
       locale: ss.getSpreadsheetLocale(),
       time_zone: ss.getSpreadsheetTimeZone(),
-      app_time_zone: typeof di3GetConfiguredTimeZone_ === "function"
-        ? di3GetConfiguredTimeZone_() : "UNAVAILABLE"
+      app_time_zone: typeof di3GetConfiguredTimeZone === "function"
+        ? di3GetConfiguredTimeZone() : "UNAVAILABLE"
     },
     required_sheets: {},
     schema: {},
@@ -138,7 +138,7 @@ function di3TmpSupplyCatalogRuntimeProbe() {
     var orderDate = row[supplyIndex.supplier_order_date];
     var number = String(row[supplyIndex.supply_number] || "");
     if (!(orderDate instanceof Date) || !number) return;
-    var tz = di3GetConfiguredTimeZone_();
+    var tz = di3GetConfiguredTimeZone();
     var prefix = Utilities.formatDate(orderDate, tz, "yy") +
       di3GetDocumentMonthCodes_()[Number(Utilities.formatDate(orderDate, tz, "M")) - 1] +
       Utilities.formatDate(orderDate, tz, "dd");
