@@ -39,6 +39,8 @@ The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` fi
 - [x] Record that the layered folder map is a target, not the implemented current tree.
 - [x] Correct QA inventory to include `42_DI3_TriggerLifecycleTests.gs`.
 - [x] Add the [modularization completion plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
+- [x] Reconcile overlapping README, Git branch workflow, branch provenance register and history index documentation between `dev` and the modular feature branch; record the exact merged PR #21 branch provenance entry.
+- [ ] Finish behavior-level reconciliation of the remaining package/quality workflows and branch helper/validator scripts; do not merge based on documentation review alone.
 - [ ] Build a function-level inventory for every production module: layer, domain, public API, dependencies, side effects, tests and proposed target path.
 - [ ] Identify and review mixed-responsibility files before moving any source.
 - [ ] Agree the target path map and dependency direction for each bounded slice.
