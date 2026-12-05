@@ -687,8 +687,8 @@ function di3AssertOrderProjectionRowsPersisted_(tableName, keyColumnIndex, expec
 }
 
 function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds) {
-  var orderSheet = di3GetSpreadsheet_().getSheetByName("V3_Orders");
-  var itemSheet = di3GetSpreadsheet_().getSheetByName("V3_OrderItems");
+  var orderSheet = di3GetSpreadsheet().getSheetByName("V3_Orders");
+  var itemSheet = di3GetSpreadsheet().getSheetByName("V3_OrderItems");
   if (!orderSheet || !itemSheet || orderSheet.getLastRow() < 2) return { orders: 0, items: 0, snapshots: 0 };
 
   var affectedProductKeys = [];
