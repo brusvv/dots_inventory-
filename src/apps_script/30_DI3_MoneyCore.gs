@@ -3,8 +3,8 @@
  */
 /** Readiness marker. A non-empty legacy workbook must be explicitly rebuilt before new operations. */
 function di3EnsureMoneyMinorUnitsState_() {
-  var version = typeof di3GetAppMetaValue_ === "function" ? di3GetAppMetaValue_("money_fifo_schema_version") : null;
-  var status = typeof di3GetAppMetaValue_ === "function" ? di3GetAppMetaValue_("money_fifo_migration_status") : null;
+  var version = typeof di3GetAppMetaValue === "function" ? di3GetAppMetaValue("money_fifo_schema_version") : null;
+  var status = typeof di3GetAppMetaValue === "function" ? di3GetAppMetaValue("money_fifo_migration_status") : null;
   if (String(version || "") === DI3_MONEY_FIFO_SCHEMA_VERSION && String(status || "") === "READY") {
     return { status: "READY", version: String(version) };
   }
@@ -12,17 +12,17 @@ function di3EnsureMoneyMinorUnitsState_() {
   var lots = di3ReadTableValues("StockLots");
   var allocations = di3ReadTableValues("StockAllocations");
   if (!ledger.length && !lots.length && !allocations.length) {
-    di3SetAppMetaValue_("money_fifo_schema_version", DI3_MONEY_FIFO_SCHEMA_VERSION);
-    di3SetAppMetaValue_("money_fifo_migration_status", "READY");
+    di3SetAppMetaValue("money_fifo_schema_version", DI3_MONEY_FIFO_SCHEMA_VERSION);
+    di3SetAppMetaValue("money_fifo_migration_status", "READY");
     return { status: "READY", initialized_empty: true, version: DI3_MONEY_FIFO_SCHEMA_VERSION };
   }
-  di3SetAppMetaValue_("money_fifo_migration_status", "MIGRATION_REQUIRED");
+  di3SetAppMetaValue("money_fifo_migration_status", "MIGRATION_REQUIRED");
   return { status: "MIGRATION_REQUIRED", version: String(version || ""), lots: lots.length, allocations: allocations.length, movements: ledger.length };
 }
 
 function di3AssertMoneyMinorUnitsReady_() {
-  var status = typeof di3GetAppMetaValue_ === "function" ? di3GetAppMetaValue_("money_fifo_migration_status") : null;
-  var version = typeof di3GetAppMetaValue_ === "function" ? di3GetAppMetaValue_("money_fifo_schema_version") : null;
+  var status = typeof di3GetAppMetaValue === "function" ? di3GetAppMetaValue("money_fifo_migration_status") : null;
+  var version = typeof di3GetAppMetaValue === "function" ? di3GetAppMetaValue("money_fifo_schema_version") : null;
   if (String(status || "") !== "READY" || String(version || "") !== DI3_MONEY_FIFO_SCHEMA_VERSION) {
     throw new Error("Денежная модель FIFO ещё не мигрирована. Создай резервную копию и запусти «Система → Пересчитать FIFO в копейках» перед новыми складскими операциями.");
   }
