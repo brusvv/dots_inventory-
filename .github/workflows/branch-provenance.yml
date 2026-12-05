@@ -13,47 +13,96 @@ jobs:
     name: Validate branch provenance
     runs-on: ubuntu-latest
     steps:
-      - name: Validate PR description
-        uses: actions/github-script@v7
+      - name: Check out trusted base revision
+        uses: actions/checkout@v4
         with:
-          script: |
-            const pr = context.payload.pull_request;
-            const body = pr.body || "";
-            const errors = [];
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
 
-            if (!/^## Branch provenance\s*$/m.test(body)) {
-              errors.push("Add a '## Branch provenance' section to the PR description.");
+      - name: Check out PR head data
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr-head
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Validate PR register with trusted base validator or bootstrap fallback
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          PROVENANCE_REGISTER_PATH: ${{ github.workspace }}/pr-head/docs/06_history/BRANCH_PROVENANCE.md
+        run: |
+          if [ -f tools/validate_branch_provenance.js ]; then
+            node tools/validate_branch_provenance.js
+          else
+            echo "::notice::Trusted base does not contain the provenance validator yet; running the bootstrap consistency check."
+            node <<'NODE'
+          const fs = require("node:fs");
+          const tick = String.fromCharCode(96);
+          const register = fs.readFileSync(process.env.PROVENANCE_REGISTER_PATH, "utf8");
+          const body = process.env.PR_BODY || "";
+          const branch = process.env.PR_HEAD || "";
+          const base = process.env.PR_BASE || "";
+
+          function fail(message) {
+            console.error("Branch provenance bootstrap validation failed: " + message);
+            process.exit(1);
+          }
+          function entryForBranch(text) {
+            const marker = "### " + tick + branch + tick;
+            const start = text.indexOf(marker);
+            if (start < 0) fail("No register entry for " + branch + ".");
+            const tail = text.slice(start + marker.length);
+            const next = tail.search(/^### /m);
+            return (next < 0 ? tail : tail.slice(0, next)).trim();
+          }
+          function readField(block, prefix) {
+            const line = block.split(/\r?\n/).find(value => value.startsWith(prefix));
+            if (!line) fail("Missing field: " + prefix);
+            let value = line.slice(prefix.length).trim();
+            if (value.startsWith(tick) && value.endsWith(tick)) value = value.slice(1, -1);
+            if (!value) fail("Empty field: " + prefix);
+            return value;
+          }
+
+          const entry = entryForBranch(register);
+          const heading = "## Branch provenance";
+          const headingAt = body.indexOf(heading);
+          if (headingAt < 0) fail("PR description is missing the Branch provenance section.");
+          const start = headingAt + heading.length;
+          const nextHeading = body.indexOf("\n## ", start);
+          const prBlock = body.slice(start, nextHeading < 0 ? body.length : nextHeading);
+
+          const pairs = [
+            ["Base ref", readField(entry, "- Base ref: "), readField(prBlock, "- **Base ref:** ")],
+            ["Base commit", readField(entry, "- Base commit: "), readField(prBlock, "- **Base commit:** ")],
+            ["Created at (UTC)", readField(entry, "- Created at (UTC): "), readField(prBlock, "- **Created at (UTC):** ")],
+            ["Purpose", readField(entry, "- Purpose: "), readField(prBlock, "- **Purpose / task ID:** ")],
+            ["Responsible owner", readField(entry, "- Responsible owner: "), readField(prBlock, "- **Responsible owner:** ")],
+            ["Depends on", readField(entry, "- Depends on: "), readField(prBlock, "- **Depends on:** ")]
+          ];
+          for (const [label, recorded, submitted] of pairs) {
+            if (recorded !== submitted) fail(label + " differs between PR description and register.");
+          }
+
+          const [recordedBase, recordedSha, createdAt, purpose, owner, dependency] = pairs.map(pair => pair[1]);
+          if (recordedBase !== base) fail("Recorded base ref does not match the actual PR target.");
+          if (!/^[0-9a-f]{40}$/i.test(recordedSha)) fail("Base commit must be a full 40-character SHA.");
+          if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(createdAt) || Number.isNaN(Date.parse(createdAt))) fail("Creation timestamp must be canonical UTC.");
+          if (!purpose.trim() || !owner.trim()) fail("Purpose and responsible owner are required.");
+          if (dependency !== "none") {
+            const match = dependency.match(/^(.+) at ([0-9a-f]{40})$/i);
+            if (!match || match[1] !== recordedBase || match[2].toLowerCase() !== recordedSha.toLowerCase()) {
+              fail("Dependency must match the PR target and exact recorded base SHA.");
             }
-
-            const fields = [
-              ["Base ref", /^-\s*\*\*Base ref:\*\*\s*`([^\`]+)`\s*$/m],
-              ["Base commit", /^-\s*\*\*Base commit:\*\*\s*`([0-9a-f]{40})`\s*$/mi],
-              ["Created at (UTC)", /^-\s*\*\*Created at \(UTC\):\*\*\s*`(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)`\s*$/m],
-              ["Purpose / task ID", /^-\s*\*\*Purpose \/ task ID:\*\*\s*(?!<short description>)(.+\S)\s*$/m],
-            ];
-
-            for (const [label, pattern] of fields) {
-              if (!pattern.test(body)) errors.push(`Missing or invalid '${label}' field.`);
-            }
-
-            const baseCommit = body.match(fields[1][1])?.[1];
-            if (baseCommit && !/^[0-9a-f]{40}$/i.test(baseCommit)) {
-              errors.push("Base commit must be a full 40-character hexadecimal SHA.");
-            }
-
-            const createdAt = body.match(fields[2][1])?.[1];
-            if (createdAt && Number.isNaN(Date.parse(createdAt))) {
-              errors.push("Created at must be a valid UTC timestamp in YYYY-MM-DDTHH:MM:SSZ format.");
-            }
-
-            if (errors.length) {
-              core.setFailed([
-                "Branch provenance validation failed:",
-                ...errors.map(error => `- ${error}`),
-                "",
-                "Use the repository pull request template and record the same origin in docs/06_history/BRANCH_PROVENANCE.md."
-              ].join("\n"));
-              return;
-            }
-
-            core.info(`Branch provenance fields are present for ${pr.head.ref}.`);
+          }
+          console.log("Branch provenance bootstrap PASS: " + branch + " -> " + base);
+          NODE
+          fi

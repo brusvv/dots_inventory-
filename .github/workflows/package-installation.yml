@@ -1,4 +1,5 @@
 name: Package Dots Inventory v4 installation bundle
+# Supports both the legacy flat source tree and the manifest-driven modular source tree.
 
 on:
   push:
@@ -6,10 +7,12 @@ on:
       - dev
       - main
       - "feature/**"
+      - "fix/**"
       - "release/**"
       - "hotfix/**"
     paths:
       - "src/apps_script/**"
+      - "tests/apps_script/**"
       - "runtime/probes/**"
       - "docs/**"
       - "README.md"
@@ -19,8 +22,10 @@ on:
     branches:
       - dev
       - main
+      - "feature/**"
     paths:
       - "src/apps_script/**"
+      - "tests/apps_script/**"
       - "runtime/probes/**"
       - "docs/**"
       - "README.md"
@@ -37,18 +42,60 @@ jobs:
     steps:
       - name: Checkout exact branch commit
         uses: actions/checkout@v4
-      - name: Validate Project Docs packager
-        run: node --check tools/build_project_docs.js && node tools/test_project_docs.js
-      - name: Build curated Project Docs
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install shared tooling dependencies when present
+        run: |
+          if [[ -f tools/package.json ]]; then
+            npm install --prefix tools --ignore-scripts --no-audit --no-fund --package-lock=false
+          fi
+      - name: Validate and build curated Project Docs when available
         env:
           DOCS_SOURCE_DIR: docs
           OUTPUT_DIR: dist/project-docs
-          SOURCE_BRANCH: ${{ github.ref_name }}
-          SOURCE_COMMIT: ${{ github.sha }}
-        run: node tools/build_project_docs.js
+          SOURCE_BRANCH: ${{ github.head_ref || github.ref_name }}
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ -f tools/build_project_docs.js ]]; then
+            node --check tools/build_project_docs.js
+            node tools/test_project_docs.js
+            node tools/build_project_docs.js
+          else
+            mkdir -p dist/project-docs
+            cp -R docs/. dist/project-docs/
+          fi
+      - name: Build production Apps Script candidate and derive module count
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/apps-script
+          if [[ -f tools/build/source-manifest.json || -f tools/build/build_apps_script.js ]]; then
+            [[ -f tools/build/source-manifest.json && -f tools/build/build_apps_script.js ]] || {
+              echo "Modular build manifest and builder must be present together" >&2
+              exit 1
+            }
+            node tools/build/build_apps_script.js --manifest tools/build/source-manifest.json --out-dir dist/apps-script
+            APP_MODULE_COUNT="$(node -e 'const fs=require("node:fs"); const source=JSON.parse(fs.readFileSync("tools/build/source-manifest.json","utf8")); const bundle=JSON.parse(fs.readFileSync("dist/apps-script/bundle-manifest.json","utf8")); const actual=source.modules.filter(module=>module.role==="application").length; if (!Number.isInteger(source.expectedModuleCount) || actual!==source.expectedModuleCount || bundle.moduleCount!==actual) { throw new Error("Production module count mismatch: manifest expected="+source.expectedModuleCount+", declared="+actual+", bundle="+bundle.moduleCount); } process.stdout.write(String(actual));')"
+            APP_PACKAGE_MODE="manifest"
+          else
+            shopt -s nullglob
+            legacy_files=(src/apps_script/*.gs)
+            if [[ ${#legacy_files[@]} -eq 0 ]]; then
+              echo "No legacy Apps Script source files found" >&2
+              exit 1
+            fi
+            cp "${legacy_files[@]}" dist/apps-script/
+            APP_MODULE_COUNT="$(find dist/apps-script -type f -name '*.gs' | wc -l | tr -d ' ')"
+            APP_PACKAGE_MODE="flat"
+          fi
+          echo "APP_MODULE_COUNT=$APP_MODULE_COUNT" >> "$GITHUB_ENV"
+          echo "APP_PACKAGE_MODE=$APP_PACKAGE_MODE" >> "$GITHUB_ENV"
+          echo "Verified application modules: $APP_MODULE_COUNT ($APP_PACKAGE_MODE mode)"
       - name: Assemble installation bundle
         env:
-          SOURCE_BRANCH: ${{ github.ref_name }}
+          SOURCE_BRANCH: ${{ github.head_ref || github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
@@ -58,44 +105,58 @@ jobs:
             exit 1
           fi
           ROOT="DotsInventory_v4_install"
-          mkdir -p "$ROOT/Apps_Script" "$ROOT/Runtime_Probes" "$ROOT/Project_Docs" "$ROOT/QA_Tools"
-          cp src/apps_script/*.gs "$ROOT/Apps_Script/"
-          cp -R runtime/probes/. "$ROOT/Runtime_Probes/"
+          mkdir -p "$ROOT/Apps_Script" "$ROOT/Runtime_Probes" "$ROOT/Project_Docs" "$ROOT/QA_Tools/Apps_Script_Tests"
+          cp -R dist/apps-script/. "$ROOT/Apps_Script/"
+          if [[ -d tests/apps_script ]]; then
+            find tests/apps_script -type f \( -name '*Tests.gs' -o -name '*Test.gs' \) -exec cp {} "$ROOT/QA_Tools/Apps_Script_Tests/" \;
+          fi
+          if [[ -d runtime/probes ]]; then
+            cp -R runtime/probes/. "$ROOT/Runtime_Probes/"
+          fi
           cp README.md "$ROOT/README_SOURCE.md"
           cp -R dist/project-docs/. "$ROOT/Project_Docs/"
-          cp -R tools/. "$ROOT/QA_Tools/"
-          cat > "$ROOT/INSTALLATION_RU.txt" <<'EOF'
+          if [[ -d tools ]]; then cp -R tools/. "$ROOT/QA_Tools/"; fi
+          QA_TEST_COUNT="$(find "$ROOT/QA_Tools/Apps_Script_Tests" -type f -name '*.gs' | wc -l | tr -d ' ')"
+          APP_GS_COUNT="$(find "$ROOT/Apps_Script" -type f -name '*.gs' | wc -l | tr -d ' ')"
+          if [[ "$APP_PACKAGE_MODE" == "manifest" ]]; then
+            [[ "$APP_GS_COUNT" -eq 1 ]] || { echo "Expected one generated production bundle .gs file" >&2; exit 1; }
+            if find "$ROOT/Apps_Script" -type f \( -name '*Tests.gs' -o -name '*Test.gs' \) | grep -q .; then
+              echo "Test modules leaked into Apps_Script production bundle" >&2
+              exit 1
+            fi
+          else
+            [[ "$APP_GS_COUNT" -eq "$APP_MODULE_COUNT" ]] || { echo "Flat source count mismatch" >&2; exit 1; }
+          fi
+          cat > "$ROOT/INSTALLATION_RU.txt" <<EOF
           DOTS INVENTORY v4 — ПАКЕТ ИСХОДНИКОВ ДЛЯ УСТАНОВКИ
-          
+
           Состав:
-          - Apps_Script/ — .gs модули текущей ветки feature/github-preview-releases.
-          - Project_Docs/ — отобранная документация проекта, индекс и отдельные SHA-256 контрольные суммы. Это справочные материалы, не Apps Script payload.
-          - Runtime_Probes/ — временные диагностические/приёмочные пробы. НЕ загружать как штатные модули приложения и не запускать на рабочей таблице.
-          - QA_Tools/ — локальные проверки и Node regression runners.
+          - Apps_Script/ — $APP_GS_COUNT .gs файл(ов); исходных application-модулей: $APP_MODULE_COUNT; режим сборки: $APP_PACKAGE_MODE.
+          - QA_Tools/Apps_Script_Tests/ — $QA_TEST_COUNT Apps Script тестовых модулей (если они присутствуют в исходной ветке). НЕ загружать в production Apps Script проект.
+          - QA_Tools/ — локальные проверки, builder и Node regression runners (если присутствуют).
+          - Runtime_Probes/ — временные runtime probes. НЕ загружать в production Apps Script проект.
+          - Project_Docs/ — документация проекта. Это справочные материалы, не Apps Script payload.
           - README_SOURCE.md — README исходного репозитория.
-          
+
           ВАЖНО: это пакет исходников, а не готовый clasp-проект. В нём намеренно отсутствуют appsscript.json и .clasp.json:
           Script ID и манифест должны быть взяты из фактического Apps Script проекта; выдумывать их нельзя.
-          
+
           Установка:
-          1. Создай отдельную тестовую Google Sheets таблицу или восстанови тестовую копию.
+          1. Используй отдельную тестовую Google Sheets таблицу и привязанный Apps Script проект.
           2. Сделай и проверь резервную копию тестовой таблицы.
-          3. Открой Apps Script проект, привязанный к тестовой таблице.
-          4. Создай/замени .gs файлы из Apps_Script/, сохраняя точные имена. Не удаляй существующий модуль только из-за пропуска номера в последовательности.
-          5. Сохрани фактический appsscript.json. Его timeZone должен быть Europe/Moscow — как DI3_APP_CONFIG.TIME_ZONE в 00_DI3_AppConfig.gs.
-          6. Сохрани проект, перезагрузи таблицу и сначала выполни только read-only di3DryRunInstallation().
-          7. Проверь результат Dry Run и только затем отдельно планируй разрешённую установку на чистой тестовой книге.
-          
+          3. Скопируй production-файлы из Apps_Script/ согласно режиму сборки. Для manifest-режима используй только DI3_Bundle.gs; остальные файлы — метаданные сборки.
+          4. Сохрани фактический appsscript.json. Его timeZone должен быть Europe/Moscow.
+          5. Сначала выполни только read-only Dry Run, если соответствующий entrypoint присутствует.
+          6. Runtime-приёмку проводи отдельно на disposable тестовой книге.
+
           КРИТИЧЕСКИ ВАЖНО:
           - НЕ устанавливать и не мигрировать этим пакетом действующую RC8/рабочую таблицу.
-          - Целевая чистая схема этой ветки — v4. У неё 13-колоночный StockLedger с sequence-последовательностью; существующий RC8 12-колоночный StockLedger несовместим без отдельной миграции, которая не входит в этот пакет.
           - Замена кода сама по себе НЕ означает запуск Clean Start, импорта, миграции схемы, восстановления, перестройки FIFO или складских операций.
-          - Не запускать Runtime_Probes на рабочей таблице. Часть проб изменяет тестовые данные или удерживает ScriptLock; см. Project_Docs/INDEX_RU.md и соответствующую спецификацию пробы.
-          - Project_Docs не входит в release-manifest.json и никогда не передаётся updater как код.
+          - Не загружать QA_Tools и Runtime_Probes в обычный production Apps Script проект.
           - Кодовые CI-тесты не заменяют runtime-приёмку в Google Sheets.
-          
-          Конфигурация часового пояса в исходниках: Europe/Moscow.
-          Текущая ветка: ${SOURCE_BRANCH}.
+
+          Часовой пояс исходников: Europe/Moscow.
+          Текущая ветка: $SOURCE_BRANCH.
           EOF
           find "$ROOT" -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > "$ROOT/SHA256SUMS.txt"
           zip -qr "DotsInventory_v4_install.zip" "$ROOT"

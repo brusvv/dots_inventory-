@@ -2,7 +2,6 @@ name: Apps Script quality gates
 
 on:
   push:
-    # Validate integration, task and release-candidate branches before promotion.
     branches: [dev, main, "feature/**", "fix/**", "release/**", "hotfix/**", "test/**"]
     paths:
       - "src/apps_script/**"
@@ -11,7 +10,13 @@ on:
       - "tools/**"
       - ".github/workflows/**"
   pull_request:
-    branches: [dev, main]
+    branches: [dev, main, "feature/**"]
+    paths:
+      - "src/apps_script/**"
+      - "runtime/probes/**"
+      - "staging/**"
+      - "tools/**"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
@@ -29,6 +34,8 @@ jobs:
           node-version: "24"
       - name: Check Apps Script syntax
         run: bash tools/check_syntax.sh
+      - name: Test branch provenance helper and validator
+        run: node tools/test_branch_provenance.js
       - name: Install research AST parser
         run: npm install --prefix tools/research --ignore-scripts --no-audit --no-fund --package-lock=false
       - name: Test AST dependency analyzer
@@ -40,7 +47,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: apps-script-ast-audit
-          path: ${{ runner.temp }}/apps-script-ast-audit.json
+          path: ${{ runner.temp }}
           if-no-files-found: warn
           retention-days: 30
       - name: Installed Apps Script snapshot auditor tests

@@ -2,13 +2,15 @@
 What problem does this change solve?
 
 ## Branch provenance
-- **Base ref:** `dev`
-- **Base commit:** `<full 40-character SHA>`
-- **Created at (UTC):** `YYYY-MM-DDTHH:MM:SSZ`
-- **Purpose / task ID:** <short description>
-- **Depends on:** none | `branch-name` at `<full SHA>` — <reason>
+<!-- Generate this section with: node tools/create_branch.js <branch-name> --base <approved-base> --task "<task description>" --owner "<responsible owner>" -->
+- **Base ref:** <generated base ref>
+- **Base commit:** <generated full 40-character SHA>
+- **Created at (UTC):** <generated UTC timestamp>
+- **Purpose / task ID:** <generated task description>
+- **Responsible owner:** <generated responsible owner>
+- **Depends on:** <generated dependency value>
 
-> Append the same branch origin to [BRANCH_PROVENANCE.md](docs/06_history/BRANCH_PROVENANCE.md). Do not replace the original base SHA after a rebase.
+> Create task branches with node tools/create_branch.js. It captures the exact base SHA and UTC timestamp, validates a pinned dependency when supplied, appends the register entry atomically, and prints this PR block. Copy the generated block verbatim. Do not hand-edit historical provenance or replace the original SHA after a rebase.
 
 ## Changes
 - ...
