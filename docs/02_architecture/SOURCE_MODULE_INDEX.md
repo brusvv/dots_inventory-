@@ -155,7 +155,7 @@ The Supply Correction read-only probe remains runtime/probes/61_DI3_SupplyCorrec
 
 ### Build and runner contract
 
-- tools/build/source-manifest.json is the sole production module inventory; expectedModuleCount is 58.
+- tools/build/source-manifest.json is the sole production module inventory; expectedModuleCount is 67.
 - tools/check_syntax.sh checks production source, tests/apps_script/, runtime/probes/ and staging.
 - Full-tree Node runners load production source and QA test source as separate directories, then sort by basename to preserve the previous deterministic load order.
 - Explicit suite runners reference their test module from tests/apps_script/.
