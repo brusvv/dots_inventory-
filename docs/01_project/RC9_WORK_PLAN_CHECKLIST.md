@@ -8,7 +8,7 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 
 ## Modular source architecture — 2026-12-04
 
-- [x] Keep production source separate from QA and runtime probes: 67 production modules in `src/apps_script/`, 18 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
+- [x] Keep production source separate from QA and runtime probes: 67 production modules in `src/apps_script/`, 19 QA modules in `tests/apps_script/`, 13 runtime probes in `runtime/probes/`.
 - [x] Extract FIFO replay primitives into `06_DI3_FifoReplayCore.gs`; route post-replay order projections through `06_DI3_FifoReplayHooks.gs`.
 - [x] Extract managed edit-trigger lifecycle into `25_DI3_TriggerLifecycle.gs`; move the FIFO-history compatibility trigger alias there.
 - [x] Extract pure minor-unit arithmetic and FIFO cost helpers into `30_DI3_MoneyMathCore.gs`; keep workbook readiness and schema upgrades in MoneyCore.
@@ -29,6 +29,29 @@ Performance instrumentation source checkpoint: `d4bb92b535a9a16baa5a78dfe0a5f386
 - [ ] Complete feature-to-dev conflict reconciliation and integration gates before any PR merge.
 
 The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` files, AST dependency analysis, bundle builder, snapshot auditor, Core Foundation (17/17), Catalog and Supply Domain (22/22), Supply Receiving (22/22), Supply Full Edit (41/41), Historical Supply batch staging (11/11), FIFO replay (61/61), Order Domain (28/28), Trigger Lifecycle (3/3), Supply Workspace UX (17/17), Historical Supply (12/12), Supply Correction (137/137), Catalog and Order UX (22/22), System Safety (44/44), Warehouse Dashboard (12/12), Finance Schema (4/4), and all other configured suites. Quality Gates #47260235709, Package Build #47260235720 and Release Pipeline #47260235729 all PASS. CI does not replace live Apps Script runtime acceptance.
+
+## Modularization folder migration and documentation reconciliation — 2026-12-05
+
+- [x] Refresh live feature/dev/main refs after PR #21 merge.
+- [x] Verify current source tree: 67 production modules, 19 QA modules and 13 runtime probe .gs files.
+- [x] Verify physical layout: 56 production modules at `src/apps_script/` root and 11 under `github_updater/`; no other production subfolders exist.
+- [x] Verify `source-manifest.json` remains authoritative with `expectedModuleCount=67` and `orderStrategy=legacy-explicit`.
+- [x] Record that the layered folder map is a target, not the implemented current tree.
+- [x] Correct QA inventory to include `42_DI3_TriggerLifecycleTests.gs`.
+- [x] Add the [modularization completion plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
+- [ ] Build a function-level inventory for every production module: layer, domain, public API, dependencies, side effects, tests and proposed target path.
+- [ ] Identify and review mixed-responsibility files before moving any source.
+- [ ] Agree the target path map and dependency direction for each bounded slice.
+- [ ] Extend builder/tests for nested source paths, duplicate basenames and deterministic ordering before broad folder moves.
+- [ ] Move one bounded source slice at a time; update manifest/bootstrap/runners/docs in the same change.
+- [ ] Group QA modules only after recursive deterministic runner discovery is tested.
+- [ ] Verify probes remain outside production manifest and package.
+- [ ] Run manifest completeness, deterministic build, AST/global/callback/initializer/layer checks and all regression suites on the exact post-move HEAD.
+- [ ] Complete disposable Apps Script import, initialization, menu and read-only runtime acceptance.
+- [ ] Complete RC9 business/runtime acceptance on disposable project/workbook; keep N-02 deferred.
+- [ ] Reconcile current dev-only integration tooling paths and provenance before preparing a Draft PR.
+
+Evidence and current baseline: [Modularization completion plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
 
 ## Documentation reconciliation — Supply Correction module boundaries (2026-12-03)
 
