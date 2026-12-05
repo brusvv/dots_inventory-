@@ -326,3 +326,9 @@ Latest AST (source/test HEAD `df0669bc53515699c0593299f61776389a73e21e`): 1,277 
 ## RuntimeServices boundary closure — 2026-12-05
 
 The final inventoried RuntimeServices helper, DocumentProperties, now has a public facade `di3DocumentProperties()`; all 11 cross-module calls across three callers were migrated. Its private implementation retains the availability guard and error contract. Latest AST (HEAD `c43acc46397cc1f7c009a79cf448d33b01041f32`) reports **zero cross-module private calls owned by RuntimeServices**. This closes the B2 RuntimeServices boundary at source/CI level; the next major boundary hotspot is SchemaRegistry (403 calls / 22 helpers / 34 callers).
+
+
+
+## SchemaRegistry API migration checkpoint — table reads (2026-12-05)
+
+SchemaRegistry now exposes `di3ReadTableValues(sheetName)` as its public cross-module table-read API. Eighty-seven callers across 21 production modules were migrated; the private implementation and same-module fallback use remain unchanged. Core Foundation tests cover delegation, and three runtime probes use the public facade. Latest AST (HEAD `2fe4e6d694ea5069278316b02ae562a25702d5e3`) reports 1,179 cross-module private calls / 191 targets / 44 callers / 244 pairs. SchemaRegistry has 316 remaining calls; RuntimeServices remains at zero.
