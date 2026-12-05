@@ -74,7 +74,7 @@ function setupDotsInventoryV3() {
     }
     var timeZone = di3EnsureSpreadsheetTimeZone_();
     var schemaMigrations = di3RunCoreSchemaMigrations_(true);
-    var created = di3EnsureCoreFoundationSchemas_(true);
+    var created = di3EnsureCoreFoundationSchemas(true);
     var schemaVersioning = typeof di3EnsureSchemaVersioning_ === "function"
       ? di3EnsureSchemaVersioning_(setupBackup) : { status: "NOT_AVAILABLE" };
     var moneyState = typeof di3EnsureMoneyMinorUnitsState_ === "function" ? di3EnsureMoneyMinorUnitsState_() : { status: "NOT_AVAILABLE" };
