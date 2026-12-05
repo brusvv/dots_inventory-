@@ -337,7 +337,7 @@ function di3SetupSettingsWorkspace() {
   var created = false;
   if (!sheet) {
     sheet = ss.insertSheet(DI3_SETTINGS_WORKSPACE_SHEET);
-    di3PrepareNewSheet_(sheet, 21, 4);
+    di3PrepareNewSheet(sheet, 21, 4);
     created = true;
   }
   if (!created && sheet.getLastRow() > 0 && String(sheet.getRange("A1").getDisplayValue()) !== "НАСТРОЙКИ СИСТЕМЫ") {
@@ -373,12 +373,12 @@ function di3SetupSettingsWorkspace() {
   sheet.getRange("C4:D4").merge();
   sheet.getRange("C5:D5").merge();
   sheet.getRange("C6:D6").merge();
-  di3SetFrozenRowsSafely_(sheet, 9);
+  di3SetFrozenRowsSafely(sheet, 9);
   [230, 120, 250, 180].forEach(function (width, index) { sheet.setColumnWidth(index + 1, width); });
   sheet.setHiddenGridlines(true);
   sheet.setTabColor("#64748B");
   di3RefreshSettingsWorkspace();
-  di3CompactSheet_(sheet, 21, 4);
+  di3CompactSheet(sheet, 21, 4);
   return { status: "READY", created: created, sheet: DI3_SETTINGS_WORKSPACE_SHEET };
 }
 
