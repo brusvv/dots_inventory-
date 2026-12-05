@@ -45,7 +45,8 @@ The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` fi
 - [x] Inspect AST evidence for the exact current production source contents: 67 files, 868 unique globals, 1,936 cross-file calls, 359 file edges, 0 parse errors/duplicate globals/production SCCs; 90 callbacks, 7 operation handlers and 2 HtmlService RPCs resolve.
 - [x] Identify test-runner migration blockers: three full-tree runners use non-recursive `readdirSync`; ten others contain explicit path lists.
 - [x] Manually classify all 11 unresolved direct-call names as built-ins or local function values; identify four global binding writes and two hook-registry object mutations.
-- [ ] Complete site-by-site classification of 32 dynamic dispatch sites and 79 global-object member calls; map public API and cross-module underscore-helper ownership.
+- [x] Resolve/map 90 menu and trigger callback references, seven operation registry handlers and two HtmlService RPCs to their owning modules.
+- [ ] Complete site-by-site classification of 32 dynamic dispatch sites and 79 global-object member calls; decide public facade vs entrypoint ownership and map cross-module underscore-helper calls.
 - [x] Make the three full-tree runners recursively load nested `.gs` files exactly once in deterministic order; shared loader tests 3/3 PASS in Quality Gates #47523132864.
 - [ ] Map each function to actual test runners/suites and runtime acceptance evidence.
 - [ ] Identify and review mixed-responsibility files before moving any source.
