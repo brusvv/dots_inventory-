@@ -168,6 +168,25 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public contiguous row update facade delegates to the legacy writer", function () {
+    var original = di3ApplyContiguousRowUpdates_;
+    var updates = [{ row_number: 4, values: ["product-4"] }];
+    var calls = 0;
+    try {
+      di3ApplyContiguousRowUpdates_ = function (name, rows) {
+        calls++;
+        equal(name, "Products");
+        equal(rows, updates);
+        return 1;
+      };
+      equal(di3ApplyContiguousRowUpdates("Products", updates), 1);
+      equal(calls, 1);
+    } finally {
+      di3ApplyContiguousRowUpdates_ = original;
+    }
+  });
+
   test("SchemaRegistry public first-column lookup facade delegates to the legacy helper", function () {
     var original = di3FindRowByFirstColumn_;
     var expected = { row_number: 7, values: ["operation-7"] };
