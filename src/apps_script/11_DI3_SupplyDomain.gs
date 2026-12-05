@@ -312,15 +312,15 @@ function di3ParseSupplyCalendarDate_(value, fieldName) {
  * system created_at is only a tie-breaker for equal/missing order dates.
  */
 function di3CompareSupplyOrderChronology_(aOrderDate, aSystemCreatedAt, aNumber, bOrderDate, bSystemCreatedAt, bNumber) {
-  var aOrderMs = aOrderDate ? di3ToMillis_(aOrderDate) : 0;
-  var bOrderMs = bOrderDate ? di3ToMillis_(bOrderDate) : 0;
+  var aOrderMs = aOrderDate ? di3ToMillis(aOrderDate) : 0;
+  var bOrderMs = bOrderDate ? di3ToMillis(bOrderDate) : 0;
   if (aOrderMs !== bOrderMs) {
     if (!aOrderMs) return 1;
     if (!bOrderMs) return -1;
     return bOrderMs - aOrderMs; // newest store order first
   }
-  var aSystemMs = aSystemCreatedAt ? di3ToMillis_(aSystemCreatedAt) : 0;
-  var bSystemMs = bSystemCreatedAt ? di3ToMillis_(bSystemCreatedAt) : 0;
+  var aSystemMs = aSystemCreatedAt ? di3ToMillis(aSystemCreatedAt) : 0;
+  var bSystemMs = bSystemCreatedAt ? di3ToMillis(bSystemCreatedAt) : 0;
   if (aSystemMs !== bSystemMs) return bSystemMs - aSystemMs;
   return String(bNumber || "").localeCompare(String(aNumber || ""));
 }
