@@ -345,7 +345,7 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
 /** Runtime read-only wrapper; immutable payloads are the discovery source. */
 function di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceLines) {
   if (!(sourceLines || []).length) throw new Error("Supply correction return guard: source receipt lots are missing.");
-  var operations = di3ReadRowsByColumnValue_("Operations", 2, "ORDER_RETURN");
+  var operations = di3ReadRowsByColumnValue("Operations", 2, "ORDER_RETURN");
   if (!operations.length) return { status: "READY", checked_return_movements: 0, conflicts: [], return_lines: [] };
   var operationIds = operations.map(function (match) { return String(match.values[0] || ""); });
   if (operationIds.some(function (id) { return !id; })) {
@@ -415,7 +415,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
 
   // Until correction-chain source hydration is added, a second correction of
   // this document is blocked rather than incorrectly mapping the original rows.
-  var existingCorrectionRelations = di3ReadRowsByColumnValue_("SupplyCorrectionEvents", 4, String(supplyId));
+  var existingCorrectionRelations = di3ReadRowsByColumnValue("SupplyCorrectionEvents", 4, String(supplyId));
   if (existingCorrectionRelations.length) {
     throw new Error("У поставки уже есть история исправлений. Повторная коррекция пока заблокирована до реализации выбора текущих эффективных строк.");
   }
@@ -822,7 +822,7 @@ function di3AssertSupplyCorrectionDocumentProjectionReady_(payload) {
   var supply = di3GetSupplyById_(supplyId);
   if (!supply) throw new Error("Не найдена поставка для проверки document projection.");
   var currentSupplyRow = di3SupplyCorrectionRowFromRecord_("V3_Supplies", supply);
-  var currentItems = di3ReadRowsByColumnValue_("V3_SupplyItems", 1, supplyId);
+  var currentItems = di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId);
   return di3BuildSupplyCorrectionDocumentProjectionAudit_(currentSupplyRow, currentItems, payload);
 }
 
@@ -843,7 +843,7 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
   var beforeById = Object.create(null), afterById = Object.create(null);
   (payload.before_item_rows || []).forEach(function (row) { beforeById[String(row[0])] = di3HydrateSupplyFullEditRow_(row, "ITEM"); });
   (payload.after_item_rows || []).forEach(function (row) { afterById[String(row[0])] = di3HydrateSupplyFullEditRow_(row, "ITEM"); });
-  var currentMatches = di3ReadRowsByColumnValue_("V3_SupplyItems", 1, supplyId);
+  var currentMatches = di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId);
   var currentById = Object.create(null);
   currentMatches.forEach(function (match) {
     var id = String(match.values[0] || "");
@@ -974,10 +974,10 @@ function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
   var ledgerMatches = movementIds.length ? di3ReadRowsByColumnValues("StockLedger", 0, movementIds) : [];
   var detailMatches = movementIds.length ? di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds) : [];
   var lotMatches = movementIds.length ? di3ReadRowsByColumnValues("StockLots", 2, movementIds) : [];
-  var allSupplyLedger = di3ReadRowsByColumnValue_("StockLedger", 5, String(payload.supply_id)).filter(function (match) {
+  var allSupplyLedger = di3ReadRowsByColumnValue("StockLedger", 5, String(payload.supply_id)).filter(function (match) {
     return String(match.values[1]) === String(payload.source_receipt_operation_id);
   });
-  var allSupplyLots = di3ReadRowsByColumnValue_("StockLots", 4, String(payload.supply_id));
+  var allSupplyLots = di3ReadRowsByColumnValue("StockLots", 4, String(payload.supply_id));
   var replacementMovementIds = Object.create(null);
   (payload.replacement_lines || []).forEach(function (line) { replacementMovementIds[String(line.movement_id)] = true; });
   var originalSupplyLots = allSupplyLots.filter(function (match) {
@@ -989,7 +989,7 @@ function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
   if (ledgerMatches.length !== sourceLines.length || detailMatches.length !== sourceLines.length || lotMatches.length !== sourceLines.length) {
     throw new Error("Исходные StockLedger/StockMovementDetails/StockLots строки неполны.");
   }
-  var fifoReplayEvents = di3ReadRowsByColumnValue_("FifoReplayEvents", 5, operationId);
+  var fifoReplayEvents = di3ReadRowsByColumnValue("FifoReplayEvents", 5, operationId);
   var fifoReplayAlreadyStarted = fifoReplayEvents.length > 0;
   var ledgerById = Object.create(null), detailById = Object.create(null), lotByMovement = Object.create(null);
   ledgerMatches.forEach(function (m) {
