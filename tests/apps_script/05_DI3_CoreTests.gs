@@ -165,6 +165,25 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public AppMeta read/write facades delegate to legacy helpers", function () {
+    var originalGet = di3GetAppMetaValue_;
+    var originalSet = di3SetAppMetaValue_;
+    var calls = [];
+    try {
+      di3GetAppMetaValue_ = function (key) { calls.push(["get", key]); return "meta-value"; };
+      di3SetAppMetaValue_ = function (key, value) { calls.push(["set", key, value]); return 12; };
+      equal(di3GetAppMetaValue("schema_version"), "meta-value");
+      equal(di3SetAppMetaValue("schema_version", 4), 12);
+      equal(calls.length, 2);
+      equal(calls[0].join("|"), "get|schema_version");
+      equal(calls[1].join("|"), "set|schema_version|4");
+    } finally {
+      di3GetAppMetaValue_ = originalGet;
+      di3SetAppMetaValue_ = originalSet;
+    }
+  });
+
   test("SchemaRegistry public append facade delegates to the legacy writer", function () {
     var original = di3AppendTableRows_;
     var calls = 0;
