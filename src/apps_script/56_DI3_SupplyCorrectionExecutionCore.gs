@@ -169,7 +169,7 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
     }
     expectedByKey[key] = null;
   });
-  var existing = sourceKeys.length ? di3ReadRowsByColumnValues_("ProductCostHistory", 7, sourceKeys) : [];
+  var existing = sourceKeys.length ? di3ReadRowsByColumnValues("ProductCostHistory", 7, sourceKeys) : [];
   var existingByKey = Object.create(null);
   existing.forEach(function (match) {
     var row = match.values, key = String(row[7] || "");
@@ -205,7 +205,7 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
   // A successful setValues call is not enough evidence for a multi-row append:
   // verify every immutable source_key after the write. A partial append then
   // fails closed, and the next operation retry appends only the missing keys.
-  var verified = sourceKeys.length ? di3ReadRowsByColumnValues_("ProductCostHistory", 7, sourceKeys) : [];
+  var verified = sourceKeys.length ? di3ReadRowsByColumnValues("ProductCostHistory", 7, sourceKeys) : [];
   var verifiedByKey = Object.create(null);
   verified.forEach(function (match) {
     var row = match.values, key = String(row[7] || "");
