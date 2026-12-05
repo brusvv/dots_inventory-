@@ -52,7 +52,8 @@ The 67-module source/test commit `6dfbaf6` passed syntax checks for 101 `.gs` fi
 - [x] Make the three full-tree runners recursively load nested `.gs` files exactly once in deterministic order; shared loader tests 3/3 PASS in Quality Gates #47523132864.
 - [ ] Map each function to actual test runners/suites and runtime acceptance evidence.
 - [ ] Identify and review mixed-responsibility files before moving any source.
-- [ ] Agree the target path map and dependency direction for each bounded slice.
+- [x] Draft M2 boundary decisions for SchemaRegistry, RuntimeServices, SupplyDomain, FIFO/correction overlay, OperationExecutor and presentation/entrypoints: [M2 boundary decisions](../02_architecture/M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md).
+- [ ] Review and approve exact public facade contracts, caller matrix and dependency direction for each bounded slice.
 - [ ] Extend builder/tests for nested source paths, duplicate basenames and deterministic ordering before broad folder moves.
 - [ ] Move one bounded source slice at a time; update manifest/bootstrap/runners/docs in the same change.
 - [ ] Group QA modules only after recursive deterministic runner discovery is tested.
