@@ -384,3 +384,34 @@ The exact-source AST dependency graph and current test-runner loading strategies
 - [ ] Review and approve exact target paths and migration slices before the first source move.
 
 **M1 status remains PARTIAL.** The structural AST gate is green and the dependency graph is acyclic, but function ownership, dynamic dispatch/API boundaries and runner migration preconditions still need to be closed.
+
+
+## 12. Confirmed cross-module private-helper usage (sampled top dependency edges)
+
+The module standards state that a function ending in `_` is a module-local helper and must not be called by neighboring modules. The current code uses this convention inconsistently. A source-level inspection of the highest-volume dependency pairs found the following examples:
+
+| Caller | Callee | Cross-module helpers with trailing underscore observed |
+|---|---|---|
+| `24_DI3_IncrementalFifo.gs` | `00_DI3_SchemaRegistry.gs` | `di3FindRowByFirstColumn_`, `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `flushGroup_`, `di3GetAppMetaValue_`, `di3SetAppMetaValue_`, `di3ReadRowsByColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_` |
+| `36_DI3_SupplyFullEdit.gs` | `11_DI3_SupplyDomain.gs` | `di3GetSupplyStatusLabel_`, `di3NormalizeSupplyStatus_`, `di3ToCents_`, `di3BuildSupplyFinancialPlan_`, `di3LoadSupplyFormLineSnapshot_`, `di3ParseSupplyCalendarDate_`, `di3ValidateSupplyPlanningDates_`, `di3ReadSupplyStageDateTime_`, `di3ApplySupplyStageInputState_`, `di3PeekSupplyNumberForDate_`, `di3FindSupplyByNumber_`, `di3GetSupplyItems_`, `di3SupplyItemToRow_`, `di3SetSupplySelectorValidation_`, `di3SupplyLineIdentityKey_`, `di3RenderSupplyFinancialPreview_`, `di3ResolveSupplyFormLines_` |
+| `58_DI3_SupplyCorrectionOperation.gs` | `00_DI3_SchemaRegistry.gs` | `di3FindRowByFirstColumn_`, `di3FindRowByColumnValue_`, `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3GetAppMetaValue_`, `di3SetAppMetaValue_`, `di3ReadRowsByColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_` |
+| `17_DI3_OrderWorkspace.gs` | `00_DI3_RuntimeServices.gs` | `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_`, `di3DocumentProperties_` |
+| `10_DI3_ProductCatalog.gs` | `00_DI3_RuntimeServices.gs` | `di3GetSpreadsheet_`, `di3GetSheetOrThrow_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_`, `di3DocumentProperties_`, `di3WithLock_` |
+| `12_DI3_SupplyReceiving.gs` | `11_DI3_SupplyDomain.gs` | `di3GetSupplyStatusLabel_`, `di3NormalizeSupplyStatus_`, `di3GetNextSupplyStageConfig_`, `di3ParseSupplyCalendarDate_`, `di3CompareSupplyOrderChronology_`, `di3ReadSupplyStageDateTime_`, `di3RefreshSupplyDatePanel_`, `di3FindSupplyByNumber_`, `di3GetSupplyItems_`, `di3SetSupplyFormStateBaseline_`, `di3HasUnsavedSupplyFormChanges_` |
+| `34_DI3_HistoricalSupply.gs` | `11_DI3_SupplyDomain.gs` | `di3GetSupplyStatusLabel_`, `di3NormalizeSupplyStatus_`, `di3BuildSupplyFinancialPlan_`, `di3ParseSupplyCalendarDate_`, `di3ValidateSupplyPlanningDates_`, `di3ReadSupplyStageDateTime_`, `di3RefreshSupplyDatePanel_`, `di3ResolveSupplyFormLines_`, `di3SetSupplyFormStateBaseline_`, `di3HasUnsavedSupplyFormChanges_` |
+| `16_DI3_OrderWorkflow.gs` | `00_DI3_SchemaRegistry.gs` | `di3FindRowByColumnValue_`, `di3EnsureCoreFoundationSchemas_`, `di3ReadTableValues_`, `di3ReadRowsByColumnValue_`, `di3ReadRowByColumnValue_`, `di3ReadRowsByColumnValues_`, `di3ReadTableColumnValues_`, `di3AppendTableRows_`, `di3ApplyContiguousRowUpdates_` |
+| `24_DI3_IncrementalFifo.gs` | `54_DI3_SupplyCorrectionFifoIntegration.gs` | `di3ApplySupplyCorrectionFifoOrderAliases_`, `di3BuildSupplyCorrectionEffectiveFifoSnapshot_`, `di3ReadSupplyCorrectionEffectiveMovementMap_`, `di3BuildSupplyCorrectionTargetLotRemainingMap_`, `di3ApplySupplyCorrectionReturnLotValuations_` |
+| `19_DI3_WarehouseViews.gs` | `00_DI3_RuntimeServices.gs` | `di3GetSpreadsheet_`, `di3EnsureSheetCapacity_`, `di3SetFrozenRowsSafely_`, `di3CompactSheet_`, `di3PrepareNewSheet_` |
+
+This is a targeted sample of the highest-volume edges, not a complete enumeration of all cross-module private-helper calls. It proves that public API ownership is not yet consistently enforced.
+
+### Required remediation rule
+
+Do not solve this by mechanically removing trailing underscores from every called helper. For each helper:
+1. decide whether it is genuinely a stable cross-module contract, a misplaced function, or an internal implementation detail that should be hidden behind a new facade;
+2. move shared policy to its true owner (for example, schema table access, supply lifecycle/date rules, or FIFO correction overlay contracts);
+3. expose a small documented public facade only where cross-module use is intentional;
+4. replace callers and update the owner-folder README/API table;
+5. add a static test that rejects cross-file calls to underscore helpers, with an explicit and narrow exception only if there is a documented reason.
+
+The first two seams to prioritize are **SchemaRegistry/RuntimeServices** (many callers use private storage/platform helpers) and **SupplyDomain** (receiving, historical supply and full edit call its private helpers). The FIFO correction overlay is a separate high-risk domain seam and should be addressed after the FIFO contract is defined.
