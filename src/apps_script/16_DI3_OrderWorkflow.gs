@@ -479,7 +479,7 @@ function di3ReturnOrder_(order, effectiveAt) {
 }
 
 function di3CreateHistoricalSale(command) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureCoreFoundationSchemas_();
     command = command || {};
     if (command.historical_mode !== true) throw new Error("Историческая продажа должна быть создана через отдельный режим.");
@@ -603,7 +603,7 @@ function di3ChangeOrderNonStockStatus_(order, nextStatus, effectiveAt) {
 }
 
 function di3AdvanceOrderStatus(orderNumber, nextStatus, effectiveAt) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureCoreFoundationSchemas_();
     var order = di3FindOrderByNumber_(String(orderNumber || "").trim());
     if (!order) throw new Error("Заказ не найден: " + orderNumber);
