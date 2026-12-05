@@ -789,7 +789,7 @@ function di3SaveSupplyDraft(options) {
     if (isNewDraft) {
       di3SetSupplyDraftEditContext_(sheet, supplyNumber, supplyId);
       try {
-        di3AppendTableRows_("V3_Supplies", [supplyRow]);
+        di3AppendTableRows("V3_Supplies", [supplyRow]);
       } catch (parentWriteError) {
         var persistedParent = di3GetSupplyById_(supplyId);
         if (!persistedParent) {
@@ -826,7 +826,7 @@ function di3SaveSupplyDraft(options) {
       }
     });
     if (updates.length) di3ApplyContiguousRowUpdates_("V3_SupplyItems", updates);
-    if (appends.length) di3AppendTableRows_("V3_SupplyItems", appends);
+    if (appends.length) di3AppendTableRows("V3_SupplyItems", appends);
     var removedItems = oldItems.filter(function (item) { return !retainedItemIds[String(item.supply_item_id)]; });
     if (removedItems.length) {
       removedItems.sort(function (a, b) { return b.row_number - a.row_number; })
@@ -843,7 +843,7 @@ function di3SaveSupplyDraft(options) {
     });
     if (!statusExists && options.skipInitialStatusHistory !== true) {
       var actor = di3GetActorEmail();
-      di3AppendTableRows_("DocumentStatusHistory", [[
+      di3AppendTableRows("DocumentStatusHistory", [[
         di3MakeUuid(), "SUPPLY", supplyId, "", DI3_SUPPLY_STATUS.CREATED,
         now, actor, "", isNewDraft ? "Создание черновика поставки" : "Восстановление истории черновика"
       ]]);
