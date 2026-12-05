@@ -512,3 +512,13 @@ The documentation portion of the overlap is reconciled. The remaining behavior-l
 Added [M2 module boundary decisions](../../../02_architecture/M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md), defining proposed seams for SchemaRegistry/repositories, RuntimeServices/platform adapters, SupplyDomain/lifecycle, IncrementalFifo/correction overlay, OperationExecutor/operation state and presentation/entrypoints.
 
 M2 is design-in-progress, not approved implementation. The next step is the exact B1/B2 caller matrix and review of repository/adapter facade contracts. No source move, behavior change, schema migration, runtime probe, workbook mutation, deployment, merge, rebase or N-02 fault injection was performed.
+
+
+## 22. AST private-helper debt and first M2 slice proposal — 2026-12-05
+
+- Live refs before this documentation update: feature `2c8bad12395c7df4558458ccab7faf891744915a`, `dev` `0baab5d0dfb85b03922daf5af970197bba50c5b3`, `main` `8fb6458d01c6128fe4a3e519cf4a4bf557c32f8b`.
+- Feature compare: **674 ahead / 38 behind**, 205 changed paths; merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
+- AST report schema v3 now records **1,754** cross-module private-helper call edges across 204 targets, 47 caller modules and 303 caller→owner file pairs. Quality Gates #47525405140 and Package Build #47525405106 passed on tooling commit `5f37b0817c00bcb5655c51426625f9f27aebea67`.
+- This is measurable API-boundary debt despite zero production SCCs. The analyzer remains report-only until the baseline is reduced; do not add new cross-module private calls.
+- Added a first bounded API proposal for DateCore: `di3ToDate_` (35 calls) and `di3ToMillis_` (37 calls), with 17 caller modules and candidate public facades `di3ToDate` / `di3ToMillis`. This is a design proposal only; no production code or folder move has been made.
+- M1 remains partial; M2 design and B1/B2 caller matrix are in progress. No merge, rebase, runtime operation, workbook mutation or N-02 fault injection was performed.
