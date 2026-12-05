@@ -114,6 +114,21 @@ function di3AdoptLegacyFormRequestToken_(formKey, sheet, legacyCellA1) {
   return di3GetFormRequestToken_(formKey);
 }
 
+/** Public cross-module facade for retrieving or creating a form request token. */
+function di3GetFormRequestToken(formKey) {
+  return di3GetFormRequestToken_(formKey);
+}
+
+/** Public cross-module facade for rotating a form request token. */
+function di3RotateFormRequestToken(formKey) {
+  return di3RotateFormRequestToken_(formKey);
+}
+
+/** Public cross-module facade for adopting a legacy hidden-cell form token. */
+function di3AdoptLegacyFormRequestToken(formKey, sheet, legacyCellA1) {
+  return di3AdoptLegacyFormRequestToken_(formKey, sheet, legacyCellA1);
+}
+
 /** Add remaining_quantity to the known 13-column StockLots predecessor without moving existing columns. */
 function di3UpgradeStockLotsSchema_() {
   var ss = di3GetSpreadsheet();
