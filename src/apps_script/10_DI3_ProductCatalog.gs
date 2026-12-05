@@ -389,27 +389,27 @@ function di3BuildProductFormStatePayload_(fields) {
 }
 
 function di3GetProductFormStateHash_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_PRODUCT_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_PRODUCT_FORM_SHEET);
   return di3BuildManualOperationPayloadHash_(di3BuildProductFormStatePayload_({
     fields: sheet.getRange("B6:B15").getValues()
   }));
 }
 
 function di3HasProductFormUserData_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_PRODUCT_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_PRODUCT_FORM_SHEET);
   return sheet.getRange("B6:B15").getValues().some(function (row) {
     return row[0] !== "" && row[0] !== null && typeof row[0] !== "undefined";
   });
 }
 
 function di3HasUnsavedProductFormChanges_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_PRODUCT_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_PRODUCT_FORM_SHEET);
   var baseline = di3DocumentProperties_().getProperty(DI3_PRODUCT_FORM_STATE_KEYS.baseline);
   return baseline ? di3GetProductFormStateHash_(sheet) !== baseline : di3HasProductFormUserData_(sheet);
 }
 
 function di3SetProductFormStateBaseline_(sheet, productId) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_PRODUCT_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_PRODUCT_FORM_SHEET);
   var properties = di3DocumentProperties_();
   var selected = String(sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).getValue() || "");
   properties.setProperty(DI3_PRODUCT_FORM_STATE_KEYS.baseline, di3GetProductFormStateHash_(sheet));
