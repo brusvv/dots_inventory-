@@ -610,3 +610,29 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 **Next bounded candidates:** `di3AppendTableRows_` (49 calls), `di3GetAppMetaValue_` (24 calls) and `di3EnsureCoreFoundationSchemas_` (20 calls). Keep mutation, metadata and schema-bootstrap contracts separate.
+
+
+
+## S3d AST update — public append-rows service (2026-12-05)
+
+**Verified source/test HEAD:** `0b9d1acd743088b0ae9c775ad5988271fcbe1fb6`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3AppendTableRows(sheetName, rows)` public SchemaRegistry facade.
+- [x] Replace all 49 cross-module calls across 16 production callers.
+- [x] Preserve empty-input behavior, schema-width validation, capacity preparation, Products code text formatting, batch write and return count in the private implementation.
+- [x] Preserve private-helper monkey-patches and fault-injection probes.
+- [x] Update Supply Full Edit and System Safety static source assertions to the public API/compatible name pattern.
+- [x] Add Core Foundation facade delegation coverage.
+- [x] Verify AST has zero cross-module private calls to `di3AppendTableRows_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **1,019** cross-module private call edges, **188** helper targets, **44** caller modules and **241** file pairs. Cumulative reduction from baseline: **735** calls (1,754 → 1,019). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 156 | 18 | 30 |
+| RuntimeServices | 0 | 0 | 0 |
+
+**Next bounded candidates:** `di3GetAppMetaValue_` (24 calls) and `di3EnsureCoreFoundationSchemas_` (20 calls). Keep metadata access and schema bootstrap separate; do not infer a generic repository facade from the append API.
