@@ -393,3 +393,22 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next candidates include contiguous row updates (13), preflight body detection (13), header normalization (10) and form-request token helpers (9).
+
+
+
+## S3h AST update — contiguous SchemaRegistry row updates (2026-12-05)
+
+**Verified source/test HEAD:** `8131f50390085062d36003e8c8b215455f6a3186`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 13 cross-module calls to `di3ApplyContiguousRowUpdates_` were replaced across eight production callers. The public `di3ApplyContiguousRowUpdates(sheetName, updates)` facade preserves the private implementation's validation, sorted contiguous grouping, batch writes, Products code formatting and return count. Core Foundation delegation coverage and static Catalog/Supply Full Edit expectations now use the public API.
+
+Fresh AST totals: **932** calls / **183** targets / **44** caller modules / **228** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 69 | 13 | 17 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next candidates: preflight body detection (13), header normalization (10), form-request token helpers (9) and single-column reads (8 each).
