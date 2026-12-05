@@ -425,6 +425,11 @@ function di3SetAppMetaValue_(key, value) {
   return sheet.getLastRow();
 }
 
+/** Public cross-module facade for a single exact-key repository row read. */
+function di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value) {
+  return di3ReadRowsByColumnValue_(sheetName, columnIndexZeroBased, value);
+}
+
 /**
  * Read rows matching any of several exact keys in one repository column.
  * The key column is transferred once, then only matching full-row blocks are read.
