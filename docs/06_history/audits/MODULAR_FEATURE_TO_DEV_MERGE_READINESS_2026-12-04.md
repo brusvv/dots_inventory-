@@ -401,3 +401,50 @@ No source-level blocker was established in this read-only pass that would justif
 PR #21 remains a separate owner-approval decision. This audit did not edit its branch, PR description, review state or target. Do not merge it automatically. If the owner approves its merge, verify the resulting `dev` HEAD contains the helper and validator, then open a subsequent test PR or equivalent controlled validation to prove the trusted-base workflow executes the validator from `dev`.
 
 The modular branch remains unchanged relative to `dev` and `main`; no merge, rebase, force-push, release, deployment, Apps Script project update, workbook mutation, or N-02 fault injection was performed.
+
+
+## 18. Live follow-up — after PR #21 merge and modularization status refresh (2026-12-05)
+
+This section supersedes the earlier PR #21 state and branch-count snapshots above. Sections 1–17 remain historical evidence for their recorded dates and refs.
+
+### 18.1 Current refs and compare
+
+- `dev`: `0baab5d0dfb85b03922daf5af970197bba50c5b3`.
+- `feature/apps-script-modular-architecture`: `6b5cfc2c2c00b743d22abe9b03611a911f680a0f`.
+- `main`: `5db36940454b7eb33e120c7d55b3d5c2ee266f2e`.
+- Current compare: feature **566 ahead / 38 behind**, merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`, 195 changed paths.
+- PR #21 was merged into `dev` on 2026-12-05. Merge commit and current `dev` HEAD are both `0baab5d0dfb85b03922daf5af970197bba50c5b3`.
+- PR #22 remains merged into the modular feature branch. No modular architecture merge into `dev` has occurred.
+
+The 38 commits unique to `dev` since the merge base affect 11 paths: PR template; branch-provenance workflow; package-installation and quality-gates workflows; README; Git branch workflow guide; branch provenance register; history README; branch helper; provenance tests; and provenance validator. These need semantic reconciliation against the feature versions. Do not blindly replace either side.
+
+### 18.2 Current modular source layout
+
+The feature tree currently contains 67 production `.gs` modules, 19 QA `.gs` modules and 13 runtime-probe `.gs` files. Of the 67 production modules, 56 remain directly under `src/apps_script/` and 11 are in `src/apps_script/github_updater/`. The 19 QA modules remain flat under `tests/apps_script/`.
+
+The production manifest remains explicit and ordered (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). The target layered tree in `APPS_SCRIPT_MODULE_MAP.md` is not implemented yet. This is a source-decomposition milestone, not completion of physical folder organization or function-level responsibility decomposition.
+
+The current source/test evidence remains the 67-module checkpoint `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`, where all three CI workflows passed and AST reported zero production dependency SCCs. The current feature HEAD is 32 commits after that checkpoint; the intervening changes are documentation and integration tooling/workflow paths, with no changes to production source, QA modules or runtime probes. Fresh CI is required after the next source/manifest edit.
+
+### 18.3 Documentation corrections and remaining work
+
+- The current QA inventory is 19, including `42_DI3_TriggerLifecycleTests.gs`; earlier 18-module statements are stale.
+- The source index now distinguishes the current physical tree from the proposed target folders.
+- The modularization completion plan defines M0–M8 gates: baseline, function-level inventory, responsibility boundaries, bounded folder moves, QA/probe organization, full static/build regression, disposable runtime acceptance and final dev integration.
+- The feature's original provenance remains unresolved unless authoritative creation evidence is recovered. Do not infer its original base SHA or creation timestamp from the merge base or current branch history.
+- Disposable Apps Script runtime acceptance remains open. CI/AST success does not close it.
+- N-02 remains deferred by owner instruction.
+
+Plan: [MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md](../../../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
+
+### 18.4 Safe next sequence
+
+1. Finish semantic reconciliation of the 11 dev-only integration-tooling paths.
+2. Complete the function-level inventory and target path map for all production modules.
+3. Review mixed-responsibility boundaries before any physical move.
+4. Implement one bounded slice per change, preserving manifest order and bootstrap closure.
+5. Run exact CI/AST/package checks after each source slice.
+6. Complete disposable runtime acceptance and RC9 operational gates.
+7. Refresh the compare and provenance gate before preparing any Draft PR.
+
+No merge, rebase, force-push, deployment, production Apps Script update, workbook mutation, migration, FIFO rebuild or N-02 fault injection was performed as part of this documentation refresh.
