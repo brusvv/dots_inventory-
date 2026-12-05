@@ -79,7 +79,7 @@ function di3SetupWarehouseDashboard() {
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
   var created = false;
-  if (!sheet) { sheet = ss.insertSheet(DI3_WAREHOUSE_DASHBOARD_SHEET); di3PrepareNewSheet_(sheet, 13, 13); created = true; }
+  if (!sheet) { sheet = ss.insertSheet(DI3_WAREHOUSE_DASHBOARD_SHEET); di3PrepareNewSheet(sheet, 13, 13); created = true; }
   if (created || sheet.getLastRow() === 0) {
     sheet.getRange("A1:H1").merge();
     sheet.getRange("A1").setValue("СКЛАД · ОБЗОР ЗАПАСОВ");
@@ -120,7 +120,7 @@ function di3SetupWarehouseDashboard() {
     sheet.getRange("A2:H2").setBackground("#EAF0F7").setFontColor("#40516A");
     sheet.getRange("A13:K13").setBackground("#253B59").setFontColor("#FFFFFF").setFontWeight("bold");
     sheet.getRange("L13:M13").setBackground("#475569").setFontColor("#FFFFFF").setFontWeight("bold");
-    di3SetFrozenRowsSafely_(sheet, 13);
+    di3SetFrozenRowsSafely(sheet, 13);
     [115, 260, 105, 105, 115, 150, 145, 140, 145, 140, 125, 130, 155].forEach(function (w, i) { sheet.setColumnWidth(i + 1, w); });
     sheet.setRowHeight(1, 38);
     sheet.setRowHeight(2, 34);
@@ -130,14 +130,14 @@ function di3SetupWarehouseDashboard() {
     if (title !== "СКЛАД · ОБЗОР ЗАПАСОВ") throw new Error("Лист «Склад» уже существует с другой структурой. Автоматическая перезапись запрещена.");
   }
   sheet.getCharts().forEach(function (chart) { sheet.removeChart(chart); });
-  di3EnsureSheetCapacity_(sheet, Math.max(13, sheet.getLastRow()), 13);
+  di3EnsureSheetCapacity(sheet, Math.max(13, sheet.getLastRow()), 13);
   sheet.getRange("A13:M13").setValues([[
     "Код", "Товар", "Остаток", "Оценено", "Не оценено", "Средняя FIFO, ₽/шт.",
     "Стоимость, ₽", "Цена продажи, ₽", "Мин. цена по средней, ₽", "Макс. скидка, ₽", "Статус",
     "След. FIFO, ₽/шт.", "Мин. цена след. FIFO, ₽"
   ]]);
   sheet.getRange("L13:M13").setBackground("#475569").setFontColor("#FFFFFF").setFontWeight("bold");
-  di3CompactSheet_(sheet, Math.max(13, sheet.getLastRow()), 13);
+  di3CompactSheet(sheet, Math.max(13, sheet.getLastRow()), 13);
   sheet.setHiddenGridlines(true);
   sheet.getRange("B10").setDataValidation(SpreadsheetApp.newDataValidation().requireNumberBetween(0, 0.9499).setAllowInvalid(false).build());
   sheet.getRange("B10").setValue(di3GetTargetGrossMargin_()).setNumberFormat("0%");
@@ -227,7 +227,7 @@ function di3RefreshWarehouseDashboard() {
   }).sort(function (a, b) { return Number(b[2]) - Number(a[2]) || String(a[1]).localeCompare(String(b[1])); });
   var start = DI3_DASHBOARD_TABLE_START_ROW;
   var oldCount = Math.max(0, sheet.getLastRow() - start + 1);
-  di3EnsureSheetCapacity_(sheet, Math.max(13, start + rows.length - 1), 13);
+  di3EnsureSheetCapacity(sheet, Math.max(13, start + rows.length - 1), 13);
   if (oldCount) sheet.getRange(start, 1, oldCount, 13).clearContent();
   sheet.getBandings().forEach(function (banding) { banding.remove(); });
   if (rows.length) {
@@ -246,14 +246,14 @@ function di3RefreshWarehouseDashboard() {
   var chartRow = Math.max(15, start + rows.length + 2);
   var helperColumn = DI3_WAREHOUSE_VALUE_CHART_HELPER_START_COLUMN;
   if (sheet.getMaxColumns() >= helperColumn + 1) {
-    di3EnsureSheetCapacity_(sheet, DI3_WAREHOUSE_VALUE_CHART_MAX_PRODUCTS + 1, helperColumn + 1);
+    di3EnsureSheetCapacity(sheet, DI3_WAREHOUSE_VALUE_CHART_MAX_PRODUCTS + 1, helperColumn + 1);
     sheet.getRange(1, helperColumn, DI3_WAREHOUSE_VALUE_CHART_MAX_PRODUCTS + 1, 2).clearContent();
   }
   if (chartPairs.length > 0) {
     var chartMatrix = [["Товар", "Стоимость оценённых остатков, ₽"]].concat(chartPairs);
     var chartHeight = Math.max(340, Math.min(480, 180 + chartPairs.length * 15));
     var chartRows = Math.ceil(chartHeight / 21) + 2;
-    di3EnsureSheetCapacity_(sheet, chartRow + chartRows, helperColumn + 1);
+    di3EnsureSheetCapacity(sheet, chartRow + chartRows, helperColumn + 1);
     sheet.getRange(1, helperColumn, chartMatrix.length, 2).setValues(chartMatrix);
     sheet.getRange(2, helperColumn + 1, chartPairs.length, 1).setNumberFormat("#,##0.00 ₽");
     sheet.hideColumns(helperColumn, 2);
@@ -277,13 +277,13 @@ function di3RefreshWarehouseDashboard() {
       .setOption("hAxis", { title: "Стоимость, ₽", minValue: 0, format: "#,##0" })
       .build();
     sheet.insertChart(chart);
-    di3CompactSheet_(sheet, chartRow + chartRows, helperColumn + 1);
+    di3CompactSheet(sheet, chartRow + chartRows, helperColumn + 1);
   } else {
     if (!data.pending_operations.length) {
       sheet.getRange("A3").setValue(String(warningText || "Данные актуальны.") +
         " Нет товаров с положительной полностью оценённой стоимостью остатков; неоценённые единицы показаны отдельно.");
     }
-    di3CompactSheet_(sheet, Math.max(13, start + rows.length - 1), 13);
+    di3CompactSheet(sheet, Math.max(13, start + rows.length - 1), 13);
   }
   return {
     refreshed: true,
@@ -301,7 +301,7 @@ function di3SetupStockJournalSheet() {
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_STOCK_JOURNAL_SHEET);
   var created = false;
-  if (!sheet) { sheet = ss.insertSheet(DI3_STOCK_JOURNAL_SHEET); di3PrepareNewSheet_(sheet, 7, 14); created = true; }
+  if (!sheet) { sheet = ss.insertSheet(DI3_STOCK_JOURNAL_SHEET); di3PrepareNewSheet(sheet, 7, 14); created = true; }
   if (created || sheet.getLastRow() === 0) {
     sheet.getRange("A1:N1").merge().setValue("ЖУРНАЛ СКЛАДА");
     sheet.getRange("A2:N2").merge().setValue("История движений неизменяема. Ошибки исправляются обратным и новым движением, а не редактированием старой записи.");
@@ -325,7 +325,7 @@ function di3SetupStockJournalSheet() {
     sheet.getRange("E3").setFontWeight("bold");
     sheet.getRange("G3").setFontWeight("bold");
     sheet.getRange("A7:N7").setBackground("#253B59").setFontColor("#FFFFFF").setFontWeight("bold");
-    di3SetFrozenRowsSafely_(sheet, 7);
+    di3SetFrozenRowsSafely(sheet, 7);
     [165, 110, 105, 190, 290, 115, 150, 160, 150, 145, 130, 145, 320, 180].forEach(function (w, i) { sheet.setColumnWidth(i + 1, w); });
     sheet.setRowHeight(1, 36);
     sheet.setRowHeight(2, 32);
@@ -336,7 +336,7 @@ function di3SetupStockJournalSheet() {
     });
   }
   di3RefreshStockJournalFilters();
-  di3CompactSheet_(sheet, 7, 14);
+  di3CompactSheet(sheet, 7, 14);
   sheet.setHiddenGridlines(true);
   di3RefreshStockJournal();
   di3InstallWarehouseViewsTrigger_();
@@ -502,7 +502,7 @@ function di3RefreshStockJournal() {
   });
   var start = DI3_STOCK_JOURNAL_START_ROW;
   var oldCount = Math.max(0, sheet.getLastRow() - start + 1);
-  di3EnsureSheetCapacity_(sheet, Math.max(7, start + output.length - 1), DI3_STOCK_JOURNAL_HEADERS.length);
+  di3EnsureSheetCapacity(sheet, Math.max(7, start + output.length - 1), DI3_STOCK_JOURNAL_HEADERS.length);
   if (oldCount) sheet.getRange(start, 1, oldCount, DI3_STOCK_JOURNAL_HEADERS.length).clearContent();
   if (output.length) {
     sheet.getRange(start, 1, output.length, DI3_STOCK_JOURNAL_HEADERS.length).setValues(output);
@@ -516,7 +516,7 @@ function di3RefreshStockJournal() {
     sheet.getBandings().forEach(function (banding) { banding.remove(); });
   }
   sheet.hideColumns(14);
-  di3CompactSheet_(sheet, Math.max(7, start + output.length - 1), DI3_STOCK_JOURNAL_HEADERS.length);
+  di3CompactSheet(sheet, Math.max(7, start + output.length - 1), DI3_STOCK_JOURNAL_HEADERS.length);
   return { refreshed: true, movements: output.length, max_rows: sheet.getMaxRows(), max_columns: sheet.getMaxColumns() };
 }
 
