@@ -348,7 +348,7 @@ function di3GetMovementFifoCost(movementId) {
 
 function di3GetMovementFinancialResult(movementId) {
   di3AssertNoPendingStockOperations_();
-  var detail = di3FindRowByFirstColumn_("StockMovementDetails", movementId);
+  var detail = di3FindRowByFirstColumn("StockMovementDetails", movementId);
   if (!detail) throw new Error("Не найдено описание складского движения " + movementId + ".");
   var row = detail.values;
   var movementType = String(row[2]);
@@ -799,8 +799,8 @@ function di3PostManualStockMovement(command) {
       }
       if (String(existingOperation.values[5]) === "COMMITTED") {
         var committedMovementId = String(existingOperation.values[4]);
-        var committedDetail = di3FindRowByFirstColumn_("StockMovementDetails", committedMovementId);
-        var committedLedger = di3FindRowByFirstColumn_("StockLedger", committedMovementId);
+        var committedDetail = di3FindRowByFirstColumn("StockMovementDetails", committedMovementId);
+        var committedLedger = di3FindRowByFirstColumn("StockLedger", committedMovementId);
         return {
           status: "ALREADY_COMMITTED",
           operation_id: String(existingOperation.values[0]),
