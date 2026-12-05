@@ -522,3 +522,14 @@ M2 is design-in-progress, not approved implementation. The next step is the exac
 - This is measurable API-boundary debt despite zero production SCCs. The analyzer remains report-only until the baseline is reduced; do not add new cross-module private calls.
 - Added a first bounded API proposal for DateCore: `di3ToDate_` (35 calls) and `di3ToMillis_` (37 calls), with 17 caller modules and candidate public facades `di3ToDate` / `di3ToMillis`. This is a design proposal only; no production code or folder move has been made.
 - M1 remains partial; M2 design and B1/B2 caller matrix are in progress. No merge, rebase, runtime operation, workbook mutation or N-02 fault injection was performed.
+
+
+## 23. DateCore facade and physical folder move proposal — 2026-12-05
+
+- Live refs before this documentation update: feature `e0396ab32969bbbeb3403ff72b19894e29f3307b`, `dev` `0baab5d0dfb85b03922daf5af970197bba50c5b3`, `main` `8fb6458d01c6128fe4a3e519cf4a4bf557c32f8b`.
+- Compare: feature **684 ahead / 38 behind**, 205 changed paths; merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
+- Current tree remains 67 production / 19 QA / 13 runtime probes; 56 production files remain at source root and 11 in `github_updater/`. No production module has been moved.
+- Proposed first bounded API slice: public DateCore facades `di3ToDate` and `di3ToMillis`, preserving private implementations and behavior. Existing Core tests directly test the private helpers; Order tests monkey-patch them, so wrappers must delegate to the existing private functions.
+- Proposed separate physical move: `00_DI3_DateCore.gs` → `src/apps_script/core/dates/00_DI3_DateCore.gs`. Seven focused runners have explicit paths that need updating; three full-tree runners already recurse.
+- Expected S1a reduction: 72 cross-module private-helper edges (35 + 37). Expected S1b move-only bundle JavaScript bytes: identical, with manifest order unchanged.
+- This is a design proposal only. No source, manifest, runner or folder changes for DateCore have been made. M1/M2, disposable runtime acceptance and final dev integration remain open.
