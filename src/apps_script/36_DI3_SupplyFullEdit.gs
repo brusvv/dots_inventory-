@@ -145,14 +145,14 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
 function di3AuditSupplyForFullEdit(supplyId) {
   var id = String(supplyId || "").trim();
   if (!id) {
-    var form = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+    var form = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
     id = String(form.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   }
   return di3BuildSupplyFullEditSnapshot_(id);
 }
 
 function di3GetSupplyFullEditContext_() {
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var mode = String(sheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "");
   if (mode !== DI3_SUPPLY_FULL_EDIT_MODE_VALUE) {
     throw new Error("Полное редактирование не включено. Сначала выбери «Включить полное редактирование».");
@@ -174,7 +174,7 @@ function di3GetSupplyFullEditContext_() {
 
 function di3EnableFullSupplyEditMode() {
   return di3WithLock_(function () {
-    var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+    var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
     if (String(sheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "") === DI3_HISTORICAL_SUPPLY_MODE_VALUE) {
       throw new Error("Сначала заверши или отмени режим «Внести старую поставку». Полное редактирование и исторический ввод взаимоисключают друг друга.");
     }
@@ -444,7 +444,7 @@ function di3IsSupplyFullEditFinancialInputRange_(row, column, numRows, numColumn
  * never mistaken for the current calculation.
  */
 function di3RefreshSupplyFullEditFinancialPreview_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  sheet = sheet || di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   try {
     var lines = di3ResolveSupplyFormLines_(false, true);
     var financialInputs = sheet.getRange("B5:B7").getValues().map(function (row) {
@@ -789,7 +789,7 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
   targetParent[0] = String(payload.supply_id);
   targetParent[4] = supply.created_at;
   if (String(targetParent[1]) !== String(payload.supply_number_after)) throw new Error("Номер поставки в payload не согласован.");
-  var itemsSheet = di3GetSheetOrThrow_("V3_SupplyItems");
+  var itemsSheet = di3GetSheetOrThrow("V3_SupplyItems");
   var targetRows = payload.item_rows.map(function (row) { return di3HydrateSupplyFullEditRow_(row, "ITEM"); });
   var removeIds = (payload.removed_item_ids || []).map(String);
   var lookupIds = targetRows.map(function (row) { return String(row[0] || ""); }).concat(removeIds);
@@ -847,7 +847,7 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
 }
 
 function di3DiagnoseFullSupplyEditMode() {
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   var supply = supplyId ? di3GetSupplyById_(supplyId) : null;
   var snapshot = supply ? di3BuildSupplyFullEditSnapshot_(supplyId) : null;
