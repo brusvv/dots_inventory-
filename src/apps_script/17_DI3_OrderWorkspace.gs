@@ -526,7 +526,7 @@ function di3GetOrderTransitionConfirmationText_(order, nextStatus, effectiveAt) 
     effect = "Заказ будет отменён. Отмена разрешена только до отправки и не создаёт складских движений.";
   }
   var when = effectiveAt instanceof Date && !isNaN(effectiveAt.getTime())
-    ? Utilities.formatDate(effectiveAt, di3GetConfiguredTimeZone_(), "dd.MM.yyyy HH:mm")
+    ? Utilities.formatDate(effectiveAt, di3GetConfiguredTimeZone(), "dd.MM.yyyy HH:mm")
     : (effectiveAt ? String(effectiveAt) : "текущими датой и временем");
   return action + "\n\n" + effect + "\n\nДата перехода: " + when + ".\n\nПродолжить?";
 }
@@ -742,7 +742,7 @@ function di3PreviewHistoricalSaleForm(command) {
 function di3SaveHistoricalSaleForm() {
   var command = di3ReadHistoricalSaleFormCommand_();
   var plan = di3PreviewHistoricalSaleForm(command);
-  var timezone = di3GetConfiguredTimeZone_();
+  var timezone = di3GetConfiguredTimeZone();
   var units = command.lines.reduce(function (sum, line) { return sum + Number(line.quantity || 0); }, 0);
   var ui = SpreadsheetApp.getUi();
   var confirmation = ui.alert(
