@@ -103,7 +103,7 @@ function di3TmpC04RunCase_(operationType, target, confirmation, action) {
       (baselineFifo && Array.isArray(baselineFifo.errors) ? baselineFifo.errors.slice(0, 5).join(" | ") : "diagnostics unavailable"));
   }
 
-  var beforeRows = di3ReadTableValues_("Operations");
+  var beforeRows = di3ReadTableValues("Operations");
   var beforeIds = Object.create(null);
   beforeRows.forEach(function (row) { if (row[0]) beforeIds[String(row[0])] = true; });
   var pending = beforeRows.filter(function (row) {
@@ -129,7 +129,7 @@ function di3TmpC04RunCase_(operationType, target, confirmation, action) {
     restore();
   }
 
-  var afterRows = di3ReadTableValues_("Operations");
+  var afterRows = di3ReadTableValues("Operations");
   var created = [];
   afterRows.forEach(function (row, index) {
     var id = String(row[0] || "");
