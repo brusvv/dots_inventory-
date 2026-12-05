@@ -895,7 +895,7 @@ function di3GetSupplyFormLoadSummary_() {
     DI3_SUPPLY_STATUS.RECEIVED, "Доставлена", "Получена",
     DI3_SUPPLY_STATUS.CANCELLED, "Отменена"];
   var byId = Object.create(null);
-  di3ReadRowsByColumnValues_("V3_Supplies", 3, statuses).forEach(function (match) {
+  di3ReadRowsByColumnValues("V3_Supplies", 3, statuses).forEach(function (match) {
     var row = match.values;
     var supplyId = String(row[0] || "");
     if (!supplyId || byId[supplyId]) return;
@@ -911,7 +911,7 @@ function di3GetSupplyFormLoadSummary_() {
 }
 
 function di3GetSupplyDraftSummary() {
-  var rows = di3ReadRowsByColumnValues_("V3_Supplies", 3,
+  var rows = di3ReadRowsByColumnValues("V3_Supplies", 3,
     [DI3_SUPPLY_STATUS.CREATED, "Создана", "Оформлена"]);
   var seenSupplyIds = Object.create(null);
   var result = [];
