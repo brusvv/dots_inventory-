@@ -376,3 +376,13 @@ The sheet-grid operations remain owned by RuntimeServices. Their stable cross-mo
 These are facades over the unchanged private implementations. Cross-module use of the underscore helpers is eliminated; same-module composition remains private (for example, PrepareNewSheet still composes the internal capacity and compact operations). Runtime Grid Safety probes deliberately retain private-helper access to verify low-level behavior. No domain module gains ownership of sheet-grid mechanics.
 
 AST after migration: 1,289 private cross-module call edges / 194 targets / 44 callers / 257 file pairs. RuntimeServices has 23 remaining calls to two helpers only: actor identity (12) and DocumentProperties (11). These are separate platform contracts and should be migrated independently. The 67-module manifest and source order are unchanged.
+
+
+
+## S2f boundary decision — actor identity service (2026-12-05)
+
+**Verified source/test HEAD:** `df0669bc53515699c0593299f61776389a73e21e`. All three CI workflow families PASS.
+
+Actor identity capture remains owned by RuntimeServices. Cross-module consumers use `di3GetActorEmail()`, which delegates to the unchanged `di3GetActorEmail_()` implementation. The contract is intentionally narrow: active-user email only, no effective-user fallback, and an empty string when identity cannot be established. Private-helper monkey-patches remain available for focused tests.
+
+All 12 cross-module calls across nine production callers were migrated. AST after migration: 1,277 private cross-module call edges / 193 targets / 44 callers / 248 file pairs. RuntimeServices now has only 11 calls to `di3DocumentProperties_`; keep that separate platform adapter as the next candidate.
