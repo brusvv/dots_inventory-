@@ -5,7 +5,7 @@ function di3PreflightTimeZoneConfig_() {
   var warnings = [];
   var plannedChanges = [];
   var configured = "";
-  try { configured = di3GetConfiguredTimeZone_(); }
+  try { configured = di3GetConfiguredTimeZone(); }
   catch (error) { issues.push(error.message || String(error)); }
 
   var scriptTimeZone = di3GetScriptTimeZone_();
