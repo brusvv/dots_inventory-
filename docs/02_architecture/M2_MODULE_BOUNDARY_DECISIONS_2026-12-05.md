@@ -359,3 +359,20 @@ Updated owner totals:
 RuntimeServices now has only six cross-module private helper targets: `di3CompactSheet_` (28), `di3EnsureSheetCapacity_` (21), `di3SetFrozenRowsSafely_` (20), `di3PrepareNewSheet_` (16), `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11).
 
 **Next bounded candidate:** the four sheet-layout helpers form a coherent group of 85 calls across 12 caller modules. Review their call semantics and static tests before exposing public facades. Keep actor identity and DocumentProperties as separate contracts; do not combine them with sheet-grid operations.
+
+
+
+## S2e boundary decision — sheet-layout services (2026-12-05)
+
+**Verified source/test HEAD:** `36292d674addfd858ba9c0e8f6dedcf1023c477d`. All three CI workflow families PASS.
+
+The sheet-grid operations remain owned by RuntimeServices. Their stable cross-module API is now:
+
+- `di3CompactSheet(sheet, minimumRows, minimumColumns)`
+- `di3EnsureSheetCapacity(sheet, requiredRows, requiredColumns)`
+- `di3SetFrozenRowsSafely(sheet, requestedRows)`
+- `di3PrepareNewSheet(sheet, minimumRows, minimumColumns)`
+
+These are facades over the unchanged private implementations. Cross-module use of the underscore helpers is eliminated; same-module composition remains private (for example, PrepareNewSheet still composes the internal capacity and compact operations). Runtime Grid Safety probes deliberately retain private-helper access to verify low-level behavior. No domain module gains ownership of sheet-grid mechanics.
+
+AST after migration: 1,289 private cross-module call edges / 194 targets / 44 callers / 257 file pairs. RuntimeServices has 23 remaining calls to two helpers only: actor identity (12) and DocumentProperties (11). These are separate platform contracts and should be migrated independently. The 67-module manifest and source order are unchanged.
