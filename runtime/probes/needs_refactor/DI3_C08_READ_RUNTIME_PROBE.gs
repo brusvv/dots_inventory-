@@ -23,7 +23,7 @@ function di3TmpC08ReadRuntimeProbe(options) {
     spreadsheet: {
       locale: ss.getSpreadsheetLocale(),
       time_zone: ss.getSpreadsheetTimeZone(),
-      configured_time_zone: typeof di3GetConfiguredTimeZone_ === "function" ? di3GetConfiguredTimeZone_() : "UNAVAILABLE"
+      configured_time_zone: typeof di3GetConfiguredTimeZone === "function" ? di3GetConfiguredTimeZone() : "UNAVAILABLE"
     },
     parameters: {
       rounds: rounds,
