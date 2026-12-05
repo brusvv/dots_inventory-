@@ -111,7 +111,7 @@ function di3WriteOrderStatus_(order, newStatus, effectiveAt, operationId, note) 
   var field = map[newStatus];
   if (!field) throw new Error("Неизвестный статус заказа: " + newStatus);
   var schema = DI3_TABLE_SCHEMAS.V3_Orders;
-  var sheet = di3GetSheetOrThrow_("V3_Orders");
+  var sheet = di3GetSheetOrThrow("V3_Orders");
   var row = sheet.getRange(order.row_number, 1, 1, schema.length).getValues()[0];
   row[schema.indexOf("status")] = newStatus;
   row[schema.indexOf(field)] = effectiveAt;
