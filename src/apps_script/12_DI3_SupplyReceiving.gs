@@ -835,7 +835,7 @@ function di3SetupSupplyRegisterSheet() {
     if (!isCurrent && !isPreviousCurrent && !isPreviousOrder && !isCompat && !isPrevious && !isLegacy) {
       throw new Error("Лист «Реестр поставок v3» имеет неизвестную структуру. Автоматическая перезапись остановлена.");
     }
-    if (di3PreflightHasBodyValues_(sheet, 14, 1) && !isCurrent) {
+    if (di3PreflightHasBodyValues(sheet, 14, 1) && !isCurrent) {
       throw new Error("Реестр поставок: колонка N содержит данные без заголовка. Добавление времени следующего этапа остановлено.");
     }
   }
