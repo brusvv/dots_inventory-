@@ -825,7 +825,7 @@ function di3SaveSupplyDraft(options) {
         appends.push(row);
       }
     });
-    if (updates.length) di3ApplyContiguousRowUpdates_("V3_SupplyItems", updates);
+    if (updates.length) di3ApplyContiguousRowUpdates("V3_SupplyItems", updates);
     if (appends.length) di3AppendTableRows("V3_SupplyItems", appends);
     var removedItems = oldItems.filter(function (item) { return !retainedItemIds[String(item.supply_item_id)]; });
     if (removedItems.length) {
@@ -834,7 +834,7 @@ function di3SaveSupplyDraft(options) {
     }
 
     if (existing) {
-      di3ApplyContiguousRowUpdates_("V3_Supplies", [{ row_number: existing.row_number, values: supplyRow }]);
+      di3ApplyContiguousRowUpdates("V3_Supplies", [{ row_number: existing.row_number, values: supplyRow }]);
     }
 
     var statusExists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId).some(function (match) {
