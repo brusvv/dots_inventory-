@@ -77,7 +77,7 @@ function di3TmpC04RunCase_(operationType, target, confirmation, action) {
   }
   if (typeof action !== "function") throw new Error("Не передана тестовая операция.");
   if (typeof DI3_TABLE_SCHEMAS === "undefined" || typeof di3GetSpreadsheet_ !== "function" ||
-      typeof di3RecoverPreparedOperations_ !== "function" || typeof di3WithLock_ !== "function") {
+      typeof di3RecoverPreparedOperations_ !== "function" || typeof di3WithLock !== "function") {
     throw new Error("Не найдены production-компоненты C-04. Установи согласованный комплект RC8 на тестовую копию.");
   }
 
@@ -210,7 +210,7 @@ function di3TmpC04RunCase_(operationType, target, confirmation, action) {
     });
   }
 
-  var recovery = di3WithLock_(function () { return di3RecoverPreparedOperations_([operationType]); });
+  var recovery = di3WithLock(function () { return di3RecoverPreparedOperations_([operationType]); });
   var latest = di3FindRowByFirstColumn_("Operations", operationId);
   var attempts = di3GetOperationAttemptRows_(operationId).slice().sort(function (a, b) { return a.row_number - b.row_number; });
   var payload = di3ReadVerifiedOperationPayload_(latest || operationRecord);
