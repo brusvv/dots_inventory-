@@ -356,3 +356,9 @@ SchemaRegistry now exposes `di3AppendTableRows(sheetName, rows)` for cross-modul
 ## SchemaRegistry AppMeta API checkpoint — 2026-12-05
 
 SchemaRegistry now exposes `di3GetAppMetaValue(key)` and `di3SetAppMetaValue(key, value)` for cross-module metadata access. Thirty-nine calls across eight production modules were migrated; missing-key, update-or-append, timestamp and row-number semantics remain unchanged. Same-module private composition and test monkey-patches remain intact. Latest AST (HEAD `05a961e40d6026f8f334295b6655a3ffea0f2c62`) reports 980 cross-module private calls / 186 targets / 44 callers / 239 pairs. SchemaRegistry has 117 remaining calls; RuntimeServices remains at zero.
+
+
+
+## SchemaRegistry core-schema ensure API checkpoint — 2026-12-05
+
+SchemaRegistry now exposes `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)` for cross-module initialization. Twenty calls across 13 production modules were migrated; the explicit `true` authorization remains the only path that permits planned migration, while omitted/false retains non-migrating behavior. Schema validation and additive initialization remain in the private implementation. Latest AST (HEAD `98749feb72dcbe7f9d0a702bbe23d448c3ec64a0`) reports 960 cross-module private calls / 185 targets / 44 callers / 233 pairs. SchemaRegistry has 97 remaining calls; RuntimeServices remains at zero.
