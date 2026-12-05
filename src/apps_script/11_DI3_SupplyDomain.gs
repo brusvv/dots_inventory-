@@ -353,7 +353,7 @@ function di3ReadSupplyStageDateTime_(sheet, dateCell, label, optional) {
 /** G4 is system time; G5:G7 are date-picker values and H5:H7 are mandatory HH:mm inputs. */
 function di3RefreshSupplyDatePanel_(supply, options) {
   options = options || {};
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
   if (!sheet) return { refreshed: false, reason: "SHEET_MISSING" };
   var historicalMode = String(sheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "") === "HISTORICAL_CREATE";
   var fullEditMode = String(sheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "") === "FULL_EDIT";
@@ -879,7 +879,7 @@ function di3SaveSupplyDraft(options) {
 
 function di3UpdateSupplyDraft() {
   var result = di3SaveSupplyDraft({ recalculateNumber: true, requireExisting: true });
-  di3GetSpreadsheet_().toast(
+  di3GetSpreadsheet().toast(
     result.number_recalculated
       ? "Черновик обновлён. Номер изменён: " + result.previous_supply_number + " → " + result.supply_number
       : "Черновик обновлён. Номер уже соответствует дате G2.",
@@ -1008,7 +1008,7 @@ function di3ResolveSupplyFormLines_(createVariants, readOnlyCatalog, lineSnapsho
 
 function di3RefreshSupplyFormValidations(options) {
   options = options || {};
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
   if (!sheet) throw new Error('Сначала запусти di3SetupSupplyForm().');
   var productIndex = options.productIndex || di3GetProductFormOptionIndex_();
   var productRange = sheet.getRange(DI3_SUPPLY_FORM.firstLine, 1, DI3_SUPPLY_FORM.lineCount, 1);
@@ -1095,7 +1095,7 @@ function di3DiagnoseSupplyStageInputState() {
 
 function di3SetupSupplyForm() {
   di3EnsureCoreFoundationSchemas_();
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_SUPPLY_FORM_SHEET);
   var created = false;
   if (!sheet) {
