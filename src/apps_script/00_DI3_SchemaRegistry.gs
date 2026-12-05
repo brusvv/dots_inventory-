@@ -18,6 +18,11 @@ function di3NormalizeHeader_(value) {
   return String(value == null ? "" : value).trim().replace(/\s+/g, " ");
 }
 
+/** Public cross-module facade for normalized schema/header text. */
+function di3NormalizeHeader(value) {
+  return di3NormalizeHeader_(value);
+}
+
 /** Validate all existing target sheets without creating or changing anything. */
 function di3ValidateExistingCoreSchemas_() {
   var ss = di3GetSpreadsheet();
