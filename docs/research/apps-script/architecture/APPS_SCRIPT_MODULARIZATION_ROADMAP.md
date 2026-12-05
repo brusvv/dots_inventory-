@@ -1,7 +1,17 @@
 # Apps Script modularization roadmap
 
 Date: 2026-11-30  
-Status: proposed implementation plan; no refactor has started.
+Status: original staged proposal dated 2026-11-30; the modular feature branch has since completed source-level decomposition and builder/test separation, but physical layered folder migration and runtime acceptance remain open.
+
+## Current feature-branch progress — 2026-12-05
+
+- 67 production modules are included in the explicit source manifest; 19 QA modules are under `tests/apps_script/`; 13 runtime probes/fixtures are under `runtime/probes/`.
+- The current source tree has 56 production modules at the source root and 11 under `github_updater/`; proposed Core/Domain/Application/Infrastructure/Presentation folders are not yet implemented.
+- Current-source AST evidence reports zero parse errors, duplicate globals or production dependency SCCs. It still reports 359 production file-dependency edges, 1,936 cross-file calls, 32 dynamic dispatch sites and 11 unresolved direct-call names requiring manual classification. Zero SCC does not mean the layers or module responsibilities are complete.
+- The candidate builder already recursively discovers nested production modules. Three full-tree Node test runners now use a shared recursive loader, tested 3/3; ten focused runners retain explicit file lists.
+- The current next step is the [M1 function-level module inventory](../../../02_architecture/M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md), followed by public API/callback ownership and a reviewed bounded migration map.
+- Disposable Apps Script runtime acceptance remains open. Do not treat this roadmap update or CI success as live runtime acceptance.
+
 
 ## Guiding sequence
 
@@ -21,7 +31,7 @@ Tasks:
 - Identify mutable global state, file initialization dependencies, and hidden ordering assumptions.
 - Run the existing test suites and record exact baseline output.
 
-**Exit gate:** source/function map, dependency graph, entrypoint register, service-access matrix, cycle list, and reproducible baseline test report exist. The current A0 evidence is documented in [A0.0–A0.7 research](./README.md); the production graph still contains two SCCs, so cycle-breaking must precede strict topological/layer enforcement.
+**Exit gate:** source/function map, dependency graph, entrypoint register, service-access matrix, cycle list, and reproducible baseline test report exist. The A0 evidence in [A0.0–A0.7 research](./README.md) is a historical baseline. It found two production SCCs at that earlier source revision; the current 67-module feature-branch AST snapshot reports zero production SCCs, while substantial cross-layer coupling and mixed responsibilities remain.
 
 ## A1 — Build infrastructure
 
@@ -30,7 +40,7 @@ Tasks:
 Tasks:
 - Introduce Node.js 24 package scripts and locked tooling only where needed.
 - Implement source discovery across nested production directories.
-- Define deterministic dependency/order metadata rather than relying on alphabetical filename order. Until the production SCCs are reduced, use an explicit legacy-compatible load order, honor the two top-level initializer dependencies from [A0.8](../a0-audits/A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md), and keep function-cycle/layer findings non-blocking.
+- Define deterministic dependency/order metadata rather than relying on alphabetical filename order. Keep the explicit legacy-compatible load order and honor the two top-level initializer dependencies from [A0.8](../a0-audits/A0_8_TOP_LEVEL_INITIALIZER_ORDER_AUDIT.md). The current function graph is acyclic, but do not replace the manifest order with automatic sorting until exact load-order and disposable-runtime acceptance justify it.
 - Build the initial Apps Script artifact.
 - Emit module provenance, hashes, and source-to-output mapping.
 - Add duplicate global symbol, unresolved dependency, cycle, forbidden layer dependency, and unexpected-file checks.
