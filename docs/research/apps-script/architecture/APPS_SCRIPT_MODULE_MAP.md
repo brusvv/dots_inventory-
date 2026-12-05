@@ -7,7 +7,7 @@ Status: proposed target architecture; file assignments remain provisional and ha
 
 ## Current implementation status — 2026-12-05
 
-This document remains a **target architecture and migration map**, not a description of the current physical tree. The current feature branch has 67 production modules: 56 are directly under `src/apps_script/` and 11 are under `src/apps_script/github_updater/`. The 19 QA modules remain flat under `tests/apps_script/`; runtime probes are separately grouped under `runtime/probes/`. Therefore the layered folders shown below are mostly proposed and have not yet been created.
+This document remains a **target architecture and migration map**, not a description of the current physical tree. The current feature branch has 67 production modules: 55 are directly under `src/apps_script/`, 11 are under `src/apps_script/github_updater/`, and one (`00_DI3_DateCore.gs`) is under `src/apps_script/core/dates/`. The 19 QA modules remain flat under `tests/apps_script/`; runtime probes are separately grouped under `runtime/probes/`. The remaining layered folders shown below are proposed and have not yet been created.
 
 Source-level extraction has already produced smaller modules and an AST snapshot with zero production dependency SCCs, but that does not mean every file has one responsibility or that the folder migration is complete. Continue with the [M1 function-level module inventory](../../../02_architecture/M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md) and bounded migration gates in [Modularization completion plan](../../../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md). Do not move mixed-responsibility files unchanged merely to match the proposed tree.
 
@@ -299,3 +299,8 @@ Only then finalize the split of mixed files and create extraction tasks.
 
 
 `00_DI3_OperationState.gs` owns shared pending-operation guards and manual operation payload fingerprinting. `24_DI3_IncrementalFifo.gs` owns FIFO run-status persistence; generic row lookups live in SchemaRegistry. These extractions remove FIFO's direct helper dependency on StockCore.
+
+
+## Implementation checkpoint — DateCore (2026-12-05)
+
+The first bounded folder move is complete: `00_DI3_DateCore.gs` now lives under `core/dates/`. Its manifest position and production bundle code order are unchanged. The builder's source provenance comments record the new path; normalized bundle content is byte-identical to the pre-move build. This is a single-module proof of the move procedure, not completion of the full target tree.
