@@ -116,7 +116,7 @@ function di3EnsureSettingsRepository_() {
   // Settings.time_zone is a mirror, not a second configuration source. If the
   // owner changes DI3_APP_CONFIG.TIME_ZONE, setup synchronizes this row safely.
   var timeZoneRow = di3GetSettingsRows_().filter(function (row) { return row.setting_key === "time_zone"; })[0];
-  var configuredTimeZone = di3GetConfiguredTimeZone_();
+  var configuredTimeZone = di3GetConfiguredTimeZone();
   if (timeZoneRow && timeZoneRow.setting_value !== configuredTimeZone) {
     di3GetSheetOrThrow("Settings").getRange(timeZoneRow.row_number, 1, 1, 7).setValues([[
       "time_zone", configuredTimeZone, DI3_SETTINGS_DEFINITIONS.time_zone.value_type, false,
@@ -322,11 +322,11 @@ function di3RefreshSettingsWorkspace() {
   var codes = di3GetDocumentMonthCodes_();
   sheet.getRange("B4").setValue(di3GetTargetGrossMargin_()).setNumberFormat("0%");
   sheet.getRange("B5").setValue(di3GetBaseCurrency_());
-  sheet.getRange("B6").setValue(di3GetConfiguredTimeZone_());
+  sheet.getRange("B6").setValue(di3GetConfiguredTimeZone());
   sheet.getRange("B10:B21").setValues(codes.map(function (code) { return [code]; }));
   sheet.getRange("B4:B6").setFontColor("#202124");
   sheet.getRange("B10:B21").setFontColor("#202124");
-  return { status: "READY", target_gross_margin: di3GetTargetGrossMargin_(), currency: di3GetBaseCurrency_(), time_zone: di3GetConfiguredTimeZone_(), document_month_codes: codes };
+  return { status: "READY", target_gross_margin: di3GetTargetGrossMargin_(), currency: di3GetBaseCurrency_(), time_zone: di3GetConfiguredTimeZone(), document_month_codes: codes };
 }
 
 function di3SetupSettingsWorkspace() {
