@@ -299,3 +299,15 @@ The public `di3ReadTableValues(sheetName)` facade now serves cross-module table 
 Fresh AST: **1,179** private cross-module calls / **191** targets / **44** caller modules / **244** file pairs. Cumulative reduction from baseline: **575** calls (1,754 → 1,179). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 316 calls / 21 helpers / 33 callers. RuntimeServices remains at zero cross-module private calls. Next candidate: multi-key row reads (`di3ReadRowsByColumnValues_`, 70 calls), with its matching and row-number semantics reviewed separately from writes.
+
+
+
+## S3b AST update — multi-key SchemaRegistry reads (2026-12-05)
+
+**Verified source/test HEAD:** `2fdb6af4fe768a9e0a0d28a9226b627fea182424`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values)` facade now serves multi-key table reads. All 70 cross-module calls across 14 production callers were migrated. The private implementation's validation, empty-input behavior, duplicate-key normalization, single-key delegation, contiguous-range reads and physical row-number results remain unchanged. Test monkey-patches remain intact; C08 now checks the public API.
+
+Fresh AST: **1,109** private cross-module calls / **190** targets / **44** caller modules / **243** file pairs. Cumulative reduction from baseline: **645** calls (1,754 → 1,109). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 246 calls / 20 helpers / 32 callers. RuntimeServices remains at zero. Next candidate: single-key row lookup (`di3ReadRowsByColumnValue_`, 41 calls), with its exact-match and row-number contract reviewed separately from writes.
