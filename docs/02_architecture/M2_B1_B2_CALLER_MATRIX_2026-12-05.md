@@ -374,3 +374,22 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next candidates: first-column lookup (15), contiguous row updates (13) and preflight body detection (13). Preserve their separate read/mutation contracts.
+
+
+
+## S3g AST update — first-column SchemaRegistry lookup (2026-12-05)
+
+**Verified source/test HEAD:** `807d02ef390b65e45e9d0e44356d159fde6c0373`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 15 cross-module calls to `di3FindRowByFirstColumn_` were replaced across six production callers. The public `di3FindRowByFirstColumn(sheetName, key)` facade preserves the private implementation's single-key delegation and row-number result. Private test monkey-patches remain intact; C04 and SC-01 were updated to the public API. The stale UUID-generation comment was corrected.
+
+Fresh AST totals: **945** calls / **184** targets / **44** caller modules / **231** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 82 | 14 | 20 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next candidates include contiguous row updates (13), preflight body detection (13), header normalization (10) and form-request token helpers (9).
