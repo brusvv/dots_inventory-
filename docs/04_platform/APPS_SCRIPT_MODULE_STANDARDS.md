@@ -90,6 +90,8 @@
 7. Для чистого rename/move без изменения содержимого и порядка ожидается byte-identical production bundle. Если hash изменился, проверь порядок, состав и код до принятия изменения.
 8. Перемещай один bounded slice за раз. Не объединяй массовый перенос, изменение бизнес-логики, миграцию схемы и runtime-операции в одном patch.
 
+**Cross-module private-helper baseline:** Quality Gates #47525235710 reports 1,754 direct production calls to underscore-suffixed functions across 204 helper targets, 47 caller modules and 303 file pairs. This is a measured legacy debt, not an approved exception to the rule. The AST report currently records the baseline without failing CI; each extraction must reduce the affected edges and must not introduce new cross-module private-helper calls. Once the count reaches zero, promote this check to a blocking quality gate.
+
 Текущий baseline на 2026-12-05: 67 production-модулей; 56 в корне `src/apps_script/`, 11 в `src/apps_script/github_updater/`. Предлагаемая layered folder structure ещё не реализована. План и гейты: [Modularization completion plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
 
 ## 4. Имена функций и глобальных символов
