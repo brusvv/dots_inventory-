@@ -222,3 +222,22 @@ Updated owner totals:
 | RuntimeServices | 23 | 2 | 12 |
 
 RuntimeServices' remaining private targets: `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11). The sheet-layout helpers have zero cross-module private calls. Next: review actor identity and DocumentProperties separately, preserving their distinct contracts.
+
+
+
+## S2f AST update — actor identity API migration (2026-12-05)
+
+**Verified source/test HEAD:** `df0669bc53515699c0593299f61776389a73e21e`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 12 cross-module calls to `di3GetActorEmail_` were replaced across nine production callers. The new `di3GetActorEmail()` facade preserves the legacy implementation and active-user identity contract. Existing private-helper test monkey-patches remain intact; static source checks now expect the public accessor at cross-module call sites.
+
+Fresh AST totals: **1,277** calls / **193** targets / **44** caller modules / **248** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 403 | 22 | 34 |
+| RuntimeServices | 11 | 1 | 11 |
+
+RuntimeServices' only remaining private target is `di3DocumentProperties_` (11). The actor identity helper now has zero cross-module private calls.
