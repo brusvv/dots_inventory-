@@ -11,8 +11,6 @@ function di3ToMillis_(value) {
   return isNaN(date.getTime()) ? 0 : date.getTime();
 }
 
-/** Pure date conversion helpers shared by domain and infrastructure modules. */
-
 /**
  * Strictly converts an input to a Date.
  * Returns a defensive copy for Date inputs and throws when the value is invalid.
