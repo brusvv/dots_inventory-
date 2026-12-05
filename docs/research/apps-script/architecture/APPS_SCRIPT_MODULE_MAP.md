@@ -215,7 +215,7 @@ The operation subsystem should be decomposed around registry, executor, journal,
 
 ## 5. Test and probe separation
 
-Test-named files currently in Apps Script source must leave the production source tree:
+The table below records the 12 QA modules carried from the dev baseline. On the modular feature branch, these have already been separated from production source under `tests/apps_script/`; the six Supply Correction suites and the Trigger Lifecycle suite are listed below/in Section 6. Current total: 19 QA modules, all excluded from the production manifest and bundle.
 
 | Current file | Proposed test location |
 |---|---|
@@ -231,8 +231,9 @@ Test-named files currently in Apps Script source must leave the production sourc
 | `40_DI3_CatalogOrderUxTests.gs` | `tests/regression/catalog-orders/` |
 | `41_DI3_SystemSafetyUxTests.gs` | `tests/recovery/` |
 | `42_DI3_FinanceSchemaTests.gs` | `tests/integration/finance/` |
+| `42_DI3_TriggerLifecycleTests.gs` | `tests/integration/triggers/` |
 
-`47_DI3_GitHubInstallLifecycleProbe.gs` is a runtime lifecycle probe, not ordinary production code. Keep runtime probes in a separate tree and require a disposable project/workbook for mutation-capable acceptance.
+`47_DI3_GitHubInstallLifecycleProbe.gs` is a runtime lifecycle probe, not ordinary production code. In the current feature branch it is located at `runtime/probes/installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs`; keep runtime probes in a separate tree and require a disposable project/workbook for mutation-capable acceptance.
 
 ## 6. Historical Supply Correction reference files
 
@@ -253,6 +254,12 @@ The compare-preview branch includes these additional files, absent from the insp
 | `58_DI3_SupplyCorrectionOperation.gs` | `application/supply-correction/operations/` |
 | `59_DI3_SupplyCorrectionPackVariantProjection.gs` | Application/read-model projection |
 | `60_DI3_SupplyCorrectionPackVariantTests.gs` | `tests/integration/catalog/` |
+
+The current modular branch adds one additional QA module beyond the 12 baseline + six Supply Correction suites:
+
+| Feature-branch QA file | Proposed test location |
+|---|---|
+| `42_DI3_TriggerLifecycleTests.gs` | `tests/integration/triggers/` |
 | `61_DI3_SupplyCorrectionRuntimeProbe.gs` | `runtime/probes/` — read-only test probe only; not an application module and never part of the production bundle |
 
 **Current integrated branch classification (2026-12-03):** production Supply Correction application modules are numbered within `src/apps_script/48–60`; test-only files in that range are excluded from the production manifest. `61_DI3_SupplyCorrectionRuntimeProbe.gs` lives at `runtime/probes/61_DI3_SupplyCorrectionRuntimeProbe.gs` and is a read-only test probe, not an application source module. It must not be copied into `src/apps_script/`, added to `tools/build/source-manifest.json`, or included in `DI3_Bundle.gs`.
