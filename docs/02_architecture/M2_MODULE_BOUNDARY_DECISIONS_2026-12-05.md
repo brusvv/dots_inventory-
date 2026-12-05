@@ -496,3 +496,13 @@ AST after migration: 919 private cross-module call edges / 182 targets / 44 call
 SchemaRegistry exposes `di3NormalizeHeader(value)` as the public cross-module header normalizer. It delegates to the unchanged private helper, preserving nullish-to-empty conversion, trimming and internal whitespace collapse. All 10 calls across three production callers were migrated.
 
 AST after migration: 909 private cross-module call edges / 181 targets / 44 callers / 226 pairs. SchemaRegistry has 46 calls / 11 helpers / 15 callers; RuntimeServices remains at zero. Token lifecycle and single-row read helpers are the next distinct API candidates.
+
+
+
+## S3k boundary decision — form-request token lifecycle (2026-12-05)
+
+**Verified source/test HEAD:** `114710a67ea707060d81e0088c729acab6a1e092`. All three CI workflow families PASS.
+
+SchemaRegistry owns form request anti-duplicate token persistence. Cross-module consumers now use public get, rotate and legacy-adopt facades. They preserve uppercase property keys, DocumentProperties storage, UUID creation, existing-token reuse, explicit rotation and migration from hidden legacy cells (including clearing the old cell). The adoption implementation's internal getter call remains private. All 15 calls across the Warehouse and Order workspaces were migrated.
+
+AST after migration: 894 private cross-module call edges / 178 targets / 44 callers / 226 pairs. SchemaRegistry has 31 calls / 8 helpers / 15 callers; RuntimeServices remains at zero. Next high-fan-out candidates are money conversion and configured timezone access.
