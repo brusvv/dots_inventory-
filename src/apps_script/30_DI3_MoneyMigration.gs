@@ -21,7 +21,7 @@ function di3RunMoneyMinorUnitsMigration() {
     di3AssertNoPendingStockOperations_();
     di3SetAppMetaValue_("money_fifo_migration_status", "PREPARED");
     try {
-      var lotRows = di3ReadTableValues_("StockLots");
+      var lotRows = di3ReadTableValues("StockLots");
       lotRows.forEach(function (row, index) {
         if (!row[0]) return;
         var expected = String(row[10] || "UNKNOWN") === "UNKNOWN" ? null : di3MoneyGetLotTotalCostMinor_(row);
