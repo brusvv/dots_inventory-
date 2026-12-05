@@ -32,7 +32,7 @@ function di3SetOperationStatus_(operationRowNumber, status, committedAt, errorTe
   if (!Number.isInteger(rowNumber) || rowNumber < 2) {
     throw new Error("Некорректный номер строки операции: " + operationRowNumber);
   }
-  var sheet = di3GetSheetOrThrow_("Operations");
+  var sheet = di3GetSheetOrThrow("Operations");
   // Preserve payload hash, started_at and actor with one read instead of four RPCs.
   var current = sheet.getRange(rowNumber, 6, 1, 6).getValues()[0];
   current[0] = String(status || "");
