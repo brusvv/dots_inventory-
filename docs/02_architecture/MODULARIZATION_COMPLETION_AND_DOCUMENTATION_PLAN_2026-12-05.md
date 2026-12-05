@@ -317,3 +317,14 @@ Immediately before this update, the verified refs and comparison were:
 - M1 remains partial because dynamic dispatch/member-call ownership, public API classification and function-level test traceability are not yet closed. M2 boundary design is documented but not approved as an implementation contract.
 
 No production source move, business-logic change, schema migration, runtime probe, workbook mutation, deployment, merge, rebase or N-02 fault injection was performed in this checkpoint.
+
+
+## 11. AST schema-v3 and private-helper debt checkpoint — 2026-12-05
+
+The AST analyzer was extended to emit all production cross-module private-helper call edges and summary counts, and its report format was bumped to `dots-inventory-apps-script-ast-audit/v3`.
+
+- Quality Gates #47525405140 — PASS on `5f37b0817c00bcb5655c51426625f9f27aebea67`.
+- Package Build #47525405106 — PASS on the same commit.
+- Private-helper baseline remains **1,754 edges / 204 targets / 47 caller modules / 303 file pairs**.
+- Production dependency SCCs remain **0**; no production source module changed.
+- The complete private-call array and hotspot summaries are included in the uploaded AST JSON artifact. The check remains report-only while the existing debt is remediated in bounded slices.
