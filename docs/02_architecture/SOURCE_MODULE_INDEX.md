@@ -166,3 +166,9 @@ The RuntimeServices module now exposes public cross-module facades for UUID gene
 - `di3PrepareNewSheet(sheet, minimumRows, minimumColumns)`
 
 The underscore-suffixed implementations remain private implementation/test seams. Same-module implementation calls are intentionally not routed through public wrappers. The latest source/test HEAD is `36292d674addfd858ba9c0e8f6dedcf1023c477d`; all three CI workflow families pass. The source manifest still contains 67 production modules.
+
+
+
+## RuntimeServices actor identity API — 2026-12-05
+
+Cross-module consumers now call `di3GetActorEmail()`. The wrapper delegates to the existing `di3GetActorEmail_()` implementation, preserving active-user identity capture and the empty-string result when the identity is unavailable. The private implementation remains a test seam; existing focused tests continue to monkey-patch it. Latest verified source/test HEAD: `df0669bc53515699c0593299f61776389a73e21e`; all three CI workflow families pass.
