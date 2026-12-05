@@ -149,7 +149,7 @@ function di3ReadPackVariantReconciliationRows_(productIds) {
     throw new Error("PackVariants reconciliation: missing product_id/supply_id schema column.");
   }
 
-  var itemMatches = di3ReadRowsByColumnValues_("V3_SupplyItems", productIndex, productIds);
+  var itemMatches = di3ReadRowsByColumnValues("V3_SupplyItems", productIndex, productIds);
   var itemRows = itemMatches.map(function (match) { return match.values; });
   if (!itemRows.length) return { supplyRows: [], itemRows: [] };
 
@@ -165,7 +165,7 @@ function di3ReadPackVariantReconciliationRows_(productIds) {
   if (hasBlankSupplyId) {
     supplyRows = di3ReadTableValues("V3_Supplies");
   } else {
-    var supplyMatches = di3ReadRowsByColumnValues_(
+    var supplyMatches = di3ReadRowsByColumnValues(
       "V3_Supplies", supplyIdIndex, Object.keys(supplyIds));
     supplyRows = supplyMatches.map(function (match) { return match.values; });
   }
