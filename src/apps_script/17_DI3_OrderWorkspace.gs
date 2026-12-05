@@ -22,7 +22,7 @@ var DI3_ORDER_REGISTER_LEGACY_HEADERS = [
 function di3SetupDeliveryMethodsSheet() {
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName("V3_DeliveryMethods");
-  if (!sheet) { sheet = ss.insertSheet("V3_DeliveryMethods"); di3PrepareNewSheet_(sheet, 11, 6); }
+  if (!sheet) { sheet = ss.insertSheet("V3_DeliveryMethods"); di3PrepareNewSheet(sheet, 11, 6); }
   var headers = DI3_TABLE_SCHEMAS.V3_DeliveryMethods;
   var actual = sheet.getRange(1, 1, 1, headers.length).getDisplayValues()[0].map(di3NormalizeHeader_);
   if (actual.every(function (value) { return !value; })) {
@@ -32,11 +32,11 @@ function di3SetupDeliveryMethodsSheet() {
       if (actual[index] !== header) throw new Error("V3_DeliveryMethods: неверный заголовок в колонке " + (index + 1) + ".");
     });
   }
-  di3SetFrozenRowsSafely_(sheet, 1);
+  di3SetFrozenRowsSafely(sheet, 1);
   sheet.getRange(1, 1, 1, headers.length).setBackground("#253B59").setFontColor("#FFFFFF").setFontWeight("bold");
   sheet.setColumnWidth(2, 260);
   sheet.setColumnWidth(3, 100);
-  di3CompactSheet_(sheet, Math.max(11, sheet.getLastRow()), 6);
+  di3CompactSheet(sheet, Math.max(11, sheet.getLastRow()), 6);
   return { status: "READY", sheet: "V3_DeliveryMethods", active_methods: di3GetDeliveryMethodNames_().length };
 }
 
@@ -91,7 +91,7 @@ function di3SetupOrderForm() {
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_ORDER_FORM_SHEET);
   var created = false;
-  if (!sheet) { sheet = ss.insertSheet(DI3_ORDER_FORM_SHEET); di3PrepareNewSheet_(sheet, DI3_ORDER_FORM.firstLine + DI3_ORDER_FORM.lineCount - 1, 7); created = true; }
+  if (!sheet) { sheet = ss.insertSheet(DI3_ORDER_FORM_SHEET); di3PrepareNewSheet(sheet, DI3_ORDER_FORM.firstLine + DI3_ORDER_FORM.lineCount - 1, 7); created = true; }
   if (created || sheet.getLastRow() === 0) {
     sheet.getRange("A1:G1").merge();
     sheet.getRange("A1").setValue("КАЛЬКУЛЯТОР ЗАКАЗА");
@@ -125,7 +125,7 @@ function di3SetupOrderForm() {
     sheet.getRange("A11:C11").setBackground("#253B59").setFontColor("#FFFFFF").setFontWeight("bold");
     sheet.getRange("F3:G3").setBackground("#17243A").setFontColor("#FFFFFF").setFontWeight("bold");
     sheet.getRange("F4:F11").setBackground("#F3F6FA").setFontWeight("bold");
-    di3SetFrozenRowsSafely_(sheet, 11);
+    di3SetFrozenRowsSafely(sheet, 11);
     sheet.setColumnWidth(1, 330);
     sheet.setColumnWidth(2, 135);
     sheet.setColumnWidth(3, 245);
@@ -162,7 +162,7 @@ function di3SetupOrderForm() {
   if (created) di3GetFormRequestToken_("ORDER");
   else if (sheet.getMaxColumns() >= 27) di3AdoptLegacyFormRequestToken_("ORDER", sheet, "AA2");
   else di3GetFormRequestToken_("ORDER");
-  di3CompactSheet_(sheet, DI3_ORDER_FORM.firstLine + DI3_ORDER_FORM.lineCount - 1, 7);
+  di3CompactSheet(sheet, DI3_ORDER_FORM.firstLine + DI3_ORDER_FORM.lineCount - 1, 7);
   sheet.setHiddenGridlines(true);
   var formValidations = di3RefreshOrderFormValidations();
   if (!di3DocumentProperties_().getProperty("DI3_ORDER_FORM_STATE_BASELINE") && !di3HasOrderFormUserData_(sheet)) {
@@ -365,14 +365,14 @@ function di3SetupOrderRegister() {
   var sheet = ss.getSheetByName(DI3_ORDER_REGISTER_SHEET);
   var created = false;
   var preservedDateTimes = {};
-  if (!sheet) { sheet = ss.insertSheet(DI3_ORDER_REGISTER_SHEET); di3PrepareNewSheet_(sheet, 3, 19); created = true; }
+  if (!sheet) { sheet = ss.insertSheet(DI3_ORDER_REGISTER_SHEET); di3PrepareNewSheet(sheet, 3, 19); created = true; }
   if (created || sheet.getLastRow() === 0) {
     sheet.getRange("A1:S1").merge();
     sheet.getRange("A1").setValue("РЕЕСТР ЗАКАЗОВ");
     sheet.getRange("A2:S2").merge();
     sheet.getRange("A2").setValue("Комиссия — доплата покупателя площадке. Выручка и прибыль продавца учитываются отдельно. Для перехода заполни дату в P и время HH:mm в Q.");
   } else {
-    di3EnsureSheetCapacity_(sheet, Math.max(3, sheet.getLastRow()), 19);
+    di3EnsureSheetCapacity(sheet, Math.max(3, sheet.getLastRow()), 19);
     var lastColumn = Math.max(19, sheet.getLastColumn());
     var newHeader = sheet.getRange(3, 1, 1, 19).getDisplayValues()[0].map(di3NormalizeHeader_);
     var legacyHeader = sheet.getRange(3, 1, 1, 13).getDisplayValues()[0].map(di3NormalizeHeader_);
@@ -416,11 +416,11 @@ function di3SetupOrderRegister() {
   sheet.getRange("A1:S1").setBackground("#17243A").setFontColor("#FFFFFF").setFontWeight("bold").setFontSize(14);
   sheet.getRange("A2:S2").setBackground("#EAF0F7").setFontColor("#40516A");
   sheet.getRange("A3:S3").setBackground("#253B59").setFontColor("#FFFFFF").setFontWeight("bold");
-  di3SetFrozenRowsSafely_(sheet, 3);
+  di3SetFrozenRowsSafely(sheet, 3);
   [145, 145, 130, 120, 155, 125, 155, 135, 135, 140, 160, 155, 140, 130, 190, 135, 110, 180, 125].forEach(function (width, index) { sheet.setColumnWidth(index + 1, width); });
   if (typeof sheet.showColumns === "function") sheet.showColumns(13);
   sheet.hideColumns(18);
-  di3CompactSheet_(sheet, Math.max(3, sheet.getLastRow()), 19);
+  di3CompactSheet(sheet, Math.max(3, sheet.getLastRow()), 19);
   sheet.setHiddenGridlines(true);
   di3RefreshOrderRegister(preservedDateTimes);
   return { status: "READY", sheet: DI3_ORDER_REGISTER_SHEET, columns: 19, migrated_legacy_layout: Object.keys(preservedDateTimes).length > 0 };
@@ -446,7 +446,7 @@ function di3RefreshOrderRegister(preservedDateTimesOverride, options) {
     ];
   }).sort(function (a, b) { return di3ToMillis(b[1]) - di3ToMillis(a[1]); });
   var oldCount = Math.max(0, sheet.getLastRow() - 3);
-  di3EnsureSheetCapacity_(sheet, Math.max(3, 3 + rows.length), 19);
+  di3EnsureSheetCapacity(sheet, Math.max(3, 3 + rows.length), 19);
   if (oldCount) sheet.getRange(4, 1, oldCount, 19).clearContent();
   if (rows.length) {
     sheet.getRange(4, 1, rows.length, 19).setValues(rows);
@@ -468,10 +468,10 @@ function di3RefreshOrderRegister(preservedDateTimesOverride, options) {
     var emptyFilter = sheet.getFilter();
     if (emptyFilter && typeof emptyFilter.remove === "function") emptyFilter.remove();
   }
-  di3SetFrozenRowsSafely_(sheet, 3);
+  di3SetFrozenRowsSafely(sheet, 3);
   if (typeof sheet.showColumns === "function") sheet.showColumns(13);
   sheet.hideColumns(18);
-  di3CompactSheet_(sheet, Math.max(3, 3 + rows.length), 19);
+  di3CompactSheet(sheet, Math.max(3, 3 + rows.length), 19);
   return { refreshed: true, orders: rows.length, max_rows: sheet.getMaxRows(), max_columns: sheet.getMaxColumns() };
 }
 
@@ -580,7 +580,7 @@ function di3SetupHistoricalSaleForm() {
   var name = "Историческая продажа";
   var sheet = ss.getSheetByName(name);
   var created = false;
-  if (!sheet) { sheet = ss.insertSheet(name); di3PrepareNewSheet_(sheet, 36, 7); created = true; }
+  if (!sheet) { sheet = ss.insertSheet(name); di3PrepareNewSheet(sheet, 36, 7); created = true; }
   if (created || sheet.getLastRow() === 0) {
     sheet.getRange("A1:G1").merge().setValue("ВНЕСТИ ИСТОРИЧЕСКУЮ ПРОДАЖУ");
     sheet.getRange("A2:G2").merge().setValue("Создаёт заказ и проводит фактическое FIFO-списание по указанной дате отправки, затем завершает продажу по фактической дате. Используй только для уже состоявшихся продаж.");
@@ -646,7 +646,7 @@ function di3SetupHistoricalSaleForm() {
   if (created) di3GetFormRequestToken_("HISTORICAL_ORDER");
   else di3GetFormRequestToken_("HISTORICAL_ORDER");
   di3RefreshHistoricalSaleFormValidations();
-  di3CompactSheet_(sheet, 36, 7);
+  di3CompactSheet(sheet, 36, 7);
   sheet.setHiddenGridlines(true);
   return { status: "READY", sheet: name };
 }
