@@ -140,8 +140,8 @@ function di3AssertSupplyCorrectionRuntimeReady_(recoveryContext) {
     sheetNames,
     headersByName,
     {
-      fifo_state_version: di3GetAppMetaValue_("fifo_state_version"),
-      fifo_ledger_sequence_cursor: di3GetAppMetaValue_("fifo_ledger_sequence_cursor")
+      fifo_state_version: di3GetAppMetaValue("fifo_state_version"),
+      fifo_ledger_sequence_cursor: di3GetAppMetaValue("fifo_ledger_sequence_cursor")
     },
     di3ReadLedgerSequenceIndex_(),
     recoveryContext
@@ -1175,8 +1175,8 @@ function di3FindCommittedSupplyCorrectionFifoRun_(operationId, payload) {
 function di3SetSupplyCorrectionEffectiveMapFingerprint_(fingerprint) {
   var expected = String(fingerprint || "");
   if (!expected) throw new Error("SUPPLY_CORRECTION: effective movement map fingerprint is empty.");
-  di3SetAppMetaValue_("fifo_supply_correction_fingerprint", expected);
-  var persisted = String(di3GetAppMetaValue_("fifo_supply_correction_fingerprint") || "");
+  di3SetAppMetaValue("fifo_supply_correction_fingerprint", expected);
+  var persisted = String(di3GetAppMetaValue("fifo_supply_correction_fingerprint") || "");
   if (persisted !== expected) {
     throw new Error("SUPPLY_CORRECTION: не удалось подтвердить сохранение effective movement map fingerprint.");
   }
