@@ -480,3 +480,35 @@ The overlapping documentation was compared directly between current `dev` and th
 - `.github/workflows/branch-provenance.yml`: retain the intentional difference for now. `dev` has a bootstrap fallback for a target without the validator; feature invokes the trusted-base validator directly. The current dev branch contains the validator. Do not transplant the fallback without fixture-driven tests.
 
 The documentation portion of the overlap is reconciled. The remaining behavior-level review concerns `package-installation.yml`, `quality-gates.yml`, `create_branch.js`, `test_branch_provenance.js` and `validate_branch_provenance.js`. The final 11-path integration review is therefore still open; this is not authorization to merge.
+
+
+## 21. M1/M2 architecture work and live branch checkpoint — 2026-12-05
+
+### 21.1 Live refs
+
+- Feature: `c003b8bdc016843ee8c8c594a81b53b619bb383d` at the audit checkpoint.
+- `dev`: `0baab5d0dfb85b03922daf5af970197bba50c5b3` (unchanged).
+- `main`: `8fb6458d01c6128fe4a3e519cf4a4bf557c32f8b`; tree hash `196c5c4f2b67f281fed23145d6e1dca6202c4528`, identical to the pre-correction `main` tree at `5db36940454b7eb33e120c7d55b3d5c2ee266f2e`. The earlier accidental Roadmap addition was removed; the two correction commits remain in main history.
+- Compare feature → dev: **641 ahead / 38 behind**, 204 changed paths, merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
+
+### 21.2 M1 inventory and current-source AST
+
+- Added [M1 function-level module inventory](../../../02_architecture/M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md): 67 production modules, 19 QA modules, 13 runtime probes; provisional responsibility/layer/target path for every production file; top-level public-function candidates; QA-to-runner mapping; callback/trigger/operation-handler/HtmlService RPC owner mapping; and sampled cross-module private-helper violations.
+- Current-source AST snapshot: 67 production files, 868 unique globals, 1,936 cross-file calls, 359 production file edges, zero parse errors, zero duplicate globals and zero production SCCs.
+- All 11 AST unresolved direct-call names were manually classified as built-ins or local function values. Four global binding writes target the lock-depth counter; two global-object mutations are the FIFO and Order Workspace projection-hook registries.
+- All 90 callback references resolve: 88 menu item handlers and two installable trigger handler strings. Seven operation registry handlers and two HtmlService RPC methods are mapped to owner modules.
+- M1 remains PARTIAL: the complete 32-site dynamic-dispatch and 79-site global-object member-call ownership maps, public facade vs entrypoint classification, full private-helper caller matrix and function-to-test traceability remain open.
+
+### 21.3 Test-runner migration readiness
+
+- The three full-tree Node runners were changed to use shared recursive `tools/test_support/gs_file_loader.js`.
+- Loader tests cover nested discovery/order, duplicate basename rejection and invalid roots: 3/3 PASS.
+- Quality Gates run #47523132864 passed on tooling commit `d23f99828be0dc358b7fcac08843ef237c02af71`, including AST, builder and configured regressions.
+- Ten focused runners still contain explicit path lists; update them in each bounded file-move change.
+- No production `.gs` module, QA `.gs` module or runtime-probe `.gs` file was moved as part of this work.
+
+### 21.4 M2 boundary design
+
+Added [M2 module boundary decisions](../../../02_architecture/M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md), defining proposed seams for SchemaRegistry/repositories, RuntimeServices/platform adapters, SupplyDomain/lifecycle, IncrementalFifo/correction overlay, OperationExecutor/operation state and presentation/entrypoints.
+
+M2 is design-in-progress, not approved implementation. The next step is the exact B1/B2 caller matrix and review of repository/adapter facade contracts. No source move, behavior change, schema migration, runtime probe, workbook mutation, deployment, merge, rebase or N-02 fault injection was performed.
