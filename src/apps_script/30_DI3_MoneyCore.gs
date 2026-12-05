@@ -8,9 +8,9 @@ function di3EnsureMoneyMinorUnitsState_() {
   if (String(version || "") === DI3_MONEY_FIFO_SCHEMA_VERSION && String(status || "") === "READY") {
     return { status: "READY", version: String(version) };
   }
-  var ledger = di3ReadTableValues_("StockLedger");
-  var lots = di3ReadTableValues_("StockLots");
-  var allocations = di3ReadTableValues_("StockAllocations");
+  var ledger = di3ReadTableValues("StockLedger");
+  var lots = di3ReadTableValues("StockLots");
+  var allocations = di3ReadTableValues("StockAllocations");
   if (!ledger.length && !lots.length && !allocations.length) {
     di3SetAppMetaValue_("money_fifo_schema_version", DI3_MONEY_FIFO_SCHEMA_VERSION);
     di3SetAppMetaValue_("money_fifo_migration_status", "READY");
