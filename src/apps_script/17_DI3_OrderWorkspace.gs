@@ -165,7 +165,7 @@ function di3SetupOrderForm() {
   di3CompactSheet(sheet, DI3_ORDER_FORM.firstLine + DI3_ORDER_FORM.lineCount - 1, 7);
   sheet.setHiddenGridlines(true);
   var formValidations = di3RefreshOrderFormValidations();
-  if (!di3DocumentProperties_().getProperty("DI3_ORDER_FORM_STATE_BASELINE") && !di3HasOrderFormUserData_(sheet)) {
+  if (!di3DocumentProperties().getProperty("DI3_ORDER_FORM_STATE_BASELINE") && !di3HasOrderFormUserData_(sheet)) {
     di3SetOrderFormStateBaseline_(sheet);
   }
   return { status: "READY", sheet: DI3_ORDER_FORM_SHEET, product_options: formValidations.products };
@@ -306,14 +306,14 @@ function di3HasOrderFormUserData_(sheet) {
 
 function di3HasUnsavedOrderFormChanges_(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
-  var baseline = di3DocumentProperties_().getProperty("DI3_ORDER_FORM_STATE_BASELINE");
+  var baseline = di3DocumentProperties().getProperty("DI3_ORDER_FORM_STATE_BASELINE");
   return baseline ? di3GetOrderFormStateHash_(sheet) !== baseline : di3HasOrderFormUserData_(sheet);
 }
 
 function di3SetOrderFormStateBaseline_(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   var hash = di3GetOrderFormStateHash_(sheet);
-  di3DocumentProperties_().setProperty("DI3_ORDER_FORM_STATE_BASELINE", hash);
+  di3DocumentProperties().setProperty("DI3_ORDER_FORM_STATE_BASELINE", hash);
   return hash;
 }
 
