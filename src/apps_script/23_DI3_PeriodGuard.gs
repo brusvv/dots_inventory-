@@ -98,7 +98,7 @@ function di3AssertNoPendingOperationsBeforePeriodClose_() {
 }
 
 function di3CloseAccountingPeriod(periodKey, note) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureCoreFoundationSchemas_();
     var bounds = di3GetPeriodBounds_(periodKey);
     var now = new Date();
@@ -128,7 +128,7 @@ function di3CloseAccountingPeriod(periodKey, note) {
 
 /** Reopen only the most recently locked month; the reason is stored as a new immutable event. */
 function di3ReopenAccountingPeriod(periodKey, reason) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureCoreFoundationSchemas_();
     var why = di3NormalizeText_(reason);
     if (!why) throw new Error("Укажи причину повторного открытия периода.");
