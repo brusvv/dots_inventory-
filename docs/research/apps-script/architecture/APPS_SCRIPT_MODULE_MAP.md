@@ -344,3 +344,9 @@ SchemaRegistry now exposes `di3ReadRowsByColumnValues(sheetName, columnIndexZero
 ## SchemaRegistry single-key read API checkpoint — 2026-12-05
 
 SchemaRegistry now exposes `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` for cross-module single-key reads. Forty-one calls across 10 production modules were migrated; exact matching, validation, row-number metadata and TextFinder/fallback behavior remain in the private implementation. Same-module multi-key delegation and private test monkey-patches remain intact. C08, C04 and Supply Cancel probes use the public facade. Latest AST (HEAD `96ff626689a7d2e5613299a9067a98b19f43bbe7`) reports 1,068 cross-module private calls / 189 targets / 44 callers / 243 pairs. SchemaRegistry has 205 remaining calls; RuntimeServices remains at zero.
+
+
+
+## SchemaRegistry append-rows API checkpoint — 2026-12-05
+
+SchemaRegistry now exposes `di3AppendTableRows(sheetName, rows)` for cross-module appends. Forty-nine calls across 16 production modules were migrated; schema-width validation, capacity preparation, special Products code formatting, batched writes and return-count behavior remain in the private implementation. Existing private-helper monkey-patches and fault-injection probes continue to work through the facade. Latest AST (HEAD `0b9d1acd743088b0ae9c775ad5988271fcbe1fb6`) reports 1,019 cross-module private calls / 188 targets / 44 callers / 241 pairs. SchemaRegistry has 156 remaining calls; RuntimeServices remains at zero.
