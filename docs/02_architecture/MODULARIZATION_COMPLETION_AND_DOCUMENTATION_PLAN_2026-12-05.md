@@ -1,0 +1,260 @@
+# Modularization completion and documentation reconciliation plan
+
+**Audit date:** 2026-12-05  
+**Repository:** `brusvv/dots_inventory-`  
+**Working branch:** `feature/apps-script-modular-architecture`  
+**Feature HEAD:** `6b5cfc2c2c00b743d22abe9b03611a911f680a0f`  
+**dev HEAD:** `0baab5d0dfb85b03922daf5af970197bba50c5b3`  
+**main HEAD:** `5db36940454b7eb33e120c7d55b3d5c2ee266f2e`
+
+> This is the current source-tree and documentation baseline, not an approval to merge, rebase, deploy, run production operations, or perform runtime mutations. All implementation work described below stays on the modular feature branch until separately reviewed.
+
+## 1. Executive conclusion
+
+The project has achieved meaningful **source-level decomposition**: 67 production modules are listed in an explicit build manifest, QA modules and runtime probes are excluded from the production bundle, and the latest recorded AST/CI checkpoint reports no production dependency SCCs.
+
+However, the modularization is **not complete as a layered folder architecture**:
+
+- 56 of 67 production modules remain directly in `src/apps_script/`.
+- Only 11 production modules are grouped under `src/apps_script/github_updater/`.
+- All 19 QA modules remain directly under `tests/apps_script/`.
+- The architecture map describes a proposed target tree; most of that tree has not been implemented.
+- Several existing files are still mixed-responsibility modules. A file move alone will not resolve those boundaries.
+- The manifest uses `orderStrategy: legacy-explicit` and lists 67 exact paths. Any move or split must update the manifest and preserve required concatenation/initializer order.
+- The manifest currently assigns the package role `application` to every production module. That is not yet a useful domain/layer ownership map.
+
+Therefore the correct status is:
+
+**Source decomposition: advanced; physical folder organization: incomplete; responsibility-level decomposition: partially complete; disposable Apps Script runtime acceptance: open.**
+
+Do not mark the architecture complete or prepare the final integration solely because the AST SCC count is zero.
+
+## 2. Verified repository baseline
+
+### Branches and integration topology
+
+| Ref | Verified HEAD |
+|---|---|
+| `dev` | `0baab5d0dfb85b03922daf5af970197bba50c5b3` |
+| `feature/apps-script-modular-architecture` | `6b5cfc2c2c00b743d22abe9b03611a911f680a0f` |
+| `main` | `5db36940454b7eb33e120c7d55b3d5c2ee266f2e` |
+
+Current compare `dev...feature/apps-script-modular-architecture`:
+
+- Feature ahead: **566 commits**
+- Feature behind: **38 commits**
+- Merge base: `695bd1536adacdeac5aef46a4a447aea8cc4481e`
+- Changed paths in the compare: **195**
+
+PR #21 (bootstrap branch provenance/integration tooling) was merged into `dev` on 2026-12-05 as merge commit `0baab5d0dfb85b03922daf5af970197bba50c5b3`. PR #22 is already merged into the modular feature branch. This changes the branch comparison baseline: older reports showing 9 commits behind `dev` are historical and must not be reused as current facts.
+
+The 38 commits unique to `dev` since the merge base touch 11 paths:
+
+- `.github/pull_request_template.md`
+- `.github/workflows/branch-provenance.yml`
+- `.github/workflows/package-installation.yml`
+- `.github/workflows/quality-gates.yml`
+- `README.md`
+- `docs/04_platform/GIT_BRANCH_WORKFLOW.md`
+- `docs/06_history/BRANCH_PROVENANCE.md`
+- `docs/06_history/README.md`
+- `tools/create_branch.js`
+- `tools/test_branch_provenance.js`
+- `tools/validate_branch_provenance.js`
+
+These paths require semantic reconciliation before the modular feature is integrated. The full 195-path compare also contains the feature's source, test, build, and documentation work; it is not equivalent to 195 conflicts.
+
+### Current file-tree counts on the feature branch
+
+| Area | Verified count | Current placement |
+|---|---:|---|
+| Production Apps Script modules | 67 | 56 at `src/apps_script/` root; 11 in `github_updater/` |
+| QA Apps Script modules | 19 | All directly under `tests/apps_script/` |
+| Runtime probe `.gs` files | 13 | Under `runtime/probes/` subfolders |
+| Production subdirectories | 1 | `src/apps_script/github_updater/` |
+
+The exact production inventory is `tools/build/source-manifest.json`, with `expectedModuleCount: 67`. The manifest's ordered list is the build authority; directory enumeration must not replace it implicitly.
+
+The QA count is 19, not 18. The additional file omitted from the earlier index is `42_DI3_TriggerLifecycleTests.gs`.
+
+### Static and CI evidence
+
+The latest recorded source/test checkpoint is `6dfbaf623c9b2dedf324cf7c6fb0651a776a32fb`. Its Quality Gates, Package Build and Release Pipeline workflows all completed successfully. The recorded AST audit covered 101 `.gs` files and reported zero parse errors, zero unresolved callback references, zero top-level initializer SCCs and zero production dependency SCCs.
+
+The current feature HEAD is 32 commits after that source/test checkpoint. The intervening 17 changed paths are documentation and integration-tooling/workflow paths; the production source, QA modules and runtime probes were not changed in that interval. This preserves the applicability of the 6dfbaf source/test evidence to the current source snapshot, but a fresh CI run is still required after any subsequent source or manifest changes.
+
+CI and Node tests do not establish Apps Script runtime acceptance.
+
+## 3. Architecture target and folder policy
+
+Use the proposed layers in `docs/research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md` as a design target, not as a claim about the current tree.
+
+Recommended top-level organization (create only folders with real modules):
+
+```text
+src/apps_script/
+  core/                 # pure values and reusable primitives
+  domain/               # business rules and domain models
+  application/          # use cases, orchestration and recovery
+  infrastructure/       # Sheets/Drive persistence, schema, locks, settings
+  presentation/         # menus, dialogs, workspaces and dashboards
+  platform/
+    apps_script/        # Apps Script-specific adapters/entrypoints
+    github_updater/     # GitHub updater and deployment integration
+  entrypoints/          # stable public menu/trigger/API entrypoints
+```
+
+Possible subdomains include catalog, supplies, stock, FIFO, orders/returns, finance, operations, backup/schema, warehouse UI and GitHub updater. Exact subfolder granularity must be decided from function-level ownership and dependency evidence. Do not create empty folders or move mixed-responsibility files unchanged merely to make the tree look layered.
+
+Apps Script source files share a global runtime. Physical directories are repository organization, not ES-module namespaces. The build manifest must continue to control exact inclusion and deterministic concatenation order.
+
+## 4. Execution plan
+
+### M0 — Freeze and reconcile the baseline
+
+- [x] Refresh feature, dev and main branch HEADs.
+- [x] Refresh the feature-to-dev compare after PR #21.
+- [x] Verify production, QA and runtime-probe counts from the actual tree.
+- [x] Verify the manifest's exact production count and explicit ordering.
+- [x] Record that the module map is proposed and the source tree is not yet folder-complete.
+- [ ] Reconcile the 11 dev-only integration-tooling paths by intent and behavior, not by blindly choosing one branch's version.
+- [ ] Refresh all branch/provenance and merge-readiness documentation after reconciliation.
+
+**Exit gate:** one agreed baseline with no stale branch SHAs, no unexplained test-count mismatch and no document claiming the proposed folder tree already exists.
+
+### M1 — Build the function-level module inventory
+
+For each of the 67 production files, record:
+
+- current path and manifest order;
+- business/domain ownership;
+- architectural layer (core/domain/application/infrastructure/presentation/platform/entrypoint);
+- public global functions and callbacks;
+- direct reads/writes and Apps Script services used;
+- dependencies and reverse callers;
+- initializer/top-level side effects;
+- associated test suites and runtime probes;
+- mixed responsibilities that require extraction;
+- proposed destination path and migration status.
+
+Do the same for the 19 QA modules and 13 probes, but keep their inventories separate from production.
+
+**Exit gate:** every source file has an evidence-backed owner, layer, test association and target path; ambiguous modules are explicitly marked for inspection rather than guessed.
+
+### M2 — Agree boundaries before moving files
+
+Prioritize the remaining mixed-responsibility seams:
+
+1. **Catalog and pack variants:** pure identity/validation rules vs persistence, entrypoints and UI.
+2. **Supplies:** domain policy vs receiving orchestration, historical supply, full edit, form events/lifecycle and repositories.
+3. **Stock and FIFO:** deterministic replay/value rules vs ledger access, replay execution, rebuild UI, projections and recovery.
+4. **Orders and returns:** domain calculations vs workflow orchestration, persistence and workspace.
+5. **Money and finance:** pure integer arithmetic vs schema/workbook integration and dashboard/read model.
+6. **Operations and recovery:** immutable operation contracts, executor, journal/state, locking, recovery coordinator and UI commands.
+7. **Schema/settings/backup:** pure schema definitions vs Sheets repository, migrations, Drive adapters and backup/restore orchestration.
+8. **Presentation and entrypoints:** menus, dialogs, workspaces, dashboard rendering, triggers and stable public function names.
+9. **GitHub updater:** retain its existing folder boundary; verify internal roles and bootstrap dependency closure.
+
+The 67-module count is not a target to preserve. A split may increase the count when it creates a real independent responsibility; do not create tiny modules without a stable contract.
+
+**Exit gate:** reviewed dependency diagram and file/function mapping for each slice; existing public entrypoints and data invariants are documented.
+
+### M3 — Migrate folders in bounded slices
+
+- Move one coherent domain/layer slice at a time.
+- Update `source-manifest.json` paths in the same commit as each move.
+- Preserve explicit module order and initializer dependencies.
+- Update bootstrap module paths and any path-based tooling.
+- Update all test runners, syntax checks, package staging and documentation links that refer to moved files.
+- Keep the GitHub updater's bootstrap set complete and independently verifiable.
+- Prefer rename-only commits where possible; separate behavior changes from physical moves.
+- Never combine broad file moves with financial, FIFO, schema or operation-behavior changes in one unreviewable patch.
+
+**Exit gate for each slice:** exact manifest coverage, deterministic bundle, unchanged intended public entrypoints, full relevant tests and AST/dependency checks pass.
+
+### M4 — Organize QA and runtime assets
+
+The 19 QA modules are currently flat under `tests/apps_script/`. Group them by test concern only after the runners can recursively discover nested files deterministically and reject duplicate basenames/path collisions.
+
+Suggested groups: core, catalog-supplies, FIFO-stock, orders-returns, finance-schema, UX, safety-recovery, supply-correction and updater. Preserve test function names and runner coverage.
+
+Keep runtime probes outside production source. Maintain explicit active / needs-refactor / installer-fixture classifications. Mutation-capable probes remain restricted to a disposable project/workbook.
+
+**Exit gate:** all test modules discovered exactly once; no QA/probe file enters the production manifest or bundle; package archive layout is verified.
+
+### M5 — Full static/build regression after the final moves
+
+Required checks:
+
+1. Manifest audit: every production `.gs` appears exactly once; no missing or unlisted production file; count matches the manifest.
+2. Deterministic build: repeated builds from the same commit produce byte-identical bundle and source map.
+3. Build order: explicit manifest order and initializer dependencies are honored.
+4. AST: syntax, duplicate globals, unresolved callbacks, initializer order and dependency graph.
+5. Architecture: no production dependency SCCs; layer-direction violations are reported and dispositioned.
+6. Bootstrap: the updater bootstrap set is complete and can be installed independently.
+7. QA: all existing suites pass, including FIFO, Supply Correction, operation recovery, trigger lifecycle, finance and UX.
+8. Packaging: production bundle contains only manifest modules; QA and probes are in their designated package locations.
+9. CI: Quality Gates, Package Build and Release Pipeline pass on the exact candidate HEAD.
+
+A folder-only move should preserve bundle bytes if manifest order and source content remain unchanged. Treat a changed bundle hash after a move-only patch as a signal to investigate ordering/content drift.
+
+### M6 — Disposable Apps Script runtime acceptance
+
+Only after M5 passes:
+
+- Prepare a separate disposable Apps Script project and restored test workbook.
+- Record Script ID, Spreadsheet ID, source commit, bundle SHA-256, actual `appsscript.json`, project/spreadsheet timezone and baseline fingerprints.
+- Import the exact candidate and verify project file set and script save/parse.
+- Verify initialization, menus, triggers/read-only diagnostics and absence of unintended writes.
+- Run write-path scenarios only with a separately approved test case and fresh disposable backup.
+- Record logs, execution IDs, before/after fingerprints and expected/actual state.
+- Keep production RC8 and its workbook untouched.
+
+This gate does not authorize Clean Start, migrations, restore, FIFO rebuild, production deployment or release publication.
+
+### M7 — RC9 business/runtime acceptance
+
+After architecture acceptance, continue the existing RC9 checklist for supply lifecycle, full edit/cancel, FIFO replay and returns, commission/finance, dashboard, Backup/Restore, concurrency, schema versioning and updater behavior.
+
+N-02 fault injection remains deferred. Do not run it without separate explicit authorization.
+
+### M8 — Final dev integration
+
+- Refresh both refs and compare after all source/folder work.
+- Reconcile the 11 dev-only integration-tooling paths and any newly changed overlaps.
+- Resolve the modular branch provenance issue only from authoritative evidence or an explicitly approved narrow legacy exception; never invent the original base SHA or creation timestamp.
+- Review all renames, deletions, manifest paths, workflow changes and package contents.
+- Run CI on the exact feature HEAD and verify target-branch checks.
+- Prepare a Draft PR only after the owner-approved integration gate is satisfied.
+- Do not merge to `dev` or `main` without a separate explicit approval.
+
+## 5. Documentation reconciliation checklist
+
+The following documents must agree on the same live facts:
+
+| Document | Required update |
+|---|---|
+| `README.md` | Link this plan; distinguish current source tree from target architecture |
+| `docs/02_architecture/SOURCE_MODULE_INDEX.md` | Correct QA count to 19; add current physical folder status and authoritative manifest note |
+| `docs/research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md` | Label target tree as proposed; add current-vs-target status and migration tracking |
+| `docs/04_platform/APPS_SCRIPT_MODULE_STANDARDS.md` | Confirm folder, manifest, load-order, naming and path-move rules |
+| `docs/01_project/ROADMAP_AND_STATUS.md` | Record current refs, branch delta, folder-migration status and open runtime gates |
+| `docs/01_project/RC9_WORK_PLAN_CHECKLIST.md` | Add executable unchecked tasks; do not mark folder migration or runtime acceptance complete |
+| `docs/06_history/audits/MODULAR_FEATURE_TO_DEV_MERGE_READINESS_2026-12-04.md` | Add post-PR-#21 live compare; keep old snapshots historical |
+| `docs/02_architecture/README.md`, research README files | Link the plan and explain the current/target distinction |
+
+## 6. Safety and scope boundaries
+
+- No production Google Sheet or Apps Script project is available through the current GitHub workflow; runtime acceptance remains open.
+- Do not use the production RC8 workbook for experiments.
+- Do not run Clean Start, schema migrations, restore, FIFO rebuild/replay, inventory/order/supply mutations or release publication without approval for that exact action.
+- Do not rewrite historical StockLedger, FIFO history or committed operation payloads as a refactoring shortcut.
+- Keep N-02 deferred.
+- Keep `dev` and `main` unchanged during source architecture work; use the modular feature branch for implementation and documentation.
+- Preserve the distinction between source implementation, CI/Node tests and live Apps Script runtime evidence.
+
+## 7. Current decision
+
+The next work item is **M1: function-level inventory and target-path mapping**, not a bulk file move. Once that map is reviewed, proceed with one bounded module slice at a time.
+
+The folder migration is not complete, and the modular feature branch is not yet ready for final dev integration on the basis of this audit alone.
