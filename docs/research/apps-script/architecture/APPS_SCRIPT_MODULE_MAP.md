@@ -304,3 +304,11 @@ Only then finalize the split of mixed files and create extraction tasks.
 ## Implementation checkpoint — DateCore (2026-12-05)
 
 The first bounded folder move is complete: `00_DI3_DateCore.gs` now lives under `core/dates/`. Its manifest position and production bundle code order are unchanged. The builder's source provenance comments record the new path; normalized bundle content is byte-identical to the pre-move build. This is a single-module proof of the move procedure, not completion of the full target tree.
+
+
+
+## RuntimeServices API migration checkpoint — 2026-12-05
+
+The first bounded RuntimeServices API migration is complete at source/CI level. Public facades now cover UUID, spreadsheet and sheet access, lock lifecycle, and sheet-layout services. The four sheet-layout wrappers preserve the existing private implementations and signatures; 85 cross-module callers across 12 production modules now use the public API. The underscore helpers remain available as implementation/test seams, and same-module internal calls stay private.
+
+Latest AST (source/test HEAD `36292d674addfd858ba9c0e8f6dedcf1023c477d`): 1,289 cross-module private calls, 194 helper targets, 44 caller modules and 257 file pairs; no duplicate globals, parse errors, unresolved callbacks or production SCCs. RuntimeServices has only two remaining cross-module private targets: actor identity (12) and DocumentProperties (11). No production deployment or live workbook mutation is implied by this source checkpoint.
