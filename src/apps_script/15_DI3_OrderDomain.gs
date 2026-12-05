@@ -293,7 +293,7 @@ function di3GenerateOrderNumber_(createdAt) {
 
 function di3GetDeliveryMethodNames_() {
   if (!di3GetSpreadsheet().getSheetByName("V3_DeliveryMethods")) return [];
-  return di3ReadTableValues_("V3_DeliveryMethods").filter(function (row) {
+  return di3ReadTableValues("V3_DeliveryMethods").filter(function (row) {
     return di3NormalizeText_(row[1]) && row[2] !== false && String(row[2]).toLowerCase() !== "false";
   }).sort(function (a, b) { return (Number(a[3]) || 0) - (Number(b[3]) || 0); })
     .map(function (row) { return di3NormalizeText_(row[1]); });
