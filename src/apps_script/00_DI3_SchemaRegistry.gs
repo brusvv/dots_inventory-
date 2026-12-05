@@ -568,6 +568,11 @@ function di3ApplyContiguousRowUpdates_(sheetName, updates) {
   return sorted.length;
 }
 
+/** Public cross-module facade for schema-validated contiguous row updates. */
+function di3ApplyContiguousRowUpdates(sheetName, updates) {
+  return di3ApplyContiguousRowUpdates_(sheetName, updates);
+}
+
 function di3BuildEffectiveDateTime_(dateValue, timeValue, label) {
   label = String(label || "Дата и время операции");
   if (!(dateValue instanceof Date) || !Number.isFinite(dateValue.getTime())) {
