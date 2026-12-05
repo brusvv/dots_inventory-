@@ -371,3 +371,15 @@ The public `di3FindRowByFirstColumn(sheetName, key)` facade now serves cross-mod
 Fresh AST: **945** private cross-module calls / **184** targets / **44** caller modules / **231** file pairs. Cumulative reduction from baseline: **809** calls (1,754 → 945). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 82 calls / 14 helpers / 20 callers. RuntimeServices remains at zero. Remaining highest-fan-out helpers are contiguous row updates and preflight body detection (13 each).
+
+
+
+## S3h AST update — contiguous SchemaRegistry row updates (2026-12-05)
+
+**Verified source/test HEAD:** `8131f50390085062d36003e8c8b215455f6a3186`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3ApplyContiguousRowUpdates(sheetName, updates)` facade now serves cross-module row mutations. All 13 calls across eight production callers were migrated. The private implementation retains schema-width validation, sorting, contiguous grouping, per-group batch writes, Products code text formatting and return-count behavior. Core Foundation and static UX tests now cover the public API.
+
+Fresh AST: **932** private cross-module calls / **183** targets / **44** caller modules / **228** file pairs. Cumulative reduction from baseline: **822** calls (1,754 → 932). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry is now at 69 calls / 13 helpers / 17 callers. RuntimeServices remains at zero. Next candidates are preflight body detection (13), header normalization (10), token helpers (9) and single-column reads (8 each).
