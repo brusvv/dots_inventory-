@@ -100,8 +100,8 @@ function di3RunSystemSafetyUxUnitTests() {
   test("period close and reopen append immutable PeriodLocks events", function () {
     var closeSource = di3CloseAccountingPeriod.toString();
     var reopenSource = di3ReopenAccountingPeriod.toString();
-    includes(closeSource, 'di3AppendTableRows_("PeriodLocks", [row])');
-    includes(reopenSource, 'di3AppendTableRows_("PeriodLocks", [row])');
+    includes(closeSource, 'di3AppendTableRows("PeriodLocks", [row])');
+    includes(reopenSource, 'di3AppendTableRows("PeriodLocks", [row])');
     equal(closeSource.indexOf(".setValues("), -1, "Period close must not overwrite an event");
     equal(reopenSource.indexOf(".setValues("), -1, "Period reopen must not overwrite an event");
   });
