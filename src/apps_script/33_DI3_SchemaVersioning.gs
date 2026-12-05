@@ -302,7 +302,7 @@ function di3CreateSchemaMigrationRecord_(definition, backup) {
   var actor = di3GetActorEmail_();
   var backupId = backup && backup.backup_file_id ? String(backup.backup_file_id) : "";
   di3AppendTableRows_("SchemaMigrations", [[
-    di3MakeUuid_(), definition.key, definition.from, definition.to,
+    di3MakeUuid(), definition.key, definition.from, definition.to,
     "STARTED", new Date(), "", backupId, definition.details, "", actor
   ]]);
   return di3GetSchemaMigrationRows_().filter(function (row) { return row.migration_key === definition.key; })[0];
