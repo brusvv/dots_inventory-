@@ -431,3 +431,46 @@ The three non-recursive full-tree runners were updated to use a shared recursive
 Exact CI: Apps Script Quality Gates run **47523132864** on commit `d23f99828be0dc358b7fcac08843ef237c02af71` — **PASS**. The new loader suite reports 3/3 PASS; all subsequent AST, bundle-builder and existing regression steps also completed successfully. This is tooling/Node CI evidence; no Apps Script production module or business behavior changed.
 
 The explicit-path runners remain intentionally explicit and must be updated as each source/test module moves. The shared loader is now ready for future nested source/QA directories, but no directories/files have been moved yet.
+
+
+## 14. Manual classification of AST unresolved direct-call names
+
+The 11 names reported as unresolved direct calls were inspected at their source call sites. They do **not** indicate missing production globals:
+
+| Name | Classification | Source evidence |
+|---|---|---|
+| `String` | ECMAScript built-in | Used for value coercion throughout the source. |
+| `Number` | ECMAScript built-in | Used for numeric coercion. |
+| `isNaN` | ECMAScript built-in | Used for numeric validation. |
+| `Boolean` | ECMAScript built-in | Used for boolean coercion. |
+| `encodeURIComponent` | ECMAScript built-in | Used for URL encoding in updater code. |
+| `assign` | Local function expression | `36_DI3_SupplyFullEdit.gs`, local row-field assignment helper in `di3BuildSupplyFullEditPlan_`. |
+| `build` | Local callback parameter | `22_DI3_MenuAndFilterUtils.gs`, menu builder callback passed to `addMenu`/`subMenu`. |
+| `callback` | Local callback parameter | `00_DI3_RuntimeServices.gs` lock wrapper and `19_DI3_WarehouseViews.gs` safe refresh callback. |
+| `predicate` | Local predicate parameter | `24_DI3_IncrementalFifo.gs`, `di3DeleteStockAllocationRows_`. |
+| `handler` | Local registry result | `27_DI3_OperationExecutor.gs`, handler selected from the operation-type registry and invoked after validation. |
+| `makeId` | Injected function parameter | `56_DI3_SupplyCorrectionExecutionCore.gs`, deterministic ID factory passed into relation-plan construction. |
+
+**Manual result:** all 11 unresolved names are explained by built-ins or local function values/parameters. No missing global production function was identified in this unresolved-name set. The AST analyzer could be improved to understand local function expressions, callback parameters and injected factories, but do not silence these findings with a broad allowlist.
+
+## 15. Dynamic dispatch and mutable global-state classification
+
+The AST reports 32 dynamic dispatch sites. Source inspection confirms that the architecture uses intentional dynamic invocation patterns that need explicit ownership contracts:
+
+- FIFO projection hook registry: `DI3_FIFO_REPLAY_PROJECTION_HOOKS_[key](context)`.
+- Order workspace projection hook registry: `DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_[key](context)`.
+- Operation handler registry: `registry[operationType]`, validated as a function before invocation.
+- Callback/predicate/factory parameters: `callback()`, `predicate(row)`, `build(menu)`, `handler(operationRecord, payload)`, `makeId()`.
+- Built-in `.apply()` calls used to append arrays without changing element order.
+
+These patterns are not automatically defects, but each registry must have a closed registration surface, stable keys, deterministic invocation order, error semantics and a test proving that unknown/missing handlers fail closed. The two projection hook registries currently sort keys before invocation; the operation registry validates the selected handler. A complete 32-site inventory and owner map remains an open M1 task.
+
+Mutable global-state evidence:
+- 103 top-level mutable global bindings were detected.
+- Four global binding writes target `DI3_SCRIPT_LOCK_DEPTH_` (the lock re-entrancy depth counter).
+- Two global object-member mutations are the FIFO and Order Workspace projection-hook registries.
+- No mutable globals originate from QA or runtime probes in the production-only AST scan.
+
+These writes appear intentional, but the lock counter and hook registries should be explicitly documented as the only permitted shared mutable state classes. Add a static regression check for any new global binding write or registry mutation.
+
+The 79 member calls on global objects require a service-access inventory (Apps Script APIs vs built-ins vs project-owned globals) before strict layer rules can be enforced. The current AST confirms the count, not the architectural legitimacy of every call.
