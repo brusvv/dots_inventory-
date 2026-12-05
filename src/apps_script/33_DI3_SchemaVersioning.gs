@@ -16,7 +16,7 @@ function di3ApplyOrderBusinessDateMigration_() {
   var expectedPrefix = DI3_TABLE_SCHEMAS.V3_Orders.slice(0, 29);
   var targetHeader = "business_date";
   if (sheet.getMaxColumns() < 30) sheet.insertColumnsAfter(sheet.getMaxColumns(), 30 - sheet.getMaxColumns());
-  var actual = sheet.getRange(1, 1, 1, 30).getDisplayValues()[0].map(di3NormalizeHeader_);
+  var actual = sheet.getRange(1, 1, 1, 30).getDisplayValues()[0].map(di3NormalizeHeader);
   if (!expectedPrefix.every(function (header, index) { return actual[index] === header; })) {
     throw new Error("F-02 migration остановлена: V3_Orders!A:AC не соответствует проверенной схеме v3.");
   }
@@ -146,7 +146,7 @@ function di3GetCleanBaselineState_() {
     }
     var expected = DI3_TABLE_SCHEMAS[name];
     var width = Math.min(expected.length, sheet.getMaxColumns());
-    var actual = width ? sheet.getRange(1, 1, 1, width).getDisplayValues()[0].map(di3NormalizeHeader_) : [];
+    var actual = width ? sheet.getRange(1, 1, 1, width).getDisplayValues()[0].map(di3NormalizeHeader) : [];
     while (actual.length < expected.length) actual.push("");
     if (sheet.getLastColumn() > expected.length) {
       issues.push(name + ": найдены данные за пределами целевой схемы.");
@@ -374,11 +374,11 @@ function di3EnsureSchemaVersioning_(backup) {
     if (definition.key === "RC8_SUPPLY_PLANNING_DATES_V2") {
       var supplySheet = di3GetSheetOrThrow("V3_Supplies");
       var expectedSupplyTail = ["supplier_order_date", "expected_received_date"];
-      var actualSupplyTail = supplySheet.getRange(1, 18, 1, 2).getDisplayValues()[0].map(di3NormalizeHeader_);
+      var actualSupplyTail = supplySheet.getRange(1, 18, 1, 2).getDisplayValues()[0].map(di3NormalizeHeader);
       if (actualSupplyTail.join("|") !== expectedSupplyTail.join("|")) throw new Error("Миграция " + definition.key + " не завершена: заголовки V3_Supplies!R:S не готовы.");
     } else if (definition.key === "RC8_ORDER_COMMISSION_PAYER_V3") {
       var orderSheet = di3GetSheetOrThrow("V3_Orders");
-      var payerHeader = di3NormalizeHeader_(orderSheet.getRange(1, 29).getDisplayValue());
+      var payerHeader = di3NormalizeHeader(orderSheet.getRange(1, 29).getDisplayValue());
       if (payerHeader !== "commission_payer") throw new Error("Миграция " + definition.key + " не завершена: заголовок V3_Orders!AC1 не готов.");
     } else if (definition.key === "RC8_ORDER_BUSINESS_DATE_V4") {
       var businessDateResult = di3ApplyOrderBusinessDateMigration_();
