@@ -171,6 +171,31 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public form-token lifecycle facades delegate to legacy helpers", function () {
+    var originals = [di3GetFormRequestToken_, di3RotateFormRequestToken_, di3AdoptLegacyFormRequestToken_];
+    var sheet = { marker: "legacy-form" };
+    var calls = [];
+    try {
+      di3GetFormRequestToken_ = function (key) { calls.push(["get", key]); return "token-current"; };
+      di3RotateFormRequestToken_ = function (key) { calls.push(["rotate", key]); return "token-rotated"; };
+      di3AdoptLegacyFormRequestToken_ = function (key, actualSheet, cell) {
+        calls.push(["adopt", key, actualSheet, cell]); return "token-adopted";
+      };
+      equal(di3GetFormRequestToken("ORDER"), "token-current");
+      equal(di3RotateFormRequestToken("WAREHOUSE"), "token-rotated");
+      equal(di3AdoptLegacyFormRequestToken("ORDER", sheet, "AA2"), "token-adopted");
+      equal(calls.length, 3);
+      equal(calls[0].join("|"), "get|ORDER");
+      equal(calls[1].join("|"), "rotate|WAREHOUSE");
+      equal(calls[2][0], "adopt"); equal(calls[2][1], "ORDER"); equal(calls[2][2], sheet); equal(calls[2][3], "AA2");
+    } finally {
+      di3GetFormRequestToken_ = originals[0];
+      di3RotateFormRequestToken_ = originals[1];
+      di3AdoptLegacyFormRequestToken_ = originals[2];
+    }
+  });
+
   test("SchemaRegistry public header normalization facade delegates to the legacy normalizer", function () {
     var original = di3NormalizeHeader_;
     var calls = 0;
