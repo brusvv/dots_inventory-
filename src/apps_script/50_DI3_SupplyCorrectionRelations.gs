@@ -273,7 +273,7 @@ function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operatio
         relationIds.some(function (id, index) { return relationIds.indexOf(id) !== index; })) {
       throw new Error("SupplyCorrectionEvents: relation_id отсутствует или повторяется в пакете.");
     }
-    var existing = di3ReadRowsByColumnValues_("SupplyCorrectionEvents", 1, relationIds);
+    var existing = di3ReadRowsByColumnValues("SupplyCorrectionEvents", 1, relationIds);
     var existingByKey = Object.create(null);
     existing.forEach(function (match) {
       var row = match.values;
@@ -339,7 +339,7 @@ function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operatio
     // Confirm every requested event after append. If a batch write was partial,
     // this throws before the operation advances; retry will preserve existing
     // events and append only missing relation/event pairs.
-    var verifiedRows = di3ReadRowsByColumnValues_("SupplyCorrectionEvents", 1, relationIds);
+    var verifiedRows = di3ReadRowsByColumnValues("SupplyCorrectionEvents", 1, relationIds);
     var verifiedByKey = Object.create(null);
     verifiedRows.forEach(function (match) {
       var row = match.values;
