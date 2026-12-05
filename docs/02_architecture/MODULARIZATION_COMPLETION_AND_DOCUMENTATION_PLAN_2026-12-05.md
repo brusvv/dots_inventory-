@@ -144,6 +144,8 @@ Do the same for the 19 QA modules and 13 probes, but keep their inventories sepa
 
 **M1 first-pass result:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md) now covers all 67 production manifest paths, 19 QA modules and 13 runtime probes, with provisional responsibility/layer/path mapping and explicit split notes for mixed modules. M1 remains **PARTIAL** until exact-current-HEAD dependency/API/callback/RPC/operation-handler mapping and function-to-test traceability are complete. No source files were moved.
 
+The current-source AST evidence is now recorded in the M1 inventory: 67 production files, 868 unique global names, 1,936 cross-file call edges, 359 file dependency edges, zero parse errors/duplicate globals/production SCCs, 90 resolved callback references, seven resolved operation handlers and two resolved HtmlService RPC calls. The remaining manual work is to classify 11 unresolved call names, 32 dynamic dispatch sites, 79 global-object member calls and cross-module helper/API ownership. Three full-tree Node runners use non-recursive directory scans and must be fixed before nested moves.
+
 ### M2 — Agree boundaries before moving files
 
 Prioritize the remaining mixed-responsibility seams:
