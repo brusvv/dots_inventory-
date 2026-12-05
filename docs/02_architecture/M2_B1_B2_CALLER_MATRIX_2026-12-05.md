@@ -336,3 +336,22 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next SchemaRegistry candidates: `di3GetAppMetaValue_` (24) and `di3EnsureCoreFoundationSchemas_` (20). Keep metadata access and schema bootstrap separate.
+
+
+
+## S3e AST update — SchemaRegistry AppMeta APIs (2026-12-05)
+
+**Verified source/test HEAD:** `05a961e40d6026f8f334295b6655a3ffea0f2c62`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 39 cross-module calls to `di3GetAppMetaValue_` and `di3SetAppMetaValue_` (24 reads + 15 writes) were replaced across eight production callers. The public facades preserve missing-key `null`, update-or-append behavior, timestamps and row-number return semantics. Same-module private calls and test monkey-patches remain intact.
+
+Fresh AST totals: **980** calls / **186** targets / **44** caller modules / **239** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 117 | 16 | 28 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next SchemaRegistry candidate: `di3EnsureCoreFoundationSchemas_` (20 calls / 13 callers). Treat schema validation/bootstrap as its own boundary contract.
