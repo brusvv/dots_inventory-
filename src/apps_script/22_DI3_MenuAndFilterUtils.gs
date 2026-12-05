@@ -314,23 +314,23 @@ function di3BuildMenus_() {
 
 
 function di3OpenSupplyRegister() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_SUPPLY_REGISTER_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_REGISTER_SHEET);
   if (!sheet) throw new Error('Лист «Реестр поставок v3» не найден. Запусти setupDotsInventoryV3().');
-  di3GetSpreadsheet_().setActiveSheet(sheet);
+  di3GetSpreadsheet().setActiveSheet(sheet);
   return { opened: true, sheet: DI3_SUPPLY_REGISTER_SHEET };
 }
 
 function di3OpenOrderRegister() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_ORDER_REGISTER_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_ORDER_REGISTER_SHEET);
   if (!sheet) throw new Error('Лист «Реестр заказов v3» не найден. Запусти setupDotsInventoryV3().');
-  di3GetSpreadsheet_().setActiveSheet(sheet);
+  di3GetSpreadsheet().setActiveSheet(sheet);
   return { opened: true, sheet: DI3_ORDER_REGISTER_SHEET };
 }
 
 
 function di3OpenHistoricalSaleForm() {
-  var sheet = di3GetSpreadsheet_().getSheetByName("Историческая продажа");
+  var sheet = di3GetSpreadsheet().getSheetByName("Историческая продажа");
   if (!sheet) throw new Error("Лист «Историческая продажа» не найден. Запусти setupDotsInventoryV3().");
-  di3GetSpreadsheet_().setActiveSheet(sheet);
+  di3GetSpreadsheet().setActiveSheet(sheet);
   return { opened: true, sheet: "Историческая продажа" };
 }
