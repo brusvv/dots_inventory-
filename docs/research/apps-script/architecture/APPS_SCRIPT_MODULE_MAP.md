@@ -312,3 +312,11 @@ The first bounded folder move is complete: `00_DI3_DateCore.gs` now lives under 
 The first bounded RuntimeServices API migration is complete at source/CI level. Public facades now cover UUID, spreadsheet and sheet access, lock lifecycle, and sheet-layout services. The four sheet-layout wrappers preserve the existing private implementations and signatures; 85 cross-module callers across 12 production modules now use the public API. The underscore helpers remain available as implementation/test seams, and same-module internal calls stay private.
 
 Latest AST (source/test HEAD `36292d674addfd858ba9c0e8f6dedcf1023c477d`): 1,289 cross-module private calls, 194 helper targets, 44 caller modules and 257 file pairs; no duplicate globals, parse errors, unresolved callbacks or production SCCs. RuntimeServices has only two remaining cross-module private targets: actor identity (12) and DocumentProperties (11). No production deployment or live workbook mutation is implied by this source checkpoint.
+
+
+
+## Actor identity API migration checkpoint — 2026-12-05
+
+RuntimeServices now exposes `di3GetActorEmail()` as the public cross-module actor identity accessor. Twelve calls across nine production callers use the facade; the private implementation remains unchanged and continues to support existing test monkey-patches. The public contract retains active-user-only identity and the empty-string unavailable state.
+
+Latest AST (source/test HEAD `df0669bc53515699c0593299f61776389a73e21e`): 1,277 cross-module private calls, 193 helper targets, 44 caller modules and 248 file pairs. RuntimeServices has one remaining private cross-module target, `di3DocumentProperties_` (11 calls). All three CI workflow families pass.
