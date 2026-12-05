@@ -368,7 +368,7 @@ function di3RunSupplyFullEditUnitTests() {
   });
   test("full edit handler resolves all item IDs in one batch before parent projection write", function () {
     var source = di3ApplySupplyDocumentEditOperation_.toString();
-    equal(source.indexOf("di3ReadRowsByColumnValues_(\"V3_SupplyItems\", 0, lookupIds)") !== -1, true);
+    equal(source.indexOf("di3ReadRowsByColumnValues(\"V3_SupplyItems\", 0, lookupIds)") !== -1, true);
     equal(/di3FindRowByFirstColumn_\s*\(\s*[\"']V3_SupplyItems/.test(source), false);
     equal(source.indexOf("di3BuildSupplyFullEditItemProjectionPlan_") < source.indexOf("di3ApplyContiguousRowUpdates_(\"V3_Supplies\""), true);
   });
