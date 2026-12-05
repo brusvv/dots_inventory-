@@ -354,7 +354,7 @@ function di3AuditSupplyCorrectionSource(supplyId) {
     var operationMatch = di3GetSupplyReceiptOperation_(id);
     if (!operationMatch) throw new Error("Не найдена исходная операция SUPPLY_RECEIVE.");
     var operationId = String(operationMatch.values[0] || "");
-    var payloadMatch = di3FindRowByFirstColumn_("OperationPayloads", operationId);
+    var payloadMatch = di3FindRowByFirstColumn("OperationPayloads", operationId);
     if (!payloadMatch) throw new Error("Не найден immutable payload исходной приёмки.");
     var payload;
     try { payload = JSON.parse(String(payloadMatch.values[1] || "")); }
