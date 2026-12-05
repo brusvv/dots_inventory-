@@ -19,14 +19,14 @@ function di3SupplyFormOnEdit(e) {
   if (fullEdit) {
     sheet.getRange(DI3_SUPPLY_FORM.selector).setValue(di3GetCurrentSupplyFormSelector_(sheet) || previousNumber);
     sheet.getRange(DI3_SUPPLY_FORM.pendingSelector + ":" + DI3_SUPPLY_FORM.previousSelector).clearContent();
-    di3GetSpreadsheet_().toast("Сначала сохрани или отмени полное редактирование. Переключение поставки заблокировано.", "Полное редактирование", 8);
+    di3GetSpreadsheet().toast("Сначала сохрани или отмени полное редактирование. Переключение поставки заблокировано.", "Полное редактирование", 8);
     return { status: "BLOCKED_FULL_EDIT" };
   }
   if (di3HasUnsavedSupplyFormChanges_(sheet)) {
     sheet.getRange(DI3_SUPPLY_FORM.pendingSelector).setValue(attemptedNumber);
     sheet.getRange(DI3_SUPPLY_FORM.previousSelector).setValue(previousNumber);
     sheet.getRange(DI3_SUPPLY_FORM.selector).setValue(previousNumber);
-    di3GetSpreadsheet_().toast("Есть несохранённые изменения. Они сохранены в форме. Для переключения выбери «Поставки → Выбор и просмотр → Загрузить выбранную поставку…» и подтверди замену.", "Загрузка поставки не выполнена", 10);
+    di3GetSpreadsheet().toast("Есть несохранённые изменения. Они сохранены в форме. Для переключения выбери «Поставки → Выбор и просмотр → Загрузить выбранную поставку…» и подтверди замену.", "Загрузка поставки не выполнена", 10);
     return { status: "CONFIRMATION_REQUIRED", requested_supply_number: attemptedNumber };
   }
   sheet.getRange(DI3_SUPPLY_FORM.pendingSelector + ":" + DI3_SUPPLY_FORM.previousSelector).clearContent();
