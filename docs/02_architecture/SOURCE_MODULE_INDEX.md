@@ -214,3 +214,9 @@ Cross-module consumers now use `di3GetAppMetaValue(key)` and `di3SetAppMetaValue
 ## SchemaRegistry core-schema ensure API — 2026-12-05
 
 Cross-module consumers now use `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)`. The facade delegates to the original private implementation and passes the authorization argument through unchanged: only explicit `true` permits the validated planned migration path; omitted/false remains non-migrating. Schema validation, blank-sheet initialization, additive repair, formatting and compaction remain unchanged. All 20 cross-module calls across 13 production callers were migrated. Latest verified source/test HEAD: `98749feb72dcbe7f9d0a702bbe23d448c3ec64a0`; all three CI workflow families pass.
+
+
+
+## SchemaRegistry first-column lookup API — 2026-12-05
+
+Cross-module consumers now use `di3FindRowByFirstColumn(sheetName, key)`. The facade delegates to `di3FindRowByFirstColumn_`, preserving the existing single-key reader delegation and row-number result. Private-helper monkey-patches remain effective. All 15 cross-module calls across six production callers were migrated; C04 and SC-01 now use/expect the public API. Latest verified source/test HEAD: `807d02ef390b65e45e9d0e44356d159fde6c0373`; all three CI workflow families pass.
