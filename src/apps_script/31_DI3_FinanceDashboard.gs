@@ -165,7 +165,7 @@ function di3GetFinanceDashboardData(filters) {
     return bucketMap[key];
   }
 
-  var orderRows = di3ReadTableValues_("V3_Orders");
+  var orderRows = di3ReadTableValues("V3_Orders");
   orderRows.forEach(function (row) {
     if (String(row[orderCol.status]) === DI3_ORDER_STATUS.COMPLETED &&
         (row[orderCol.completed_at] === "" || row[orderCol.completed_at] == null) &&
@@ -280,7 +280,7 @@ function di3GetFinanceDashboardData(filters) {
     if (!allProducts && matchedLineCount === 0) return;
   });
 
-  var supplyRows = di3ReadTableValues_("V3_Supplies");
+  var supplyRows = di3ReadTableValues("V3_Supplies");
   supplyRows.forEach(function (row) {
     if (String(row[supplyCol.status]) === DI3_SUPPLY_STATUS.RECEIVED &&
         (row[supplyCol.received_at] === "" || row[supplyCol.received_at] == null)) {
