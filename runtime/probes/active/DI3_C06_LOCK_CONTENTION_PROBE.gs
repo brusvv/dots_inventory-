@@ -10,7 +10,7 @@
  * Start Session B in a separate Apps Script execution while A is sleeping:
  *   di3TmpC06ProbeContendedLock("C06-2026-11-26", "TEST_COPY_ONLY")
  *
- * With a 25s hold, di3WithLock_ (20s timeout) should return CONTENDED and must
+ * With a 25s hold, di3WithLock (20s timeout) should return CONTENDED and must
  * not enter its callback. With a 5–15s hold, it should enter only after A
  * releases and return ACQUIRED_AFTER_RELEASE. Starting B after A has finished
  * also returns ACQUIRED_AFTER_RELEASE, but does not test contention.
@@ -119,8 +119,8 @@ function di3TmpC06ProbeContendedLock(probeId, confirmation) {
   if (String(confirmation || "") !== "TEST_COPY_ONLY") {
     throw new Error('Для проверки явно передай "TEST_COPY_ONLY".');
   }
-  if (typeof di3WithLock_ !== "function") {
-    throw new Error("Не найден production helper di3WithLock_. Установи согласованные модули.");
+  if (typeof di3WithLock !== "function") {
+    throw new Error("Не найден production helper di3WithLock. Установи согласованные модули.");
   }
   var key = di3TmpC06LockProbeKey_(probeId);
   var properties = PropertiesService.getScriptProperties();
@@ -128,7 +128,7 @@ function di3TmpC06ProbeContendedLock(probeId, confirmation) {
   var callbackEntered = false;
   var activeMarkerPresent = null;
   try {
-    var result = di3WithLock_(function () {
+    var result = di3WithLock(function () {
       callbackEntered = true;
       var raw = properties.getProperty(key);
       var marker = null;
