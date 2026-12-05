@@ -31,7 +31,7 @@ function di3AssertMoneyMinorUnitsReady_() {
 
 /** Add StockLots.total_cost_minor without moving any existing columns. */
 function di3UpgradeStockLotsMoneySchema_(forceBackfill) {
-  var sheet = di3GetSpreadsheet_().getSheetByName("StockLots");
+  var sheet = di3GetSpreadsheet().getSheetByName("StockLots");
   if (!sheet || sheet.getLastRow() === 0) return { upgraded: false, reason: "SHEET_NOT_CREATED_OR_EMPTY" };
   var header = sheet.getMaxColumns() >= 15 ? di3NormalizeHeader_(sheet.getRange(1, 15).getDisplayValue()) : "";
   if (header && header !== "total_cost_minor") throw new Error("StockLots: колонка O занята заголовком «" + header + "». Миграция остановлена.");
@@ -70,7 +70,7 @@ function di3UpgradeStockLotsMoneySchema_(forceBackfill) {
 
 /** Add StockAllocations.allocated_cost_minor. Values are populated by the mandatory full FIFO replay. */
 function di3UpgradeStockAllocationsMoneySchema_() {
-  var sheet = di3GetSpreadsheet_().getSheetByName("StockAllocations");
+  var sheet = di3GetSpreadsheet().getSheetByName("StockAllocations");
   if (!sheet || sheet.getLastRow() === 0) return { upgraded: false, reason: "SHEET_NOT_CREATED_OR_EMPTY" };
   var header = sheet.getMaxColumns() >= 14 ? di3NormalizeHeader_(sheet.getRange(1, 14).getDisplayValue()) : "";
   if (header && header !== "allocated_cost_minor") throw new Error("StockAllocations: колонка N занята заголовком «" + header + "». Миграция остановлена.");
