@@ -434,7 +434,7 @@ function di3BuildOrderDraftPayload_(command) {
     discount_enabled: command.discount_enabled === true,
     discount_rate: command.discount_rate
   });
-  var orderId = di3MakeUuid_();
+  var orderId = di3MakeUuid();
   var orderNumber = di3GenerateOrderNumber_(createdAt);
   var now = new Date();
   var orderRow = [
@@ -447,7 +447,7 @@ function di3BuildOrderDraftPayload_(command) {
   ];
   var itemRows = plan.lines.map(function (line, index) {
     return [
-      di3MakeUuid_(), orderId, index + 1, line.product_id, line.product_label,
+      di3MakeUuid(), orderId, index + 1, line.product_id, line.product_label,
       line.quantity, line.sale_unit_price, line.line_revenue,
       line.estimated_unit_cost == null ? "" : line.estimated_unit_cost,
       line.estimated_line_cost == null ? "" : line.estimated_line_cost,
@@ -537,7 +537,7 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
     return String(row[1]) === "ORDER" && String(row[4]) === DI3_ORDER_STATUS.NEW;
   });
   if (!statusExists) di3AppendTableRows_("DocumentStatusHistory", [[
-    di3MakeUuid_(), "ORDER", payload.order_id, "", DI3_ORDER_STATUS.NEW,
+    di3MakeUuid(), "ORDER", payload.order_id, "", DI3_ORDER_STATUS.NEW,
     new Date(payload.created_at), di3GetOperationInitiatorActor_(operationId), operationId, "Создание заказа"
   ]]);
   var savedOrder = di3GetOrderById_(payload.order_id);
