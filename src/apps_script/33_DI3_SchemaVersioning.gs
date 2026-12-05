@@ -29,7 +29,7 @@ function di3ApplyOrderBusinessDateMigration_() {
   var businessRange = rowCount ? sheet.getRange(2, 30, rowCount, 1) : null;
   var businessDates = rowCount ? businessRange.getValues() : [];
   var formulas = rowCount ? businessRange.getFormulas() : [];
-  if (!actual[29] && di3PreflightHasBodyValues_(sheet, 30, 1)) {
+  if (!actual[29] && di3PreflightHasBodyValues(sheet, 30, 1)) {
     throw new Error("F-02 migration остановлена: V3_Orders!AD содержит данные при пустом заголовке.");
   }
   if (formulas.some(function (row) { return String(row[0] || "") !== ""; })) {
