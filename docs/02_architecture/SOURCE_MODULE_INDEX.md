@@ -184,3 +184,9 @@ Cross-module consumers now use `di3DocumentProperties()`; its wrapper delegates 
 ## SchemaRegistry public table-read API — 2026-12-05
 
 Cross-module consumers now use `di3ReadTableValues(sheetName)`. The facade delegates to the original `di3ReadTableValues_` implementation, preserving the registered-table schema width and empty-table behavior. Same-module fallback calls remain private, and test monkey-patches of the implementation remain supported. All 87 cross-module calls across 21 production callers were migrated. Latest verified source/test HEAD: `2fe4e6d694ea5069278316b02ae562a25702d5e3`; all three CI workflow families pass.
+
+
+
+## SchemaRegistry multi-key read API — 2026-12-05
+
+Cross-module consumers now use `di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values)`. The facade delegates to the original `di3ReadRowsByColumnValues_` implementation, preserving validation, empty-input handling, duplicate-key normalization, single-key delegation, contiguous block reads and physical row numbers. Same-module composition and private test monkey-patches remain intact. All 70 cross-module calls across 14 production callers were migrated. Latest verified source/test HEAD: `2fdb6af4fe768a9e0a0d28a9226b627fea182424`; all three CI workflow families pass.
