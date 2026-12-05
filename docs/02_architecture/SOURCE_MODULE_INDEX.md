@@ -196,3 +196,9 @@ Cross-module consumers now use `di3ReadRowsByColumnValues(sheetName, columnIndex
 ## SchemaRegistry single-key read API — 2026-12-05
 
 Cross-module consumers now use `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)`. The facade delegates to `di3ReadRowsByColumnValue_`, preserving schema/index validation, empty-value behavior, exact string matching, TextFinder/fallback behavior, physical row numbers and contiguous range reads. Same-module multi-key composition and private test seams remain intact. All 41 cross-module calls across 10 production callers and three runtime probes were migrated. Latest verified source/test HEAD: `96ff626689a7d2e5613299a9067a98b19f43bbe7`; all three CI workflow families pass.
+
+
+
+## SchemaRegistry append-rows API — 2026-12-05
+
+Cross-module consumers now use `di3AppendTableRows(sheetName, rows)`. The facade delegates to `di3AppendTableRows_`, preserving empty-input behavior, schema-width validation, capacity preparation, Products public-code text formatting, batch writes and the return count. Private implementation monkey-patches and fault-injection probes remain effective. All 49 cross-module calls across 16 production callers were migrated. Latest verified source/test HEAD: `0b9d1acd743088b0ae9c775ad5988271fcbe1fb6`; all three CI workflow families pass.
