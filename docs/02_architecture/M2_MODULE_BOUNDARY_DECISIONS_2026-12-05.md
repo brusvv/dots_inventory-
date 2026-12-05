@@ -221,4 +221,4 @@ Do not start with broad file moves. Each extraction should be one small, reviewa
 
 ## 6. Current M2 status
 
-**M2 is design-in-progress.** The six high-priority seams and their target responsibilities are documented. The next task is to finish the exact public/private call-site matrix for B1 and B2, then review the proposed repository/adapter facades. No production source has been moved or changed by this M2 document.
+**M2 is design-in-progress.** The six high-priority seams and target responsibilities are documented. A first-pass B1/B2 caller matrix for all 67 source blobs is now recorded in [M2_B1_B2_CALLER_MATRIX_2026-12-05.md](M2_B1_B2_CALLER_MATRIX_2026-12-05.md). Remaining work: verify the token-scan matrix against AST call edges, classify any comment/string false positives, review public facade names and approve the repository/adapter contracts. No production source has been moved or changed by these M2 documents.
