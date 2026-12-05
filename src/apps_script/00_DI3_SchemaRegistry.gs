@@ -77,7 +77,7 @@ function di3ValidateExistingCoreSchemas_() {
 /** Ensure a sheet has just enough grid to hold the requested working area. */
 function di3GetFormRequestToken_(formKey) {
   var key = "DI3_FORM_REQUEST_TOKEN_" + String(formKey || "").toUpperCase();
-  var properties = di3DocumentProperties_();
+  var properties = di3DocumentProperties();
   var token = properties.getProperty(key);
   if (!token) {
     token = di3MakeUuid();
@@ -89,14 +89,14 @@ function di3GetFormRequestToken_(formKey) {
 function di3RotateFormRequestToken_(formKey) {
   var key = "DI3_FORM_REQUEST_TOKEN_" + String(formKey || "").toUpperCase();
   var token = di3MakeUuid();
-  di3DocumentProperties_().setProperty(key, token);
+  di3DocumentProperties().setProperty(key, token);
   return token;
 }
 
 /** Move an old hidden-cell anti-duplicate token into DocumentProperties, then clear the cell. */
 function di3AdoptLegacyFormRequestToken_(formKey, sheet, legacyCellA1) {
   var key = "DI3_FORM_REQUEST_TOKEN_" + String(formKey || "").toUpperCase();
-  var properties = di3DocumentProperties_();
+  var properties = di3DocumentProperties();
   var stored = properties.getProperty(key);
   var legacy = String(sheet.getRange(legacyCellA1).getValue() || "").trim();
   if (!stored && legacy) properties.setProperty(key, legacy);
