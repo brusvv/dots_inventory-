@@ -1,6 +1,6 @@
 /** Products repository for the clean-start v3 application. */
 function di3LoadProductsIndex_() {
-  var rows = di3ReadTableValues_("Products");
+  var rows = di3ReadTableValues("Products");
   var schema = DI3_TABLE_SCHEMAS.Products;
   var byIdentity = {};
   var byId = {};
@@ -71,7 +71,7 @@ function di3RepairDateCoercedProductDiameters() {
     var lastRow = sheet.getLastRow();
     if (lastRow < 2) return { status: "NO_PRODUCTS", scanned: 0, repaired: 0, unresolved: [] };
 
-    var rows = di3ReadTableValues_("Products");
+    var rows = di3ReadTableValues("Products");
     var repairs = [];
     var unresolved = [];
     rows.forEach(function (row, index) {
