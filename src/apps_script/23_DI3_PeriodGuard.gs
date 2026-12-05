@@ -121,7 +121,7 @@ function di3CloseAccountingPeriod(periodKey, note) {
     var actor = di3GetActorEmail();
     // Never overwrite a prior LOCKED/REOPENED event. A re-close is a new event.
     var row = [bounds.period_key, bounds.start, bounds.end, "LOCKED", now, actor, "", "", "", String(note || "")];
-    di3AppendTableRows_("PeriodLocks", [row]);
+    di3AppendTableRows("PeriodLocks", [row]);
     return { status: "LOCKED", period_key: bounds.period_key, period_end: bounds.end, locked_by: actor };
   });
 }
@@ -142,7 +142,7 @@ function di3ReopenAccountingPeriod(periodKey, reason) {
       latest.period_key, latest.period_start, latest.period_end, "REOPENED", latest.locked_at,
       latest.locked_by, new Date(), actor, why, latest.note
     ];
-    di3AppendTableRows_("PeriodLocks", [row]);
+    di3AppendTableRows("PeriodLocks", [row]);
     return { status: "REOPENED", period_key: latest.period_key, reason: why, reopened_by: actor };
   });
 }
