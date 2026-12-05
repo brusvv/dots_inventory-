@@ -131,7 +131,7 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
   var updatedSupply = di3GetSupplyById_(supply.supply_id);
   if (!updatedSupply) throw new Error("Поставка исчезла после сохранения исторических дат этапов.");
   di3RefreshSupplyRegister();
-  var formSheet = di3GetSpreadsheet_().getSheetByName(DI3_SUPPLY_FORM_SHEET);
+  var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
   if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
     di3RefreshSupplyDatePanel_(updatedSupply);
     di3SetSupplyFormStateBaseline_(formSheet);
@@ -371,7 +371,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
   }
 
   var finalResult = di3FinalizeHistoricalSupplyReceipt_(sheet, supplyId, "Внесение старой поставки", receiptResult);
-  di3GetSpreadsheet_().toast("Старая поставка внесена и оприходована", "Поставка " + supply.supply_number, 6);
+  di3GetSpreadsheet().toast("Старая поставка внесена и оприходована", "Поставка " + supply.supply_number, 6);
   return {
     status: finalResult.status,
     supply_id: supplyId,
