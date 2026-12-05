@@ -44,7 +44,7 @@ function di3GetProductPublicCodeMap_() {
 }
 
 function di3EnsureProductPublicCodes_() {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     if (!di3GetSpreadsheet().getSheetByName("ProductPublicCodes") || !di3GetSpreadsheet().getSheetByName("Products")) return { added: 0 };
   var products = di3ReadTableValues_("Products");
   var codes = di3ReadTableValues_("ProductPublicCodes");
@@ -104,7 +104,7 @@ function di3GetProductOptionLabel_(product) {
 
 /** Create a product in the standalone catalogue. Model and diameter may be blank. */
 function di3CreateProduct(command) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureStockCoreSchemas_();
     command = command || {};
     var brand = di3NormalizeText_(command.brand);
@@ -786,7 +786,7 @@ function di3AssertNoBackdatedReceiptBeforeReturnedOrder_(productId, effectiveAt)
 }
 
 function di3PostManualStockMovement(command) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureStockCoreSchemas_();
     var payload = di3BuildManualMovementCommand_(command || {});
     var idempotencyKey = "MANUAL_STOCK:" + payload.request_token;
@@ -910,7 +910,7 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
 }
 
 function di3RecoverPendingStockOperations() {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureStockCoreSchemas_();
     return di3RecoverPreparedOperations_(["MANUAL_STOCK_MOVEMENT"]);
   });
