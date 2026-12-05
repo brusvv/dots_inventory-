@@ -610,7 +610,7 @@ function di3SaveFullSupplyEdit() {
       }
       var resumed = di3ExecutePreparedOperation_(existingOperation);
       if (["COMMITTED", "ALREADY_COMMITTED"].indexOf(String(resumed.status)) !== -1) {
-        di3GetSpreadsheet_().toast("Изменения поставки сохранены", "Поставки", 5);
+        di3GetSpreadsheet().toast("Изменения поставки сохранены", "Поставки", 5);
         di3EndFullSupplyEditMode(true);
       }
       return resumed;
@@ -650,7 +650,7 @@ function di3SaveFullSupplyEdit() {
     });
     var result = di3ExecutePreparedOperation_(operation);
     if (["COMMITTED", "ALREADY_COMMITTED"].indexOf(String(result.status)) !== -1) {
-      di3GetSpreadsheet_().toast("Изменения поставки сохранены", "Поставки", 5);
+      di3GetSpreadsheet().toast("Изменения поставки сохранены", "Поставки", 5);
       di3EndFullSupplyEditMode(true);
     }
     return result;
