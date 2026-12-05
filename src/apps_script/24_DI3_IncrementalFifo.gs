@@ -24,7 +24,7 @@ function di3ReadTaggedRowsByColumnValues_(sheetName, columnIndexZeroBased, value
 function di3ReadLedgerSequenceIndex_() {
   var sequenceIndex = DI3_TABLE_SCHEMAS.StockLedger.indexOf("ledger_sequence");
   if (sequenceIndex < 0) throw new Error("StockLedger schema has no ledger_sequence column.");
-  var sheet = di3GetSheetOrThrow_("StockLedger");
+  var sheet = di3GetSheetOrThrow("StockLedger");
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return { max_sequence: 0, rows: [], movement_count: 0 };
   var count = lastRow - 1;
@@ -91,7 +91,7 @@ function di3ReadFifoLedgerTail_(cursor, sequenceIndex) {
   var selected = index.rows.filter(function (item) { return item.sequence > cursor; })
     .sort(function (a, b) { return a.row_number - b.row_number; });
   if (!selected.length) return [];
-  var sheet = di3GetSheetOrThrow_("StockLedger"), width = DI3_TABLE_SCHEMAS.StockLedger.length;
+  var sheet = di3GetSheetOrThrow("StockLedger"), width = DI3_TABLE_SCHEMAS.StockLedger.length;
   var selectedByRow = Object.create(null);
   selected.forEach(function (item) { selectedByRow[String(item.row_number)] = item; });
   var rows = [], groupStart = selected[0].row_number, groupEnd = groupStart;
@@ -205,7 +205,7 @@ function di3UpdateLotRemainingRows_(lotRows, remainingByLotId) {
 }
 
 function di3DeleteStockAllocationRows_(predicate, productId) {
-  var sheet = di3GetSheetOrThrow_("StockAllocations");
+  var sheet = di3GetSheetOrThrow("StockAllocations");
   var rows = productId
     ? di3ReadTaggedRowsByColumnValue_("StockAllocations", 4, productId)
     : di3ReadTableValues_("StockAllocations");
@@ -289,7 +289,7 @@ function di3GetPendingFifoRunForOperation_(operationId) {
 }
 
 function di3AssertNoConflictingPendingFifoRuns_(reusableRunId) {
-  var sheet = di3GetSheetOrThrow_("FifoAllocationRuns");
+  var sheet = di3GetSheetOrThrow("FifoAllocationRuns");
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return true;
   var count = lastRow - 1;
@@ -436,7 +436,7 @@ function di3AppendFifoReplayEvent_(context, eventType, fingerprints, details) {
     throw di3FifoReplayIntegrityError_("FifoReplayEvents: не удалось подтвердить сохранение события " +
       eventType + " для replay " + context.replay_id + ".");
   }
-  return { row_number: verified.row_number || di3GetSheetOrThrow_("FifoReplayEvents").getLastRow(), values: verified.values };
+  return { row_number: verified.row_number || di3GetSheetOrThrow("FifoReplayEvents").getLastRow(), values: verified.values };
 }
 
 /**
@@ -958,7 +958,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
 
 /** Block new stock events while an earlier FIFO run is unresolved. */
 function di3AssertNoPendingFifoRuns_() {
-  var sheet = di3GetSheetOrThrow_("FifoAllocationRuns");
+  var sheet = di3GetSheetOrThrow("FifoAllocationRuns");
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return true;
   var statuses = sheet.getRange(2, 3, lastRow - 1, 1).getValues();
@@ -1041,7 +1041,7 @@ function di3CommitFifoReplayEventsForRun_(runId) {
 
 function di3CreateFifoRun_(reason, ledgerCount, allocationCount, productCount, options) {
   options = options || {};
-  var sheet = di3GetSheetOrThrow_("FifoAllocationRuns");
+  var sheet = di3GetSheetOrThrow("FifoAllocationRuns");
   var lastRow = sheet.getLastRow();
   var operationId = String(options.operation_id || "");
   var scopeType = String(options.scope_type || (options.full_replay ? "FULL" : "PRODUCT_SET"));
@@ -1249,7 +1249,7 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
 
 function di3RestoreLotRemainingSnapshot_(lotRows) {
   if (!lotRows || !lotRows.length) return;
-  var sheet = di3GetSheetOrThrow_("StockLots");
+  var sheet = di3GetSheetOrThrow("StockLots");
   // The supplied product-scoped snapshot is immutable during the write phase.
   // Restore by physical row instead of downloading the entire StockLots table.
   lotRows.forEach(function (row, index) {
@@ -1488,7 +1488,7 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
   var currentLedger = di3ReadTaggedRowsByColumnValues_("StockLedger", 3, productKeys);
   var currentMovementIds = Object.create(null);
   currentLedger.forEach(function (row) { currentMovementIds[String(row[0])] = true; });
-  var currentLedgerLastRow = di3GetSheetOrThrow_("StockLedger").getLastRow();
+  var currentLedgerLastRow = di3GetSheetOrThrow("StockLedger").getLastRow();
   var newRows = [];
   (candidateLedgerRows || []).forEach(function (row, index) {
     var productId = String(row[3] || "");
@@ -1510,7 +1510,7 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
   var detailRows = di3ReadTaggedRowsByColumnValues_("StockMovementDetails", 0, movementIds);
   var detailIds = Object.create(null);
   detailRows.forEach(function (row) { detailIds[String(row[0])] = true; });
-  var detailLastRow = di3GetSheetOrThrow_("StockMovementDetails").getLastRow();
+  var detailLastRow = di3GetSheetOrThrow("StockMovementDetails").getLastRow();
   (candidateDetailRows || []).forEach(function (row, index) {
     var id = String(row[0] || "");
     if (!id || detailIds[id] || !movementSet[id]) return;
@@ -1523,7 +1523,7 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
   var lotRows = di3ReadTaggedRowsByColumnValues_("StockLots", 1, productKeys);
   var lotMovementIds = Object.create(null);
   lotRows.forEach(function (row) { lotMovementIds[String(row[2])] = true; });
-  var lotLastRow = di3GetSheetOrThrow_("StockLots").getLastRow();
+  var lotLastRow = di3GetSheetOrThrow("StockLots").getLastRow();
   (candidateLotRows || []).forEach(function (row, index) {
     var movementId = String(row[2] || "");
     if (!movementId || lotMovementIds[movementId] || !movementSet[movementId]) return;
@@ -1604,14 +1604,14 @@ function di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candid
   var candidate = existingLedgerMatch ? existingLedgerMatch.values.slice() : candidateLedgerRow.slice();
   if (existingLedgerMatch) candidate._di3RowNumber = Number(existingLedgerMatch.row_number);
   else if (candidateLedgerRow._di3RowNumber) candidate._di3RowNumber = Number(candidateLedgerRow._di3RowNumber);
-  else candidate._di3RowNumber = di3GetSheetOrThrow_("StockLedger").getLastRow() + 1;
+  else candidate._di3RowNumber = di3GetSheetOrThrow("StockLedger").getLastRow() + 1;
 
   var productLots = di3ReadTaggedRowsByColumnValue_("StockLots", 1, productId);
   if (candidateLotRow) {
     var candidateLotExists = productLots.some(function (row) { return String(row[0]) === String(candidateLotRow[0]); });
     if (!candidateLotExists) {
       var newLot = candidateLotRow.slice();
-      newLot._di3RowNumber = di3GetSheetOrThrow_("StockLots").getLastRow() + 1;
+      newLot._di3RowNumber = di3GetSheetOrThrow("StockLots").getLastRow() + 1;
       productLots.push(newLot);
     }
   }
@@ -1755,7 +1755,7 @@ function di3UpsertFifoProductStateRows_(stateRowsToWrite) {
     if (!id || rowById[id]) throw di3FifoReplayIntegrityError_("FifoProductState: duplicate existing product_id " + id + ".");
     rowById[id] = Number(match.row_number);
   });
-  var sheet = di3GetSheetOrThrow_("FifoProductState");
+  var sheet = di3GetSheetOrThrow("FifoProductState");
   var append = [];
   stateRowsToWrite.forEach(function (row) {
     var rowNumber = rowById[String(row[0])];
@@ -1786,7 +1786,7 @@ function di3UpsertFifoProductStateRows_(stateRowsToWrite) {
 function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
   options = options || {};
   var operationId = String(options.operation_id || "");
-  var ledgerSheet = di3GetSheetOrThrow_("StockLedger");
+  var ledgerSheet = di3GetSheetOrThrow("StockLedger");
   var ledgerCount = Math.max(0, ledgerSheet.getLastRow() - 1);
   var sequenceIndex = di3ReadLedgerSequenceIndex_();
   var maxLedgerSequence = sequenceIndex.max_sequence;
@@ -2377,7 +2377,7 @@ function di3RunFifoIntegrityCheck() {
 function di3UpdateFifoRunStatus_(rowNumber, status, committedAt, errorText, allocationCount) {
   var row = Number(rowNumber);
   if (!Number.isInteger(row) || row < 2) throw new Error("Некорректный номер FIFO run: " + rowNumber);
-  var sheet = di3GetSheetOrThrow_("FifoAllocationRuns");
+  var sheet = di3GetSheetOrThrow("FifoAllocationRuns");
   var current = sheet.getRange(row, 3, 1, 8).getValues()[0];
   current[0] = String(status || "");
   current[3] = committedAt || "";
