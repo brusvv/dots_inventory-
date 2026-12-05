@@ -45,7 +45,7 @@ function di3TmpSupplyCancelFaultProbe(options) {
 
   var lostAckSupply = requireEligibleSupply_(lostAckNumber);
   var retrySupply = requireEligibleSupply_(historyRetryNumber);
-  var ledgerBefore = di3ReadTableValues_("StockLedger").length;
+  var ledgerBefore = di3ReadTableValues("StockLedger").length;
   var report = {
     probe: "SUPPLY_CANCEL_FAULT_INJECTION_V1",
     mode: "MUTATING_TEST_COPY_ONLY",
@@ -139,7 +139,7 @@ function di3TmpSupplyCancelFaultProbe(options) {
     repaired_history_comment: retryHistory.length ? String(retryHistory[0].values[8] || "") : null
   });
 
-  var ledgerAfter = di3ReadTableValues_("StockLedger").length;
+  var ledgerAfter = di3ReadTableValues("StockLedger").length;
   report.stock_ledger_rows_after = ledgerAfter;
   report.stock_ledger_unchanged = ledgerAfter === ledgerBefore;
   report.status = report.scenarios.every(function (scenario) { return scenario.status === "PASS"; }) && report.stock_ledger_unchanged
