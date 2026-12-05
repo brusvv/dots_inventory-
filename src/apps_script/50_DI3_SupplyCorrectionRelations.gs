@@ -326,7 +326,7 @@ function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operatio
       }
       maxSequence++;
       rowsToAppend.push([
-        di3MakeUuid_(), metadata.relation_id, metadata.correction_id, operationKey,
+        di3MakeUuid(), metadata.relation_id, metadata.correction_id, operationKey,
         metadata.supply_id, maxSequence, targetEventType, metadata.relation_type,
         metadata.source_movement_id, metadata.replacement_movement_id,
         metadata.source_product_id, metadata.replacement_product_id,
