@@ -33,7 +33,7 @@ function di3BuildPackVariantRow_(productId, unitsPerPack, timestamp, source) {
   var units = Number(unitsPerPack);
   di3BuildPackVariantKey_(productId, units);
   return [
-    di3MakeUuid_(),
+    di3MakeUuid(),
     productId,
     units,
     units + " шт.",
