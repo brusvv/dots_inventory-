@@ -111,19 +111,41 @@ function di3RunCoreFoundationUnitTests() {
     equal(DI3_SCRIPT_LOCK_DEPTH_, 0);
   });
 
-  test("DateCore converts dates without depending on stock or spreadsheet services", function () {
+  test("DateCore public facades preserve strict and tolerant conversion contracts", function () {
     var source = new Date("2026-01-02T03:04:05.000Z");
-    var converted = di3ToDate_(source, "Дата");
+    var converted = di3ToDate(source, "Дата");
     equal(converted.getTime(), source.getTime());
-    equal(di3ToMillis_(source), source.getTime());
-    equal(di3ToMillis_("not-a-date"), 0);
+    truthy(converted !== source, "Date conversion must return a defensive copy");
+    equal(di3ToMillis(source), source.getTime());
+    equal(di3ToMillis("not-a-date"), 0);
     var invalidDateRejected = false;
     try {
-      di3ToDate_("not-a-date", "Дата");
+      di3ToDate("not-a-date", "Дата");
     } catch (error) {
       invalidDateRejected = /некорректная дата/.test(String(error));
     }
-    truthy(invalidDateRejected, "di3ToDate_ must reject invalid input");
+    truthy(invalidDateRejected, "di3ToDate must reject invalid input");
+  });
+
+  test("DateCore public facades delegate to legacy helpers for compatibility", function () {
+    var originalDate = di3ToDate_;
+    var originalMillis = di3ToMillis_;
+    var seen = [];
+    try {
+      di3ToDate_ = function (value, label) { seen.push(["date", value, label]); return "DATE"; };
+      di3ToMillis_ = function (value) { seen.push(["millis", value]); return 123; };
+      equal(di3ToDate("input", "Label"), "DATE");
+      equal(di3ToMillis("input"), 123);
+      equal(seen.length, 2);
+      equal(seen[0][0], "date");
+      equal(seen[0][1], "input");
+      equal(seen[0][2], "Label");
+      equal(seen[1][0], "millis");
+      equal(seen[1][1], "input");
+    } finally {
+      di3ToDate_ = originalDate;
+      di3ToMillis_ = originalMillis;
+    }
   });
 
   test("existing-workbook schema migrations require the explicit setup coordinator", function () {
