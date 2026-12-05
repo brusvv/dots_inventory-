@@ -160,6 +160,20 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("RuntimeServices public DocumentProperties facade delegates to the legacy adapter", function () {
+    var original = di3DocumentProperties_;
+    var expected = { marker: "document-properties" };
+    var calls = 0;
+    try {
+      di3DocumentProperties_ = function () { calls++; return expected; };
+      equal(di3DocumentProperties(), expected);
+      equal(calls, 1);
+    } finally {
+      di3DocumentProperties_ = original;
+    }
+  });
+
   test("RuntimeServices public actor identity facade delegates to the legacy accessor", function () {
     var original = di3GetActorEmail_;
     var calls = 0;
