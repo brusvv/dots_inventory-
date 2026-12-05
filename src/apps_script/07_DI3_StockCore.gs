@@ -37,7 +37,7 @@ function di3GetProductPublicCodeMap_() {
   var map = {};
   var spreadsheet = di3GetSpreadsheet();
   if (!spreadsheet || !spreadsheet.getSheetByName("ProductPublicCodes")) return map;
-  di3ReadTableValues_("ProductPublicCodes").forEach(function (row) {
+  di3ReadTableValues("ProductPublicCodes").forEach(function (row) {
     if (row[0] && row[1]) map[String(row[0])] = String(row[1]);
   });
   return map;
@@ -46,8 +46,8 @@ function di3GetProductPublicCodeMap_() {
 function di3EnsureProductPublicCodes_() {
   return di3WithLock(function () {
     if (!di3GetSpreadsheet().getSheetByName("ProductPublicCodes") || !di3GetSpreadsheet().getSheetByName("Products")) return { added: 0 };
-  var products = di3ReadTableValues_("Products");
-  var codes = di3ReadTableValues_("ProductPublicCodes");
+  var products = di3ReadTableValues("Products");
+  var codes = di3ReadTableValues("ProductPublicCodes");
   var byProduct = {};
   var usedCodes = {};
   var maxSequence = 0;
@@ -211,7 +211,7 @@ function di3ValidateStockReason_(movementType, reasonCode, note) {
 
 
 function di3GetLatestFifoAllocationRun_() {
-  var rows = di3ReadTableValues_("FifoAllocationRuns");
+  var rows = di3ReadTableValues("FifoAllocationRuns");
   var latest = null;
   rows.forEach(function (row, index) {
     if (String(row[2]) !== "COMMITTED") return;
@@ -226,7 +226,7 @@ function di3GetLatestFifoAllocationRun_() {
 function di3GetActiveRunAllocations_() {
   // StockAllocations is now a compact active projection. Historical run metadata remains in FifoAllocationRuns.
   var run = di3GetLatestFifoAllocationRun_();
-  return { run: run, rows: di3ReadTableValues_("StockAllocations") };
+  return { run: run, rows: di3ReadTableValues("StockAllocations") };
 }
 
 function di3BuildProductValuation_(productId, lotRows, allocationRows) {
@@ -377,7 +377,7 @@ function di3GetInventoryValuationSummary() {
   var active = di3GetActiveRunAllocations_();
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
   di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
-  var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadTableValues_("StockLots"), correctionMap);
+  var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadTableValues("StockLots"), correctionMap);
   lots = di3ApplySupplyCorrectionReturnLotValuations_(lots, correctionMap.return_lot_revaluations || []);
   var totals = {
     products: products.length,
@@ -488,7 +488,7 @@ function di3GetWarehouseDashboardData(targetGrossMargin) {
   di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
   var superseded = Object.create(null);
   correctionMap.superseded_movement_ids.forEach(function (id) { superseded[String(id)] = true; });
-  var lots = di3ReadTableValues_("StockLots").filter(function (row) {
+  var lots = di3ReadTableValues("StockLots").filter(function (row) {
     return !superseded[String(row[2] || "")];
   });
   lots = di3ApplySupplyCorrectionReturnLotValuations_(lots, correctionMap.return_lot_revaluations || []);
