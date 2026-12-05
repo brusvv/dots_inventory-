@@ -16,7 +16,7 @@ function di3PreflightTimeZoneConfig_() {
   }
 
   var spreadsheetTimeZone = "";
-  try { spreadsheetTimeZone = di3GetSpreadsheet_().getSpreadsheetTimeZone(); } catch (ignoreSpreadsheetTimeZone) {}
+  try { spreadsheetTimeZone = di3GetSpreadsheet().getSpreadsheetTimeZone(); } catch (ignoreSpreadsheetTimeZone) {}
   if (configured && spreadsheetTimeZone && spreadsheetTimeZone !== configured) {
     plannedChanges.push({ type: "SET_SPREADSHEET_TIME_ZONE", from: spreadsheetTimeZone, to: configured });
     warnings.push("Часовой пояс таблицы будет синхронизирован с DI3_APP_CONFIG.TIME_ZONE: " + spreadsheetTimeZone + " → " + configured + ".");
@@ -36,6 +36,6 @@ function di3ShowTimeZoneConfiguration() {
     " · проект: " + (report.script_time_zone || "неизвестен") +
     " · таблица: " + (report.spreadsheet_time_zone || "неизвестен") +
     (report.issues.length ? " · BLOCKED: " + report.issues.join("; ") : " · READY");
-  try { di3GetSpreadsheet_().toast(message, "Часовой пояс", 10); } catch (ignoreToast) {}
+  try { di3GetSpreadsheet().toast(message, "Часовой пояс", 10); } catch (ignoreToast) {}
   return report;
 }
