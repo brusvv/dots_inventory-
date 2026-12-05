@@ -260,3 +260,22 @@ Updated owner totals:
 | RuntimeServices | **0** | **0** | **0** |
 
 **B2 RuntimeServices is closed** for cross-module private helper calls. B1 SchemaRegistry remains the next target at 403 calls / 22 helpers / 34 callers.
+
+
+
+## S3a AST update — SchemaRegistry table-read API (2026-12-05)
+
+**Verified source/test HEAD:** `2fe4e6d694ea5069278316b02ae562a25702d5e3`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 87 cross-module calls to `di3ReadTableValues_` were replaced across 21 production callers. The public `di3ReadTableValues(sheetName)` facade preserves the private implementation and its registered-schema-width/empty-table behavior. Same-module fallback calls and private test monkey-patches remain intact. Three runtime probes were migrated to the public API.
+
+Fresh AST totals: **1,179** calls / **191** targets / **44** caller modules / **244** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 316 | 21 | 33 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next SchemaRegistry candidate: `di3ReadRowsByColumnValues_` (70 calls). Preserve its exact multi-key match semantics and returned physical row numbers; keep writes as a separate slice.
