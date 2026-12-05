@@ -121,7 +121,7 @@ Current helper declarations in `00_DI3_SchemaRegistry.gs` include table reads/wr
 
 ## 5. AST verification and private-helper baseline
 
-The AST analyzer was extended to report cross-module calls to underscore-suffixed production functions. Quality Gates #47525235710 on commit `a53f8178a81733b6ff63d17b3f87209ede8e2ae7` passed.
+The AST analyzer was extended to report cross-module calls to underscore-suffixed production functions. Quality Gates #47525235710 on commit `a53f8178a81733b6ff63d17b3f87209ede8e2ae7` passed; the subsequent schema-v3 verification Quality Gates #47525405140 and Package Build #47525405106 also passed.
 
 - **1,754** production cross-module private-helper call edges.
 - **204** distinct private helper targets.
