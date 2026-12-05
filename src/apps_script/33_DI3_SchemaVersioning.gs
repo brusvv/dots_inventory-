@@ -42,13 +42,13 @@ function di3ApplyOrderBusinessDateMigration_() {
     if (businessDates[index][0] !== "" && businessDates[index][0] != null) {
       di3FormatBusinessDate_(businessDates[index][0]);
       if (businessDates[index][0] instanceof Date &&
-          Utilities.formatDate(businessDates[index][0], di3GetConfiguredTimeZone_(), "HH:mm:ss") !== "00:00:00") {
+          Utilities.formatDate(businessDates[index][0], di3GetConfiguredTimeZone(), "HH:mm:ss") !== "00:00:00") {
         throw new Error("F-02 migration остановлена: business_date в строке " + (index + 2) + " содержит время, а поле должно быть date-only.");
       }
     }
   });
   if (!actual[29]) sheet.getRange(1, 30).setValue(targetHeader).setFontWeight("bold");
-  var timezone = di3GetConfiguredTimeZone_();
+  var timezone = di3GetConfiguredTimeZone();
   var backfilled = 0;
   var updates = businessDates.map(function (cell, index) {
     if (cell[0] !== "" && cell[0] != null) return [cell[0]];
