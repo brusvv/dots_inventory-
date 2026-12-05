@@ -340,7 +340,7 @@ function di3CreateSpreadsheetBackupInternal_(reason) {
   if (!spreadsheet || typeof spreadsheet.getId !== "function" || !spreadsheet.getId()) {
     throw new Error("Backup остановлен: не удалось определить текущую Google-таблицу.");
   }
-  var timezone = di3GetConfiguredTimeZone_();
+  var timezone = di3GetConfiguredTimeZone();
   var stamp = Utilities.formatDate(startedAt, timezone, "yyyyMMdd_HHmmss");
   var token = Utilities.getUuid().replace(/-/g, "").slice(0, 10).toUpperCase();
   var config = di3GetBackupConfig_();
@@ -740,7 +740,7 @@ function di3RestoreSpreadsheetBackup(backupFileId) {
     var current = di3GetSpreadsheet();
     if (verified.file.getId() === current.getId()) throw new Error("Нельзя восстанавливать текущую рабочую таблицу из самой себя.");
     var folder = di3GetCurrentSpreadsheetParentFolder_();
-    var timezone = di3GetConfiguredTimeZone_();
+    var timezone = di3GetConfiguredTimeZone();
     var stamp = Utilities.formatDate(new Date(), timezone, "yyyyMMdd_HHmmss");
     var name = "RESTORED_" + current.getName() + "_" + stamp;
     var restoredFile = verified.file.makeCopy(name, folder);
