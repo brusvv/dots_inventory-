@@ -1,7 +1,7 @@
 /** Dots Inventory — timezone-aware date/time presentation helpers. */
 function di3SplitEffectiveDateTime_(value, label) {
   var date = di3ToDate(value, label || "Дата события");
-  var timezone = di3GetConfiguredTimeZone_();
+  var timezone = di3GetConfiguredTimeZone();
   var dateText = Utilities.formatDate(date, timezone, "yyyy-MM-dd");
   return {
     date: Utilities.parseDate(dateText + " 12:00", timezone, "yyyy-MM-dd HH:mm"),
