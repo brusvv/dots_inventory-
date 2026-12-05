@@ -69,7 +69,7 @@ function di3FinanceIsInRange_(value, start, end) {
 }
 
 function di3FinanceGetMonthKey_(date) {
-  return Utilities.formatDate(date, di3GetConfiguredTimeZone_(), "yyyy-MM");
+  return Utilities.formatDate(date, di3GetConfiguredTimeZone(), "yyyy-MM");
 }
 
 /** Resolve stable table-column positions from the active schema; never hardcode row offsets. */
