@@ -17,6 +17,19 @@ test("resolves cross-file direct calls and callback strings", () => {
   assert.equal(report.totals.parseErrors, 0);
 });
 
+test("reports cross-module calls to underscore-private functions but excludes same-file and public calls", () => {
+  const report = analyzeSources([
+    { path: "storage.gs", content: "function readRows_() {} function publicRead() {} function localCaller() { readRows_(); }" },
+    { path: "caller.gs", content: "function caller() { readRows_(); publicRead(); }" },
+    { path: "other.gs", content: "function unrelated() {}" }
+  ]);
+  assert.equal(report.totals.crossModulePrivateCallEdges, 1);
+  assert.equal(report.crossModulePrivateCalls.length, 1);
+  assert.equal(report.crossModulePrivateCalls[0].fromFile, "caller.gs");
+  assert.equal(report.crossModulePrivateCalls[0].toFile, "storage.gs");
+  assert.equal(report.crossModulePrivateCalls[0].to, "readRows_");
+});
+
 test("detects duplicate globals but excludes nested declarations from global symbol table", () => {
   const report = analyzeSources([
     { path: "a.gs", content: 'function shared() { function localOnly() { shared(); } localOnly(); }' },
