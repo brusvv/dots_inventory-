@@ -173,7 +173,7 @@ function di3GetSupplyFullEditContext_() {
 }
 
 function di3EnableFullSupplyEditMode() {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
     if (String(sheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "") === DI3_HISTORICAL_SUPPLY_MODE_VALUE) {
       throw new Error("Сначала заверши или отмени режим «Внести старую поставку». Полное редактирование и исторический ввод взаимоисключают друг друга.");
@@ -505,7 +505,7 @@ function di3PreviewFullSupplyEdit() {
 }
 
 function di3RecalculateSupplyNumberInFullEdit() {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var context = di3GetSupplyFullEditContext_();
     var orderDate = di3ParseSupplyCalendarDate_(context.sheet.getRange("G2").getValue(), "Дата заказа в магазине");
     if (!orderDate) throw new Error("Для пересчёта номера нужна дата заказа в G2.");
@@ -586,7 +586,7 @@ function di3BuildSupplyFullEditOperationPayload_(context, plan) {
 }
 
 function di3SaveFullSupplyEdit() {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var context = di3GetSupplyFullEditContext_();
     var idempotencyKey = "SUPPLY_DOCUMENT_EDIT:" + context.supply_id + ":" + context.revision_id;
     var existingOperation = di3FindRowByColumnValue_("Operations", 1, idempotencyKey);
