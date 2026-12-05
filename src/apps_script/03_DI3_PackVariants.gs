@@ -75,7 +75,7 @@ function di3GetOrCreatePackVariant_(productId, unitsPerPack, source) {
   }
   var row = di3BuildPackVariantRow_(productId, unitsPerPack, new Date(), source || "SUPPLY");
   row[4] = false;
-  di3AppendTableRows_("PackVariants", [row]);
+  di3AppendTableRows("PackVariants", [row]);
   return {
     created: true,
     pack_variant_id: String(row[0]),
@@ -187,6 +187,6 @@ function di3GetOrCreatePackVariants_(requests, source, productsById, variantInde
     });
   });
 
-  if (rowsToAppend.length) di3AppendTableRows_("PackVariants", rowsToAppend);
+  if (rowsToAppend.length) di3AppendTableRows("PackVariants", rowsToAppend);
   return results;
 }
