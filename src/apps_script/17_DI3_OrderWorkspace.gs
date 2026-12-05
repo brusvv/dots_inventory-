@@ -87,7 +87,7 @@ function di3RefreshOrderFormValidations() {
 }
 
 function di3SetupOrderForm() {
-  di3EnsureCoreFoundationSchemas_();
+  di3EnsureCoreFoundationSchemas();
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_ORDER_FORM_SHEET);
   var created = false;
@@ -476,7 +476,7 @@ function di3RefreshOrderRegister(preservedDateTimesOverride, options) {
 }
 
 function di3SetupOrderWorkspace() {
-  di3EnsureCoreFoundationSchemas_();
+  di3EnsureCoreFoundationSchemas();
   var methods = di3SetupDeliveryMethodsSheet();
   var form = di3SetupOrderForm();
   var register = di3SetupOrderRegister();
@@ -575,7 +575,7 @@ function di3CancelSelectedOrder() { return di3TransitionSelectedOrder_(DI3_ORDER
 
 /** Dedicated, explicit workflow for recording a sale that was already dispatched and completed. */
 function di3SetupHistoricalSaleForm() {
-  di3EnsureCoreFoundationSchemas_();
+  di3EnsureCoreFoundationSchemas();
   var ss = di3GetSpreadsheet();
   var name = "Историческая продажа";
   var sheet = ss.getSheetByName(name);
