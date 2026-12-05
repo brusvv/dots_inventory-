@@ -566,3 +566,78 @@ Both embedded HtmlService RPC calls are in `32_DI3_BackupRestore.gs` and resolve
 - `di3RestoreSpreadsheetBackupFromDialog(fileId)` — perform the explicit confirmed restore into a new spreadsheet.
 
 This closes reference resolution and owner-module mapping for the callback/trigger/operation/RPC surfaces. It does **not** yet decide whether every one of the 88 menu functions should remain a public facade or whether some UI commands should be thin entrypoints delegating to application use cases. That ownership/design review remains open.
+
+
+## 18. AST-verified cross-module private-helper debt
+
+The analyzer now reports direct calls to underscore-suffixed functions across production module boundaries. Quality Gates run **#47525235710**, commit `a53f8178a81733b6ff63d17b3f87209ede8e2ae7`, passed after this analyzer enhancement.
+
+| Metric | Current result |
+|---|---:|
+| Cross-module private-helper call edges | **1,754** |
+| Distinct private helper functions called cross-module | **204** |
+| Caller modules | **47 / 67** |
+| Distinct caller → owner file pairs | **303** |
+
+This confirms the private-helper issue is not a few isolated exceptions: 47 production modules call implementation functions owned by other files. The acyclic dependency graph therefore still has substantial API-boundary debt.
+
+Top private helper targets:
+
+| Private helper | Cross-module direct calls |
+|---|---:|
+| `di3GetSpreadsheet_` | 148 |
+| `di3ReadTableValues_` | 87 |
+| `di3GetSheetOrThrow_` | 86 |
+| `di3ReadRowsByColumnValues_` | 70 |
+| `di3AppendTableRows_` | 49 |
+| `di3MoneyFromMinorUnits_` | 41 |
+| `di3ReadRowsByColumnValue_` | 41 |
+| `di3WithLock_` | 38 |
+| `di3ToMillis_` | 37 |
+| `di3MakeUuid_` | 36 |
+| `di3GetSupplyById_` | 35 |
+| `di3ToDate_` | 35 |
+| `di3NormalizeSupplyStatus_` | 32 |
+| `di3GetConfiguredTimeZone_` | 31 |
+| `di3BuildFifoFingerprint_` | 30 |
+| `di3CompactSheet_` | 28 |
+| `di3MoneyToMinorUnits_` | 27 |
+| `di3NormalizeText_` | 27 |
+| `di3GetAppMetaValue_` | 24 |
+| `di3ToCents_` | 22 |
+
+Top caller → owner file pairs:
+
+| Caller → owner | Calls |
+|---|---:|
+| IncrementalFifo → SchemaRegistry | 78 |
+| SupplyFullEdit → SupplyDomain | 53 |
+| SupplyCorrectionOperation → SchemaRegistry | 45 |
+| OrderWorkspace → RuntimeServices | 41 |
+| ProductCatalog → RuntimeServices | 37 |
+| SupplyReceiving → SupplyDomain | 33 |
+| OrderWorkflow → SchemaRegistry | 32 |
+| IncrementalFifo → SupplyCorrectionFifoIntegration | 32 |
+| WarehouseViews → RuntimeServices | 31 |
+| SupplyReceiving → RuntimeServices | 30 |
+| HistoricalSupply → SupplyDomain | 29 |
+| StockCore → SchemaRegistry | 27 |
+| SchemaRegistry → RuntimeServices | 26 |
+| IncrementalFifo → FifoReplayCore | 26 |
+| OperationExecutor → SchemaRegistry | 26 |
+| SupplyDomain → RuntimeServices | 24 |
+| SettingsRepository → RuntimeServices | 24 |
+| StockCore → MoneyMathCore | 23 |
+| IncrementalFifo → RuntimeServices | 22 |
+| SupplyReceiving → SchemaRegistry | 20 |
+
+The analyzer report stores every direct call edge, caller function, target function, source path and line. The first 30 sites are printed in the CI log; the complete `crossModulePrivateCalls` array is included in the uploaded AST JSON artifact.
+
+### Interpretation and remediation
+
+- Infrastructure is not the only issue: pure DateCore/MoneyMathCore/ProductIdentity/FifoReplayCore helpers and SupplyDomain policy functions are also called across module boundaries while marked private.
+- Do not simply remove underscores from all 204 functions. Some should become explicit stable APIs; some should move into a shared owner module; some callers should be rewritten to consume a higher-level application/domain contract.
+- Establish a warning-only baseline now. After each bounded slice, the count must decrease and no new cross-module private calls may be introduced. Once the count reaches zero, promote the check to a failing quality gate.
+- Prioritize by call count and fan-out: RuntimeServices/SchemaRegistry, MoneyMathCore/DateCore, SupplyDomain, SupplyRepository and FIFO correction overlay.
+
+M1 remains PARTIAL. The analyzer now gives an exact measurable baseline, but the 1,754 call sites still need owner-by-owner classification and migration.
