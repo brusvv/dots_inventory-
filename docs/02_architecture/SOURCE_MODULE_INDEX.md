@@ -208,3 +208,9 @@ Cross-module consumers now use `di3AppendTableRows(sheetName, rows)`. The facade
 ## SchemaRegistry AppMeta APIs — 2026-12-05
 
 Cross-module consumers now use `di3GetAppMetaValue(key)` and `di3SetAppMetaValue(key, value)`. The facades delegate to the original private helpers, preserving missing-key `null`, update-or-append behavior, timestamp updates and physical row-number return. Same-module calls to private row-read/append implementations and private test seams remain intact. All 39 cross-module calls across eight production callers were migrated. Latest verified source/test HEAD: `05a961e40d6026f8f334295b6655a3ffea0f2c62`; all three CI workflow families pass.
+
+
+
+## SchemaRegistry core-schema ensure API — 2026-12-05
+
+Cross-module consumers now use `di3EnsureCoreFoundationSchemas(allowPlannedSchemaMigrations)`. The facade delegates to the original private implementation and passes the authorization argument through unchanged: only explicit `true` permits the validated planned migration path; omitted/false remains non-migrating. Schema validation, blank-sheet initialization, additive repair, formatting and compaction remain unchanged. All 20 cross-module calls across 13 production callers were migrated. Latest verified source/test HEAD: `98749feb72dcbe7f9d0a702bbe23d448c3ec64a0`; all three CI workflow families pass.
