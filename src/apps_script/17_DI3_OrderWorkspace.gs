@@ -377,7 +377,7 @@ function di3SetupOrderRegister() {
     var newHeader = sheet.getRange(3, 1, 1, 19).getDisplayValues()[0].map(di3NormalizeHeader_);
     var legacyHeader = sheet.getRange(3, 1, 1, 13).getDisplayValues()[0].map(di3NormalizeHeader_);
     var isCurrentLayout = newHeader.join("|") === DI3_ORDER_REGISTER_HEADERS.join("|");
-    if (!isCurrentLayout && di3PreflightHasBodyValues_(sheet, 19, 1)) {
+    if (!isCurrentLayout && di3PreflightHasBodyValues(sheet, 19, 1)) {
       throw new Error("Реестр заказов: колонка S содержит данные без заголовка. Добавление времени следующего этапа остановлено без перезаписи.");
     }
     if (legacyHeader.join("|") === DI3_ORDER_REGISTER_LEGACY_HEADERS.join("|")) {
