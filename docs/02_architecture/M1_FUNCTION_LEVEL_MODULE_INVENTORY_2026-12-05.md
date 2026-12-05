@@ -38,16 +38,15 @@ The older A0 AST reports were produced against earlier source snapshots, mostly 
 
 ## 2. Proposed folder conventions
 
-Use the proposed architecture from `APPS_SCRIPT_MODULE_MAP.md` with these practical conventions:
+The top-level layer and domain taxonomy follows the current agreed target in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md). This inventory proposes finer subfolders only where the function boundaries justify them.
 
 ```text
 src/apps_script/
   core/
     config/
-    dates/
     identity/
     money/
-    crypto/
+    dates/
   domain/
     catalog/
     supplies/
@@ -58,51 +57,49 @@ src/apps_script/
     finance/
     supply-correction/
   application/
-    setup/
+    operations/
+    commands/
+    events/
+    recovery/
     catalog/
     supplies/
     stock/
     fifo/
     orders/
-    operations/
-    recovery/
-    migrations/
-    deployment/
+    returns/
   infrastructure/
-    google-sheets/
     repositories/
     schema/
-    settings/
     locking/
     backup/
-    fifo/
-    operations/
+    settings/
+    google-sheets/
   presentation/
-    menus/
     catalog/
     supplies/
     orders/
     warehouse/
-    fifo/
     finance/
-    settings/
+    fifo/
     dialogs/
-    diagnostics/
+    menus/
+    shared/
   platform/
     apps-script/
     github/
     deployment/
   entrypoints/
-    setup/
-    catalog/
-    supplies/
-    orders/
-    warehouse/
-    triggers/
-    menus/
+
+contracts/
+  schemas/
+  operations/
+  events/
 ```
 
-These are organizational folders, not runtime namespaces. Apps Script still loads a shared global symbol space; the release builder flattens files into a package. Basename uniqueness, public facade names and deterministic manifest order remain mandatory.
+The more granular candidates in the module table (for example crypto primitives, FIFO ledger/archive adapters, migration coordinators, operation journal, read models and domain-specific projections) are provisional subfolders under these approved layer roots. They are not a second competing top-level architecture. Exact granularity must be agreed per bounded slice; create only folders with real modules.
+
+These are organizational folders, not runtime namespaces. Apps Script still loads a shared global symbol space; the release builder concatenates files in explicit manifest order. Basename uniqueness, public facade names and initializer dependencies remain mandatory.
+
 
 ## 3. Production module inventory (67)
 
