@@ -30,7 +30,7 @@ function di3InstallUnifiedEditTrigger_() {
 
   if (!keeper) {
     ScriptApp.newTrigger("di3UnifiedOnEdit")
-      .forSpreadsheet(di3GetSpreadsheet_())
+      .forSpreadsheet(di3GetSpreadsheet())
       .onEdit()
       .create();
   }
