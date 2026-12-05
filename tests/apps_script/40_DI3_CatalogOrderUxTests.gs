@@ -158,7 +158,7 @@ function di3RunCatalogOrderUxUnitTests() {
   test("pack variant is validated before product fields are written", function () {
     var source = di3SaveProductForm.toString();
     var variant = source.indexOf("di3GetOrCreatePackVariant_");
-    var write = source.indexOf('di3ApplyContiguousRowUpdates_("Products"');
+    var write = source.indexOf('di3ApplyContiguousRowUpdates("Products"');
     equal(variant >= 0 && write > variant, true);
   });
 
