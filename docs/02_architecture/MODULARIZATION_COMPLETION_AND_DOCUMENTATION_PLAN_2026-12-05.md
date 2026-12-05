@@ -416,3 +416,23 @@ Source/test HEAD: `c3b6ee84d4ef31fe17c6731f2e8db62a0a08d801`.
 Current AST private-call debt: 1,498 edges / 200 helper targets / 44 caller modules / 275 file pairs. B1 SchemaRegistry: 403 edges, 22 helpers, 34 callers. B2 RuntimeServices: 232 edges, eight helpers, 30 callers.
 
 **Next bounded candidate:** `di3GetSheetOrThrow(sheetName)` (86 cross-module private calls). Review call-site semantics and test monkey-patches before adding the public facade; do not combine this with `di3WithLock_` (38 calls), whose lock/re-entrancy/flush/release behavior requires a separate contract and focused regression coverage.
+
+
+## S2c AST update — public sheet accessor (2026-12-05)
+
+**Verified source/test HEAD:** `da570798e819693beae741bc0fe5088107c28e9f`. All three workflows PASS on this exact HEAD.
+
+The public `di3GetSheetOrThrow(sheetName)` facade now belongs to RuntimeServices and delegates to the original `di3GetSheetOrThrow_` implementation. All 86 cross-module calls across 18 production callers were migrated. The missing-sheet error contract is unchanged; Core Foundation tests cover delegation, and existing StockCore/Catalog/Order/Supply Correction test monkey-patches remain on the private helper.
+
+Fresh AST totals: **1,412** cross-module private call edges, **199** helper targets, **44** caller modules and **273** file pairs. There are zero cross-module private calls to `di3ToDate_`, `di3ToMillis_`, `di3MakeUuid_`, `di3GetSpreadsheet_` and `di3GetSheetOrThrow_`. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 403 | 22 | 34 |
+| RuntimeServices | 146 | 7 | 28 |
+
+RuntimeServices' remaining private calls: `di3WithLock_` (38), `di3CompactSheet_` (28), `di3EnsureSheetCapacity_` (21), `di3SetFrozenRowsSafely_` (20), `di3PrepareNewSheet_` (16), `di3GetActorEmail_` (12), `di3DocumentProperties_` (11).
+
+**Next bounded candidate:** `di3WithLock_(callback)` (38 calls). Treat as a separate higher-risk contract: preserve synchronous nesting/re-entrancy, ScriptLock acquisition, flush-before-release, error precedence and release behavior. Do not combine with sheet-layout helpers.
