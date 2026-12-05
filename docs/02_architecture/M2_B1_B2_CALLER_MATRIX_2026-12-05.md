@@ -450,3 +450,22 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next candidates: form-request token lifecycle helpers and single-row repository reads.
+
+
+
+## S3k AST update — form-request token lifecycle APIs (2026-12-05)
+
+**Verified source/test HEAD:** `114710a67ea707060d81e0088c729acab6a1e092`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 15 cross-module calls to `di3GetFormRequestToken_`, `di3RotateFormRequestToken_` and `di3AdoptLegacyFormRequestToken_` were replaced across the two form-workspace callers. Public facades preserve DocumentProperties storage, uppercase key normalization, UUID generation, token reuse/rotation and legacy hidden-cell adoption/clearing. Core Foundation tests cover all three wrappers; the internal adoption-to-getter call remains private.
+
+Fresh AST totals: **894** calls / **178** targets / **44** caller modules / **226** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 31 | 8 | 15 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next candidates: money conversion (41 calls) and configured timezone access (31 calls).
