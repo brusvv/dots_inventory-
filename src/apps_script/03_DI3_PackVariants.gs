@@ -47,7 +47,7 @@ function di3BuildPackVariantRow_(productId, unitsPerPack, timestamp, source) {
 
 /** Return an active variant or register a new pack configuration. */
 function di3GetOrCreatePackVariant(productId, unitsPerPack, source) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     return di3GetOrCreatePackVariant_(productId, unitsPerPack, source);
   });
 }
