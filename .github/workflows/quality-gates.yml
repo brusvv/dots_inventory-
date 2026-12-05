@@ -37,6 +37,8 @@ jobs:
         run: npm install --prefix tools --ignore-scripts --no-audit --no-fund --package-lock=false
       - name: Test AST dependency analyzer
         run: node --test tools/research/analyze_apps_script_ast.test.js
+      - name: Test recursive Apps Script test source loader
+        run: node --test tools/test_support/gs_file_loader.test.js
       - name: Build Apps Script function and dependency graph
         run: node tools/research/analyze_apps_script_ast.js --source-dir src/apps_script --format summary --out "$RUNNER_TEMP/apps-script-ast-audit.json"
       - name: Test Apps Script bundle builder
