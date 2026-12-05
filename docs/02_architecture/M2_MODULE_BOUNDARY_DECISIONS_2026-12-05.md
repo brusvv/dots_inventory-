@@ -426,3 +426,13 @@ AST after migration: 1,109 private cross-module call edges / 190 targets / 44 ca
 SchemaRegistry now exposes `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` as the public cross-module single-key read API. The facade delegates to the unchanged private implementation, retaining exact string matching, schema/index validation, empty-value behavior, TextFinder/fallback behavior, row-number metadata and contiguous range reads. Same-module multi-key delegation and private test seams remain intact. All 41 calls across 10 production callers and three runtime probes were migrated.
 
 AST after migration: 1,068 private cross-module call edges / 189 targets / 44 callers / 243 pairs. SchemaRegistry has 205 calls / 19 helpers / 32 callers; RuntimeServices remains at zero. Append, metadata and schema-bootstrap helpers remain separate next contracts.
+
+
+
+## S3d boundary decision — SchemaRegistry append operations (2026-12-05)
+
+**Verified source/test HEAD:** `0b9d1acd743088b0ae9c775ad5988271fcbe1fb6`. All three CI workflow families PASS.
+
+SchemaRegistry owns schema-validated table appends. Cross-module consumers now use `di3AppendTableRows(sheetName, rows)`, which delegates to the unchanged private implementation. It retains empty-input behavior, schema-width validation, capacity preparation, Products public-code text formatting, batched writes and the return count. Private-helper monkey-patches and fault-injection probes remain effective. All 49 calls across 16 production callers were migrated.
+
+AST after migration: 1,019 private cross-module call edges / 188 targets / 44 callers / 241 pairs. SchemaRegistry has 156 calls / 18 helpers / 30 callers; RuntimeServices remains at zero. Metadata access and schema bootstrap are the next distinct contracts.
