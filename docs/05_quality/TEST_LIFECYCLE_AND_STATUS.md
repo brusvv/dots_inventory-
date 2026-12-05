@@ -58,7 +58,7 @@ The current `feature/apps-script-modular-architecture` tree has **67 production 
 
 The 19 QA modules are: 12 test families carried from the dev baseline, six Supply Correction modules, and `42_DI3_TriggerLifecycleTests.gs` added on the modular branch. Their exact module-to-runner associations are in [M1 function-level module inventory](../02_architecture/M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md).
 
-The three full-tree runners now use a shared recursive loader; focused runners retain explicit file lists. Quality Gates #47523132864 verifies the new loader with 3/3 fixture tests and passes the full configured regression sequence. Ten explicit-path runners must be updated as their referenced modules move into nested folders.
+The three full-tree runners now use a shared recursive loader; focused runners retain explicit file lists. Quality Gates #47525405140 verifies the recursive loader and AST schema-v3 private-helper report; the loader fixture tests pass 3/3 and the full configured regression sequence passes. Ten explicit-path runners must be updated as their referenced modules move into nested folders.
 
 ## Dev-baseline test suites
 
