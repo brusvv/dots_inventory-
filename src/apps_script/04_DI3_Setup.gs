@@ -59,7 +59,7 @@ function di3RunCoreSchemaMigrations_(allowPlannedSchemaMigrations) {
  * Safe to rerun: existing documents and system rows are not cleared.
  */
 function setupDotsInventoryV3() {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     // Preflight must be the first workbook operation: on BLOCKED it leaves the
     // spreadsheet, time zone, properties and triggers untouched.
     var dryRun = di3DryRunInstallation();
