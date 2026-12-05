@@ -170,7 +170,7 @@ function di3SupplyStatusHistoryEventMatches_(row, supplyId, oldStatus, newStatus
 }
 
 function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment) {
-  var matches = di3ReadRowsByColumnValue_("DocumentStatusHistory", 2, supplyId);
+  var matches = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId);
   var exists = matches.some(function (match) {
     return di3SupplyStatusHistoryEventMatches_(
       match.values, supplyId, oldStatus, newStatus, effectiveAt, operationId
@@ -703,7 +703,7 @@ function di3CancelSupplyByNumber_(supplyNumber, reason) {
 
     var previousStatus = String(supply.status || "");
     var receiptOperation = di3GetSupplyReceiptOperation_(supply.supply_id);
-    var receiptMovements = di3ReadRowsByColumnValue_("StockLedger", 5, supply.supply_id);
+    var receiptMovements = di3ReadRowsByColumnValue("StockLedger", 5, supply.supply_id);
     var eligibility = di3ValidateSupplyCancellation_(supply, receiptOperation, receiptMovements.length);
     var cancelledAt = eligibility.already_cancelled && supply.updated_at instanceof Date
       ? new Date(supply.updated_at.getTime()) : new Date();
