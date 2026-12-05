@@ -6,7 +6,7 @@ function di3SetupFifoHistorySheet() {
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_FIFO_HISTORY_SHEET);
   var created = false;
-  if (!sheet) { sheet = ss.insertSheet(DI3_FIFO_HISTORY_SHEET); di3PrepareNewSheet_(sheet, 6, 7); created = true; }
+  if (!sheet) { sheet = ss.insertSheet(DI3_FIFO_HISTORY_SHEET); di3PrepareNewSheet(sheet, 6, 7); created = true; }
   if (created || sheet.getLastRow() === 0) {
     sheet.getRange("A1:G1").merge().setValue("ИСТОРИЯ СЕБЕСТОИМОСТИ FIFO");
     sheet.getRange("A2:G2").merge().setValue("Динамика остатка, средней себестоимости и оценочной стоимости по выбранному товару. Средняя цена при частичном покрытии относится только к оценённой части.");
@@ -26,7 +26,7 @@ function di3SetupFifoHistorySheet() {
     sheet.getRange("C3").setFontWeight("bold");
     sheet.getRange("A5:G5").setBackground("#1F6B62").setFontColor("#FFFFFF").setFontWeight("bold");
     sheet.getRange("A6:G6").setBackground("#253B59").setFontColor("#FFFFFF").setFontWeight("bold");
-    di3SetFrozenRowsSafely_(sheet, 6);
+    di3SetFrozenRowsSafely(sheet, 6);
     [150, 125, 125, 140, 175, 185, 125].forEach(function (w, i) { sheet.setColumnWidth(i + 1, w); });
     sheet.setRowHeight(1, 38);
     sheet.setRowHeight(2, 36);
@@ -34,7 +34,7 @@ function di3SetupFifoHistorySheet() {
     var title = String(sheet.getRange("A1").getDisplayValue() || "");
     if (title !== "ИСТОРИЯ СЕБЕСТОИМОСТИ FIFO") throw new Error("Лист «История FIFO» уже существует с другой структурой.");
   }
-  di3CompactSheet_(sheet, 6, 7);
+  di3CompactSheet(sheet, 6, 7);
   sheet.setHiddenGridlines(true);
   di3RefreshFifoHistoryProductOptions();
   // Re-apply dark text to existing history rows when upgrading an already-created sheet.
@@ -80,7 +80,7 @@ function di3RefreshFifoHistorySheet() {
   });
   if (rows.length) {
     var chartRow = 9 + rows.length;
-    di3EnsureSheetCapacity_(sheet, chartRow + 18, 7);
+    di3EnsureSheetCapacity(sheet, chartRow + 18, 7);
     sheet.getRange(7, 1, rows.length, 7).setValues(rows);
     sheet.getRange(7, 1, rows.length, 1).setNumberFormat("dd.mm.yyyy");
     sheet.getRange(7, 2, rows.length, 3).setNumberFormat("#,##0");
@@ -99,9 +99,9 @@ function di3RefreshFifoHistorySheet() {
       .setOption("height", 360)
       .build();
     sheet.insertChart(chart);
-    di3CompactSheet_(sheet, chartRow + 18, 7);
+    di3CompactSheet(sheet, chartRow + 18, 7);
   } else {
-    di3CompactSheet_(sheet, 6, 7);
+    di3CompactSheet(sheet, 6, 7);
   }
   return { refreshed: true, rows: rows.length, product_id: matches[0].product_id, days: days };
 }
