@@ -676,3 +676,17 @@ All 72 cross-module private calls to these two helpers have been replaced. The c
 No production files were moved and the source manifest/order were not changed. Quality Gates, Package Build and Release Pipeline all passed on the exact source HEAD. This closes S1a at source/CI level; Apps Script runtime acceptance remains separate.
 
 **S1b result:** DateCore now resides at `src/apps_script/core/dates/00_DI3_DateCore.gs`. The manifest path remains at order position 2; all seven explicit-path runners were updated. The source blob SHA is unchanged. The production bundle differs only in the two source-provenance marker lines that record the new path; after removing those path marker lines, the complete bundle content is byte-identical to the pre-move bundle. Quality Gates, Package Build and Release Pipeline pass on the move commit. No further physical move is authorized by this checkpoint.
+
+
+
+## RuntimeServices sheet-layout API migration checkpoint — 2026-12-05
+
+**Verified source/test HEAD:** `36292d674addfd858ba9c0e8f6dedcf1023c477d`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+The four sheet-layout helpers now have public RuntimeServices facades: `di3CompactSheet(sheet, minimumRows, minimumColumns)`, `di3EnsureSheetCapacity(sheet, requiredRows, requiredColumns)`, `di3SetFrozenRowsSafely(sheet, requestedRows)` and `di3PrepareNewSheet(sheet, minimumRows, minimumColumns)`. All 85 cross-module calls across 12 production callers were migrated. Private implementations remain unchanged; their internal calls remain private, and Grid Safety runtime probes continue to exercise the low-level implementations directly. Core Foundation tests verify facade delegation and argument/result preservation.
+
+Fresh AST totals: **1,289** cross-module private call edges, **194** helper targets, **44** caller modules and **257** file pairs. This is a cumulative reduction of **465** edges from the original 1,754 baseline. Duplicate global names, parse errors, unresolved callback references and production SCCs remain zero; all 67 production modules are still present.
+
+RuntimeServices now owns only **23** cross-module private calls to two remaining helpers: `di3GetActorEmail_` (12) and `di3DocumentProperties_` (11), across 12 caller modules. SchemaRegistry remains at 403 edges / 22 helpers / 34 callers. The four migrated sheet-layout helpers have zero cross-module private calls.
+
+The next bounded RuntimeServices candidates are actor identity and DocumentProperties. Treat them as separate contracts; do not combine them into a single generic adapter migration.
