@@ -19,7 +19,7 @@ function di3RecordApplicationVersion_() {
 
 function di3EnsureSpreadsheetTimeZone_() {
   var ss = di3GetSpreadsheet();
-  var required = di3GetConfiguredTimeZone_();
+  var required = di3GetConfiguredTimeZone();
   var current = typeof ss.getSpreadsheetTimeZone === "function" ? ss.getSpreadsheetTimeZone() : "";
   if (current !== required) {
     if (typeof ss.setSpreadsheetTimeZone !== "function") throw new Error("Не удалось настроить часовой пояс таблицы. Требуется " + required + ".");
