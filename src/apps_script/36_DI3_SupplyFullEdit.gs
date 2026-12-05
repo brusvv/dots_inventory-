@@ -211,7 +211,7 @@ function di3EnableFullSupplyEditMode() {
     }
     sheet.getRange(DI3_SUPPLY_FORM.fullEditMode).setValue(DI3_SUPPLY_FULL_EDIT_MODE_VALUE);
     sheet.getRange(DI3_SUPPLY_FORM.fullEditBaselineHash).setValue(snapshot.fingerprint);
-    sheet.getRange(DI3_SUPPLY_FORM.fullEditRevisionId).setValue(di3MakeUuid_());
+    sheet.getRange(DI3_SUPPLY_FORM.fullEditRevisionId).setValue(di3MakeUuid());
     sheet.getRange(DI3_SUPPLY_FORM.fullEditRecalculateNumber).setValue(false);
     sheet.getRange("L9").setValue("Причина корректировки");
     sheet.getRange("M9").clearContent().setNote("Обязательно укажи причину изменения поставки. Она попадёт в неизменяемый payload операции.");
@@ -825,7 +825,7 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
       });
     }).map(function (transition) {
       return [
-        di3MakeUuid_(), "SUPPLY", String(payload.supply_id), transition[0], transition[1],
+        di3MakeUuid(), "SUPPLY", String(payload.supply_id), transition[0], transition[1],
         new Date(payload.edited_at), String(payload.edited_by || ""), operationId,
         "Полная корректировка поставки: " + String(payload.reason || "")
       ];
