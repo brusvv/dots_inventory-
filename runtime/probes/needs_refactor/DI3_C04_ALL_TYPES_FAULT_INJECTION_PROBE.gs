@@ -333,7 +333,7 @@ function di3TmpC04VerifyBusinessProjection_(operationType, operationId, payload,
   if (!isStock) {
     var order = di3GetOrderById_(payload.order_id);
     var items = di3GetOrderItems_(payload.order_id);
-    var history = di3ReadRowsByColumnValue_("DocumentStatusHistory", 2, payload.order_id).filter(function (match) {
+    var history = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, payload.order_id).filter(function (match) {
       return String(match.values[1]) === "ORDER" && String(match.values[4]) === String(DI3_ORDER_STATUS.NEW);
     });
     report.order_exists = !!order;
@@ -350,12 +350,12 @@ function di3TmpC04VerifyBusinessProjection_(operationType, operationId, payload,
   var movementIds = [];
   if (operationType === "MANUAL_STOCK_MOVEMENT") movementIds = [String(operationRecord.values[4])];
   else movementIds = (payload.lines || []).map(function (line) { return String(line.movement_id); });
-  var ledger = di3ReadRowsByColumnValue_("StockLedger", 1, operationId);
+  var ledger = di3ReadRowsByColumnValue("StockLedger", 1, operationId);
   var details = [];
   var lots = [];
   movementIds.forEach(function (movementId) {
-    details = details.concat(di3ReadRowsByColumnValue_("StockMovementDetails", 0, movementId));
-    lots = lots.concat(di3ReadRowsByColumnValue_("StockLots", 2, movementId));
+    details = details.concat(di3ReadRowsByColumnValue("StockMovementDetails", 0, movementId));
+    lots = lots.concat(di3ReadRowsByColumnValue("StockLots", 2, movementId));
   });
   var expectedMovements = movementIds.length;
   var expectedLots = 0;
@@ -374,7 +374,7 @@ function di3TmpC04VerifyBusinessProjection_(operationType, operationId, payload,
     var supply = di3GetSupplyById_(payload.supply_id);
     report.supply_status = supply ? String(supply.status || "") : "MISSING";
     report.received_at_present = !!(supply && supply.received_at);
-    var supplyHistory = di3ReadRowsByColumnValue_("DocumentStatusHistory", 2, payload.supply_id).filter(function (match) {
+    var supplyHistory = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, payload.supply_id).filter(function (match) {
       return String(match.values[1]) === "SUPPLY" && String(match.values[4]) === String(DI3_SUPPLY_STATUS.RECEIVED);
     });
     report.received_status_history_exists = supplyHistory.length > 0;
@@ -400,7 +400,7 @@ function di3TmpC04VerifyBusinessProjection_(operationType, operationId, payload,
     var orderRecord = di3GetOrderById_(payload.order_id);
     var expectedStatus = operationType === "ORDER_DISPATCH" ? DI3_ORDER_STATUS.IN_TRANSIT : DI3_ORDER_STATUS.RETURNED;
     report.order_status = orderRecord ? String(orderRecord.status || "") : "MISSING";
-    var orderHistory = di3ReadRowsByColumnValue_("DocumentStatusHistory", 2, payload.order_id).filter(function (match) {
+    var orderHistory = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, payload.order_id).filter(function (match) {
       return String(match.values[1]) === "ORDER" && String(match.values[4]) === String(expectedStatus);
     });
     report.order_status_history_exists = orderHistory.length > 0;
