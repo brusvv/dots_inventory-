@@ -205,11 +205,11 @@ function di3SetSettingValueUnlocked_(key, value) {
 }
 
 function di3SetSettingValue_(key, value) {
-  return di3WithLock_(function () { return di3SetSettingValueUnlocked_(key, value); });
+  return di3WithLock(function () { return di3SetSettingValueUnlocked_(key, value); });
 }
 
 function di3SetTargetGrossMargin_(value) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var result = di3SetSettingValue_("target_gross_margin", value);
     var margin = Number(result.value);
     var ss = di3GetSpreadsheet();
@@ -236,7 +236,7 @@ function di3GetDocumentMonthCodes_() {
 }
 
 function di3SetDocumentMonthCodes_(codes) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var result = di3SetSettingValue_("document_month_codes", codes);
     if (di3GetSpreadsheet().getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET)) di3RefreshSettingsWorkspace();
     return { updated: true, codes: JSON.parse(result.value) };
