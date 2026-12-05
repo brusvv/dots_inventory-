@@ -798,3 +798,15 @@ Added `di3FindRowByFirstColumn(sheetName, key)` as the public facade over `di3Fi
 Fresh AST totals: **945** cross-module private call edges, **184** helper targets, **44** caller modules and **231** file pairs. Cumulative reduction from the original 1,754 baseline: **809** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **82** cross-module private calls / **14** helper targets / **20** caller modules. RuntimeServices remains closed at zero. Next candidates include contiguous row updates (13 calls), preflight body detection (13), header normalization (10) and form-request token helpers (9).
+
+
+
+## SchemaRegistry S3h — public contiguous row-update API (2026-12-05)
+
+**Verified source/test HEAD:** `8131f50390085062d36003e8c8b215455f6a3186`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3ApplyContiguousRowUpdates(sheetName, updates)` as the public facade over `di3ApplyContiguousRowUpdates_`. All 13 cross-module calls across eight production callers now use the public API. The private implementation retains empty-input return (0), schema-width validation, ascending row sort, contiguous grouping, one setValues call per group, Products public-code text formatting and sorted update-count return. Same-module implementation details remain private. Core Foundation delegation tests and Catalog/Supply Full Edit static checks now target the public facade.
+
+Fresh AST totals: **932** cross-module private call edges, **183** helper targets, **44** caller modules and **228** file pairs. Cumulative reduction from the original 1,754 baseline: **822** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **69** cross-module private calls / **13** helper targets / **17** caller modules. RuntimeServices remains closed at zero. Next candidates include preflight body detection (13), header normalization (10), form-request token helpers (9) and single-column read helpers (8 each).
