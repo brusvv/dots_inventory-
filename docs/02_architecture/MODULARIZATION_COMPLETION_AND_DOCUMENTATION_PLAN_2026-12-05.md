@@ -584,3 +584,29 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 **Next bounded candidate:** `di3ReadRowsByColumnValue_` (41 cross-module calls). Preserve exact-match semantics, validation, row-number metadata and fallback behavior. Keep the single-key read facade separate from append/update contracts.
+
+
+
+## S3c AST update — public single-key row-read service (2026-12-05)
+
+**Verified source/test HEAD:** `96ff626689a7d2e5613299a9067a98b19f43bbe7`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` public SchemaRegistry facade.
+- [x] Replace all 41 cross-module calls across 10 production callers.
+- [x] Preserve schema/index validation, empty-value behavior, exact string equality, TextFinder configuration, fallback reads, row-number validation and contiguous range reads in the private implementation.
+- [x] Keep same-module delegation from multi-key reads private and preserve private-helper monkey-patches in focused tests.
+- [x] Migrate C08, C04 and Supply Cancel runtime probes to the public API.
+- [x] Update the Supply Correction static source assertion and add Core Foundation facade delegation coverage.
+- [x] Verify AST has zero cross-module private calls to `di3ReadRowsByColumnValue_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **1,068** cross-module private call edges, **189** helper targets, **44** caller modules and **243** file pairs. Cumulative reduction from baseline: **686** calls (1,754 → 1,068). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 205 | 19 | 32 |
+| RuntimeServices | 0 | 0 | 0 |
+
+**Next bounded candidates:** `di3AppendTableRows_` (49 calls), `di3GetAppMetaValue_` (24 calls) and `di3EnsureCoreFoundationSchemas_` (20 calls). Keep mutation, metadata and schema-bootstrap contracts separate.
