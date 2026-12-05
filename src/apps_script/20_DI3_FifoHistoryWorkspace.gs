@@ -2,7 +2,7 @@
 var DI3_FIFO_HISTORY_SHEET = "История FIFO";
 
 function di3SetupFifoHistorySheet() {
-  di3EnsureCoreFoundationSchemas_();
+  di3EnsureCoreFoundationSchemas();
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_FIFO_HISTORY_SHEET);
   var created = false;
