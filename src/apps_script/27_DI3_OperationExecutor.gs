@@ -271,7 +271,7 @@ function di3GetMovementFinancialResultWithinOperation_(movementId) {
 
 /** Execute one already-registered operation using only its persisted payload. */
 function di3GetOperationAttemptRows_(operationId) {
-  if (!operationId || !di3GetSpreadsheet_().getSheetByName("OperationAttempts")) return [];
+  if (!operationId || !di3GetSpreadsheet().getSheetByName("OperationAttempts")) return [];
   return di3ReadRowsByColumnValue_("OperationAttempts", 1, String(operationId));
 }
 
@@ -391,7 +391,7 @@ function di3GetOperationAttemptStats_() {
   var stats = Object.create(null);
   var incomplete = [];
   var manualReviews = [];
-  if (!di3GetSpreadsheet_().getSheetByName("OperationAttempts")) {
+  if (!di3GetSpreadsheet().getSheetByName("OperationAttempts")) {
     return { by_operation_id: stats, incomplete: incomplete, manual_reviews: manualReviews };
   }
   di3ReadTableValues_("OperationAttempts").forEach(function (row, index) {
@@ -975,6 +975,6 @@ function di3ShowOperationRecoveryReport() {
     " · Незавершённых попыток: " + report.counts.incomplete_attempts +
     " · Ручных снятий карантина: " + report.counts.manual_reviews +
     ". Подробности — в журнале выполнения.";
-  try { di3GetSpreadsheet_().toast(message, "Состояние операций", 10); } catch (ignoreToast) {}
+  try { di3GetSpreadsheet().toast(message, "Состояние операций", 10); } catch (ignoreToast) {}
   return report;
 }
