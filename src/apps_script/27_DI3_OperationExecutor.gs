@@ -605,7 +605,7 @@ function di3ExecutePreparedOperation_(operationRecord) {
   // The executor is a public mutation boundary: acquire ScriptLock even when a
   // caller forgot to do so, then discard any stale caller snapshot and resolve
   // the unique durable operation and idempotency identities under the lock.
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var operationMatches = di3ReadRowsByColumnValues_("Operations", 0, [requestedOperationId]);
     if (!operationMatches || operationMatches.length !== 1) {
       throw new Error("Исполнение заблокировано: для operation_id " + requestedOperationId +
@@ -748,7 +748,7 @@ function di3MarkOperationErrorDisposition_(error, disposition) {
 }
 
 function di3RecoverPreparedOperations_(operationTypes) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     return di3RecoverPreparedOperationsLocked_(operationTypes);
   });
 }
@@ -817,7 +817,7 @@ function di3RecoverPreparedOperationsLocked_(operationTypes) {
 
 /** Manually release a quarantined operation only after explicit reconciliation by the owner. */
 function di3RequeueQuarantinedOperation(operationId, confirmation, reason) {
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     var id = String(operationId || "").trim();
     var why = di3NormalizeText_(reason);
     if (!id) throw new Error("Укажи operation_id операции.");
