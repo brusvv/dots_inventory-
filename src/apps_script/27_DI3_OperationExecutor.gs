@@ -97,7 +97,7 @@ function di3ReadVerifiedOperationPayload_(operationRecord) {
   if (!operationId || !operationType || !expectedHash) {
     di3QuarantineOperation_(operationRecord, "В Operations отсутствует operation_id, operation_type или payload_hash.");
   }
-  var payloadRecords = di3ReadRowsByColumnValues_("OperationPayloads", 0, [operationId]);
+  var payloadRecords = di3ReadRowsByColumnValues("OperationPayloads", 0, [operationId]);
   if (!payloadRecords || payloadRecords.length !== 1) {
     di3QuarantineOperation_(operationRecord, "Не удалось однозначно найти immutable payload операции " + operationId + " (найдено строк: " + (payloadRecords ? payloadRecords.length : 0) + ").");
   }
@@ -156,7 +156,7 @@ function di3RegisterPreparedOperation_(spec) {
   }
   var hashSource = spec.hash_payload || spec.payload;
   var requestedHash = di3BuildOperationPayloadHash_(operationType, hashSource);
-  var existingRows = di3ReadRowsByColumnValues_("Operations", 1, [idempotencyKey]);
+  var existingRows = di3ReadRowsByColumnValues("Operations", 1, [idempotencyKey]);
   if (existingRows && existingRows.length > 1) {
     throw new Error("Ключ идемпотентности встречается в нескольких строках Operations; регистрация и повторное исполнение заблокированы: " + idempotencyKey);
   }
@@ -187,7 +187,7 @@ function di3RegisterPreparedOperation_(spec) {
   // payload would be an unrecoverable stock/document operation. Verify the
   // immutable payload before publishing the PREPARED operation row.
   di3AppendTableRows_("OperationPayloads", [[operationId, payloadJson, startedAt]]);
-  var persistedPayloads = di3ReadRowsByColumnValues_("OperationPayloads", 0, [operationId]);
+  var persistedPayloads = di3ReadRowsByColumnValues("OperationPayloads", 0, [operationId]);
   if (!persistedPayloads || persistedPayloads.length !== 1) {
     throw new Error("Не удалось однозначно подтвердить запись immutable payload операции " + operationId + ".");
   }
@@ -209,7 +209,7 @@ function di3RegisterPreparedOperation_(spec) {
     "PREPARED", requestedHash, startedAt, "", "", actor
   ];
   di3AppendTableRows_("Operations", [operationValues]);
-  var createdRows = di3ReadRowsByColumnValues_("Operations", 0, [operationId]);
+  var createdRows = di3ReadRowsByColumnValues("Operations", 0, [operationId]);
   if (!createdRows || createdRows.length !== 1) {
     throw new Error("Не удалось однозначно подтвердить создание записи Operations для " + operationId + ".");
   }
@@ -361,7 +361,7 @@ function di3StartOperationAttempt_(operationRecord) {
     currentStatus, executionMode, startedAt, "", "STARTED", "", "", actor];
   // Audit row must be durable before the domain handler can write business data.
   di3AppendTableRows_("OperationAttempts", [values]);
-  var createdRows = di3ReadRowsByColumnValues_("OperationAttempts", 0, [attemptId]);
+  var createdRows = di3ReadRowsByColumnValues("OperationAttempts", 0, [attemptId]);
   if (!createdRows || createdRows.length !== 1) {
     throw new Error("Не удалось однозначно подтвердить запись попытки OperationAttempts.");
   }
@@ -606,7 +606,7 @@ function di3ExecutePreparedOperation_(operationRecord) {
   // caller forgot to do so, then discard any stale caller snapshot and resolve
   // the unique durable operation and idempotency identities under the lock.
   return di3WithLock(function () {
-    var operationMatches = di3ReadRowsByColumnValues_("Operations", 0, [requestedOperationId]);
+    var operationMatches = di3ReadRowsByColumnValues("Operations", 0, [requestedOperationId]);
     if (!operationMatches || operationMatches.length !== 1) {
       throw new Error("Исполнение заблокировано: для operation_id " + requestedOperationId +
         " найдено строк Operations: " + (operationMatches ? operationMatches.length : 0) + ". Требуется ровно одна запись.");
@@ -615,7 +615,7 @@ function di3ExecutePreparedOperation_(operationRecord) {
     var latestValues = latestRecord.values || latestRecord;
     var idempotencyKey = String(latestValues[1] || "");
     if (!idempotencyKey) throw new Error("Исполнение заблокировано: у операции отсутствует idempotency_key.");
-    var idempotencyMatches = di3ReadRowsByColumnValues_("Operations", 1, [idempotencyKey]);
+    var idempotencyMatches = di3ReadRowsByColumnValues("Operations", 1, [idempotencyKey]);
     if (!idempotencyMatches || idempotencyMatches.length !== 1 ||
         String((idempotencyMatches[0].values || idempotencyMatches[0])[0] || "") !== requestedOperationId) {
       throw new Error("Исполнение заблокировано: idempotency_key операции " + requestedOperationId +
@@ -826,7 +826,7 @@ function di3RequeueQuarantinedOperation(operationId, confirmation, reason) {
     }
     if (!why || why.length < 20) throw new Error("Укажи подробную причину сверки (не менее 20 символов).");
 
-    var operationMatches = di3ReadRowsByColumnValues_("Operations", 0, [id]);
+    var operationMatches = di3ReadRowsByColumnValues("Operations", 0, [id]);
     if (!operationMatches || operationMatches.length !== 1) {
       throw new Error("Нельзя снять карантин: для operation_id " + id + " найдено строк Operations: " + (operationMatches ? operationMatches.length : 0) + ". Требуется ровно одна запись.");
     }
@@ -855,7 +855,7 @@ function di3RequeueQuarantinedOperation(operationId, confirmation, reason) {
     var actor = "";
     try { actor = di3SettingsActor_(); } catch (ignoreActor) {}
     var reviewId = di3MakeUuid();
-    var existingReviewIds = di3ReadRowsByColumnValues_("OperationAttempts", 0, [reviewId]);
+    var existingReviewIds = di3ReadRowsByColumnValues("OperationAttempts", 0, [reviewId]);
     if (existingReviewIds && existingReviewIds.length) {
       throw new Error("Нельзя снять карантин: сгенерированный review_id уже существует в OperationAttempts.");
     }
@@ -865,7 +865,7 @@ function di3RequeueQuarantinedOperation(operationId, confirmation, reason) {
     var reviewValues = [reviewId, id, 0, String(record.values[2] || ""),
       "QUARANTINED", "MANUAL_REOPEN", now, now, "REQUEUE_REQUESTED", "MANUAL_REVIEW", auditMessage, actor];
     di3AppendTableRows_("OperationAttempts", [reviewValues]);
-    var persistedReviews = di3ReadRowsByColumnValues_("OperationAttempts", 0, [reviewId]);
+    var persistedReviews = di3ReadRowsByColumnValues("OperationAttempts", 0, [reviewId]);
     if (!persistedReviews || persistedReviews.length !== 1) {
       throw new Error("Не удалось однозначно подтвердить запись ручной сверки OperationAttempts для " + id + ". Статус операции не изменён.");
     }
