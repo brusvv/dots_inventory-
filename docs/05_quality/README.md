@@ -5,7 +5,7 @@ This section indexes test strategy, executable test entry points, acceptance pla
 ## Current modular-branch test inventory
 
 - [Test lifecycle and status](TEST_LIFECYCLE_AND_STATUS.md) — lifecycle labels, execution-result vocabulary and runtime-probe classification.
-- [Dev test coverage carried into the modular branch](../06_history/audits/DEV_TEST_COVERAGE_RECONCILIATION_2026-12-05.md) — records the 12 baseline test families retained from `dev`, six additional Supply Correction test modules, the 18-module QA inventory, CI runner contract and integration rules.
+- [Dev test coverage carried into the modular branch](../06_history/audits/DEV_TEST_COVERAGE_RECONCILIATION_2026-12-05.md) — records the 12 baseline test families retained from `dev`, six additional Supply Correction test modules, the 19-module QA inventory (including Trigger Lifecycle), CI runner contract and integration rules.
 - QA Apps Script modules live in `tests/apps_script/`, separate from production source in `src/apps_script/`.
 - Runtime probes live in `runtime/probes/` and are not ordinary regression tests; consult [Runtime probes](../04_platform/runtime/RUNTIME_PROBES.md) before using them.
 
