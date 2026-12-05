@@ -334,7 +334,7 @@ function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operatio
         new Date(metadata.effective_at), createdAt, detailsJson
       ]);
     });
-    if (rowsToAppend.length) di3AppendTableRows_("SupplyCorrectionEvents", rowsToAppend);
+    if (rowsToAppend.length) di3AppendTableRows("SupplyCorrectionEvents", rowsToAppend);
 
     // Confirm every requested event after append. If a batch write was partial,
     // this throws before the operation advances; retry will preserve existing
