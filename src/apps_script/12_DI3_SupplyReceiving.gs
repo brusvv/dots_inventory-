@@ -866,7 +866,7 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
   if (!sheet) return { refreshed: false, reason: "SHEET_MISSING" };
   var dateTimesById = preservedDateTimesById && typeof preservedDateTimesById === "object"
     ? preservedDateTimesById : di3GetSupplyRegisterEffectiveDates_(sheet);
-  var supplies = di3ReadTableValues_("V3_Supplies");
+  var supplies = di3ReadTableValues("V3_Supplies");
   var headers = DI3_TABLE_SCHEMAS.V3_Supplies;
   var orderDateIndex = headers.indexOf("supplier_order_date");
   var expectedDateIndex = headers.indexOf("expected_received_date");
