@@ -149,6 +149,11 @@ function di3DocumentProperties_() {
   return properties;
 }
 
+/** Public cross-module facade for the synchronous ScriptLock lifecycle. */
+function di3WithLock(callback) {
+  return di3WithLock_(callback);
+}
+
 function di3WithLock_(callback) {
   if (typeof callback !== "function") throw new Error("di3WithLock_: не передана функция операции.");
 
