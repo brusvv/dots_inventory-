@@ -35,7 +35,7 @@ function di3EnsureStockCoreSchemas_() {
 
 function di3GetProductPublicCodeMap_() {
   var map = {};
-  var spreadsheet = di3GetSpreadsheet_();
+  var spreadsheet = di3GetSpreadsheet();
   if (!spreadsheet || !spreadsheet.getSheetByName("ProductPublicCodes")) return map;
   di3ReadTableValues_("ProductPublicCodes").forEach(function (row) {
     if (row[0] && row[1]) map[String(row[0])] = String(row[1]);
@@ -45,7 +45,7 @@ function di3GetProductPublicCodeMap_() {
 
 function di3EnsureProductPublicCodes_() {
   return di3WithLock_(function () {
-    if (!di3GetSpreadsheet_().getSheetByName("ProductPublicCodes") || !di3GetSpreadsheet_().getSheetByName("Products")) return { added: 0 };
+    if (!di3GetSpreadsheet().getSheetByName("ProductPublicCodes") || !di3GetSpreadsheet().getSheetByName("Products")) return { added: 0 };
   var products = di3ReadTableValues_("Products");
   var codes = di3ReadTableValues_("ProductPublicCodes");
   var byProduct = {};
@@ -753,8 +753,8 @@ function di3AssertNoOtherPendingStockOperations_(currentIdempotencyKey) {
 
 /** Prevent any late stock movement from silently changing the original FIFO cost of an already-returned order. */
 function di3AssertNoBackdatedMovementBeforeReturnedOrder_(productId, effectiveAt, operationLabel) {
-  var orderSheet = di3GetSpreadsheet_().getSheetByName("V3_Orders");
-  var itemSheet = di3GetSpreadsheet_().getSheetByName("V3_OrderItems");
+  var orderSheet = di3GetSpreadsheet().getSheetByName("V3_Orders");
+  var itemSheet = di3GetSpreadsheet().getSheetByName("V3_OrderItems");
   if (!orderSheet || !itemSheet || orderSheet.getLastRow() < 2 || itemSheet.getLastRow() < 2) return true;
   var movementDate = di3ToDate(effectiveAt, "Дата операции").getTime();
   var returnedOrders = Object.create(null);
