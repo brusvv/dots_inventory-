@@ -35,7 +35,7 @@ function di3UpgradeStockLotsMoneySchema_(forceBackfill) {
   if (!sheet || sheet.getLastRow() === 0) return { upgraded: false, reason: "SHEET_NOT_CREATED_OR_EMPTY" };
   var header = sheet.getMaxColumns() >= 15 ? di3NormalizeHeader_(sheet.getRange(1, 15).getDisplayValue()) : "";
   if (header && header !== "total_cost_minor") throw new Error("StockLots: колонка O занята заголовком «" + header + "». Миграция остановлена.");
-  if (!header && di3PreflightHasBodyValues_(sheet, 15, 1)) throw new Error("StockLots: колонка O содержит данные при пустом заголовке. Миграция остановлена без перезаписи.");
+  if (!header && di3PreflightHasBodyValues(sheet, 15, 1)) throw new Error("StockLots: колонка O содержит данные при пустом заголовке. Миграция остановлена без перезаписи.");
   if (sheet.getMaxColumns() < 15) sheet.insertColumnsAfter(sheet.getMaxColumns(), 15 - sheet.getMaxColumns());
   if (!header) sheet.getRange(1, 15).setValue("total_cost_minor");
   // A complete money schema is checked by the explicit migration and readiness marker.
@@ -74,7 +74,7 @@ function di3UpgradeStockAllocationsMoneySchema_() {
   if (!sheet || sheet.getLastRow() === 0) return { upgraded: false, reason: "SHEET_NOT_CREATED_OR_EMPTY" };
   var header = sheet.getMaxColumns() >= 14 ? di3NormalizeHeader_(sheet.getRange(1, 14).getDisplayValue()) : "";
   if (header && header !== "allocated_cost_minor") throw new Error("StockAllocations: колонка N занята заголовком «" + header + "». Миграция остановлена.");
-  if (!header && di3PreflightHasBodyValues_(sheet, 14, 1)) throw new Error("StockAllocations: колонка N содержит данные при пустом заголовке. Миграция остановлена без перезаписи.");
+  if (!header && di3PreflightHasBodyValues(sheet, 14, 1)) throw new Error("StockAllocations: колонка N содержит данные при пустом заголовке. Миграция остановлена без перезаписи.");
   if (sheet.getMaxColumns() < 14) sheet.insertColumnsAfter(sheet.getMaxColumns(), 14 - sheet.getMaxColumns());
   if (!header) sheet.getRange(1, 14).setValue("allocated_cost_minor");
   return { upgraded: !header };
