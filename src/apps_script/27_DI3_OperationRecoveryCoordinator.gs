@@ -8,7 +8,7 @@ function di3RecoverAllPendingOperations() {
     ui.ButtonSet.YES_NO
   );
   if (answer !== ui.Button.YES) return { status: "CANCELLED_BY_USER", recovered: 0 };
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureStockCoreSchemas_();
     var manual = di3RecoverPreparedOperations_(["MANUAL_STOCK_MOVEMENT"]);
     var supply = di3RecoverPreparedOperations_(["SUPPLY_RECEIVE"]);
