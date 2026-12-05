@@ -33,7 +33,7 @@ function di3SettingsActor_() {
 }
 
 function di3GetSettingsRows_() {
-  if (!di3GetSpreadsheet_().getSheetByName("Settings")) return [];
+  if (!di3GetSpreadsheet().getSheetByName("Settings")) return [];
   return di3ReadTableValues_("Settings").map(function (row, index) {
     return {
       setting_key: String(row[0] || ""),
@@ -57,7 +57,7 @@ function di3GetSettingValue_(key, fallbackValue) {
 }
 
 function di3ReadLegacyTargetGrossMargin_() {
-  var sheet = di3GetSpreadsheet_().getSheetByName("Склад");
+  var sheet = di3GetSpreadsheet().getSheetByName("Склад");
   if (!sheet || sheet.getLastRow() < 10) return DI3_SETTINGS_DEFAULT_MARGIN;
   var value = Number(sheet.getRange("B10").getValue());
   return Number.isFinite(value) && value >= 0 && value < 0.95 ? value : DI3_SETTINGS_DEFAULT_MARGIN;
@@ -75,7 +75,7 @@ function di3GetTargetGrossMargin_() {
     }
   }
   // Backward-compatible fallback for an older workbook before Settings migration.
-  var sheet = di3GetSpreadsheet_().getSheetByName("Склад");
+  var sheet = di3GetSpreadsheet().getSheetByName("Склад");
   if (!sheet) return DI3_SETTINGS_DEFAULT_MARGIN;
   var value = sheet.getRange("B10").getValue();
   if (value === "" || value == null) return DI3_SETTINGS_DEFAULT_MARGIN;
@@ -101,7 +101,7 @@ function di3BuildDefaultSettingsRows_() {
 
 /** Seed missing defaults once; never overwrite an existing setting or unknown future key. */
 function di3EnsureSettingsRepository_() {
-  if (!di3GetSpreadsheet_().getSheetByName("Settings")) {
+  if (!di3GetSpreadsheet().getSheetByName("Settings")) {
     throw new Error("Системная таблица Settings не создана. Сначала выполни di3EnsureCoreFoundationSchemas_().");
   }
   var rows = di3GetSettingsRows_();
@@ -150,7 +150,7 @@ function di3NormalizeDocumentMonthCodes_(input) {
 }
 
 function di3HasNumberedDocuments_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var orders = ss.getSheetByName("V3_Orders");
   var supplies = ss.getSheetByName("V3_Supplies");
   return !!((orders && orders.getLastRow() > 1) || (supplies && supplies.getLastRow() > 1));
@@ -212,7 +212,7 @@ function di3SetTargetGrossMargin_(value) {
   return di3WithLock_(function () {
     var result = di3SetSettingValue_("target_gross_margin", value);
     var margin = Number(result.value);
-    var ss = di3GetSpreadsheet_();
+    var ss = di3GetSpreadsheet();
     var settings = ss.getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET);
     if (settings) settings.getRange("B4").setValue(margin);
     var dashboard = ss.getSheetByName("Склад");
@@ -238,13 +238,13 @@ function di3GetDocumentMonthCodes_() {
 function di3SetDocumentMonthCodes_(codes) {
   return di3WithLock_(function () {
     var result = di3SetSettingValue_("document_month_codes", codes);
-    if (di3GetSpreadsheet_().getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET)) di3RefreshSettingsWorkspace();
+    if (di3GetSpreadsheet().getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET)) di3RefreshSettingsWorkspace();
     return { updated: true, codes: JSON.parse(result.value) };
   });
 }
 
 function di3PreflightSettingsRepository_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName("Settings");
   if (!sheet || sheet.getLastRow() < 2) return { issues: [], warnings: [] };
   var issues = [];
@@ -317,7 +317,7 @@ function di3ValidateSettingsRepository_() {
 }
 
 function di3RefreshSettingsWorkspace() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET);
   if (!sheet) throw new Error("Лист «Настройки» не найден. Запусти setupDotsInventoryV3().");
   var codes = di3GetDocumentMonthCodes_();
   sheet.getRange("B4").setValue(di3GetTargetGrossMargin_()).setNumberFormat("0%");
@@ -332,7 +332,7 @@ function di3RefreshSettingsWorkspace() {
 function di3SetupSettingsWorkspace() {
   di3EnsureCoreFoundationSchemas_();
   di3EnsureSettingsRepository_();
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET);
   var created = false;
   if (!sheet) {
@@ -393,23 +393,23 @@ function di3SettingsOnEdit(e) {
       return { refresh_warehouse_dashboard: true };
     }
     if (column === 2 && row >= 10 && row <= 21) {
-      var codes = di3GetSpreadsheet_().getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET)
+      var codes = di3GetSpreadsheet().getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET)
         .getRange("B10:B21").getValues().map(function (item) { return item[0]; });
       di3SetDocumentMonthCodes_(codes);
-      di3GetSpreadsheet_().toast("Коды месяцев сохранены.", "Настройки", 5);
+      di3GetSpreadsheet().toast("Коды месяцев сохранены.", "Настройки", 5);
       return;
     }
     // Read-only settings and labels are restored from the repository on any attempted edit.
     di3RefreshSettingsWorkspace();
   } catch (error) {
     di3RefreshSettingsWorkspace();
-    try { di3GetSpreadsheet_().toast(error.message || String(error), "Настройки · ошибка", 8); } catch (toastError) {}
+    try { di3GetSpreadsheet().toast(error.message || String(error), "Настройки · ошибка", 8); } catch (toastError) {}
   }
 }
 
 function di3OpenSettingsWorkspace() {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET);
   if (!sheet) throw new Error("Лист «Настройки» не найден. Запусти setupDotsInventoryV3().");
-  di3GetSpreadsheet_().setActiveSheet(sheet);
+  di3GetSpreadsheet().setActiveSheet(sheet);
   return { opened: true, sheet: DI3_SETTINGS_WORKSPACE_SHEET };
 }
