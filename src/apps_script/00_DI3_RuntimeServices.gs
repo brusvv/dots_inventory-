@@ -8,6 +8,11 @@ function di3MakeUuid_() {
   return Utilities.getUuid();
 }
 
+/** Public cross-module facade for generating opaque internal IDs. */
+function di3MakeUuid() {
+  return di3MakeUuid_();
+}
+
 function di3GetSpreadsheet_() {
   return SpreadsheetApp.getActiveSpreadsheet();
 }
