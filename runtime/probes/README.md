@@ -18,6 +18,13 @@ Runtime probes are temporary diagnostic programs for a bound Apps Script test pr
 - `DI3_WarehouseChartRuntimeProbe.gs` — temporary-sheet chart rendering check (**mutating test copy only**).
 - `DI3_WarehouseDashboardOrderDiagnosticsProbe.gs` — read-only comparison of current dashboard source rows and runtime chart builder (test copy only; may log business values).
 
+### Additional acceptance fixtures and probes
+
+- `installer-fixtures/47_DI3_GitHubInstallLifecycleProbe.gs` — ACTIVE, read-only D-09 complete-file-set installer fixture. It reports its installed revision and Script ID; include it only in the dedicated installer lifecycle fixture payload, not the normal production bundle.
+- `61_DI3_SupplyCorrectionRuntimeProbe.gs` — ACTIVE, read-only Supply Correction preview side-effect probe. It snapshots all sheets before/after preview and must be run only on a restored disposable workbook; logs/fingerprints may expose workbook metadata and data.
+
+These two files are included in the 13-file runtime-probe inventory but are not part of the six general `active/` probes or five `needs_refactor/` probes above.
+ 
 ### Needs-refactor inventory
 
 - `DI3_C04_ALL_TYPES_FAULT_INJECTION_PROBE.gs` — RC8 fault-injection assumptions.
