@@ -166,6 +166,26 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public core schema ensure facade preserves migration authorization", function () {
+    var original = di3EnsureCoreFoundationSchemas_;
+    var expected = ["Products", "V3_Orders"];
+    var calls = [];
+    try {
+      di3EnsureCoreFoundationSchemas_ = function (allowPlannedSchemaMigrations) {
+        calls.push(allowPlannedSchemaMigrations);
+        return expected;
+      };
+      equal(di3EnsureCoreFoundationSchemas(true), expected);
+      equal(di3EnsureCoreFoundationSchemas(), expected);
+      equal(calls.length, 2);
+      equal(calls[0], true);
+      equal(calls[1], undefined);
+    } finally {
+      di3EnsureCoreFoundationSchemas_ = original;
+    }
+  });
+
   test("SchemaRegistry public AppMeta read/write facades delegate to legacy helpers", function () {
     var originalGet = di3GetAppMetaValue_;
     var originalSet = di3SetAppMetaValue_;
