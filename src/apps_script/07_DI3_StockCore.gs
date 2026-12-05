@@ -272,9 +272,9 @@ function di3BuildProductValuation_(productId, lotRows, allocationRows) {
     });
   });
   lots.sort(function (a, b) {
-    var byEffective = di3ToMillis_(a.effective_at) - di3ToMillis_(b.effective_at);
+    var byEffective = di3ToMillis(a.effective_at) - di3ToMillis(b.effective_at);
     if (byEffective) return byEffective;
-    var byRecorded = di3ToMillis_(a.recorded_at) - di3ToMillis_(b.recorded_at);
+    var byRecorded = di3ToMillis(a.recorded_at) - di3ToMillis(b.recorded_at);
     if (byRecorded) return byRecorded;
     return a.lot_id.localeCompare(b.lot_id);
   });
@@ -614,8 +614,8 @@ function di3GetProductFifoValuationHistory(productId, days) {
         availableLots.push({
           lot_id: String(lotRow[0]), fifo_order_lot_id: String(lotRow._di3FifoOrderLotId || lotRow[0]),
           product_id: String(productId),
-          effective_at: di3ToDate_(lotRow[6], "StockLots.effective_at"),
-          recorded_at: di3ToDate_(lotRow[7], "StockLots.recorded_at"),
+          effective_at: di3ToDate(lotRow[6], "StockLots.effective_at"),
+          recorded_at: di3ToDate(lotRow[7], "StockLots.recorded_at"),
           remaining_quantity: Number(lotRow[8]),
           initial_quantity: Number(lotRow[8]),
           consumed_quantity: 0,
@@ -678,7 +678,7 @@ function di3BuildManualMovementCommand_(command) {
   if (product.active === false || String(product.active).toLowerCase() === "false") throw new Error("Выбранный товар отключён.");
   var quantity = Number(command.quantity);
   if (!Number.isInteger(quantity) || quantity <= 0) throw new Error("Количество должно быть положительным целым числом.");
-  var effectiveAt = di3ToDate_(command.effective_at, "Дата операции");
+  var effectiveAt = di3ToDate(command.effective_at, "Дата операции");
   if (effectiveAt.getTime() > new Date().getTime() + 5 * 60 * 1000) {
     throw new Error("Нельзя провести ручное складское движение будущей датой. Для ожидаемого поступления используй документ поставки.");
   }
@@ -756,12 +756,12 @@ function di3AssertNoBackdatedMovementBeforeReturnedOrder_(productId, effectiveAt
   var orderSheet = di3GetSpreadsheet_().getSheetByName("V3_Orders");
   var itemSheet = di3GetSpreadsheet_().getSheetByName("V3_OrderItems");
   if (!orderSheet || !itemSheet || orderSheet.getLastRow() < 2 || itemSheet.getLastRow() < 2) return true;
-  var movementDate = di3ToDate_(effectiveAt, "Дата операции").getTime();
+  var movementDate = di3ToDate(effectiveAt, "Дата операции").getTime();
   var returnedOrders = Object.create(null);
   di3ReadRowsByColumnValue_("V3_Orders", 3, "Возврат").forEach(function (match) {
     var row = match.values;
     if (!row[17]) return;
-    var dispatchDate = di3ToDate_(row[17], "Дата отправки возвращённого заказа").getTime();
+    var dispatchDate = di3ToDate(row[17], "Дата отправки возвращённого заказа").getTime();
     if (movementDate < dispatchDate) returnedOrders[String(row[0])] = String(row[1]);
   });
   var returnedOrderIds = Object.keys(returnedOrders);
