@@ -380,7 +380,7 @@ The exact-source AST dependency graph and current test-runner loading strategies
 - [ ] Review all 90 callback references, seven operation handlers and two HtmlService RPCs against public API ownership and entrypoint inventory (the AST confirms resolution, not architectural ownership).
 - [ ] Produce the production-only function-to-function/module-to-module API ownership matrix and identify cross-file calls to underscore helpers.
 - [ ] Map each function to the actual runner/suite and acceptance evidence, not only by test filename.
-- [ ] Fix the three non-recursive full-tree runners before any nested source/QA migration; add tests proving nested files load exactly once and in deterministic order.
+- [x] Fix the three non-recursive full-tree runners; add tests proving nested discovery, deterministic order, duplicate-basename rejection and invalid-root rejection.
 - [ ] Review and approve exact target paths and migration slices before the first source move.
 
 **M1 status remains PARTIAL.** The structural AST gate is green and the dependency graph is acyclic, but function ownership, dynamic dispatch/API boundaries and runner migration preconditions still need to be closed.
@@ -415,3 +415,19 @@ Do not solve this by mechanically removing trailing underscores from every calle
 5. add a static test that rejects cross-file calls to underscore helpers, with an explicit and narrow exception only if there is a documented reason.
 
 The first two seams to prioritize are **SchemaRegistry/RuntimeServices** (many callers use private storage/platform helpers) and **SupplyDomain** (receiving, historical supply and full edit call its private helpers). The FIFO correction overlay is a separate high-risk domain seam and should be addressed after the FIFO contract is defined.
+
+
+## 13. Nested test-runner loader precondition — implemented
+
+The three non-recursive full-tree runners were updated to use a shared recursive loader:
+
+- `tools/test_support/gs_file_loader.js` — recursively discovers `.gs` files under explicit repository-relative roots; preserves basename ordering with deterministic relative-path tie-break; fails closed on duplicate basenames, missing roots and path traversal.
+- `tools/run_core_domain_tests.js` — now loads nested production and QA modules through the shared loader.
+- `tools/run_historical_supply_tests.js` — same.
+- `tools/run_supply_correction_tests.js` — same.
+- `tools/test_support/gs_file_loader.test.js` — three tests cover recursive nested discovery/order, duplicate basenames and invalid roots.
+- `.github/workflows/quality-gates.yml` — runs the new loader test.
+
+Exact CI: Apps Script Quality Gates run **47523132864** on commit `d23f99828be0dc358b7fcac08843ef237c02af71` — **PASS**. The new loader suite reports 3/3 PASS; all subsequent AST, bundle-builder and existing regression steps also completed successfully. This is tooling/Node CI evidence; no Apps Script production module or business behavior changed.
+
+The explicit-path runners remain intentionally explicit and must be updated as each source/test module moves. The shared loader is now ready for future nested source/QA directories, but no directories/files have been moved yet.
