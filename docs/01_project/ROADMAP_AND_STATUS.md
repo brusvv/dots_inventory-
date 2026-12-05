@@ -17,7 +17,7 @@
 - The M1 inventory now includes top-level public-function candidates, 88 menu handlers, two installable trigger callbacks, seven operation handlers and two HtmlService RPCs, all resolved to current owner modules. Sampled high-volume dependencies reveal cross-module calls to underscore-suffixed helpers in SchemaRegistry, RuntimeServices, SupplyDomain and the FIFO correction overlay; the complete API ownership matrix remains open.
 - M2 boundary design is documented for six seams: SchemaRegistry/repositories, RuntimeServices/Apps Script adapters, SupplyDomain/lifecycle, IncrementalFifo/correction overlay, OperationExecutor/operation state, and presentation/entrypoints. The pre-DateCore baseline reported 1,754 cross-module private-helper call edges (204 helper targets, 47 caller modules, 303 file pairs). After S1a, the current AST reports 1,682 edges (202 targets, 47 caller modules, 286 file pairs). No production source move has started. [M2 boundary decisions](../02_architecture/M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md) · [B1/B2 caller matrix](../02_architecture/M2_B1_B2_CALLER_MATRIX_2026-12-05.md).
 - The DateCore API slice is complete: `di3ToDate(value, fieldName)` and `di3ToMillis(value)` are used by all 17 production caller modules; all 72 private cross-module calls were replaced. The private helpers remain as the single implementation and test compatibility seam.
-- DateCore has been moved to `src/apps_script/core/dates/00_DI3_DateCore.gs`; its manifest position remains #2 and the seven explicit-path runners have been updated. Raw bundle bytes change only in source-provenance markers; normalized bundle content is byte-identical.
+- DateCore has been moved to `src/apps_script/core/dates/00_DI3_DateCore.gs`; its manifest position remains #2 and the seven explicit-path runners have been updated. Raw bundle bytes change only in source-provenance markers; normalized bundle content is byte-identical. RuntimeServices now owns the public `di3GetSpreadsheet()` facade and `di3MakeUuid()`; all 184 corresponding private cross-module calls were replaced and verified by AST.
 - Next execution step: continue function-level ownership review for SchemaRegistry and RuntimeServices, classify the remaining dynamic/member calls, and select the next bounded API/move slice. Do not start bulk folder migration.
 
 Plan and acceptance sequence: [Modularization completion and documentation reconciliation plan](../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
@@ -202,3 +202,12 @@ Plan and acceptance sequence: [Modularization completion and documentation recon
 - Apps Script Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD. This is source/CI evidence, not Apps Script runtime acceptance.
 - **S1a is complete.** No production file was moved; the manifest and concatenation order remain unchanged.
 - Next: S1b is a single-file physical move of DateCore to `src/apps_script/core/dates/`, with a same-change manifest path update, seven explicit-path runner updates, full CI, and byte-identical production bundle verification. No other moves or behavior changes are included.
+
+
+## RuntimeServices API checkpoint — 2026-12-05
+
+- `di3MakeUuid()`: 36 private cross-module calls replaced.
+- `di3GetSpreadsheet()`: 148 private cross-module calls replaced; public facade moved to RuntimeServices.
+- AST private-call debt: 1,498 edges / 200 targets / 44 caller modules / 275 file pairs. Zero duplicate globals, parse errors, unresolved callbacks or production SCCs.
+- Quality Gates and Package Build pass on runner-fixed HEAD `c3b6ee84d4ef31fe17c6731f2e8db62a0a08d801`; Release Pipeline passed immediately before the runner-only correction.
+- Next candidate is `di3GetSheetOrThrow(sheetName)` (86 calls); lock handling remains separate due to reentrancy/flush/release semantics.
