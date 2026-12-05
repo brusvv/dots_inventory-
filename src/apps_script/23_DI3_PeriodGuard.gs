@@ -1,7 +1,7 @@
 /** Dots Inventory v3 — accounting-period guard and controlled backdating policy. */
 
 function di3GetPeriodKey_(dateValue) {
-  var date = di3ToDate_(dateValue, "Дата операции");
+  var date = di3ToDate(dateValue, "Дата операции");
   return Utilities.formatDate(date, di3GetConfiguredTimeZone_(), "yyyy-MM");
 }
 
@@ -26,8 +26,8 @@ function di3GetLockedPeriods_() {
   return di3ReadTableValues_("PeriodLocks").map(function (row, index) {
     return {
       period_key: String(row[0] || ""),
-      period_start: row[1] ? di3ToDate_(row[1], "PeriodLocks.period_start") : null,
-      period_end: row[2] ? di3ToDate_(row[2], "PeriodLocks.period_end") : null,
+      period_start: row[1] ? di3ToDate(row[1], "PeriodLocks.period_start") : null,
+      period_end: row[2] ? di3ToDate(row[2], "PeriodLocks.period_end") : null,
       status: String(row[3] || ""),
       locked_at: row[4] || "",
       locked_by: String(row[5] || ""),
@@ -71,7 +71,7 @@ function di3GetLatestLockedPeriod_() {
 
 /** Rejects an operation that would change stock/financial history inside or before a closed period. */
 function di3AssertPeriodOpen_(effectiveAt, operationLabel) {
-  var date = di3ToDate_(effectiveAt, "Дата операции");
+  var date = di3ToDate(effectiveAt, "Дата операции");
   var latest = di3GetLatestLockedPeriod_();
   if (!latest) return { allowed: true, period_key: di3GetPeriodKey_(date), locked_through: null };
   if (date.getTime() <= latest.period_end.getTime()) {
