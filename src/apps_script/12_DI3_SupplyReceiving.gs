@@ -179,7 +179,7 @@ function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effective
   if (exists) return false;
   di3AppendTableRows_("DocumentStatusHistory", [[
     di3MakeUuid(), "SUPPLY", supplyId, oldStatus || "", newStatus,
-    effectiveAt, operationId ? di3GetOperationInitiatorActor_(operationId) : di3GetActorEmail_(), operationId || "", comment || ""
+    effectiveAt, operationId ? di3GetOperationInitiatorActor_(operationId) : di3GetActorEmail(), operationId || "", comment || ""
   ]]);
   return true;
 }
