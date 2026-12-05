@@ -511,3 +511,25 @@ Updated owner totals:
 RuntimeServices' only remaining cross-module private target is `di3DocumentProperties_` (11 calls). The actor identity slice is complete at source/CI level; live Apps Script runtime acceptance remains separate.
 
 **Next bounded candidate:** `di3DocumentProperties_()`. Preserve the existing DocumentProperties availability guard and actionable error message; do not broaden this into unrelated properties or settings behavior.
+
+
+
+## S2g AST update — DocumentProperties boundary closure (2026-12-05)
+
+**Verified source/test HEAD:** `c43acc46397cc1f7c009a79cf448d33b01041f32`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3DocumentProperties()` public RuntimeServices facade over `di3DocumentProperties_()`.
+- [x] Replace all 11 cross-module calls across three production callers.
+- [x] Preserve the DocumentProperties availability guard and actionable error contract in the private implementation.
+- [x] Add Core Foundation delegation coverage.
+- [x] Verify AST has zero cross-module private calls to `di3DocumentProperties_` and zero remaining cross-module private calls owned by RuntimeServices.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **1,266** cross-module private call edges, **192** helper targets, **44** caller modules and **245** file pairs. Cumulative reduction from baseline: **488** calls (1,754 → 1,266). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 403 | 22 | 34 |
+| RuntimeServices | **0** | **0** | **0** |
+
+**B2 RuntimeServices boundary is closed** for the current AST inventory. The next major bounded area is B1 SchemaRegistry (403 calls / 22 helpers / 34 callers); begin with the highest-fan-out read helper and inspect schema/read contracts before choosing public API shapes. Live Apps Script runtime acceptance remains separate.
