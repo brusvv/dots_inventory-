@@ -80,7 +80,7 @@ function di3GetFormRequestToken_(formKey) {
   var properties = di3DocumentProperties_();
   var token = properties.getProperty(key);
   if (!token) {
-    token = di3MakeUuid_();
+    token = di3MakeUuid();
     properties.setProperty(key, token);
   }
   return token;
@@ -88,7 +88,7 @@ function di3GetFormRequestToken_(formKey) {
 
 function di3RotateFormRequestToken_(formKey) {
   var key = "DI3_FORM_REQUEST_TOKEN_" + String(formKey || "").toUpperCase();
-  var token = di3MakeUuid_();
+  var token = di3MakeUuid();
   di3DocumentProperties_().setProperty(key, token);
   return token;
 }
