@@ -103,8 +103,8 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
   var currentStatus = di3NormalizeSupplyStatus_(supply.status);
   if (currentStatus === DI3_SUPPLY_STATUS.AWAITING) {
     if (!supply.sent_at || !supply.awaiting_at ||
-        di3ToMillis_(supply.sent_at) !== sentAt.getTime() ||
-        di3ToMillis_(supply.awaiting_at) !== awaitingAt.getTime()) {
+        di3ToMillis(supply.sent_at) !== sentAt.getTime() ||
+        di3ToMillis(supply.awaiting_at) !== awaitingAt.getTime()) {
       throw new Error("Черновик уже перешёл в состояние ожидания с другими датами. Автоматическая перезапись остановлена; проверь поставку по supply_id.");
     }
     return { status: "ALREADY_PREPARED", supply_id: supply.supply_id };
@@ -352,7 +352,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
     supply = di3GetSupplyById_(supplyId);
     sheet.getRange("M2").setValue("Внесение старой поставки: " + supply.supply_number + " — " + di3GetSupplyStatusLabel_(supply.status));
   } else if (currentStatus === DI3_SUPPLY_STATUS.AWAITING) {
-    if (di3ToMillis_(supply.sent_at) !== snapshot.sent_at.getTime() || di3ToMillis_(supply.awaiting_at) !== snapshot.awaiting_at.getTime()) {
+    if (di3ToMillis(supply.sent_at) !== snapshot.sent_at.getTime() || di3ToMillis(supply.awaiting_at) !== snapshot.awaiting_at.getTime()) {
       throw new Error("Сохранённые даты G5/G6 не совпадают с введёнными. Ничего не изменено; загрузи актуальную поставку и сверь даты.");
     }
   } else {
