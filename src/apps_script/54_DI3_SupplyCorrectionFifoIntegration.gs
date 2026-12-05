@@ -319,7 +319,7 @@ function di3ReadSupplyCorrectionReturnLotRevaluations_(operationRows, includeOpe
 function di3ReadSupplyCorrectionEffectiveMovementMap_(includeOperationId) {
   var spreadsheet = di3GetSpreadsheet();
   var relationRows = spreadsheet && spreadsheet.getSheetByName("SupplyCorrectionEvents")
-    ? di3ReadTableValues_("SupplyCorrectionEvents") : [];
+    ? di3ReadTableValues("SupplyCorrectionEvents") : [];
   var operationRows = relationRows.length
     ? di3ReadSupplyCorrectionOperationRows_(relationRows) : [];
   var map = di3BuildSupplyCorrectionEffectiveMovementMap_(relationRows, operationRows, {
