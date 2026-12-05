@@ -1,6 +1,6 @@
 /** Dots Inventory — supply form edit lifecycle and safe post-operation projection. */
 function di3EndFullSupplyEditMode(reload) {
-  var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
+  var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   var number = String(sheet.getRange(DI3_SUPPLY_FORM.selector).getValue() || "").trim();
   sheet.getRange("N4:N7").clearContent();
