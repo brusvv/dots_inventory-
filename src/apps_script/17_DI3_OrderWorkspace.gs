@@ -437,7 +437,7 @@ function di3RefreshOrderRegister(preservedDateTimesOverride, options) {
     if (!row[17] || dateTimesById[String(row[17])] != null) return;
     dateTimesById[String(row[17])] = { date: row[15] || "", time: String(row[16] || "") };
   });
-  var rows = di3ReadTableValues_("V3_Orders").map(function (row) {
+  var rows = di3ReadTableValues("V3_Orders").map(function (row) {
     var orderId = String(row[0] || "");
     var input = dateTimesById[orderId] || { date: "", time: "" };
     return [
