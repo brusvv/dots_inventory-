@@ -69,14 +69,14 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
   var allocations = [];
   var costHistory = [];
   if (includeStockAudit) {
-    ledgerMatches = di3ReadRowsByColumnValue_("StockLedger", 5, id);
+    ledgerMatches = di3ReadRowsByColumnValue("StockLedger", 5, id);
     var movementIds = ledgerMatches.map(function (match) { return String(match.values[0]); });
     if (movementIds.length) {
       di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds).forEach(function (match) {
         detailsById[String(match.values[0])] = match.values;
       });
     }
-    lots = di3ReadRowsByColumnValue_("StockLots", 4, id).map(function (match) { return match.values; });
+    lots = di3ReadRowsByColumnValue("StockLots", 4, id).map(function (match) { return match.values; });
     var lotIds = Object.create(null);
     lots.forEach(function (row) { lotIds[String(row[0])] = true; });
     allocations = Object.keys(lotIds).length
@@ -615,7 +615,7 @@ function di3SaveFullSupplyEdit() {
       }
       return resumed;
     }
-    var pendingEdits = di3ReadRowsByColumnValue_("Operations", 4, context.supply_id).filter(function (match) {
+    var pendingEdits = di3ReadRowsByColumnValue("Operations", 4, context.supply_id).filter(function (match) {
       var operationType = String(match.values[2] || "");
       var operationStatus = String(match.values[5] || "");
       return operationType === "SUPPLY_DOCUMENT_EDIT" && ["PREPARED", "RETRYABLE", "QUARANTINED"].indexOf(operationStatus) !== -1;
@@ -816,7 +816,7 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
   var operationId = String(operationRecord.values[0]);
   var statusTransitions = di3BuildSupplyFullEditStatusHistoryTransitions_(payload.old_status, payload.new_status);
   if (statusTransitions.length) {
-    var existingHistory = di3ReadRowsByColumnValue_("DocumentStatusHistory", 7, operationId).filter(function (match) {
+    var existingHistory = di3ReadRowsByColumnValue("DocumentStatusHistory", 7, operationId).filter(function (match) {
       return String(match.values[1]) === "SUPPLY" && String(match.values[2]) === String(payload.supply_id);
     });
     var missingHistoryRows = statusTransitions.filter(function (transition) {
