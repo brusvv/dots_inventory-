@@ -436,3 +436,13 @@ AST after migration: 1,068 private cross-module call edges / 189 targets / 44 ca
 SchemaRegistry owns schema-validated table appends. Cross-module consumers now use `di3AppendTableRows(sheetName, rows)`, which delegates to the unchanged private implementation. It retains empty-input behavior, schema-width validation, capacity preparation, Products public-code text formatting, batched writes and the return count. Private-helper monkey-patches and fault-injection probes remain effective. All 49 calls across 16 production callers were migrated.
 
 AST after migration: 1,019 private cross-module call edges / 188 targets / 44 callers / 241 pairs. SchemaRegistry has 156 calls / 18 helpers / 30 callers; RuntimeServices remains at zero. Metadata access and schema bootstrap are the next distinct contracts.
+
+
+
+## S3e boundary decision — SchemaRegistry AppMeta repository (2026-12-05)
+
+**Verified source/test HEAD:** `05a961e40d6026f8f334295b6655a3ffea0f2c62`. All three CI workflow families PASS.
+
+SchemaRegistry owns application metadata access. Cross-module consumers now use `di3GetAppMetaValue(key)` and `di3SetAppMetaValue(key, value)`, which delegate to the unchanged private helpers. The getter retains missing-key `null`; the setter retains update-or-append, timestamp and row-number return behavior. Same-module private composition and test monkey-patches remain intact. All 39 calls across eight production callers were migrated.
+
+AST after migration: 980 private cross-module call edges / 186 targets / 44 callers / 239 pairs. SchemaRegistry has 117 calls / 16 helpers / 28 callers; RuntimeServices remains at zero. Core schema ensure is the next separate contract (20 calls / 13 callers).
