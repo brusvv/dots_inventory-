@@ -5,7 +5,7 @@ function di3RunFullFifoRebuild() {
     "Это не проверка. Будет создана резервная копия, затем полностью перестроены FIFO-распределения и связанные складские проекции на основании StockLedger. Операция изменяет системные данные и может занять время. Продолжить?",
     ui.ButtonSet.YES_NO);
   if (answer !== ui.Button.YES) return { status: "CANCELLED_BY_USER", rebuilt: false };
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureCoreFoundationSchemas_();
     di3AssertNoPendingStockOperations_();
     var backup = di3CreateSpreadsheetBackupInternal_("MANUAL_FULL_FIFO_REBUILD");
