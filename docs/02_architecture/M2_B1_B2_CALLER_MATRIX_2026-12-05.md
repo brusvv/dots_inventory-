@@ -412,3 +412,22 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next candidates: preflight body detection (13), header normalization (10), form-request token helpers (9) and single-column reads (8 each).
+
+
+
+## S3i AST update — preflight body-detection API (2026-12-05)
+
+**Verified source/test HEAD:** `807037349f2cc7f8a70537821bd4da6e93d58257`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 13 cross-module calls to `di3PreflightHasBodyValues_` were replaced across six production callers. The public `di3PreflightHasBodyValues(sheet, startColumn, width)` facade preserves available-width clamping, empty-body behavior and raw-value detection. Core Foundation tests cover delegation.
+
+Fresh AST totals: **919** calls / **182** targets / **44** caller modules / **228** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 56 | 12 | 17 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next candidates: header normalization (10), form-request token helpers (9), single-row reads (8) and column-value lookup (8).
