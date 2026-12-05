@@ -263,6 +263,11 @@ function di3ReadTableValues_(sheetName) {
   return sheet.getRange(2, 1, lastRow - 1, width).getValues();
 }
 
+/** Public cross-module facade for reading all data rows from a registered table. */
+function di3ReadTableValues(sheetName) {
+  return di3ReadTableValues_(sheetName);
+}
+
 /**
  * Read only rows matching one exact key in a known column.
  * TextFinder searches the key column server-side; matching full rows are fetched
