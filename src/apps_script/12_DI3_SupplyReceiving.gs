@@ -76,7 +76,7 @@ function di3ApplyNextSupplyStageFromForm() {
   if (String(formSheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "") === "HISTORICAL_CREATE") {
     throw new Error("В режиме «Внести старую поставку» не выполняй последовательные этапы. Заполни G2, даты G5:G7 и времена H5:H7, затем используй «Сохранить и оприходовать старую поставку».");
   }
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = di3GetSheetOrThrow_(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   if (!supplyId) throw new Error("Сначала выбери и загрузи поставку в B2. Для новой поставки сначала выполни «Сохранить поставку». ");
@@ -252,7 +252,7 @@ function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
     di3EnsureSupplyStatusHistory_(supply.supply_id, oldStatus, nextStatus, date, "", "Изменение статуса поставки");
     di3RefreshSupplyRegister();
     var updatedSupply = di3GetSupplyById_(supply.supply_id);
-    var formSheet = di3GetSpreadsheet_().getSheetByName(DI3_SUPPLY_FORM_SHEET);
+    var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
     if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
       di3RefreshSupplyDatePanel_(updatedSupply);
       formSheet.getRange("M2").setValue("Просмотр / этапы: " + supply.supply_number + " — " + di3GetSupplyStatusLabel_(nextStatus));
@@ -521,7 +521,7 @@ function di3CompleteSupplyReceipt_(supply, operationId, operationRowNumber, payl
     DI3_SUPPLY_STATUS.RECEIVED, new Date(payload.received_at), operationId,
     "Фактическая приёмка; созданы FIFO-партии");
   di3RefreshSupplyRegister();
-  var formSheet = di3GetSpreadsheet_().getSheetByName(DI3_SUPPLY_FORM_SHEET);
+  var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
   if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
     di3RefreshSupplyDatePanel_(di3GetSupplyById_(supply.supply_id));
     formSheet.getRange("M2").setValue("Просмотр / этапы: " + supply.supply_number + " — Получена");
@@ -599,7 +599,7 @@ function di3RecoverPendingSupplyReceipts_() {
 }
 
 function di3GetSelectedSupplyRegisterRow_() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_SUPPLY_REGISTER_SHEET);
   if (!sheet) throw new Error("Сначала создай реестр поставок v3.");
   var activeSheet = ss.getActiveSheet ? ss.getActiveSheet() : null;
@@ -647,7 +647,7 @@ function di3TransitionSelectedSupply_(nextStatus) {
   if (nextStatus === DI3_SUPPLY_STATUS.RECEIVED && ["UPDATED", "COMMITTED", "ALREADY_RECEIVED"].indexOf(String(result.status)) !== -1 && typeof di3RefreshWarehouseViewsAfterCommit_ === "function") {
     di3RefreshWarehouseViewsAfterCommit_("Поставка " + selected.supply_number);
   }
-  di3GetSpreadsheet_().toast(
+  di3GetSpreadsheet().toast(
     result.status === "ALREADY_RECEIVED" ? "Поставка уже принята" : "Статус: " + di3GetSupplyStatusLabel_(result.new_status),
     "Поставка " + selected.supply_number, 5
   );
@@ -730,11 +730,11 @@ function di3CancelSupplyByNumber_(supplyNumber, reason) {
       cancelledAt, "", eligibility.already_cancelled ? "Восстановление истории отмены поставки" : (reason || "Отмена поставки пользователем"));
     di3RefreshSupplyRegister();
 
-    var formSheet = di3GetSpreadsheet_().getSheetByName(DI3_SUPPLY_FORM_SHEET);
+    var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
     if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
       var fullEditActive = String(formSheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "") === "FULL_EDIT";
       if (fullEditActive || di3HasUnsavedSupplyFormChanges_(formSheet)) {
-        di3GetSpreadsheet_().toast("Поставка отменена, но форма оставлена без очистки: в ней есть активное полное редактирование или несохранённые изменения.", "Форма поставки сохранена", 8);
+        di3GetSpreadsheet().toast("Поставка отменена, но форма оставлена без очистки: в ней есть активное полное редактирование или несохранённые изменения.", "Форма поставки сохранена", 8);
       } else {
         di3NewSupplyForm({ skipUnsavedConfirmation: true });
       }
@@ -767,7 +767,7 @@ function di3CancelSelectedSupply() {
   var answer = ui.alert("Отменить поставку " + selected.supply_number + "?", confirmationText, ui.ButtonSet.YES_NO);
   if (answer !== ui.Button.YES) return { status: "CANCELLED_BY_USER" };
   var result = di3CancelSupplyByNumber_(selected.supply_number, reason || "Отмена подтверждена пользователем из реестра поставок");
-  di3GetSpreadsheet_().toast(
+  di3GetSpreadsheet().toast(
     result.status === "ALREADY_CANCELLED" ? "Поставка уже отменена" : "Поставка отменена",
     "Поставка " + selected.supply_number, 5
   );
@@ -810,7 +810,7 @@ function di3GetSupplyRegisterEffectiveDates_(sheet) {
 
 function di3SetupSupplyRegisterSheet() {
   di3EnsureCoreFoundationSchemas_();
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_SUPPLY_REGISTER_SHEET);
   var created = false;
   if (!sheet) {
@@ -862,7 +862,7 @@ function di3SetupSupplyRegisterSheet() {
 }
 
 function di3RefreshSupplyRegister(preservedDateTimesById) {
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_SUPPLY_REGISTER_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_REGISTER_SHEET);
   if (!sheet) return { refreshed: false, reason: "SHEET_MISSING" };
   var dateTimesById = preservedDateTimesById && typeof preservedDateTimesById === "object"
     ? preservedDateTimesById : di3GetSupplyRegisterEffectiveDates_(sheet);
