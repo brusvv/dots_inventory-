@@ -167,6 +167,25 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public first-column lookup facade delegates to the legacy helper", function () {
+    var original = di3FindRowByFirstColumn_;
+    var expected = { row_number: 7, values: ["operation-7"] };
+    var calls = 0;
+    try {
+      di3FindRowByFirstColumn_ = function (name, key) {
+        calls++;
+        equal(name, "Operations");
+        equal(key, "operation-7");
+        return expected;
+      };
+      equal(di3FindRowByFirstColumn("Operations", "operation-7"), expected);
+      equal(calls, 1);
+    } finally {
+      di3FindRowByFirstColumn_ = original;
+    }
+  });
+
   test("SchemaRegistry public core schema ensure facade preserves migration authorization", function () {
     var original = di3EnsureCoreFoundationSchemas_;
     var expected = ["Products", "V3_Orders"];
