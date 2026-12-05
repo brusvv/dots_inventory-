@@ -102,7 +102,7 @@ function di3BuildDefaultSettingsRows_() {
 /** Seed missing defaults once; never overwrite an existing setting or unknown future key. */
 function di3EnsureSettingsRepository_() {
   if (!di3GetSpreadsheet().getSheetByName("Settings")) {
-    throw new Error("Системная таблица Settings не создана. Сначала выполни di3EnsureCoreFoundationSchemas_().");
+    throw new Error("Системная таблица Settings не создана. Сначала выполни di3EnsureCoreFoundationSchemas().");
   }
   var rows = di3GetSettingsRows_();
   var seen = Object.create(null);
@@ -330,7 +330,7 @@ function di3RefreshSettingsWorkspace() {
 }
 
 function di3SetupSettingsWorkspace() {
-  di3EnsureCoreFoundationSchemas_();
+  di3EnsureCoreFoundationSchemas();
   di3EnsureSettingsRepository_();
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_SETTINGS_WORKSPACE_SHEET);
