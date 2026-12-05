@@ -2,7 +2,7 @@
 var DI3_APPLICATION_VERSION = "3.0.0-rc.8";
 
 function di3RecordApplicationVersion_() {
-  var rows = di3ReadTableValues_("_AppMeta");
+  var rows = di3ReadTableValues("_AppMeta");
   var index = -1;
   for (var i = 0; i < rows.length; i++) {
     if (String(rows[i][0]) === "application_version") { index = i; break; }
