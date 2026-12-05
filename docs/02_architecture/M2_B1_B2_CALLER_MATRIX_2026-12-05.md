@@ -279,3 +279,22 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next SchemaRegistry candidate: `di3ReadRowsByColumnValues_` (70 calls). Preserve its exact multi-key match semantics and returned physical row numbers; keep writes as a separate slice.
+
+
+
+## S3b AST update — multi-key SchemaRegistry read API (2026-12-05)
+
+**Verified source/test HEAD:** `2fdb6af4fe768a9e0a0d28a9226b627fea182424`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 70 cross-module calls to `di3ReadRowsByColumnValues_` were replaced across 14 production callers. The public `di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values)` facade preserves the private implementation's matching and row-number contract. Existing private-helper test monkey-patches remain intact; C08 now checks the public API. Static source assertions in Supply Full Edit and Supply Correction were updated to the public facade.
+
+Fresh AST totals: **1,109** calls / **190** targets / **44** caller modules / **243** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 246 | 20 | 32 |
+| RuntimeServices | 0 | 0 | 0 |
+
+Next SchemaRegistry candidate: `di3ReadRowsByColumnValue_` (41 calls). Preserve exact-match semantics and physical row numbers; keep writes as a separate slice.
