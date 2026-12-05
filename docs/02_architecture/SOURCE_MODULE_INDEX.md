@@ -226,3 +226,9 @@ Cross-module consumers now use `di3FindRowByFirstColumn(sheetName, key)`. The fa
 ## SchemaRegistry contiguous row-update API — 2026-12-05
 
 Cross-module consumers now use `di3ApplyContiguousRowUpdates(sheetName, updates)`. The facade delegates to `di3ApplyContiguousRowUpdates_`, preserving empty-input behavior, schema-width validation, ascending sort, contiguous grouping, batch writes, Products public-code text formatting and return count. All 13 cross-module calls across eight production callers were migrated. Core Foundation and static UX tests cover the public API. Latest verified source/test HEAD: `8131f50390085062d36003e8c8b215455f6a3186`; all three CI workflow families pass.
+
+
+
+## SchemaRegistry preflight body-detection API — 2026-12-05
+
+Cross-module consumers now use `di3PreflightHasBodyValues(sheet, startColumn, width)`. The facade delegates to `di3PreflightHasBodyValues_`, preserving available-width clamping, false for absent body/columns and raw-value detection where a cell is neither empty string nor null. All 13 cross-module calls across six production callers were migrated. Core Foundation tests cover argument and result delegation. Latest verified source/test HEAD: `807037349f2cc7f8a70537821bd4da6e93d58257`; all three CI workflow families pass.
