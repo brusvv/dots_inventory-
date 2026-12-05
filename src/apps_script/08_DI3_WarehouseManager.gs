@@ -218,9 +218,9 @@ function di3SetupWarehouseManager() {
     sheet.getRange("C4").setNumberFormat("@")
       .setNote("Обязательное местное время операции в формате HH:mm (24 часа).");
   }
-  if (created) di3GetFormRequestToken_("WAREHOUSE");
-  else if (sheet.getMaxColumns() >= 14) di3AdoptLegacyFormRequestToken_("WAREHOUSE", sheet, "N2");
-  else di3GetFormRequestToken_("WAREHOUSE");
+  if (created) di3GetFormRequestToken("WAREHOUSE");
+  else if (sheet.getMaxColumns() >= 14) di3AdoptLegacyFormRequestToken("WAREHOUSE", sheet, "N2");
+  else di3GetFormRequestToken("WAREHOUSE");
   di3CompactSheet(sheet, 13, 5);
   sheet.setHiddenGridlines(true);
   di3RefreshWarehouseManagerValidations();
@@ -285,7 +285,7 @@ function di3SubmitWarehouseManagerForm() {
     unit_cost: values[6],
     unit_sale_price: values[7],
     note: values[8],
-    request_token: di3GetFormRequestToken_("WAREHOUSE")
+    request_token: di3GetFormRequestToken("WAREHOUSE")
   };
   // Validate and normalize the read-only command before asking the user to confirm.
   // The posting function rebuilds and validates the payload again under the shared lock.
@@ -304,7 +304,7 @@ function di3SubmitWarehouseManagerForm() {
   } catch (error) {
     var rejected = di3FindRowByColumnValue_("Operations", 1, "MANUAL_STOCK:" + String(command.request_token || ""));
     if (rejected && String(rejected.values[5]) === "REJECTED") {
-      di3RotateFormRequestToken_("WAREHOUSE");
+      di3RotateFormRequestToken("WAREHOUSE");
     }
     throw error;
   }
@@ -312,7 +312,7 @@ function di3SubmitWarehouseManagerForm() {
   var nextNow = di3SplitEffectiveDateTime_(new Date(), "Дата следующего ручного движения");
   sheet.getRange("B4").setValue(nextNow.date).setNumberFormat("dd.mm.yyyy");
   sheet.getRange("C4").setNumberFormat("@").setValue(nextNow.time);
-  di3RotateFormRequestToken_("WAREHOUSE");
+  di3RotateFormRequestToken("WAREHOUSE");
   if (typeof di3RefreshWarehouseViewsAfterCommit_ === "function") di3RefreshWarehouseViewsAfterCommit_("Управление складом");
   di3GetSpreadsheet().toast(
     (result.direction === "IN" ? "Приход" : "Расход") + " проведён: " + result.movement_code + ", " + result.quantity + " шт.",
