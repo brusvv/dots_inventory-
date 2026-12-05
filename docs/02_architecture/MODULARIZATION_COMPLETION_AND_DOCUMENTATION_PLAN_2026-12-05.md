@@ -558,3 +558,29 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 **Next bounded candidate:** `di3ReadRowsByColumnValues_` (70 cross-module calls). Inspect its multi-key matching, row-number preservation, empty-input and fallback behavior before exposing the facade. Do not combine with append/update operations.
+
+
+
+## S3b AST update — public multi-key row-read service (2026-12-05)
+
+**Verified source/test HEAD:** `2fdb6af4fe768a9e0a0d28a9226b627fea182424`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values)` public SchemaRegistry facade.
+- [x] Replace all 70 cross-module calls across 14 production callers.
+- [x] Preserve validation, empty-input handling, de-duplication, single-key delegation, contiguous-range reads and physical row numbers in the private implementation.
+- [x] Preserve test monkey-patches of the private helper; add Core Foundation facade delegation coverage.
+- [x] Update C08 runtime probe to require the public facade.
+- [x] Update Supply Full Edit and Supply Correction static source assertions to the public API.
+- [x] Verify AST has zero cross-module private calls to `di3ReadRowsByColumnValues_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **1,109** cross-module private call edges, **190** helper targets, **44** caller modules and **243** file pairs. Cumulative reduction from baseline: **645** calls (1,754 → 1,109). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+Updated owner totals:
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 246 | 20 | 32 |
+| RuntimeServices | 0 | 0 | 0 |
+
+**Next bounded candidate:** `di3ReadRowsByColumnValue_` (41 cross-module calls). Preserve exact-match semantics, validation, row-number metadata and fallback behavior. Keep the single-key read facade separate from append/update contracts.
