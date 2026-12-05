@@ -178,7 +178,7 @@ function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effective
   });
   if (exists) return false;
   di3AppendTableRows_("DocumentStatusHistory", [[
-    di3MakeUuid_(), "SUPPLY", supplyId, oldStatus || "", newStatus,
+    di3MakeUuid(), "SUPPLY", supplyId, oldStatus || "", newStatus,
     effectiveAt, operationId ? di3GetOperationInitiatorActor_(operationId) : di3GetActorEmail_(), operationId || "", comment || ""
   ]]);
   return true;
@@ -329,8 +329,8 @@ function di3BuildSupplyReceiptPayload_(supply, items, effectiveAt, recordedAt) {
       total_cost_minor: totalCostMinor,
       cost_status: costStatus,
       cost_per_pack: Number(item.final_pack_cost),
-      movement_id: di3MakeUuid_(),
-      lot_id: di3MakeUuid_(),
+      movement_id: di3MakeUuid(),
+      lot_id: di3MakeUuid(),
       event_key: "SUPPLY_RECEIVE:" + supply.supply_id + ":" + itemId,
       display_code: "MOV-" + String(movementSequence).padStart(6, "0"),
       effective_at: effectiveAt.toISOString(),
@@ -425,7 +425,7 @@ function di3EnsureSupplyCostHistory_(supply, payload) {
     var sourceKey = "SUPPLY_RECEIPT:" + payload.supply_id + ":" + line.supply_item_id;
     if (existingSourceKeys[sourceKey]) return;
     rows.push([
-      di3MakeUuid_(), line.product_id, line.pack_variant_id, line.cost_per_pack,
+      di3MakeUuid(), line.product_id, line.pack_variant_id, line.cost_per_pack,
       line.unit_cost, di3GetBaseCurrency_(), "SUPPLY_RECEIPT", sourceKey,
       new Date(payload.received_at), new Date(payload.recorded_at),
       "Фактическая приёмка поставки " + payload.supply_number
