@@ -132,7 +132,7 @@ function di3ReadVerifiedOperationPayload_(operationRecord) {
  */
 function di3GetOperationInitiatorActor_(operationId) {
   var id = String(operationId || "").trim();
-  if (!id) return di3GetActorEmail_();
+  if (!id) return di3GetActorEmail();
   var operation = di3FindRowByFirstColumn_("Operations", id);
   if (!operation || !operation.values) return "";
   return String(operation.values[10] || "").trim();
@@ -181,7 +181,7 @@ function di3RegisterPreparedOperation_(spec) {
   var operationId = di3MakeUuid();
   var startedAt = new Date();
   var actor = "";
-  try { actor = di3GetActorEmail_(); } catch (ignoreActor) {}
+  try { actor = di3GetActorEmail(); } catch (ignoreActor) {}
 
   // Persist payload first. An orphan payload is harmless; PREPARED without a
   // payload would be an unrecoverable stock/document operation. Verify the
@@ -356,7 +356,7 @@ function di3StartOperationAttempt_(operationRecord) {
   var currentStatus = String(operationRecord.values[5] || "");
   var executionMode = maxAttempt === 0 ? "INITIAL" : "RECOVERY";
   var actor = "";
-  try { actor = di3GetActorEmail_(); } catch (ignoreActor) {}
+  try { actor = di3GetActorEmail(); } catch (ignoreActor) {}
   var values = [attemptId, operationId, maxAttempt + 1, String(operationRecord.values[2] || ""),
     currentStatus, executionMode, startedAt, "", "STARTED", "", "", actor];
   // Audit row must be durable before the domain handler can write business data.
