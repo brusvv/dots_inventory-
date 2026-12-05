@@ -158,6 +158,34 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+
+  test("RuntimeServices public sheet layout facades delegate to legacy helpers", function () {
+    var originals = [di3CompactSheet_, di3EnsureSheetCapacity_, di3SetFrozenRowsSafely_, di3PrepareNewSheet_];
+    var calls = [];
+    var expected = [{ compact: true }, { capacity: true }, { frozen: true }, { prepared: true }];
+    try {
+      di3CompactSheet_ = function (sheet, rows, columns) { calls.push(["compact", sheet, rows, columns]); return expected[0]; };
+      di3EnsureSheetCapacity_ = function (sheet, rows, columns) { calls.push(["capacity", sheet, rows, columns]); return expected[1]; };
+      di3SetFrozenRowsSafely_ = function (sheet, rows) { calls.push(["frozen", sheet, rows]); return expected[2]; };
+      di3PrepareNewSheet_ = function (sheet, rows, columns) { calls.push(["prepared", sheet, rows, columns]); return expected[3]; };
+      var sheet = { marker: "sheet" };
+      equal(di3CompactSheet(sheet, 7, 4), expected[0]);
+      equal(di3EnsureSheetCapacity(sheet, 8, 5), expected[1]);
+      equal(di3SetFrozenRowsSafely(sheet, 3), expected[2]);
+      equal(di3PrepareNewSheet(sheet, 9, 6), expected[3]);
+      equal(calls.length, 4);
+      equal(calls[0][0], "compact"); equal(calls[0][1], sheet); equal(calls[0][2], 7); equal(calls[0][3], 4);
+      equal(calls[1][0], "capacity"); equal(calls[1][1], sheet); equal(calls[1][2], 8); equal(calls[1][3], 5);
+      equal(calls[2][0], "frozen"); equal(calls[2][1], sheet); equal(calls[2][2], 3);
+      equal(calls[3][0], "prepared"); equal(calls[3][1], sheet); equal(calls[3][2], 9); equal(calls[3][3], 6);
+    } finally {
+      di3CompactSheet_ = originals[0];
+      di3EnsureSheetCapacity_ = originals[1];
+      di3SetFrozenRowsSafely_ = originals[2];
+      di3PrepareNewSheet_ = originals[3];
+    }
+  });
+
   test("DateCore public facades preserve strict and tolerant conversion contracts", function () {
     var source = new Date("2026-01-02T03:04:05.000Z");
     var converted = di3ToDate(source, "Дата");
