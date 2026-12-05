@@ -5,6 +5,7 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const context = vm.createContext({ console, Date, JSON, Math, Number, String, Object, Array, RegExp, Error, isNaN, parseInt, parseFloat });
 for (const file of [
+  "src/apps_script/00_DI3_RuntimeServices.gs",
   "src/apps_script/25_DI3_TriggerLifecycle.gs",
   "tests/apps_script/42_DI3_TriggerLifecycleTests.gs"
 ]) {
