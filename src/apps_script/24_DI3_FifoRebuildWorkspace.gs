@@ -6,7 +6,7 @@ function di3RunFullFifoRebuild() {
     ui.ButtonSet.YES_NO);
   if (answer !== ui.Button.YES) return { status: "CANCELLED_BY_USER", rebuilt: false };
   return di3WithLock(function () {
-    di3EnsureCoreFoundationSchemas_();
+    di3EnsureCoreFoundationSchemas();
     di3AssertNoPendingStockOperations_();
     var backup = di3CreateSpreadsheetBackupInternal_("MANUAL_FULL_FIFO_REBUILD");
     var rebuild = di3RebuildFifoAllocations_("MANUAL_FULL_FIFO_REBUILD", null);
