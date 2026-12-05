@@ -159,9 +159,9 @@ function di3SetupOrderForm() {
   var percentageValidation = SpreadsheetApp.newDataValidation().requireNumberBetween(0, 100).setAllowInvalid(false).build();
   sheet.getRange("B4").setDataValidation(percentageValidation);
   sheet.getRange("B6").setDataValidation(percentageValidation);
-  if (created) di3GetFormRequestToken_("ORDER");
-  else if (sheet.getMaxColumns() >= 27) di3AdoptLegacyFormRequestToken_("ORDER", sheet, "AA2");
-  else di3GetFormRequestToken_("ORDER");
+  if (created) di3GetFormRequestToken("ORDER");
+  else if (sheet.getMaxColumns() >= 27) di3AdoptLegacyFormRequestToken("ORDER", sheet, "AA2");
+  else di3GetFormRequestToken("ORDER");
   di3CompactSheet(sheet, DI3_ORDER_FORM.firstLine + DI3_ORDER_FORM.lineCount - 1, 7);
   sheet.setHiddenGridlines(true);
   var formValidations = di3RefreshOrderFormValidations();
@@ -205,7 +205,7 @@ function di3ReadOrderFormCommand_(options) {
     ),
     delivery_method: sheet.getRange(DI3_ORDER_FORM.deliveryMethod).getValue(),
     notes: sheet.getRange(DI3_ORDER_FORM.notes).getValue(),
-    request_token: di3GetFormRequestToken_("ORDER")
+    request_token: di3GetFormRequestToken("ORDER")
   };
 }
 
@@ -337,7 +337,7 @@ function di3NewOrderForm(options) {
   sheet.getRange("B6").setValue(0);
   sheet.getRange(DI3_ORDER_FORM.firstLine, 1, DI3_ORDER_FORM.lineCount, 3).clearContent();
   sheet.getRange("G4:G11").clearContent();
-  di3RotateFormRequestToken_("ORDER");
+  di3RotateFormRequestToken("ORDER");
   di3RefreshOrderFormValidations();
   di3SetOrderFormStateBaseline_(sheet);
   return { status: "READY", cleared: true };
@@ -643,8 +643,8 @@ function di3SetupHistoricalSaleForm() {
   sheet.getRange("B8").setNumberFormat('0.00"%"');
   sheet.getRange("B10").setNumberFormat('0.00"%"');
   sheet.getRange("B4:B6").setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).build());
-  if (created) di3GetFormRequestToken_("HISTORICAL_ORDER");
-  else di3GetFormRequestToken_("HISTORICAL_ORDER");
+  if (created) di3GetFormRequestToken("HISTORICAL_ORDER");
+  else di3GetFormRequestToken("HISTORICAL_ORDER");
   di3RefreshHistoricalSaleFormValidations();
   di3CompactSheet(sheet, 36, 7);
   sheet.setHiddenGridlines(true);
@@ -698,7 +698,7 @@ function di3ReadHistoricalSaleFormCommand_(options) {
     delivery_method: sheet.getRange("B11").getValue(),
     notes: sheet.getRange("B12").getValue(),
     lines: lines,
-    request_token: di3GetFormRequestToken_("HISTORICAL_ORDER")
+    request_token: di3GetFormRequestToken("HISTORICAL_ORDER")
   };
 }
 
@@ -767,7 +767,7 @@ function di3SaveHistoricalSaleForm() {
   sheet.getRange("B11:B12").clearContent();
   sheet.getRange("A18:C36").clearContent();
   sheet.getRange("G4:G8").clearContent();
-  di3RotateFormRequestToken_("HISTORICAL_ORDER");
+  di3RotateFormRequestToken("HISTORICAL_ORDER");
   SpreadsheetApp.getActiveSpreadsheet().toast("Историческая продажа " + result.order_number + " проведена.", "Продажа завершена", 7);
   return result;
 }
