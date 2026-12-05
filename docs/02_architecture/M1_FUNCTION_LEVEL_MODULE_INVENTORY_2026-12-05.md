@@ -810,3 +810,15 @@ Added `di3ApplyContiguousRowUpdates(sheetName, updates)` as the public facade ov
 Fresh AST totals: **932** cross-module private call edges, **183** helper targets, **44** caller modules and **228** file pairs. Cumulative reduction from the original 1,754 baseline: **822** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **69** cross-module private calls / **13** helper targets / **17** caller modules. RuntimeServices remains closed at zero. Next candidates include preflight body detection (13), header normalization (10), form-request token helpers (9) and single-column read helpers (8 each).
+
+
+
+## SchemaRegistry S3i — public preflight body-detection API (2026-12-05)
+
+**Verified source/test HEAD:** `807037349f2cc7f8a70537821bd4da6e93d58257`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3PreflightHasBodyValues(sheet, startColumn, width)` as the public facade over `di3PreflightHasBodyValues_`. All 13 cross-module calls across six production callers now use the public API. The private implementation retains the exact read contract: clamp requested width to available columns, return false when there are no body rows/available columns, read raw body values, and return true only when at least one cell is neither empty string nor null. Core Foundation tests verify sheet/column/width forwarding and result preservation.
+
+Fresh AST totals: **919** cross-module private call edges, **182** helper targets, **44** caller modules and **228** file pairs. Cumulative reduction from the original 1,754 baseline: **835** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **56** cross-module private calls / **12** helper targets / **17** caller modules. RuntimeServices remains closed at zero. Next candidates include header normalization (10), form-request token helpers (9), single-row reads (8) and column-value lookup (8).
