@@ -18,7 +18,7 @@ function di3TmpSupplyCancelFaultProbe(options) {
     throw new Error("Укажи два разных номера тестовых поставок: lost_ack_supply_number и history_retry_supply_number.");
   }
   if (typeof di3CancelSupplyByNumber_ !== "function" || typeof di3FindSupplyByNumber_ !== "function" ||
-      typeof di3GetSupplyReceiptOperation_ !== "function" || typeof di3ReadRowsByColumnValue_ !== "function") {
+      typeof di3GetSupplyReceiptOperation_ !== "function" || typeof di3ReadRowsByColumnValue !== "function") {
     throw new Error("Не найдены production-компоненты отмены поставки. Установи согласованную текущую сборку RC8.");
   }
 
@@ -37,7 +37,7 @@ function di3TmpSupplyCancelFaultProbe(options) {
     if (di3GetSupplyReceiptOperation_(supply.supply_id)) {
       throw new Error("У поставки " + number + " уже есть операция приёмки; probe остановлен без изменений.");
     }
-    if (di3ReadRowsByColumnValue_("StockLedger", 5, supply.supply_id).length) {
+    if (di3ReadRowsByColumnValue("StockLedger", 5, supply.supply_id).length) {
       throw new Error("У поставки " + number + " уже есть складские движения; probe остановлен без изменений.");
     }
     return supply;
@@ -79,7 +79,7 @@ function di3TmpSupplyCancelFaultProbe(options) {
     di3SetSupplyCancelledCell_ = originalSetCancelled;
   }
   var lostAckAfter = di3FindSupplyByNumber_(lostAckNumber);
-  var lostAckHistory = di3ReadRowsByColumnValue_("DocumentStatusHistory", 2, lostAckSupply.supply_id)
+  var lostAckHistory = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, lostAckSupply.supply_id)
     .filter(function (row) { return String(row.values[1]) === "SUPPLY" && String(row.values[4]) === DI3_SUPPLY_STATUS.CANCELLED; });
   var lostAckPass = statusAckInjected && !lostAckError && lostAckResult &&
     String(lostAckResult.status) === "CANCELLED_ACK_RECOVERED" &&
@@ -113,7 +113,7 @@ function di3TmpSupplyCancelFaultProbe(options) {
     di3AppendTableRows_ = originalAppendRows;
   }
   var retryAfterFailure = di3FindSupplyByNumber_(historyRetryNumber);
-  var historyBeforeRetry = di3ReadRowsByColumnValue_("DocumentStatusHistory", 2, retrySupply.supply_id)
+  var historyBeforeRetry = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, retrySupply.supply_id)
     .filter(function (row) { return String(row.values[1]) === "SUPPLY" && String(row.values[4]) === DI3_SUPPLY_STATUS.CANCELLED; });
   var statusCommittedHistoryMissing = historyFailureInjected && /Injected DocumentStatusHistory append failure/.test(historyFailure) &&
     retryAfterFailure && String(retryAfterFailure.status) === DI3_SUPPLY_STATUS.CANCELLED && historyBeforeRetry.length === 0;
@@ -124,7 +124,7 @@ function di3TmpSupplyCancelFaultProbe(options) {
   } catch (error) {
     retryError = String(error && error.message || error);
   }
-  var retryHistory = di3ReadRowsByColumnValue_("DocumentStatusHistory", 2, retrySupply.supply_id)
+  var retryHistory = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, retrySupply.supply_id)
     .filter(function (row) { return String(row.values[1]) === "SUPPLY" && String(row.values[4]) === DI3_SUPPLY_STATUS.CANCELLED; });
   var retryPass = statusCommittedHistoryMissing && !retryError && retryResult &&
     String(retryResult.status) === "ALREADY_CANCELLED" && retryHistory.length === 1;
