@@ -4,7 +4,7 @@ var DI3_FIFO_STATE_VERSION = "4";
 
 /** Return matching repository rows tagged with their physical sheet row number. */
 function di3ReadTaggedRowsByColumnValue_(sheetName, columnIndexZeroBased, value) {
-  return di3ReadRowsByColumnValue_(sheetName, columnIndexZeroBased, value).map(function (match) {
+  return di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value).map(function (match) {
     var row = match.values;
     row._di3RowNumber = Number(match.row_number);
     return row;
@@ -274,7 +274,7 @@ function di3SelectReusableFifoRun_(candidateRows, options) {
 
 function di3GetPendingFifoRunForOperation_(operationId) {
   if (!operationId) return null;
-  var matches = di3ReadRowsByColumnValue_("FifoAllocationRuns", 10, operationId)
+  var matches = di3ReadRowsByColumnValue("FifoAllocationRuns", 10, operationId)
     .filter(function (match) {
       var status = String(match.values[2] || "");
       return status === "PREPARED" || status === "FAILED";
@@ -385,7 +385,7 @@ function di3FifoReplayIntegrityError_(message) {
 }
 
 function di3GetLatestFifoReplayEvent_(replayId) {
-  var matches = di3ReadRowsByColumnValue_("FifoReplayEvents", 1, replayId);
+  var matches = di3ReadRowsByColumnValue("FifoReplayEvents", 1, replayId);
   if (!matches.length) return null;
   matches.forEach(function (match) {
     var sequence = Number(match.values[2]);
@@ -464,7 +464,7 @@ function di3ResolveQuarantinedFifoReplay(replayId, confirmation, reason) {
     }
     var event = latest.values;
     var runId = String(event[4] || "");
-    var runMatches = di3ReadRowsByColumnValue_("FifoAllocationRuns", 0, runId);
+    var runMatches = di3ReadRowsByColumnValue("FifoAllocationRuns", 0, runId);
     if (runMatches.length !== 1) throw new Error("Не удалось однозначно найти исходный FIFO run.");
     var runRecord = runMatches[0];
     if (String(runRecord.values[2]) !== "FAILED") {
@@ -577,8 +577,8 @@ function di3PromptResolveQuarantinedFifoReplay() {
 }
 
 function di3ReadFifoReplayArchiveSnapshots_(replayId) {
-  var allocationMatches = di3ReadRowsByColumnValue_("FifoAllocationArchive", 1, replayId);
-  var lotMatches = di3ReadRowsByColumnValue_("FifoLotCacheArchive", 1, replayId);
+  var allocationMatches = di3ReadRowsByColumnValue("FifoAllocationArchive", 1, replayId);
+  var lotMatches = di3ReadRowsByColumnValue("FifoLotCacheArchive", 1, replayId);
   var allocationIds = Object.create(null), lotIds = Object.create(null);
   allocationMatches.forEach(function (match) {
     var id = String(match.values[0]);
@@ -702,7 +702,7 @@ function di3PrepareFifoReplay_(context, predicate, productId, currentRows) {
 }
 
 function di3GetPendingFifoReplayEventsForRun_(runId) {
-  var matches = di3ReadRowsByColumnValue_("FifoReplayEvents", 4, runId);
+  var matches = di3ReadRowsByColumnValue("FifoReplayEvents", 4, runId);
   var latestByReplay = Object.create(null);
   matches.forEach(function (match) {
     var row = match.values, replayId = String(row[1]);
@@ -972,7 +972,7 @@ function di3AssertNoPendingFifoRuns_() {
 }
 
 function di3CommitFifoReplayEventsForRun_(runId) {
-  var matches = di3ReadRowsByColumnValue_("FifoReplayEvents", 4, runId);
+  var matches = di3ReadRowsByColumnValue("FifoReplayEvents", 4, runId);
   var latestByReplay = Object.create(null);
   matches.forEach(function (match) {
     var row = match.values, replayId = String(row[1]);
@@ -1048,8 +1048,8 @@ function di3CreateFifoRun_(reason, ledgerCount, allocationCount, productCount, o
   var scopeJson = String(options.scope_json || "[]");
   var inputFingerprint = String(options.input_fingerprint || "");
   var candidates = operationId
-    ? di3ReadRowsByColumnValue_("FifoAllocationRuns", 10, operationId)
-    : di3ReadRowsByColumnValue_("FifoAllocationRuns", 12, scopeType).filter(function (match) {
+    ? di3ReadRowsByColumnValue("FifoAllocationRuns", 10, operationId)
+    : di3ReadRowsByColumnValue("FifoAllocationRuns", 12, scopeType).filter(function (match) {
         return !String(match.values[10] || "");
       });
   var reusable = di3SelectReusableFifoRun_(candidates, {
@@ -1077,7 +1077,7 @@ function di3CreateFifoRun_(reason, ledgerCount, allocationCount, productCount, o
   var row = [runId, sequence, "PREPARED", reason || "INCREMENTAL_FIFO", new Date(), "",
     ledgerCount, allocationCount, productCount, "", operationId, replayId, scopeType, scopeJson, inputFingerprint];
   di3AppendTableRows_("FifoAllocationRuns", [row]);
-  var verifiedRunRows = di3ReadRowsByColumnValue_("FifoAllocationRuns", 0, runId);
+  var verifiedRunRows = di3ReadRowsByColumnValue("FifoAllocationRuns", 0, runId);
   if (verifiedRunRows.length !== 1 ||
       di3BuildFifoFingerprint_(verifiedRunRows[0].values) !== di3BuildFifoFingerprint_(row)) {
     throw di3FifoReplayIntegrityError_("FifoAllocationRuns: не удалось однозначно подтвердить сохранение run " + runId + ".");
