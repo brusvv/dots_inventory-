@@ -166,7 +166,7 @@ function di3RunSupplyCorrectionUnitTests() {
     ["di3FindRowByFirstColumn_", "di3ReadRowsByColumnValue_", "di3ReadRowsByColumnValues_", "di3BuildSupplyCorrectionSourceMap_"].forEach(function (name) {
       equal(source.indexOf(name) !== -1, true);
     });
-    ["di3WithLock_(", "di3EnsureCoreFoundationSchemas_(", "di3AppendTableRows_(", "di3ExecutePreparedOperation_(", "di3RebuildFifoAllocations_("].forEach(function (name) {
+    ["di3WithLock(", "di3EnsureCoreFoundationSchemas_(", "di3AppendTableRows_(", "di3ExecutePreparedOperation_(", "di3RebuildFifoAllocations_("].forEach(function (name) {
       equal(source.indexOf(name), -1, "SC-01 must not call " + name);
     });
     equal(/\.setValue\s*\(/.test(source), false);
