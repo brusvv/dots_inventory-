@@ -75,6 +75,23 @@
 
 Тестовые файлы имеют суффикс Tests.gs или Test.gs и не входят в production release manifest. Runtime probes и временные эксперименты не попадают в production без отдельного решения.
 
+## 3.1. Физические папки и source manifest
+
+Папки группируют исходники по ответственности и слою, но не создают runtime-изоляцию: Apps Script по-прежнему выполняет все `.gs` в общем глобальном контексте.
+
+Правила переноса существующего файла:
+
+1. Сначала определи владельца и ответственность на уровне функций. Не перемещай смешанный модуль целиком в один слой, если в нём остаются domain, storage, orchestration и UI обязанности.
+2. Зафиксируй старый и новый путь в module map и function-level inventory.
+3. Обнови точный путь в `tools/build/source-manifest.json` в том же изменении. Сохрани порядок модулей и `initializerDependencies`; не заменяй `legacy-explicit` неявной сортировкой по папкам.
+4. Проверь `bootstrapModules`, тестовые runners, syntax/AST tooling, package staging, ссылки документации и любые path-based fixtures.
+5. Не допускай одинаковых basename в разных папках: release tooling и Apps Script bundle могут сводить файлы в общий плоский набор.
+6. Убедись, что QA и runtime probes не попали в production manifest.
+7. Для чистого rename/move без изменения содержимого и порядка ожидается byte-identical production bundle. Если hash изменился, проверь порядок, состав и код до принятия изменения.
+8. Перемещай один bounded slice за раз. Не объединяй массовый перенос, изменение бизнес-логики, миграцию схемы и runtime-операции в одном patch.
+
+Текущий baseline на 2026-12-05: 67 production-модулей; 56 в корне `src/apps_script/`, 11 в `src/apps_script/github_updater/`. Предлагаемая layered folder structure ещё не реализована. План и гейты: [Modularization completion plan](../../02_architecture/MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md).
+
 ## 4. Имена функций и глобальных символов
 
 ### Функции
