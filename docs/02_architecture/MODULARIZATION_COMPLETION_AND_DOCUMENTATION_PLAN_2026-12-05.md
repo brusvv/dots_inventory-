@@ -180,7 +180,7 @@ The 67-module count is not a target to preserve. A split may increase the count 
 
 ### M4 — Organize QA and runtime assets
 
-The 19 QA modules are currently flat under `tests/apps_script/`. Group them by test concern only after the runners can recursively discover nested files deterministically and reject duplicate basenames/path collisions.
+The 19 QA modules are currently flat under `tests/apps_script/`. The three full-tree runners now use the shared recursive loader (3/3 loader tests PASS); the ten explicit-path runners remain path-specific and must be updated for each move. Group tests by concern incrementally, proving each module is loaded exactly once and no basename/path collision is introduced.
 
 Suggested groups: core, catalog-supplies, FIFO-stock, orders-returns, finance-schema, UX, safety-recovery, supply-correction and updater. Preserve test function names and runner coverage.
 
