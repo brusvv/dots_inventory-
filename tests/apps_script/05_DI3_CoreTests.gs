@@ -169,6 +169,26 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public preflight body-values facade delegates to the legacy checker", function () {
+    var original = di3PreflightHasBodyValues_;
+    var sheet = { marker: "preflight-sheet" };
+    var calls = 0;
+    try {
+      di3PreflightHasBodyValues_ = function (actualSheet, startColumn, width) {
+        calls++;
+        equal(actualSheet, sheet);
+        equal(startColumn, 30);
+        equal(width, 1);
+        return true;
+      };
+      equal(di3PreflightHasBodyValues(sheet, 30, 1), true);
+      equal(calls, 1);
+    } finally {
+      di3PreflightHasBodyValues_ = original;
+    }
+  });
+
   test("SchemaRegistry public contiguous row update facade delegates to the legacy writer", function () {
     var original = di3ApplyContiguousRowUpdates_;
     var updates = [{ row_number: 4, values: ["product-4"] }];
