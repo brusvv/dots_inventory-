@@ -220,3 +220,9 @@ Cross-module consumers now use `di3EnsureCoreFoundationSchemas(allowPlannedSchem
 ## SchemaRegistry first-column lookup API — 2026-12-05
 
 Cross-module consumers now use `di3FindRowByFirstColumn(sheetName, key)`. The facade delegates to `di3FindRowByFirstColumn_`, preserving the existing single-key reader delegation and row-number result. Private-helper monkey-patches remain effective. All 15 cross-module calls across six production callers were migrated; C04 and SC-01 now use/expect the public API. Latest verified source/test HEAD: `807d02ef390b65e45e9d0e44356d159fde6c0373`; all three CI workflow families pass.
+
+
+
+## SchemaRegistry contiguous row-update API — 2026-12-05
+
+Cross-module consumers now use `di3ApplyContiguousRowUpdates(sheetName, updates)`. The facade delegates to `di3ApplyContiguousRowUpdates_`, preserving empty-input behavior, schema-width validation, ascending sort, contiguous grouping, batch writes, Products public-code text formatting and return count. All 13 cross-module calls across eight production callers were migrated. Core Foundation and static UX tests cover the public API. Latest verified source/test HEAD: `8131f50390085062d36003e8c8b215455f6a3186`; all three CI workflow families pass.
