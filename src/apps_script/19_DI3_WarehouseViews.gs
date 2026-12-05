@@ -441,9 +441,9 @@ function di3BuildStockJournalRows_(options) {
       product_id: String(r[3] || "")
     };
   }).sort(function (a, b) {
-    var dateDiff = di3ToMillis_(b.effective_at) - di3ToMillis_(a.effective_at);
+    var dateDiff = di3ToMillis(b.effective_at) - di3ToMillis(a.effective_at);
     if (dateDiff) return dateDiff;
-    return di3ToMillis_(b.recorded_at) - di3ToMillis_(a.recorded_at);
+    return di3ToMillis(b.recorded_at) - di3ToMillis(a.recorded_at);
   });
 }
 
@@ -483,7 +483,7 @@ function di3RefreshStockJournal() {
     if (directionFilter !== "Все" && direction !== directionFilter) return false;
     if (reasonFilter !== "Все" && r.reason !== reasonFilter) return false;
     if (productFilter !== "Все" && r.product_option !== productFilter) return false;
-    var time = di3ToMillis_(r.effective_at);
+    var time = di3ToMillis(r.effective_at);
     if (fromValue instanceof Date && time < new Date(fromValue.getFullYear(), fromValue.getMonth(), fromValue.getDate()).getTime()) return false;
     if (toValue instanceof Date && time > new Date(toValue.getFullYear(), toValue.getMonth(), toValue.getDate(), 23, 59, 59, 999).getTime()) return false;
     if (search) {
