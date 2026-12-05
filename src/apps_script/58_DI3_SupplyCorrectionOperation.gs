@@ -877,7 +877,7 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
     deleteRows.push(Number(current.row_number));
   });
   deleteRows.sort(function (a, b) { return b - a; }).forEach(function (rowNumber) {
-    di3GetSheetOrThrow_("V3_SupplyItems").deleteRow(rowNumber);
+    di3GetSheetOrThrow("V3_SupplyItems").deleteRow(rowNumber);
   });
 
   var finalSupply = di3GetSupplyById_(supplyId);
