@@ -41,7 +41,7 @@ function di3ProductDiameterForUi_(value) {
 /** Compact product register: 12 product columns (including hidden ID) + 9 FIFO metrics. */
 function di3SetupProductsSheet() {
   di3EnsureStockCoreSchemas_();
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_PRODUCTS_UI_SHEET);
   var created = false;
   if (!sheet) {
@@ -131,7 +131,7 @@ function di3BuildProductRegisterLayout_(sheet) {
 
 /** Upgrade helper for the previous RC layout where the editor occupied rows 1–12. */
 function di3MigrateLegacyProductRegisterLayout_(sheet) {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var oldValues = sheet.getRange("B2:B12").getValues().map(function (row) { return row[0]; });
   var form = ss.getSheetByName(DI3_PRODUCT_FORM_SHEET);
   if (!form) {
@@ -157,7 +157,7 @@ function di3MigrateLegacyProductRegisterLayout_(sheet) {
 
 /** Compact 2-column product editor; no long form area frozen above the catalogue. */
 function di3SetupProductFormSheet() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_PRODUCT_FORM_SHEET);
   var created = false;
   if (!sheet) {
@@ -228,7 +228,7 @@ function di3BuildProductFormLayout_(sheet) {
 }
 
 function di3RefreshProductFormValidations() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_PRODUCT_FORM_SHEET);
   if (!sheet) return { refreshed: false, reason: "SHEET_MISSING" };
   // Keep the edit selector self-healing even after bulk imports that bypass the
@@ -250,7 +250,7 @@ function di3RefreshProductFormValidations() {
 }
 
 function di3OpenProductsSheet() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_PRODUCTS_UI_SHEET);
   if (!sheet) throw new Error('Лист «Продукты» не найден. Запусти setupDotsInventoryV3().');
   di3RefreshProductsSheet();
@@ -259,7 +259,7 @@ function di3OpenProductsSheet() {
 }
 
 function di3OpenProductForm() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_PRODUCT_FORM_SHEET);
   if (!sheet) throw new Error('Лист «Карточка продукта» не найден. Запусти setupDotsInventoryV3().');
   var selector = di3RefreshProductFormValidations();
@@ -269,7 +269,7 @@ function di3OpenProductForm() {
 
 function di3NewProductForm(options) {
   options = options || {};
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_PRODUCT_FORM_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_PRODUCT_FORM_SHEET);
   if (!sheet) throw new Error('Лист «Карточка продукта» не найден.');
   if (di3HasUnsavedProductFormChanges_(sheet) && options.skipUnsavedConfirmation !== true) {
     var confirmed = di3ConfirmProductFormDiscard_("Очистить карточку продукта?",
@@ -284,7 +284,7 @@ function di3NewProductForm(options) {
 }
 
 function di3RefreshProductsSheet() {
-  var ss = di3GetSpreadsheet_();
+  var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_PRODUCTS_UI_SHEET);
   if (!sheet) throw new Error('Сначала запусти di3SetupProductsSheet().');
   di3EnsureProductPublicCodes_();
@@ -428,7 +428,7 @@ function di3ConfirmProductFormDiscard_(title, message) {
 
 function di3LoadSelectedProductToForm(options) {
   options = options || {};
-  var sheet = di3GetSpreadsheet_().getSheetByName(DI3_PRODUCT_FORM_SHEET);
+  var sheet = di3GetSpreadsheet().getSheetByName(DI3_PRODUCT_FORM_SHEET);
   if (!sheet) throw new Error('Лист «Карточка продукта» не найден.');
   var properties = di3DocumentProperties_();
   var pending = String(properties.getProperty(DI3_PRODUCT_FORM_STATE_KEYS.pending) || "");
@@ -481,7 +481,7 @@ function di3GetProductPackVariantsSummary_(productId) {
 function di3SaveProductForm() {
   return di3WithLock_(function () {
     di3EnsureStockCoreSchemas_();
-    var sheet = di3GetSpreadsheet_().getSheetByName(DI3_PRODUCT_FORM_SHEET);
+    var sheet = di3GetSpreadsheet().getSheetByName(DI3_PRODUCT_FORM_SHEET);
     if (!sheet) throw new Error('Лист «Карточка продукта» не найден. Запусти di3SetupProductFormSheet().');
     var selectedValue = String(sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).getValue() || "");
     if (!selectedValue) throw new Error('Для редактирования сначала выбери товар в поле «Товар для редактирования».');
@@ -570,7 +570,7 @@ function di3ProductCatalogOnEdit(e) {
     properties.setProperty(DI3_PRODUCT_FORM_STATE_KEYS.pending, attempted);
     properties.setProperty(DI3_PRODUCT_FORM_STATE_KEYS.previous, previous);
     sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).setValue(previous);
-    di3GetSpreadsheet_().toast("В карточке есть несохранённые изменения. Они сохранены в форме. Для загрузки нового товара запусти «Продукты → Загрузить выбранный товар…» и подтверди замену.", "Загрузка товара не выполнена", 10);
+    di3GetSpreadsheet().toast("В карточке есть несохранённые изменения. Они сохранены в форме. Для загрузки нового товара запусти «Продукты → Загрузить выбранный товар…» и подтверди замену.", "Загрузка товара не выполнена", 10);
     return { status: "CONFIRMATION_REQUIRED", requested_product: attempted };
   }
   properties.setProperty(DI3_PRODUCT_FORM_STATE_KEYS.selected, attempted);
