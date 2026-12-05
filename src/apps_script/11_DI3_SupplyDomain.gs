@@ -595,7 +595,7 @@ function di3SupplyToRow_(supply, existing) {
 function di3SupplyItemToRow_(supplyId, line, lineNo, existing) {
   var now = new Date();
   return [
-    existing ? existing.supply_item_id : di3MakeUuid_(), supplyId, lineNo,
+    existing ? existing.supply_item_id : di3MakeUuid(), supplyId, lineNo,
     line.product_id, line.product_label_snapshot, line.pack_variant_id,
     line.units_per_pack, line.packs, line.purchase_price_per_pack,
     line.base_line_amount, line.allocated_seller_discount,
@@ -750,7 +750,7 @@ function di3SaveSupplyDraft(options) {
     });
 
     var now = new Date();
-    var supplyId = existing ? String(existing.supply_id) : di3MakeUuid_();
+    var supplyId = existing ? String(existing.supply_id) : di3MakeUuid();
     var previousSupplyNumber = existing ? String(existing.supply_number) : "";
     // Ordinary saves preserve the assigned number. The explicit update command
     // only allocates a new number when G2 now points to a different date prefix.
@@ -844,7 +844,7 @@ function di3SaveSupplyDraft(options) {
     if (!statusExists && options.skipInitialStatusHistory !== true) {
       var actor = di3GetActorEmail_();
       di3AppendTableRows_("DocumentStatusHistory", [[
-        di3MakeUuid_(), "SUPPLY", supplyId, "", DI3_SUPPLY_STATUS.CREATED,
+        di3MakeUuid(), "SUPPLY", supplyId, "", DI3_SUPPLY_STATUS.CREATED,
         now, actor, "", isNewDraft ? "Создание черновика поставки" : "Восстановление истории черновика"
       ]]);
     }
