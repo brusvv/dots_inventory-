@@ -111,6 +111,19 @@ function di3RunCoreFoundationUnitTests() {
     equal(DI3_SCRIPT_LOCK_DEPTH_, 0);
   });
 
+
+  test("RuntimeServices public UUID facade delegates to the legacy adapter", function () {
+    var original = di3MakeUuid_;
+    var calls = 0;
+    try {
+      di3MakeUuid_ = function () { calls++; return "TEST-UUID"; };
+      equal(di3MakeUuid(), "TEST-UUID");
+      equal(calls, 1);
+    } finally {
+      di3MakeUuid_ = original;
+    }
+  });
+
   test("DateCore public facades preserve strict and tolerant conversion contracts", function () {
     var source = new Date("2026-01-02T03:04:05.000Z");
     var converted = di3ToDate(source, "Дата");
