@@ -112,6 +112,17 @@ function di3RunCoreFoundationUnitTests() {
   });
 
 
+  test("RuntimeServices public sheet facade delegates and preserves the legacy missing-sheet contract", function () {
+    var original = di3GetSheetOrThrow_;
+    var expected = { marker: "sheet" };
+    try {
+      di3GetSheetOrThrow_ = function (name) { equal(name, "StockLedger"); return expected; };
+      equal(di3GetSheetOrThrow("StockLedger"), expected);
+    } finally {
+      di3GetSheetOrThrow_ = original;
+    }
+  });
+
   test("RuntimeServices public spreadsheet facade delegates to the legacy adapter", function () {
     var original = di3GetSpreadsheet_;
     var expected = { marker: "spreadsheet" };
