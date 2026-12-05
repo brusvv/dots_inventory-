@@ -161,6 +161,20 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SchemaRegistry public table read facade delegates to the legacy reader", function () {
+    var original = di3ReadTableValues_;
+    var expected = [["product-1", "Brand"]];
+    var calls = 0;
+    try {
+      di3ReadTableValues_ = function (name) { calls++; equal(name, "Products"); return expected; };
+      equal(di3ReadTableValues("Products"), expected);
+      equal(calls, 1);
+    } finally {
+      di3ReadTableValues_ = original;
+    }
+  });
+
   test("RuntimeServices public DocumentProperties facade delegates to the legacy adapter", function () {
     var original = di3DocumentProperties_;
     var expected = { marker: "document-properties" };
