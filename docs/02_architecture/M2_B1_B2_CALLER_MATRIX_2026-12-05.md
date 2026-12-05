@@ -241,3 +241,22 @@ Updated owner totals:
 | RuntimeServices | 11 | 1 | 11 |
 
 RuntimeServices' only remaining private target is `di3DocumentProperties_` (11). The actor identity helper now has zero cross-module private calls.
+
+
+
+## S2g AST update — DocumentProperties and B2 closure (2026-12-05)
+
+**Verified source/test HEAD:** `c43acc46397cc1f7c009a79cf448d33b01041f32`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+All 11 cross-module calls to `di3DocumentProperties_` were replaced across three production callers. The public `di3DocumentProperties()` facade preserves the private implementation's availability guard and error contract. Core Foundation tests verify delegation.
+
+Fresh AST totals: **1,266** calls / **192** targets / **44** caller modules / **245** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+Updated owner totals:
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 403 | 22 | 34 |
+| RuntimeServices | **0** | **0** | **0** |
+
+**B2 RuntimeServices is closed** for cross-module private helper calls. B1 SchemaRegistry remains the next target at 403 calls / 22 helpers / 34 callers.
