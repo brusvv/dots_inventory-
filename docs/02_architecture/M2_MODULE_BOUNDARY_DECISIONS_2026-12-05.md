@@ -486,3 +486,13 @@ AST after migration: 932 private cross-module call edges / 183 targets / 44 call
 SchemaRegistry owns the generic preflight body-range predicate. Cross-module consumers now use `di3PreflightHasBodyValues(sheet, startColumn, width)`, which delegates to the unchanged private helper. It preserves available-width clamping, false for no body/available columns and raw-value detection for non-empty/non-null cells. All 13 calls across six production callers were migrated.
 
 AST after migration: 919 private cross-module call edges / 182 targets / 44 callers / 228 pairs. SchemaRegistry has 56 calls / 12 helpers / 17 callers; RuntimeServices remains at zero. Remaining read/token helpers are separate contracts.
+
+
+
+## S3j boundary decision — header normalization (2026-12-05)
+
+**Verified source/test HEAD:** `c2ece104662aca92a60391b339425999074827ab`. All three CI workflow families PASS.
+
+SchemaRegistry exposes `di3NormalizeHeader(value)` as the public cross-module header normalizer. It delegates to the unchanged private helper, preserving nullish-to-empty conversion, trimming and internal whitespace collapse. All 10 calls across three production callers were migrated.
+
+AST after migration: 909 private cross-module call edges / 181 targets / 44 callers / 226 pairs. SchemaRegistry has 46 calls / 11 helpers / 15 callers; RuntimeServices remains at zero. Token lifecycle and single-row read helpers are the next distinct API candidates.
