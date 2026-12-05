@@ -200,7 +200,7 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
     }
     rows.push([di3MakeUuid()].concat(expectedTail));
   });
-  if (rows.length) di3AppendTableRows_("ProductCostHistory", rows);
+  if (rows.length) di3AppendTableRows("ProductCostHistory", rows);
 
   // A successful setValues call is not enough evidence for a multi-row append:
   // verify every immutable source_key after the write. A partial append then
