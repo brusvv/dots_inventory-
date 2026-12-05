@@ -720,7 +720,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
     if (!impactedOrderKeys.length) return { orders: 0, items: 0, snapshots: 0 };
     itemMatches = di3ReadRowsByColumnValues_("V3_OrderItems", 1, impactedOrderKeys);
   } else {
-    itemMatches = di3ReadTableValues_("V3_OrderItems").map(function (row, index) {
+    itemMatches = di3ReadTableValues("V3_OrderItems").map(function (row, index) {
       return { row_number: index + 2, values: row };
     });
   }
@@ -858,7 +858,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
   var orderKeys = Object.keys(costsByOrder);
   var orderMatches = affectedProductSet
     ? (orderKeys.length ? di3ReadRowsByColumnValues_("V3_Orders", 0, orderKeys) : [])
-    : di3ReadTableValues_("V3_Orders").map(function (row, index) { return { row_number: index + 2, values: row }; });
+    : di3ReadTableValues("V3_Orders").map(function (row, index) { return { row_number: index + 2, values: row }; });
   var orderUpdates = [];
   orderMatches.forEach(function (match) {
     var row = match.values;
