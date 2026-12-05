@@ -72,7 +72,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
     ledgerMatches = di3ReadRowsByColumnValue_("StockLedger", 5, id);
     var movementIds = ledgerMatches.map(function (match) { return String(match.values[0]); });
     if (movementIds.length) {
-      di3ReadRowsByColumnValues_("StockMovementDetails", 0, movementIds).forEach(function (match) {
+      di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds).forEach(function (match) {
         detailsById[String(match.values[0])] = match.values;
       });
     }
@@ -80,7 +80,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
     var lotIds = Object.create(null);
     lots.forEach(function (row) { lotIds[String(row[0])] = true; });
     allocations = Object.keys(lotIds).length
-      ? di3ReadRowsByColumnValues_("StockAllocations", 3, Object.keys(lotIds)).map(function (match) { return match.values; })
+      ? di3ReadRowsByColumnValues("StockAllocations", 3, Object.keys(lotIds)).map(function (match) { return match.values; })
       : [];
 
     // The immutable receipt payload is the authoritative list of original item IDs.
@@ -96,7 +96,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
       return "SUPPLY_RECEIPT:" + id + ":" + itemId;
     });
     costHistory = costHistoryKeys.length
-      ? di3ReadRowsByColumnValues_("ProductCostHistory", 7, costHistoryKeys).map(function (match) { return match.values; })
+      ? di3ReadRowsByColumnValues("ProductCostHistory", 7, costHistoryKeys).map(function (match) { return match.values; })
       : [];
   }
 
@@ -794,7 +794,7 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
   var removeIds = (payload.removed_item_ids || []).map(String);
   var lookupIds = targetRows.map(function (row) { return String(row[0] || ""); }).concat(removeIds);
   var existingMatches = lookupIds.length
-    ? di3ReadRowsByColumnValues_("V3_SupplyItems", 0, lookupIds)
+    ? di3ReadRowsByColumnValues("V3_SupplyItems", 0, lookupIds)
     : [];
   // Validate every target/removal identity and ownership before writing the parent
   // document or any item projection. This also makes retries deterministic.
