@@ -713,7 +713,7 @@ function di3SaveSupplyDraft(options) {
   }
   var recalculateNumber = options.recalculateNumber === true;
   var requireExisting = options.requireExisting === true;
-  return di3WithLock_(function () {
+  return di3WithLock(function () {
     di3EnsureCoreFoundationSchemas_();
     var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
     var existing = di3ResolveSupplyDraftEditTarget_(sheet);
