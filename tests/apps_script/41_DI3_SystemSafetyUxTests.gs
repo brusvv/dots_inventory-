@@ -144,7 +144,7 @@ function di3RunSystemSafetyUxUnitTests() {
     var source = di3CaptureActorContext_.toString();
     equal(source.indexOf("getEffectiveUser"), -1, "Effective user must never be used as a fallback");
     includes(di3GetActorEmail_.toString(), "di3CaptureActorContext_()");
-    includes(di3SettingsActor_.toString(), "di3GetActorEmail_()");
+    includes(di3SettingsActor_.toString(), "di3GetActorEmail()");
   });
 
   test("operation-backed domain audit uses the immutable initiator, not the recovery executor", function () {
@@ -213,10 +213,10 @@ function di3RunSystemSafetyUxUnitTests() {
   test("remaining manual and administrative audit writers use the centralized actor accessor", function () {
     includes(di3RequeueQuarantinedOperation.toString(), "di3SettingsActor_()");
     includes(di3RequeueQuarantinedOperation.toString(), '"MANUAL_REOPEN"');
-    includes(di3CloseAccountingPeriod.toString(), "di3GetActorEmail_()");
-    includes(di3ReopenAccountingPeriod.toString(), "di3GetActorEmail_()");
-    includes(di3CreateSchemaMigrationRecord_.toString(), "di3GetActorEmail_()");
-    includes(di3BuildSupplyFullEditOperationPayload_.toString(), "edited_by: di3GetActorEmail_()");
+    includes(di3CloseAccountingPeriod.toString(), "di3GetActorEmail()");
+    includes(di3ReopenAccountingPeriod.toString(), "di3GetActorEmail()");
+    includes(di3CreateSchemaMigrationRecord_.toString(), "di3GetActorEmail()");
+    includes(di3BuildSupplyFullEditOperationPayload_.toString(), "edited_by: di3GetActorEmail()");
     includes(di3ApplySupplyDocumentEditOperation_.toString(), "payload.edited_by");
   });
 
