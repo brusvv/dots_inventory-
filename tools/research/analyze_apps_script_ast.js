@@ -558,6 +558,27 @@ function analyzeSources(inputs, runnerInputs = []) {
     left.to.localeCompare(right.to) ||
     left.line - right.line
   );
+
+  const privateTargetCounts = new Map();
+  const privatePairCounts = new Map();
+  const privateCallerFiles = new Set();
+  for (const item of crossModulePrivateCalls) {
+    privateTargetCounts.set(item.to, (privateTargetCounts.get(item.to) || 0) + 1);
+    const pair = item.fromFile + " -> " + item.toFile;
+    privatePairCounts.set(pair, (privatePairCounts.get(pair) || 0) + 1);
+    privateCallerFiles.add(item.fromFile);
+  }
+  const crossModulePrivateCallSummary = {
+    uniqueTargetFunctions: privateTargetCounts.size,
+    uniqueCallerFiles: privateCallerFiles.size,
+    uniqueFilePairs: privatePairCounts.size,
+    topTargets: [...privateTargetCounts.entries()]
+      .map(([name, calls]) => ({ name, calls }))
+      .sort((left, right) => right.calls - left.calls || left.name.localeCompare(right.name)),
+    topFilePairs: [...privatePairCounts.entries()]
+      .map(([pair, calls]) => ({ pair, calls }))
+      .sort((left, right) => right.calls - left.calls || left.pair.localeCompare(right.pair))
+  };
   const fileEdgesMap = new Map();
   const dependencyEdgeCounts = new Map();
   for (const edge of edges.filter(x => x.crossFile)) {
@@ -1011,6 +1032,9 @@ function analyzeSources(inputs, runnerInputs = []) {
       functionCallEdges: edges.length,
       crossFileCallEdges: edges.filter(x => x.crossFile).length,
       crossModulePrivateCallEdges: crossModulePrivateCalls.length,
+      crossModulePrivateHelperTargets: crossModulePrivateCallSummary.uniqueTargetFunctions,
+      crossModulePrivateCallerFiles: crossModulePrivateCallSummary.uniqueCallerFiles,
+      crossModulePrivateFilePairs: crossModulePrivateCallSummary.uniqueFilePairs,
       callbackReferences: callbackReferences.length,
       unresolvedCallbackReferences: callbackReferences.filter(x => !x.resolved).length,
       parseErrors: parseErrors.length,
@@ -1111,6 +1135,7 @@ function analyzeSources(inputs, runnerInputs = []) {
     functionInventory,
     callEdges: edges,
     crossModulePrivateCalls,
+    crossModulePrivateCallSummary,
     fileDependencies: [...fileEdgesMap.entries()].map(([edge, calls]) => ({ edge, calls })).sort((a,b) => b.calls-a.calls),
     dependencyGraph: {
       applicationFiles,
@@ -1293,6 +1318,11 @@ function main() {
       "Function call edges: " + report.totals.functionCallEdges,
       "Cross-file call edges: " + report.totals.crossFileCallEdges,
       "Cross-module private-helper call edges: " + report.totals.crossModulePrivateCallEdges,
+      "Cross-module private-helper targets / caller files / file pairs: " + report.totals.crossModulePrivateHelperTargets + "/" + report.totals.crossModulePrivateCallerFiles + "/" + report.totals.crossModulePrivateFilePairs,
+      "Top private-helper target functions:",
+      ...report.crossModulePrivateCallSummary.topTargets.slice(0, 20).map(item => "  " + item.name + ": " + item.calls),
+      "Top private-helper caller/callee file pairs:",
+      ...report.crossModulePrivateCallSummary.topFilePairs.slice(0, 20).map(item => "  " + item.pair + ": " + item.calls),
       "Duplicate global names: " + report.totals.duplicateGlobalNames,
       "Callback references: " + report.totals.callbackReferences,
       "Unresolved callback references: " + report.totals.unresolvedCallbackReferences,
