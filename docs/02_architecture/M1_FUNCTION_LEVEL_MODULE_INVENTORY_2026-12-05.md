@@ -762,3 +762,15 @@ Added `di3AppendTableRows(sheetName, rows)` as the public SchemaRegistry facade 
 Fresh AST totals: **1,019** cross-module private call edges, **188** helper targets, **44** caller modules and **241** file pairs. Cumulative reduction from the original 1,754 baseline: **735** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **156** cross-module private calls / **18** helper targets / **30** caller modules. RuntimeServices remains closed at zero. Next candidates include `di3GetAppMetaValue_` (24 calls) and `di3EnsureCoreFoundationSchemas_` (20 calls); metadata access and schema bootstrap remain distinct contracts.
+
+
+
+## SchemaRegistry S3e — public AppMeta read/write APIs (2026-12-05)
+
+**Verified source/test HEAD:** `05a961e40d6026f8f334295b6655a3ffea0f2c62`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3GetAppMetaValue(key)` and `di3SetAppMetaValue(key, value)` as public facades over the existing private AppMeta helpers. All 39 cross-module calls (24 reads + 15 writes) across eight production callers now use the public APIs. The getter retains `null` for missing keys; the setter retains update-or-append behavior, timestamp updates and its physical row-number return. Same-module calls to the private single-key reader and append writer remain private. Existing private-helper test monkey-patches remain effective.
+
+Fresh AST totals: **980** cross-module private call edges, **186** helper targets, **44** caller modules and **239** file pairs. Cumulative reduction from the original 1,754 baseline: **774** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **117** cross-module private calls / **16** helper targets / **28** caller modules. RuntimeServices remains closed at zero. Next highest SchemaRegistry target is `di3EnsureCoreFoundationSchemas_` (20 calls across 13 callers).
