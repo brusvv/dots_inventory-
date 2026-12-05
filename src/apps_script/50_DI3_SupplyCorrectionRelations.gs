@@ -266,7 +266,7 @@ function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operatio
     throw new Error("Для записи SupplyCorrectionEvents нужны relations и operation_id.");
   }
   return di3WithLock_(function () {
-    var sheet = di3GetSpreadsheet_().getSheetByName("SupplyCorrectionEvents");
+    var sheet = di3GetSpreadsheet().getSheetByName("SupplyCorrectionEvents");
     if (!sheet) throw new Error("Не найдена таблица SupplyCorrectionEvents. Выполни штатную инициализацию схемы.");
     var relationIds = relations.map(function (relation) { return String(relation && relation.relation_id || ""); });
     if (relationIds.some(function (id) { return !id; }) ||
