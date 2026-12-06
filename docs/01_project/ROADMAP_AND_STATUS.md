@@ -1,3 +1,20 @@
+# Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD 0b4c4bf
+
+> Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Подробный roadmap и исторические записи сохранены далее.
+
+- Ветка: `feature/apps-script-modular-architecture`; exact source/test HEAD: `0b4c4bfe628d44d029416b8d7ffc6b3ffd35cc10`.
+- Production manifest: **77 модулей**; source-root modules: **39**. Два последних M3 переноса: `20_DI3_FifoHistoryWorkspace.gs` → `presentation/fifo/`; `13_DI3_SupplyFormEvents.gs` → `presentation/supplies/`. Оба source move byte-for-byte, manifest slots сохранены.
+- Три публичные facade закрывают четыре прежние межмодульные private-call edge: `di3RefreshSupplyFullEditFinancialPreview(sheet)`, `di3SetSupplySelectorValidation(sheet, includeNumber, supplySummary)`, `di3BuildMenus()`. Все делегируют прежним реализациям; supply/menu callers мигрированы на public APIs. Добавлены focused regression tests для аргументов и result contracts. Cross-module private calls сократились с 33 до **29**.
+- All three CI workflow families PASS on exact source/test HEAD: Quality Gates #2316 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47691564835)), Package Build #3050 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47691564754)), Release Pipeline #3043 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47691564796)).
+- Fresh AST: 77 modules, 1,066 unique global names, 963 function declarations, 3,210 function-call edges, 1,952 cross-file edges, 29 cross-module private calls (22 targets, 13 caller files, 22 file pairs), 377 production dependency edges.
+- AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. 33 side-effectful top-level initializer records remain a load-order review concern.
+- Artifacts: AST [16005087315](https://github.com/brusvv/dots_inventory-/actions/runs/47691564835/artifacts/16005087315), candidate [16004987693](https://github.com/brusvv/dots_inventory-/actions/runs/47691564835/artifacts/16004987693), installation ZIP [16004953819](https://github.com/brusvv/dots_inventory-/actions/runs/47691564754/artifacts/16004953819), 5,117,541 bytes.
+- Source/AST/CI evidence only; Apps Script runtime acceptance remains separate. No live Sheets/Drive, deployment, migration, FIFO rebuild/restore, N-02 fault injection, `dev` or `main` changes.
+
+**Next bounded step:** continue classifying private cross-module calls by responsibility, lock ownership and side effects. Keep full FIFO rebuild and broad WarehouseViews out of mechanical file moves; prefer small public boundaries with explicit tests.
+
+---
+
 # Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD 1589d7c
 
 > Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Подробный roadmap и исторические записи сохранены далее.
