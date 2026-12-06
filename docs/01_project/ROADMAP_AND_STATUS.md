@@ -1,3 +1,16 @@
+# Актуальное состояние проекта — 06.12.2026 (M3 DateTimeCore responsibility split staged)
+
+- M3: смешанный `00_DI3_DateTimeCore.gs` разделён по ответственности: `di3SplitEffectiveDateTime()` → `infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs`; `di3SplitRegisterEffectiveInput()` → `application/orders/register/DI3_OrderRegisterDateTimeInput.gs`.
+- Публичные имена функций, формат результата, пустой ввод, legacy date-only midnight handling и диагностическая ошибка сохранены. Parser теперь вызывает timezone adapter через публичный facade, а не через private underscore implementation.
+- Добавлен regression test public-boundary delegation; обновлены три focused runners, source manifest и README для обоих функциональных каталогов.
+- Manifest содержит 69 production-модулей; source-root count — 49. Новый parser загружается перед OrderWorkspace, timezone adapter сохраняет прежнюю раннюю позицию DateTimeCore в manifest.
+- Структурные проверки и профильные тесты ещё не запускались в локальном checkout; staging PR/CI должны подтвердить manifest, parser behavior и package build до переноса в feature branch.
+- `dev`, `main`, production Apps Script, live Sheets/Drive и deployment не затрагивались.
+
+**Next step:** завершить структурную проверку и профильные Node runners; затем открыть PR в feature branch и получить CI evidence.
+
+---
+
 # Актуальное состояние проекта — 06.12.2026 (M3 FIFO domain move completed)
 
 - M3: `06_DI3_FifoReplayCore.gs` перемещён в `src/apps_script/domain/fifo/replay/`; это rename-only move чистого доменного FIFO replay модуля. Изменения fast-forward перенесены в `feature/apps-script-modular-architecture` коммитом `6c5b9fc`.
