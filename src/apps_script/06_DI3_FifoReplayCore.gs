@@ -66,7 +66,7 @@ function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
       recorded_at: row[7],
       initial_quantity: lotQuantity,
       unit_cost: row[9] === "" || row[9] == null ? null : Number(row[9]),
-      total_cost_minor: di3MoneyGetLotTotalCostMinor_(row),
+      total_cost_minor: di3MoneyGetLotTotalCostMinor(row),
       consumed_quantity: 0,
       cost_status: lotCostStatus
     };
