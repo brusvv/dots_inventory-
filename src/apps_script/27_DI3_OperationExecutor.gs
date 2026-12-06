@@ -249,56 +249,6 @@ function di3RegisterPreparedOperation_(spec) {
 }
 
 
-/** Read-only FIFO cost projection for the currently executing operation.
- * Public read helpers intentionally reject pending operations; this internal
- * variant is safe after the operation's FIFO run has been committed but before
- * the enclosing Operations row is finally marked COMMITTED.
- */
-function di3GetMovementFifoCostWithinOperation_(movementId) {
-  // StockAllocations is the active projection; query only the movement being committed.
-  var rows = di3ReadRowsByColumnValue("StockAllocations", 2, movementId).map(function (match) { return match.values; }).filter(function (row) {
-    return String(row[5]) === "CONSUME";
-  });
-  var quantity = 0, knownQuantity = 0, unknownQuantity = 0, knownCostMinor = 0;
-  rows.forEach(function (row) {
-    var q = Number(row[6]) || 0;
-    quantity += q;
-    if (String(row[8]) === "UNKNOWN") unknownQuantity += q;
-    else {
-      knownQuantity += q;
-      knownCostMinor += Number(di3MoneyGetAllocationCostMinor(row) || 0);
-    }
-  });
-  var knownCost = di3MoneyFromMinorUnits(knownCostMinor);
-  return {
-    movement_id: String(movementId), quantity: quantity,
-    known_quantity: knownQuantity, unknown_quantity: unknownQuantity,
-    known_cost_minor: knownCostMinor, known_cost: knownCost,
-    total_cost_minor: unknownQuantity === 0 ? knownCostMinor : null,
-    total_cost: unknownQuantity === 0 ? knownCost : null,
-    cost_status: unknownQuantity === 0 ? "COMPLETE" : (knownQuantity ? "PARTIAL" : "UNKNOWN")
-  };
-}
-
-function di3GetMovementFinancialResultWithinOperation_(movementId) {
-  var detail = di3FindRowByFirstColumn("StockMovementDetails", movementId);
-  if (!detail) throw new Error("Не найдено описание складского движения " + movementId + ".");
-  var row = detail.values;
-  var movementType = String(row[2]);
-  var revenue = row[5] === "" || row[5] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits(row[5], "Выручка", false));
-  var revenueMinor = revenue == null ? null : di3MoneyToMinorUnits(revenue, "Выручка", false);
-  var fifo = movementType === "OUT" ? di3GetMovementFifoCostWithinOperation_(movementId) : null;
-  var grossProfitMinor = revenueMinor != null && fifo && fifo.total_cost_minor != null
-    ? revenueMinor - fifo.total_cost_minor : null;
-  return {
-    movement_id: String(movementId), display_code: String(row[1] || ""),
-    movement_type: movementType, reason_code: String(row[3] || ""), revenue: revenue, revenue_minor: revenueMinor,
-    fifo_cost: fifo, gross_profit_minor: grossProfitMinor,
-    gross_profit: grossProfitMinor == null ? null : di3MoneyFromMinorUnits(grossProfitMinor),
-    gross_profit_status: revenue == null ? "NO_REVENUE" : (fifo && fifo.total_cost != null ? "COMPLETE" : "INCOMPLETE_FIFO_COST")
-  };
-}
-
 /** Public read-only facade for the durable operation-attempt journal rows. */
 function di3GetOperationAttemptRows(operationId) {
   return di3GetOperationAttemptRows_(operationId);
