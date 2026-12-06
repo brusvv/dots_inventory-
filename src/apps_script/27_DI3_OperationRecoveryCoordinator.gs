@@ -9,7 +9,7 @@ function di3RecoverAllPendingOperations() {
   );
   if (answer !== ui.Button.YES) return { status: "CANCELLED_BY_USER", recovered: 0 };
   return di3WithLock(function () {
-    di3EnsureStockCoreSchemas_();
+    di3EnsureStockCoreSchemas();
     var manual = di3RecoverPreparedOperations_(["MANUAL_STOCK_MOVEMENT"]);
     var supply = di3RecoverPreparedOperations_(["SUPPLY_RECEIVE"]);
     var supplyCorrections = di3RecoverPreparedOperations_(["SUPPLY_CORRECTION"]);
