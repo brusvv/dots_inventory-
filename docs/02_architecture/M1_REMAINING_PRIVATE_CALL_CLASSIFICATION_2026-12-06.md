@@ -362,3 +362,19 @@ This is source/AST/CI evidence only. It does not establish Apps Script runtime b
 ### Next decision
 
 Do not create another generic read-only facade merely to reduce the private-call count: the remaining 35 edges are setup/migration, stateful lifecycle/projection or UI/workspace calls. Continue M3 with a rename-only move of a demonstrably pure module, preserving manifest order and every explicit runner path; for mixed modules, require a separate responsibility split and call-site audit first.
+
+
+---
+
+## M3 follow-up — OrderWorkspaceHooks folder move verified (2026-12-06)
+
+**Exact source/test HEAD:** `edbe8a7c8d38a41240fb03ea39a798fac67f1f14`.
+
+- Moved `15_DI3_OrderWorkspaceHooks.gs` to `application/orders/projections/DI3_OrderWorkspaceHooks.gs` as a rename-only change.
+- Preserved source bytes, public `di3RefreshOrderWorkspaceProjections(context)`, private implementation, callback registry, sorted dispatch and manifest load position before OrderWorkflow.
+- Updated the source manifest, three explicit runners and folder/module indexes. GitHub compare recognizes the source as a pure rename (0 source additions/deletions).
+- Fresh AST after the move is unchanged: 77 modules; 1,063 unique global names; 960 functions; 3,207 call edges; 1,952 cross-file edges; 35 cross-module private edges; 377 production file-dependency edges; zero parse/duplicate/callback/handler/RPC/initializer-cycle/production-SCC findings.
+- [Quality Gates #2258](https://github.com/brusvv/dots_inventory-/actions/runs/47686019796), [Package Build #2958](https://github.com/brusvv/dots_inventory-/actions/runs/47686019756) and [Release Pipeline #2966](https://github.com/brusvv/dots_inventory-/actions/runs/47686019778) all PASS on this exact HEAD. AST artifact: [`16002564546`](https://github.com/brusvv/dots_inventory-/actions/runs/47686019796/artifacts/16002564546).
+- Production module count remains 77; source-root count is now 45. No business behavior, data, runtime or deployment was changed.
+
+This move completes one bounded M3 folder slice. Next move should be selected from the current module inventory and reviewed for initializer/load-order and explicit-runner impact before any further relocation.
