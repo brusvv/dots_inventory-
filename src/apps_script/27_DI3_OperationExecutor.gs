@@ -87,6 +87,11 @@ function di3QuarantineOperation_(operationRecord, reason) {
   throw error;
 }
 
+/** Public cross-module facade for reading and verifying an immutable operation payload. */
+function di3ReadVerifiedOperationPayload(operationRecord) {
+  return di3ReadVerifiedOperationPayload_(operationRecord);
+}
+
 function di3ReadVerifiedOperationPayload_(operationRecord) {
   if (!operationRecord || !operationRecord.values || operationRecord.values.length < 7) {
     throw new Error("Некорректная запись Operations.");
