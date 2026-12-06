@@ -1547,6 +1547,93 @@ function di3RunStockCoreUnitTests() {
     equal(Object.prototype.hasOwnProperty.call(DI3_STOCK_REASON_LABELS.IN, "TESTING"), false);
   });
 
+  test("manual movement domain policy builds canonical inbound payload from supplied product", function () {
+    var payload = di3BuildManualMovementCommandPolicy(
+      { product_id: "P-1", active: true },
+      {
+        direction: "in", product_id: "P-1", quantity: "3",
+        effective_at: "2026-01-01T10:00:00.000Z",
+        reason_code: "PERSONAL_STOCK", note: "  manual note  ",
+        cost_status: "Известна", unit_cost: "12.5", request_token: "request-1"
+      },
+      new Date("2026-01-01T10:00:00.000Z")
+    );
+    equal(payload.direction, "IN");
+    equal(payload.quantity, 3);
+    equal(payload.product_id, "P-1");
+    equal(payload.cost_status, "KNOWN");
+    equal(payload.unit_cost, 12.5);
+    equal(payload.note, "manual note");
+    equal(payload.request_token, "request-1");
+    equal(payload.source_module, "WAREHOUSE_MANAGER");
+  });
+
+  test("manual movement domain policy builds offline sale payload without inbound cost", function () {
+    var payload = di3BuildManualMovementCommandPolicy(
+      { product_id: "P-2", active: true },
+      {
+        direction: "OUT", product_id: "P-2", quantity: 2,
+        effective_at: "2026-01-01T10:00:00.000Z",
+        reason_code: "OFFLINE_SALE", unit_sale_price: "15.25",
+        note: "", request_token: "request-2"
+      },
+      new Date("2026-01-01T10:00:00.000Z")
+    );
+    equal(payload.direction, "OUT");
+    equal(payload.quantity, 2);
+    equal(payload.unit_sale_price, 15.25);
+    equal(payload.cost_status, "");
+    equal(payload.unit_cost, "");
+  });
+
+  test("manual movement domain policy rejects inactive products and future dates", function () {
+    var inactiveRejected = false;
+    try {
+      di3BuildManualMovementCommandPolicy(
+        { product_id: "P-3", active: false },
+        { direction: "IN", product_id: "P-3", quantity: 1, effective_at: "2026-01-01T10:00:00Z",
+          reason_code: "PERSONAL_STOCK", cost_status: "FREE", request_token: "request-3" },
+        new Date("2026-01-01T10:00:00Z")
+      );
+    } catch (error) { inactiveRejected = /отключён/.test(String(error)); }
+    equal(inactiveRejected, true);
+
+    var futureRejected = false;
+    try {
+      di3BuildManualMovementCommandPolicy(
+        { product_id: "P-4", active: true },
+        { direction: "IN", product_id: "P-4", quantity: 1, effective_at: "2026-01-01T10:06:00Z",
+          reason_code: "PERSONAL_STOCK", cost_status: "FREE", request_token: "request-4" },
+        new Date("2026-01-01T10:00:00Z")
+      );
+    } catch (error) { futureRejected = /будущей датой/.test(String(error)); }
+    equal(futureRejected, true);
+  });
+
+  test("manual movement domain policy requires a note for OTHER and FREE cost for free goods", function () {
+    var noteRejected = false;
+    try {
+      di3BuildManualMovementCommandPolicy(
+        { product_id: "P-5", active: true },
+        { direction: "OUT", product_id: "P-5", quantity: 1, effective_at: "2026-01-01T10:00:00Z",
+          reason_code: "OTHER", note: "  ", request_token: "request-5" },
+        new Date("2026-01-01T10:00:00Z")
+      );
+    } catch (error) { noteRejected = /обязательно заполни комментарий/.test(String(error)); }
+    equal(noteRejected, true);
+
+    var freeRejected = false;
+    try {
+      di3BuildManualMovementCommandPolicy(
+        { product_id: "P-6", active: true },
+        { direction: "IN", product_id: "P-6", quantity: 1, effective_at: "2026-01-01T10:00:00Z",
+          reason_code: "FREE_GOODS", cost_status: "KNOWN", unit_cost: 0, request_token: "request-6" },
+        new Date("2026-01-01T10:00:00Z")
+      );
+    } catch (error) { freeRejected = /должна иметь статус «Бесплатно»/.test(String(error)); }
+    equal(freeRejected, true);
+  });
+
   test("free goods must use the FREE cost state", function () {
     var threw = false;
     try {
