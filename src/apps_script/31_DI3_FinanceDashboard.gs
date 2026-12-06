@@ -335,7 +335,7 @@ function di3GetFinanceDashboardData(filters) {
       bucket.purchase_units += units;
       var productId = String(line[supplyItemCol.product_id] || "");
       var product = productsById[productId];
-      var label = String(line[supplyItemCol.product_label_snapshot] || (product ? di3GetProductLabel_(product) : productId));
+      var label = String(line[supplyItemCol.product_label_snapshot] || (product ? di3GetProductLabel(product) : productId));
       displayNames.push(label);
       priceHistory.push({
         date: receivedAt, supply_number: String(supply[supplyCol.supply_number] || ""), supplier: String(supply[supplyCol.supplier] || ""),
