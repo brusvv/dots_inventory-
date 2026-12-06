@@ -2978,3 +2978,26 @@ This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
 
 **Next step:** classify the remaining private cross-module calls by side-effect and lock risk before choosing another facade. Keep setup/migration helpers and operation-internal read models out of mechanical API exposure until their write behavior and allowed call-time lifecycle are audited.
+
+---
+
+## S6cs — read-only Settings Repository preflight API (2026-12-06)
+
+**Source/test HEAD:** `04d4aba1a9ea0224f3ab7001d31430d0649c88a5`. This is a source/test change after the S6cr CI checkpoint; no new workflow result is currently available for this HEAD.
+
+- Added `di3PreflightSettingsRepository()` as the public SettingsRepository facade over the retained private `di3PreflightSettingsRepository_()` implementation.
+- Migrated `di3DryRunInstallation()` in InstallationPreflight to the public facade while preserving the optional-function fallback and the exact `{ issues, warnings }` result contract.
+- Added Core Foundation delegation coverage for result identity and exactly one delegation call.
+- Static source review confirms the implementation only reads the Settings sheet, validates duplicate keys/metadata/configured values/month codes, and returns issue/warning arrays. It does not write cells, seed defaults, mutate properties, install triggers or acquire a lock. Missing settings remain a warning for the explicit setup path to seed later.
+- The facade intentionally adds no lock: it preserves the existing read-only preflight call semantics. Setup's mutating path already owns its outer lock; standalone Dry Run remains read-only.
+
+### Verification status
+
+- GitHub contents API confirms the three intended files were updated.
+- No workflow run or combined status is reported for `04d4aba1`; syntax, Core Foundation tests, AST and all three CI workflow results remain **PENDING**.
+- The pre-change AST baseline at `4d5eb31` reported 47 cross-module private-call edges. S6cs replaces one of those calls; the expected count reduction must not be treated as verified until a fresh AST artifact is available.
+- Full risk classification of the 47 baseline edges is recorded in [M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md](M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
+
+No production source modules were moved. No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, restore, deployment, `dev` or `main` change was performed. N-02 remains deferred.
+
+**Next step:** confirm S6cs with fresh AST and CI, then continue with the read-only diagnostics candidates. Do not expose setup/migration helpers or operation-mutating helpers mechanically.
