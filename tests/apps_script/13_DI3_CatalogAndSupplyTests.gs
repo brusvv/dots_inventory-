@@ -168,14 +168,14 @@ function di3RunCatalogAndSupplyUnitTests() {
 
   test("read-only product option index does not allocate public product codes", function () {
     var originals = {
-      ensure: di3EnsureProductPublicCodes_,
+      ensure: di3EnsureProductPublicCodes,
       list: di3ListAllProductsForWarehouse_,
       codes: di3GetProductPublicCodeMap_,
       label: di3GetProductOptionLabelWithMap_
     };
     var ensureCalls = 0;
     try {
-      di3EnsureProductPublicCodes_ = function () { ensureCalls++; };
+      di3EnsureProductPublicCodes = function () { ensureCalls++; };
       di3ListAllProductsForWarehouse_ = function () {
         return [{ product_id: "P1", brand: "Brand", model: "Model", diameter: "6,5", active: true }];
       };
@@ -189,7 +189,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       di3GetProductFormOptionIndex_();
       equal(ensureCalls, 1, "ordinary catalogue lookup must preserve its existing ensure behavior");
     } finally {
-      di3EnsureProductPublicCodes_ = originals.ensure;
+      di3EnsureProductPublicCodes = originals.ensure;
       di3ListAllProductsForWarehouse_ = originals.list;
       di3GetProductPublicCodeMap_ = originals.codes;
       di3GetProductOptionLabelWithMap_ = originals.label;
