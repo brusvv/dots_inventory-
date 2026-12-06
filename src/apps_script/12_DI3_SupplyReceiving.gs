@@ -91,7 +91,7 @@ function di3ApplyNextSupplyStageFromForm() {
   if (selectedNumber && selectedNumber !== String(supply.supply_number)) {
     throw new Error("B2 указывает на другую поставку. Дождись загрузки выбранного документа и повтори действие.");
   }
-  var config = di3GetNextSupplyStageConfig_(supply.status);
+  var config = di3GetNextSupplyStageConfig(supply.status);
   if (!config) throw new Error("Для статуса «" + di3GetSupplyStatusLabel(supply.status) + "» следующего этапа нет.");
 
   var effectiveAt = di3ReadSupplyStageDateTime(sheet, config.input_cell, "Этап поставки «" + config.label + "»", false);

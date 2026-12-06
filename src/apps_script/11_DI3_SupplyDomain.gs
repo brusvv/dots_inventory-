@@ -43,6 +43,11 @@ function di3NormalizeSupplyStatus_(status) {
   return key;
 }
 
+/** Public cross-module facade for resolving the next supply lifecycle stage. */
+function di3GetNextSupplyStageConfig(currentStatus) {
+  return di3GetNextSupplyStageConfig_(currentStatus);
+}
+
 function di3GetNextSupplyStageConfig_(currentStatus) {
   var status = di3NormalizeSupplyStatus_(currentStatus);
   if (status === DI3_SUPPLY_STATUS.CREATED) {

@@ -378,6 +378,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyDomain public next-stage resolver facade delegates status and result", function () {
+    var original = di3GetNextSupplyStageConfig_;
+    var expected = { input_cell: "G7", date_field: "received_at", next_status: DI3_SUPPLY_STATUS.RECEIVED, label: "Получена", requires_receipt_confirmation: true };
+    var received = null;
+    try {
+      di3GetNextSupplyStageConfig_ = function (status) { received = status; return expected; };
+      equal(di3GetNextSupplyStageConfig("Ожидает получения"), expected);
+      equal(received, "Ожидает получения");
+    } finally {
+      di3GetNextSupplyStageConfig_ = original;
+    }
+  });
+
   test("SupplyDomain public status facades delegate arguments and results", function () {
     var originalLabel = di3GetSupplyStatusLabel_;
     var originalNormalize = di3NormalizeSupplyStatus_;
