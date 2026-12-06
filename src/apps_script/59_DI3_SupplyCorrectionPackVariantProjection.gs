@@ -33,7 +33,7 @@ function di3BuildLatestReceivedPackVariantMap_(supplyRows, itemRows, affectedPro
 
   var receivedSupplies = [];
   (supplyRows || []).forEach(function (row) {
-    if (di3NormalizeSupplyStatus_(row[supplyIndex.status]) !== DI3_SUPPLY_STATUS.RECEIVED) return;
+    if (di3NormalizeSupplyStatus(row[supplyIndex.status]) !== DI3_SUPPLY_STATUS.RECEIVED) return;
     var supplyId = String(row[supplyIndex.supply_id] || "");
     var rows = itemsBySupply[supplyId] || [];
     var relevantRows = rows.filter(function (itemRow) {
