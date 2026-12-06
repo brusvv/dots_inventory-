@@ -772,6 +772,11 @@ function di3NextMovementDisplayCode_(existingRows) {
   return "MOV-" + String(max + 1).padStart(6, "0");
 }
 
+/** Public cross-module facade for the fail-closed pending-operation guard. */
+function di3AssertNoOtherPendingStockOperations(currentIdempotencyKey) {
+  return di3AssertNoOtherPendingStockOperations_(currentIdempotencyKey);
+}
+
 function di3AssertNoOtherPendingStockOperations_(currentIdempotencyKey) {
   var pending = di3GetPendingStockOperations_().filter(function (operation) {
     return String(operation.idempotency_key) !== String(currentIdempotencyKey);
