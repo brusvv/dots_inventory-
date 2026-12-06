@@ -282,3 +282,9 @@ Cross-module consumers now use `di3GetSupplyStatusLabel(status)` and `di3Normali
 ## SupplyDomain public currency adapter — 2026-12-06
 
 Cross-module consumers now use `di3ToCents(value, fieldName)`. The facade preserves the SupplyDomain adapter's default field label and non-negative-only policy while delegating the conversion to MoneyMathCore. Same-module calls remain private. Latest verified source/test HEAD: `75bf3ba279fde057bd83f900c0e63b1b2c18f27b`; all three CI workflow families pass.
+
+
+
+## FifoReplayCore and ProductIdentity public APIs — 2026-12-06
+
+FifoReplayCore cross-module consumers now use `di3BuildFifoFingerprint(value)`; it delegates to the existing guarded canonical payload-hash implementation. ProductIdentity cross-module consumers now use `di3NormalizeText(value)`, preserving String coercion, nullish handling, optional NFKC normalization, trimming and whitespace collapse. Same-module composition and private test seams remain intact. Latest verified source/test HEAD: `6af4a5a6bef21e34f786f8f17ce85f39bbccb3ed`; all three CI workflow families pass.
