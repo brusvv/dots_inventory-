@@ -505,7 +505,7 @@ function di3ResolveQuarantinedFifoReplay(replayId, confirmation, reason) {
         if (typeof registry[String(operationRecord.values[2] || "")] !== "function") {
           throw new Error("Для связанной операции нет зарегистрированного обработчика восстановления.");
         }
-        di3ReadVerifiedOperationPayload_(operationRecord);
+        di3ReadVerifiedOperationPayload(operationRecord);
       } else if (["COMMITTED", "RETRYABLE", "PREPARED", "REJECTED"].indexOf(operationStatus) < 0) {
         throw new Error("Неизвестный статус связанной операции: " + operationStatus);
       }
