@@ -88,7 +88,7 @@ function di3RefreshFifoHistorySheet() {
     sheet.getRange(7, 7, rows.length, 1).setNumberFormat("0.0%");
     sheet.getBandings().forEach(function (banding) { banding.remove(); });
     var historyBodyRange = sheet.getRange(7, 1, rows.length, 7);
-    di3ApplyLightBandingWithDarkText_(historyBodyRange);
+    di3ApplyLightBandingWithDarkText(historyBodyRange);
     var chart = sheet.newChart().asLineChart()
       .addRange(sheet.getRange(6, 1, rows.length + 1, 1))
       .addRange(sheet.getRange(6, 5, rows.length + 1, 1))
