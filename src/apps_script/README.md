@@ -10,6 +10,7 @@
 - [core/README.md](core/README.md) — чистые общие примитивы; README каждого подкаталога описывает конкретную подсистему.
 - [infrastructure/README.md](infrastructure/README.md) — repository adapters и инфраструктурные сервисы; каждый функциональный подкаталог имеет собственный README.
 - [infrastructure/crypto/README.md](infrastructure/crypto/README.md) — Apps Script Utilities SHA-256 adapter.
+- [infrastructure/schema/README.md](infrastructure/schema/README.md) — static persistence-schema contracts.
 - [application/orders/README.md](application/orders/README.md) — application-level order register input and workflows.
 - [application/fifo/README.md](application/fifo/README.md) — FIFO application and projection coordination.
 - [application/orders/projections/README.md](application/orders/projections/README.md) — order workspace projection hook registry and dispatch contract.
