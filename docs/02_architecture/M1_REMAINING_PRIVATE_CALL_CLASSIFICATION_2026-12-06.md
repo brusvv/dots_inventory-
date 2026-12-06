@@ -218,3 +218,28 @@ The facade does not acquire a lock: it is a snapshot planner. The production cal
 ### Next audit focus
 
 The remaining `di3BuildSupplyCorrectionRelationPlan_` call is a candidate planning boundary with an injected deterministic ID factory. Audit whether it mutates input metadata, whether the ID factory is the only nondeterministic dependency, and whether relation metadata validation remains fail-closed. Do not expose it until its pure-plan and normalization contracts are explicit.
+
+
+---
+
+## S6cw — Supply Correction relation plan and metadata validation APIs (2026-12-06)
+
+**Source/test HEAD:** `34bcad833aa5b6d7ad52bddb2c8e97115476a142`. All three CI workflow families PASS on this exact HEAD.
+
+- Added `di3BuildSupplyCorrectionRelationPlan()` as the public relation-plan facade and migrated the SupplyCorrectionOperation caller.
+- Added `di3ValidateSupplyCorrectionRelationMetadata()` as a public validator that returns a normalized **copy**. The private implementation normalizes `effective_at` in place, so the public facade uses a shallow copy to avoid mutating caller-owned metadata.
+- SupplyCorrectionExecutionCore now pushes the normalized object returned by the public validator. Same-module validation in SupplyCorrectionRelations remains private.
+- Added tests for exact relation-plan argument delegation, validator normalization without input mutation, and the planner's use of the public validator.
+- Fresh AST confirms **40** cross-module private-call edges, **31** targets, **17** caller files and **31** file pairs: two fewer than S6cv.
+- Production modules: **67**; unique global names: **1,035**; function declarations: **932**; cross-file call edges: **1,935**.
+- Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, top-level initializer cycles and production SCCs: **0**.
+- [Apps Script Quality Gates #2118](https://github.com/brusvv/dots_inventory-/actions/runs/47656442100) — PASS; AST artifact [15991160307](https://github.com/brusvv/dots_inventory-/actions/runs/47656442100/artifacts/15991160307).
+- [Package Build #2724](https://github.com/brusvv/dots_inventory-/actions/runs/47656442065) — PASS.
+- [Release Pipeline #2778](https://github.com/brusvv/dots_inventory-/actions/runs/47656442161) — PASS.
+- Candidate bundle: 67 modules, **1,449,431 bytes**, SHA-256 `63bfc80a456870f36669096c8173f1db0229308b7af8c3c99c257c5fecd744ba`; artifact [15990387787](https://github.com/brusvv/dots_inventory-/actions/runs/47656442100/artifacts/15990387787).
+
+The relation plan remains a pure calculation over supplied line snapshots and an injected ID factory. It does not write workbook state or mutate source/replacement lines. The public validator's copy contract makes metadata normalization explicit and safe for external callers.
+
+### Next audit focus
+
+The remaining `di3ReadSupplyCorrectionOperationRows_` and `di3ReadFifoReplayArchiveSnapshots_` calls are read-only but operation-scoped. Audit their row identity, sorting, schema/version checks, archive integrity and snapshot consistency before exposing them. They should not become generic public table readers if their semantics are tied to the Supply Correction recovery protocol.
