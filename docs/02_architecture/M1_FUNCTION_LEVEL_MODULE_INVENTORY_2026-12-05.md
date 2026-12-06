@@ -3275,3 +3275,8 @@ At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahe
 ## M3 physical-tree update — order projection hooks (2026-12-06)
 
 `15_DI3_OrderWorkspaceHooks.gs` has been moved without implementation changes to `src/apps_script/application/orders/projections/DI3_OrderWorkspaceHooks.gs`. The move preserves the ordered manifest slot and public `di3RefreshOrderWorkspaceProjections()` contract. This is a path/responsibility organization update; the historical M1 call-graph counts in this document remain historical. See the current AST checkpoint in [M1 remaining private-call classification](M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
+
+
+## M3 physical-tree update — FIFO projection hooks (2026-12-06)
+
+`06_DI3_FifoReplayHooks.gs` has been moved without implementation changes to `src/apps_script/application/fifo/projections/DI3_FifoReplayHooks.gs`. The move preserves the ordered manifest slot and the private dispatcher contract used by IncrementalFifo. This is a path/responsibility organization update; the historical M1 call-graph counts in this document remain historical. See the current AST checkpoint in [M1 remaining private-call classification](M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
