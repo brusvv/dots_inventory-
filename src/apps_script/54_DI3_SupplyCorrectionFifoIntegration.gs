@@ -3,6 +3,11 @@
  * replacement movements/lots. Persisted movement_id/lot_id values remain
  * unique and immutable; aliases exist only on in-memory snapshot copies.
  */
+/** Public cross-module facade for immutable Supply Correction FIFO order aliases. */
+function di3ApplySupplyCorrectionFifoOrderAliases(ledgerRows, lotRows, effectiveMap, sourceLotRows) {
+  return di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, effectiveMap, sourceLotRows);
+}
+
 function di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, effectiveMap, sourceLotRows) {
   var sourceByReplacement = Object.create(null);
   (effectiveMap && effectiveMap.relations || []).forEach(function (relation) {

@@ -663,6 +663,26 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyCorrectionFifoIntegration public FIFO-order alias facade delegates without changing snapshots", function () {
+    var original = di3ApplySupplyCorrectionFifoOrderAliases_;
+    var ledger = [["MOVE-1"]], lots = [["LOT-1"]], effectiveMap = { relations: [] }, sourceLots = [["LOT-SOURCE"]];
+    var expected = { ledger_rows: ledger, lot_rows: lots };
+    var received = null;
+    try {
+      di3ApplySupplyCorrectionFifoOrderAliases_ = function (a, b, c, d) {
+        received = [a, b, c, d];
+        return expected;
+      };
+      equal(di3ApplySupplyCorrectionFifoOrderAliases(ledger, lots, effectiveMap, sourceLots), expected);
+      equal(received[0], ledger);
+      equal(received[1], lots);
+      equal(received[2], effectiveMap);
+      equal(received[3], sourceLots);
+    } finally {
+      di3ApplySupplyCorrectionFifoOrderAliases_ = original;
+    }
+  });
+
   test("OperationExecutor public execution facade delegates to the locked legacy executor", function () {
     var original = di3ExecutePreparedOperation_;
     var operation = { row_number: 4, values: ["OP-FACADE", "IDEMP-FACADE", "MANUAL_STOCK_MOVEMENT", "PRODUCT", "P-1", "PREPARED", "HASH"] };

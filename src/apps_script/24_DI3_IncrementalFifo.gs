@@ -808,7 +808,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
           productLedgerRows = productSnapshot.ledger_rows;
           productDetailRows = productSnapshot.detail_rows;
           productReplayLots = productSnapshot.lot_rows;
-          var physicalOrdered = di3ApplySupplyCorrectionFifoOrderAliases_(
+          var physicalOrdered = di3ApplySupplyCorrectionFifoOrderAliases(
             productLedgerRows, productSnapshot.all_lot_rows,
             correctionMap, productSnapshot.all_lot_rows
           );
@@ -1340,7 +1340,7 @@ function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, de
   var allSourceLotRows = null;
   if ((correctionMap.relations || []).length) {
     allSourceLotRows = di3ReadTableValues("StockLots");
-    var orderedProductLots = di3ApplySupplyCorrectionFifoOrderAliases_(
+    var orderedProductLots = di3ApplySupplyCorrectionFifoOrderAliases(
       allLedgerRows || [], physicalLotRows, correctionMap, allSourceLotRows
     );
     physicalLotRows = di3ApplySupplyCorrectionReturnLotValuations(
@@ -1448,7 +1448,7 @@ function di3PreflightFifoForProducts_(candidateLedgerRows, candidateDetailRows, 
         allSourceLots.push(candidateLot.slice());
       }
     });
-    var orderedPreflightLots = di3ApplySupplyCorrectionFifoOrderAliases_(
+    var orderedPreflightLots = di3ApplySupplyCorrectionFifoOrderAliases(
       candidateLedgerRows, preflightLotRows, correctionMap, allSourceLots
     );
     preflightLotRows = di3ApplySupplyCorrectionReturnLotValuations(
@@ -1562,7 +1562,7 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
         correctionLotIds[String(row[0])] = true;
       }
     });
-    var orderedScopedLots = di3ApplySupplyCorrectionFifoOrderAliases_(
+    var orderedScopedLots = di3ApplySupplyCorrectionFifoOrderAliases(
       correctionLedgerRows, lotRows, correctionMap, correctionLotRows
     );
     lotRows = di3ApplySupplyCorrectionReturnLotValuations(
@@ -1636,7 +1636,7 @@ function di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candid
     if (candidateLotRow && !fullCorrectionLots.some(function (row) { return String(row[0]) === String(candidateLotRow[0]); })) {
       fullCorrectionLots.push(candidateLotRow.slice());
     }
-    var orderedPreflightLots = di3ApplySupplyCorrectionFifoOrderAliases_(
+    var orderedPreflightLots = di3ApplySupplyCorrectionFifoOrderAliases(
       fullCorrectionLedger, productLots, correctionMap, fullCorrectionLots
     );
     productLots = di3ApplySupplyCorrectionReturnLotValuations(
@@ -1910,7 +1910,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
         var productLots = di3ReadTaggedRowsByColumnValue_("StockLots", 1, productId);
         if ((correctionMap.relations || []).length) {
           var sourceLotsForAliases = di3ReadTableValues("StockLots");
-          productLots = di3ApplySupplyCorrectionFifoOrderAliases_(
+          productLots = di3ApplySupplyCorrectionFifoOrderAliases(
             [], productLots, correctionMap, sourceLotsForAliases
           ).lot_rows;
           productLots = di3ApplySupplyCorrectionReturnLotValuations(

@@ -104,7 +104,7 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
   // Candidate preview must use the same immutable root FIFO tie-break aliases
   // as FULL replay and historical valuation. The helper clones rows, preserving
   // the caller's source snapshot.
-  var orderedCandidate = di3ApplySupplyCorrectionFifoOrderAliases_(
+  var orderedCandidate = di3ApplySupplyCorrectionFifoOrderAliases(
     scopedLedger, scopedLots, effectiveMap, lotRows || []
   );
   scopedLedger = orderedCandidate.ledger_rows;

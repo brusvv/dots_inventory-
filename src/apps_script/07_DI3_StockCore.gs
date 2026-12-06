@@ -618,7 +618,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
   var allProductLots = di3ReadRowsByColumnValue("StockLots", 1, productId).map(function (match) { return match.values; });
   var lotRows = di3FilterSupplyCorrectionSupersededLotRows_(allProductLots, correctionMap);
   lotRows = di3ApplySupplyCorrectionReturnLotValuations(lotRows, correctionMap.return_lot_revaluations || []);
-  var ordered = di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, correctionMap, allProductLots);
+  var ordered = di3ApplySupplyCorrectionFifoOrderAliases(ledgerRows, lotRows, correctionMap, allProductLots);
   ledgerRows = ordered.ledger_rows;
   lotRows = ordered.lot_rows;
   var events = di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows);
