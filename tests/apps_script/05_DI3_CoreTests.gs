@@ -718,6 +718,26 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("OperationState public status writer delegates with the exact envelope arguments", function () {
+    var original = di3SetOperationStatus_;
+    var rowNumber = 17;
+    var status = "RETRYABLE";
+    var committedAt = "";
+    var errorText = "temporary interruption";
+    var received = null;
+    try {
+      di3SetOperationStatus_ = function (row, nextStatus, committed, error) {
+        received = [row, nextStatus, committed, error];
+        return "persisted";
+      };
+      equal(di3SetOperationStatus(rowNumber, status, committedAt, errorText), "persisted");
+      equal(received[0], rowNumber);
+      equal(received[1], status);
+      equal(received[2], committedAt);
+      equal(received[3], errorText);
+    } finally { di3SetOperationStatus_ = original; }
+  });
+
   test("OperationExecutor public prepared-operation registration facade delegates with the exact specification", function () {
     var original = di3RegisterPreparedOperation_;
     var spec = { idempotency_key: "IDEMP-FACADE", operation_type: "SUPPLY_RECEIVE", payload: { supply_id: "SUP-1" } };

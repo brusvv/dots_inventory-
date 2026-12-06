@@ -42,6 +42,11 @@ function di3AssertNoPendingStockOperations_() {
 
 
 /** Persist an operation status envelope and verify the complete row by read-back. */
+/** Public cross-module facade for verified Operations status-envelope writes. */
+function di3SetOperationStatus(operationRowNumber, status, committedAt, errorText) {
+  return di3SetOperationStatus_(operationRowNumber, status, committedAt, errorText);
+}
+
 function di3SetOperationStatus_(operationRowNumber, status, committedAt, errorText) {
   var rowNumber = Number(operationRowNumber);
   if (!Number.isInteger(rowNumber) || rowNumber < 2) {

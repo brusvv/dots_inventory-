@@ -82,7 +82,7 @@ function di3QuarantineOperation_(operationRecord, reason) {
   // audit payload is an integrity error, not an uncommitted operation.
   if (["COMMITTED", "REJECTED"].indexOf(currentStatus) === -1) {
     try {
-      di3SetOperationStatus_(operationRecord.row_number, "QUARANTINED", "", message);
+      di3SetOperationStatus(operationRecord.row_number, "QUARANTINED", "", message);
     } catch (statusError) {
       message += " Не удалось обновить статус: " + (statusError.message || String(statusError));
     }
@@ -587,7 +587,7 @@ function di3ResolveStaleOperationAttempts_(operationTypes, nowValue) {
     di3FinishOperationAttempt_(attemptRecord, "INTERRUPTED", interruption);
     var executionRows = di3GetOperationAttemptExecutionRows_(di3GetOperationAttemptRows_(operationId));
     var nextStatus = executionRows.length >= policy.max_attempts ? "QUARANTINED" : "RETRYABLE";
-    di3SetOperationStatus_(operation.row_number, nextStatus, "", di3FormatOperationError_(interruption));
+    di3SetOperationStatus(operation.row_number, nextStatus, "", di3FormatOperationError_(interruption));
     resolved.push({ operation_id: operationId, attempt_id: attemptId, result: "INTERRUPTED", operation_status: nextStatus });
   });
   return { resolved: resolved, waiting: waiting, counts: { resolved: resolved.length, waiting: waiting.length } };
@@ -670,7 +670,7 @@ function di3ExecutePreparedOperationLocked_(operationRecord) {
   var retryState = di3GetOperationRetryState_(operationRecord, new Date());
   if (retryState.exhausted) {
     var exhaustedMessage = "Операция достигла лимита " + di3GetOperationRecoveryPolicy_().max_attempts + " попыток и помещена в карантин. Проверь складские события и восстановление вручную.";
-    di3SetOperationStatus_(operationRecord.row_number, "QUARANTINED", "", exhaustedMessage);
+    di3SetOperationStatus(operationRecord.row_number, "QUARANTINED", "", exhaustedMessage);
     throw new Error(exhaustedMessage);
   }
   if (!retryState.eligible) {
@@ -685,7 +685,7 @@ function di3ExecutePreparedOperationLocked_(operationRecord) {
     // The business handler must complete all required writes before this single
     // terminal transition. A failed status write leaves an idempotently resumable
     // PREPARED operation rather than falsely reporting success.
-    di3SetOperationStatus_(operationRecord.row_number, "COMMITTED", new Date(), "");
+    di3SetOperationStatus(operationRecord.row_number, "COMMITTED", new Date(), "");
     // Audit-log completion is best-effort after COMMITTED: a failure here must
     // never downgrade a business operation that is already durably committed.
     try { di3FinishOperationAttempt_(attemptRecord, "COMMITTED", null); } catch (attemptAuditError) {}
@@ -722,7 +722,7 @@ function di3ExecutePreparedOperationLocked_(operationRecord) {
         attemptResultStatus = latestStatus;
         durableCommitConfirmed = latestStatus === "COMMITTED";
       } else {
-        di3SetOperationStatus_(operationRecord.row_number, failureStatus, "", di3FormatOperationError_(error));
+        di3SetOperationStatus(operationRecord.row_number, failureStatus, "", di3FormatOperationError_(error));
         statusPersisted = true;
         attemptResultStatus = failureStatus;
       }
@@ -902,7 +902,7 @@ function di3RequeueQuarantinedOperation(operationId, confirmation, reason) {
     var persistedReviewValues = persistedReviews[0].values || persistedReviews[0];
     di3AssertOperationJournalValues_(persistedReviewValues, reviewValues, "OperationAttempts manual review " + reviewId);
 
-    di3SetOperationStatus_(record.row_number, "RETRYABLE", "", auditMessage);
+    di3SetOperationStatus(record.row_number, "RETRYABLE", "", auditMessage);
     return { status: "REQUEUED", operation_id: id, review_id: reviewId, reason: why, actor: actor };
   });
 }
