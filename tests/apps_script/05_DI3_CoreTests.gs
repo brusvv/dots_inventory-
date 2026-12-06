@@ -663,6 +663,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("OperationExecutor public operation-payload hash facade delegates with exact type and payload", function () {
+    var original = di3BuildOperationPayloadHash_;
+    var payload = { order_id: "ORDER-1", amount: 125 };
+    var expected = "0123456789abcdef";
+    var received = null;
+    try {
+      di3BuildOperationPayloadHash_ = function (type, value) { received = [type, value]; return expected; };
+      equal(di3BuildOperationPayloadHash("SUPPLY_RECEIVE", payload), expected);
+      equal(received[0], "SUPPLY_RECEIVE");
+      equal(received[1], payload);
+    } finally { di3BuildOperationPayloadHash_ = original; }
+  });
+
   test("SupplyDomain public date-panel refresh facade delegates with the exact projection inputs", function () {
     var original = di3RefreshSupplyDatePanel_;
     var supply = { supply_id: "SUP-1", status: "AWAITING" };

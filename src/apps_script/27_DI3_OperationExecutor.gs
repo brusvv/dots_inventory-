@@ -24,6 +24,11 @@ function di3GetOperationHandlerRegistry_() {
  * generated once during registration and persisted in the recovery envelope;
  * resubmitting the same user command must still match the original token.
  */
+/** Public cross-module facade for operation-type-aware payload fingerprints. */
+function di3BuildOperationPayloadHash(operationType, payload) {
+  return di3BuildOperationPayloadHash_(operationType, payload);
+}
+
 function di3BuildOperationPayloadHash_(operationType, payload) {
   var source = payload;
   if (String(operationType) === "MANUAL_STOCK_MOVEMENT" && payload && typeof payload === "object") {

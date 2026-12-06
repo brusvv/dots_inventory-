@@ -54,7 +54,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
     } else {
       try {
         receiptPayload = JSON.parse(String(rawPayloadRecord.values[1] || ""));
-        var actualReceiptHash = di3BuildOperationPayloadHash_(String(receiptOperation.values[2]), receiptPayload);
+        var actualReceiptHash = di3BuildOperationPayloadHash(String(receiptOperation.values[2]), receiptPayload);
         receiptPayloadIntegrity = actualReceiptHash === String(receiptOperation.values[6] || "") ? "VALID" : "HASH_MISMATCH";
       } catch (payloadReadError) {
         receiptPayload = null;

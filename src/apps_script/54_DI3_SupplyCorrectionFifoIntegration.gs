@@ -275,7 +275,7 @@ function di3ReadSupplyCorrectionReturnLotRevaluations_(operationRows, includeOpe
     try { payload = JSON.parse(String(matches[0][1] || "")); }
     catch (error) { throw new Error("Supply correction return valuation: invalid payload JSON for " + operationId + "."); }
     if (!payload || String(payload.supply_id || "") !== String(operation[4] || "") ||
-        di3BuildOperationPayloadHash_("SUPPLY_CORRECTION", payload) !== String(operation[6] || "")) {
+        di3BuildOperationPayloadHash("SUPPLY_CORRECTION", payload) !== String(operation[6] || "")) {
       throw new Error("Supply correction return valuation: operation/payload identity or hash mismatch for " + operationId + ".");
     }
     var operationRecords = Array.isArray(payload.return_lot_revaluations)

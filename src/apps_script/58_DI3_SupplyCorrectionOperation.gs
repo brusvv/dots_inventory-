@@ -224,7 +224,7 @@ function di3BuildSupplyCorrectionReturnedLotGuard_(sourceLines, operationMatches
         String(operation[4]) !== String(payload.order_id)) {
       throw new Error("Supply correction return guard: ORDER_RETURN operation/document identity mismatch for " + operationId + ".");
     }
-    var actualHash = di3BuildOperationPayloadHash_("ORDER_RETURN", payload);
+    var actualHash = di3BuildOperationPayloadHash("ORDER_RETURN", payload);
     if (!String(operation[6] || "") || actualHash !== String(operation[6])) {
       throw new Error("Supply correction return guard: ORDER_RETURN payload hash mismatch for " + operationId + ".");
     }
@@ -409,7 +409,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   var sourcePayloadRecord = di3FindRowByFirstColumn("OperationPayloads", String(sourceReceipt.values[0]));
   if (!sourcePayloadRecord) throw new Error("Не найден immutable payload исходной приёмки.");
   var sourceReceiptPayload = JSON.parse(String(sourcePayloadRecord.values[1] || ""));
-  if (di3BuildOperationPayloadHash_("SUPPLY_RECEIVE", sourceReceiptPayload) !== String(sourceReceipt.values[6])) {
+  if (di3BuildOperationPayloadHash("SUPPLY_RECEIVE", sourceReceiptPayload) !== String(sourceReceipt.values[6])) {
     throw new Error("Хэш исходного receipt payload не совпадает с Operations.");
   }
 
@@ -909,7 +909,7 @@ function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
   var receiptPayloadRecord = di3FindRowByFirstColumn("OperationPayloads", String(payload.source_receipt_operation_id));
   if (!receiptPayloadRecord) throw new Error("Не найден immutable payload исходной приёмки.");
   var receiptPayload = JSON.parse(String(receiptPayloadRecord.values[1] || ""));
-  if (di3BuildOperationPayloadHash_("SUPPLY_RECEIVE", receiptPayload) !== String(receipt.values[6])) {
+  if (di3BuildOperationPayloadHash("SUPPLY_RECEIVE", receiptPayload) !== String(receipt.values[6])) {
     throw new Error("Хэш исходной приёмки не прошёл повторную проверку.");
   }
   if (String(receiptPayload.supply_id) !== String(payload.supply_id)) throw new Error("Исходный receipt payload принадлежит другой поставке.");

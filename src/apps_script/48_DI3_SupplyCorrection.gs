@@ -359,7 +359,7 @@ function di3AuditSupplyCorrectionSource(supplyId) {
     var payload;
     try { payload = JSON.parse(String(payloadMatch.values[1] || "")); }
     catch (parseError) { throw new Error("Payload исходной приёмки содержит некорректный JSON."); }
-    var actualHash = di3BuildOperationPayloadHash_("SUPPLY_RECEIVE", payload);
+    var actualHash = di3BuildOperationPayloadHash("SUPPLY_RECEIVE", payload);
     if (actualHash !== String(operationMatch.values[6] || "")) {
       throw new Error("Хэш исходного payload приёмки не совпадает с Operations.");
     }
