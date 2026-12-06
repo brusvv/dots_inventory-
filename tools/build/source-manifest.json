@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 76,
+  "expectedModuleCount": 77,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -103,6 +103,10 @@
     },
     {
       "path": "src/apps_script/domain/valuation/DI3_ProductFifoValuation.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/domain/stock/DI3_ManualMovementPolicy.gs",
       "role": "application"
     },
     {
