@@ -1,3 +1,26 @@
+# Актуальное состояние проекта — 06.12.2026 (S6cw verified)
+
+> Последний source/test HEAD: `34bcad833aa5b6d7ad52bddb2c8e97115476a142`.
+
+- S6cs–S6ct: выделены три read-only диагностических фасада Settings/TimeZone.
+- S6cu: Supply Correction использует публичный lock-guarded `di3AssignLedgerSequencesToLines()`.
+- S6cv: выделен публичный read-only candidate FIFO replay planner.
+- S6cw: выделены публичные relation-plan и relation-metadata validation APIs. Validator возвращает нормализованную копию, не изменяя входной metadata object.
+- На точном HEAD `34bcad8` прошли Apps Script Quality Gates #2118, Package Build #2724 и Release Pipeline #2778.
+- Свежий AST: **40** межмодульных приватных вызовов, **31** цель, **17** файлов-вызывателей, **31** пара; 67 production-модулей, 1,035 уникальных глобальных имён, 932 функции, 1,935 cross-file call edges.
+- 0 parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles и production SCC.
+- Candidate bundle: 67 модулей, **1,449,431 bytes**, SHA-256 `63bfc80a456870f36669096c8173f1db0229308b7af8c3c99c257c5fecd744ba`.
+- Снижение с 47 до **40** private cross-module calls за семь проверенных boundary migrations.
+- Подробная классификация и риски: [M1 remaining private-call classification](../02_architecture/M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
+- Следующий аудит — read-only operation-scoped readers Supply Correction: `di3ReadSupplyCorrectionOperationRows_` и `di3ReadFifoReplayArchiveSnapshots_`. Их нельзя превращать в общие table readers без проверки snapshot/integrity contracts.
+- Physical folder decomposition остаётся незавершённой; 67 production-модулей массово не перемещались.
+- Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались.
+- `dev` и `main` не менялись. N-02 fault injection остаётся deferred.
+
+**Next step:** аудит operation-scoped Supply Correction readers, их row identity, archive integrity и snapshot consistency.
+
+---
+
 # Актуальное состояние проекта — 06.12.2026 (S6cv verified)
 
 > Последний source/test HEAD: `ada791f09f2aadffa6b55452ba0a0fd217611436`.
