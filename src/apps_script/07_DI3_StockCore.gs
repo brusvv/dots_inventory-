@@ -33,6 +33,11 @@ function di3EnsureStockCoreSchemas_() {
   return created;
 }
 
+/** Public cross-module facade for the ProductPublicCodes lookup map. */
+function di3GetProductPublicCodeMap() {
+  return di3GetProductPublicCodeMap_();
+}
+
 function di3GetProductPublicCodeMap_() {
   var map = {};
   var spreadsheet = di3GetSpreadsheet();
