@@ -246,11 +246,11 @@ function di3ParseSupplyFullEditInput_(sheet) {
   var partnerDiscount = fields[2] === "" || fields[2] == null ? 0 : fields[2];
   var shipping = fields[3] === "" || fields[3] == null ? 0 : fields[3];
   return {
-    supplier: di3NormalizeText_(fields[0]),
+    supplier: di3NormalizeText(fields[0]),
     seller_discount_amount: sellerDiscount,
     partner_discount_amount: partnerDiscount,
     shipping_amount: shipping,
-    notes: di3NormalizeText_(fields[4]),
+    notes: di3NormalizeText(fields[4]),
     supplier_order_date: orderDate || "",
     expected_received_date: expectedDate || "",
     sent_at: sentAt || "",
@@ -366,7 +366,7 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
   if (currentStatus === DI3_SUPPLY_STATUS.RECEIVED && stockSensitiveChanges) {
     throw new Error("Эта поставка уже оприходована. Изменение товаров, количества, закупочных цен, скидок, доставки или G7 требует отдельной операции SUPPLY_CORRECTION с пересчётом FIFO. Поля оставлены в форме; складские данные не изменены.");
   }
-  var reason = di3NormalizeText_(context.sheet.getRange("M9").getValue());
+  var reason = di3NormalizeText(context.sheet.getRange("M9").getValue());
   if (!reason) throw new Error("Укажи причину корректировки в M9. Она будет сохранена в аудите операции.");
   var numberInForm = String(context.sheet.getRange(DI3_SUPPLY_FORM.number).getValue() || "").trim();
   var proposedNumber = String(context.sheet.getRange(DI3_SUPPLY_FORM.fullEditRecalculateNumber).getValue() || "").trim();
