@@ -163,7 +163,7 @@ function di3BuildProductFifoReplayPlan_(productId, ledgerRows, detailRows, lotRo
   filteredLedger.forEach(function (row) { movementIds[String(row[0])] = true; });
   var filteredDetails = (detailRows || []).filter(function (row) { return movementIds[String(row[0])]; });
   var filteredLots = (lotRows || []).filter(function (row) { return String(row[1]) === String(productId); });
-  return di3BuildFifoReplayPlan_(filteredLedger, filteredDetails, filteredLots, null);
+  return di3BuildFifoReplayPlan(filteredLedger, filteredDetails, filteredLots, null);
 }
 
 function di3BuildFifoAllocationRows_(runId, allocations, replayId) {
@@ -886,7 +886,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
           throw di3FifoReplayIntegrityError_("Изменился immutable input fingerprint полного FIFO replay.");
         }
         var fullReplay;
-        try { fullReplay = di3BuildFifoReplayPlan_(effectiveLedgerRows, effectiveDetailRows, effectiveLotRows, null); }
+        try { fullReplay = di3BuildFifoReplayPlan(effectiveLedgerRows, effectiveDetailRows, effectiveLotRows, null); }
         catch (planError) { throw di3FifoReplayIntegrityError_("Невозможно пересобрать полный FIFO replay: " + (planError && planError.message ? planError.message : String(planError))); }
         var fullTargetRows = di3BuildFifoAllocationRows_(run.run_id, fullReplay.allocations, context.replay_id);
         var fullRemaining;
@@ -1834,7 +1834,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
       ledgerRows.map(function (row) { return String(row[3] || ""); })
         .concat(effectiveSnapshot.affected_product_ids).filter(Boolean)
     ));
-    candidateReplay = di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, null);
+    candidateReplay = di3BuildFifoReplayPlan(ledgerRows, detailRows, lotRows, null);
   } else {
     // Scan narrow identity columns, then read full rows only for sequences beyond the cursor.
     newLedgerRows = di3ReadFifoLedgerTail_(cursor, sequenceIndex);

@@ -112,7 +112,7 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
 
   // Pass A calculates the corrected dispatch allocations while existing
   // ORDER_RETURN lots still carry their event-time cost snapshot.
-  var replayPassA = di3BuildFifoReplayPlan_(scopedLedger, scopedDetails, scopedLots, null);
+  var replayPassA = di3BuildFifoReplayPlan(scopedLedger, scopedDetails, scopedLots, null);
   var returnRevaluations = { records: [], fingerprint: di3BuildFifoFingerprint([]) };
   var replay = replayPassA;
   if (Array.isArray(options.return_lines) && options.return_lines.length) {
@@ -125,7 +125,7 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
     // Pass B must use the derived return-lot cost for all subsequent FIFO
     // consumers. Re-derive the source allocation proof and require it to be
     // identical: changing a later return layer must not alter its own dispatch.
-    var replayPassB = di3BuildFifoReplayPlan_(scopedLedger, scopedDetails, overlaidLots, null);
+    var replayPassB = di3BuildFifoReplayPlan(scopedLedger, scopedDetails, overlaidLots, null);
     var verifiedRevaluations = di3BuildSupplyCorrectionReturnLotRevaluations_(
       options.return_lines, scopedLots, replayPassB.allocations, overlaidLots
     );

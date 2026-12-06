@@ -718,6 +718,22 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("FifoReplayCore public planner facade delegates with all replay inputs", function () {
+    var original = di3BuildFifoReplayPlan_;
+    var ledger = [["MOVE-1"]], details = [["MOVE-1", "OUT"]], lots = [["LOT-1"]];
+    var cutoff = new Date(2026, 11, 6, 12, 0, 0, 0);
+    var expected = { allocations: [{ movement_id: "MOVE-1" }], remaining_lots: [] };
+    var received = null;
+    try {
+      di3BuildFifoReplayPlan_ = function (a, b, c, d) { received = [a, b, c, d]; return expected; };
+      equal(di3BuildFifoReplayPlan(ledger, details, lots, cutoff), expected);
+      equal(received[0], ledger);
+      equal(received[1], details);
+      equal(received[2], lots);
+      equal(received[3], cutoff);
+    } finally { di3BuildFifoReplayPlan_ = original; }
+  });
+
   test("SupplyCorrectionFifoIntegration public projection guard delegates with the exact map", function () {
     var original = di3AssertSupplyCorrectionFifoProjectionCurrent_;
     var effectiveMap = { fingerprint: "FINGERPRINT-1", relations: [{ relation_id: "REL-1" }] };

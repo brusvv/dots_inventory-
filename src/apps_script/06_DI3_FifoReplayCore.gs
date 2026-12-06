@@ -26,6 +26,11 @@ function di3FifoLotCompare_(a, b) {
   return aOrderId.localeCompare(bOrderId);
 }
 
+/** Public cross-module facade for deterministic FIFO replay planning. */
+function di3BuildFifoReplayPlan(ledgerRows, detailRows, lotRows, cutoff) {
+  return di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff);
+}
+
 function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
   var cutoffMillis = cutoff == null ? null : di3ToMillis(cutoff);
   var detailsByMovement = {};
