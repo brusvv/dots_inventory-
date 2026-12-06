@@ -373,7 +373,7 @@ function di3BuildSupplyReceiptRows_(operationId, payload) {
 }
 
 function di3GetSupplyReceiptOperation_(supplyId) {
-  return di3FindRowByColumnValue_("Operations", 1, "SUPPLY_RECEIVE:" + supplyId);
+  return di3FindRowByColumnValue("Operations", 1, "SUPPLY_RECEIVE:" + supplyId);
 }
 
 function di3CreateSupplyReceiptOperation_(supply, effectiveAt) {

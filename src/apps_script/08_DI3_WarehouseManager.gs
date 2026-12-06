@@ -302,7 +302,7 @@ function di3SubmitWarehouseManagerForm() {
   try {
     result = di3PostManualStockMovement(command);
   } catch (error) {
-    var rejected = di3FindRowByColumnValue_("Operations", 1, "MANUAL_STOCK:" + String(command.request_token || ""));
+    var rejected = di3FindRowByColumnValue("Operations", 1, "MANUAL_STOCK:" + String(command.request_token || ""));
     if (rejected && String(rejected.values[5]) === "REJECTED") {
       di3RotateFormRequestToken("WAREHOUSE");
     }

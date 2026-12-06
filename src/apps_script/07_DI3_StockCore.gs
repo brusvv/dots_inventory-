@@ -827,7 +827,7 @@ function di3PostManualStockMovement(command) {
     var idempotencyKey = "MANUAL_STOCK:" + payload.request_token;
     di3AssertNoOtherPendingStockOperations_(idempotencyKey);
     var payloadHash = di3BuildManualStockRequestHash_(payload);
-    var existingOperation = di3FindRowByColumnValue_("Operations", 1, idempotencyKey);
+    var existingOperation = di3FindRowByColumnValue("Operations", 1, idempotencyKey);
     if (existingOperation) {
       if (String(existingOperation.values[6]) !== payloadHash) {
         throw new Error("Этот токен уже использован с другими данными. Не меняй поля незавершённой операции; сначала восстанови её.");

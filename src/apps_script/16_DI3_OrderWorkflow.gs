@@ -7,7 +7,7 @@ var DI3_ORDER_ALLOWED_TRANSITIONS = Object.freeze({
 });
 
 function di3GetOrderOperationByKey_(key) {
-  return di3FindRowByColumnValue_("Operations", 1, key);
+  return di3FindRowByColumnValue("Operations", 1, key);
 }
 
 function di3CreateOrderOperation_(idempotencyKey, operationType, orderId, payload) {

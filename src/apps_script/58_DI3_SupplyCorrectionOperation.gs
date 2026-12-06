@@ -1291,7 +1291,7 @@ function di3PreviewSupplyCorrection(supplyId, correctionSpec) {
     if (!id || !correctionId) throw new Error("Укажи supply_id и стабильный correction_id.");
     var idempotencyKey = "SUPPLY_CORRECTION:" + id + ":" + correctionId;
     var requestFingerprint = di3BuildSupplyCorrectionRequestFingerprint_(id, spec);
-    var existing = di3FindRowByColumnValue_("Operations", 1, idempotencyKey);
+    var existing = di3FindRowByColumnValue("Operations", 1, idempotencyKey);
     if (existing) {
       var saved = di3ReadVerifiedOperationPayload(existing);
       if (String(saved.request_fingerprint || "") !== requestFingerprint) {
@@ -1366,7 +1366,7 @@ function di3CorrectReceivedSupply(supplyId, correctionSpec) {
     if (!id || !correctionId) throw new Error("Укажи supply_id и стабильный correction_id.");
     var idempotencyKey = "SUPPLY_CORRECTION:" + id + ":" + correctionId;
     var requestFingerprint = di3BuildSupplyCorrectionRequestFingerprint_(id, spec);
-    var existing = di3FindRowByColumnValue_("Operations", 1, idempotencyKey);
+    var existing = di3FindRowByColumnValue("Operations", 1, idempotencyKey);
     if (existing) {
       var savedPayload = di3ReadVerifiedOperationPayload(existing);
       if (String(savedPayload.request_fingerprint || "") !== requestFingerprint) {

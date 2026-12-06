@@ -663,6 +663,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SchemaRegistry public column-value lookup facade delegates with exact lookup arguments", function () {
+    var original = di3FindRowByColumnValue_;
+    var expected = { row_number: 17, values: ["ROW-17", "KEY-1"] };
+    var received = null;
+    try {
+      di3FindRowByColumnValue_ = function (sheetName, columnIndex, value) { received = [sheetName, columnIndex, value]; return expected; };
+      equal(di3FindRowByColumnValue("Operations", 1, "KEY-1"), expected);
+      equal(received[0], "Operations");
+      equal(received[1], 1);
+      equal(received[2], "KEY-1");
+    } finally { di3FindRowByColumnValue_ = original; }
+  });
+
   test("SupplyCorrectionFifoIntegration public FIFO-order alias facade delegates without changing snapshots", function () {
     var original = di3ApplySupplyCorrectionFifoOrderAliases_;
     var ledger = [["MOVE-1"]], lots = [["LOT-1"]], effectiveMap = { relations: [] }, sourceLots = [["LOT-SOURCE"]];

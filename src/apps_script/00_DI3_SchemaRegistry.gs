@@ -10,6 +10,11 @@ function di3FindRowByFirstColumn(sheetName, key) {
   return di3FindRowByFirstColumn_(sheetName, key);
 }
 
+/** Public cross-module facade for first-match lookup by a zero-based column index. */
+function di3FindRowByColumnValue(sheetName, columnIndexZeroBased, value) {
+  return di3FindRowByColumnValue_(sheetName, columnIndexZeroBased, value);
+}
+
 function di3FindRowByColumnValue_(sheetName, columnIndexZeroBased, value) {
   return di3ReadRowByColumnValue_(sheetName, columnIndexZeroBased, value);
 }

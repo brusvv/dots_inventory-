@@ -470,7 +470,7 @@ function di3BuildOrderDraftPayload_(command) {
 }
 
 function di3GetOrderCreateOperation_(requestToken) {
-  return di3FindRowByColumnValue_("Operations", 1, "ORDER_CREATE:" + String(requestToken));
+  return di3FindRowByColumnValue("Operations", 1, "ORDER_CREATE:" + String(requestToken));
 }
 
 function di3ResumeOrderCreateOperation_(operationRecord, payloadOverride) {

@@ -589,7 +589,7 @@ function di3SaveFullSupplyEdit() {
   return di3WithLock(function () {
     var context = di3GetSupplyFullEditContext_();
     var idempotencyKey = "SUPPLY_DOCUMENT_EDIT:" + context.supply_id + ":" + context.revision_id;
-    var existingOperation = di3FindRowByColumnValue_("Operations", 1, idempotencyKey);
+    var existingOperation = di3FindRowByColumnValue("Operations", 1, idempotencyKey);
     if (existingOperation) {
       // Never resume an immutable operation blindly: the user may have changed
       // the form after a failed/lost acknowledgement. Rebuild a side-effect-free
