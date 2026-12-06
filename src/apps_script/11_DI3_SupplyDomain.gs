@@ -68,7 +68,7 @@ function di3RoundMoney_(value) {
 }
 
 function di3ToCents_(value, fieldName) {
-  return di3MoneyToMinorUnits_(value, fieldName || "Сумма", false);
+  return di3MoneyToMinorUnits(value, fieldName || "Сумма", false);
 }
 
 /** Allocate an amount in integer kopeks using largest-remainder distribution. */
