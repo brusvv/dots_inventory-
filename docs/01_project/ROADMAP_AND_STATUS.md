@@ -7,7 +7,10 @@
 - Обновлены source-manifest.json, пять focused Node runners и навигационный README; добавлены README для core/, core/dates/ и core/money/.
 - Production count остаётся 67. Физическое размещение: 54 модуля в корне src/apps_script/, 11 в github_updater/, по одному в core/dates/ и core/money/.
 - Перенос является организационным: Apps Script по-прежнему получает плоский набор файлов в explicit manifest order. Поведение и байты исходного модуля не менялись.
-- Новые Quality Gates и Release Pipeline для переноса запущены; их результат фиксируется только после завершения на финальном commit.
+- На source/test HEAD 50848e65 прошли Quality Gates #2124, Package Build #2733 и Release Pipeline #2787: все три PASS.
+- AST на этом HEAD: 67 production-модулей, 1,038 уникальных глобальных имён, 935 функций, 1,933 cross-file call edges; 35 межмодульных private-call edges, 26 целей, 16 вызывающих файлов и 27 пар. Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, initializer cycles и production SCC: 0.
+- Candidate bundle: 67 модулей, 1,450,479 bytes, SHA-256 8e247a7cb8c945f4bb351f0fe887928ede5d50964a1bcce1d38184bba550f48b. У перемещённого MoneyMathCore сохранены source SHA-256 157b1f9b72313e8f0aab552869be4c8a36f77b475b955273abbb6bef328e48e5 и размер 11,529 bytes; manifest подтверждает новый путь.
+- CI для первого folder slice завершился успешно: Quality Gates #2124, Package Build #2733, Release Pipeline #2787.
 - Остальные смешанные модули не перемещались. Следующие slices требуют function ownership review и отдельного README для каждой функциональной папки.
 - Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались.
 - dev и main не менялись. N-02 fault injection остаётся deferred.
