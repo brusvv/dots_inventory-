@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Audited branch:** `feature/apps-script-modular-architecture`  
-**Audited source HEAD:** `355d502a5f212a532acc9651c423d3db61e81dc9`  
+**Audited source HEAD:** `6a9faab91028433e16dcf0ba0f7a603576e1319a`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -16,7 +16,10 @@
 | Runtime probe/fixture `.gs` files | **13** | `runtime/probes/` |
 | Production modules in `github_updater/` | **11** | `src/apps_script/github_updater/` |
 | Production modules in `core/dates/` | **1** | `src/apps_script/core/dates/` |
-| Production modules directly in source-root | **55** | `src/apps_script/` |
+| Production modules in `core/money/` | **1** | `src/apps_script/core/money/` |
+| Production modules in `core/identity/` | **1** | `src/apps_script/core/identity/` |
+| Production modules in `infrastructure/repositories/supplies/` | **1** | `src/apps_script/infrastructure/repositories/supplies/` |
+| Production modules directly in source-root | **52** | `src/apps_script/` |
 
 The 67 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=67` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
@@ -38,7 +41,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 10 | `src/apps_script/00_DI3_OperationState.gs` | Pending operation state and status helpers |
 | 11 | `src/apps_script/01_DI3_ProductIdentity.gs` | Product identity normalization |
 | 12 | `src/apps_script/02_DI3_ProductsRepository.gs` | Product persistence/index |
-| 13 | `src/apps_script/02_DI3_SupplyRepository.gs` | Supply lookup repository facade |
+| 13 | `src/apps_script/infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs` | Supply lookup repository facade |
 | 14 | `src/apps_script/03_DI3_PackVariants.gs` | Pack variant identity, validation and persistence |
 | 15 | `src/apps_script/04_DI3_Setup.gs` | Application/workbook setup orchestration |
 | 16 | `src/apps_script/06_DI3_FifoReplayCore.gs` | Deterministic FIFO replay plan |
@@ -2213,3 +2216,7 @@ This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
 
 **Next step:** classify the remaining private cross-module calls by side-effect and lock risk before choosing another facade. Keep setup/migration helpers and operation-internal read models out of mechanical API exposure until their write behavior and allowed call-time lifecycle are audited.
+
+## Physical folder migration update — 2026-12-06
+
+The three initial bounded moves are complete: MoneyMathCore → core/money, ProductIdentity → core/identity and SupplyRepository → infrastructure/repositories/supplies. Each moved file retained its source content and manifest order. Production count remains 67; the current exact paths are verified in the explicit source manifest. Folder READMEs exist for Core and its three subfolders, and Infrastructure/Repositories/Supplies at each level. The remaining source-root modules are not to be moved mechanically: inspect mixed responsibility before splitting or assigning a folder.
