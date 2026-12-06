@@ -687,3 +687,28 @@ Fresh AST totals: **560** calls / **159** targets / **38** caller modules / **17
 | PeriodGuard | 0 | 0 | 0 |
 
 Next candidate: `di3ListAllProductsForWarehouse_` (13 calls).
+
+
+
+## S5i AST update — StockCore all-products listing API (2026-12-06)
+
+**Verified source/test HEAD:** `6165fc1a236668d6a65f7dbb2a438490c8aa1a64`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+All 13 cross-module calls to `di3ListAllProductsForWarehouse_` were replaced across six production callers. The public facade preserves inclusion of inactive products and Russian-locale sorting by canonical product label; the same-module active-only filter remains separate. Core Foundation tests cover delegation, private-helper monkey-patches remain intact, and the Supply Catalog runtime probe uses the public API.
+
+Fresh AST totals: **547** calls / **158** targets / **38** caller modules / **172** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| StockCore | 49 | 12 | 13 |
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyDomain | 69 | 20 | 7 |
+| ProductIdentity | 12 | 4 | 4 |
+| FifoReplayCore | 8 | 2 | 2 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| PeriodGuard | 0 | 0 | 0 |
+
+Next candidate: `di3GetProductLabel_` (10 calls / seven callers).
