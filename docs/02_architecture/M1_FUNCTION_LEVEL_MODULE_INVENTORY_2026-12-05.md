@@ -3300,3 +3300,8 @@ At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahe
 ## M3 physical-tree update — FIFO history workspace (2026-12-06)
 
 `20_DI3_FifoHistoryWorkspace.gs` has been moved byte-for-byte to `src/apps_script/presentation/fifo/DI3_FifoHistoryWorkspace.gs`. The move preserves the sheet name, public menu entrypoints, product/period selectors, displayed columns, historical valuation query and chart rendering. No explicit runner contained the old path; the source manifest and Presentation indexes were updated. The module remains a spreadsheet-facing view adapter and does not implement FIFO allocation policy.
+
+
+## M3 physical-tree update — supply form event adapter (2026-12-06)
+
+The former root module `13_DI3_SupplyFormEvents.gs` has moved byte-for-byte to `presentation/supplies/DI3_SupplyFormEvents.gs`. It remains the spreadsheet edit-event adapter for the supply form: full-edit preview refresh, selector restoration, unsaved-change protection, user notifications and selected-draft loading. The source manifest slot is unchanged; both explicit supply/system-safety runners were updated. The existing cross-module call to `di3RefreshSupplyFullEditFinancialPreview_()` remains one of the 33 private-call edges and is a documented follow-up boundary candidate. All three CI workflow families PASS on exact source/test HEAD `1a0233dc35fd70e5cbca5e2770c0709be1bffd3f`; AST confirms no parse errors, duplicate globals, unresolved callbacks/handlers/RPCs or production SCCs. Runtime acceptance remains open.

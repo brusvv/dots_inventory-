@@ -2,6 +2,23 @@
 
 > Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Подробный roadmap и исторические записи сохранены далее.
 
+- Ветка: `feature/apps-script-modular-architecture`; exact source/test HEAD: `1a0233dc35fd70e5cbca5e2770c0709be1bffd3f`.
+- Production manifest: **77 модулей**; source-root modules: **39**.
+- `13_DI3_SupplyFormEvents.gs` перемещён byte-for-byte в `presentation/supplies/DI3_SupplyFormEvents.gs`; публичная точка входа `di3SupplyFormOnEdit(e)`, manifest position и поведение формы сохранены. Обновлены два explicit runners и folder indexes/README.
+- All three CI workflow families PASS on exact source/test HEAD: Quality Gates #2309 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47690596170)), Package Build #3036 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47690596129)), Release Pipeline #3037 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47690596172)). Regression suite and release package validation passed.
+- Fresh AST: 77 modules, 1,063 unique global names, 960 function declarations, 3,207 function-call edges, 1,952 cross-file edges, 33 cross-module private calls (25 targets, 15 caller files, 25 file pairs), 377 production dependency edges.
+- AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. 33 top-level side-effectful initializer records remain a load-order review concern.
+- Artifacts: AST [16004562006](https://github.com/brusvv/dots_inventory-/actions/runs/47690596170/artifacts/16004562006), candidate [16003704907](https://github.com/brusvv/dots_inventory-/actions/runs/47690596170/artifacts/16003704907), installation ZIP [16003864295](https://github.com/brusvv/dots_inventory-/actions/runs/47690596129/artifacts/16003864295), 5,116,302 bytes.
+- Source/AST/CI evidence only; Apps Script runtime acceptance remains separate. No live Sheets/Drive, deployment, migration, FIFO rebuild/restore, N-02 fault injection, `dev` or `main` changes.
+
+**Next bounded step:** audit and remove remaining cross-module private dependencies through explicit public facades where semantics and lock ownership are clear. The supply form's financial-preview dependency is a concrete next candidate; do not mechanically move mixed workflow modules such as full FIFO rebuild or broad WarehouseViews.
+
+---
+
+# Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD 1a0233d
+
+> Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Подробный roadmap и исторические записи сохранены далее.
+
 - Ветка: `feature/apps-script-modular-architecture`; source/test HEAD: `1a0233dc35fd70e5cbca5e2770c0709be1bffd3f`.
 - Production manifest: **77 модулей**; source-root modules: **39**.
 - `13_DI3_SupplyFormEvents.gs` перемещён byte-for-byte в `presentation/supplies/DI3_SupplyFormEvents.gs`; публичная точка входа `di3SupplyFormOnEdit(e)`, порядок manifest и поведение формы сохранены. Обновлены два явных runner path и README структуры.
