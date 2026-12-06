@@ -402,7 +402,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   if (!correctionId || !reason) throw new Error("Для исправления обязательны correction_id и причина.");
   if (!Array.isArray(spec.lines) || !spec.lines.length) throw new Error("В исправлении должна остаться хотя бы одна товарная позиция.");
 
-  var sourceReceipt = di3GetSupplyReceiptOperation_(supplyId);
+  var sourceReceipt = di3GetSupplyReceiptOperation(supplyId);
   if (!sourceReceipt || String(sourceReceipt.values[5]) !== "COMMITTED") {
     throw new Error("Исходная операция SUPPLY_RECEIVE не подтверждена.");
   }

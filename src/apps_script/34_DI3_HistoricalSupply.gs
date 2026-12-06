@@ -151,7 +151,7 @@ function di3BuildHistoricalSupplyCommitPreflight_() {
 
     var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
     var supply = supplyId ? di3GetSupplyById(supplyId) : null;
-    var receiptOperation = supply ? di3GetSupplyReceiptOperation_(supply.supply_id) : null;
+    var receiptOperation = supply ? di3GetSupplyReceiptOperation(supply.supply_id) : null;
     var operationStatus = receiptOperation ? String(receiptOperation.values[5] || "") : "";
 
     // Validate the immutable receipt envelope under a short lock, then release
@@ -288,7 +288,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
     throw new Error("Выбранная поставка изменилась после подтверждения. Ничего не проведено; проверь форму и подтверди операцию заново.");
   }
   var supply = supplyId ? di3GetSupplyById(supplyId) : null;
-  var receiptOperation = supply ? di3GetSupplyReceiptOperation_(supply.supply_id) : null;
+  var receiptOperation = supply ? di3GetSupplyReceiptOperation(supply.supply_id) : null;
   var operationStatus = receiptOperation ? String(receiptOperation.values[5] || "") : "";
 
   if (preflight.action === "ALREADY_RECEIVED") {
@@ -401,7 +401,7 @@ function di3DiagnoseHistoricalSupplyMode() {
   var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   var supply = supplyId ? di3GetSupplyById(supplyId) : null;
-  var receipt = supply ? di3GetSupplyReceiptOperation_(supplyId) : null;
+  var receipt = supply ? di3GetSupplyReceiptOperation(supplyId) : null;
   return {
     mode: String(sheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "STANDARD"),
     supply_id: supplyId,

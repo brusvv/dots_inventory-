@@ -41,7 +41,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
   var items = di3GetSupplyItems_(id);
   var receiptOperation = options.includeReceiptOperation === false ? null
     : (Object.prototype.hasOwnProperty.call(options, "receiptOperation")
-      ? options.receiptOperation : di3GetSupplyReceiptOperation_(id));
+      ? options.receiptOperation : di3GetSupplyReceiptOperation(id));
   var receiptPayload = null;
   var receiptPayloadIntegrity = receiptOperation ? "NOT_CHECKED" : "NOT_APPLICABLE";
   if (includeReceiptPayload && receiptOperation &&
@@ -192,7 +192,7 @@ function di3EnableFullSupplyEditMode() {
     if (DI3_SUPPLY_FULL_EDIT_ALLOWED_STATUSES.indexOf(status) === -1) {
       throw new Error("Полное редактирование не поддерживает неизвестный статус: " + String(supply.status));
     }
-    var receipt = di3GetSupplyReceiptOperation_(supplyId);
+    var receipt = di3GetSupplyReceiptOperation(supplyId);
     if (status === DI3_SUPPLY_STATUS.RECEIVED && (!receipt || String(receipt.values[5]) !== "COMMITTED")) {
       throw new Error("Статус «Получена» не подтверждён завершённой операцией SUPPLY_RECEIVE. Сначала нужна сверка журнала Operations.");
     }
@@ -752,7 +752,7 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
   }
   var supply = di3GetSupplyById(String(payload.supply_id));
   if (!supply) throw new Error("Поставка для корректировки больше не найдена: " + payload.supply_id);
-  var receipt = di3GetSupplyReceiptOperation_(payload.supply_id);
+  var receipt = di3GetSupplyReceiptOperation(payload.supply_id);
   var storedStatus = di3NormalizeSupplyStatus(supply.status);
   var incomingImpact = payload.impact || {};
   var payloadOldStatus = di3NormalizeSupplyStatus(payload.old_status);

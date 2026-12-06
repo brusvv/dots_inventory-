@@ -372,6 +372,11 @@ function di3BuildSupplyReceiptRows_(operationId, payload) {
   return { ledger: ledgerRows, details: detailRows, lots: lotRows };
 }
 
+/** Public cross-module facade for a supply's receipt operation record. */
+function di3GetSupplyReceiptOperation(supplyId) {
+  return di3GetSupplyReceiptOperation_(supplyId);
+}
+
 function di3GetSupplyReceiptOperation_(supplyId) {
   return di3FindRowByColumnValue("Operations", 1, "SUPPLY_RECEIVE:" + supplyId);
 }

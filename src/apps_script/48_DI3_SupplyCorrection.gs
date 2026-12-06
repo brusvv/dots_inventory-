@@ -351,7 +351,7 @@ function di3AuditSupplyCorrectionSource(supplyId) {
     if (di3NormalizeSupplyStatus(supply.status) !== DI3_SUPPLY_STATUS.RECEIVED) {
       throw new Error("Корректировать можно только поставку со статусом «Получена».");
     }
-    var operationMatch = di3GetSupplyReceiptOperation_(id);
+    var operationMatch = di3GetSupplyReceiptOperation(id);
     if (!operationMatch) throw new Error("Не найдена исходная операция SUPPLY_RECEIVE.");
     var operationId = String(operationMatch.values[0] || "");
     var payloadMatch = di3FindRowByFirstColumn("OperationPayloads", operationId);

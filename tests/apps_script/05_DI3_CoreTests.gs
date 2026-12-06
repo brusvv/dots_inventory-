@@ -663,6 +663,17 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyReceiving public receipt-operation lookup facade delegates with the exact supply ID", function () {
+    var original = di3GetSupplyReceiptOperation_;
+    var expected = { row_number: 8, values: ["OP-RECEIPT", "SUPPLY_RECEIVE:SUP-1"] };
+    var received = null;
+    try {
+      di3GetSupplyReceiptOperation_ = function (supplyId) { received = supplyId; return expected; };
+      equal(di3GetSupplyReceiptOperation("SUP-1"), expected);
+      equal(received, "SUP-1");
+    } finally { di3GetSupplyReceiptOperation_ = original; }
+  });
+
   test("OrderDomain public order lookup facade delegates with the exact order ID", function () {
     var original = di3GetOrderById_;
     var expected = { order_id: "ORDER-1", row_number: 12 };
