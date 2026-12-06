@@ -4,7 +4,7 @@ function di3RecoverAllPendingOperations() {
   var ui = SpreadsheetApp.getUi();
   var answer = ui.alert(
     "Подтверждение восстановления операций",
-    di3BuildRecoverPendingOperationsConfirmationText_(preview),
+    di3BuildRecoverPendingOperationsConfirmationText(preview),
     ui.ButtonSet.YES_NO
   );
   if (answer !== ui.Button.YES) return { status: "CANCELLED_BY_USER", recovered: 0 };

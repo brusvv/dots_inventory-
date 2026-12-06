@@ -37,6 +37,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyReceiving public recovery confirmation formatter delegates report and result", function () {
+    var original = di3BuildRecoverPendingOperationsConfirmationText_;
+    var report = { recoverable: [{ operation_type: "ORDER_CREATE", handler_available: true, retry_ready: true }] };
+    var received = null;
+    try {
+      di3BuildRecoverPendingOperationsConfirmationText_ = function (value) { received = value; return "CONFIRMATION"; };
+      equal(di3BuildRecoverPendingOperationsConfirmationText(report), "CONFIRMATION");
+      equal(received, report);
+    } finally {
+      di3BuildRecoverPendingOperationsConfirmationText_ = original;
+    }
+  });
+
   test("identity normalizes decimal comma and point", function () {
     equal(di3BuildIdentityKey_("X-Raypad", "Jade", "6,5"),
       di3BuildIdentityKey_("x-raypad", " Jade ", "6.5 мм"));

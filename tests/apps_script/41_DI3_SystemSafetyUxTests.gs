@@ -25,7 +25,7 @@ function di3RunSystemSafetyUxUnitTests() {
     includes(source, "CANCELLED_BY_USER");
   });
   test("recovery confirmation explains eligible, waiting, unsupported and quarantined operations", function () {
-    var source = di3BuildRecoverPendingOperationsConfirmationText_.toString();
+    var source = di3BuildRecoverPendingOperationsConfirmationText.toString();
     ["PREPARED/RETRYABLE", "eligible", "handler_available", "retry_ready", "unsupported", "quarantined", "движения склада", "исправления поставок", "idempotency"].forEach(function (fragment) {
       includes(source, fragment);
     });
@@ -36,7 +36,7 @@ function di3RunSystemSafetyUxUnitTests() {
     includes(source, "supply_corrections: supplyCorrections");
   });
   test("recovery counts only registered and currently eligible operations as ready", function () {
-    var source = di3BuildRecoverPendingOperationsConfirmationText_.toString();
+    var source = di3BuildRecoverPendingOperationsConfirmationText.toString();
     includes(source, "item.handler_available && (item.retry_ready || String(item.status) === \"PREPARED\")");
   });
   test("money migration requires YES before any lock or migration work", function () {

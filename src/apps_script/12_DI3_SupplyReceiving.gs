@@ -942,6 +942,11 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
   return { refreshed: true, supplies: rows.length, max_rows: sheet.getMaxRows(), max_columns: sheet.getMaxColumns() };
 }
 
+/** Public cross-module facade for formatting the pending-operation recovery confirmation. */
+function di3BuildRecoverPendingOperationsConfirmationText(report) {
+  return di3BuildRecoverPendingOperationsConfirmationText_(report);
+}
+
 function di3BuildRecoverPendingOperationsConfirmationText_(report) {
   report = report || {};
   var recoverable = Array.isArray(report.recoverable) ? report.recoverable : [];
