@@ -238,7 +238,7 @@ function di3BuildSupplyCorrectionSourceMap_(receiptOperation, receiptPayload, le
     return set;
   }, Object.create(null))).sort();
   var allocationAudit = di3BuildSupplyCorrectionAllocationAudit_(sourceLines, allocationMatches || []);
-  var fingerprint = di3SupplyFullEditHash_({
+  var fingerprint = di3Sha256JsonHex({
     operation_id: operationId,
     operation_payload_hash: String(operation[6] || ""),
     supply_id: supplyId,
@@ -337,7 +337,7 @@ function di3BuildSupplyCorrectionAllocationAudit_(sourceLines, allocationMatches
   return {
     allocation_count: stableAllocationRows.length,
     allocations: stableAllocationRows,
-    fingerprint: di3SupplyFullEditHash_(stableAllocationRows)
+    fingerprint: di3Sha256JsonHex(stableAllocationRows)
   };
 }
 

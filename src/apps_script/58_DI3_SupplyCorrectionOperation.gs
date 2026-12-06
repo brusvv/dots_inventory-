@@ -18,7 +18,7 @@ function di3BuildSupplyCorrectionRequestFingerprint_(supplyId, spec) {
       purchase_price_minor: di3ToCents(line.purchase_price_per_pack, "Закупочная цена")
     };
   });
-  return di3SupplyFullEditHash_({
+  return di3Sha256JsonHex({
     schema_version: 1,
     supply_id: String(supplyId || ""),
     correction_id: String(spec.correction_id || ""),
@@ -569,7 +569,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
     reason: reason,
     source_receipt_operation_id: String(sourceReceipt.values[0]),
     source_receipt_payload_hash: String(sourceReceipt.values[6]),
-    source_supply_fingerprint: di3SupplyFullEditHash_({
+    source_supply_fingerprint: di3Sha256JsonHex({
       supply_row: beforeSupplyRow.map(di3SupplyFullEditNormalizeValue_),
       item_rows: beforeItemRows.map(function (row) { return row.map(di3SupplyFullEditNormalizeValue_); }),
       source_map_fingerprint: sourceAudit.source_map.fingerprint
@@ -962,7 +962,7 @@ function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
       throw new Error("before_item_rows не совпадает с исходной receipt line " + line.supply_item_id + ".");
     }
   });
-  var expectedSupplyFingerprint = di3SupplyFullEditHash_({
+  var expectedSupplyFingerprint = di3Sha256JsonHex({
     supply_row: (payload.before_supply_row || []).map(di3SupplyFullEditNormalizeValue_),
     item_rows: (payload.before_item_rows || []).map(function (row) { return row.map(di3SupplyFullEditNormalizeValue_); }),
     source_map_fingerprint: String(payload.source_receipt_fingerprint || "")

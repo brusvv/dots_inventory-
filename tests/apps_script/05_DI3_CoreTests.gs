@@ -932,6 +932,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("CryptoServices public JSON SHA-256 facade delegates the exact payload", function () {
+    var original = di3Sha256JsonHex_;
+    var payload = { order_id: "ORDER-42", rows: [{ amount: 125 }] };
+    var expected = "0123456789abcdef";
+    var received = null;
+    try {
+      di3Sha256JsonHex_ = function (value) { received = value; return expected; };
+      equal(di3Sha256JsonHex(payload), expected);
+      equal(received, payload);
+    } finally { di3Sha256JsonHex_ = original; }
+  });
+
   test("IncrementalFifo public ledger-sequence validator delegates exact value and movement ID", function () {
     var original = di3RequireLedgerSequence_;
     var expected = 42;
