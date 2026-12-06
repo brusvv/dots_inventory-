@@ -981,3 +981,41 @@ Fresh AST totals: **662** cross-module private call edges, **164** helper target
 | SchemaRegistry | 31 | 8 | 15 |
 
 **Next candidates:** FIFO fingerprinting (`di3BuildFifoFingerprint_`, 30 calls / four callers) and shared text normalization (`di3NormalizeText_`, 27 calls / ten callers). Inspect each contract before selecting a public facade.
+
+
+
+## S5d — FifoReplayCore fingerprint API (2026-12-06)
+
+**Verified source/test HEAD:** `1b6f6b5a9661e6d59aa9b4caebe661f6ca9a29e2`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+- [x] Add `di3BuildFifoFingerprint(value)` public FifoReplayCore facade.
+- [x] Replace all 30 cross-module calls across four production callers.
+- [x] Preserve the dependency-availability guard and canonical manual-operation payload hash delegation.
+- [x] Keep private-helper monkey-patches and direct behavior tests intact; add Core Foundation delegation coverage.
+- [x] Verify AST has zero cross-module private calls to `di3BuildFifoFingerprint_`.
+
+## S5e — ProductIdentity text normalization API (2026-12-06)
+
+**Verified source/test HEAD:** `6af4a5a6bef21e34f786f8f17ce85f39bbccb3ed`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+- [x] Add `di3NormalizeText(value)` public ProductIdentity facade.
+- [x] Replace all 27 cross-module calls across ten production callers.
+- [x] Preserve nullish-to-empty conversion, String coercion, optional NFKC normalization, trimming and whitespace-run collapse.
+- [x] Keep same-module composition and private-helper monkey-patches intact; add Core Foundation delegation coverage.
+- [x] Verify AST has zero cross-module private calls to `di3NormalizeText_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **605** cross-module private call edges, **162** helper targets, **38** caller modules and **179** file pairs. Cumulative reduction from baseline: **1,149** calls (1,754 → 605). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyDomain | 69 | 20 | 7 |
+| ProductIdentity | 12 | 4 | 4 |
+| FifoReplayCore | 8 | 2 | 2 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+
+Next highest candidates: product public-code mapping (16) and period-open assertion (15).
