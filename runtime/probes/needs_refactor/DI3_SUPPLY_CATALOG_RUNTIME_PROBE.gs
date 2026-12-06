@@ -57,7 +57,7 @@ function di3TmpSupplyCatalogRuntimeProbe() {
     di3GetSupplyDraftSummary: typeof di3GetSupplyDraftSummary === "function",
     di3GetSupplyStatusLabel_: typeof di3GetSupplyStatusLabel_ === "function",
     di3CompareSupplyOrderChronology_: typeof di3CompareSupplyOrderChronology_ === "function",
-    di3ListAllProductsForWarehouse_: typeof di3ListAllProductsForWarehouse_ === "function",
+    di3ListAllProductsForWarehouse: typeof di3ListAllProductsForWarehouse === "function",
     di3GetProductPublicCodeMap: typeof di3GetProductPublicCodeMap === "function",
     di3GetProductOptionLabelWithMap_: typeof di3GetProductOptionLabelWithMap_ === "function",
     DI3_SCHEMA_VERSION: typeof DI3_SCHEMA_VERSION !== "undefined",
@@ -279,7 +279,7 @@ function di3TmpSupplyCatalogRuntimeProbe() {
     invalidNextStageDates, 0);
 
   // Product catalogue: selector list, diameter-as-text field and existing product labels.
-  var products = di3ListAllProductsForWarehouse_();
+  var products = di3ListAllProductsForWarehouse();
   var codeMap = di3GetProductPublicCodeMap();
   var productOptions = products.map(function (product) {
     return di3GetProductOptionLabelWithMap_(product, codeMap);
