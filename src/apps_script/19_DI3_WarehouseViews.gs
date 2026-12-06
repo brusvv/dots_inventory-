@@ -417,7 +417,7 @@ function di3BuildStockJournalRows_(options) {
       if (lot) {
         valuationStatus = String(lot[10] || "UNKNOWN");
         unitCost = lot[9] === "" || lot[9] == null ? null : Number(lot[9]);
-        var totalCostMinor = di3MoneyGetLotTotalCostMinor_(lot);
+        var totalCostMinor = di3MoneyGetLotTotalCostMinor(lot);
         totalCost = totalCostMinor == null ? null : di3MoneyFromMinorUnits(totalCostMinor);
       }
     } else {
