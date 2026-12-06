@@ -12,7 +12,7 @@ var DI3_ORDER_FORM = Object.freeze({
 });
 
 function di3OrderRoundMoney_(value) {
-  return di3MoneyRound_(value);
+  return di3MoneyRound(value);
 }
 
 function di3OrderToCents_(value, fieldName) {
