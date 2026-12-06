@@ -37,6 +37,11 @@ context.di3ApplySupplyCorrectionFifoOrderAliases = function (ledgerRows, lotRows
   if (typeof implementation !== "function") throw new Error("Supply Correction FIFO order-alias implementation is unavailable.");
   return implementation(ledgerRows, lotRows, effectiveMap, sourceLotRows);
 };
+context.di3BuildSupplyCorrectionEffectiveFifoSnapshot = function (ledgerRows, detailRows, lotRows, effectiveMap) {
+  const implementation = context.di3BuildSupplyCorrectionEffectiveFifoSnapshot_;
+  if (typeof implementation !== "function") throw new Error("Supply Correction effective FIFO snapshot implementation is unavailable.");
+  return implementation(ledgerRows, detailRows, lotRows, effectiveMap);
+};
 const result = vm.runInContext("di3RunStockCoreUnitTests()", context, { timeout: 10000 });
 console.log(JSON.stringify(result, null, 2));
 if (result.failed) process.exit(1);

@@ -61,6 +61,11 @@ function di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, effectiv
  * explicitly supplied by a recovery/candidate caller) to a read-only snapshot.
  * Original StockLedger, StockMovementDetails and StockLots rows are never edited.
  */
+/** Public cross-module facade for the immutable correction-aware FIFO snapshot. */
+function di3BuildSupplyCorrectionEffectiveFifoSnapshot(ledgerRows, detailRows, lotRows, effectiveMap) {
+  return di3BuildSupplyCorrectionEffectiveFifoSnapshot_(ledgerRows, detailRows, lotRows, effectiveMap);
+}
+
 function di3BuildSupplyCorrectionEffectiveFifoSnapshot_(ledgerRows, detailRows, lotRows, effectiveMap) {
   effectiveMap = effectiveMap || di3BuildSupplyCorrectionEffectiveMovementMap_([], [], {});
   var ledgerByMovement = Object.create(null);

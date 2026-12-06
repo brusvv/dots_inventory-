@@ -663,6 +663,21 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyCorrectionFifoIntegration public effective snapshot facade delegates with all snapshot inputs", function () {
+    var original = di3BuildSupplyCorrectionEffectiveFifoSnapshot_;
+    var ledger = [["MOVE-1"]], details = [["MOVE-1", "CODE"]], lots = [["LOT-1"]], effectiveMap = { relations: [] };
+    var expected = { ledger_rows: ledger, detail_rows: details, lot_rows: lots };
+    var received = null;
+    try {
+      di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = function (a, b, c, d) { received = [a, b, c, d]; return expected; };
+      equal(di3BuildSupplyCorrectionEffectiveFifoSnapshot(ledger, details, lots, effectiveMap), expected);
+      equal(received[0], ledger);
+      equal(received[1], details);
+      equal(received[2], lots);
+      equal(received[3], effectiveMap);
+    } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
+  });
+
   test("OperationExecutor public recovery facade delegates with the exact operation-type filter", function () {
     var original = di3RecoverPreparedOperations_;
     var types = ["SUPPLY_RECEIVE", "ORDER_DISPATCH"];

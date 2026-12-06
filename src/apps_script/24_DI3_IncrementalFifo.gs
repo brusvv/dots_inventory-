@@ -729,7 +729,7 @@ function di3BuildFifoFullReplayRecoveryInput_(ledgerRows, detailRows, lotRows, c
   if (!correctionMap || !String(correctionMap.fingerprint || "")) {
     throw di3FifoReplayIntegrityError_("FULL replay recovery requires a validated supply-correction relation fingerprint.");
   }
-  var snapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+  var snapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot(
     ledgerRows || [], detailRows || [], lotRows || [], correctionMap
   );
   var replayInputFingerprint = di3BuildFifoReplayInputFingerprint_(
@@ -802,7 +802,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         var productReplayLots = lotRows;
         var productPhysicalLots = lotRows.filter(function (row) { return String(row[1]) === productId; });
         if ((correctionMap.relations || []).length) {
-          productSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+          productSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot(
             ledgerRows, detailRows, lotRows, correctionMap
           );
           productLedgerRows = productSnapshot.ledger_rows;
@@ -854,7 +854,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         // ordinary readers still cannot see them before operation commit.
         var recoveryInput;
         if (typeof di3ReadSupplyCorrectionEffectiveMovementMap === "function" &&
-            typeof di3BuildSupplyCorrectionEffectiveFifoSnapshot_ === "function") {
+            typeof di3BuildSupplyCorrectionEffectiveFifoSnapshot === "function") {
           var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap(context.operation_id);
           recoveryInput = di3BuildFifoFullReplayRecoveryInput_(
             ledgerRows, detailRows, lotRows, correctionMap
@@ -1364,7 +1364,7 @@ function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, de
       var fullLedgerRows = di3ReadTableValues("StockLedger");
       var fullDetailRows = di3ReadTableValues("StockMovementDetails");
       allSourceLotRows = allSourceLotRows || di3ReadTableValues("StockLots");
-      correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+      correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot(
         fullLedgerRows, fullDetailRows, allSourceLotRows, correctionMap
       );
       replayLedgerRows = correctionSnapshot.ledger_rows;
@@ -1460,7 +1460,7 @@ function di3PreflightFifoForProducts_(candidateLedgerRows, candidateDetailRows, 
     var plan = di3BuildFifoTailPlanForProduct_(productId, tailRows, candidateDetailRows, preflightLotRows, activeAllocations, stateRows);
     if (plan.mode === "PRODUCT_REPLAY_REQUIRED") {
       if ((correctionMap.relations || []).length) {
-        var correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+        var correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot(
           ledgerRows, detailRows, allSourceLots, correctionMap
         );
         di3BuildProductFifoReplayPlan_(
@@ -1581,7 +1581,7 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
     var plan = di3BuildFifoTailPlanForProduct_(productId, tailRows, detailRows, lotRows, activeAllocations, stateRows);
     if (plan.mode === "PRODUCT_REPLAY_REQUIRED") {
       if ((correctionMap.relations || []).length) {
-        var correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+        var correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot(
           correctionLedgerRows, correctionDetailRows, correctionLotRows, correctionMap
         );
         di3BuildProductFifoReplayPlan_(
@@ -1649,7 +1649,7 @@ function di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candid
   var tailPlan = di3BuildFifoTailPlanForProduct_(productId, [candidate], detailRows, productLots, allocations, stateRows);
   if (tailPlan.mode === "PRODUCT_REPLAY_REQUIRED") {
     if ((correctionMap.relations || []).length) {
-      var correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+      var correctionSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot(
         fullCorrectionLedger, fullCorrectionDetails, fullCorrectionLots, correctionMap
       );
       di3BuildProductFifoReplayPlan_(
@@ -1815,7 +1815,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
     ledgerRows = di3ReadTableValues("StockLedger");
     detailRows = di3ReadTableValues("StockMovementDetails");
     lotRows = di3ReadTableValues("StockLots");
-    effectiveSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot_(
+    effectiveSnapshot = di3BuildSupplyCorrectionEffectiveFifoSnapshot(
       ledgerRows, detailRows, lotRows, correctionMap
     );
     ledgerRows = effectiveSnapshot.ledger_rows;
