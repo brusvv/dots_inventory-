@@ -40,7 +40,7 @@ function di3ProductDiameterForUi_(value) {
 
 /** Compact product register: 12 product columns (including hidden ID) + 9 FIFO metrics. */
 function di3SetupProductsSheet() {
-  di3EnsureStockCoreSchemas_();
+  di3EnsureStockCoreSchemas();
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_PRODUCTS_UI_SHEET);
   var created = false;
@@ -480,7 +480,7 @@ function di3GetProductPackVariantsSummary_(productId) {
 
 function di3SaveProductForm() {
   return di3WithLock(function () {
-    di3EnsureStockCoreSchemas_();
+    di3EnsureStockCoreSchemas();
     var sheet = di3GetSpreadsheet().getSheetByName(DI3_PRODUCT_FORM_SHEET);
     if (!sheet) throw new Error('Лист «Карточка продукта» не найден. Запусти di3SetupProductFormSheet().');
     var selectedValue = String(sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).getValue() || "");
