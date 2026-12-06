@@ -992,3 +992,15 @@ Added `di3ListAllProductsForWarehouse()` as the public StockCore facade over `di
 Fresh AST totals: **547** cross-module private call edges, **158** helper targets, **38** caller modules and **172** file pairs. Cumulative reduction from the original 1,754 baseline: **1,207** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 StockCore now owns **49** cross-module private calls / **12** helper targets / **13** caller modules. SchemaRegistry remains at 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. Next StockCore candidate: `di3GetProductLabel_` (10 calls across seven callers).
+
+
+
+## S5j — StockCore public product-label APIs (2026-12-06)
+
+**Verified source/test HEAD:** `514020a564c1ae6e8e72cba13a050cd21d981f7d`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3GetProductLabel(product)` and `di3GetProductOptionLabel(product)` as public StockCore facades over the corresponding private formatters. All 11 cross-module calls were migrated: ten product-label calls across seven callers and one self-contained product-option-label call. The private implementations and their same-module composition remain unchanged. Existing private-helper test monkey-patches remain effective; Core Foundation tests verify both facade delegations.
+
+Fresh AST totals: **536** cross-module private call edges, **156** helper targets, **38** caller modules and **170** file pairs. Cumulative reduction from the original 1,754 baseline: **1,218** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+StockCore now owns **38** cross-module private calls / **10** helper targets / **11** caller modules. SchemaRegistry remains at 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. Next StockCore candidates: `di3EnsureStockCoreSchemas_` (9 calls) and `di3AssertNoOtherPendingStockOperations_` (8 calls); inspect side effects and safety semantics before exposing either.
