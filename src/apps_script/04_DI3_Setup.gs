@@ -70,7 +70,7 @@ function setupDotsInventoryV3() {
     // applies any planned schema or workspace changes.
     var setupBackup = null;
     if ((dryRun.planned_changes || []).length && typeof di3WorkbookHasExistingContent_ === "function" && di3WorkbookHasExistingContent_()) {
-      setupBackup = di3CreateSpreadsheetBackupInternal_("SETUP_SCHEMA_OR_WORKSPACE_MIGRATION");
+      setupBackup = di3CreateSpreadsheetBackupInternal("SETUP_SCHEMA_OR_WORKSPACE_MIGRATION");
     }
     var timeZone = di3EnsureSpreadsheetTimeZone_();
     var schemaMigrations = di3RunCoreSchemaMigrations_(true);

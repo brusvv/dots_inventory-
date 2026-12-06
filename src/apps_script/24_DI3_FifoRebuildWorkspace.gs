@@ -8,7 +8,7 @@ function di3RunFullFifoRebuild() {
   return di3WithLock(function () {
     di3EnsureCoreFoundationSchemas();
     di3AssertNoPendingStockOperations();
-    var backup = di3CreateSpreadsheetBackupInternal_("MANUAL_FULL_FIFO_REBUILD");
+    var backup = di3CreateSpreadsheetBackupInternal("MANUAL_FULL_FIFO_REBUILD");
     var rebuild = di3RebuildFifoAllocations("MANUAL_FULL_FIFO_REBUILD", null);
     return { status: "REBUILT", backup: backup, rebuild: rebuild };
   });

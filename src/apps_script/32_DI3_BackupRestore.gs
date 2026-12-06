@@ -332,6 +332,11 @@ function di3WorkbookHasExistingContent_() {
 }
 
 /** Internal implementation. Caller may already hold the shared mutation lock. */
+/** Public cross-module entrypoint for creating a verified backup while the caller owns the shared mutation lock. */
+function di3CreateSpreadsheetBackupInternal(reason) {
+  return di3CreateSpreadsheetBackupInternal_(reason);
+}
+
 function di3CreateSpreadsheetBackupInternal_(reason) {
   if (typeof DriveApp === "undefined") throw new Error("Backup остановлен: Google Drive недоступен или разрешение не предоставлено.");
   var startedAtMs = Date.now();

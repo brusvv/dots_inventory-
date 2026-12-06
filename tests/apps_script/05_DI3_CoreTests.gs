@@ -1334,6 +1334,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("BackupRestore public internal backup facade delegates the exact reason", function () {
+    var original = di3CreateSpreadsheetBackupInternal_;
+    var reason = "MANUAL_FULL_FIFO_REBUILD";
+    var expected = { backup_file_id: "backup-1", verification_status: "VERIFIED" };
+    var received = null;
+    try {
+      di3CreateSpreadsheetBackupInternal_ = function (value) { received = value; return expected; };
+      equal(di3CreateSpreadsheetBackupInternal(reason), expected);
+      equal(received, reason);
+    } finally { di3CreateSpreadsheetBackupInternal_ = original; }
+  });
+
   test("OperationExecutor public recovery facade delegates with the exact operation-type filter", function () {
     var original = di3RecoverPreparedOperations_;
     var types = ["SUPPLY_RECEIVE", "ORDER_DISPATCH"];

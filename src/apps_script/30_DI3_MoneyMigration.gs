@@ -15,7 +15,7 @@ function di3RunMoneyMinorUnitsMigration() {
     if (di3GetSpreadsheet().getSheetByName("Operations")) di3AssertNoPendingStockOperations();
     // Money migration changes FIFO cost fields and rebuilds historical allocations.
     // A verified full workbook copy is mandatory before the first mutation.
-    var migrationBackup = di3CreateSpreadsheetBackupInternal_("MONEY_MINOR_UNITS_MIGRATION");
+    var migrationBackup = di3CreateSpreadsheetBackupInternal("MONEY_MINOR_UNITS_MIGRATION");
     di3EnsureCoreFoundationSchemas();
     di3UpgradeStockLotsMoneySchema_(true);
     di3AssertNoPendingStockOperations();

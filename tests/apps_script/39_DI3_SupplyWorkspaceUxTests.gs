@@ -120,7 +120,7 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     var source = di3RunFullFifoRebuild.toString();
     var prompt = source.indexOf("ui.alert(");
     var lock = source.indexOf("di3WithLock(");
-    var backup = source.indexOf("di3CreateSpreadsheetBackupInternal_");
+    var backup = source.indexOf("di3CreateSpreadsheetBackupInternal");
     equal(prompt >= 0 && lock > prompt && backup > lock, true);
     includes(source, "CANCELLED_BY_USER");
   });
