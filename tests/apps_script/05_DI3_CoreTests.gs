@@ -1406,6 +1406,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("StockCore public active-run allocation facade delegates to the legacy snapshot loader", function () {
+    var original = di3GetActiveRunAllocations_;
+    var expected = { run: { run_id: "RUN-1", run_sequence: 4 }, rows: [["ALLOC-1", "RUN-1"]] };
+    var calls = 0;
+    try {
+      di3GetActiveRunAllocations_ = function () { calls++; return expected; };
+      equal(di3GetActiveRunAllocations(), expected);
+      equal(calls, 1);
+    } finally { di3GetActiveRunAllocations_ = original; }
+  });
+
   test("IncrementalFifo public integrity diagnostics facade delegates to the read-only report", function () {
     var original = di3GetFifoIntegrityDiagnostics_;
     var expected = { ok: false, errors: ["inconsistent"], warnings: ["bootstrap"], summary: { ledger_movements: 3 } };

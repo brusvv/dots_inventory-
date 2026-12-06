@@ -742,7 +742,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
     });
     allocationRows = movementIds.length ? di3ReadRowsByColumnValues("StockAllocations", 2, movementIds).map(function (match) { return match.values; }) : [];
   } else {
-    var active = di3GetActiveRunAllocations_();
+    var active = di3GetActiveRunAllocations();
     activeRun = active.run;
     allocationRows = active.rows;
   }

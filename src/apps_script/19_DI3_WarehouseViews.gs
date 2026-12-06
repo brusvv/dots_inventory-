@@ -379,7 +379,7 @@ function di3BuildStockJournalRows_(options) {
   var ledger = di3ReadTableValues("StockLedger");
   var details = di3ReadTableValues("StockMovementDetails");
   var lots = di3ReadTableValues("StockLots");
-  var active = di3GetActiveRunAllocations_();
+  var active = di3GetActiveRunAllocations();
   var products = di3LoadProductsIndex().byId;
   var codes = di3GetProductPublicCodeMap();
   var detailById = {};

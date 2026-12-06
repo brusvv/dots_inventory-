@@ -263,6 +263,11 @@ function di3GetLatestFifoAllocationRun_() {
   return latest;
 }
 
+/** Public cross-module facade for the current FIFO run and active allocation snapshot. */
+function di3GetActiveRunAllocations() {
+  return di3GetActiveRunAllocations_();
+}
+
 function di3GetActiveRunAllocations_() {
   // StockAllocations is now a compact active projection. Historical run metadata remains in FifoAllocationRuns.
   var run = di3GetLatestFifoAllocationRun_();
