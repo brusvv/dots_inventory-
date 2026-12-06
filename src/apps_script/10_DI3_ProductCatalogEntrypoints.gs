@@ -26,7 +26,7 @@ function di3SaveNewProductForm() {
   var identityKey = di3BuildIdentityKey_(command.brand, command.model, normalizedDiameter.value);
   var existing = di3LoadProductByIdentity_(identityKey);
   if (existing) {
-    var existingOption = di3GetProductOptionLabel_(existing);
+    var existingOption = di3GetProductOptionLabel(existing);
     sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).setValue(existingOption);
     var loadResult = di3LoadSelectedProductToForm({ requestedOption: existingOption });
     if (loadResult && loadResult.status === "CANCELLED_BY_USER") return loadResult;
@@ -35,7 +35,7 @@ function di3SaveNewProductForm() {
       "Товар уже существует",
       8
     );
-    return { created: false, existing: true, product_id: existing.product_id, display_code: di3GetShortProductCode_(existing.product_id), label: di3GetProductLabel_(existing) };
+    return { created: false, existing: true, product_id: existing.product_id, display_code: di3GetShortProductCode_(existing.product_id), label: di3GetProductLabel(existing) };
   }
   var result = di3CreateProduct(command);
   if (!result.created) {
