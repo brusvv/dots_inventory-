@@ -194,7 +194,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/25_DI3_TriggerLifecycle.gs",
+      "path": "src/apps_script/infrastructure/triggers/DI3_TriggerLifecycle.gs",
       "role": "application"
     },
     {
