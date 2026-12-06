@@ -20,6 +20,11 @@ function di3OrderToCents_(value, fieldName) {
 }
 
 /** Normalize a percentage input from either native-percent or literal-percent cells. */
+/** Public cross-module facade for Sheets percentage-cell normalization. */
+function di3NormalizeOrderPercentInput(value, numberFormat, fieldName) {
+  return di3NormalizeOrderPercentInput_(value, numberFormat, fieldName);
+}
+
 function di3NormalizeOrderPercentInput_(value, numberFormat, fieldName) {
   var raw = value == null || value === "" ? 0 : Number(value);
   if (!Number.isFinite(raw) || raw < 0) throw new Error((fieldName || "Процент") + " должен быть неотрицательным числом.");

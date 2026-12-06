@@ -932,6 +932,19 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("OrderDomain public percentage normalizer delegates all exact arguments", function () {
+    var original = di3NormalizeOrderPercentInput_;
+    var expected = 0.095;
+    var received = null;
+    try {
+      di3NormalizeOrderPercentInput_ = function (value, numberFormat, fieldName) { received = [value, numberFormat, fieldName]; return expected; };
+      equal(di3NormalizeOrderPercentInput(9.5, '0.00"%"', "Комиссия"), expected);
+      equal(received[0], 9.5);
+      equal(received[1], '0.00"%"');
+      equal(received[2], "Комиссия");
+    } finally { di3NormalizeOrderPercentInput_ = original; }
+  });
+
   test("TriggerLifecycle public unified edit-trigger facade delegates to the legacy installer", function () {
     var original = di3InstallUnifiedEditTrigger_;
     var calls = 0;

@@ -192,13 +192,13 @@ function di3ReadOrderFormCommand_(options) {
   return {
     lines: lines,
     commission_paid_by_buyer: sheet.getRange(DI3_ORDER_FORM.commissionPaidByBuyer).getValue() === true,
-    commission_rate: di3NormalizeOrderPercentInput_(
+    commission_rate: di3NormalizeOrderPercentInput(
       sheet.getRange(DI3_ORDER_FORM.commissionPercent).getValue(),
       sheet.getRange(DI3_ORDER_FORM.commissionPercent).getNumberFormat(),
       "Комиссия"
     ),
     discount_enabled: sheet.getRange(DI3_ORDER_FORM.discountEnabled).getValue() === true,
-    discount_rate: di3NormalizeOrderPercentInput_(
+    discount_rate: di3NormalizeOrderPercentInput(
       sheet.getRange(DI3_ORDER_FORM.discountPercent).getValue(),
       sheet.getRange(DI3_ORDER_FORM.discountPercent).getNumberFormat(),
       "Скидка"
@@ -692,9 +692,9 @@ function di3ReadHistoricalSaleFormCommand_(options) {
     historical_dispatched_at: di3BuildHistoricalDateTime_(sheet.getRange("B5").getValue(), sheet.getRange("C5").getDisplayValue(), "Отправка"),
     historical_completed_at: di3BuildHistoricalDateTime_(sheet.getRange("B6").getValue(), sheet.getRange("C6").getDisplayValue(), "Завершение"),
     commission_paid_by_buyer: sheet.getRange("B7").getValue() === true,
-    commission_rate: di3NormalizeOrderPercentInput_(sheet.getRange("B8").getValue(), sheet.getRange("B8").getNumberFormat(), "Комиссия"),
+    commission_rate: di3NormalizeOrderPercentInput(sheet.getRange("B8").getValue(), sheet.getRange("B8").getNumberFormat(), "Комиссия"),
     discount_enabled: sheet.getRange("B9").getValue() === true,
-    discount_rate: di3NormalizeOrderPercentInput_(sheet.getRange("B10").getValue(), sheet.getRange("B10").getNumberFormat(), "Скидка"),
+    discount_rate: di3NormalizeOrderPercentInput(sheet.getRange("B10").getValue(), sheet.getRange("B10").getNumberFormat(), "Скидка"),
     delivery_method: sheet.getRange("B11").getValue(),
     notes: sheet.getRange("B12").getValue(),
     lines: lines,
