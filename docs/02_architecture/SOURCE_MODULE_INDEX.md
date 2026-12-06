@@ -29,9 +29,10 @@
 | Production modules in `application/events/` | **1** | `src/apps_script/application/events/` |
 | Production modules in `application/diagnostics/` | **2** | `src/apps_script/application/diagnostics/` |
 | Production modules in `presentation/diagnostics/` | **2** | `src/apps_script/presentation/diagnostics/` |
-| Production modules directly in source-root | **44** | `src/apps_script/` |
+| Production modules directly in source-root | **43** | `src/apps_script/` |
 | Production modules in `application/orders/projections/` | **1** | `src/apps_script/application/orders/projections/` |
 | Production modules in `application/fifo/projections/` | **1** | `src/apps_script/application/fifo/projections/` |
+| Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 
 The 77 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=77` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
@@ -55,7 +56,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 04 | `src/apps_script/infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs` | Apps Script timezone-aware effective date/time adapter |
 | 05 | `src/apps_script/github_updater/00_DI3_GitHubStartup.gs` | Read-only updater startup |
 | 06 | `src/apps_script/00_DI3_RuntimeServices.gs` | Apps Script spreadsheet, lock and actor/session services |
-| 07 | `src/apps_script/00_DI3_CryptoServices.gs` | Hashing/crypto helpers |
+| 07 | `src/apps_script/infrastructure/crypto/DI3_Sha256Service.gs` | Apps Script Utilities SHA-256 service adapter |
 | 08 | `src/apps_script/00_DI3_SchemaDefinitions.gs` | Schema and header definitions |
 | 09 | `src/apps_script/00_DI3_SchemaRegistry.gs` | Sheet/table repository, metadata, schema helpers and migration hooks |
 | 10 | `src/apps_script/application/diagnostics/DI3_TimeZonePreflight.gs` | Application timezone preflight |
@@ -2281,3 +2282,8 @@ The former root module `15_DI3_OrderWorkspaceHooks.gs` now lives at `application
 ## M3 — FIFO projection hooks move (2026-12-06)
 
 The former root module `06_DI3_FifoReplayHooks.gs` now lives at `application/fifo/projections/DI3_FifoReplayHooks.gs`. This is a rename-only move: source implementation, registry, deterministic sorted dispatch, result shape and manifest position are preserved. Four explicit runners and the application/root folder indexes were updated. Production count remains 77; source-root count decreases from 45 to 44. The module remains before IncrementalFifo in the ordered manifest. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
+
+
+## M3 — SHA-256 service adapter move (2026-12-06)
+
+The former root module `00_DI3_CryptoServices.gs` now lives at `infrastructure/crypto/DI3_Sha256Service.gs`. This is a rename-only move: source implementation, public `di3Sha256JsonHex(value)` facade, deprecated compatibility alias, JSON serialization, SHA-256 algorithm, UTF-8 input and lowercase hex output are preserved. Two explicit runners and Infrastructure indexes were updated. Production count remains 77; source-root count decreases from 44 to 43. The module retains its existing manifest position after RuntimeServices and before SchemaDefinitions. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
