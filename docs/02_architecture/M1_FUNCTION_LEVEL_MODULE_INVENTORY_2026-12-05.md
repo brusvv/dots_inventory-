@@ -3334,3 +3334,10 @@ The former root module `13_DI3_SupplyFormEvents.gs` has moved byte-for-byte to `
 - Added public `di3SetProductFormStateBaseline(sheet, productId)` as a delegating facade over the unchanged private baseline implementation. `di3SaveNewProductForm()` now uses the public facade; internal ProductCatalog callers remain on the private helper.
 - Added a Catalog/Order UX regression test for exact sheet and product-ID forwarding and unchanged return value. The Catalog/Order runner passes.
 - Exact source/test HEAD `e185df31c0c27545df00945e10d4eef73ae1d0b6`: all three CI workflow families PASS. Fresh AST reports 28 cross-module private calls (down from 29); 77 modules, 1,067 unique globals, 964 function declarations, no duplicate globals, parse errors, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs. Runtime acceptance remains open.
+
+
+## M3 current call-boundary notes — 2026-12-06
+
+- `di3RefreshDependentCatalogViews_()` is now accessed cross-module through public `di3RefreshDependentCatalogViews()`. The facade preserves the existing view-refresh implementation and is covered by Catalog/Order UX regression tests. Exact source/test HEAD `13b55307bc041f6036b41197f304c87c9ff5a457`: all three CI workflow families PASS; fresh AST reports 26 remaining cross-module private-call edges.
+- Keep `di3GetOrCreatePackVariant_()` private: Product creation and product-form editing both own an outer `di3WithLock()`; the public `di3GetOrCreatePackVariant()` is itself lock-owning. The internal helper is explicitly intended for callers already holding the lock.
+- Keep `di3ReceiveSupply_()` private: the standard transition path owns the lock, while historical receipt calls it from the locked commit helper. It participates in operation idempotency, immutable receipt payload execution, stock ledger/lot writes, FIFO rebuild and recovery. A public wrapper would need a deliberately designed coordinator, not a simple facade.

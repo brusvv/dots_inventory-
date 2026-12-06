@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `e185df31c0c27545df00945e10d4eef73ae1d0b6`  
+**Audited source/test HEAD:** `13b55307bc041f6036b41197f304c87c9ff5a457`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -37,10 +37,6 @@
 | Production modules in `infrastructure/triggers/` | **1** | `src/apps_script/infrastructure/triggers/` |
 | Production modules in `presentation/fifo/` | **1** | `src/apps_script/presentation/fifo/` |
 | Production modules in `presentation/supplies/` | **1** | `src/apps_script/presentation/supplies/` |
-| Production modules in `presentation/supplies/` | **1** | `src/apps_script/presentation/supplies/` |
-| Production modules in `infrastructure/triggers/` | **1** | `src/apps_script/infrastructure/triggers/` |
-| Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
-| Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 
 The 77 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=77` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
@@ -2350,3 +2346,16 @@ Added public `di3BuildMenus()` as a delegating facade over the unchanged `di3Bui
 ## M3 — product form baseline public boundary verified (2026-12-06)
 
 Added public `di3SetProductFormStateBaseline(sheet, productId)` as a delegating facade over the unchanged private baseline implementation. `di3SaveNewProductForm()` now uses the public contract; same-module ProductCatalog callers retain the private helper. A focused Catalog/Order UX test verifies exact sheet/product-ID forwarding and unchanged return value. This removes one cross-module private call (29 → 28). All three CI workflow families PASS on exact source/test HEAD `e185df31c0c27545df00945e10d4eef73ae1d0b6`: Quality Gates #2318, Package Build #3054, Release Pipeline #3047. Fresh AST: 77 modules, 1,067 unique globals, 964 functions, 3,211 call edges, 28 cross-module private calls, zero parse errors/duplicate globals/unresolved callbacks/handlers/RPCs, zero initializer cycles and production SCCs. 33 side-effectful top-level initializer records remain under load-order review. This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+## M3 — dependent catalog-view refresh boundary verified (2026-12-06)
+
+**Exact source/test HEAD:** `13b55307bc041f6036b41197f304c87c9ff5a457`.
+
+- Added public `di3RefreshDependentCatalogViews()` as a narrow delegating facade over the existing `di3RefreshDependentCatalogViews_()` implementation. Both successful create and update branches in `di3SaveNewProductForm()` now use the public contract.
+- The implementation remains in WarehouseViews and still refreshes only existing dependent sheets: warehouse dashboard, stock-journal filters, FIFO-history product options and product-form validations. No refresh ordering, guards, error propagation, or result shape changed.
+- Added a facade delegation regression test and updated the Catalog/Order source-contract test. The Catalog/Order runner now loads WarehouseViews so the facade test executes in its module context.
+- All three CI workflow families PASS on this exact source/test HEAD: Quality Gates #2319, Package Build #3057 and Release Pipeline #3050. Fresh AST: 77 modules, 1,068 unique global names, 965 function declarations, 3,212 call edges, 1,952 cross-file edges, 26 cross-module private calls (20 targets, 12 caller files, 20 file pairs), 377 production dependency edges.
+- AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. 33 side-effectful top-level initializer records remain a load-order review concern.
+- Artifacts: AST [16006647259](https://github.com/brusvv/dots_inventory-/actions/runs/47694571914/artifacts/16006647259), candidate [16006507816](https://github.com/brusvv/dots_inventory-/actions/runs/47694571914/artifacts/16006507816), installation ZIP [16006696445](https://github.com/brusvv/dots_inventory-/actions/runs/47694571935/artifacts/16006696445), 5,118,266 bytes.
+- This is source/AST/CI evidence, not Apps Script runtime acceptance.

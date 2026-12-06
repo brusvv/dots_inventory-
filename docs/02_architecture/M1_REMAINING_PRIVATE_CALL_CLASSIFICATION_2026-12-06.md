@@ -499,3 +499,14 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - Added a focused delegation regression test.
 - AST private cross-module calls decreased 29 → 28; unique private targets 22 → 21; caller files remain 13; file pairs 22 → 21. No unresolved callbacks, operation handlers, HtmlService RPCs, parse errors, duplicate globals, initializer cycles or production SCCs.
 - This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+## M3 current call-graph checkpoint — 2026-12-06
+
+**Exact source/test HEAD:** `13b55307bc041f6036b41197f304c87c9ff5a457` — Quality Gates #2319, Package Build #3057 and Release Pipeline #3050 all PASS.
+
+- Fresh AST: 77 production modules, 1,068 unique global names, 965 function declarations, 3,212 call edges, 1,952 cross-file call edges, **26** cross-module private-call edges, 20 distinct private targets, 12 caller files and 20 file pairs. Zero parse errors, duplicate globals, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs; 33 side-effectful top-level initializer records remain a load-order review concern.
+- Removed two cross-module private edges to `di3RefreshDependentCatalogViews_()` by adding public `di3RefreshDependentCatalogViews()` and migrating the two successful-save call sites. The facade delegates to the unchanged WarehouseViews implementation; it refreshes existing dashboard/journal/FIFO/product-form views and preserves the result object. Regression tests cover facade delegation and create/update orchestration.
+- `di3GetOrCreatePackVariant_()` remains private intentionally. Both cross-module callers (`di3CreateProduct()` and `di3SaveProductForm()`) already execute under `di3WithLock()`; the public `di3GetOrCreatePackVariant()` wrapper acquires its own lock. Switching those callers to the public wrapper risks nested locking and changes lock ownership.
+- `di3ReceiveSupply_()` remains private intentionally. The public status transition path owns `di3WithLock()`, and historical receipt execution calls the internal helper from `di3CommitHistoricalSupplyEntryLocked_()`, itself invoked under the mutation lock. Receipt execution also coordinates immutable operation payloads, idempotency, ledger/lot writes, FIFO rebuild and recovery. Do not expose it as a generic public method.
+- This classification is based on the exact source call sites and lock wrappers; it does not assert live Apps Script lock behavior. No runtime, spreadsheet or receipt operation was executed.
