@@ -15,8 +15,8 @@ The project has achieved meaningful **source-level decomposition**: 67 productio
 
 However, the modularization is **not complete as a layered folder architecture**:
 
-- 53 of 67 production modules remain directly in `src/apps_script/`.
-- 11 production modules are grouped under `src/apps_script/github_updater/`, one is under `src/apps_script/core/dates/`, and one is under `src/apps_script/core/money/`, and one is under `src/apps_script/core/identity/`.
+- 52 of 67 production modules remain directly in `src/apps_script/`.
+- 11 production modules are grouped under `src/apps_script/github_updater/`, one is under `src/apps_script/core/dates/`, and one is under `src/apps_script/core/money/`, one is under `src/apps_script/core/identity/`, and one is under `src/apps_script/infrastructure/repositories/supplies/`.
 - All 19 QA modules remain directly under `tests/apps_script/`.
 - The architecture map describes a proposed target tree; most of that tree has not been implemented.
 - Several existing files are still mixed-responsibility modules. A file move alone will not resolve those boundaries.
@@ -3143,3 +3143,6 @@ The second bounded Core move is complete: `01_DI3_ProductIdentity.gs` is now in 
 
 
 The first two Core moves passed all three CI workflow families on source/test HEAD `bd7fc4106dffadc8ea2d1e3424b98587d5bd016f`: Quality Gates #2124, Package Build #2733 and Release Pipeline #2787. AST confirms 67 production files, zero parse/duplicate/callback/handler/RPC/initializer-cycle/production-SCC issues and 35 cross-module private calls. Candidate bundle: 1,450,507 bytes, SHA-256 `2ca439e7caea6a1b71dbc1cb6198d9e38e84872864a3fc3ab55ead69661a14f2`.
+
+
+Third M3 slice: the read-only `02_DI3_SupplyRepository.gs` adapter now lives in `infrastructure/repositories/supplies/`. The source manifest and the two focused runners that explicitly load it were updated. Folder-level READMEs were added at `infrastructure/`, `infrastructure/repositories/` and `infrastructure/repositories/supplies/`. The exact source/test HEAD `6a9faab` passed Quality Gates, Package Build and Release Pipeline; AST still reports 35 cross-module private calls, zero parse errors/duplicate globals/unresolved callbacks/operation handlers/HtmlService RPCs/initializer cycles/production SCCs. Candidate bundle: 1,450,581 bytes, SHA-256 `ef319ab98766bc67a583b77f6e27fa5183dd71d903fc430f5f1d52e3f5be4ad2`.
