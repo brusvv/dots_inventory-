@@ -73,7 +73,7 @@ function di3RefreshOrderFormValidations() {
   } else {
     sheet.getRange(DI3_ORDER_FORM.deliveryMethod).clearDataValidations();
   }
-  var quantityValidation = di3BuildOptionalPositiveIntegerValidation_("B" + DI3_ORDER_FORM.firstLine);
+  var quantityValidation = di3BuildOptionalPositiveIntegerValidation("B" + DI3_ORDER_FORM.firstLine);
   var priceValidation = di3BuildOptionalNonnegativeNumberValidation();
   sheet.getRange(DI3_ORDER_FORM.firstLine, 2, DI3_ORDER_FORM.lineCount, 1)
     .setDataValidation(quantityValidation).setNumberFormat("0");
@@ -664,7 +664,7 @@ function di3RefreshHistoricalSaleFormValidations() {
     SpreadsheetApp.newDataValidation().requireValueInList(methods, true).setAllowInvalid(false).build()
   );
   else sheet.getRange("B11").clearDataValidations();
-  sheet.getRange("B18:B36").setDataValidation(di3BuildOptionalPositiveIntegerValidation_("B18")).setNumberFormat("0");
+  sheet.getRange("B18:B36").setDataValidation(di3BuildOptionalPositiveIntegerValidation("B18")).setNumberFormat("0");
   sheet.getRange("C18:C36").setDataValidation(di3BuildOptionalNonnegativeNumberValidation()).setNumberFormat("#,##0.00 ₽");
   return { products: products.options.length, delivery_methods: methods.length };
 }

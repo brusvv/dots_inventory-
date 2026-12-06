@@ -53,6 +53,11 @@ function di3BuildPositiveIntegerValidation_(cellA1, maxValue) {
 }
 
 /** Build a validation for an optional positive integer in the target cell. */
+/** Public cross-module facade for optional positive-integer validation. */
+function di3BuildOptionalPositiveIntegerValidation(cellA1, maxValue) {
+  return di3BuildOptionalPositiveIntegerValidation_(cellA1, maxValue);
+}
+
 function di3BuildOptionalPositiveIntegerValidation_(cellA1, maxValue) {
   var cell = String(cellA1 || "").trim().toUpperCase();
   if (!/^[A-Z]+[1-9][0-9]*$/.test(cell)) throw new Error("Для проверки целого числа нужна корректная ссылка на ячейку.");

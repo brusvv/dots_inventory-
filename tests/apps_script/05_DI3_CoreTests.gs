@@ -718,6 +718,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("MenuAndFilterUtils public optional positive-integer validation facade delegates both arguments", function () {
+    var original = di3BuildOptionalPositiveIntegerValidation_;
+    var cellA1 = " B12 ";
+    var maxValue = 480;
+    var expected = { rule: "positive-integer", cell: "B12", maximum: maxValue };
+    var received = null;
+    try {
+      di3BuildOptionalPositiveIntegerValidation_ = function (cell, limit) { received = [cell, limit]; return expected; };
+      equal(di3BuildOptionalPositiveIntegerValidation(cellA1, maxValue), expected);
+      equal(received[0], cellA1);
+      equal(received[1], maxValue);
+    } finally { di3BuildOptionalPositiveIntegerValidation_ = original; }
+  });
+
   test("MenuAndFilterUtils public optional nonnegative validation facade delegates with the exact maximum", function () {
     var original = di3BuildOptionalNonnegativeNumberValidation_;
     var maxValue = 250000;
