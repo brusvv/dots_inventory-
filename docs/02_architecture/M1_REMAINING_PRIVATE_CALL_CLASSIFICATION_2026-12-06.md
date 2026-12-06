@@ -488,3 +488,14 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - Added a focused delegation regression test.
 - AST private cross-module calls decreased 30 → 29; unique private targets 23 → 22; caller files remain 13; file pairs 23 → 22. No unresolved callbacks, operation handlers, HtmlService RPCs, parse errors, duplicate globals, initializer cycles or production SCCs.
 - This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+## M3 — product form baseline facade (2026-12-06)
+
+**Exact source/test HEAD:** `e185df31c0c27545df00945e10d4eef73ae1d0b6` — Quality Gates #2318, Package Build #3054 and Release Pipeline #3047 all PASS.
+
+- Removed the cross-module private call from ProductCatalogEntrypoints to `di3SetProductFormStateBaseline_()` by adding public `di3SetProductFormStateBaseline(sheet, productId)` in ProductCatalog and migrating the save entrypoint.
+- The facade delegates to the unchanged helper. It preserves the same document-property baseline, selected option, selected product ID, pending/previous selector cleanup and result shape; no new lock or persistence boundary was introduced.
+- Added a focused delegation regression test.
+- AST private cross-module calls decreased 29 → 28; unique private targets 22 → 21; caller files remain 13; file pairs 22 → 21. No unresolved callbacks, operation handlers, HtmlService RPCs, parse errors, duplicate globals, initializer cycles or production SCCs.
+- This is source/AST/CI evidence, not Apps Script runtime acceptance.

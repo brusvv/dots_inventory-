@@ -3327,3 +3327,10 @@ The former root module `13_DI3_SupplyFormEvents.gs` has moved byte-for-byte to `
 - Added public `di3BuildMenus()` as a delegating facade over `di3BuildMenus_()`; migrated `di3SupplyOnOpen()` to the public facade. The underlying menu composition and callback strings are unchanged.
 - Added a Supply Workspace UX regression test for facade delegation and return-value identity. The focused Supply Workspace runner passes.
 - Exact source/test HEAD `0b4c4bfe628d44d029416b8d7ffc6b3ffd35cc10`: all three CI workflow families PASS. Fresh AST reports 29 cross-module private calls (down from 30); 77 modules, 1,066 unique globals, 963 function declarations, no duplicate globals, parse errors, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs. Runtime acceptance remains open.
+
+
+## M3 — product form baseline public boundary (2026-12-06)
+
+- Added public `di3SetProductFormStateBaseline(sheet, productId)` as a delegating facade over the unchanged private baseline implementation. `di3SaveNewProductForm()` now uses the public facade; internal ProductCatalog callers remain on the private helper.
+- Added a Catalog/Order UX regression test for exact sheet and product-ID forwarding and unchanged return value. The Catalog/Order runner passes.
+- Exact source/test HEAD `e185df31c0c27545df00945e10d4eef73ae1d0b6`: all three CI workflow families PASS. Fresh AST reports 28 cross-module private calls (down from 29); 77 modules, 1,067 unique globals, 964 function declarations, no duplicate globals, parse errors, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs. Runtime acceptance remains open.
