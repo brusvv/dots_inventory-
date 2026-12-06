@@ -120,7 +120,7 @@ function di3GitHubBootstrapResolve_(token){
   var declared={};manifest.modules.forEach(function(m){if(m&&m.path)declared[String(m.path)]=true;});
   manifest.bootstrapModules.forEach(function(p){if(!declared[String(p)])throw new Error("Bootstrap module отсутствует в production modules[]: "+p);});
   var required=[
-    "src/apps_script/00_DI3_AppConfig.gs","src/apps_script/22_DI3_MenuAndFilterUtils.gs",
+    "src/apps_script/00_DI3_AppConfig.gs","src/apps_script/infrastructure/time/DI3_ConfiguredTimeZoneProvider.gs","src/apps_script/22_DI3_MenuAndFilterUtils.gs",
     "src/apps_script/github_updater/00_DI3_GitHubStartup.gs",
     "src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs",
     "src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs",

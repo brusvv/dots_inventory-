@@ -4,7 +4,8 @@
 
 ## Структура
 
-- Файлы в корне src/apps_script/ — ещё не распределённые по функциональным областям production-модули.
+- `00_DI3_AppConfig.gs` остаётся в корне как стабильный user-configuration/Bootstrap seam; переносить его можно только отдельной миграцией.
+- Остальные файлы в корне src/apps_script/ — ещё не распределённые по функциональным областям production-модули.
 - [domain/README.md](domain/README.md) — бизнес-доменные модели и детерминированные правила предметной области.
 - [core/README.md](core/README.md) — чистые общие примитивы; README каждого подкаталога описывает конкретную подсистему.
 - [infrastructure/README.md](infrastructure/README.md) — repository adapters и инфраструктурные сервисы; каждый функциональный подкаталог имеет собственный README.
@@ -47,7 +48,7 @@ README, тесты из tests/apps_script/, документация и вспо
 
 ## Текущая граница
 
-В отдельные папки вынесены GitHub Updater, Core primitives (dates, money, identity), Domain FIFO replay, Infrastructure repositories/time и Application catalog/orders/events/diagnostics and Presentation diagnostics. Следующие функциональные переносы должны повторять структуру и уровень документации соответствующих README, адаптируя содержание под свою подсистему.
+В отдельные папки вынесены GitHub Updater, Core primitives (dates, money, identity), Domain FIFO replay, Infrastructure repositories/time-provider и Application catalog/orders/events/diagnostics and Presentation diagnostics. Следующие функциональные переносы должны повторять структуру и уровень документации соответствующих README, адаптируя содержание под свою подсистему.
 
 
 ## FIFO replay

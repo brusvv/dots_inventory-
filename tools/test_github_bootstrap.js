@@ -111,6 +111,20 @@ test("build keeps the existing menu when overwrite is declined (caller must canc
  assert.ok(byName["00_DI3_GitHubBootstrap"]);
  assert.equal(Object.prototype.hasOwnProperty.call(result.files[0],"serverId"),false,"read-only API metadata must be stripped before updateContent");
 });
+test("adds unique timezone provider while preserving installed AppConfig",()=>{
+ const legacyConfig="var DI3_APP_CONFIG={GITHUB_RELEASE:{}}; function di3GetConfiguredTimeZone_(){return \"legacy\";}";
+ const current=[{name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temporary"},{name:"00_DI3_AppConfig",type:"SERVER_JS",source:legacyConfig}];
+ const modules=[
+  {name:"00_DI3_AppConfig.gs",source:"new AppConfig source"},
+  {name:"DI3_ConfiguredTimeZoneProvider.gs",source:"function di3ResolveConfiguredTimeZone(){}"}
+ ];
+ const result=context.di3GitHubBootstrapBuild_(current,modules,{overwriteMenu:false});
+ const byName=Object.fromEntries(result.files.map(f=>[f.name,f]));
+ assert.equal(result.added,1);
+ assert.equal(result.changed,0);
+ assert.equal(byName["00_DI3_AppConfig"].source,legacyConfig,"legacy AppConfig remains untouched");
+ assert.equal(byName["DI3_ConfiguredTimeZoneProvider"].source,"function di3ResolveConfiguredTimeZone(){}");
+});
 test("declining a conflicting menu cancels the entire Bootstrap flow",()=>{
  assert.equal(context.di3GitHubBootstrapMenuDecisionRequiresCancel_({prompted:true,overwrite:false}),true);
  assert.equal(context.di3GitHubBootstrapMenuDecisionRequiresCancel_({prompted:true,overwrite:true}),false);
