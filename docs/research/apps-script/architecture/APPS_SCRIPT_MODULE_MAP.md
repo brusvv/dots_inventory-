@@ -448,3 +448,11 @@ Latest AST (HEAD `75bf3ba279fde057bd83f900c0e63b1b2c18f27b`): 662 cross-module p
 FifoReplayCore now exposes `di3BuildFifoFingerprint(value)`; 30 cross-module calls across four callers use the facade, preserving the existing availability guard and canonical payload-hash behavior. ProductIdentity now exposes `di3NormalizeText(value)`; 27 calls across ten callers use the facade, preserving String coercion, nullish handling, optional NFKC normalization, trimming and whitespace collapse. Private implementations remain test seams.
 
 Latest AST (HEAD `6af4a5a6bef21e34f786f8f17ce85f39bbccb3ed`): 605 cross-module private calls / 162 targets / 38 callers / 179 pairs. SchemaRegistry has 31 calls; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. All three CI workflow families pass.
+
+
+
+## StockCore product-code map API checkpoint — 2026-12-06
+
+StockCore now exposes `di3GetProductPublicCodeMap()` for cross-module product-code lookups. Sixteen calls across eight callers were migrated. The facade preserves the empty-map result when the optional sheet is absent and the registered-table mapping when present. Core Foundation tests and the Supply Catalog probe use the public API; private test seams remain intact.
+
+Latest AST (HEAD `1200d1010af5dbcf318e75eeeb04da78b8d6da59`): 589 cross-module private calls / 161 targets / 38 callers / 179 pairs. StockCore has 76 calls; SchemaRegistry 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. All three CI workflow families pass.
