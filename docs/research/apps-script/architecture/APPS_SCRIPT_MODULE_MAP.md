@@ -424,3 +424,11 @@ Latest AST (HEAD `722fc7e80bcc19820ce531600a78016fdab6154b`): 768 cross-module p
 SupplyRepository now exposes `di3GetSupplyById(supplyId)` for cross-module supply lookup. Thirty-five calls across seven callers were migrated; missing-record, record-shaping and physical row-number semantics are unchanged. Core Foundation delegation coverage was added, Supply Full Edit's private-helper test seam remains available, and two runtime probes use the public facade.
 
 Latest AST (HEAD `bea2c738e40c3c15ac185bfbaaa38a1ad9f5664a`): 733 cross-module private calls / 167 targets / 39 caller modules / 189 pairs. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry has 31 remaining calls. All three CI workflow families pass.
+
+
+
+## SupplyDomain status API migration checkpoint — 2026-12-06
+
+SupplyDomain now exposes public status-label and status-normalization APIs. Forty-nine cross-module calls across six production callers were migrated. The distinction between user-facing labels and stable stored values remains unchanged; internal composition and focused private-helper test seams remain intact.
+
+Latest AST (HEAD `a20ae4a3e650da964ff818144f733254bd084d5e`): 684 cross-module private calls / 165 targets / 39 caller modules / 188 pairs. SupplyDomain has 91 calls / 21 helpers / 7 callers; SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero; SchemaRegistry has 31. All three CI workflow families pass.
