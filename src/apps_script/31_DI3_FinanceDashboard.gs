@@ -518,9 +518,9 @@ function di3RefreshFinanceDashboard() {
 
   var metrics = data.metrics;
   var cardValues = [
-    ["A6", di3MoneyFromMinorUnits_(metrics.seller_revenue_minor)],
-    ["E6", di3MoneyFromMinorUnits_(metrics.known_cogs_minor)],
-    ["I6", metrics.profit_minor == null ? "Неполная оценка" : di3MoneyFromMinorUnits_(metrics.profit_minor)],
+    ["A6", di3MoneyFromMinorUnits(metrics.seller_revenue_minor)],
+    ["E6", di3MoneyFromMinorUnits(metrics.known_cogs_minor)],
+    ["I6", metrics.profit_minor == null ? "Неполная оценка" : di3MoneyFromMinorUnits(metrics.profit_minor)],
     ["M6", metrics.margin == null ? "—" : metrics.margin]
   ];
   cardValues.forEach(function (item) { sheet.getRange(item[0]).setValue(item[1]); });
@@ -528,18 +528,18 @@ function di3RefreshFinanceDashboard() {
   sheet.getRange("E6").setNumberFormat("#,##0.00 ₽");
   sheet.getRange("I6").setNumberFormat("#,##0.00 ₽");
   sheet.getRange("M6").setNumberFormat("0.0%");
-  sheet.getRange("A8").setValue("Покупатели: " + di3MoneyFromMinorUnits_(metrics.buyer_paid_minor).toFixed(2) + " ₽");
-  sheet.getRange("D8").setValue("Комиссия: " + di3MoneyFromMinorUnits_(metrics.commission_minor).toFixed(2) + " ₽ · не доход продавца");
-  sheet.getRange("G8").setValue("Скидка: " + di3MoneyFromMinorUnits_(metrics.discount_minor).toFixed(2) + " ₽");
-  sheet.getRange("J8").setValue("Закупки: " + di3MoneyFromMinorUnits_(metrics.purchases_minor).toFixed(2) + " ₽ · " + metrics.purchase_units + " шт.");
+  sheet.getRange("A8").setValue("Покупатели: " + di3MoneyFromMinorUnits(metrics.buyer_paid_minor).toFixed(2) + " ₽");
+  sheet.getRange("D8").setValue("Комиссия: " + di3MoneyFromMinorUnits(metrics.commission_minor).toFixed(2) + " ₽ · не доход продавца");
+  sheet.getRange("G8").setValue("Скидка: " + di3MoneyFromMinorUnits(metrics.discount_minor).toFixed(2) + " ₽");
+  sheet.getRange("J8").setValue("Закупки: " + di3MoneyFromMinorUnits(metrics.purchases_minor).toFixed(2) + " ₽ · " + metrics.purchase_units + " шт.");
   sheet.getRange("M8").setValue("Средний срок доставки: " + (metrics.average_delivery_days == null ? "—" : metrics.average_delivery_days.toFixed(1) + " дн."));
 
   var monthlyRows = data.monthly.map(function (bucket) {
     return [bucket.month_date, bucket.order_count,
-      di3MoneyFromMinorUnits_(bucket.buyer_paid_minor), di3MoneyFromMinorUnits_(bucket.commission_minor),
-      di3MoneyFromMinorUnits_(bucket.discount_minor), di3MoneyFromMinorUnits_(bucket.seller_revenue_minor),
-      di3MoneyFromMinorUnits_(bucket.known_cogs_minor), bucket.unknown_cost_lines,
-      bucket.profit_minor == null ? "" : di3MoneyFromMinorUnits_(bucket.profit_minor),
+      di3MoneyFromMinorUnits(bucket.buyer_paid_minor), di3MoneyFromMinorUnits(bucket.commission_minor),
+      di3MoneyFromMinorUnits(bucket.discount_minor), di3MoneyFromMinorUnits(bucket.seller_revenue_minor),
+      di3MoneyFromMinorUnits(bucket.known_cogs_minor), bucket.unknown_cost_lines,
+      bucket.profit_minor == null ? "" : di3MoneyFromMinorUnits(bucket.profit_minor),
       bucket.margin == null ? "" : bucket.margin];
   });
   if (monthlyRows.length) {
@@ -556,7 +556,7 @@ function di3RefreshFinanceDashboard() {
 
   var purchaseRows = data.purchase_history.slice(-250).map(function (item) {
     return [item.date, item.supply_number, item.supplier, item.product_label, item.units,
-      di3MoneyFromMinorUnits_(item.total_minor), item.unit_cost == null ? "" : item.unit_cost];
+      di3MoneyFromMinorUnits(item.total_minor), item.unit_cost == null ? "" : item.unit_cost];
   });
   if (purchaseRows.length) {
     di3EnsureSheetCapacity(sheet, 10 + purchaseRows.length + 1, 17);
