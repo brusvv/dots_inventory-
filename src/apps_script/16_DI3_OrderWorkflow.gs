@@ -812,7 +812,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
     }
     var itemId = String(row[0]);
     var latest = latestSnapshotByItem[itemId] || null;
-    var nextMinor = cost === "" || cost == null ? null : di3MoneyToMinorUnits_(Number(cost), "Себестоимость заказа", false);
+    var nextMinor = cost === "" || cost == null ? null : di3MoneyToMinorUnits(Number(cost), "Себестоимость заказа", false);
     var snapshotChanged = !latest || latest.cost_status !== status || latest.cost_minor !== nextMinor;
     if (movementId && snapshotChanged) {
       var previousMinor = latest ? latest.cost_minor : null;
@@ -869,7 +869,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
     var total = "", profit = "";
     if (status === "COMPLETE") total = di3MoneyFromMinorUnits(bucket.total_minor);
     if (String(row[3]) === DI3_ORDER_STATUS.COMPLETED && status === "COMPLETE") {
-      var sellerRevenueMinor = di3MoneyToMinorUnits_(Number(row[23]), "Выручка продавца", false);
+      var sellerRevenueMinor = di3MoneyToMinorUnits(Number(row[23]), "Выручка продавца", false);
       profit = di3MoneyFromMinorUnits(sellerRevenueMinor - bucket.total_minor);
     }
     var values = row.slice();
