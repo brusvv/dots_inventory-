@@ -276,3 +276,9 @@ Cross-module consumers now use `di3GetSupplyById(supplyId)`. The facade delegate
 ## SupplyDomain public status APIs — 2026-12-06
 
 Cross-module consumers now use `di3GetSupplyStatusLabel(status)` and `di3NormalizeSupplyStatus(status)`. The first returns the normalized user-facing label; the second maps display/legacy labels to stable stored status values. Same-module normalization-to-label composition remains private. Existing private-helper tests and monkey-patches remain supported. Latest verified source/test HEAD: `a20ae4a3e650da964ff818144f733254bd084d5e`; all three CI workflow families pass.
+
+
+
+## SupplyDomain public currency adapter — 2026-12-06
+
+Cross-module consumers now use `di3ToCents(value, fieldName)`. The facade preserves the SupplyDomain adapter's default field label and non-negative-only policy while delegating the conversion to MoneyMathCore. Same-module calls remain private. Latest verified source/test HEAD: `75bf3ba279fde057bd83f900c0e63b1b2c18f27b`; all three CI workflow families pass.
