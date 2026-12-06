@@ -6,6 +6,7 @@ Application содержит use cases, команды и координацию
 
 - [catalog/README.md](catalog/README.md) — сценарии и обслуживание каталога товаров.
 - [orders/README.md](orders/README.md) — application-level order input and register workflows.
+- [events/README.md](events/README.md) — installable edit-event routing to specialized application handlers.
 
 ## Правила
 

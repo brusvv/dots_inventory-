@@ -166,7 +166,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/26_DI3_EventDispatcher.gs",
+      "path": "src/apps_script/application/events/26_DI3_EventDispatcher.gs",
       "role": "application"
     },
     {

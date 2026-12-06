@@ -37,7 +37,7 @@ const files = [
   "src/apps_script/13_DI3_SupplyFormEvents.gs",
   "src/apps_script/29_DI3_SettingsRepository.gs",
   "src/apps_script/19_DI3_WarehouseViews.gs",
-  "src/apps_script/26_DI3_EventDispatcher.gs",
+  "src/apps_script/application/events/26_DI3_EventDispatcher.gs",
   "src/apps_script/core/money/30_DI3_MoneyMathCore.gs",
   "src/apps_script/30_DI3_MoneyCore.gs",
   "src/apps_script/30_DI3_MoneyMigration.gs",

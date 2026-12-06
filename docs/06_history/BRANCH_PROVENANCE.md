@@ -124,3 +124,16 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Intended PR target (base): `feature/apps-script-modular-architecture`
 - PR: https://github.com/brusvv/dots_inventory-/pull/25
 - Notes: Created from the exact feature-branch HEAD. The prepared task commits were fast-forwarded from a temporary staging ref with the same base; no additional unmerged branch dependency is required.
+
+
+### `feature/event-dispatcher-folder-move`
+
+- Created at (UTC): `2026-12-06T16:13:39Z`
+- Base ref: `feature/apps-script-modular-architecture`
+- Base commit: `a1ebe7ba1daaf581ad2d30f1f45f4d324e823261`
+- Purpose: Move the unified edit-event dispatcher into application/events as a rename-only folder migration; preserve di3UnifiedOnEdit and manifest position
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `feature/apps-script-modular-architecture`
+- PR: https://github.com/brusvv/dots_inventory-/pull/26
+- Notes: The source body and public trigger entrypoint are unchanged. Manifest order is unchanged; no live Apps Script or spreadsheet operations were performed.
