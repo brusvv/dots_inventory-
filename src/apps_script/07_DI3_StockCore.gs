@@ -719,6 +719,11 @@ function di3GetProductFifoValuationHistory(productId, days) {
   return result;
 }
 
+/** Public cross-module facade for read-only manual stock command validation. */
+function di3BuildManualMovementCommand(command) {
+  return di3BuildManualMovementCommand_(command);
+}
+
 function di3BuildManualMovementCommand_(command) {
   var direction = String(command.direction || "").toUpperCase();
   if (direction !== "IN" && direction !== "OUT") throw new Error("Тип движения должен быть IN или OUT.");

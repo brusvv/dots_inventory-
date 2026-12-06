@@ -206,6 +206,20 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+  test("StockCore public manual movement command facade delegates the exact command and result", function () {
+    var original = di3BuildManualMovementCommand_;
+    var command = { direction: "OUT", product_id: "PRODUCT-1", quantity: 2, request_token: "TOKEN-1" };
+    var expected = { direction: "OUT", product_id: "PRODUCT-1", quantity: 2, request_token: "TOKEN-1", normalized: true };
+    var received = null;
+    try {
+      di3BuildManualMovementCommand_ = function (value) { received = value; return expected; };
+      equal(di3BuildManualMovementCommand(command), expected);
+      equal(received, command);
+    } finally {
+      di3BuildManualMovementCommand_ = original;
+    }
+  });
+
   test("OrderDomain public monetary-rounding facade delegates value and result", function () {
     var original = di3OrderRoundMoney_;
     var seen = [];
