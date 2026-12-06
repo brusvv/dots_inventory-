@@ -509,3 +509,15 @@ The public `di3NormalizeText(value)` facade now serves 27 calls across ten calle
 Fresh AST: **605** private cross-module calls / **162** targets / **38** caller modules / **179** file pairs. Cumulative reduction from baseline: **1,149** calls (1,754 → 605). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry has 31 calls, SupplyDomain 69, ProductIdentity 12 and FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. Next candidates: product public-code mapping (16) and period-open assertion (15).
+
+
+
+## S5f — StockCore product-code map API (2026-12-06)
+
+**Verified source/test HEAD:** `1200d1010af5dbcf318e75eeeb04da78b8d6da59`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3GetProductPublicCodeMap()` facade now serves cross-module ProductPublicCodes lookups. All 16 calls across eight callers were migrated. The private implementation retains empty-map behavior when the sheet is absent and the registered-table product_id-to-display_code mapping. Core Foundation tests cover delegation; private-helper test seams remain intact; the Supply Catalog probe now checks the public API.
+
+Fresh AST: **589** private cross-module calls / **161** targets / **38** caller modules / **179** file pairs. Cumulative reduction from baseline: **1,165** calls (1,754 → 589). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+StockCore has 76 calls / 14 helpers / 15 callers. SchemaRegistry has 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. Next: period-open guard (15 calls across five callers).
