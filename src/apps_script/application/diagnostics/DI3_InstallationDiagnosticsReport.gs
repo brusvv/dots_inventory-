@@ -19,11 +19,17 @@ var DI3_REQUIRED_TRIGGER_HANDLERS = Object.freeze([
   "di3SupplyOnOpen"
 ]);
 
+/** Public read-only report API; presentation remains in the view module. */
+function di3BuildInstallationDiagnosticsReport() {
+  return di3BuildInstallationDiagnosticsReport_();
+}
+
+
 /**
  * Read-only diagnostics. Does not create sheets, repair data, or change documents.
  * Returns errors and warnings separately so optional conditions are not treated as corruption.
  */
-function di3RunInstallationDiagnostics() {
+function di3BuildInstallationDiagnosticsReport_() {
   var checks = [];
   var errors = [];
   var warnings = [];
@@ -271,24 +277,7 @@ function di3RunInstallationDiagnostics() {
     sheet_grids: sheetGridReport
   };
 
-  try {
-    var message = status === "READY" ? "Критических проблем не найдено." : (status === "READY_WITH_WARNINGS" ? warnings.join("\n") : errors.join("\n"));
-    ss.toast(message, "Диагностика · " + status, 8);
-  } catch (toastError) {}
   return result;
 }
 
 
-/** Log physical grid dimensions for all v3-owned sheets after setup/compaction. */
-function di3LogSheetGridReport() {
-  var diagnostics = di3RunInstallationDiagnostics();
-  var report = diagnostics.sheet_grids || [];
-  if (typeof Logger !== "undefined" && Logger && typeof Logger.log === "function") {
-    report.forEach(function (item) {
-      Logger.log(item.sheet + " | " + item.rows + "×" + item.columns +
-        " | required " + item.required_rows + "×" + item.required_columns +
-        " | extra " + item.extra_rows + " rows, " + item.extra_columns + " columns");
-    });
-  }
-  return { status: diagnostics.status, sheets: report };
-}
