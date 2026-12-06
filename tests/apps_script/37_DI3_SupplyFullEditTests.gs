@@ -145,7 +145,7 @@ function di3RunSupplyFullEditUnitTests() {
     includes(snapshotSource, "options.includeStockAudit !== false");
     includes(snapshotSource, "if (includeStockAudit)");
     includes(snapshotSource, "options.includeReceiptPayload !== false");
-    includes(snapshotSource, "options.supply || di3GetSupplyById_(id)");
+    includes(snapshotSource, "options.supply || di3GetSupplyById(id)");
     includes(snapshotSource, "options.receiptOperation");
     includes(enableSource, "includeStockAudit: false");
     includes(enableSource, "includeReceiptPayload: status === DI3_SUPPLY_STATUS.RECEIVED");
