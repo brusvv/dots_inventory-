@@ -182,6 +182,20 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("FifoReplayCore public fingerprint facade delegates value and result", function () {
+    var original = di3BuildFifoFingerprint_;
+    var input = { lots: [["LOT-1", 5]], events: ["E1"] };
+    var calls = 0;
+    try {
+      di3BuildFifoFingerprint_ = function (value) { calls++; equal(value, input); return "fingerprint-1"; };
+      equal(di3BuildFifoFingerprint(input), "fingerprint-1");
+      equal(calls, 1);
+    } finally {
+      di3BuildFifoFingerprint_ = original;
+    }
+  });
+
   test("SupplyDomain public cents facade delegates value and field label", function () {
     var original = di3ToCents_;
     var calls = 0;
