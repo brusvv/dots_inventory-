@@ -289,7 +289,7 @@ function di3RunSupplyFullEditUnitTests() {
   });
   test("full edit automatic preview is read-only and never posts stock or creates pack variants", function () {
     var source = di3RefreshSupplyFullEditFinancialPreview_.toString();
-    equal(source.indexOf("di3ResolveSupplyFormLines_(false, true)") !== -1, true);
+    equal(source.indexOf("di3ResolveSupplyFormLines(false, true)") !== -1, true);
     equal(source.indexOf("di3GetOrCreatePackVariant_") === -1, true);
     var resolverSource = di3ResolveSupplyFormLines_.toString();
     equal(resolverSource.indexOf("di3LoadSupplyFormLineSnapshot_(readOnlyCatalog)") !== -1, true);
@@ -376,8 +376,8 @@ function di3RunSupplyFullEditUnitTests() {
   test("full edit validation and materialization share one form/catalogue snapshot", function () {
     var planSource = di3BuildSupplyFullEditPlan_.toString();
     var saveSource = di3SaveFullSupplyEdit.toString();
-    equal(planSource.indexOf("di3ResolveSupplyFormLines_(false, false, lineSnapshot)") !== -1, true);
-    equal(planSource.indexOf("di3ResolveSupplyFormLines_(true, false, lineSnapshot)") !== -1, true);
+    equal(planSource.indexOf("di3ResolveSupplyFormLines(false, false, lineSnapshot)") !== -1, true);
+    equal(planSource.indexOf("di3ResolveSupplyFormLines(true, false, lineSnapshot)") !== -1, true);
     equal(saveSource.indexOf("var lineSnapshot = di3LoadSupplyFormLineSnapshot_(false)") !== -1, true);
     equal(saveSource.indexOf("di3BuildSupplyFullEditPlan_(context, false, lineSnapshot)") !== -1, true);
     equal(saveSource.indexOf("di3BuildSupplyFullEditPlan_(context, true, lineSnapshot)") !== -1, true);
