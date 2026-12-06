@@ -96,8 +96,7 @@ function di3EnsureProductPublicCodes_() {
 function di3GetShortProductCodeWithMap_(productId, codeMap) {
   var map = codeMap || {};
   if (map[String(productId)]) return map[String(productId)];
-  var token = String(productId || "").replace(/[^a-z0-9]/gi, "").toUpperCase();
-  return token ? "PRD-" + token.substring(0, 8) : "PRD-UNKNOWN";
+  return di3FormatProductDisplayCode(productId);
 }
 
 /** Public cross-module facade for resolving a product's short display code. */
