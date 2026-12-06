@@ -1,3 +1,27 @@
+# Актуальное состояние проекта — 06.12.2026 (S6cx verified)
+
+> Последний source/test HEAD: `8f651cda6cd8f4152949524b793ac787e86a8ceb`.
+
+- S6cs–S6ct: выделены три read-only диагностических фасада Settings/TimeZone.
+- S6cu: Supply Correction использует публичный lock-guarded `di3AssignLedgerSequencesToLines()`.
+- S6cv: выделен публичный read-only candidate FIFO replay planner.
+- S6cw: выделены relation-plan и metadata validation APIs; validator возвращает нормализованную копию.
+- S6cx: выделены lock-bound read APIs для Operations rows по correction relations и F-06 FIFO archive snapshots. Оба требуют уже захваченный ScriptLock и не открывают общий доступ к таблицам.
+- На точном HEAD `8f651cda` прошли Apps Script Quality Gates #2124, Package Build #2733 и Release Pipeline #2787.
+- Свежий AST: **38** межмодульных приватных вызовов, **29** целей, **17** файлов-вызывателей, **29** пар; 67 production-модулей, 1,037 уникальных глобальных имён, 934 функции, 1,935 cross-file call edges.
+- 0 parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles и production SCC.
+- Candidate bundle: 67 модулей, **1,450,202 bytes**, SHA-256 `53af207890beb33da167d226e921ed1490a6f2aaa96bc9f1cb9f10fdf48006c9`.
+- Снижение с 47 до **38** private cross-module calls за девять проверенных boundary migrations.
+- Подробная классификация и риски: [M1 remaining private-call classification](../02_architecture/M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
+- Следующий аудит — operation-scoped cost readers `di3GetMovementFifoCostWithinOperation_` и `di3GetMovementFinancialResultWithinOperation_`; проверить привязку к active operation snapshot и lock.
+- Physical folder decomposition остаётся незавершённой; 67 production-модулей массово не перемещались.
+- Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались.
+- `dev` и `main` не менялись. N-02 fault injection остаётся deferred.
+
+**Next step:** аудит operation-scoped cost readers. Не превращать их в generic public APIs без проверки контекста OperationExecutor.
+
+---
+
 # Актуальное состояние проекта — 06.12.2026 (S6cw verified)
 
 > Последний source/test HEAD: `34bcad833aa5b6d7ad52bddb2c8e97115476a142`.
