@@ -561,6 +561,25 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("OperationExecutor public verified-payload facade delegates to the legacy verifier", function () {
+    var original = di3ReadVerifiedOperationPayload_;
+    var expected = { order_id: "order-1", lines: [] };
+    var calls = [];
+    try {
+      di3ReadVerifiedOperationPayload_ = function (record) {
+        calls.push(record);
+        return expected;
+      };
+      var record = { values: ["OP-1"] };
+      equal(di3ReadVerifiedOperationPayload(record), expected);
+      equal(calls.length, 1);
+      equal(calls[0], record);
+    } finally {
+      di3ReadVerifiedOperationPayload_ = original;
+    }
+  });
+
   test("Supply Correction public return-lot valuation facade delegates to the legacy overlay", function () {
     var original = di3ApplySupplyCorrectionReturnLotValuations_;
     var expected = [{ lot_id: "return-lot", total_cost_minor: 700 }];
