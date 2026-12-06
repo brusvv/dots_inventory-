@@ -86,7 +86,7 @@ function di3GetHistoricalSupplyFormSnapshot_() {
     awaiting_at: di3ReadSupplyStageDateTime(sheet, "G6", "Историческое ожидание получения", false),
     received_at: di3ReadSupplyStageDateTime(sheet, "G7", "Историческое получение", false)
   });
-  var lines = di3ResolveSupplyFormLines_(false);
+  var lines = di3ResolveSupplyFormLines(false);
   if (!lines.length) throw new Error("Добавь хотя бы одну товарную позицию старой поставки.");
   var formValues = sheet.getRange("B5:B7").getValues().map(function (row) { return row[0]; });
   var plan = di3BuildSupplyFinancialPlan({

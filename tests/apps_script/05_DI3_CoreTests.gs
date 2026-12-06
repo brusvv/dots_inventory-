@@ -932,6 +932,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("SupplyDomain public supply-line resolver delegates all exact options and snapshot", function () {
+    var original = di3ResolveSupplyFormLines_;
+    var snapshot = { values: [["Product A", 5, 2, 100]], products: {}, variants: {} };
+    var expected = [{ product_id: "P-1", pack_variant_id: "PV-1", units_per_pack: 5 }];
+    var received = null;
+    try {
+      di3ResolveSupplyFormLines_ = function (createVariants, readOnlyCatalog, lineSnapshot) { received = [createVariants, readOnlyCatalog, lineSnapshot]; return expected; };
+      equal(di3ResolveSupplyFormLines(true, false, snapshot), expected);
+      equal(received[0], true);
+      equal(received[1], false);
+      equal(received[2], snapshot);
+    } finally { di3ResolveSupplyFormLines_ = original; }
+  });
+
   test("OrderDomain public percentage normalizer delegates all exact arguments", function () {
     var original = di3NormalizeOrderPercentInput_;
     var expected = 0.095;

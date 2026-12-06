@@ -306,7 +306,7 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
     ? DI3_SUPPLY_STATUS.RECEIVED
     : (input.awaiting_at ? DI3_SUPPLY_STATUS.AWAITING : (input.sent_at ? DI3_SUPPLY_STATUS.SENT : DI3_SUPPLY_STATUS.CREATED));
 
-  var rawLines = di3ResolveSupplyFormLines_(false, false, lineSnapshot);
+  var rawLines = di3ResolveSupplyFormLines(false, false, lineSnapshot);
   if (!rawLines.length) throw new Error("Добавь хотя бы одну товарную позицию.");
   var seen = Object.create(null);
   rawLines.forEach(function (line, index) {
@@ -321,7 +321,7 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
     shipping_amount: input.shipping_amount
   });
   if (createVariants) {
-    rawLines = di3ResolveSupplyFormLines_(true, false, lineSnapshot);
+    rawLines = di3ResolveSupplyFormLines(true, false, lineSnapshot);
     plan = di3BuildSupplyFinancialPlan({
       lines: rawLines,
       seller_discount_amount: input.seller_discount_amount,
@@ -446,7 +446,7 @@ function di3IsSupplyFullEditFinancialInputRange_(row, column, numRows, numColumn
 function di3RefreshSupplyFullEditFinancialPreview_(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   try {
-    var lines = di3ResolveSupplyFormLines_(false, true);
+    var lines = di3ResolveSupplyFormLines(false, true);
     var financialInputs = sheet.getRange("B5:B7").getValues().map(function (row) {
       return row[0] === "" || row[0] == null ? 0 : row[0];
     });

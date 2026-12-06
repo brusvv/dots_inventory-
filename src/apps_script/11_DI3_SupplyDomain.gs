@@ -1017,6 +1017,11 @@ function di3RenderSupplyFinancialPreview_(plan) {
   sheet.getRange("M4:M8").setNumberFormat("#,##0.00 ₽");
 }
 
+/** Public cross-module facade for resolving supply form rows into domain lines. */
+function di3ResolveSupplyFormLines(createVariants, readOnlyCatalog, lineSnapshot) {
+  return di3ResolveSupplyFormLines_(createVariants, readOnlyCatalog, lineSnapshot);
+}
+
 function di3ResolveSupplyFormLines_(createVariants, readOnlyCatalog, lineSnapshot) {
   var snapshot = lineSnapshot || di3LoadSupplyFormLineSnapshot_(readOnlyCatalog);
   var values = snapshot.values;
