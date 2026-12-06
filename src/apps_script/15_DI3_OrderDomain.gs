@@ -581,7 +581,7 @@ function di3CreateOrder(command) {
     if (!token) throw new Error("Не найден request_token формы заказа.");
     var existing = di3GetOrderCreateOperation_(token);
     if (existing) {
-      var savedPayload = di3ReadVerifiedOperationPayload_(existing);
+      var savedPayload = di3ReadVerifiedOperationPayload(existing);
       if (String(savedPayload.request_hash || "") !== di3BuildOrderRequestHash_(command)) {
         throw new Error("Токен формы заказа уже использован с другими данными. Обнови форму перед созданием нового заказа.");
       }
