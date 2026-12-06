@@ -932,6 +932,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("WarehouseViews public post-commit refresh facade delegates with the exact source label", function () {
+    var original = di3RefreshWarehouseViewsAfterCommit_;
+    var expected = { refreshed: false, error: "VIEW_REFRESH_FAILED" };
+    var received = null;
+    try {
+      di3RefreshWarehouseViewsAfterCommit_ = function (sourceLabel) { received = sourceLabel; return expected; };
+      equal(di3RefreshWarehouseViewsAfterCommit("Поставка SUP-42"), expected);
+      equal(received, "Поставка SUP-42");
+    } finally { di3RefreshWarehouseViewsAfterCommit_ = original; }
+  });
+
   test("OrderWorkspaceHooks public projection dispatcher delegates with the exact context", function () {
     var original = di3RefreshOrderWorkspaceProjections_;
     var context = { options: { refreshFifoSnapshots: false }, operation_id: "OP-1" };

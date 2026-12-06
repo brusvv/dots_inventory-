@@ -602,6 +602,11 @@ function di3OpenStockJournal() {
   return { opened: true, sheet: DI3_STOCK_JOURNAL_SHEET };
 }
 
+/** Public cross-module facade for best-effort warehouse view refresh after a committed operation. */
+function di3RefreshWarehouseViewsAfterCommit(sourceLabel) {
+  return di3RefreshWarehouseViewsAfterCommit_(sourceLabel);
+}
+
 function di3RefreshWarehouseViewsAfterCommit_(sourceLabel) {
   try {
     return di3RefreshWarehouseViews();

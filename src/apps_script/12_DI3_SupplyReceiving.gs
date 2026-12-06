@@ -125,8 +125,8 @@ function di3ApplyNextSupplyStageFromForm() {
   }
   if (config.requires_receipt_confirmation && result &&
       ["COMMITTED", "ALREADY_RECEIVED"].indexOf(String(result.status)) !== -1 &&
-      typeof di3RefreshWarehouseViewsAfterCommit_ === "function") {
-    di3RefreshWarehouseViewsAfterCommit_("Поставка " + supply.supply_number);
+      typeof di3RefreshWarehouseViewsAfterCommit === "function") {
+    di3RefreshWarehouseViewsAfterCommit("Поставка " + supply.supply_number);
   }
   if (updatedSupply) {
     sheet.getRange("M2").setValue("Просмотр / этапы: " + updatedSupply.supply_number + " — " + di3GetSupplyStatusLabel(updatedSupply.status));
@@ -654,8 +654,8 @@ function di3TransitionSelectedSupply_(nextStatus) {
     if (targetRow >= 4) register.getRange(targetRow, 13, 1, 2).clearContent();
     if (String(result.status) === "ALREADY_RECEIVED") di3RefreshSupplyRegister();
   }
-  if (nextStatus === DI3_SUPPLY_STATUS.RECEIVED && ["UPDATED", "COMMITTED", "ALREADY_RECEIVED"].indexOf(String(result.status)) !== -1 && typeof di3RefreshWarehouseViewsAfterCommit_ === "function") {
-    di3RefreshWarehouseViewsAfterCommit_("Поставка " + selected.supply_number);
+  if (nextStatus === DI3_SUPPLY_STATUS.RECEIVED && ["UPDATED", "COMMITTED", "ALREADY_RECEIVED"].indexOf(String(result.status)) !== -1 && typeof di3RefreshWarehouseViewsAfterCommit === "function") {
+    di3RefreshWarehouseViewsAfterCommit("Поставка " + selected.supply_number);
   }
   di3GetSpreadsheet().toast(
     result.status === "ALREADY_RECEIVED" ? "Поставка уже принята" : "Статус: " + di3GetSupplyStatusLabel(result.new_status),

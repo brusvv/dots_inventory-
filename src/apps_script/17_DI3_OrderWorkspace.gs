@@ -561,7 +561,7 @@ function di3TransitionSelectedOrder_(status) {
     var sheet = di3GetSheetOrThrow(DI3_ORDER_REGISTER_SHEET);
     var currentRow = di3FindOrderRegisterRowById_(sheet, selected.order_id);
     if (currentRow) sheet.getRange(currentRow, 16, 1, 2).clearContent();
-    if (typeof di3RefreshWarehouseViewsAfterCommit_ === "function") di3RefreshWarehouseViewsAfterCommit_("Заказ " + selected.order_number);
+    if (typeof di3RefreshWarehouseViewsAfterCommit === "function") di3RefreshWarehouseViewsAfterCommit("Заказ " + selected.order_number);
   }
   di3GetSpreadsheet().toast("Заказ " + selected.order_number + ": " + (result.new_status || status), "Статус заказа", 6);
   return result;

@@ -313,7 +313,7 @@ function di3SubmitWarehouseManagerForm() {
   sheet.getRange("B4").setValue(nextNow.date).setNumberFormat("dd.mm.yyyy");
   sheet.getRange("C4").setNumberFormat("@").setValue(nextNow.time);
   di3RotateFormRequestToken("WAREHOUSE");
-  if (typeof di3RefreshWarehouseViewsAfterCommit_ === "function") di3RefreshWarehouseViewsAfterCommit_("Управление складом");
+  if (typeof di3RefreshWarehouseViewsAfterCommit === "function") di3RefreshWarehouseViewsAfterCommit("Управление складом");
   di3GetSpreadsheet().toast(
     (result.direction === "IN" ? "Приход" : "Расход") + " проведён: " + result.movement_code + ", " + result.quantity + " шт.",
     "Управление складом",

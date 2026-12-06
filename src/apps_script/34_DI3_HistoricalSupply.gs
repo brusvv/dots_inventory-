@@ -271,7 +271,7 @@ function di3FinalizeHistoricalSupplyReceipt_(sheet, supplyId, sourceLabel, recei
   di3RefreshSupplyDatePanel(finalSupply);
   sheet.getRange("M2").setValue("Просмотр / этапы: " + finalSupply.supply_number + " — " + di3GetSupplyStatusLabel(finalSupply.status));
   di3RefreshSupplyFormValidations();
-  if (typeof di3RefreshWarehouseViewsAfterCommit_ === "function") di3RefreshWarehouseViewsAfterCommit_(sourceLabel + " " + finalSupply.supply_number);
+  if (typeof di3RefreshWarehouseViewsAfterCommit === "function") di3RefreshWarehouseViewsAfterCommit(sourceLabel + " " + finalSupply.supply_number);
   return receiptResult;
 }
 
