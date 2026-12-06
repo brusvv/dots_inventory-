@@ -590,3 +590,26 @@ Fresh AST totals: **662** calls / **164** targets / **39** caller modules / **18
 | SchemaRegistry | 31 | 8 | 15 |
 
 Next candidates: `di3BuildFifoFingerprint_` (30 calls / four callers) and `di3NormalizeText_` (27 / ten callers).
+
+
+
+## S5d/S5e AST update — FifoReplayCore and ProductIdentity (2026-12-06)
+
+**Verified source/test HEAD:** `6af4a5a6bef21e34f786f8f17ce85f39bbccb3ed`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+All 30 cross-module calls to `di3BuildFifoFingerprint_` were replaced across four callers. The public facade preserves the guarded canonical payload-hash implementation and private test seam. All 27 cross-module calls to `di3NormalizeText_` were replaced across ten callers. The public facade preserves nullish/String/NFKC/trim/whitespace normalization behavior; same-module composition and private test monkey-patches remain intact. Core Foundation tests cover both facades.
+
+Fresh AST totals: **605** calls / **162** targets / **38** caller modules / **179** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyDomain | 69 | 20 | 7 |
+| ProductIdentity | 12 | 4 | 4 |
+| FifoReplayCore | 8 | 2 | 2 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+
+Next candidates: product public-code mapping (16) and period-open assertion (15).
