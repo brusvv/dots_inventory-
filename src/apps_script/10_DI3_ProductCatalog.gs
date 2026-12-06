@@ -463,7 +463,7 @@ function di3LoadSelectedProductToForm(options) {
     ? "Ранее сохранено значение, похожее на дату/серийный номер Google Sheets. Укажи фактический диаметр текстом или оставь поле пустым."
     : "Введи диаметр как текст, например 6,5. Поле не преобразует значение в дату.");
   di3SetProductFormStateBaseline_(sheet, p.product_id);
-  return { loaded: true, product_id: p.product_id, label: di3GetProductLabel_(p), diameter_needs_review: storedDiameter.invalidDate };
+  return { loaded: true, product_id: p.product_id, label: di3GetProductLabel(p), diameter_needs_review: storedDiameter.invalidDate };
 }
 
 function di3GetProductPackVariantsSummary_(productId) {
