@@ -221,6 +221,11 @@ function di3SetTargetGrossMargin_(value) {
   });
 }
 
+/** Public cross-module facade for the validated base currency setting. */
+function di3GetBaseCurrency() {
+  return di3GetBaseCurrency_();
+}
+
 function di3GetBaseCurrency_() {
   var value = String(di3GetSettingValue_("currency", DI3_SETTINGS_DEFAULT_CURRENCY) || "").trim().toUpperCase();
   if (value !== DI3_SETTINGS_DEFAULT_CURRENCY) {
