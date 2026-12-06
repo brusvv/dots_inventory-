@@ -932,6 +932,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("OperationExecutor public recovery report facade delegates without changing the report", function () {
+    var original = di3GetOperationRecoveryReport_;
+    var expected = { recoverable: [], quarantined: [], rejected: [], unsupported: [], other_nonterminal: [], incomplete_attempts: [], manual_reviews: [], counts: {} };
+    var calls = 0;
+    try {
+      di3GetOperationRecoveryReport_ = function () { calls++; return expected; };
+      equal(di3GetOperationRecoveryReport(), expected);
+      equal(calls, 1);
+    } finally { di3GetOperationRecoveryReport_ = original; }
+  });
+
   test("DateTimeCore public register effective-input parser delegates the exact saved value", function () {
     var original = di3SplitRegisterEffectiveInput_;
     var input = new Date("2026-12-06T09:15:00Z");

@@ -935,6 +935,11 @@ function di3FindUnregisteredPendingOperations_() {
 
 
 /** Read-only inventory of recoverable, quarantined, rejected and unsupported operations. */
+/** Public cross-module facade for the read-only operation recovery inventory. */
+function di3GetOperationRecoveryReport() {
+  return di3GetOperationRecoveryReport_();
+}
+
 function di3GetOperationRecoveryReport_() {
   var rows = di3ReadTableValues("Operations");
   var registry = di3GetOperationHandlerRegistry_();

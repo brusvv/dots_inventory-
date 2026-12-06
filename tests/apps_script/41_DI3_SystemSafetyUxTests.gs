@@ -18,7 +18,7 @@ function di3RunSystemSafetyUxUnitTests() {
     includes(source, "orders.recovered");
     includes(source, "di3RefreshOrderRegister");
 
-    var preview = source.indexOf("di3GetOperationRecoveryReport_()");
+    var preview = source.indexOf("di3GetOperationRecoveryReport()");
     var prompt = source.indexOf("ui.alert(");
     var lock = source.indexOf("di3WithLock(");
     equal(preview >= 0 && prompt > preview && lock > prompt, true);

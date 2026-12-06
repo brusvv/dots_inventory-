@@ -1,6 +1,6 @@
 /** Dots Inventory — cross-domain pending-operation recovery orchestration and UI projection. */
 function di3RecoverAllPendingOperations() {
-  var preview = di3GetOperationRecoveryReport_(); // read-only preflight; the operation set is checked again under lock below.
+  var preview = di3GetOperationRecoveryReport(); // read-only preflight; the operation set is checked again under lock below.
   var ui = SpreadsheetApp.getUi();
   var answer = ui.alert(
     "Подтверждение восстановления операций",
@@ -29,7 +29,7 @@ function di3RecoverAllPendingOperations() {
       });
       if (recoveredActiveEdit) di3EndFullSupplyEditMode(true);
     }
-    var report = di3GetOperationRecoveryReport_();
+    var report = di3GetOperationRecoveryReport();
     return {
       manual_stock: manual,
       supply_receipts: supply,

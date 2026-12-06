@@ -94,7 +94,7 @@ function di3RunInstallationDiagnostics() {
   checks.push({ name: "Операции в карантине", passed: quarantinedOperations.length === 0,
     detail: quarantinedOperations.length ? quarantinedOperations.length + ": " + quarantinedOperations.map(function (row) { return String(row[0]); }).join(", ") : "Нет." });
   try {
-    var operationReport = di3GetOperationRecoveryReport_();
+    var operationReport = di3GetOperationRecoveryReport();
     var incompleteAttempts = operationReport.incomplete_attempts || [];
     if (incompleteAttempts.length) warnings.push("Есть незавершённые записи журнала попыток: " + incompleteAttempts.map(function (item) { return item.attempt_id; }).join(", ") + ". Проверь, не оборвалось ли выполнение Apps Script.");
     checks.push({ name: "Журнал попыток операций", passed: incompleteAttempts.length === 0,
