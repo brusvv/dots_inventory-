@@ -1331,6 +1331,11 @@ function di3HasSupplyFormUserData_(sheet) {
 }
 
 /** True means the current editable form differs from the last explicit load/reset baseline. */
+/** Public cross-module facade for read-only supply-form dirty-state detection. */
+function di3HasUnsavedSupplyFormChanges(sheet) {
+  return di3HasUnsavedSupplyFormChanges_(sheet);
+}
+
 function di3HasUnsavedSupplyFormChanges_(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var baseline = String(sheet.getRange(DI3_SUPPLY_FORM.formStateBaseline).getValue() || "").trim();

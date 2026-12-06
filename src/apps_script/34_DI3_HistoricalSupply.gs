@@ -16,7 +16,7 @@ function di3StartHistoricalSupplyEntry() {
   var hasCustomOrderDate = currentOrderDate instanceof Date && !isNaN(currentOrderDate.getTime()) &&
     (currentOrderDate.getFullYear() !== new Date().getFullYear() ||
       currentOrderDate.getMonth() !== new Date().getMonth() || currentOrderDate.getDate() !== new Date().getDate());
-  var hasPendingFormData = di3HasUnsavedSupplyFormChanges_(sheet) || hasCustomOrderDate;
+  var hasPendingFormData = di3HasUnsavedSupplyFormChanges(sheet) || hasCustomOrderDate;
   if (hasPendingFormData) {
     var answer = ui.alert(
       "Начать внесение старой поставки?",

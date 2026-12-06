@@ -743,7 +743,7 @@ function di3CancelSupplyByNumber_(supplyNumber, reason) {
     var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
     if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
       var fullEditActive = String(formSheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "") === "FULL_EDIT";
-      if (fullEditActive || di3HasUnsavedSupplyFormChanges_(formSheet)) {
+      if (fullEditActive || di3HasUnsavedSupplyFormChanges(formSheet)) {
         di3GetSpreadsheet().toast("Поставка отменена, но форма оставлена без очистки: в ней есть активное полное редактирование или несохранённые изменения.", "Форма поставки сохранена", 8);
       } else {
         di3NewSupplyForm({ skipUnsavedConfirmation: true });

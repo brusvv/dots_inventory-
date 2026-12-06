@@ -66,7 +66,7 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     var source = di3NewSupplyForm.toString();
     var guard = source.indexOf("di3ShouldConfirmSupplyFormDiscard_");
     var clear = source.indexOf('sheet.getRange("B2:B8").clearContent()');
-    includes(source, "di3HasUnsavedSupplyFormChanges_");
+    includes(source, "di3HasUnsavedSupplyFormChanges");
     equal(guard >= 0 && clear > guard, true, "dirty-state guard must precede form clearing");
     includes(source, "CANCELLED_BY_USER");
   });

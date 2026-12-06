@@ -22,7 +22,7 @@ function di3SupplyFormOnEdit(e) {
     di3GetSpreadsheet().toast("Сначала сохрани или отмени полное редактирование. Переключение поставки заблокировано.", "Полное редактирование", 8);
     return { status: "BLOCKED_FULL_EDIT" };
   }
-  if (di3HasUnsavedSupplyFormChanges_(sheet)) {
+  if (di3HasUnsavedSupplyFormChanges(sheet)) {
     sheet.getRange(DI3_SUPPLY_FORM.pendingSelector).setValue(attemptedNumber);
     sheet.getRange(DI3_SUPPLY_FORM.previousSelector).setValue(previousNumber);
     sheet.getRange(DI3_SUPPLY_FORM.selector).setValue(previousNumber);

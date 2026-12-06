@@ -932,6 +932,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("SupplyDomain public unsaved-form detector delegates the exact sheet", function () {
+    var original = di3HasUnsavedSupplyFormChanges_;
+    var sheet = { name: "Поставка" };
+    var calls = 0;
+    try {
+      di3HasUnsavedSupplyFormChanges_ = function (value) { calls++; equal(value, sheet); return true; };
+      equal(di3HasUnsavedSupplyFormChanges(sheet), true);
+      equal(calls, 1);
+    } finally { di3HasUnsavedSupplyFormChanges_ = original; }
+  });
+
   test("SupplyDomain public planning-date validator delegates exact date arguments", function () {
     var original = di3ValidateSupplyPlanningDates_;
     var orderDate = new Date(2026, 11, 5, 12, 0, 0, 0);
