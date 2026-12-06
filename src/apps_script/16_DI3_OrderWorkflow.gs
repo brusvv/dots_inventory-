@@ -265,7 +265,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
     if (String(existing.values[5]) === "REJECTED") throw new Error("Предыдущая операция отправки отклонена. Проверь журнал Operations.");
     return di3CompleteOrderDispatch_(existing, null);
   }
-  di3AssertPeriodOpen_(date, "Отправка заказа");
+  di3AssertPeriodOpen(date, "Отправка заказа");
   items.forEach(function (item) {
     di3AssertNoBackdatedMovementBeforeReturnedOrder_(item.product_id, date, "отправка заказа");
   });
@@ -464,7 +464,7 @@ function di3ReturnOrder_(order, effectiveAt) {
     if (String(existing.values[5]) === "REJECTED") throw new Error("Предыдущая операция возврата отклонена. Проверь журнал Operations.");
     return di3CompleteOrderReturn_(existing, null);
   }
-  di3AssertPeriodOpen_(date, "Фактический возврат заказа");
+  di3AssertPeriodOpen(date, "Фактический возврат заказа");
   var items = di3GetOrderItems_(order.order_id);
   items.forEach(function (item) {
     di3AssertNoBackdatedMovementBeforeReturnedOrder_(item.product_id, date, "возврат заказа");
@@ -493,8 +493,8 @@ function di3CreateHistoricalSale(command) {
       throw new Error("Исторические этапы не могут находиться в будущем.");
     }
     // Reject locked periods before creating an otherwise orphaned historical order draft.
-    di3AssertPeriodOpen_(dispatchAt, "Историческая отправка");
-    di3AssertPeriodOpen_(completionAt, "Историческое завершение");
+    di3AssertPeriodOpen(dispatchAt, "Историческая отправка");
+    di3AssertPeriodOpen(completionAt, "Историческое завершение");
     (command.lines || []).forEach(function (line) {
       di3AssertNoBackdatedMovementBeforeReturnedOrder_(String(line.product_id || ""), dispatchAt, "историческая продажа");
     });
@@ -583,7 +583,7 @@ function di3ChangeOrderNonStockStatus_(order, nextStatus, effectiveAt) {
   if (previousDates[nextStatus] && date.getTime() < di3ToMillis(previousDates[nextStatus])) {
     throw new Error("Дата этапа не может быть раньше предыдущего этапа заказа.");
   }
-  di3AssertPeriodOpen_(date, "Изменение статуса заказа");
+  di3AssertPeriodOpen(date, "Изменение статуса заказа");
   var updated = di3WriteOrderStatus_(order, nextStatus, date, "", "Изменение статуса заказа");
   if (nextStatus === DI3_ORDER_STATUS.COMPLETED) {
     var items = di3GetOrderItems_(order.order_id);
