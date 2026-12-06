@@ -16,7 +16,7 @@ const files = [
   "src/apps_script/00_DI3_OperationState.gs",
   "src/apps_script/01_DI3_ProductIdentity.gs",
   "src/apps_script/02_DI3_ProductsRepository.gs",
-  "src/apps_script/30_DI3_MoneyMathCore.gs",
+  "src/apps_script/core/money/30_DI3_MoneyMathCore.gs",
   "src/apps_script/30_DI3_MoneyCore.gs",
   "src/apps_script/30_DI3_MoneyMigration.gs",
   "src/apps_script/06_DI3_FifoReplayCore.gs",
