@@ -220,6 +220,26 @@ function di3RunCatalogOrderUxUnitTests() {
     equal(typeof di3SplitRegisterEffectiveInput_, "function");
   });
 
+  test("register effective-input parser crosses into timezone adapter through public facade", function () {
+    var original = di3SplitEffectiveDateTime;
+    var received = null;
+    var expected = { date: "2026-12-06", time: "11:30" };
+    try {
+      di3SplitEffectiveDateTime = function (value, label) {
+        received = [value, label];
+        return { date: expected.date, time: expected.time };
+      };
+      var input = new Date("2026-12-06T11:30:00Z");
+      var actual = di3SplitRegisterEffectiveInput_(input);
+      equal(actual.date, expected.date);
+      equal(actual.time, expected.time);
+      equal(received[0], input);
+      equal(received[1], "Сохранённая дата следующего этапа");
+    } finally {
+      di3SplitEffectiveDateTime = original;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("Catalog/Order UX tests failed: " + JSON.stringify(failed));
   return report;
