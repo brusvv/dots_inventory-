@@ -944,3 +944,15 @@ Added `di3NormalizeText(value)` as the public ProductIdentity facade over `di3No
 Fresh AST totals: **605** cross-module private call edges, **162** helper targets, **38** caller modules and **179** file pairs. Cumulative reduction from the original 1,754 baseline: **1,149** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 Owner totals: SchemaRegistry **31 / 8 / 15**; SupplyDomain **69 / 20 / 7**; ProductIdentity **12 / 4 / 4**; FifoReplayCore **8 / 2 / 2**. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. Next highest targets include product public-code mapping (16) and period-open assertion (15).
+
+
+
+## S5f — StockCore public product-code map API (2026-12-06)
+
+**Verified source/test HEAD:** `1200d1010af5dbcf318e75eeeb04da78b8d6da59`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3GetProductPublicCodeMap()` as the public StockCore facade over `di3GetProductPublicCodeMap_`. All 16 cross-module calls across eight production callers now use the public API. The private implementation retains its empty-map result when the sheet is absent, reads the registered ProductPublicCodes table and builds the product_id-to-display_code mapping. Existing private-helper test monkey-patches remain effective; Core Foundation tests cover delegation, and the Supply Catalog runtime probe now checks the public API.
+
+Fresh AST totals: **589** cross-module private call edges, **161** helper targets, **38** caller modules and **179** file pairs. Cumulative reduction from the original 1,754 baseline: **1,165** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+StockCore now owns **76** cross-module private calls / **14** helper targets / **15** caller modules. SchemaRegistry remains at 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. Next candidate: period-open guard `di3AssertPeriodOpen_` (15 calls across five callers); preserve its fail-closed date and closed-period semantics.
