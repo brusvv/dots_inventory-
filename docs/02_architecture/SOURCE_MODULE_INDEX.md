@@ -244,3 +244,11 @@ Cross-module consumers now use `di3NormalizeHeader(value)`. The facade delegates
 ## SchemaRegistry form-request token APIs — 2026-12-05
 
 Cross-module consumers now use `di3GetFormRequestToken(formKey)`, `di3RotateFormRequestToken(formKey)` and `di3AdoptLegacyFormRequestToken(formKey, sheet, legacyCellA1)`. The facades preserve uppercase key normalization, DocumentProperties storage, UUID generation, token reuse/rotation and legacy hidden-cell adoption/clearing. Same-module adoption-to-getter composition and private test seams remain intact. All 15 cross-module calls across the two form-workspace callers were migrated. Latest verified source/test HEAD: `114710a67ea707060d81e0088c729acab6a1e092`; all three CI workflow families pass.
+
+
+
+## AppConfig and MoneyMathCore public API checkpoints — 2026-12-06
+
+AppConfig cross-module timezone consumers now use `di3GetConfiguredTimeZone()` and `di3GetScriptTimeZone()`. The former retains strict IANA validation and explicit missing/invalid configuration errors; the latter retains best-effort Apps Script Session lookup and an empty-string fallback. Both private implementations now have zero cross-module callers.
+
+MoneyMathCore now exposes `di3MoneyFromMinorUnits(minorUnits)` for cross-module conversion. It delegates to the unchanged safe-integer-validated implementation; same-module money rounding remains private. Latest verified source/test HEAD: `742defb12dd9b1cedbfd4836a94dbc62acf95501`; all three CI workflow families pass.
