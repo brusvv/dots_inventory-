@@ -173,6 +173,19 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("AppConfig public script timezone facade delegates to the legacy accessor", function () {
+    var original = di3GetScriptTimeZone_;
+    var calls = 0;
+    try {
+      di3GetScriptTimeZone_ = function () { calls++; return "Europe/Helsinki"; };
+      equal(di3GetScriptTimeZone(), "Europe/Helsinki");
+      equal(calls, 1);
+    } finally {
+      di3GetScriptTimeZone_ = original;
+    }
+  });
+
   test("AppConfig public configured timezone facade delegates to the legacy accessor", function () {
     var original = di3GetConfiguredTimeZone_;
     var calls = 0;
