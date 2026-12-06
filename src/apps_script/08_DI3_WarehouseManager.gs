@@ -139,7 +139,7 @@ function di3ShowWarehouseSummary() {
 }
 
 function di3SetupWarehouseManager() {
-  di3EnsureStockCoreSchemas_();
+  di3EnsureStockCoreSchemas();
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_WAREHOUSE_MANAGER_SHEET);
   var legacySheet = ss.getSheetByName(DI3_LEGACY_WAREHOUSE_MANAGER_SHEET);
