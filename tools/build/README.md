@@ -44,7 +44,7 @@ The builder fails closed if any integrity check fails or the configured byte bud
 
 ## Current modular-branch baseline — 2026-12-05
 
-- The explicit source manifest contains **67 production modules**. It is the authoritative ordered set; every current entry has package role `application`.
+- The explicit source manifest contains **68 production modules**. It is the authoritative ordered set; every current entry has package role `application`.
 - The QA suite contains **19 Apps Script test modules** under `tests/apps_script/`, outside the production source tree.
 - There are **13 runtime probe/fixture `.gs` files** under `runtime/probes/`; none belongs in the production manifest.
 - Physical layout is still mostly flat: 52 production modules are in the source root, 11 are under `github_updater/`, one each is under `core/dates/`, `core/money/` and `core/identity/`, and one is under `infrastructure/repositories/supplies/`. The `core/` layer has `dates/`, `money/` and `identity/` subfolders, and Infrastructure has its first `repositories/supplies/` adapter; the remaining layered/domain folders remain a proposed target.
