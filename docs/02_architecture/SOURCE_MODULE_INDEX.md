@@ -17,7 +17,7 @@
 | Production modules in `github_updater/` | **11** | `src/apps_script/github_updater/` |
 | Production modules in `core/dates/` | **1** | `src/apps_script/core/dates/` |
 | Production modules in `core/money/` | **1** | `src/apps_script/core/money/` |
-| Production modules in `core/identity/` | **1** | `src/apps_script/core/identity/` |
+| Production modules in `core/identity/` | **2** | `src/apps_script/core/identity/` |
 | Production modules in `infrastructure/repositories/supplies/` | **1** | `src/apps_script/infrastructure/repositories/supplies/` |
 | Production modules in `infrastructure/repositories/products/` | **1** | `src/apps_script/infrastructure/repositories/products/` |
 | Production modules in `application/catalog/maintenance/` | **1** | `src/apps_script/application/catalog/maintenance/` |
@@ -59,6 +59,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 11 | `src/apps_script/presentation/diagnostics/DI3_TimeZoneDiagnosticView.gs` | Presentation toast view for timezone preflight |
 | 12 | `src/apps_script/00_DI3_OperationState.gs` | Pending operation state and status helpers |
 | 13 | `src/apps_script/core/identity/01_DI3_ProductIdentity.gs` | Product identity normalization |
+| 14 | `src/apps_script/core/identity/DI3_ProductDisplayCode.gs` | Pure fallback product display-code formatting |
 | 14 | `src/apps_script/infrastructure/repositories/products/02_DI3_ProductsRepository.gs` | Product persistence/index |
 | 15 | `src/apps_script/application/catalog/maintenance/DI3_ProductDiameterRepair.gs` | One-time mutating product diameter repair workflow |
 | 16 | `src/apps_script/infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs` | Supply lookup repository facade |
