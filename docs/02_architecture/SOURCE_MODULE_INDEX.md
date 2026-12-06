@@ -29,7 +29,8 @@
 | Production modules in `application/events/` | **1** | `src/apps_script/application/events/` |
 | Production modules in `application/diagnostics/` | **2** | `src/apps_script/application/diagnostics/` |
 | Production modules in `presentation/diagnostics/` | **2** | `src/apps_script/presentation/diagnostics/` |
-| Production modules directly in source-root | **46** | `src/apps_script/` |
+| Production modules directly in source-root | **45** | `src/apps_script/` |
+| Production modules in `application/orders/projections/` | **1** | `src/apps_script/application/orders/projections/` |
 
 The 77 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=77` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
@@ -81,7 +82,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 32 | `src/apps_script/13_DI3_SupplyFormEvents.gs` | Supply form event adapter |
 | 33 | `src/apps_script/14_DI3_SupplyFormLifecycle.gs` | Full supply-edit UI mode lifecycle |
 | 34 | `src/apps_script/15_DI3_OrderDomain.gs` | Order calculations, repository and creation |
-| 35 | `src/apps_script/15_DI3_OrderWorkspaceHooks.gs` | Order workspace projection hooks |
+| 35 | `src/apps_script/application/orders/projections/DI3_OrderWorkspaceHooks.gs` | Application order workspace projection hook registry and dispatcher |
 | 36 | `src/apps_script/16_DI3_OrderWorkflow.gs` | Order dispatch, return, status and recovery workflow |
 | 37 | `src/apps_script/application/orders/register/DI3_OrderRegisterDateTimeInput.gs` | Saved order-register effective date/time input parser |
 | 38 | `src/apps_script/17_DI3_OrderWorkspace.gs` | Order forms/register and historical sale UI |
@@ -2269,3 +2270,8 @@ The mixed root module was removed after splitting repository responsibilities fr
 - Публичные имена `di3SplitEffectiveDateTime()` и `di3SplitRegisterEffectiveInput()`, а также private implementation/test seams сохранены. Межмодульная зависимость parser → timezone adapter теперь проходит через публичный `di3SplitEffectiveDateTime()`, не через underscore helper.
 - Добавлен regression assertion на public boundary; обновлены три focused runners, ordered source manifest и folder READMEs.
 - Production module count: 69; source-root modules: 49; infrastructure/time: 1; application/orders/register: 1. QA modules and runtime probes remain outside production manifest.
+
+
+## M3 — Order workspace projection hooks move (2026-12-06)
+
+The former root module `15_DI3_OrderWorkspaceHooks.gs` now lives at `application/orders/projections/DI3_OrderWorkspaceHooks.gs`. This is a rename-only move: source implementation, public facade, callback registry, deterministic sorted dispatch, result shape and manifest position are preserved. Three explicit runners and both affected folder indexes were updated. Production count remains 77; source-root count decreases from 46 to 45. The module remains before OrderWorkflow in the ordered manifest. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
