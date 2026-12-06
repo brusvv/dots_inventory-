@@ -80,7 +80,7 @@ function di3ApplyNextSupplyStageFromForm() {
   var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   if (!supplyId) throw new Error("Сначала выбери и загрузи поставку в B2. Для новой поставки сначала выполни «Сохранить поставку». ");
-  var supply = di3GetSupplyById_(supplyId);
+  var supply = di3GetSupplyById(supplyId);
   if (!supply) throw new Error("Загруженная поставка больше не найдена по supply_id. Обнови список и выбери её заново.");
   var selectedNumber = String(sheet.getRange(DI3_SUPPLY_FORM.selector).getValue() || "").trim();
   if (selectedNumber && selectedNumber !== String(supply.supply_number)) {
@@ -95,7 +95,7 @@ function di3ApplyNextSupplyStageFromForm() {
   // Save refresh preserves the user's entered G5 value instead of clearing it.
   if (di3NormalizeSupplyStatus_(supply.status) === DI3_SUPPLY_STATUS.CREATED) {
     di3SaveSupplyDraft();
-    supply = di3GetSupplyById_(supplyId);
+    supply = di3GetSupplyById(supplyId);
     if (!supply || di3NormalizeSupplyStatus_(supply.status) !== DI3_SUPPLY_STATUS.CREATED) {
       throw new Error("Не удалось подтвердить сохранённое состояние черновика перед отправкой.");
     }
@@ -112,7 +112,7 @@ function di3ApplyNextSupplyStageFromForm() {
   }
 
   var result = di3AdvanceSupplyStatus(supply.supply_number, config.next_status, effectiveAt);
-  var updatedSupply = di3GetSupplyById_(supplyId);
+  var updatedSupply = di3GetSupplyById(supplyId);
   // Successful transitions refresh the date panel inside the domain/receipt
   // handler. Only idempotent fast paths need the caller to restore the panel.
   if (result && ["ALREADY_IN_STATUS", "ALREADY_RECEIVED"].indexOf(String(result.status)) !== -1) {
@@ -251,7 +251,7 @@ function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
     di3SetSupplyStatusCell_(supply, nextStatus, date);
     di3EnsureSupplyStatusHistory_(supply.supply_id, oldStatus, nextStatus, date, "", "Изменение статуса поставки");
     di3RefreshSupplyRegister();
-    var updatedSupply = di3GetSupplyById_(supply.supply_id);
+    var updatedSupply = di3GetSupplyById(supply.supply_id);
     var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
     if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
       di3RefreshSupplyDatePanel_(updatedSupply);
@@ -511,7 +511,7 @@ function di3CompleteSupplyReceipt_(supply, operationId, operationRowNumber, payl
   var costHistoryAdded = di3EnsureSupplyCostHistory_(supply, payload);
   var currentVariantsUpdated = di3SetCurrentPackVariantsFromReceipt_(payload);
 
-  var currentSupply = di3GetSupplyById_(supply.supply_id);
+  var currentSupply = di3GetSupplyById(supply.supply_id);
   if (!currentSupply) throw new Error("Поставка исчезла из реестра во время приёмки.");
   // Use the same single-range projection write as the intermediate status
   // transitions. Recovery can safely retry the complete status/date/timestamp
@@ -523,7 +523,7 @@ function di3CompleteSupplyReceipt_(supply, operationId, operationRowNumber, payl
   di3RefreshSupplyRegister();
   var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
   if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
-    di3RefreshSupplyDatePanel_(di3GetSupplyById_(supply.supply_id));
+    di3RefreshSupplyDatePanel_(di3GetSupplyById(supply.supply_id));
     formSheet.getRange("M2").setValue("Просмотр / этапы: " + supply.supply_number + " — Получена");
   }
   return {
@@ -541,7 +541,7 @@ function di3CompleteSupplyReceipt_(supply, operationId, operationRowNumber, payl
 
 function di3ApplySupplyReceiptOperation_(operationRecord, payload) {
   var operationId = String(operationRecord.values[0]);
-  var supply = di3GetSupplyById_(payload.supply_id);
+  var supply = di3GetSupplyById(payload.supply_id);
   if (!supply) throw new Error("Не найдена поставка для восстановления приёмки.");
   return di3CompleteSupplyReceipt_(supply, operationId, operationRecord.row_number, payload);
 }
@@ -715,7 +715,7 @@ function di3CancelSupplyByNumber_(supplyNumber, reason) {
       } catch (writeError) {
         // A Sheets write can succeed while the acknowledgement is lost. Read the
         // persisted document before deciding whether this is a real failure.
-        var afterWrite = di3GetSupplyById_(supply.supply_id);
+        var afterWrite = di3GetSupplyById(supply.supply_id);
         if (!afterWrite || String(afterWrite.status) !== DI3_SUPPLY_STATUS.CANCELLED) throw writeError;
         supply = afterWrite;
         cancelledAt = afterWrite.updated_at instanceof Date ? new Date(afterWrite.updated_at.getTime()) : cancelledAt;
