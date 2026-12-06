@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `5ad0c2d0f64706c3f63c48baf6214eee11445834`  
+**Audited source/test HEAD:** `b754104a497f9272d3bcda14f0a19dc73fead858`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -34,6 +34,7 @@
 | Production modules in `application/fifo/projections/` | **1** | `src/apps_script/application/fifo/projections/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 | Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
+| Production modules in `infrastructure/triggers/` | **1** | `src/apps_script/infrastructure/triggers/` |
 | Production modules in `infrastructure/triggers/` | **1** | `src/apps_script/infrastructure/triggers/` |
 | Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
@@ -2290,7 +2291,7 @@ The former root module `06_DI3_FifoReplayHooks.gs` now lives at `application/fif
 
 ## M3 — SHA-256 service adapter move (2026-12-06)
 
-The former root module `00_DI3_CryptoServices.gs` now lives at `infrastructure/crypto/DI3_Sha256Service.gs`. This is a rename-only move: source implementation, public `di3Sha256JsonHex(value)` facade, deprecated compatibility alias, JSON serialization, SHA-256 algorithm, UTF-8 input and lowercase hex output are preserved. Two explicit runners and Infrastructure indexes were updated. Production count remains 77; source-root count decreases from 44 to 43. The module retains its existing manifest position after RuntimeServices and before SchemaDefinitions. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
+The former root module `00_DI3_CryptoServices.gs` now lives at `infrastructure/crypto/DI3_Sha256Service.gs`. This is a rename-only move: source implementation, public `di3Sha256JsonHex(value)` facade, deprecated compatibility alias, JSON serialization, SHA-256 algorithm, UTF-8 input and lowercase hex output are preserved. Two explicit runners and Infrastructure indexes were updated. Production count remains 77; source-root count decreases from 44 to 43. The module retains its existing manifest position after RuntimeServices and before SchemaDefinitions. All three workflow families PASS on exact move HEAD `b754104a497f9272d3bcda14f0a19dc73fead858` (Quality Gates #2300, Package Build #3022, Release Pipeline #3015). AST confirms two fewer cross-module private calls (35 → 33) because two workspace callers now use the existing public installer facade. This is source/CI evidence, not Apps Script runtime acceptance.
 
 
 ## M3 — SHA-256 service adapter move verified (2026-12-06)
