@@ -181,7 +181,7 @@ function di3ApplyOrderDispatchOperation_(operationRecord, payload) {
   var ledgerKeys = Object.create(null), detailIds = Object.create(null);
   existingLedger.forEach(function (row) { ledgerKeys[String(row[2])] = true; });
   existingDetails.forEach(function (row) { detailIds[String(row[0])] = true; });
-  di3PreflightFifoForProductsScoped_(rows.ledger, rows.details, [], productIds);
+  di3PreflightFifoForProductsScoped(rows.ledger, rows.details, [], productIds);
   var missingLedger = rows.ledger.filter(function (row) { return !ledgerKeys[String(row[2])]; });
   var missingDetails = rows.details.filter(function (row) { return !detailIds[String(row[0])]; });
   di3AppendTableRows("StockLedger", missingLedger);
@@ -273,7 +273,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
   di3AssignLedgerSequencesToLines_(payload.lines);
   // Preflight before creating the operation record, so insufficient stock does not leave a rejected token.
   var candidate = di3BuildOrderDispatchRows_("PREFLIGHT", payload);
-  di3PreflightFifoForProductsScoped_(candidate.ledger, candidate.details, [],
+  di3PreflightFifoForProductsScoped(candidate.ledger, candidate.details, [],
     payload.lines.map(function (line) { return line.product_id; }));
   var operation = di3CreateOrderOperation_(key, "ORDER_DISPATCH", order.order_id, payload);
   return di3CompleteOrderDispatch_(operation, payload);
@@ -427,7 +427,7 @@ function di3ApplyOrderReturnOperation_(operationRecord, payload) {
   existingLedger.forEach(function (row) { keys[String(row[2])] = true; });
   existingDetails.forEach(function (row) { detailIds[String(row[0])] = true; });
   existingLots.forEach(function (row) { lotMovementIds[String(row[2])] = true; });
-  di3PreflightFifoForProductsScoped_(built.ledger, built.details, built.lots, productIds);
+  di3PreflightFifoForProductsScoped(built.ledger, built.details, built.lots, productIds);
   di3AppendTableRows("StockLedger", built.ledger.filter(function (row) { return !keys[String(row[2])]; }));
   di3AppendTableRows("StockMovementDetails", built.details.filter(function (row) { return !detailIds[String(row[0])]; }));
   di3AppendTableRows("StockLots", built.lots.filter(function (row) { return !lotMovementIds[String(row[2])]; }));
@@ -472,7 +472,7 @@ function di3ReturnOrder_(order, effectiveAt) {
   var payload = di3BuildOrderReturnPayload_(order, items, date);
   di3AssignLedgerSequencesToLines_(payload.lines);
   var built = di3BuildOrderReturnRows_("PREFLIGHT", payload);
-  di3PreflightFifoForProductsScoped_(built.ledger, built.details, built.lots,
+  di3PreflightFifoForProductsScoped(built.ledger, built.details, built.lots,
     payload.lines.map(function (line) { return line.product_id; }));
   var operation = di3CreateOrderOperation_(key, "ORDER_RETURN", order.order_id, payload);
   return di3CompleteOrderReturn_(operation, payload);

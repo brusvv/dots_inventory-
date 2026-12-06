@@ -718,6 +718,24 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("IncrementalFifo public scoped preflight facade delegates all four inputs", function () {
+    var original = di3PreflightFifoForProductsScoped_;
+    var ledger = [["MOVE-1", "", "", "P-1"]];
+    var details = [["MOVE-1"]];
+    var lots = [["LOT-1"]];
+    var products = ["P-1"];
+    var expected = { products_checked: 1, tail_movements_checked: 1 };
+    var received = null;
+    try {
+      di3PreflightFifoForProductsScoped_ = function (a, b, c, d) { received = [a, b, c, d]; return expected; };
+      equal(di3PreflightFifoForProductsScoped(ledger, details, lots, products), expected);
+      equal(received[0], ledger);
+      equal(received[1], details);
+      equal(received[2], lots);
+      equal(received[3], products);
+    } finally { di3PreflightFifoForProductsScoped_ = original; }
+  });
+
   test("StockCore public active-products facade delegates and preserves the ordered list", function () {
     var original = di3ListActiveProductsForWarehouse_;
     var expected = [{ product_id: "P-1" }, { product_id: "P-2" }];

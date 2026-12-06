@@ -494,7 +494,7 @@ function di3CompleteSupplyReceipt_(supply, operationId, operationRowNumber, payl
   existingLots.forEach(function (row) { lotMovementIds[String(row[2])] = true; });
 
   // Preflight reads full histories/projections only for products in this receipt.
-  di3PreflightFifoForProductsScoped_(rows.ledger, rows.details, rows.lots, productIds);
+  di3PreflightFifoForProductsScoped(rows.ledger, rows.details, rows.lots, productIds);
 
   var missingLedger = rows.ledger.filter(function (row) { return !ledgerKeys[String(row[2])]; });
   var missingDetails = rows.details.filter(function (row) { return !detailIds[String(row[0])]; });

@@ -1476,6 +1476,11 @@ function di3PreflightFifoForProducts_(candidateLedgerRows, candidateDetailRows, 
 
 
 /** Preflight candidate events while loading only histories/projections for affected products. */
+/** Public cross-module facade for read-only scoped FIFO preflight. */
+function di3PreflightFifoForProductsScoped(candidateLedgerRows, candidateDetailRows, candidateLotRows, productIds) {
+  return di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetailRows, candidateLotRows, productIds);
+}
+
 function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetailRows, candidateLotRows, productIds) {
   var productSet = Object.create(null);
   (productIds || []).forEach(function (id) { if (id != null && String(id)) productSet[String(id)] = true; });
