@@ -1,21 +1,19 @@
-# Актуальное состояние проекта — 06.12.2026 (S6cz + M3 first slice)
+# Актуальное состояние проекта — 06.12.2026 (S6cz + M3 folder slices 1–3)
 
-> Source/test HEAD после двух Core moves: bd7fc4106dffadc8ea2d1e3424b98587d5bd016f.
+> Последний source/test HEAD: `6a9faab91028433e16dcf0ba0f7a603576e1319a`.
 
-- S6cz: публичный exact-key reader di3ReadRowsByColumnValuesExact() в SchemaRegistry; OperationState использует этот контракт. На исходном HEAD 5d8e08c прошли Quality Gates #2124, Package Build #2733 и Release Pipeline #2787.
-- M3 / первый физический перенос: 30_DI3_MoneyMathCore.gs перемещён в src/apps_script/core/money/ без изменения исходного кода и порядка в production manifest.
-- Обновлены source-manifest.json, пять focused Node runners и навигационный README; добавлены README для core/, core/dates/ и core/money/.
-- Production count остаётся 67. Физическое размещение: 54 модуля в корне src/apps_script/, 11 в github_updater/, по одному в core/dates/ и core/money/.
-- Перенос является организационным: Apps Script по-прежнему получает плоский набор файлов в explicit manifest order. Поведение и байты исходного модуля не менялись.
-- На source/test HEAD bd7fc41 прошли Quality Gates #2124, Package Build #2733 и Release Pipeline #2787: все три PASS (run IDs: 47658251483, 47658251391, 47658251438).
-- AST на этом HEAD: 67 production-модулей, 1,038 уникальных глобальных имён, 935 функций, 1,933 cross-file call edges; 35 межмодульных private-call edges, 26 целей, 16 вызывающих файлов и 27 пар. Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, initializer cycles и production SCC: 0. Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, initializer cycles и production SCC: 0.
-- Candidate bundle: 67 модулей, 1,450,507 bytes, SHA-256 2ca439e7caea6a1b71dbc1cb6198d9e38e84872864a3fc3ab55ead69661a14f2. У перемещённых ProductIdentity и MoneyMathCore сохранены исходные SHA-256 (57e5e75c1a5a56e0b8086b29bc806e138f773c00611fe49368849cd3da9a37dd и 157b1f9b72313e8f0aab552869be4c8a36f77b475b955273abbb6bef328e48e5 соответственно); manifest подтверждает оба новых пути.
-- CI для первого folder slice завершился успешно: Quality Gates #2124, Package Build #2733, Release Pipeline #2787.
-- Остальные смешанные модули не перемещались. Следующие slices требуют function ownership review и отдельного README для каждой функциональной папки.
-- Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались.
-- dev и main не менялись. N-02 fault injection остаётся deferred.
+- S6cz: OperationState переведён на публичный exact-key reader SchemaRegistry `di3ReadRowsByColumnValuesExact()`.
+- M3: три bounded folder moves выполнены без изменения исходного кода: `30_DI3_MoneyMathCore.gs` → `core/money/`; `01_DI3_ProductIdentity.gs` → `core/identity/`; `02_DI3_SupplyRepository.gs` → `infrastructure/repositories/supplies/`.
+- Обновлены explicit source manifest, все затронутые focused Node runners и folder index README. Добавлены README для `core/`, `core/dates/`, `core/money/`, `core/identity/`, `infrastructure/`, `infrastructure/repositories/` и `infrastructure/repositories/supplies/`.
+- Production count остаётся **67**: 52 модуля в корне `src/apps_script/`, 11 в `github_updater/`, по одному в `core/dates/`, `core/money/`, `core/identity/` и `infrastructure/repositories/supplies/`.
+- На точном HEAD `6a9faab` прошли Quality Gates #2124 (run 47658462103), Package Build #2733 (run 47658462020) и Release Pipeline #2787 (run 47658462033): все три PASS.
+- AST: 67 production files, 1,038 unique globals, 935 functions, 1,933 cross-file call edges; 35 private cross-module calls, 26 targets, 16 caller files, 27 file pairs. Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, initializer cycles и production SCC: **0**.
+- Candidate bundle: 67 modules, **1,450,581 bytes**, SHA-256 `ef319ab98766bc67a583b77f6e27fa5183dd71d903fc430f5f1d52e3f5be4ad2`. Source SHA-256 moved files preserved: MoneyMathCore `157b1f9b72313e8f0aab552869be4c8a36f77b475b955273abbb6bef328e48e5`, ProductIdentity `57e5e75c1a5a56e0b8086b29bc806e138f773c00611fe49368849cd3da9a37dd`, SupplyRepository `ecfba0a1c3d1c684693801eba88c7a3d75a65529b7121aca8e975475ef960bd1`.
+- Это организационные переносы и выделение папок; Apps Script получает плоский набор файлов в explicit manifest order. Production behaviour, schema, FIFO and runtime data were not changed.
+- Следующий кандидат — аудит смешанного `02_DI3_ProductsRepository.gs`: в нём repository API соседствует с one-time repair workflow; переносить весь файл в Infrastructure нельзя без предварительного split.
+- Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались. `dev` и `main` не менялись; N-02 fault injection deferred.
 
-**Next step:** завершить CI exact HEAD, затем продолжить rename-only переносы чистых Core-модулей и отдельно подготовить split-планы для смешанных Domain/Application/Infrastructure/Presentation файлов.
+**Next step:** завершить folder migration чистых repository adapters; смешанные файлы сначала разделять по ownership и только затем перемещать.
 
 ---
 
