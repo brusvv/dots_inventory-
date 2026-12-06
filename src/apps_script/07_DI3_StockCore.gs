@@ -173,6 +173,11 @@ function di3CreateProduct(command) {
   });
 }
 
+/** Public cross-module facade for the complete warehouse product list. */
+function di3ListAllProductsForWarehouse() {
+  return di3ListAllProductsForWarehouse_();
+}
+
 function di3ListAllProductsForWarehouse_() {
   var index = di3LoadProductsIndex_();
   return Object.keys(index.byId).map(function (id) { return index.byId[id]; })
