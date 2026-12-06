@@ -408,6 +408,11 @@ function di3HasUnsavedProductFormChanges_(sheet) {
   return baseline ? di3GetProductFormStateHash_(sheet) !== baseline : di3HasProductFormUserData_(sheet);
 }
 
+/** Public cross-module facade for resetting the product-form dirty-state baseline. */
+function di3SetProductFormStateBaseline(sheet, productId) {
+  return di3SetProductFormStateBaseline_(sheet, productId);
+}
+
 function di3SetProductFormStateBaseline_(sheet, productId) {
   sheet = sheet || di3GetSheetOrThrow(DI3_PRODUCT_FORM_SHEET);
   var properties = di3DocumentProperties();

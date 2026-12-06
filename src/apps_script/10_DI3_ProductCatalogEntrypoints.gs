@@ -46,7 +46,7 @@ function di3SaveNewProductForm() {
   if (typeof di3RefreshDependentCatalogViews_ === "function") di3RefreshDependentCatalogViews_();
   sheet.getRange("B4:B15").clearContent();
   sheet.getRange("B16").setValue("Создано: " + result.display_code + ". Фасовки можно добавить при редактировании товара.");
-  di3SetProductFormStateBaseline_(sheet);
+  di3SetProductFormStateBaseline(sheet);
   di3GetSpreadsheet().toast(result.display_code + " · " + result.label, "Товар создан", 5);
   return result;
 }
