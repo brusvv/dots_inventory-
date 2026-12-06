@@ -44,13 +44,7 @@ function di3GetProductPublicCodeMap() {
 }
 
 function di3GetProductPublicCodeMap_() {
-  var map = {};
-  var spreadsheet = di3GetSpreadsheet();
-  if (!spreadsheet || !spreadsheet.getSheetByName("ProductPublicCodes")) return map;
-  di3ReadTableValues("ProductPublicCodes").forEach(function (row) {
-    if (row[0] && row[1]) map[String(row[0])] = String(row[1]);
-  });
-  return map;
+  return di3LoadProductPublicCodeMap();
 }
 
 /** Public cross-module facade for ensuring durable product display codes. */
