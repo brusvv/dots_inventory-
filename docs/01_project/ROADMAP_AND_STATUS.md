@@ -1,3 +1,17 @@
+# Актуальное состояние проекта — 06.12.2026 (S5q)
+
+> Последнее подтверждённое архитектурное изменение: `3ec4fbc4fdf706add5abf23ebfbc253ecb1ead08` в `feature/apps-script-modular-architecture`.
+
+- S5q завершён: публичный `di3BuildManualOperationPayloadHash(payload)` заменил 9 приватных межмодульных вызовов в девяти caller-модулях.
+- Текущий AST: 446 приватных межмодульных call edges, 147 helper targets, 37 caller files, 150 file pairs; накопленное сокращение от исходных 1,754 — 1,308 вызовов.
+- 67 production-модулей; 0 duplicate globals, parse errors, unresolved callbacks, top-level initializer cycles и production SCC.
+- Quality Gates #1973, Package Build #2487 и Release Pipeline #2545 — PASS на одном HEAD.
+- Следующий кандидат на аудит — `di3LoadProductsIndex_`; его контракт ещё не изменяется.
+- Физическая раскладка модулей по целевым каталогам остаётся незавершённой; массовый перенос не начинался.
+- Disposable Apps Script runtime acceptance остаётся открытой. Рабочая таблица, production Apps Script, `dev` и `main` не затрагивались.
+
+---
+
 # Актуальное состояние проекта — 05.12.2026
 
 > Обновлено после объединения PR #21. Ниже зафиксировано текущее состояние модульной ветки и план завершения физической модульной структуры. Более ранние записи сохранены как исторические snapshots.

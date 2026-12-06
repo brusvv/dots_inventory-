@@ -117,7 +117,7 @@ The "target path(s)" column is function-level. When multiple paths are shown, th
 | 7 | `00_DI3_SchemaDefinitions.gs` | Schema/header/table definitions. | `infrastructure/schema/contracts/`. | Dedicated schema definitions; tests through schema/finance and setup suites. |
 | 8 | `00_DI3_SchemaRegistry.gs` | Sheet/table access, header maps, metadata, form request tokens, schema upgrades, date-time construction, locking and spreadsheet access. | Split across `infrastructure/schema/`, `infrastructure/google-sheets/`, `infrastructure/locking/`, `infrastructure/metadata/`; migration orchestration to `application/migrations/`; pure date rules to `core/dates/`. **Major split.** | A0 function inventory and coupling register identify this as the broadest dependency surface. |
 | 9 | `00_DI3_TimeZoneDiagnostics.gs` | Timezone preflight and user-facing configuration diagnostic. | `platform/apps-script/timezone/` for environment probe; `presentation/diagnostics/` for display/entrypoint. | Current functions call spreadsheet accessor; avoid moving intact to Core. |
-| 10 | `00_DI3_OperationState.gs` | Pending stock operation lookup/assertions, operation status writes and manual payload hash. | `application/operations/contracts/` for state rules; `infrastructure/operations/` for journal reads/writes; stock-specific payload hashing to `application/stock/`. **Split by ownership.** | Operation Safety / System Safety regression coverage. |
+| 10 | `00_DI3_OperationState.gs` | Pending stock operation lookup/assertions, operation status writes and shared JSON/SHA-256 payload fingerprint; public `di3BuildManualOperationPayloadHash(payload)` delegates to the retained private implementation. | `application/operations/contracts/` for state rules; `infrastructure/operations/` for journal reads/writes; generic hashing remains a separate service concern. **Split by ownership.** | Operation Safety / System Safety regression coverage; S5q facade delegation. |
 | 11 | `01_DI3_ProductIdentity.gs` | Text/identity normalization, diameter handling, identity key and product label. | `core/identity/` (generic normalization) plus `domain/catalog/identity/` if product-specific rules remain. | A0.7 calls it a good pure extraction candidate; catalog/supply tests. |
 | 12 | `02_DI3_ProductsRepository.gs` | Product index, lookup by identity/ID, row mapping and repair of date-coerced diameters. | `infrastructure/repositories/catalog/`; repair command to `application/catalog/maintenance/`. **Review split.** | Catalog and Supply tests; callers include catalog, stock and supply paths in earlier graph. |
 | 13 | `02_DI3_SupplyRepository.gs` | Thin supply lookup facade (`di3GetSupplyById_`). | `infrastructure/repositories/supplies/`. | 10-line focused module; validate whether repository contract should be co-located with broader supply repository. |
@@ -1115,3 +1115,28 @@ Fresh AST totals: **455** cross-module private call edges, **148** helper target
 | RuntimeServices | 0 | 0 | 0 |
 
 **Next bounded candidate:** `di3BuildManualOperationPayloadHash_` (9 calls across nine callers, owned by OperationState). Review canonicalization, allowed payload shapes and hash stability before exposing this integrity-critical helper.
+
+
+## S5q — OperationState payload-hash public API (2026-12-06)
+
+**Verified source/test HEAD:** `3ec4fbc4fdf706add5abf23ebfbc253ecb1ead08`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3BuildManualOperationPayloadHash(payload)` as the public OperationState facade.
+- [x] Replace all 9 cross-module calls across nine caller modules: FifoReplayCore, StockCore, ProductCatalog, OrderDomain, OrderWorkspace, OperationExecutor, HistoricalSupply, SupplyCorrectionRelations and SupplyCorrectionFifoPreview.
+- [x] Preserve the implementation byte-for-byte: `JSON.stringify` property insertion order, SHA-256, UTF-8 input and lowercase hexadecimal output. No key sorting, canonicalization, payload rewriting or hash-algorithm change was introduced.
+- [x] Preserve OperationExecutor's existing exclusion of `recorded_at` for manual stock movement before hashing.
+- [x] Keep `di3BuildManualOperationPayloadHash_` as the private implementation and monkey-patch seam; the existing Order tests continue to replace it.
+- [x] Add Core Foundation delegation coverage.
+- [x] Update the FIFO fingerprint availability guard to inspect the public facade and identify OperationState as its owner.
+
+Fresh AST totals: **446** cross-module private call edges, **147** helper targets, **37** caller files and **150** file pairs. Cumulative reduction from the original 1,754 baseline: **1,308** calls. AST confirms zero remaining cross-module calls to `di3BuildManualOperationPayloadHash_`; 67 production modules remain present, with zero duplicate globals, parse errors, unresolved callbacks, top-level initializer cycles or production SCCs.
+
+CI evidence on the exact HEAD:
+- [Apps Script Quality Gates #1973](https://github.com/brusvv/dots_inventory-/actions/runs/47605848831) — PASS.
+- [Package Build #2487](https://github.com/brusvv/dots_inventory-/actions/runs/47605848791) — PASS.
+- [Release Pipeline #2545](https://github.com/brusvv/dots_inventory-/actions/runs/47605848826) — PASS.
+- AST artifact: `15969097256`; production candidate artifact: `15969137129`; installation ZIP artifact: `15968987311`.
+
+This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay or production deployment was performed.
+
+**Next candidate for review:** `di3LoadProductsIndex_` (9 calls across six callers, owned by ProductsRepository). Review its index shape, duplicate detection, physical row metadata and fresh-read behavior before exposing a public facade.
