@@ -49,11 +49,11 @@ function di3GetProductPublicCodeMap_() {
 
 /** Public cross-module facade for ensuring durable product display codes. */
 function di3EnsureProductPublicCodes() {
-  return di3EnsureProductPublicCodesWorkflow();
+  return di3EnsureProductPublicCodes_();
 }
 
 function di3EnsureProductPublicCodes_() {
-  return di3EnsureProductPublicCodes();
+  return di3EnsureProductPublicCodesWorkflow();
 }
 
 function di3GetShortProductCodeWithMap_(productId, codeMap) {
