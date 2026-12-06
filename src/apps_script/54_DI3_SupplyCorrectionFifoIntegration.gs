@@ -67,7 +67,7 @@ function di3BuildSupplyCorrectionEffectiveFifoSnapshot(ledgerRows, detailRows, l
 }
 
 function di3BuildSupplyCorrectionEffectiveFifoSnapshot_(ledgerRows, detailRows, lotRows, effectiveMap) {
-  effectiveMap = effectiveMap || di3BuildSupplyCorrectionEffectiveMovementMap_([], [], {});
+  effectiveMap = effectiveMap || di3BuildSupplyCorrectionEffectiveMovementMap([], [], {});
   var ledgerByMovement = Object.create(null);
   (ledgerRows || []).forEach(function (row) {
     var id = String(row[0] || "");
@@ -337,7 +337,7 @@ function di3ReadSupplyCorrectionEffectiveMovementMap_(includeOperationId) {
     ? di3ReadTableValues("SupplyCorrectionEvents") : [];
   var operationRows = relationRows.length
     ? di3ReadSupplyCorrectionOperationRows_(relationRows) : [];
-  var map = di3BuildSupplyCorrectionEffectiveMovementMap_(relationRows, operationRows, {
+  var map = di3BuildSupplyCorrectionEffectiveMovementMap(relationRows, operationRows, {
     include_operation_id: String(includeOperationId || "")
   });
   var revaluations = di3ReadSupplyCorrectionReturnLotRevaluations_(

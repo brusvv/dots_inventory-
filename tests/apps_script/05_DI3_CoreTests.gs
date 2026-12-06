@@ -932,6 +932,22 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("SupplyCorrectionRelations public effective movement map facade delegates exact inputs", function () {
+    var original = di3BuildSupplyCorrectionEffectiveMovementMap_;
+    var relations = [{ event_id: "EVT-1" }];
+    var operations = [{ operation_id: "OP-1" }];
+    var options = { include_operation_id: "OP-1" };
+    var expected = { relations: [], superseded_movement_ids: [], active_replacement_movement_ids: [], removed_movement_ids: [], fingerprint: "FP-1" };
+    var received = null;
+    try {
+      di3BuildSupplyCorrectionEffectiveMovementMap_ = function (a, b, c) { received = [a, b, c]; return expected; };
+      equal(di3BuildSupplyCorrectionEffectiveMovementMap(relations, operations, options), expected);
+      equal(received[0], relations);
+      equal(received[1], operations);
+      equal(received[2], options);
+    } finally { di3BuildSupplyCorrectionEffectiveMovementMap_ = original; }
+  });
+
   test("ProductIdentity public key builder delegates exact identity fields", function () {
     var original = di3BuildIdentityKey_;
     var expected = "[\"x-raypad\",\"jade\",\"6.5\"]";

@@ -11,7 +11,7 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
 ) {
   options = options || {};
   var operationId = String(options.include_operation_id || "");
-  var effectiveMap = di3BuildSupplyCorrectionEffectiveMovementMap_(
+  var effectiveMap = di3BuildSupplyCorrectionEffectiveMovementMap(
     relationRows || [], operationRows || [], { include_operation_id: operationId }
   );
   if (!effectiveMap.relations.length) {

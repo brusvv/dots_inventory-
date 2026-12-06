@@ -77,6 +77,11 @@ function di3ValidateSupplyCorrectionRelationMetadata_(metadata) {
  *
  * Rows may be repository matches ({row_number, values}) or raw value arrays.
  */
+/** Public cross-module facade for the validated correction-event movement projection. */
+function di3BuildSupplyCorrectionEffectiveMovementMap(relationRows, operationRows, options) {
+  return di3BuildSupplyCorrectionEffectiveMovementMap_(relationRows, operationRows, options);
+}
+
 function di3BuildSupplyCorrectionEffectiveMovementMap_(relationRows, operationRows, options) {
   options = options || {};
   var includeOperationId = String(options.include_operation_id || "");
