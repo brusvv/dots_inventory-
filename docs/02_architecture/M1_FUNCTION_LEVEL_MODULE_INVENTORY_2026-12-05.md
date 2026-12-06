@@ -10,7 +10,11 @@
 
 ## 1. M1 result
 
-The current production manifest contains exactly **68 production modules** and is explicit, ordered and fail-closed (`expectedModuleCount=68`, `orderStrategy=legacy-explicit`). All 68 entries currently use the generic manifest role `application`; that field is not a useful layer/domain classification.
+### Current physical-tree delta — 2026-12-06
+
+The M1 inventory below remains a function-level audit of its recorded source snapshot. Subsequent M3 folder work has changed the current tree: FIFO replay is now at `domain/fifo/replay/`; the former mixed DateTimeCore is split into `infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs` and `application/orders/register/DI3_OrderRegisterDateTimeInput.gs`. The current manifest has 69 production modules: 49 source-root modules, 11 GitHub Updater modules, and one module in each of Core dates/money/identity, Infrastructure repositories/products and supplies/time, Application catalog maintenance and orders/register, and Domain FIFO replay. These are path/responsibility updates; historical M1 call-graph counts and baseline evidence below are not recomputed by this note.
+
+At the M1 audit baseline (2026-12-05), the production manifest contained 68 production modules. The current feature-branch manifest has since grown to 69 modules (`expectedModuleCount=69`, `orderStrategy=legacy-explicit`). All entries use the generic manifest role `application`; that field is not a useful layer/domain classification.
 
 Physical layout:
 - 51 production modules are directly under `src/apps_script/`.
