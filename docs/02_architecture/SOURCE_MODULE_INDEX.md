@@ -28,7 +28,6 @@
 | Production modules in `application/diagnostics/` | **2** | `src/apps_script/application/diagnostics/` |
 | Production modules in `presentation/diagnostics/` | **2** | `src/apps_script/presentation/diagnostics/` |
 | Production modules directly in source-root | **46** | `src/apps_script/` |
-| Production modules in `core/identity/` | **2** | `src/apps_script/core/identity/` |
 
 The 72 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=72` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
