@@ -572,3 +572,13 @@ AST after migration: 684 private cross-module call edges / 165 targets / 39 call
 SupplyDomain retains its domain-specific currency adapter. Cross-module consumers now use `di3ToCents(value, fieldName)`, which delegates to the existing private helper and preserves the default field label and non-negative-only policy. The underlying integer conversion remains owned by MoneyMathCore. All 22 calls across two production callers were migrated.
 
 AST after migration: 662 private cross-module call edges / 164 targets / 39 callers / 188 pairs. SupplyDomain has 69 calls / 20 helpers / 7 callers; SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero; SchemaRegistry has 31. Next candidates are FIFO fingerprinting and shared text normalization.
+
+
+
+## S5d/S5e boundary decisions — FIFO fingerprint and text normalization (2026-12-06)
+
+**Verified source/test HEAD:** `6af4a5a6bef21e34f786f8f17ce85f39bbccb3ed`. All three CI workflow families PASS.
+
+FifoReplayCore owns the stable FIFO replay fingerprint. Cross-module consumers now use `di3BuildFifoFingerprint(value)`, which delegates to the existing guarded canonical payload-hash implementation. ProductIdentity owns canonical text normalization. Cross-module consumers now use `di3NormalizeText(value)`, preserving nullish-to-empty handling, String coercion, optional NFKC normalization, trimming and whitespace collapse. Same-module composition and private test seams remain intact. The two migrations replaced 57 calls across 14 caller modules.
+
+AST after migration: 605 private cross-module call edges / 162 targets / 38 callers / 179 pairs. SchemaRegistry has 31 calls, SupplyDomain 69, ProductIdentity 12 and FifoReplayCore 8; SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero.
