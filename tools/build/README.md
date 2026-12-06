@@ -63,4 +63,4 @@ This is a candidate build artifact, not a production deployment or approval to r
 The CI workflow builds and uploads the candidate bundle separately from the source audit artifact.
 
 
-The current 68-module ProductsRepository split is recorded in the source manifest and architecture inventory. Its exact source/test HEAD `3baf61a` has not yet produced a CI workflow result; do not use the historical 67-module AST/package evidence above as proof for that split.
+The current 68-module ProductsRepository split is recorded in the source manifest and architecture inventory. Its exact source/test HEAD `3baf61a` passed all three workflow families: Apps Script Quality Gates #2171, Package Build #2805 and Release Pipeline #2846. The earlier 67-module AST/package evidence remains historical and must not be presented as evidence for the 68-module split.
