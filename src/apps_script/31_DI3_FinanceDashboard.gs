@@ -461,7 +461,7 @@ function di3SetupFinanceDashboard() {
   var products = di3ListAllProductsForWarehouse_();
   var codeMap = di3GetProductPublicCodeMap();
   var options = [DI3_FINANCE_ALL_PRODUCTS_LABEL].concat(products.map(function (product) {
-    return di3GetProductOptionLabelWithMap_(product, codeMap);
+    return di3GetProductOptionLabelWithMap(product, codeMap);
   }));
   sheet.getRange("F3").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(options, true).setAllowInvalid(false).build());
   if (options.indexOf(String(sheet.getRange("F3").getValue() || "")) === -1) sheet.getRange("F3").setValue(DI3_FINANCE_ALL_PRODUCTS_LABEL);
@@ -477,7 +477,7 @@ function di3RefreshFinanceDashboardProductOptions() {
   var products = di3ListAllProductsForWarehouse_();
   var codeMap = di3GetProductPublicCodeMap();
   var options = [DI3_FINANCE_ALL_PRODUCTS_LABEL].concat(products.map(function (product) {
-    return di3GetProductOptionLabelWithMap_(product, codeMap);
+    return di3GetProductOptionLabelWithMap(product, codeMap);
   }));
   sheet.getRange("F3").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(options, true).setAllowInvalid(false).build());
   if (options.indexOf(String(sheet.getRange("F3").getValue() || "")) === -1) sheet.getRange("F3").setValue(DI3_FINANCE_ALL_PRODUCTS_LABEL);
@@ -494,7 +494,7 @@ function di3RefreshFinanceDashboard() {
   if (selectedLabel !== DI3_FINANCE_ALL_PRODUCTS_LABEL) {
     var products = di3ListAllProductsForWarehouse_();
     var codeMap = di3GetProductPublicCodeMap();
-    var matches = products.filter(function (product) { return di3GetProductOptionLabelWithMap_(product, codeMap) === selectedLabel; });
+    var matches = products.filter(function (product) { return di3GetProductOptionLabelWithMap(product, codeMap) === selectedLabel; });
     if (matches.length !== 1) throw new Error("Не удалось однозначно определить товар в фильтре «Финансы». Обнови список товаров.");
     selectedProductId = String(matches[0].product_id);
   }
