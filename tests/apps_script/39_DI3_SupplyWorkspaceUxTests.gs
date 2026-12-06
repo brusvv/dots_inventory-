@@ -30,7 +30,7 @@ function di3RunSupplyWorkspaceUxUnitTests() {
   });
 
   test("supply factual event inputs use separate date and mandatory HH:mm cells", function () {
-    includes(di3ReadSupplyStageDateTime_.toString(), "di3BuildEffectiveDateTime_");
+    includes(di3ReadSupplyStageDateTime_.toString(), "di3BuildEffectiveDateTime");
     includes(di3RefreshSupplyDatePanel_.toString(), 'sheet.getRange("H5:H7")');
     includes(di3ApplySupplyStageInputState_.toString(), 'sheet.getRange("H" + rowNumber)');
     includes(di3ApplyNextSupplyStageFromForm.toString(), "di3ReadSupplyStageDateTime");
