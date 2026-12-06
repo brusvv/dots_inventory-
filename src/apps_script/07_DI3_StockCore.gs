@@ -98,6 +98,11 @@ function di3GetProductLabel_(product) {
   return di3CreateProductLabel_(product.brand, product.model, product.diameter);
 }
 
+/** Public cross-module facade for formatting a product option with a supplied code map. */
+function di3GetProductOptionLabelWithMap(product, codeMap) {
+  return di3GetProductOptionLabelWithMap_(product, codeMap);
+}
+
 function di3GetProductOptionLabelWithMap_(product, codeMap) {
   var code = di3GetShortProductCodeWithMap_(product.product_id, codeMap);
   return code + " | " + di3GetProductLabel_(product);
