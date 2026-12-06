@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const files = [
   path.join(root, 'src/apps_script/core/dates/00_DI3_DateCore.gs'),
   path.join(root, 'src/apps_script/00_DI3_OperationState.gs'),
-  path.join(root, 'src/apps_script/30_DI3_MoneyMathCore.gs'),
+  path.join(root, 'src/apps_script/core/money/30_DI3_MoneyMathCore.gs'),
   path.join(root, 'src/apps_script/30_DI3_MoneyCore.gs'),
   path.join(root, 'src/apps_script/30_DI3_MoneyMigration.gs'),
   path.join(root, 'src/apps_script/00_DI3_AppConfig.gs'),
