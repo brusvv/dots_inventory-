@@ -41,7 +41,8 @@
 
 ### Внешние модули приложения
 
-- 00_DI3_AppConfig.gs — DI3_APP_CONFIG.GITHUB_RELEASE, репозиторий, канал Stable/Preview, ключ Script Properties и параметры резервных копий.
+- 00_DI3_AppConfig.gs — DI3_APP_CONFIG, репозиторий, канал Stable/Preview, ключ Script Properties, параметры резервных копий и стабильные public timezone facades.
+- infrastructure/time/DI3_ConfiguredTimeZoneProvider.gs — Apps Script Utilities/Session timezone implementation. Bootstrap preserves an installed AppConfig and installs this uniquely named provider; normal source updates can replace AppConfig with the new compatibility wrappers.
 - 22_DI3_MenuAndFilterUtils.gs — подключение команд updater к меню Dev.
 - Доменные и платформенные функции приложения, используемые при проверке совместимости и резервном копировании: схема, часовой пояс, активная таблица и Drive backup infrastructure.
 

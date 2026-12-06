@@ -7,10 +7,14 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 71,
+  "expectedModuleCount": 72,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/infrastructure/time/DI3_ConfiguredTimeZoneProvider.gs",
       "role": "application"
     },
     {
@@ -322,6 +326,7 @@
   },
   "bootstrapModules": [
     "src/apps_script/00_DI3_AppConfig.gs",
+    "src/apps_script/infrastructure/time/DI3_ConfiguredTimeZoneProvider.gs",
     "src/apps_script/22_DI3_MenuAndFilterUtils.gs",
     "src/apps_script/github_updater/00_DI3_GitHubStartup.gs",
     "src/apps_script/github_updater/43_DI3_GitHubApiClient.gs",

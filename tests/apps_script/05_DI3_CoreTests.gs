@@ -566,6 +566,34 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("ConfiguredTimeZoneProvider public facades delegate to platform accessors", function () {
+    var originalConfigured = di3ResolveConfiguredTimeZone_;
+    var originalScript = di3ResolveScriptTimeZone_;
+    try {
+      di3ResolveConfiguredTimeZone_ = function () { return "Europe/Moscow"; };
+      di3ResolveScriptTimeZone_ = function () { return "Europe/Helsinki"; };
+      equal(di3ResolveConfiguredTimeZone(), "Europe/Moscow");
+      equal(di3ResolveScriptTimeZone(), "Europe/Helsinki");
+    } finally {
+      di3ResolveConfiguredTimeZone_ = originalConfigured;
+      di3ResolveScriptTimeZone_ = originalScript;
+    }
+  });
+
+  test("AppConfig compatibility timezone adapters delegate to Infrastructure public facades", function () {
+    var originalConfigured = di3ResolveConfiguredTimeZone;
+    var originalScript = di3ResolveScriptTimeZone;
+    try {
+      di3ResolveConfiguredTimeZone = function () { return "Europe/Moscow"; };
+      di3ResolveScriptTimeZone = function () { return "Europe/Helsinki"; };
+      equal(di3GetConfiguredTimeZone_(), "Europe/Moscow");
+      equal(di3GetScriptTimeZone_(), "Europe/Helsinki");
+    } finally {
+      di3ResolveConfiguredTimeZone = originalConfigured;
+      di3ResolveScriptTimeZone = originalScript;
+    }
+  });
+
   test("SchemaRegistry public form-token lifecycle facades delegate to legacy helpers", function () {
     var originals = [di3GetFormRequestToken_, di3RotateFormRequestToken_, di3AdoptLegacyFormRequestToken_];
     var sheet = { marker: "legacy-form" };

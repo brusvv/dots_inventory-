@@ -8,6 +8,7 @@ const files = [
   "src/apps_script/infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs",
   "src/apps_script/00_DI3_CryptoServices.gs",
   "src/apps_script/00_DI3_AppConfig.gs",
+  "src/apps_script/infrastructure/time/DI3_ConfiguredTimeZoneProvider.gs",
   "src/apps_script/00_DI3_SchemaDefinitions.gs",
   "src/apps_script/00_DI3_RuntimeServices.gs",
   "src/apps_script/00_DI3_SchemaRegistry.gs",
