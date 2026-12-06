@@ -64,7 +64,7 @@ var DI3_SUPPLY_LINE_HEADERS = [
 ];
 
 function di3RoundMoney_(value) {
-  return di3MoneyRound_(value);
+  return di3MoneyRound(value);
 }
 
 function di3ToCents_(value, fieldName) {
