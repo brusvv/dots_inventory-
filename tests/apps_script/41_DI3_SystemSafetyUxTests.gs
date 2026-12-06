@@ -144,7 +144,9 @@ function di3RunSystemSafetyUxUnitTests() {
     var source = di3CaptureActorContext_.toString();
     equal(source.indexOf("getEffectiveUser"), -1, "Effective user must never be used as a fallback");
     includes(di3GetActorEmail_.toString(), "di3CaptureActorContext_()");
-    includes(di3SettingsActor_.toString(), "di3GetActorEmail()");
+    var requeueSource = di3RequeueQuarantinedOperation.toString();
+    includes(requeueSource, "di3GetActorEmail()");
+    equal(requeueSource.indexOf("di3SettingsActor_()"), -1);
   });
 
   test("operation-backed domain audit uses the immutable initiator, not the recovery executor", function () {
