@@ -1150,8 +1150,8 @@ function di3FindCommittedSupplyCorrectionFifoRun_(operationId, payload) {
   // current active projections still match the exact target fingerprints.
   var activeAllocations = di3ReadTableValues("StockAllocations");
   var allLots = di3ReadTableValues("StockLots");
-  var allocationFingerprint = di3BuildFifoAllocationSnapshotFingerprint_(activeAllocations);
-  var lotFingerprint = di3BuildFifoFingerprint(di3BuildFifoLotCacheSnapshot_(allLots, null, null));
+  var allocationFingerprint = di3BuildFifoAllocationSnapshotFingerprint(activeAllocations);
+  var lotFingerprint = di3BuildFifoFingerprint(di3BuildFifoLotCacheSnapshot(allLots, null, null));
   if (allocationFingerprint !== String(selected.replay_event[10]) ||
       lotFingerprint !== String(selected.replay_event[12])) {
     throw new Error("SUPPLY_CORRECTION: committed FIFO projection больше не совпадает с target fingerprints; повторный replay запрещён до сверки.");

@@ -1334,6 +1334,30 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("IncrementalFifo public correction snapshot facades delegate all exact inputs", function () {
+    var originalAllocation = di3BuildFifoAllocationSnapshotFingerprint_;
+    var originalLots = di3BuildFifoLotCacheSnapshot_;
+    var allocations = [["A1", "RUN-1", "P1"]];
+    var lotRows = [["LOT-1", "P1", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5]];
+    var remaining = { "LOT-1": 3 };
+    var allocationResult = "fingerprint-1";
+    var lotResult = [["LOT-1", "P1", 3]];
+    var allocationReceived = null, lotReceived = null;
+    try {
+      di3BuildFifoAllocationSnapshotFingerprint_ = function (rows) { allocationReceived = rows; return allocationResult; };
+      di3BuildFifoLotCacheSnapshot_ = function (rows, map, productId) { lotReceived = [rows, map, productId]; return lotResult; };
+      equal(di3BuildFifoAllocationSnapshotFingerprint(allocations), allocationResult);
+      equal(allocationReceived, allocations);
+      equal(di3BuildFifoLotCacheSnapshot(lotRows, remaining, "P1"), lotResult);
+      equal(lotReceived[0], lotRows);
+      equal(lotReceived[1], remaining);
+      equal(lotReceived[2], "P1");
+    } finally {
+      di3BuildFifoAllocationSnapshotFingerprint_ = originalAllocation;
+      di3BuildFifoLotCacheSnapshot_ = originalLots;
+    }
+  });
+
   test("ProductIdentity public product label facade delegates all exact display fields", function () {
     var original = di3CreateProductLabel_;
     var values = ["X-Raypad", "Jade", "6.5"];

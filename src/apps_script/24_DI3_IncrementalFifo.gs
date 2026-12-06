@@ -344,10 +344,20 @@ function di3BuildFifoReplayInputFingerprint_(productId, ledgerRows, detailRows, 
   });
 }
 
+/** Public cross-module facade for the stable active-allocation snapshot fingerprint. */
+function di3BuildFifoAllocationSnapshotFingerprint(allocationRows) {
+  return di3BuildFifoAllocationSnapshotFingerprint_(allocationRows);
+}
+
 function di3BuildFifoAllocationSnapshotFingerprint_(allocationRows) {
   var stableRows = (allocationRows || []).map(function (row) { return row.slice(0, 14); })
     .sort(function (a, b) { return String(a[0]).localeCompare(String(b[0])); });
   return di3BuildFifoFingerprint(stableRows);
+}
+
+/** Public cross-module facade for the stable FIFO lot-cache snapshot projection. */
+function di3BuildFifoLotCacheSnapshot(lotRows, remainingByLotId, productId) {
+  return di3BuildFifoLotCacheSnapshot_(lotRows, remainingByLotId, productId);
 }
 
 function di3BuildFifoLotCacheSnapshot_(lotRows, remainingByLotId, productId) {
