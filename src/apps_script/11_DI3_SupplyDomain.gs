@@ -256,7 +256,7 @@ function di3BuildSupplyFinancialPlan_(input) {
 }
 
 function di3GetProductFormOptionIndex_(skipPublicCodeEnsure) {
-  if (skipPublicCodeEnsure !== true) di3EnsureProductPublicCodes_();
+  if (skipPublicCodeEnsure !== true) di3EnsureProductPublicCodes();
   // Load the catalogue once. Active products feed the selector; byId retains
   // inactive products so an existing historical supply still renders its label.
   var allProducts = di3ListAllProductsForWarehouse();

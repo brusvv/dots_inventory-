@@ -44,7 +44,7 @@ function di3RefreshWarehouseManagerValidations() {
   var direction = String(sheet.getRange(DI3_WAREHOUSE_MANAGER_CELLS.direction).getValue() || "Приход");
   di3SetWarehouseManagerListValidation_(sheet, DI3_WAREHOUSE_MANAGER_CELLS.reason, di3GetWarehouseReasonLabels_(direction));
   var products = di3ListActiveProductsForWarehouse_();
-  di3EnsureProductPublicCodes_();
+  di3EnsureProductPublicCodes();
   var codeMap = di3GetProductPublicCodeMap();
   var options = products.map(function (product) { return di3GetProductOptionLabelWithMap(product, codeMap); });
   di3SetWarehouseManagerListValidation_(sheet, DI3_WAREHOUSE_MANAGER_CELLS.product, options);

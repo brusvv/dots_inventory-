@@ -53,6 +53,11 @@ function di3GetProductPublicCodeMap_() {
   return map;
 }
 
+/** Public cross-module facade for ensuring durable product display codes. */
+function di3EnsureProductPublicCodes() {
+  return di3EnsureProductPublicCodes_();
+}
+
 function di3EnsureProductPublicCodes_() {
   return di3WithLock(function () {
     if (!di3GetSpreadsheet().getSheetByName("ProductPublicCodes") || !di3GetSpreadsheet().getSheetByName("Products")) return { added: 0 };

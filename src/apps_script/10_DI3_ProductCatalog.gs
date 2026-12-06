@@ -233,7 +233,7 @@ function di3RefreshProductFormValidations() {
   if (!sheet) return { refreshed: false, reason: "SHEET_MISSING" };
   // Keep the edit selector self-healing even after bulk imports that bypass the
   // normal product form. Public codes must exist before building option labels.
-  di3EnsureProductPublicCodes_();
+  di3EnsureProductPublicCodes();
   var products = di3ListAllProductsForWarehouse();
   var codeMap = di3GetProductPublicCodeMap();
   var options = products.map(function (product) { return di3ProductUiOption_(product, codeMap); });
@@ -287,7 +287,7 @@ function di3RefreshProductsSheet() {
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName(DI3_PRODUCTS_UI_SHEET);
   if (!sheet) throw new Error('Сначала запусти di3SetupProductsSheet().');
-  di3EnsureProductPublicCodes_();
+  di3EnsureProductPublicCodes();
   var products = di3ListAllProductsForWarehouse();
   var codeMap = di3GetProductPublicCodeMap();
   var margin = typeof di3GetTargetGrossMargin === "function" ? di3GetTargetGrossMargin() : 0.30;

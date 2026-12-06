@@ -718,6 +718,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("StockCore public product-code ensure facade delegates and preserves the result", function () {
+    var original = di3EnsureProductPublicCodes_;
+    var expected = { added: 3 };
+    var calls = 0;
+    try {
+      di3EnsureProductPublicCodes_ = function () { calls++; return expected; };
+      equal(di3EnsureProductPublicCodes(), expected);
+      equal(calls, 1);
+    } finally { di3EnsureProductPublicCodes_ = original; }
+  });
+
   test("SupplyDomain public financial plan facade delegates the exact normalized draft", function () {
     var original = di3BuildSupplyFinancialPlan_;
     var input = { lines: [{ product_id: "P-1", pack_variant_id: "PV-1", units_per_pack: 20, packs: 2, purchase_price_per_pack: 100 }], seller_discount_amount: 5 };
