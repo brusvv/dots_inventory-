@@ -10,7 +10,7 @@
 
 ## 1. M1 result
 
-The current production manifest contains exactly **68 production modules** and is explicit, ordered and fail-closed (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). All 67 entries currently use the generic manifest role `application`; that field is not a useful layer/domain classification.
+The current production manifest contains exactly **68 production modules** and is explicit, ordered and fail-closed (`expectedModuleCount=68`, `orderStrategy=legacy-explicit`). All 68 entries currently use the generic manifest role `application`; that field is not a useful layer/domain classification.
 
 Physical layout:
 - 51 production modules are directly under `src/apps_script/`.
@@ -124,7 +124,7 @@ The "target path(s)" column is function-level. When multiple paths are shown, th
 | 9 | `00_DI3_TimeZoneDiagnostics.gs` | Timezone preflight and user-facing configuration diagnostic. | `platform/apps-script/timezone/` for environment probe; `presentation/diagnostics/` for display/entrypoint. | Current functions call spreadsheet accessor; avoid moving intact to Core. |
 | 10 | `00_DI3_OperationState.gs` | Pending stock operation lookup/assertions, operation status writes and shared JSON/SHA-256 payload fingerprint; public `di3BuildManualOperationPayloadHash(payload)` delegates to the retained private implementation. | `application/operations/contracts/` for state rules; `infrastructure/operations/` for journal reads/writes; generic hashing remains a separate service concern. **Split by ownership.** | Operation Safety / System Safety regression coverage; S5q facade delegation. |
 | 11 | `01_DI3_ProductIdentity.gs` | Text/identity normalization, diameter handling, identity key and product label. | `core/identity/` (generic normalization) plus `domain/catalog/identity/` if product-specific rules remain. | A0.7 calls it a good pure extraction candidate; catalog/supply tests. |
-| 12 | `02_DI3_ProductsRepository.gs` | Product index, lookup by identity/ID, row mapping and repair of date-coerced diameters. | `infrastructure/repositories/catalog/`; repair command to `application/catalog/maintenance/`. **Review split.** | Catalog and Supply tests; callers include catalog, stock and supply paths in earlier graph. |
+| 12 | `infrastructure/repositories/products/02_DI3_ProductsRepository.gs` | Product index, lookup by identity/ID and row mapping. | Implemented repository path after separating maintenance action. | FIFO replay and Order Domain focused runners. |
 | 13 | `infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs` | Read-only supply lookup facade (`di3GetSupplyById`). | Implemented path move; source unchanged, explicit manifest and two focused runners updated. | Dedicated folder README documents lookup contract and row-number semantics. |
 | 14 | `03_DI3_PackVariants.gs` | Pack variant identity/key, lookup/index, creation, row mapping and supply pack-line validation. | `domain/catalog/pack-variants/` for key/invariants/validation; `infrastructure/repositories/pack-variants/` for index and persistence. **Split.** | Catalog/Supply and Supply Correction PackVariant suites. |
 | 15 | `04_DI3_Setup.gs` | Application version, spreadsheet timezone, schema migrations, setup orchestration and workbook layout. | `application/setup/`; platform timezone adapter in `platform/apps-script/timezone/`; UI setup entrypoints in `entrypoints/setup/`. **Split.** | Setup and installation acceptance; do not invoke during static refactor. |
@@ -491,7 +491,7 @@ The following list was extracted from the exact current 67 source blobs by selec
 | `github_updater/00_DI3_GitHubStartup.gs` | `di3GitHubStartup` |
 | `00_DI3_SchemaRegistry.gs` | `di3GetSpreadsheet` |
 | `00_DI3_TimeZoneDiagnostics.gs` | `di3ShowTimeZoneConfiguration` |
-| `02_DI3_ProductsRepository.gs` | `di3RepairDateCoercedProductDiameters` |
+| `application/catalog/maintenance/DI3_ProductDiameterRepair.gs` | `di3RepairDateCoercedProductDiameters` |
 | `03_DI3_PackVariants.gs` | `di3GetOrCreatePackVariant` |
 | `04_DI3_Setup.gs` | `setupDotsInventoryV3`, `di3SetupV3CatalogAndWarehouseWorkspaces` |
 | `07_DI3_StockCore.gs` | `di3CreateProduct`, `di3GetProductFifoValuation`, `di3GetMovementFifoCost`, `di3GetMovementFinancialResult`, `di3GetInventoryValuationSummary`, `di3SuggestProductPricing`, `di3GetWarehouseDashboardData`, `di3GetProductFifoValuationHistory`, `di3PostManualStockMovement`, `di3RecoverPendingStockOperations` |
