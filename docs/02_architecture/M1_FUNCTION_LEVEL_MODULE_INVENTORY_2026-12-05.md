@@ -3320,3 +3320,10 @@ The former root module `13_DI3_SupplyFormEvents.gs` has moved byte-for-byte to `
 - `13_DI3_SupplyFormEvents.gs` moved byte-for-byte to `presentation/supplies/DI3_SupplyFormEvents.gs`; production count remains 77 and source-root count is now 39. The ordered manifest slot and public edit trigger name are preserved; the two explicit supply/system-safety runners load the new path.
 - Public `di3RefreshSupplyFullEditFinancialPreview(sheet)` facade now serves the Presentation event adapter; its private implementation is unchanged. Public `di3SetSupplySelectorValidation(sheet, includeNumber, supplySummary)` now serves cross-module callers in SupplyFormLifecycle and SupplyFullEdit; internal SupplyDomain callers continue to use the private helper.
 - Focused tests verify both facade delegation contracts, and the Supply Full Edit structural assertion checks the public boundary. Exact source/test HEAD `1589d7cbf71e6e4398e1cd3a6f16efd7ea638f72`: all three CI workflow families PASS. Fresh AST reports 30 cross-module private calls (down from 33); 77 modules, 1,065 unique globals, 962 function declarations, no duplicate globals, parse errors, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs. Runtime acceptance remains open.
+
+
+## M3 — public menu-builder boundary (2026-12-06)
+
+- Added public `di3BuildMenus()` as a delegating facade over `di3BuildMenus_()`; migrated `di3SupplyOnOpen()` to the public facade. The underlying menu composition and callback strings are unchanged.
+- Added a Supply Workspace UX regression test for facade delegation and return-value identity. The focused Supply Workspace runner passes.
+- Exact source/test HEAD `0b4c4bfe628d44d029416b8d7ffc6b3ffd35cc10`: all three CI workflow families PASS. Fresh AST reports 29 cross-module private calls (down from 30); 77 modules, 1,066 unique globals, 963 function declarations, no duplicate globals, parse errors, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs. Runtime acceptance remains open.

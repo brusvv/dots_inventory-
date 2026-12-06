@@ -477,3 +477,14 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - Added delegation regression tests for exact sheet/argument forwarding and unchanged return values. Updated the Supply Full Edit source-contract test to require public APIs.
 - AST private cross-module calls decreased 32 → 30; unique private targets 24 → 23, caller files 14 → 13, file pairs 24 → 23. No unresolved callbacks, operation handlers, HtmlService RPCs, parse errors, duplicate globals, initializer cycles or production SCCs.
 - This is source/AST/CI evidence, not Apps Script runtime acceptance. No live workbook, lock, Drive backup, deployment or FIFO operation was exercised.
+
+
+## M3 — public menu-builder facade (2026-12-06)
+
+**Exact source/test HEAD:** `0b4c4bfe628d44d029416b8d7ffc6b3ffd35cc10` — Quality Gates #2316, Package Build #3050 and Release Pipeline #3043 all PASS.
+
+- Removed the cross-module private call from `di3SupplyOnOpen()` to `di3BuildMenus_()` by adding public `di3BuildMenus()` and migrating the onOpen caller.
+- The facade delegates to the unchanged menu builder; no menu items, ordering, labels, callback strings or UI behavior were changed. It acquires no lock and performs no persistence/FIFO work.
+- Added a focused delegation regression test.
+- AST private cross-module calls decreased 30 → 29; unique private targets 23 → 22; caller files remain 13; file pairs 23 → 22. No unresolved callbacks, operation handlers, HtmlService RPCs, parse errors, duplicate globals, initializer cycles or production SCCs.
+- This is source/AST/CI evidence, not Apps Script runtime acceptance.
