@@ -168,3 +168,28 @@ The remaining `di3AllocateLedgerSequenceBlock_` call is not a persistent write. 
 The caller `di3BuildSupplyCorrectionOperationPayload_` is reached only from `di3PreviewSupplyCorrection()` and `di3CorrectReceivedSupply()`, both of which hold `ScriptLock` for the full call. The replacement-line array is newly constructed inside the payload builder. A bounded migration can therefore build those new line objects first and then call `di3AssignLedgerSequencesToLines(replacementLines)`, preserving sequence order and the caller-owned lock requirement.
 
 Before changing it, verify that the exact replacement object shape and assignment order remain unchanged, and add a source-contract assertion that the payload builder uses the public facade rather than the private allocator.
+
+
+---
+
+## S6cu — Supply Correction lock-bound sequence assignment (2026-12-06)
+
+**Source/test HEAD:** `881352632cbea1009bac0531cc236fd01a2fef8f`. All three CI workflow families PASS on this exact HEAD.
+
+- Replaced the cross-module private call `di3AllocateLedgerSequenceBlock_` in `di3BuildSupplyCorrectionOperationPayload_` with the existing public `di3AssignLedgerSequencesToLines(replacementLines)` contract.
+- The replacement-line objects are constructed first with `ledger_sequence: null`, then assigned in-place. This preserves the original property insertion order in the immutable payload (the sequence field remains before `effective_at` and `recorded_at`) and preserves line order.
+- The public facade retains the underlying allocator's strict caller-owned ScriptLock check and pending-FIFO-run guard. Both call paths into the payload builder — `di3PreviewSupplyCorrection()` and `di3CorrectReceivedSupply()` — hold ScriptLock for the full operation.
+- Added an SC-04 source-contract test proving assignment happens after replacement-line construction and before relation planning, the private allocator is no longer called from the payload builder, and both entrypoints retain the lock boundary.
+- Fresh AST confirms **43** cross-module private-call edges, **34** targets, **18** caller files and **33** file pairs: one fewer than S6ct.
+- Production modules: **67**; unique global names: **1,032**; function declarations: **929**; cross-file call edges: **1,935**.
+- Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, top-level initializer cycles and production SCCs: **0**.
+- [Apps Script Quality Gates #2109](https://github.com/brusvv/dots_inventory-/actions/runs/47655913769) — PASS; AST artifact [15989559783](https://github.com/brusvv/dots_inventory-/actions/runs/47655913769/artifacts/15989559783).
+- [Package Build #2709](https://github.com/brusvv/dots_inventory-/actions/runs/47655913745) — PASS.
+- [Release Pipeline #2763](https://github.com/brusvv/dots_inventory-/actions/runs/47655913746) — PASS.
+- Candidate bundle: 67 modules, **1,448,500 bytes**, SHA-256 `75671ead581eaca17404e2747b779c3c983b278dc3d9193da94043d2d3d71aca`; artifact [15990183471](https://github.com/brusvv/dots_inventory-/actions/runs/47655913769/artifacts/15990183471).
+
+No persistent ledger sequence cursor is written by the allocator; it reads the current index and computes values under the caller-owned lock. The public facade is therefore the correct boundary, not a new stateful API.
+
+### Next audit focus
+
+The remaining read-only/planning calls are not automatically safe to expose. The most promising next candidate is `di3BuildSupplyCorrectionCandidateFifoReplayPlan_`: it operates on caller-supplied snapshots and explicitly performs no Spreadsheet writes, but it is a correction-critical planner. Audit input immutability, deterministic fingerprints, relation/operation snapshot requirements and the existing integration-test coverage before deciding whether to expose it. Keep archive readers and operation-scoped cost readers private until their snapshot contracts are explicit.
