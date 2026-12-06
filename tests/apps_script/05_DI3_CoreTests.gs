@@ -556,6 +556,20 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+
+  test("StockCore public schema ensure facade delegates to the legacy orchestrator", function () {
+    var original = di3EnsureStockCoreSchemas_;
+    var expected = ["Products", "StockLedger"];
+    var calls = 0;
+    try {
+      di3EnsureStockCoreSchemas_ = function () { calls++; return expected; };
+      equal(di3EnsureStockCoreSchemas(), expected);
+      equal(calls, 1);
+    } finally {
+      di3EnsureStockCoreSchemas_ = original;
+    }
+  });
+
   test("SchemaRegistry public AppMeta read/write facades delegate to legacy helpers", function () {
     var originalGet = di3GetAppMetaValue_;
     var originalSet = di3SetAppMetaValue_;
