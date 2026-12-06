@@ -2004,3 +2004,28 @@ This is source/AST/CI evidence only; it is not Google Apps Script runtime accept
 
 Migrations S6bz–S6ci are recorded in the [M1 function inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md). This checkpoint does not change the observed physical layout: 55 production files remain at the source root, 11 under `github_updater/`, and 1 under `core/dates/`. The target layered/domain tree is still proposed, and no mass file move has started.
 
+---
+
+## Latest API-boundary checkpoint — S6cj–S6cl (2026-12-06)
+
+Source/test checkpoint: `4007dca71898f30535852f43c410d17b474b03af`. Three additional bounded facades were added for the full-edit financial range predicate, recovery confirmation formatter, and read-only workbook content preflight. Details are in the [M1 function inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md).
+
+**Latest verified AST checkpoint:** production/test source at `4007dca71898f30535852f43c410d17b474b03af`; CI run on the exact commit.
+
+- Production modules: **67**; top-level symbols / unique globals: **1,021**; functions: **918**.
+- Function call edges: **3,164**; cross-file call edges: **1,935**; cross-module private call edges: **56**.
+- Private helper targets / caller files / file pairs: **47 / 22 / 40**.
+- Original private cross-module baseline: **1,754**; reduction: **1,698 / 1,754 (96.81%)**.
+- Duplicate global names: **0**; unresolved callbacks: **0/90**; unresolved operation handlers: **0/7**; unresolved HTML RPCs: **0/2**; parse errors: **0**.
+- Top-level initializer cycles: **0**; production SCCs: **0**; application file-dependency edges: **359**.
+
+This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2091](https://github.com/brusvv/dots_inventory-/actions/runs/47647980004) — PASS.
+- [Package Build #2676](https://github.com/brusvv/dots_inventory-/actions/runs/47647980020) — PASS.
+- [Release Pipeline #2730](https://github.com/brusvv/dots_inventory-/actions/runs/47647980024) — PASS.
+- AST artifact: [15986198979](https://github.com/brusvv/dots_inventory-/actions/runs/47647980004/artifacts/15986198979); production candidate: [15986712312](https://github.com/brusvv/dots_inventory-/actions/runs/47647980004/artifacts/15986712312).
+
+
+The 67-module production manifest and explicit initializer order remain unchanged. No physical module relocation was performed.
+

@@ -2715,3 +2715,48 @@ The remaining 59 cross-module private call edges are not an instruction to expos
 
 No Apps Script runtime, live Google Sheets, Drive backup/restore, migration, production FIFO rebuild or deployment was performed. `dev` and `main` were not changed.
 
+---
+
+## S6cj–S6cl — continuation of low-risk API boundary cleanup (2026-12-06)
+
+**Source/test checkpoint:** `4007dca71898f30535852f43c410d17b474b03af`. All three CI workflow families PASS on this exact commit.
+
+| Stage | Owner | Public facade | Migrated caller(s) | Preserved contract |
+|---|---|---|---|---|
+| S6cj | SupplyFullEdit | `di3IsSupplyFullEditFinancialInputRange(row, column, numRows, numColumns)` | SupplyFormEvents | Pure range-intersection predicate; line inputs A:D and discount/shipping cells B5:B7 only; multi-cell paste intersections preserved |
+| S6ck | SupplyReceiving | `di3BuildRecoverPendingOperationsConfirmationText(report)` | OperationRecoveryCoordinator | Pure confirmation-text projection; eligible PREPARED/RETRYABLE counts, handler availability, waiting/unsupported/quarantined summaries and sorted operation types unchanged |
+| S6cl | BackupRestore | `di3WorkbookHasExistingContent()` | Setup | Read-only check of lastRow/lastColumn across sheets; setup still creates a verified backup before applying planned changes to a non-empty workbook |
+
+All three retain private implementations and have explicit facade delegation coverage. Behavior-specific tests that inspect the implementation body remain attached to the private helper; they were not weakened to inspect only the wrapper.
+
+### Regression-test follow-up
+
+- S6cj initially exposed one stale source assertion in the full-edit test suite, which was updated to look for the public predicate while retaining the existing private implementation behavior tests.
+- S6ck initially exposed two tests that inspect the formatter's implementation body. Those assertions correctly remain against the private implementation; only a separate Core Foundation test checks public facade delegation.
+- Final source/test checkpoint `4007dca` passes all three workflow families.
+
+### Latest verified AST and CI
+
+**Latest verified AST checkpoint:** production/test source at `4007dca71898f30535852f43c410d17b474b03af`; CI run on the exact commit.
+
+- Production modules: **67**; top-level symbols / unique globals: **1,021**; functions: **918**.
+- Function call edges: **3,164**; cross-file call edges: **1,935**; cross-module private call edges: **56**.
+- Private helper targets / caller files / file pairs: **47 / 22 / 40**.
+- Original private cross-module baseline: **1,754**; reduction: **1,698 / 1,754 (96.81%)**.
+- Duplicate global names: **0**; unresolved callbacks: **0/90**; unresolved operation handlers: **0/7**; unresolved HTML RPCs: **0/2**; parse errors: **0**.
+- Top-level initializer cycles: **0**; production SCCs: **0**; application file-dependency edges: **359**.
+
+This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2091](https://github.com/brusvv/dots_inventory-/actions/runs/47647980004) — PASS.
+- [Package Build #2676](https://github.com/brusvv/dots_inventory-/actions/runs/47647980020) — PASS.
+- [Release Pipeline #2730](https://github.com/brusvv/dots_inventory-/actions/runs/47647980024) — PASS.
+- AST artifact: [15986198979](https://github.com/brusvv/dots_inventory-/actions/runs/47647980004/artifacts/15986198979); production candidate: [15986712312](https://github.com/brusvv/dots_inventory-/actions/runs/47647980004/artifacts/15986712312).
+
+
+### Next work
+
+The remaining 56 edges still include stateful schema/money migrations, FIFO readiness/replay, pack-variant creation, trigger installation, supply receipt and operation execution/recovery. Do not expose these mechanically. Audit each function's side effects, lock ownership, idempotency, and retry semantics before changing its cross-module contract.
+
+No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
+
