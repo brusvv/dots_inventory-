@@ -1864,7 +1864,6 @@ function di3RunStockCoreUnitTests() {
     var originals = {
       readTagged: di3ReadTaggedRowsByColumnValue_,
       getSheet: di3GetSheetOrThrow,
-      correctionMap: di3ReadSupplyCorrectionEffectiveMovementMap,
       tailPlan: di3BuildFifoTailPlanForProduct_
     };
     var candidateLedger = rowLedger("PREFLIGHT-IN", "p1", 3, "2026-01-02T10:00:00Z");
@@ -1883,7 +1882,6 @@ function di3RunStockCoreUnitTests() {
         if (name !== "StockLots" && name !== "StockLedger") throw new Error("Unexpected sheet " + name);
         return { getLastRow: function () { return name === "StockLots" ? 12 : 40; } };
       };
-      di3ReadSupplyCorrectionEffectiveMovementMap = function () { return { relations: [], fingerprint: "" }; };
       di3BuildFifoTailPlanForProduct_ = function (productId, ledgerRows, detailRows, lotRows, allocations, stateRows) {
         observed = { productId: productId, ledger: ledgerRows, details: detailRows, lots: lotRows,
           allocations: allocations, state: stateRows };
@@ -1911,7 +1909,6 @@ function di3RunStockCoreUnitTests() {
     } finally {
       di3ReadTaggedRowsByColumnValue_ = originals.readTagged;
       di3GetSheetOrThrow = originals.getSheet;
-      di3ReadSupplyCorrectionEffectiveMovementMap = originals.correctionMap;
       di3BuildFifoTailPlanForProduct_ = originals.tailPlan;
     }
   });
