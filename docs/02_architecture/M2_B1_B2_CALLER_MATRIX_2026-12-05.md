@@ -613,3 +613,27 @@ Fresh AST totals: **605** calls / **162** targets / **38** caller modules / **17
 | AppConfig | 0 | 0 | 0 |
 
 Next candidates: product public-code mapping (16) and period-open assertion (15).
+
+
+
+## S5f AST update — StockCore product-code map API (2026-12-06)
+
+**Verified source/test HEAD:** `1200d1010af5dbcf318e75eeeb04da78b8d6da59`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+All 16 cross-module calls to `di3GetProductPublicCodeMap_` were replaced across eight production callers. The public facade preserves empty-map behavior when ProductPublicCodes is absent and the product_id-to-display_code mapping when present. Core Foundation tests cover delegation; the Supply Catalog runtime probe now uses the public API; private test monkey-patches remain intact.
+
+Fresh AST totals: **589** calls / **161** targets / **38** caller modules / **179** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| StockCore | 76 | 14 | 15 |
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyDomain | 69 | 20 | 7 |
+| ProductIdentity | 12 | 4 | 4 |
+| FifoReplayCore | 8 | 2 | 2 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+
+Next candidate: period-open guard `di3AssertPeriodOpen_` (15 calls / five callers).
