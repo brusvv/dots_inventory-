@@ -383,7 +383,7 @@ function di3GetSupplyReceiptOperation_(supplyId) {
 
 function di3CreateSupplyReceiptOperation_(supply, effectiveAt) {
   var items = di3GetSupplyItems_(supply.supply_id);
-  var variants = di3LoadPackVariantIndex_();
+  var variants = di3LoadPackVariantIndex();
   items.forEach(function (item, index) {
     var variant = variants.byId[String(item.pack_variant_id)];
     if (!variant || String(variant.product_id) !== String(item.product_id)) {
@@ -448,7 +448,7 @@ function di3SetCurrentPackVariantsFromReceipt_(payload) {
   payload.lines.forEach(function (line, index) {
     latestByProduct[line.product_id] = { pack_variant_id: line.pack_variant_id, index: index };
   });
-  var variants = di3LoadPackVariantIndex_();
+  var variants = di3LoadPackVariantIndex();
   var variantsByProduct = Object.create(null);
   Object.keys(variants.byId).forEach(function (variantId) {
     var record = variants.byId[variantId];

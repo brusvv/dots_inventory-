@@ -178,7 +178,7 @@ function di3ReconcileCurrentPackVariantsForProducts_(productIds) {
   var reconciliationRows = di3ReadPackVariantReconciliationRows_(affected);
   var latest = di3BuildLatestReceivedPackVariantMap_(
     reconciliationRows.supplyRows, reconciliationRows.itemRows, affected);
-  var variants = di3LoadPackVariantIndex_();
+  var variants = di3LoadPackVariantIndex();
   var updates = [];
   var updatedAt = new Date();
   Object.keys(variants.byId).forEach(function (variantId) {
@@ -198,7 +198,7 @@ function di3ReconcileCurrentPackVariantsForProducts_(productIds) {
 
   // The operation must not become COMMITTED while current-variant flags remain stale.
   // A partial range update is safe to retry because the next pass recomputes the target.
-  var verifiedVariants = di3LoadPackVariantIndex_();
+  var verifiedVariants = di3LoadPackVariantIndex();
   Object.keys(variants.byId).forEach(function (variantId) {
     var record = variants.byId[variantId];
     var productId = String(record.product_id);

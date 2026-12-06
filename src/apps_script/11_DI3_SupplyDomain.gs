@@ -278,7 +278,7 @@ function di3LoadSupplyFormLineSnapshot_(readOnlyCatalog) {
   return {
     values: sheet.getRange(DI3_SUPPLY_FORM.firstLine, 1, DI3_SUPPLY_FORM.lineCount, 4).getValues(),
     products: di3GetProductFormOptionIndex_(readOnlyCatalog === true),
-    variants: di3LoadPackVariantIndex_()
+    variants: di3LoadPackVariantIndex()
   };
 }
 

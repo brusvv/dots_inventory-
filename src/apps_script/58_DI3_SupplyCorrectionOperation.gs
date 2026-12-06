@@ -420,7 +420,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
     throw new Error("У поставки уже есть история исправлений. Повторная коррекция пока заблокирована до реализации выбора текущих эффективных строк.");
   }
 
-  var variantIndex = di3LoadPackVariantIndex_();
+  var variantIndex = di3LoadPackVariantIndex();
   var productIndex = di3GetProductFormOptionIndexReadOnly_();
   var normalizedInputLines = spec.lines.map(function (line, index) {
     var productId = String(line.product_id || "");
@@ -1205,7 +1205,7 @@ function di3ApplySupplyCorrectionOperation_(operationRecord, payload) {
     throw new Error("Операция не соответствует SUPPLY_CORRECTION/SUPPLY или ключу идемпотентности.");
   }
   di3AssertNoOtherPendingStockOperations(String(operationRecord.values[1]));
-  var variantIndex = di3LoadPackVariantIndex_();
+  var variantIndex = di3LoadPackVariantIndex();
   payload.replacement_lines.forEach(function (line, index) {
     var variant = variantIndex.byId[String(line.pack_variant_id)];
     if (!variant || String(variant.product_id) !== String(line.product_id) ||

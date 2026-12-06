@@ -663,6 +663,17 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("PackVariants public index facade delegates to the legacy loader", function () {
+    var original = di3LoadPackVariantIndex_;
+    var expected = { byProductAndUnits: { "P1\u001f5": { pack_variant_id: "PV-1" } }, byId: { "PV-1": { product_id: "P1" } } };
+    var calls = 0;
+    try {
+      di3LoadPackVariantIndex_ = function () { calls++; return expected; };
+      equal(di3LoadPackVariantIndex(), expected);
+      equal(calls, 1);
+    } finally { di3LoadPackVariantIndex_ = original; }
+  });
+
   test("SupplyReceiving public receipt-operation lookup facade delegates with the exact supply ID", function () {
     var original = di3GetSupplyReceiptOperation_;
     var expected = { row_number: 8, values: ["OP-RECEIPT", "SUPPLY_RECEIVE:SUP-1"] };

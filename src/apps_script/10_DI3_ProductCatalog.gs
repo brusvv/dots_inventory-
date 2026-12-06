@@ -467,7 +467,7 @@ function di3LoadSelectedProductToForm(options) {
 }
 
 function di3GetProductPackVariantsSummary_(productId) {
-  var index = di3LoadPackVariantIndex_();
+  var index = di3LoadPackVariantIndex();
   var variants = Object.keys(index.byId).map(function (id) { return index.byId[id]; })
     .filter(function (variant) {
       return String(variant.product_id) === String(productId) &&

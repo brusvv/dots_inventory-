@@ -8,6 +8,11 @@ function di3BuildPackVariantKey_(productId, unitsPerPack) {
   return String(productId) + "\u001f" + String(units);
 }
 
+/** Public cross-module facade for the PackVariants lookup indexes. */
+function di3LoadPackVariantIndex() {
+  return di3LoadPackVariantIndex_();
+}
+
 function di3LoadPackVariantIndex_() {
   var rows = di3ReadTableValues("PackVariants");
   var schema = DI3_TABLE_SCHEMAS.PackVariants;
