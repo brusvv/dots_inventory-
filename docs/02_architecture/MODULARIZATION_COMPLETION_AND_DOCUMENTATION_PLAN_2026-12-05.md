@@ -357,7 +357,7 @@ Verified before this update:
 - `main`: `8fb6458d01c6128fe4a3e519cf4a4bf557c32f8b`; its tree remains identical to the pre-correction tree.
 - Compare: **684 ahead / 38 behind**, 205 changed paths; merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
 
-Current tree remains 67 production modules, 19 QA modules and 13 runtime probes. The only production subdirectory is still `github_updater/`; **no module has been physically moved**.
+Current tree remains 67 production modules, 19 QA modules and 13 runtime probes. Production folders currently include `github_updater/`, `core/dates/` and `core/money/`. The first bounded rename-only move is complete; bulk folder migration and responsibility-level splits remain open.
 
 M2 now has a proposed first slice:
 - S1a: add public DateCore facades `di3ToDate` and `di3ToMillis`, preserving existing private implementations and behavior. This is expected to remove 72 cross-module private-helper edges.
@@ -2899,7 +2899,7 @@ This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 
 - M1 inventory/reconciliation: ongoing.
 - M2 public boundary cleanup: ongoing; 56 cross-module private call edges remain.
-- M3 physical folder decomposition: not started as a bulk move; manifest order remains explicit and unchanged.
+- M3 physical folder decomposition: first bounded rename-only slice completed; broader migration remains in progress. Manifest order remains explicit and unchanged.
 - M4 QA/probe organization: not started.
 - M5 static/CI verification: PASS on the exact source/test HEAD above.
 - M6 Apps Script runtime acceptance and M7 RC9: not performed.
