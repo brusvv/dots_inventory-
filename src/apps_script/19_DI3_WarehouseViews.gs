@@ -236,7 +236,7 @@ function di3RefreshWarehouseDashboard() {
     sheet.getRange(start, 6, rows.length, 5).setNumberFormat("#,##0.00 ₽");
     sheet.getRange(start, 12, rows.length, 2).setNumberFormat("#,##0.00 ₽");
     sheet.getRange(start, 11, rows.length, 1).setFontWeight("bold");
-    di3ApplyLightBandingWithDarkText_(sheet.getRange(start, 1, rows.length, 13));
+    di3ApplyLightBandingWithDarkText(sheet.getRange(start, 1, rows.length, 13));
   }
   // The chart uses one contiguous, hidden helper range with paired labels and values.
   // This deliberately avoids separate non-adjacent ranges (B and G), which can cause
@@ -511,7 +511,7 @@ function di3RefreshStockJournal() {
     sheet.getRange(start, 7, output.length, 4).setNumberFormat("#,##0.00 ₽");
     sheet.getRange(start, 11, output.length, 1).setFontWeight("bold");
     sheet.getBandings().forEach(function (banding) { banding.remove(); });
-    di3ApplyLightBandingWithDarkText_(sheet.getRange(start, 1, output.length, DI3_STOCK_JOURNAL_HEADERS.length));
+    di3ApplyLightBandingWithDarkText(sheet.getRange(start, 1, output.length, DI3_STOCK_JOURNAL_HEADERS.length));
   } else {
     sheet.getBandings().forEach(function (banding) { banding.remove(); });
   }
