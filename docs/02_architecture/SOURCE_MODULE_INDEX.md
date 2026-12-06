@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `1a0233dc35fd70e5cbca5e2770c0709be1bffd3f`  
+**Audited source/test HEAD:** `abfe3a2dce06a19f0e53784ce66871f253e125db`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -2324,9 +2324,14 @@ The former root module `20_DI3_FifoHistoryWorkspace.gs` now lives byte-for-byte 
 
 ## M3 physical-tree update — supply form event adapter (2026-12-06)
 
-`13_DI3_SupplyFormEvents.gs` now lives at `src/apps_script/presentation/supplies/DI3_SupplyFormEvents.gs`. The edit-event entrypoint and selector/unsaved-state/full-edit guards are preserved byte-for-byte. The ordered manifest slot is retained, and both explicit supply/system-safety runners now load the relocated path. All three CI workflow families PASS on exact source/test HEAD `1a0233dc35fd70e5cbca5e2770c0709be1bffd3f`: Quality Gates #2307, Package Build #3036, Release Pipeline #3029. Fresh AST confirms 77 modules, 1,063 unique global names, 960 function declarations, 3,207 call edges, 1,952 cross-file edges and 33 cross-module private calls. This is source/AST/CI evidence, not Apps Script runtime acceptance.
+`13_DI3_SupplyFormEvents.gs` now lives at `src/apps_script/presentation/supplies/DI3_SupplyFormEvents.gs`. The edit-event entrypoint and selector/unsaved-state/full-edit guards are preserved byte-for-byte. The ordered manifest slot is retained, and both explicit supply/system-safety runners now load the relocated path. All three CI workflow families PASS on exact source/test HEAD `1a0233dc35fd70e5cbca5e2770c0709be1bffd3f`: Quality Gates #2307, Package Build #3036, Release Pipeline #3029. Fresh AST confirms 77 modules, 1,064 unique global names, 961 function declarations, 3,207 call edges, 1,952 cross-file edges and 32 cross-module private calls. This is source/AST/CI evidence, not Apps Script runtime acceptance.
 
 
 ## M3 physical-tree update — supply form event adapter verified (2026-12-06)
 
 The former root module `13_DI3_SupplyFormEvents.gs` now lives byte-for-byte at `presentation/supplies/DI3_SupplyFormEvents.gs`. The edit-event entrypoint and selector/unsaved-state/full-edit guards are preserved. The ordered manifest slot is retained, and both explicit supply/system-safety runners load the relocated path. All three CI workflow families PASS on exact source/test HEAD `1a0233dc35fd70e5cbca5e2770c0709be1bffd3f`: Quality Gates #2307, Package Build #3036, Release Pipeline #3029. AST confirms 77 modules, no parse errors/duplicate globals/unresolved callbacks/operation handlers/HtmlService RPCs, and no production SCCs. The existing private preview dependency is visible as one of the 33 remaining cross-module private calls and is intentionally left for a separate boundary cleanup. This is not Apps Script runtime acceptance.
+
+
+## M3 — supply preview public boundary verified (2026-12-06)
+
+The Presentation supply-form adapter now calls public `di3RefreshSupplyFullEditFinancialPreview(sheet)`; the facade delegates to the unchanged private implementation in SupplyFullEdit. A focused regression test verifies argument and result delegation. This removes one cross-module private call (33 → 32). All three CI workflow families PASS on exact source/test HEAD `abfe3a2dce06a19f0e53784ce66871f253e125db`: Quality Gates #2310, Package Build #3042, Release Pipeline #3035. Fresh AST: 77 modules, 1,064 unique globals, 961 functions, 3,208 call edges, 32 cross-module private calls, zero parse errors/duplicate globals/unresolved callbacks/handlers/RPCs, zero initializer cycles and production SCCs. 33 side-effectful top-level initializer records remain under load-order review. This is source/AST/CI evidence, not Apps Script runtime acceptance.

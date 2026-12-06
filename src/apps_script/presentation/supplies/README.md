@@ -11,7 +11,7 @@ This folder contains spreadsheet-facing event adapters for the supply workspace.
 - This module owns edit-event interpretation, form-cell feedback, selector state restoration and user notifications.
 - Supply lifecycle, persistence and full-edit planning remain in their existing Application/Infrastructure modules.
 - Preserve the existing `di3SupplyFormOnEdit(e)` entrypoint and guard order. In particular, do not bypass the unsaved-change confirmation or full-edit selector lockout.
-- The full-edit preview dependency is retained as-is in this rename-only move; its public-boundary cleanup is a separate follow-up.
+- The full-edit preview is invoked through public `di3RefreshSupplyFullEditFinancialPreview(sheet)`; the facade delegates to the unchanged implementation in SupplyFullEdit.
 - Do not acquire a new ScriptLock in the edit handler; state-changing supply workflows retain their existing lock and operation boundaries.
 
 ## Validation
