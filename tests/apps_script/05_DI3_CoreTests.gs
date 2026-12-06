@@ -718,6 +718,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("SupplyDomain public supply-number lookup facade delegates with the exact key", function () {
+    var original = di3FindSupplyByNumber_;
+    var expected = { supply_id: "SUP-1", supply_number: "2026-001", row_number: 9 };
+    var received = null;
+    try {
+      di3FindSupplyByNumber_ = function (supplyNumber) { received = supplyNumber; return expected; };
+      equal(di3FindSupplyByNumber(" 2026-001 "), expected);
+      equal(received, " 2026-001 ");
+    } finally { di3FindSupplyByNumber_ = original; }
+  });
+
   test("SupplyDomain public supply-items facade delegates with the exact supply ID", function () {
     var original = di3GetSupplyItems_;
     var expected = [{ supply_item_id: "ITEM-1", supply_id: "SUP-1", line_no: 1, row_number: 4 }];

@@ -579,6 +579,11 @@ function di3SupplyNumberForDate_(date) {
   return candidate.number;
 }
 
+/** Public cross-module facade for supply lookup by display number. */
+function di3FindSupplyByNumber(supplyNumber) {
+  return di3FindSupplyByNumber_(supplyNumber);
+}
+
 function di3FindSupplyByNumber_(supplyNumber) {
   var match = di3FindRowByColumnValue("V3_Supplies", 1, String(supplyNumber || ""));
   if (!match) return null;

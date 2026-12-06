@@ -374,7 +374,7 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
   if (numberInForm !== targetNumber) throw new Error("Номер поставки защищён от прямого ввода. Используй отдельную команду пересчёта номера по G2.");
   if (proposedNumber) {
     targetNumber = proposedNumber;
-    var collision = di3FindSupplyByNumber_(targetNumber);
+    var collision = di3FindSupplyByNumber(targetNumber);
     if (collision && String(collision.supply_id) !== context.supply_id) throw new Error("Номер " + targetNumber + " уже используется другой поставкой.");
   }
   var headers = DI3_TABLE_SCHEMAS.V3_Supplies;
@@ -510,7 +510,7 @@ function di3RecalculateSupplyNumberInFullEdit() {
     var orderDate = di3ParseSupplyCalendarDate(context.sheet.getRange("G2").getValue(), "Дата заказа в магазине");
     if (!orderDate) throw new Error("Для пересчёта номера нужна дата заказа в G2.");
     var nextNumber = di3PeekSupplyNumberForDate_(orderDate);
-    var collision = di3FindSupplyByNumber_(nextNumber);
+    var collision = di3FindSupplyByNumber(nextNumber);
     if (collision && String(collision.supply_id) !== context.supply_id) {
       throw new Error("Не удалось пересчитать номер: " + nextNumber + " уже используется другой поставкой.");
     }

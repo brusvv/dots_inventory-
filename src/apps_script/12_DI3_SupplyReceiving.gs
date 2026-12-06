@@ -223,7 +223,7 @@ function di3SetSupplyStatusCell_(supply, newStatus, effectiveAt) {
 function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
   return di3WithLock(function () {
     di3EnsureStockCoreSchemas();
-    var supply = di3FindSupplyByNumber_(String(supplyNumber || "").trim());
+    var supply = di3FindSupplyByNumber(String(supplyNumber || "").trim());
     if (!supply) throw new Error("Поставка не найдена: " + supplyNumber);
     nextStatus = di3NormalizeSupplyStatus(nextStatus);
     var currentStatus = di3NormalizeSupplyStatus(supply.status);
@@ -598,7 +598,7 @@ function di3ReceiveSupply_(supply, effectiveAt) {
 function di3ReceiveSupply(supplyNumber, effectiveAt) {
   return di3WithLock(function () {
     di3EnsureStockCoreSchemas();
-    var supply = di3FindSupplyByNumber_(String(supplyNumber || "").trim());
+    var supply = di3FindSupplyByNumber(String(supplyNumber || "").trim());
     if (!supply) throw new Error("Поставка не найдена: " + supplyNumber);
     return di3ReceiveSupply_(supply, effectiveAt);
   });
@@ -708,7 +708,7 @@ function di3CancelSupplyByNumber_(supplyNumber, reason) {
   return di3WithLock(function () {
     di3EnsureStockCoreSchemas();
     var number = String(supplyNumber || "").trim();
-    var supply = di3FindSupplyByNumber_(number);
+    var supply = di3FindSupplyByNumber(number);
     if (!supply) throw new Error("Поставка не найдена: " + number);
 
     var previousStatus = String(supply.status || "");
