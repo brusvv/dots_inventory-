@@ -1401,6 +1401,90 @@ function di3RunStockCoreUnitTests() {
     }
   });
 
+  test("ProductPublicCodes allocator preserves the lock and sequential allocation contract", function () {
+    var originals = {
+      withLock: di3WithLock,
+      load: di3LoadProductPublicCodeAllocationData,
+      append: di3AppendProductPublicCodeRows
+    };
+    var lockCalls = 0;
+    var appended = null;
+    try {
+      di3WithLock = function (callback) { lockCalls++; return callback(); };
+      di3LoadProductPublicCodeAllocationData = function () {
+        return {
+          ready: true,
+          productRows: [["p-1"], ["p-2"], ["p-3"], [""]],
+          codeRows: [["p-1", "PRD-0003"], ["legacy", "LEGACY-CODE"]]
+        };
+      };
+      di3AppendProductPublicCodeRows = function (rows) { appended = rows; return rows.length; };
+
+      var result = di3EnsureProductPublicCodesWorkflow();
+      equal(lockCalls, 1);
+      equal(result.added, 2);
+      equal(appended.length, 2);
+      equal(appended[0][0], "p-2");
+      equal(appended[0][1], "PRD-0004");
+      equal(appended[1][0], "p-3");
+      equal(appended[1][1], "PRD-0005");
+      equal(appended[0][2] instanceof Date, true);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3LoadProductPublicCodeAllocationData = originals.load;
+      di3AppendProductPublicCodeRows = originals.append;
+    }
+  });
+
+  test("ProductPublicCodes allocator rejects duplicate registrations before append", function () {
+    var originals = {
+      withLock: di3WithLock,
+      load: di3LoadProductPublicCodeAllocationData,
+      append: di3AppendProductPublicCodeRows
+    };
+    var appendCalled = false;
+    try {
+      di3WithLock = function (callback) { return callback(); };
+      di3LoadProductPublicCodeAllocationData = function () {
+        return {
+          ready: true,
+          productRows: [["p-1"]],
+          codeRows: [["p-0", "PRD-0001"], ["p-0", "PRD-0002"]]
+        };
+      };
+      di3AppendProductPublicCodeRows = function () { appendCalled = true; };
+      var rejected = false;
+      try { di3EnsureProductPublicCodesWorkflow(); }
+      catch (error) { rejected = /повторяется product_id/.test(String(error)); }
+      equal(rejected, true);
+      equal(appendCalled, false);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3LoadProductPublicCodeAllocationData = originals.load;
+      di3AppendProductPublicCodeRows = originals.append;
+    }
+  });
+
+  test("ProductPublicCodes allocation repository skips missing required sheets", function () {
+    var originalGetSpreadsheet = di3GetSpreadsheet;
+    var originalReadTableValues = di3ReadTableValues;
+    var reads = 0;
+    try {
+      di3GetSpreadsheet = function () {
+        return { getSheetByName: function (name) { return name === "Products" ? {} : null; } };
+      };
+      di3ReadTableValues = function () { reads++; throw new Error("must not read incomplete allocation tables"); };
+      var snapshot = di3LoadProductPublicCodeAllocationData();
+      equal(snapshot.ready, false);
+      equal(snapshot.productRows.length, 0);
+      equal(snapshot.codeRows.length, 0);
+      equal(reads, 0);
+    } finally {
+      di3GetSpreadsheet = originalGetSpreadsheet;
+      di3ReadTableValues = originalReadTableValues;
+    }
+  });
+
   test("display product code does not reveal the full UUID", function () {
     var code = di3GetShortProductCodeWithMap_("50f4cef3-3dbc-460d-9c83-0d6f2dc5f8df", {});
     equal(code, "PRD-50F4CEF3");
