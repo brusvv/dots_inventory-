@@ -1230,7 +1230,7 @@ function di3ApplySupplyCorrectionOperation_(operationRecord, payload) {
   // archive. Re-running would reuse the stable replay_id with a different run_id.
   var fifo = di3FindCommittedSupplyCorrectionFifoRun_(operationId, payload);
   if (!fifo) {
-    fifo = di3RebuildFifoAllocations_("SUPPLY_CORRECTION", payload.affected_product_ids, {
+    fifo = di3RebuildFifoAllocations("SUPPLY_CORRECTION", payload.affected_product_ids, {
       operation_id: operationId
     });
     if (!fifo || !fifo.run_id || !fifo.mode) throw new Error("Не подтверждён результат candidate FIFO replay.");

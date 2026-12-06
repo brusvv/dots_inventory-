@@ -1783,6 +1783,14 @@ function di3UpsertFifoProductStateRows_(stateRowsToWrite) {
   return stateRowsToWrite.length;
 }
 
+/**
+ * Public cross-module FIFO rebuild API. Caller must already own ScriptLock;
+ * this facade deliberately does not acquire another lock.
+ */
+function di3RebuildFifoAllocations(reason, affectedProductIds, options) {
+  return di3RebuildFifoAllocations_(reason, affectedProductIds, options);
+}
+
 function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
   options = options || {};
   var operationId = String(options.operation_id || "");

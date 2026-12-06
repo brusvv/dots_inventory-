@@ -663,6 +663,21 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("IncrementalFifo public rebuild facade delegates without changing caller-owned lock arguments", function () {
+    var original = di3RebuildFifoAllocations_;
+    var affected = ["PRODUCT-1", "PRODUCT-2"];
+    var options = { operation_id: "OP-FIFO", scope_type: "PRODUCT_SET" };
+    var received = null;
+    var expected = { status: "REBUILT", run_id: "FIFO-RUN-1" };
+    try {
+      di3RebuildFifoAllocations_ = function (reason, productIds, opts) { received = [reason, productIds, opts]; return expected; };
+      equal(di3RebuildFifoAllocations("SUPPLY_RECEIPT", affected, options), expected);
+      equal(received[0], "SUPPLY_RECEIPT");
+      equal(received[1], affected);
+      equal(received[2], options);
+    } finally { di3RebuildFifoAllocations_ = original; }
+  });
+
   test("SupplyDomain public stage date/time reader delegates with all input arguments", function () {
     var original = di3ReadSupplyStageDateTime_;
     var sheet = { marker: "form" }, expected = new Date(2026, 11, 6, 9, 15, 0, 0), received = null;

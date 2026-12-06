@@ -30,7 +30,7 @@ function di3RunMoneyMinorUnitsMigration() {
           throw new Error("Партия " + row[0] + ": total_cost_minor не прошёл проверку миграции.");
         }
       });
-      var rebuild = di3RebuildFifoAllocations_("MONEY_MINOR_UNITS_MIGRATION", null);
+      var rebuild = di3RebuildFifoAllocations("MONEY_MINOR_UNITS_MIGRATION", null);
       var diagnostics = di3GetFifoIntegrityDiagnostics_();
       if (diagnostics.errors.length) throw new Error("После пересчёта FIFO найдены ошибки: " + diagnostics.errors.join("; "));
       di3SetAppMetaValue("money_fifo_schema_version", DI3_MONEY_FIFO_SCHEMA_VERSION);
