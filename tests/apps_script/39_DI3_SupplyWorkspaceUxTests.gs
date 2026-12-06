@@ -127,7 +127,7 @@ function di3RunSupplyWorkspaceUxUnitTests() {
 
   test("full-edit retry compares the current request fingerprint before reusing an immutable operation", function () {
     var source = di3SaveFullSupplyEdit.toString();
-    var readPayload = source.indexOf("di3ReadVerifiedOperationPayload_(existingOperation)");
+    var readPayload = source.indexOf("di3ReadVerifiedOperationPayload(existingOperation)");
     var compare = source.indexOf("savedPayload.request_fingerprint");
     var execute = source.indexOf("di3ExecutePreparedOperation_(existingOperation)");
     equal(readPayload >= 0 && compare > readPayload && execute > compare, true);
