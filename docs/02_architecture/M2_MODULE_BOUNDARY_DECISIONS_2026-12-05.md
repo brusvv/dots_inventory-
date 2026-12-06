@@ -552,3 +552,13 @@ AST after migration: 768 private cross-module call edges / 168 targets / 39 call
 SupplyRepository owns lookup of a supply record by ID. Cross-module consumers now use `di3GetSupplyById(supplyId)`, which delegates to the unchanged private implementation. Missing IDs still return `null`; returned records retain schema-header mapping and physical row-number metadata. All 35 calls across seven callers and two runtime probes were migrated. Focused test seams remain private.
 
 AST after migration: 733 private cross-module call edges / 167 targets / 39 callers / 189 pairs. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry remains at 31 calls / 8 helpers / 15 callers. Next, expose the SupplyDomain status-label and status-normalization pair without conflating display labels with stored values.
+
+
+
+## S5b boundary decision — SupplyDomain status mapping (2026-12-06)
+
+**Verified source/test HEAD:** `a20ae4a3e650da964ff818144f733254bd084d5e`. All three CI workflow families PASS.
+
+SupplyDomain owns supply status interpretation. Cross-module consumers now use `di3GetSupplyStatusLabel(status)` for the user-facing label and `di3NormalizeSupplyStatus(status)` for conversion to stable stored values. The distinction between display strings and stored enum values is preserved; same-module normalization-to-label composition remains private. All 49 calls across six production callers were migrated and Core Foundation tests cover both facades.
+
+AST after migration: 684 private cross-module call edges / 165 targets / 39 callers / 188 pairs. SupplyDomain has 91 calls / 21 helpers / 7 callers; SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero; SchemaRegistry has 31. The next candidate is the SupplyDomain currency adapter `di3ToCents_`.
