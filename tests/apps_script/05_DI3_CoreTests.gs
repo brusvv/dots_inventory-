@@ -932,6 +932,19 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("FifoReplayCore public event comparator delegates exact event objects", function () {
+    var original = di3FifoEventCompare_;
+    var a = { movement_id: "M-1", effective_at: 1 };
+    var b = { movement_id: "M-2", effective_at: 2 };
+    var received = null;
+    try {
+      di3FifoEventCompare_ = function (left, right) { received = [left, right]; return -1; };
+      equal(di3FifoEventCompare(a, b), -1);
+      equal(received[0], a);
+      equal(received[1], b);
+    } finally { di3FifoEventCompare_ = original; }
+  });
+
   test("OrderDomain public commission split facade delegates exact monetary inputs and payer", function () {
     var original = di3CalculateOrderCommissionSplit_;
     var expected = { commission_payer: "SELLER", buyer_paid_cents: 9500, seller_revenue_cents: 9000 };

@@ -2,6 +2,11 @@
  * Shared deterministic FIFO replay and fingerprint primitives.
  * Keep pure replay planning here; stock persistence and replay orchestration stay in their owning modules.
  */
+/** Public cross-module facade for deterministic FIFO event ordering. */
+function di3FifoEventCompare(a, b) {
+  return di3FifoEventCompare_(a, b);
+}
+
 function di3FifoEventCompare_(a, b) {
   var byEffective = di3ToMillis(a.effective_at) - di3ToMillis(b.effective_at);
   if (byEffective) return byEffective;

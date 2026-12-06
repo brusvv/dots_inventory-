@@ -1717,7 +1717,7 @@ function di3BuildFifoProductStateRows_(productIds, ledgerRows, lotRows) {
     var agg = aggregates[id];
     agg.movement_count++;
     agg.last_sequence = Math.max(agg.last_sequence, sequence);
-    if (!agg.last || di3FifoEventCompare_(event, agg.last) > 0) agg.last = event;
+    if (!agg.last || di3FifoEventCompare(event, agg.last) > 0) agg.last = event;
   });
   (lotRows || []).forEach(function (row) {
     var id = String(row[1] || "");
@@ -1745,7 +1745,7 @@ function di3BuildIncrementalFifoProductStateRow_(productId, tailLedgerRows, lotR
     var event = { movement_id: String(row[0]), effective_at: row[7], recorded_at: row[8] };
     movementCount++;
     lastProcessedSequence = Math.max(lastProcessedSequence, sequence);
-    if (!lastEvent || di3FifoEventCompare_(event, lastEvent) > 0) lastEvent = event;
+    if (!lastEvent || di3FifoEventCompare(event, lastEvent) > 0) lastEvent = event;
   });
   var remaining = 0, unknownRemaining = false;
   (lotRows || []).forEach(function (row) {
@@ -2243,7 +2243,7 @@ function di3GetFifoIntegrityDiagnostics_() {
     } else {
       latestMovementByProduct[productId].max_ledger_sequence = Math.max(
         latestMovementByProduct[productId].max_ledger_sequence, Number.isSafeInteger(sequence) ? sequence : 0);
-      if (di3FifoEventCompare_(event, latestMovementByProduct[productId].event) > 0) {
+      if (di3FifoEventCompare(event, latestMovementByProduct[productId].event) > 0) {
         latestMovementByProduct[productId].event = event;
       }
     }
