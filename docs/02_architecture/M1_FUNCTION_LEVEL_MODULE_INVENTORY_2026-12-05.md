@@ -3071,3 +3071,24 @@ No persistent ledger sequence cursor is written by the allocator; it reads the s
 The facade does not acquire a lock; it is a pure planner over a caller-supplied consistent snapshot. The production caller remains inside the lock-wrapped correction payload builder. No production modules were moved and no runtime/live workbook/Drive/migration/FIFO rebuild/restore/deployment/`dev`/`main` change was performed. N-02 remains deferred.
 
 **Next audit candidate:** `di3BuildSupplyCorrectionRelationPlan_`; inspect metadata normalization, input mutation and injected ID-factory determinism before exposing it.
+
+
+---
+
+## S6cw — Supply Correction relation plan and metadata validation APIs (2026-12-06)
+
+**Source/test HEAD:** `34bcad833aa5b6d7ad52bddb2c8e97115476a142`. All three CI workflow families PASS on this exact HEAD.
+
+- Added public `di3BuildSupplyCorrectionRelationPlan()`; migrated the only production caller in SupplyCorrectionOperation.
+- Added public `di3ValidateSupplyCorrectionRelationMetadata()`. It validates a shallow copy and returns the normalized copy, preserving caller input; the existing private validator retains its in-place normalization for same-module use.
+- SupplyCorrectionExecutionCore now consumes the normalized metadata object returned by the public validator.
+- Added tests for exact relation-plan argument delegation, input immutability during metadata normalization and public-validator use by the planner.
+- AST: **40** cross-module private-call edges, **31** targets, **17** caller files, **31** file pairs; 1,035 unique global names, 932 function declarations; zero parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles or production SCCs.
+- [Apps Script Quality Gates #2118](https://github.com/brusvv/dots_inventory-/actions/runs/47656442100) — PASS; AST artifact [15991160307](https://github.com/brusvv/dots_inventory-/actions/runs/47656442100/artifacts/15991160307).
+- [Package Build #2724](https://github.com/brusvv/dots_inventory-/actions/runs/47656442065) — PASS.
+- [Release Pipeline #2778](https://github.com/brusvv/dots_inventory-/actions/runs/47656442161) — PASS.
+- Candidate bundle: 67 modules, **1,449,431 bytes**, SHA-256 `63bfc80a456870f36669096c8173f1db0229308b7af8c3c99c257c5fecd744ba`.
+
+The relation plan remains a pure calculation over supplied snapshots and an injected ID factory. No production modules were moved; no runtime/live workbook/Drive/migration/FIFO rebuild/restore/deployment/`dev`/`main` change was performed. N-02 remains deferred.
+
+**Next audit candidates:** `di3ReadSupplyCorrectionOperationRows_` and `di3ReadFifoReplayArchiveSnapshots_`. Review row identity, sorting, schema/version and archive integrity contracts before exposing them.
