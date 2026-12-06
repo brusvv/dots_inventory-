@@ -490,3 +490,22 @@ Fresh AST totals: **820** calls / **175** targets / **40** caller modules / **21
 | MoneyMathCore | 52 | — | — |
 
 Next candidate: `di3MoneyToMinorUnits_` (27 calls), keeping numeric coercion, rounding, validation and overflow behavior intact.
+
+
+
+## S4b AST update — MoneyMathCore decimal-to-minor-unit API (2026-12-06)
+
+**Verified source/test HEAD:** `64c36065e8653cca598d81553f1ee53a75750836`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+All 27 cross-module calls to `di3MoneyToMinorUnits_` were replaced across ten production callers. The public `di3MoneyToMinorUnits(value, fieldName, allowNegative)` facade preserves Number coercion, field-specific validation, negative-value policy, half-up rounding, sign-aware negative halves, precision normalization and safe-integer overflow behavior. Same-module calls remain private; direct private-helper behavior tests are retained. Core Foundation tests cover argument/result delegation.
+
+Fresh AST totals: **793** calls / **174** targets / **40** caller modules / **207** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 31 | 8 | 15 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| MoneyMathCore | 25 | 6 | — |
+
+Next: inspect remaining MoneyMathCore cost and rounding helpers one contract at a time.
