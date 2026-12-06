@@ -2202,6 +2202,40 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SchemaRegistry public exact-key reader delegates the physical-row query contract", function () {
+    var original = di3ReadRowsByColumnValuesViaTextFinder_;
+    var expected = [{ row_number: 7, values: ["OP-1", "KEY-1", "MANUAL_STOCK_MOVEMENT", "STOCK", "DOC-1", "PREPARED"] }];
+    var received = null;
+    try {
+      di3ReadRowsByColumnValuesViaTextFinder_ = function (sheet, column, values) {
+        received = [sheet, column, values];
+        return expected;
+      };
+      var keys = ["PREPARED", "RETRYABLE", "QUARANTINED"];
+      equal(di3ReadRowsByColumnValuesExact("Operations", 5, keys), expected);
+      equal(received[0], "Operations");
+      equal(received[1], 5);
+      equal(received[2], keys);
+    } finally {
+      di3ReadRowsByColumnValuesViaTextFinder_ = original;
+    }
+  });
+
+  test("SchemaRegistry exact-key query preserves bounded TextFinder and fallback contract", function () {
+    var source = di3ReadRowsByColumnValuesViaTextFinder_.toString();
+    [
+      "keys.length <= 25",
+      "matchCase(true)",
+      "matchEntireCell(true)",
+      "matchFormulaText(false)",
+      "di3ReadRowsByColumnValues_(sheetName, columnIndex, keys)",
+      "row_number: start + offset",
+      "hasOwnProperty.call(targets, String(row[columnIndex]))"
+    ].forEach(function (contract) {
+      truthy(source.indexOf(contract) >= 0, "missing exact-key query contract: " + contract);
+    });
+  });
+
   test("SchemaRegistry public table read facade delegates to the legacy reader", function () {
     var original = di3ReadTableValues_;
     var expected = [["product-1", "Brand"]];
