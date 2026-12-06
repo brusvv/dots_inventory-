@@ -538,7 +538,7 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
   });
   if (!statusExists) di3AppendTableRows("DocumentStatusHistory", [[
     di3MakeUuid(), "ORDER", payload.order_id, "", DI3_ORDER_STATUS.NEW,
-    new Date(payload.created_at), di3GetOperationInitiatorActor_(operationId), operationId, "Создание заказа"
+    new Date(payload.created_at), di3GetOperationInitiatorActor(operationId), operationId, "Создание заказа"
   ]]);
   var savedOrder = di3GetOrderById_(payload.order_id);
   var savedItems = di3ReadRowsByColumnValue("V3_OrderItems", 1, payload.order_id).map(function (match) { return match.values; });

@@ -663,6 +663,17 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("OperationExecutor public initiator accessor delegates to the legacy actor resolver", function () {
+    var original = di3GetOperationInitiatorActor_;
+    var expected = "initiator@example.test";
+    var received = null;
+    try {
+      di3GetOperationInitiatorActor_ = function (operationId) { received = operationId; return expected; };
+      equal(di3GetOperationInitiatorActor("OP-ACTOR"), expected);
+      equal(received, "OP-ACTOR");
+    } finally { di3GetOperationInitiatorActor_ = original; }
+  });
+
   test("SchemaRegistry public column-value lookup facade delegates with exact lookup arguments", function () {
     var original = di3FindRowByColumnValue_;
     var expected = { row_number: 17, values: ["ROW-17", "KEY-1"] };

@@ -135,6 +135,11 @@ function di3ReadVerifiedOperationPayload_(operationRecord) {
  * be substituted for the initiator. Non-operation/manual events use the
  * currently available active-user identity.
  */
+/** Public cross-module facade for the immutable operation initiator identity. */
+function di3GetOperationInitiatorActor(operationId) {
+  return di3GetOperationInitiatorActor_(operationId);
+}
+
 function di3GetOperationInitiatorActor_(operationId) {
   var id = String(operationId || "").trim();
   if (!id) return di3GetActorEmail();

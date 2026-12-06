@@ -202,12 +202,12 @@ function di3RunSystemSafetyUxUnitTests() {
       di3GetOperationInitiatorActor_ = originalInitiator;
       di3GetBaseCurrency_ = originalCurrency;
     }
-    includes(di3EnsureOrderStatusHistory_.toString(), "di3GetOperationInitiatorActor_");
-    includes(di3EnsureSupplyStatusHistory_.toString(), "di3GetOperationInitiatorActor_");
-    includes(di3BuildSupplyReceiptRows_.toString(), "di3GetOperationInitiatorActor_");
-    includes(di3ApplyManualStockOperation_.toString(), "di3GetOperationInitiatorActor_");
-    includes(di3BuildOrderDispatchRows_.toString(), "di3GetOperationInitiatorActor_");
-    includes(di3BuildOrderReturnRows_.toString(), "di3GetOperationInitiatorActor_");
+    includes(di3EnsureOrderStatusHistory_.toString(), "di3GetOperationInitiatorActor");
+    includes(di3EnsureSupplyStatusHistory_.toString(), "di3GetOperationInitiatorActor");
+    includes(di3BuildSupplyReceiptRows_.toString(), "di3GetOperationInitiatorActor");
+    includes(di3ApplyManualStockOperation_.toString(), "di3GetOperationInitiatorActor");
+    includes(di3BuildOrderDispatchRows_.toString(), "di3GetOperationInitiatorActor");
+    includes(di3BuildOrderReturnRows_.toString(), "di3GetOperationInitiatorActor");
   });
 
   test("remaining manual and administrative audit writers use the centralized actor accessor", function () {

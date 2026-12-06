@@ -179,7 +179,7 @@ function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effective
   if (exists) return false;
   di3AppendTableRows("DocumentStatusHistory", [[
     di3MakeUuid(), "SUPPLY", supplyId, oldStatus || "", newStatus,
-    effectiveAt, operationId ? di3GetOperationInitiatorActor_(operationId) : di3GetActorEmail(), operationId || "", comment || ""
+    effectiveAt, operationId ? di3GetOperationInitiatorActor(operationId) : di3GetActorEmail(), operationId || "", comment || ""
   ]]);
   return true;
 }
@@ -350,7 +350,7 @@ function di3BuildSupplyReceiptRows_(operationId, payload) {
   var ledgerRows = [];
   var detailRows = [];
   var lotRows = [];
-  var actor = di3GetOperationInitiatorActor_(operationId);
+  var actor = di3GetOperationInitiatorActor(operationId);
   payload.lines.forEach(function (line) {
     ledgerRows.push([
       line.movement_id, operationId, line.event_key, line.product_id,

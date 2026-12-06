@@ -61,7 +61,7 @@ function di3BuildOrderDispatchPayload_(order, items, effectiveAt, options) {
 
 function di3BuildOrderDispatchRows_(operationId, payload) {
   var ledger = [], details = [];
-  var actor = di3GetOperationInitiatorActor_(operationId);
+  var actor = di3GetOperationInitiatorActor(operationId);
   payload.lines.forEach(function (line) {
     ledger.push([
       line.movement_id, operationId, line.event_key, line.product_id,
@@ -158,7 +158,7 @@ function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt
   if (exists) return false;
   di3AppendTableRows("DocumentStatusHistory", [[
     di3MakeUuid(), "ORDER", orderId, oldStatus || "", newStatus,
-    effectiveAt, operationId ? di3GetOperationInitiatorActor_(operationId) : di3GetActorEmail(), operationId || "", comment || ""
+    effectiveAt, operationId ? di3GetOperationInitiatorActor(operationId) : di3GetActorEmail(), operationId || "", comment || ""
   ]]);
   return true;
 }
@@ -383,7 +383,7 @@ function di3BuildOrderReturnPayload_(order, items, effectiveAt) {
 
 function di3BuildOrderReturnRows_(operationId, payload) {
   var ledger = [], details = [], lots = [];
-  var actor = di3GetOperationInitiatorActor_(operationId);
+  var actor = di3GetOperationInitiatorActor(operationId);
   payload.lines.forEach(function (line) {
     ledger.push([
       line.movement_id, operationId, line.event_key, line.product_id,
