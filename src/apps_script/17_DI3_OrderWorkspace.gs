@@ -43,7 +43,7 @@ function di3SetupDeliveryMethodsSheet() {
 function di3GetOrderProductOptionIndex_(options) {
   options = options || {};
   if (options.readOnly !== true) di3EnsureProductPublicCodes();
-  var products = di3ListActiveProductsForWarehouse_();
+  var products = di3ListActiveProductsForWarehouse();
   var codes = di3GetProductPublicCodeMap();
   var byOption = {};
   var options = products.map(function (product) {

@@ -718,6 +718,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("StockCore public active-products facade delegates and preserves the ordered list", function () {
+    var original = di3ListActiveProductsForWarehouse_;
+    var expected = [{ product_id: "P-1" }, { product_id: "P-2" }];
+    var calls = 0;
+    try {
+      di3ListActiveProductsForWarehouse_ = function () { calls++; return expected; };
+      equal(di3ListActiveProductsForWarehouse(), expected);
+      equal(calls, 1);
+    } finally { di3ListActiveProductsForWarehouse_ = original; }
+  });
+
   test("StockCore public product-code ensure facade delegates and preserves the result", function () {
     var original = di3EnsureProductPublicCodes_;
     var expected = { added: 3 };

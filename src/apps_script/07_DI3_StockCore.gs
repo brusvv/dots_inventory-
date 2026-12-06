@@ -206,6 +206,11 @@ function di3ListAllProductsForWarehouse_() {
     });
 }
 
+/** Public cross-module facade for the sorted active-product warehouse projection. */
+function di3ListActiveProductsForWarehouse() {
+  return di3ListActiveProductsForWarehouse_();
+}
+
 function di3ListActiveProductsForWarehouse_() {
   return di3ListAllProductsForWarehouse_().filter(function (product) {
     return product.active !== false && String(product.active).toLowerCase() !== "false";

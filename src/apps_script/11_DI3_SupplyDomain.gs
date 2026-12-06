@@ -1242,7 +1242,7 @@ function di3SetupSupplyForm() {
   var selectedSupplyNumber = String(sheet.getRange(DI3_SUPPLY_FORM.number).getValue() || "").trim();
   di3RefreshSupplyDatePanel_(selectedSupplyNumber ? di3FindSupplyByNumber_(selectedSupplyNumber) : null);
   di3InstallSupplyFormTrigger_();
-  return { status: "READY", sheet: DI3_SUPPLY_FORM_SHEET, products: di3ListActiveProductsForWarehouse_().length };
+  return { status: "READY", sheet: DI3_SUPPLY_FORM_SHEET, products: di3ListActiveProductsForWarehouse().length };
 }
 
 /** Normalize form values before hashing; formulas/rendered totals are deliberately excluded. */

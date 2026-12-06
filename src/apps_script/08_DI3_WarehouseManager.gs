@@ -43,7 +43,7 @@ function di3RefreshWarehouseManagerValidations() {
   if (!sheet) throw new Error('Сначала создай лист через di3SetupWarehouseManagement().');
   var direction = String(sheet.getRange(DI3_WAREHOUSE_MANAGER_CELLS.direction).getValue() || "Приход");
   di3SetWarehouseManagerListValidation_(sheet, DI3_WAREHOUSE_MANAGER_CELLS.reason, di3GetWarehouseReasonLabels_(direction));
-  var products = di3ListActiveProductsForWarehouse_();
+  var products = di3ListActiveProductsForWarehouse();
   di3EnsureProductPublicCodes();
   var codeMap = di3GetProductPublicCodeMap();
   var options = products.map(function (product) { return di3GetProductOptionLabelWithMap(product, codeMap); });
@@ -228,7 +228,7 @@ function di3SetupWarehouseManager() {
   return {
     status: "READY",
     sheet: DI3_WAREHOUSE_MANAGER_SHEET,
-    products: di3ListActiveProductsForWarehouse_().length,
+    products: di3ListActiveProductsForWarehouse().length,
     submit_function: "di3SubmitWarehouseManagementForm"
   };
 }
@@ -269,7 +269,7 @@ function di3SubmitWarehouseManagerForm() {
   if (!direction) throw new Error("Выбери тип движения: Приход или Расход.");
   var productLabel = String(values[2] || "");
   if (!productLabel) throw new Error("Выбери товар.");
-  var products = di3ListActiveProductsForWarehouse_();
+  var products = di3ListActiveProductsForWarehouse();
   var codeMap = di3GetProductPublicCodeMap();
   var selected = products.filter(function (product) { return di3GetProductOptionLabelWithMap(product, codeMap) === productLabel; });
   if (selected.length !== 1) throw new Error("Не удалось однозначно определить товар. Обнови список товаров.");
