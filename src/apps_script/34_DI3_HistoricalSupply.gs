@@ -157,7 +157,7 @@ function di3BuildHistoricalSupplyCommitPreflight_() {
     // Validate the immutable receipt envelope under a short lock, then release
     // the lock before displaying the user's confirmation dialog.
     if (supply && receiptOperation && ["PREPARED", "RETRYABLE"].indexOf(operationStatus) !== -1) {
-      var savedPayload = di3ReadVerifiedOperationPayload_(receiptOperation);
+      var savedPayload = di3ReadVerifiedOperationPayload(receiptOperation);
       var resumeDate = new Date(savedPayload.received_at);
       if (isNaN(resumeDate.getTime())) throw new Error("В payload незавершённой приёмки сохранена некорректная дата получения.");
       return {
@@ -307,7 +307,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
         operationStatus !== preflight.operation_status || String(receiptOperation.values[6] || "") !== preflight.payload_hash) {
       throw new Error("Подготовленная операция приёмки изменилась после подтверждения. Повторно проверь журнал Operations; старая команда не будет исполнена.");
     }
-    var savedPayload = di3ReadVerifiedOperationPayload_(receiptOperation);
+    var savedPayload = di3ReadVerifiedOperationPayload(receiptOperation);
     var resumeDate = new Date(savedPayload.received_at);
     if (isNaN(resumeDate.getTime()) || resumeDate.toISOString() !== preflight.received_at) {
       throw new Error("Дата в неизменяемом payload отличается от даты, показанной при подтверждении. Приёмка остановлена.");
