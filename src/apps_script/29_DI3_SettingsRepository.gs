@@ -239,6 +239,11 @@ function di3GetBaseCurrency_() {
   return value;
 }
 
+/** Public cross-module facade for the configured document month-code sequence. */
+function di3GetDocumentMonthCodes() {
+  return di3GetDocumentMonthCodes_();
+}
+
 function di3GetDocumentMonthCodes_() {
   var raw = di3GetSettingValue_("document_month_codes", null);
   if (raw == null || raw === "") return DI3_DEFAULT_DOCUMENT_MONTH_CODES.slice();

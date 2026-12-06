@@ -1334,6 +1334,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("SettingsRepository public document month-code getter delegates and returns the original result", function () {
+    var original = di3GetDocumentMonthCodes_;
+    var expected = ["JAN", "FEB", "MAR"];
+    var calls = 0;
+    try {
+      di3GetDocumentMonthCodes_ = function () { calls++; return expected; };
+      equal(di3GetDocumentMonthCodes(), expected);
+      equal(calls, 1);
+    } finally { di3GetDocumentMonthCodes_ = original; }
+  });
+
   test("SupplyDomain public current form selector facade delegates with the exact sheet", function () {
     var original = di3GetCurrentSupplyFormSelector_;
     var sheet = { name: "Поставка v3" };

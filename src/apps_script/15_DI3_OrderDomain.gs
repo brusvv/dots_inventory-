@@ -307,7 +307,7 @@ function di3GenerateOrderNumber_(createdAt) {
   var year = Utilities.formatDate(createdAt, timezone, "yy");
   var month = Number(Utilities.formatDate(createdAt, timezone, "M"));
   var day = Utilities.formatDate(createdAt, timezone, "dd");
-  var monthCodes = di3GetDocumentMonthCodes_();
+  var monthCodes = di3GetDocumentMonthCodes();
   var monthCode = monthCodes[month - 1];
   if (!monthCode) throw new Error("Не задан код месяца для номера заказа.");
   var prefix = year + monthCode + day;

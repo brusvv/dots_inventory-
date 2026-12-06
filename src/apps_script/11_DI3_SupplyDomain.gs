@@ -561,7 +561,7 @@ function di3SupplyNumberPrefixForDate_(date) {
   var yy = Utilities.formatDate(date, tz, "yy");
   var month = Number(Utilities.formatDate(date, tz, "M"));
   var dd = Utilities.formatDate(date, tz, "dd");
-  var monthCodes = di3GetDocumentMonthCodes_();
+  var monthCodes = di3GetDocumentMonthCodes();
   var code = monthCodes[month - 1];
   return yy + code + dd;
 }
