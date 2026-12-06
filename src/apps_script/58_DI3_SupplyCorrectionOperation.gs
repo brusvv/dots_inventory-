@@ -728,7 +728,7 @@ function di3EnsureSupplyCorrectionRelationStage_(relations, operationId, targetE
     return false;
   });
   if (missingPrepared.length) {
-    di3AppendSupplyCorrectionRelationEvents_(missingPrepared, "PREPARED", operationId);
+    di3AppendSupplyCorrectionRelationEvents(missingPrepared, "PREPARED", operationId);
     matches = ids.length ? di3ReadRowsByColumnValues("SupplyCorrectionEvents", 1, ids) : [];
     latest = Object.create(null);
     matches.forEach(function (match) {
@@ -744,7 +744,7 @@ function di3EnsureSupplyCorrectionRelationStage_(relations, operationId, targetE
       if (String(row[6]) !== "PREPARED") throw new Error("Нельзя зафиксировать relation " + relation.relation_id + " из состояния " + row[6] + ".");
       return true;
     });
-    if (toCommit.length) di3AppendSupplyCorrectionRelationEvents_(toCommit, "COMMITTED", operationId);
+    if (toCommit.length) di3AppendSupplyCorrectionRelationEvents(toCommit, "COMMITTED", operationId);
   }
   return true;
 }

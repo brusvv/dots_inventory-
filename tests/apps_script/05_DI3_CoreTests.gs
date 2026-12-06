@@ -1406,6 +1406,22 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("SupplyCorrectionRelations public event-append facade delegates with all arguments", function () {
+    var original = di3AppendSupplyCorrectionRelationEvents_;
+    var relations = [{ relation_id: "REL-1" }];
+    var details = { "REL-1": { reason: "test" } };
+    var expected = { appended: 1, skipped_existing: 0 };
+    var received = null;
+    try {
+      di3AppendSupplyCorrectionRelationEvents_ = function (a, b, c, d) { received = [a, b, c, d]; return expected; };
+      equal(di3AppendSupplyCorrectionRelationEvents(relations, "PREPARED", "OP-1", details), expected);
+      equal(received[0], relations);
+      equal(received[1], "PREPARED");
+      equal(received[2], "OP-1");
+      equal(received[3], details);
+    } finally { di3AppendSupplyCorrectionRelationEvents_ = original; }
+  });
+
   test("SupplyCorrectionFifoIntegration public return-lot revaluation facade delegates with all inputs", function () {
     var original = di3BuildSupplyCorrectionReturnLotRevaluations_;
     var returns = [{ movement_id: "RETURN-1" }], returnLots = [["LOT-RETURN"]];

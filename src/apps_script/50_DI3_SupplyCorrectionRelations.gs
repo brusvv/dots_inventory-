@@ -261,6 +261,11 @@ function di3BuildSupplyCorrectionEffectiveMovementMap_(relationRows, operationRo
  * ScriptLock; di3WithLock_ safely reuses the execution-local outer lock.
  * Repeating the same operation/relation/event is idempotent.
  */
+/** Public cross-module facade for idempotent append-only correction relation events. */
+function di3AppendSupplyCorrectionRelationEvents(relations, eventType, operationId, detailsByRelationId) {
+  return di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operationId, detailsByRelationId);
+}
+
 function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operationId, detailsByRelationId) {
   var targetEventType = String(eventType || "").toUpperCase();
   var operationKey = String(operationId || "");
