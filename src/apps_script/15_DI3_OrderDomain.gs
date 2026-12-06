@@ -211,7 +211,7 @@ function di3UpgradeOrderSettlementSchema_() {
         if (status === DI3_ORDER_STATUS.COMPLETED && String(row[13]) === "COMPLETE" && row[12] !== "" && row[12] != null) {
           var historicalRevenueMinor = di3MoneyToMinorUnits_(settlement[0], "Историческая выручка", false);
           var historicalCostMinor = di3MoneyToMinorUnits_(Number(row[12]), "Историческая себестоимость", false);
-          sheet.getRange(index + 2, 15).setValue(di3MoneyFromMinorUnits_(historicalRevenueMinor - historicalCostMinor));
+          sheet.getRange(index + 2, 15).setValue(di3MoneyFromMinorUnits(historicalRevenueMinor - historicalCostMinor));
         }
       }
       var payerValue = String(row[targetWidth - 1] || "").toUpperCase();
