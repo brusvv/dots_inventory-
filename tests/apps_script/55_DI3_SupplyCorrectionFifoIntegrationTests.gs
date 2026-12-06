@@ -302,7 +302,7 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     var source = di3RecoverPendingFifoReplaysForRun_.toString();
     equal(source.indexOf("di3ReadSupplyCorrectionEffectiveMovementMap(context.operation_id)") >= 0, true);
     equal(source.indexOf("di3BuildFifoFullReplayRecoveryInput_(") >= 0, true);
-    equal(source.indexOf("di3BuildSupplyCorrectionTargetLotRemainingMap_(") >= 0, true);
+    equal(source.indexOf("di3BuildSupplyCorrectionTargetLotRemainingMap(") >= 0, true);
     var remaining = di3BuildSupplyCorrectionTargetLotRemainingMap_(
       [{ lot_id: "LOT-REPL", remaining_quantity: 7 }],
       [lot("LOT-SRC", "P1", "SRC", 10), lot("LOT-REPL", "P1", "REPL", 12, 8)],
