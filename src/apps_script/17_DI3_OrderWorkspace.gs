@@ -47,7 +47,7 @@ function di3GetOrderProductOptionIndex_(options) {
   var codes = di3GetProductPublicCodeMap();
   var byOption = {};
   var options = products.map(function (product) {
-    var option = di3GetProductOptionLabelWithMap_(product, codes);
+    var option = di3GetProductOptionLabelWithMap(product, codes);
     byOption[option] = product;
     return option;
   }).sort();
