@@ -548,3 +548,24 @@ Fresh AST totals: **733** calls / **167** targets / **39** caller modules / **18
 | SchemaRegistry | 31 | 8 | 15 |
 
 Next: paired SupplyDomain status-label and normalization APIs (17 + 32 calls).
+
+
+
+## S5b AST update — SupplyDomain status APIs (2026-12-06)
+
+**Verified source/test HEAD:** `a20ae4a3e650da964ff818144f733254bd084d5e`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+All 49 cross-module calls to `di3GetSupplyStatusLabel_` (17) and `di3NormalizeSupplyStatus_` (32) were replaced across six production callers. Public facades preserve the distinction between display labels and stable stored status values; same-module normalization-to-label composition remains private. Core Foundation tests cover both wrappers; direct private behavior tests and monkey-patches remain intact.
+
+Fresh AST totals: **684** calls / **165** targets / **39** caller modules / **188** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SupplyDomain | 91 | 21 | 7 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| SchemaRegistry | 31 | 8 | 15 |
+
+Next SupplyDomain candidate: `di3ToCents_` (22 calls across two callers).
