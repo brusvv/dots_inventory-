@@ -1,0 +1,20 @@
+# Infrastructure
+
+Infrastructure реализует технические адаптеры и доступ к внешнему состоянию приложения: Google Sheets repositories, schema, locks, settings и backup. Здесь не размещаются пользовательские формы и бизнес-политика.
+
+## Структура
+
+- [repositories/README.md](repositories/README.md) — адаптеры чтения/записи доменных таблиц.
+- Другие подкаталоги создаются только вместе с реальными модулями и отдельным README.
+
+## Правила
+
+- Repository отвечает за отображение строк/записей и ограниченные операции хранения; workflow и пользовательские решения принадлежат Application/Presentation.
+- Схемы и заголовки берутся из централизованных schema contracts.
+- Не обходить append-only/FIFO/operation contracts прямой записью в таблицы.
+- Не выполнять миграции и бизнес-операции на верхнем уровне файла.
+- Production load order задаётся explicit source manifest.
+
+## Проверки
+
+Запускай профильные Node runners и Quality Gates для затронутого домена. Node/CI не заменяют runtime acceptance на disposable Apps Script project.
