@@ -932,6 +932,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("OrderDomain public business-date formatter delegates the exact input", function () {
+    var original = di3FormatBusinessDate_;
+    var input = new Date("2026-12-06T00:00:00Z");
+    var expected = "2026-12-06";
+    var received = null;
+    try {
+      di3FormatBusinessDate_ = function (value) { received = value; return expected; };
+      equal(di3FormatBusinessDate(input), expected);
+      equal(received, input);
+    } finally { di3FormatBusinessDate_ = original; }
+  });
+
   test("FifoReplayCore public event comparator delegates exact event objects", function () {
     var original = di3FifoEventCompare_;
     var a = { movement_id: "M-1", effective_at: 1 };

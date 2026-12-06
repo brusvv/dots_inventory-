@@ -567,7 +567,7 @@ function di3CreateHistoricalSale(command) {
     // A retry that finds the immutable completion timestamp already written repairs
     // derived snapshots/register. The first completion path already refreshes them.
     return { status: "HISTORICAL_SALE_COMPLETED", order_id: order.order_id,
-      order_number: order.order_number, business_date: di3FormatBusinessDate_(order.business_date),
+      order_number: order.order_number, business_date: di3FormatBusinessDate(order.business_date),
       created_at: order.created_at, dispatched_at: order.dispatched_at, completed_at: order.completed_at };
   });
 }

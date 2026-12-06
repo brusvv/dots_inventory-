@@ -344,6 +344,11 @@ function di3BuildOrderRequestHash_(command) {
   return di3BuildManualOperationPayloadHash(canonical);
 }
 
+/** Public cross-module facade for configured-timezone business-date formatting. */
+function di3FormatBusinessDate(value) {
+  return di3FormatBusinessDate_(value);
+}
+
 function di3FormatBusinessDate_(value) {
   var timezone = di3GetConfiguredTimeZone();
   var date;

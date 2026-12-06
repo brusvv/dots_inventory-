@@ -40,7 +40,7 @@ function di3ApplyOrderBusinessDateMigration_() {
     if (!row[0]) throw new Error("F-02 migration остановлена: у заказа в строке " + (index + 2) + " отсутствует created_at.");
     di3ToDate(row[0], "created_at заказа в строке " + (index + 2));
     if (businessDates[index][0] !== "" && businessDates[index][0] != null) {
-      di3FormatBusinessDate_(businessDates[index][0]);
+      di3FormatBusinessDate(businessDates[index][0]);
       if (businessDates[index][0] instanceof Date &&
           Utilities.formatDate(businessDates[index][0], di3GetConfiguredTimeZone(), "HH:mm:ss") !== "00:00:00") {
         throw new Error("F-02 migration остановлена: business_date в строке " + (index + 2) + " содержит время, а поле должно быть date-only.");

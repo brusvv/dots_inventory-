@@ -688,7 +688,7 @@ function di3ReadHistoricalSaleFormCommand_(options) {
   if (!lines.length) throw new Error("Добавь хотя бы одну товарную позицию.");
   return {
     historical_mode: true,
-    business_date: di3FormatBusinessDate_(sheet.getRange("B4").getValue()),
+    business_date: di3FormatBusinessDate(sheet.getRange("B4").getValue()),
     historical_dispatched_at: di3BuildHistoricalDateTime_(sheet.getRange("B5").getValue(), sheet.getRange("C5").getDisplayValue(), "Отправка"),
     historical_completed_at: di3BuildHistoricalDateTime_(sheet.getRange("B6").getValue(), sheet.getRange("C6").getDisplayValue(), "Завершение"),
     commission_paid_by_buyer: sheet.getRange("B7").getValue() === true,
