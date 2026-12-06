@@ -5,8 +5,8 @@
 - S6bz–S6cl: 13 bounded API-boundary migrations за текущую серию продолжения.
 - AST: **56** межмодульных приватных вызовов, **47** целей, **22** файла-вызывателя, **40** пар; сокращение от исходных 1,754 — **1,698 (96.81%)**.
 - 67 production-модулей; 1,021 уникальное глобальное имя, 918 функций; 0 duplicate globals, parse errors, unresolved callbacks, operation handlers, HTML RPCs, initializer cycles и production SCC.
-- Package bundle: 67 модулей; 1,445,937 байт; SHA-256 `29e226b7dc762397ab8284d6e83b4f884b4fdbf0f44226fa0c28dc465c436cf2`.
-- Quality Gates #2091, Package Build #2676, Release Pipeline #2730 — PASS на точном source/test HEAD.
+- Package bundle: 67 модулей; 1,446,341 байт; SHA-256 `84f9042059e92f2bcde06a942584451137d52066eb0cf95a14f0f6f886d1ec4c`.
+- Quality Gates #2087, Package Build #2669, Release Pipeline #2723 — PASS на точном source/test HEAD.
 - Следующие кандидаты остаются high-risk: schema/money migrations, FIFO readiness/replay, pack-variant creation, trigger installation, supply receipt и operation lifecycle; перед фасадом нужен side-effect/lock/idempotency audit.
 - Physical folder decomposition не начата массово; 67 модулей и manifest order не изменялись.
 - Apps Script runtime acceptance остаётся открытой. Live workbook, Drive, production Apps Script, migrations, FIFO rebuild и deployment не затрагивались. `dev` и `main` не менялись.

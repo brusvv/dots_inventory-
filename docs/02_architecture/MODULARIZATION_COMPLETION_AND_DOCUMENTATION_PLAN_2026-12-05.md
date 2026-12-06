@@ -2891,9 +2891,9 @@ Three low-risk API boundary migrations were completed. The complete migration li
 
 This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 
-- [Apps Script Quality Gates #2091](https://github.com/brusvv/dots_inventory-/actions/runs/47647980004) — PASS.
-- [Package Build #2676](https://github.com/brusvv/dots_inventory-/actions/runs/47647980020) — PASS.
-- [Release Pipeline #2730](https://github.com/brusvv/dots_inventory-/actions/runs/47647980024) — PASS.
+- [Apps Script Quality Gates #2087](https://github.com/brusvv/dots_inventory-/actions/runs/47647980004) — PASS.
+- [Package Build #2669](https://github.com/brusvv/dots_inventory-/actions/runs/47647980020) — PASS.
+- [Release Pipeline #2723](https://github.com/brusvv/dots_inventory-/actions/runs/47647980024) — PASS.
 - AST artifact: [15986198979](https://github.com/brusvv/dots_inventory-/actions/runs/47647980004/artifacts/15986198979); production candidate: [15986712312](https://github.com/brusvv/dots_inventory-/actions/runs/47647980004/artifacts/15986712312).
 
 
