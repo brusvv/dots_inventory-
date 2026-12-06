@@ -400,3 +400,11 @@ SchemaRegistry now exposes public get, rotate and legacy-adopt facades for form 
 The AppConfig timezone boundary is closed: all configured and script timezone cross-module reads use public accessors, preserving strict IANA validation and best-effort Session semantics respectively. MoneyMathCore now exposes `di3MoneyFromMinorUnits(minorUnits)`; 41 cross-module calls across eight callers use the facade, while the implementation's safe-integer validation and decimal scaling remain unchanged.
 
 Latest AST (HEAD `742defb12dd9b1cedbfd4836a94dbc62acf95501`): 820 cross-module private calls / 175 targets / 40 caller modules / 210 file pairs. RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry has 31; MoneyMathCore has 52 remaining calls. All three CI workflow families pass.
+
+
+
+## MoneyMathCore decimal-to-minor-unit API checkpoint — 2026-12-06
+
+MoneyMathCore now exposes `di3MoneyToMinorUnits(value, fieldName, allowNegative)` for cross-module conversion. Twenty-seven calls across ten production callers were migrated. The private implementation retains field-specific validation, negative policy, half-up rounding, negative-half behavior, precision normalization and safe-integer overflow checks. Same-module calls and direct private-helper behavior tests remain intact.
+
+Latest AST (HEAD `64c36065e8653cca598d81553f1ee53a75750836`): 793 cross-module private calls / 174 targets / 40 caller modules / 207 pairs. MoneyMathCore has 25 remaining cross-module calls to six helpers; SchemaRegistry has 31; RuntimeServices and AppConfig remain at zero. All three CI workflow families pass.
