@@ -1084,3 +1084,34 @@ Fresh AST totals: **464** cross-module private call edges, **149** helper target
 | RuntimeServices | 0 | 0 | 0 |
 
 **Next bounded candidate:** `di3ApplyLightBandingWithDarkText_` (9 calls across six callers, owned by MenuAndFilterUtils). Review range dimensions, formatting side effects and empty-range handling before exposing it. Keep UI formatting APIs separate from domain/data services.
+
+
+
+## S5p — MenuAndFilterUtils public row-banding style API (2026-12-06)
+
+**Verified source/test HEAD:** `0420a9081db4cfa0079366266bfb580774b010ba`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3ApplyLightBandingWithDarkText(range)` as the public MenuAndFilterUtils facade.
+- [x] Replace all 9 cross-module calls across six production callers.
+- [x] Preserve the legacy formatting behavior exactly: apply the LIGHT_GREY row-banding theme, set font color to `#202124`, return `{ status: "READY", font_color: "#202124" }`, and throw the existing error for a missing range.
+- [x] Keep the private formatter as the implementation/test seam; add Core Foundation delegation coverage.
+- [x] Verify AST has zero cross-module private calls to `di3ApplyLightBandingWithDarkText_` and all three CI workflow families PASS.
+
+Fresh AST totals: **455** cross-module private call edges, **148** helper targets, **38** caller modules and **157** file pairs. Cumulative reduction from the original 1,754 baseline: **1,299** calls. Duplicate globals, parse errors, unresolved callback references and production SCCs remain zero; all 67 production modules remain present.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SupplyDomain | 69 | 20 | 7 |
+| OperationExecutor | 45 | 11 | 12 |
+| OrderDomain | 35 | 11 | 5 |
+| IncrementalFifo | 32 | 13 | 9 |
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyCorrectionFifoIntegration | 30 | 7 | 4 |
+| SupplyReceiving | 24 | 6 | 6 |
+| OperationState | 21 | 3 | 12 |
+| StockCore | 21 | 8 | 9 |
+| MenuAndFilterUtils | 15 | 5 | 5 |
+| SettingsRepository | 13 | 7 | 9 |
+| RuntimeServices | 0 | 0 | 0 |
+
+**Next bounded candidate:** `di3BuildManualOperationPayloadHash_` (9 calls across nine callers, owned by OperationState). Review canonicalization, allowed payload shapes and hash stability before exposing this integrity-critical helper.
