@@ -447,3 +447,15 @@ The public `di3MoneyToMinorUnits(value, fieldName, allowNegative)` facade now se
 Fresh AST: **793** private cross-module calls / **174** targets / **40** caller modules / **207** file pairs. Cumulative reduction from baseline: **961** calls (1,754 → 793). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 Owner totals: SchemaRegistry 31 calls / 8 helpers / 15 callers; RuntimeServices 0; AppConfig 0; MoneyMathCore 25 calls / 6 helpers. Next: review the remaining MoneyMathCore cost and rounding helpers individually before exposing additional API.
+
+
+
+## S4c — MoneyMathCore boundary closure (2026-12-06)
+
+**Verified source/test HEAD:** `722fc7e80bcc19820ce531600a78016fdab6154b`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The remaining MoneyMathCore helpers now have public facades for allocation cost, cumulative FIFO lot-cost allocation, decimal rounding, remaining lot cost and proportional rounding. All 25 cross-module calls were migrated. Private implementations and same-module composition remain intact; Core Foundation tests cover delegation and existing direct private-helper behavior tests remain available.
+
+Fresh AST: **768** private cross-module calls / **168** targets / **39** caller modules / **196** file pairs. Cumulative reduction from baseline: **986** calls (1,754 → 768). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+MoneyMathCore, RuntimeServices and AppConfig now each have zero cross-module private calls. SchemaRegistry has 31 calls / 8 helpers / 15 callers. Next bounded candidate: SupplyRepository's `di3GetSupplyById_` (35 calls across seven callers).
