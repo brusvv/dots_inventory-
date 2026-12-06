@@ -21,9 +21,11 @@
 | Production modules in `infrastructure/repositories/supplies/` | **1** | `src/apps_script/infrastructure/repositories/supplies/` |
 | Production modules in `infrastructure/repositories/products/` | **1** | `src/apps_script/infrastructure/repositories/products/` |
 | Production modules in `application/catalog/maintenance/` | **1** | `src/apps_script/application/catalog/maintenance/` |
+| Production modules in `infrastructure/repositories/products/` | **1** | `src/apps_script/infrastructure/repositories/products/` |
+| Production modules in `application/catalog/maintenance/` | **1** | `src/apps_script/application/catalog/maintenance/` |
 | Production modules directly in source-root | **51** | `src/apps_script/` |
 
-The 67 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=67` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
+The 68 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=68` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
 The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) are still a proposed target. Two production subfolders currently exist: `github_updater/` and `core/dates/`; all other layered/domain folders remain proposed.
 
@@ -42,7 +44,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 09 | `src/apps_script/00_DI3_TimeZoneDiagnostics.gs` | Timezone diagnostics |
 | 10 | `src/apps_script/00_DI3_OperationState.gs` | Pending operation state and status helpers |
 | 11 | `src/apps_script/01_DI3_ProductIdentity.gs` | Product identity normalization |
-| 12 | `src/apps_script/02_DI3_ProductsRepository.gs` | Product persistence/index |
+| 12 | `src/apps_script/infrastructure/repositories/products/02_DI3_ProductsRepository.gs` | Product persistence/index |
 | 13 | `src/apps_script/infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs` | Supply lookup repository facade |
 | 14 | `src/apps_script/03_DI3_PackVariants.gs` | Pack variant identity, validation and persistence |
 | 15 | `src/apps_script/04_DI3_Setup.gs` | Application/workbook setup orchestration |
