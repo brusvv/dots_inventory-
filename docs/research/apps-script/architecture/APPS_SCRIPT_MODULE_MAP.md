@@ -456,3 +456,11 @@ Latest AST (HEAD `6af4a5a6bef21e34f786f8f17ce85f39bbccb3ed`): 605 cross-module p
 StockCore now exposes `di3GetProductPublicCodeMap()` for cross-module product-code lookups. Sixteen calls across eight callers were migrated. The facade preserves the empty-map result when the optional sheet is absent and the registered-table mapping when present. Core Foundation tests and the Supply Catalog probe use the public API; private test seams remain intact.
 
 Latest AST (HEAD `1200d1010af5dbcf318e75eeeb04da78b8d6da59`): 589 cross-module private calls / 161 targets / 38 callers / 179 pairs. StockCore has 76 calls; SchemaRegistry 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. All three CI workflow families pass.
+
+
+
+## PeriodGuard API migration checkpoint — 2026-12-06
+
+PeriodGuard now exposes `di3AssertPeriodOpen(effectiveAt, operationLabel)` for cross-module operation checks. Fifteen calls across five callers were migrated. The guard preserves strict date conversion, closed-period rejection and period metadata; Core Foundation tests cover delegation and the Supply Correction execution test retains its private-helper seam.
+
+Latest AST (HEAD `c45fd4056978889a97f6fdd5e5837da54e21652c`): 574 cross-module private calls / 160 targets / 38 callers / 174 pairs. PeriodGuard, SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. StockCore has 76; SupplyDomain 69; SchemaRegistry 31; ProductIdentity 12; FifoReplayCore 8. All three CI workflow families pass.
