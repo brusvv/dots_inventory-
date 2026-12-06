@@ -176,6 +176,20 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("MoneyMathCore public FIFO lot total-cost facade delegates argument and result", function () {
+    var original = di3MoneyGetLotTotalCostMinor_;
+    var lot = ["LOT-1"];
+    var calls = 0;
+    try {
+      di3MoneyGetLotTotalCostMinor_ = function (row) { calls++; equal(row, lot); return 25000; };
+      equal(di3MoneyGetLotTotalCostMinor(lot), 25000);
+      equal(calls, 1);
+    } finally {
+      di3MoneyGetLotTotalCostMinor_ = original;
+    }
+  });
+
   test("MoneyMathCore public decimal-to-minor-unit facade delegates all arguments and result", function () {
     var original = di3MoneyToMinorUnits_;
     var calls = 0;
