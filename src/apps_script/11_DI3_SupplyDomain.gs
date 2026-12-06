@@ -736,11 +736,11 @@ function di3SaveSupplyDraft(options) {
       throw new Error("Команда «Обновить черновик» доступна только для уже загруженной поставки. Выбери её в B2 и дождись загрузки формы.");
     }
     var form = sheet.getRange("B3:B8").getValues().map(function (row) { return row[0]; });
-    var supplier = di3NormalizeText_(form[1]);
+    var supplier = di3NormalizeText(form[1]);
     var sellerDiscount = form[2] === "" ? 0 : form[2];
     var partnerDiscount = form[3] === "" ? 0 : form[3];
     var shipping = form[4] === "" ? 0 : form[4];
-    var notes = di3NormalizeText_(form[5]);
+    var notes = di3NormalizeText(form[5]);
     var planningDateValues = sheet.getRange("G2:G3").getValues();
     var orderCreatedInStoreDate = di3ParseSupplyCalendarDate_(planningDateValues[0][0], "Дата создания заказа в магазине");
     var expectedReceivedDate = di3ParseSupplyCalendarDate_(planningDateValues[1][0], "Ожидаемая дата прибытия");
