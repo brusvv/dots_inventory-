@@ -3,6 +3,16 @@
 // User-facing labels are normalized separately and may evolve without a data migration.
 var DI3_SUPPLY_STATUS = Object.freeze({ CREATED: "Создан", SENT: "Отправлен", AWAITING: "Ожидает получения", RECEIVED: "Доставлен", CANCELLED: "Отменен" });
 
+/** Public cross-module facade for the user-facing supply status label. */
+function di3GetSupplyStatusLabel(status) {
+  return di3GetSupplyStatusLabel_(status);
+}
+
+/** Public cross-module facade for normalizing stored and display supply statuses. */
+function di3NormalizeSupplyStatus(status) {
+  return di3NormalizeSupplyStatus_(status);
+}
+
 function di3GetSupplyStatusLabel_(status) {
   var labels = {
     "Создан": "Оформлена",
