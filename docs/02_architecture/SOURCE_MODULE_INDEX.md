@@ -29,13 +29,14 @@
 | Production modules in `application/events/` | **1** | `src/apps_script/application/events/` |
 | Production modules in `application/diagnostics/` | **2** | `src/apps_script/application/diagnostics/` |
 | Production modules in `presentation/diagnostics/` | **2** | `src/apps_script/presentation/diagnostics/` |
-| Production modules directly in source-root | **40** | `src/apps_script/` |
+| Production modules directly in source-root | **39** | `src/apps_script/` |
 | Production modules in `application/orders/projections/` | **1** | `src/apps_script/application/orders/projections/` |
 | Production modules in `application/fifo/projections/` | **1** | `src/apps_script/application/fifo/projections/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 | Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
 | Production modules in `infrastructure/triggers/` | **1** | `src/apps_script/infrastructure/triggers/` |
 | Production modules in `presentation/fifo/` | **1** | `src/apps_script/presentation/fifo/` |
+| Production modules in `presentation/supplies/` | **1** | `src/apps_script/presentation/supplies/` |
 | Production modules in `infrastructure/triggers/` | **1** | `src/apps_script/infrastructure/triggers/` |
 | Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
@@ -87,7 +88,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 29 | `src/apps_script/10_DI3_ProductCatalogEntrypoints.gs` | Thin product catalog entrypoint |
 | 30 | `src/apps_script/11_DI3_SupplyDomain.gs` | Supply rules, draft workflow, form state and preview |
 | 31 | `src/apps_script/12_DI3_SupplyReceiving.gs` | Supply lifecycle, receiving, cancellation and recovery |
-| 32 | `src/apps_script/13_DI3_SupplyFormEvents.gs` | Supply form event adapter |
+| 32 | `src/apps_script/presentation/supplies/DI3_SupplyFormEvents.gs` | Supply form event adapter |
 | 33 | `src/apps_script/14_DI3_SupplyFormLifecycle.gs` | Full supply-edit UI mode lifecycle |
 | 34 | `src/apps_script/15_DI3_OrderDomain.gs` | Order calculations, repository and creation |
 | 35 | `src/apps_script/application/orders/projections/DI3_OrderWorkspaceHooks.gs` | Application order workspace projection hook registry and dispatcher |
@@ -2318,3 +2319,8 @@ The former root module `25_DI3_TriggerLifecycle.gs` now lives at `infrastructure
 ## M3 — FIFO history workspace move (2026-12-06)
 
 The former root module `20_DI3_FifoHistoryWorkspace.gs` now lives byte-for-byte at `presentation/fifo/DI3_FifoHistoryWorkspace.gs`. Its menu entrypoints, sheet name, selectors, displayed columns, history query and chart behavior are preserved. No explicit test runner referenced the old path; production manifest and presentation indexes were updated. Production count remains 77; source-root count decreases from 41 to 40. The module retains its existing manifest position. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
+
+
+## M3 physical-tree update — supply form event adapter (2026-12-06)
+
+`13_DI3_SupplyFormEvents.gs` now lives at `src/apps_script/presentation/supplies/DI3_SupplyFormEvents.gs`. The edit-event entrypoint and selector/unsaved-state/full-edit guards are preserved byte-for-byte. The ordered manifest slot is retained, and both explicit supply/system-safety runners now load the relocated path. CI/AST verification is pending on this source/test HEAD; this is not Apps Script runtime acceptance.

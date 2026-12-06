@@ -1,3 +1,18 @@
+# Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD 1a0233d
+
+> Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Подробный roadmap и исторические записи сохранены далее.
+
+- Ветка: `feature/apps-script-modular-architecture`; source/test HEAD: `1a0233dc35fd70e5cbca5e2770c0709be1bffd3f`.
+- Production manifest: **77 модулей**; source-root modules: **39**.
+- `13_DI3_SupplyFormEvents.gs` перемещён byte-for-byte в `presentation/supplies/DI3_SupplyFormEvents.gs`; публичная точка входа `di3SupplyFormOnEdit(e)`, порядок manifest и поведение формы сохранены. Обновлены два явных runner path и README структуры.
+- Перемещение не меняет логику dirty-form protection, full-edit selector lockout, preview refresh или загрузки выбранной поставки. Существующая межмодульная private preview dependency не менялась и остаётся отдельной задачей архитектурной границы.
+- CI/AST проверки на этом exact source/test HEAD ожидаются; runtime acceptance в Apps Script не выполнялась.
+- Никаких live Sheets/Drive, deployment, migration, FIFO rebuild/restore, N-02 fault injection, `dev` или `main` изменений не было.
+
+**Следующий шаг:** проверить CI и AST после перемещения; далее разделять оставшиеся private cross-module dependencies через публичные facades только после аудита семантики.
+
+---
+
 # Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD b8d4617
 
 > Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Подробный roadmap и исторические записи сохранены далее.
