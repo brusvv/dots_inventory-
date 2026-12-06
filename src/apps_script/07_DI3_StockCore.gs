@@ -646,7 +646,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
   var ordered = di3ApplySupplyCorrectionFifoOrderAliases(ledgerRows, lotRows, correctionMap, allProductLots);
   ledgerRows = ordered.ledger_rows;
   lotRows = ordered.lot_rows;
-  var events = di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows);
+  var events = di3BuildFifoEventsForProduct(productId, ledgerRows, detailRows, lotRows);
   var today = new Date();
   today.setHours(23, 59, 59, 999);
   var start = new Date(today.getTime());

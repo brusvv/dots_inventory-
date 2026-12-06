@@ -129,6 +129,11 @@ function di3ReadFifoLedgerTail_(cursor, sequenceIndex) {
 }
 
 
+/** Public cross-module facade for building validated, deterministically ordered product FIFO events. */
+function di3BuildFifoEventsForProduct(productId, ledgerRows, detailRows, lotRows) {
+  return di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows);
+}
+
 function di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows) {
   var detailByMovement = {};
   (detailRows || []).forEach(function (row) {
@@ -163,7 +168,7 @@ function di3GetFifoEventsForProduct_(productId, ledgerRows, detailRows, lotRows)
     }
     events.push(event);
   });
-  events.sort(di3FifoEventCompare_);
+  events.sort(di3FifoEventCompare);
   return events;
 }
 

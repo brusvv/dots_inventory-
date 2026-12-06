@@ -25,6 +25,71 @@ function di3RunStockCoreUnitTests() {
       unitCost == null ? "" : unitCost, costStatus, "RUB", "", ""];
   }
 
+  test("product FIFO event builder filters product rows and preserves correction tie-break ordering", function () {
+    var earlyOut = rowLedger("OUT-EARLY", "p1", -1, "2026-01-01T10:00:00Z", "2026-01-01T10:01:00Z");
+    var replacementA = rowLedger("Z-REPLACEMENT", "p1", 3, "2026-01-02T10:00:00Z", "2026-01-02T11:00:00Z");
+    var replacementB = rowLedger("Y-REPLACEMENT", "p1", 2, "2026-01-02T10:00:00Z", "2026-01-02T11:00:00Z");
+    var laterIn = rowLedger("IN-LATER", "p1", 4, "2026-01-03T10:00:00Z");
+    var otherProduct = rowLedger("OTHER-PRODUCT", "p2", 7, "2026-01-01T09:00:00Z");
+    replacementA._di3FifoOrderMovementId = "A-ORIGINAL";
+    replacementB._di3FifoOrderMovementId = "B-ORIGINAL";
+    var lotA = rowLot("LOT-A", "p1", "Z-REPLACEMENT", 3, 10, "KNOWN", "2026-01-02T10:00:00Z");
+    var lotB = rowLot("LOT-B", "p1", "Y-REPLACEMENT", 2, 11, "KNOWN", "2026-01-02T10:00:00Z");
+    var lotLater = rowLot("LOT-LATER", "p1", "IN-LATER", 4, 12, "KNOWN", "2026-01-03T10:00:00Z");
+    var events = di3GetFifoEventsForProduct_("p1",
+      [laterIn, replacementB, otherProduct, earlyOut, replacementA],
+      [rowDetail("OUT-EARLY", "OUT"), rowDetail("Z-REPLACEMENT", "IN"),
+        rowDetail("Y-REPLACEMENT", "IN"), rowDetail("IN-LATER", "IN")],
+      [lotA, lotB, lotLater]);
+    equal(events.length, 4);
+    equal(events[0].movement_id, "OUT-EARLY");
+    equal(events[1].movement_id, "Z-REPLACEMENT");
+    equal(events[1].fifo_order_movement_id, "A-ORIGINAL");
+    equal(events[1].lot, lotA);
+    equal(events[2].movement_id, "Y-REPLACEMENT");
+    equal(events[2].fifo_order_movement_id, "B-ORIGINAL");
+    equal(events[2].lot, lotB);
+    equal(events[3].movement_id, "IN-LATER");
+    equal(events[3].quantity, 4);
+    equal(events[3].row_number, 2);
+  });
+
+  test("product FIFO event builder rejects missing movement details", function () {
+    var failed = false;
+    try {
+      di3GetFifoEventsForProduct_("p1", [rowLedger("NO-DETAIL", "p1", -1, "2026-01-01")], [], []);
+    } catch (error) { failed = /отсутствует StockMovementDetails/.test(String(error)); }
+    equal(failed, true);
+  });
+
+  test("product FIFO event builder rejects zero, invalid and direction-mismatched quantities", function () {
+    var cases = [
+      { row: rowLedger("ZERO", "p1", 0, "2026-01-01"), detail: rowDetail("ZERO", "IN") },
+      { row: rowLedger("BAD", "p1", "not-a-number", "2026-01-01"), detail: rowDetail("BAD", "IN") },
+      { row: rowLedger("SIGN", "p1", -2, "2026-01-01"), detail: rowDetail("SIGN", "IN") },
+      { row: rowLedger("TYPE", "p1", 2, "2026-01-01"), detail: rowDetail("TYPE", "ADJUSTMENT") }
+    ];
+    cases.forEach(function (item) {
+      var failed = false;
+      try { di3GetFifoEventsForProduct_("p1", [item.row], [item.detail], []); }
+      catch (error) { failed = /Некорректное количество|Неверный тип или знак/.test(String(error)); }
+      equal(failed, true, "Invalid movement " + item.row[0] + " must fail closed");
+    });
+  });
+
+  test("product FIFO event builder requires a matching inbound lot and exact quantity", function () {
+    var inbound = rowLedger("INBOUND", "p1", 5, "2026-01-01");
+    var detail = rowDetail("INBOUND", "IN");
+    var missingLotFailed = false;
+    try { di3GetFifoEventsForProduct_("p1", [inbound], [detail], []); }
+    catch (error) { missingLotFailed = /отсутствует FIFO-партия/.test(String(error)); }
+    equal(missingLotFailed, true);
+    var mismatchedLot = rowLot("LOT-WRONG", "p1", "INBOUND", 4, 10, "KNOWN", "2026-01-01");
+    var quantityFailed = false;
+    try { di3GetFifoEventsForProduct_("p1", [inbound], [detail], [mismatchedLot]); }
+    catch (error) { quantityFailed = /Количество партии не совпадает/.test(String(error)); }
+    equal(quantityFailed, true);
+  });
 
   test("money minor-unit conversion uses sign-aware decimal half-up rounding", function () {
     equal(di3MoneyToMinorUnits_(10.075, "test", false), 1008);

@@ -1266,6 +1266,24 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FifoEventCompare_ = original; }
   });
 
+  test("IncrementalFifo public product event facade delegates exact arguments", function () {
+    var original = di3GetFifoEventsForProduct_;
+    var args = null;
+    var expected = [{ movement_id: "M-1", movement_type: "IN", quantity: 1 }];
+    var ledger = [{ movement_id: "M-1" }], details = [{ movement_id: "M-1" }], lots = [{ lot_id: "L-1" }];
+    try {
+      di3GetFifoEventsForProduct_ = function (productId, ledgerRows, detailRows, lotRows) {
+        args = [productId, ledgerRows, detailRows, lotRows];
+        return expected;
+      };
+      equal(di3BuildFifoEventsForProduct("P-1", ledger, details, lots), expected);
+      equal(args[0], "P-1");
+      equal(args[1], ledger);
+      equal(args[2], details);
+      equal(args[3], lots);
+    } finally { di3GetFifoEventsForProduct_ = original; }
+  });
+
   test("OrderDomain public commission split facade delegates exact monetary inputs and payer", function () {
     var original = di3CalculateOrderCommissionSplit_;
     var expected = { commission_payer: "SELLER", buyer_paid_cents: 9500, seller_revenue_cents: 9000 };
