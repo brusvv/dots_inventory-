@@ -42,6 +42,34 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
     return di3BuildSupplyCorrectionEffectiveFifoSnapshot_(ledgerRows, details, lots, map);
   }
 
+  test("public correction operation snapshot facade enforces ScriptLock and delegates exact relation rows", function () {
+    var original = di3ReadSupplyCorrectionOperationRows_;
+    var oldDepth = DI3_SCRIPT_LOCK_DEPTH_;
+    var relationRows = [["EVENT-1", "REL-1", "CORR-1", "OP-1", "SUP-1"]];
+    var expected = [["OP-1", "KEY", "SUPPLY_CORRECTION", "SUPPLY", "SUP-1", "PREPARED"]];
+    var received = null;
+    try {
+      DI3_SCRIPT_LOCK_DEPTH_ = 0;
+      throws(function () { di3ReadSupplyCorrectionOperationRows(relationRows); }, /ScriptLock/);
+      DI3_SCRIPT_LOCK_DEPTH_ = 1;
+      di3ReadSupplyCorrectionOperationRows_ = function (rows) { received = rows; return expected; };
+      equal(di3ReadSupplyCorrectionOperationRows(relationRows), expected);
+      equal(received, relationRows);
+      var payloadBuilder = di3BuildSupplyCorrectionOperationPayload_.toString();
+      equal(payloadBuilder.indexOf("di3ReadSupplyCorrectionOperationRows(relationRows)") >= 0, true);
+      equal(payloadBuilder.indexOf("di3ReadSupplyCorrectionOperationRows_"), -1);
+    } finally {
+      di3ReadSupplyCorrectionOperationRows_ = original;
+      DI3_SCRIPT_LOCK_DEPTH_ = oldDepth;
+    }
+  });
+
+  test("correction FIFO archive assertion uses the public lock-bound archive reader", function () {
+    var source = di3AssertSupplyCorrectionFifoSourceArchive_.toString();
+    equal(source.indexOf("di3ReadFifoReplayArchiveSnapshots(") >= 0, true);
+    equal(source.indexOf("di3ReadFifoReplayArchiveSnapshots_"), -1);
+  });
+
   test("correction operation lookup reads only operations referenced by relation events", function () {
     var source = di3ReadSupplyCorrectionOperationRows_.toString();
     equal(source.indexOf('di3ReadRowsByColumnValues("Operations", operationIdIndex, keys)') >= 0, true);
