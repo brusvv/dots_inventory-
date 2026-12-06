@@ -1,3 +1,28 @@
+# Актуальное состояние проекта — 06.12.2026 (S6cy verified)
+
+> Последний source/test HEAD: `5cd8f1f9b0a86f69b69ead2f716bae39ad5e1824`.
+
+- S6cs–S6ct: выделены три read-only диагностических фасада Settings/TimeZone.
+- S6cu: Supply Correction использует публичный lock-guarded `di3AssignLedgerSequencesToLines()`.
+- S6cv: выделен публичный read-only candidate FIFO replay planner.
+- S6cw: выделены relation-plan и metadata validation APIs.
+- S6cx: выделены lock-bound read APIs для Operations rows и F-06 archive snapshots.
+- S6cy: два operation-scoped cost/financial projection helpers перенесены из OperationExecutor в StockCore без изменения реализации; оставлены private, поскольку валидны только в промежуточном состоянии операции.
+- На точном HEAD `5cd8f1f` прошли Apps Script Quality Gates #2126, Package Build #2738 и Release Pipeline #2792.
+- Свежий AST: **36** межмодульных приватных вызовов, **27** целей, **17** файлов-вызывателей, **28** пар; 67 production-модулей, 1,037 уникальных глобальных имён, 934 функции, 1,933 cross-file call edges.
+- 0 parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles и production SCC.
+- Candidate bundle: 67 модулей, **1,450,202 bytes**, SHA-256 `02c60da2c369f775cc05c741ce72d164c0045392aaab013d891942d1bc91737c`.
+- Снижение с 47 до **36** private cross-module calls за десять проверенных boundary migrations.
+- Подробная классификация и риски: [M1 remaining private-call classification](../02_architecture/M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
+- Следующий аудит — `di3ReadRowsByColumnValuesViaTextFinder_`: exact matching, fallback, physical row-number contract и C-08 test coverage.
+- Physical folder decomposition остаётся незавершённой; 67 production-модулей массово не перемещались.
+- Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались.
+- `dev` и `main` не менялись. N-02 fault injection остаётся deferred.
+
+**Next step:** аудит performance-sensitive SchemaRegistry query; не раскрывать stateful migration, receipt, trigger и projection helpers механически.
+
+---
+
 # Актуальное состояние проекта — 06.12.2026 (S6cx verified)
 
 > Последний source/test HEAD: `8f651cda6cd8f4152949524b793ac787e86a8ceb`.
