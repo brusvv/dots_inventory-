@@ -1334,6 +1334,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("SchemaVersioning public report facade delegates to the existing report builder", function () {
+    var original = di3GetSchemaVersioningReport_;
+    var expected = { status: "READY", current_version: 12, target_version: 12, issues: [], warnings: [], planned_changes: [] };
+    var calls = 0;
+    try {
+      di3GetSchemaVersioningReport_ = function () { calls++; return expected; };
+      equal(di3GetSchemaVersioningReport(), expected);
+      equal(calls, 1);
+    } finally { di3GetSchemaVersioningReport_ = original; }
+  });
+
   test("SupplyReceiving public status transition validator delegates exact statuses", function () {
     var original = di3ValidateSupplyStatusTransition_;
     var current = "SENT";

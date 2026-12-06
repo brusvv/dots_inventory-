@@ -44,7 +44,7 @@ function di3RunInstallationDiagnostics() {
   addCheck("Пользовательские листы", missingWorkspaces.length === 0, missingWorkspaces.length ? "Отсутствуют: " + missingWorkspaces.join(", ") : "Все " + DI3_REQUIRED_USER_WORKSPACES.length + " рабочих листов на месте.");
 
   try {
-    var schemaVersioning = di3GetSchemaVersioningReport_();
+    var schemaVersioning = di3GetSchemaVersioningReport();
     var schemaReady = schemaVersioning.status === "READY" && schemaVersioning.current_version === DI3_SCHEMA_VERSION &&
       schemaVersioning.baseline_migration && schemaVersioning.baseline_migration.status === "COMPLETED";
     addCheck("Версия схемы и журнал миграций", schemaReady,

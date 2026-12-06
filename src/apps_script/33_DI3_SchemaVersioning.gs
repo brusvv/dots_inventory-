@@ -179,6 +179,11 @@ function di3GetCleanBaselineVersioningReport_(state) {
     schema_migrations: [], issues: [], warnings: warnings, planned_changes: planned };
 }
 
+/** Public cross-module facade for the read-only schema versioning preflight report. */
+function di3GetSchemaVersioningReport() {
+  return di3GetSchemaVersioningReport_();
+}
+
 function di3GetSchemaVersioningReport_() {
   var issues = [];
   var warnings = [];
