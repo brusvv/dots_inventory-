@@ -22,9 +22,6 @@ const files = [
   "src/apps_script/06_DI3_FifoReplayCore.gs",
   "src/apps_script/07_DI3_StockCore.gs",
   "src/apps_script/06_DI3_FifoReplayHooks.gs",
-  // Load the owner module so cross-module callers resolve the public facade;
-  // tests may still monkey-patch its retained private implementation.
-  "src/apps_script/54_DI3_SupplyCorrectionFifoIntegration.gs",
   "src/apps_script/24_DI3_IncrementalFifo.gs",
   "tests/apps_script/09_DI3_StockCoreTests.gs"
 ];
@@ -32,6 +29,14 @@ for (const file of files) {
   const source = fs.readFileSync(path.join(root, file), "utf8");
   vm.runInContext(source, context, { filename: file, timeout: 5000 });
 }
+// This focused runner omits the full Supply Correction integration module.
+// Provide only its public alias facade, dynamically delegating to the private
+// helper so tests can keep their existing private-function monkey-patch seam.
+context.di3ApplySupplyCorrectionFifoOrderAliases = function (ledgerRows, lotRows, effectiveMap, sourceLotRows) {
+  const implementation = context.di3ApplySupplyCorrectionFifoOrderAliases_;
+  if (typeof implementation !== "function") throw new Error("Supply Correction FIFO order-alias implementation is unavailable.");
+  return implementation(ledgerRows, lotRows, effectiveMap, sourceLotRows);
+};
 const result = vm.runInContext("di3RunStockCoreUnitTests()", context, { timeout: 10000 });
 console.log(JSON.stringify(result, null, 2));
 if (result.failed) process.exit(1);
