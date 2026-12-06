@@ -339,7 +339,7 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
   var retainedIds = Object.create(null);
   var itemRows = plan.lines.map(function (line, index) {
     var old = oldByKey[di3SupplyLineIdentityKey(line)] || null;
-    var row = di3SupplyItemToRow_(context.supply_id, line, index + 1, old);
+    var row = di3SupplyItemToRow(context.supply_id, line, index + 1, old);
     retainedIds[String(row[0])] = true;
     return row;
   });

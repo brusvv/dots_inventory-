@@ -479,7 +479,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
 
   var afterItemRows = plan.lines.map(function (line, index) {
     var key = String(line.product_id) + "\u001f" + String(line.pack_variant_id);
-    return di3SupplyItemToRow_(supplyId, Object.assign({}, line, {
+    return di3SupplyItemToRow(supplyId, Object.assign({}, line, {
       product_label_snapshot: normalizedInputLines[index].product_label_snapshot
     }), index + 1, oldByIdentity[key] || null);
   });

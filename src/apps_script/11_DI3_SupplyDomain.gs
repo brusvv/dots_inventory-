@@ -647,6 +647,11 @@ function di3SupplyToRow_(supply, existing) {
   ];
 }
 
+/** Public cross-module facade for mapping a supply line to its persisted row. */
+function di3SupplyItemToRow(supplyId, line, lineNo, existing) {
+  return di3SupplyItemToRow_(supplyId, line, lineNo, existing);
+}
+
 function di3SupplyItemToRow_(supplyId, line, lineNo, existing) {
   var now = new Date();
   return [

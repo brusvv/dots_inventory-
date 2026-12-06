@@ -1406,6 +1406,22 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("SupplyDomain public supply-item row mapper delegates with all arguments", function () {
+    var original = di3SupplyItemToRow_;
+    var line = { product_id: "P-1", pack_variant_id: "PV-1", packs: 2 };
+    var existing = { supply_item_id: "ITEM-1", created_at: "created" };
+    var expected = ["ITEM-1", "SUP-1", 3];
+    var received = null;
+    try {
+      di3SupplyItemToRow_ = function (supplyId, value, lineNo, oldItem) { received = [supplyId, value, lineNo, oldItem]; return expected; };
+      equal(di3SupplyItemToRow("SUP-1", line, 3, existing), expected);
+      equal(received[0], "SUP-1");
+      equal(received[1], line);
+      equal(received[2], 3);
+      equal(received[3], existing);
+    } finally { di3SupplyItemToRow_ = original; }
+  });
+
   test("ProductIdentity public identity-part normalizer delegates with the exact value", function () {
     var original = di3NormalizeIdentityPart_;
     var input = "  Pure   AIM ";
