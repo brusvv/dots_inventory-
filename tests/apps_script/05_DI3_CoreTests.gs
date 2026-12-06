@@ -183,6 +183,19 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("ProductIdentity public text normalization facade delegates value and result", function () {
+    var original = di3NormalizeText_;
+    var calls = 0;
+    try {
+      di3NormalizeText_ = function (value) { calls++; equal(value, "  Ａ  B  "); return "A B"; };
+      equal(di3NormalizeText("  Ａ  B  "), "A B");
+      equal(calls, 1);
+    } finally {
+      di3NormalizeText_ = original;
+    }
+  });
+
   test("FifoReplayCore public fingerprint facade delegates value and result", function () {
     var original = di3BuildFifoFingerprint_;
     var input = { lots: [["LOT-1", 5]], events: ["E1"] };
