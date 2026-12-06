@@ -11,7 +11,7 @@ function di3GetOrderOperationByKey_(key) {
 }
 
 function di3CreateOrderOperation_(idempotencyKey, operationType, orderId, payload) {
-  return di3RegisterPreparedOperation_({
+  return di3RegisterPreparedOperation({
     idempotency_key: idempotencyKey,
     operation_type: operationType,
     document_type: "ORDER",

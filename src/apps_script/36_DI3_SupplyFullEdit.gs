@@ -641,7 +641,7 @@ function di3SaveFullSupplyEdit() {
       di3SetSupplySelectorValidation_(context.sheet, plan.target_number);
     }
     var payload = di3BuildSupplyFullEditOperationPayload_(context, plan);
-    var operation = di3RegisterPreparedOperation_({
+    var operation = di3RegisterPreparedOperation({
       idempotency_key: idempotencyKey,
       operation_type: "SUPPLY_DOCUMENT_EDIT",
       document_type: "SUPPLY",

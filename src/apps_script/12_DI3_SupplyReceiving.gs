@@ -404,7 +404,7 @@ function di3CreateSupplyReceiptOperation_(supply, effectiveAt) {
     di3AssertNoBackdatedMovementBeforeReturnedOrder_(line.product_id, line.effective_at, "приёмка поставки");
   });
   var key = "SUPPLY_RECEIVE:" + supply.supply_id;
-  var operation = di3RegisterPreparedOperation_({
+  var operation = di3RegisterPreparedOperation({
     idempotency_key: key,
     operation_type: "SUPPLY_RECEIVE",
     document_type: "SUPPLY",

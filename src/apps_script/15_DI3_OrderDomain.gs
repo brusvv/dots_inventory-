@@ -599,7 +599,7 @@ function di3CreateOrder(command) {
     }
     var payload = di3BuildOrderDraftPayload_(command);
     var idempotencyKey = "ORDER_CREATE:" + token;
-    var operationRecord = di3RegisterPreparedOperation_({
+    var operationRecord = di3RegisterPreparedOperation({
       idempotency_key: idempotencyKey,
       operation_type: "ORDER_CREATE",
       document_type: "ORDER",

@@ -860,7 +860,7 @@ function di3PostManualStockMovement(command) {
     var storedPayload = Object.assign({}, payload, { recorded_at: startedAt.toISOString() });
     di3AssignLedgerSequencesToLines_([storedPayload]);
     var movementId = di3MakeUuid();
-    var operation = di3RegisterPreparedOperation_({
+    var operation = di3RegisterPreparedOperation({
       idempotency_key: idempotencyKey,
       operation_type: "MANUAL_STOCK_MOVEMENT",
       document_type: "MANUAL_STOCK",

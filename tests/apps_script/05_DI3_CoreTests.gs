@@ -718,6 +718,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("OperationExecutor public prepared-operation registration facade delegates with the exact specification", function () {
+    var original = di3RegisterPreparedOperation_;
+    var spec = { idempotency_key: "IDEMP-FACADE", operation_type: "SUPPLY_RECEIVE", payload: { supply_id: "SUP-1" } };
+    var received = null;
+    var expected = { values: ["OP-FACADE", "IDEMP-FACADE", "SUPPLY_RECEIVE"] };
+    try {
+      di3RegisterPreparedOperation_ = function (actualSpec) { received = actualSpec; return expected; };
+      equal(di3RegisterPreparedOperation(spec), expected);
+      equal(received, spec);
+    } finally { di3RegisterPreparedOperation_ = original; }
+  });
+
   test("ProductIdentity public diameter normalizer delegates with both original inputs", function () {
     var original = di3NormalizeDiameter_;
     var value = "6,5 мм";

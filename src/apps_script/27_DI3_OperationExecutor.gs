@@ -157,6 +157,11 @@ function di3GetOperationInitiatorActor_(operationId) {
  * Registers the immutable payload before the PREPARED row. Returns the existing
  * operation for a repeated idempotency key after verifying identity and hash.
  */
+/** Public cross-module facade for durable idempotent operation registration. */
+function di3RegisterPreparedOperation(spec) {
+  return di3RegisterPreparedOperation_(spec);
+}
+
 function di3RegisterPreparedOperation_(spec) {
   spec = spec || {};
   var idempotencyKey = String(spec.idempotency_key || "");

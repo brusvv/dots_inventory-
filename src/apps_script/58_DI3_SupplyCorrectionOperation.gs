@@ -1393,7 +1393,7 @@ function di3CorrectReceivedSupply(supplyId, correctionSpec) {
     if (String(payload.request_fingerprint) !== requestFingerprint) {
       throw new Error("Request fingerprint изменился во время подготовки коррекции.");
     }
-    var operation = di3RegisterPreparedOperation_({
+    var operation = di3RegisterPreparedOperation({
       idempotency_key: idempotencyKey,
       operation_type: "SUPPLY_CORRECTION",
       document_type: "SUPPLY",
