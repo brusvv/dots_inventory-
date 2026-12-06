@@ -1049,3 +1049,34 @@ Fresh AST totals: **589** cross-module private call edges, **161** helper target
 | AppConfig | 0 | 0 | 0 |
 
 **Next bounded candidate:** `di3AssertPeriodOpen_` (15 calls across five callers), with its date-validation and closed-period rejection contract preserved.
+
+
+
+## S5g — PeriodGuard boundary closure (2026-12-06)
+
+**Verified source/test HEAD:** `c45fd4056978889a97f6fdd5e5837da54e21652c`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3AssertPeriodOpen(effectiveAt, operationLabel)` public PeriodGuard facade.
+- [x] Replace all 15 cross-module calls across five production callers.
+- [x] Preserve strict date conversion, no-locked-period allow result, rejection at/before the latest locked-period end, operation-specific error text and period metadata result.
+- [x] Keep same-module composition private; add Core Foundation delegation coverage.
+- [x] Preserve the Supply Correction execution test's private-helper monkey-patch.
+- [x] Verify AST has zero cross-module private calls to `di3AssertPeriodOpen_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **574** cross-module private call edges, **160** helper targets, **38** caller modules and **174** file pairs. Cumulative reduction from baseline: **1,180** calls (1,754 → 574). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| PeriodGuard | **0** | **0** | **0** |
+| StockCore | 76 | 14 | 15 |
+| SupplyDomain | 69 | 20 | 7 |
+| SchemaRegistry | 31 | 8 | 15 |
+| ProductIdentity | 12 | 4 | 4 |
+| FifoReplayCore | 8 | 2 | 2 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+
+**Next bounded candidate:** `di3GetProductOptionLabelWithMap_` (14 calls across nine callers).
