@@ -8,7 +8,7 @@ function di3PreflightTimeZoneConfig_() {
   try { configured = di3GetConfiguredTimeZone(); }
   catch (error) { issues.push(error.message || String(error)); }
 
-  var scriptTimeZone = di3GetScriptTimeZone_();
+  var scriptTimeZone = di3GetScriptTimeZone();
   if (configured && scriptTimeZone && scriptTimeZone !== configured) {
     issues.push("Часовой пояс проекта Apps Script (appsscript.json): " + scriptTimeZone + ". Он должен совпадать с DI3_APP_CONFIG.TIME_ZONE: " + configured + ". Измени поле timeZone в манифесте перед установкой.");
   } else if (configured && !scriptTimeZone) {
