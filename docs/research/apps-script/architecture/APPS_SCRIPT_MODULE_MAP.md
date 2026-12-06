@@ -416,3 +416,11 @@ Latest AST (HEAD `64c36065e8653cca598d81553f1ee53a75750836`): 793 cross-module p
 The MoneyMathCore boundary is now closed for the current AST inventory. Public facades cover decimal/minor-unit conversion, FIFO lot and allocation cost resolution, cumulative lot-cost allocation, remaining lot cost, decimal rounding and proportional rounding. All 25 remaining cross-module private calls were migrated; same-module implementation composition and direct private-helper tests remain intact.
 
 Latest AST (HEAD `722fc7e80bcc19820ce531600a78016fdab6154b`): 768 cross-module private calls / 168 targets / 39 caller modules / 196 file pairs. MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry has 31; next major candidate is SupplyRepository's supply-record lookup (35 calls). All three CI workflow families pass.
+
+
+
+## SupplyRepository API migration checkpoint — 2026-12-06
+
+SupplyRepository now exposes `di3GetSupplyById(supplyId)` for cross-module supply lookup. Thirty-five calls across seven callers were migrated; missing-record, record-shaping and physical row-number semantics are unchanged. Core Foundation delegation coverage was added, Supply Full Edit's private-helper test seam remains available, and two runtime probes use the public facade.
+
+Latest AST (HEAD `bea2c738e40c3c15ac185bfbaaa38a1ad9f5664a`): 733 cross-module private calls / 167 targets / 39 caller modules / 189 pairs. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry has 31 remaining calls. All three CI workflow families pass.
