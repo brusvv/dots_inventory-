@@ -3008,3 +3008,24 @@ No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild,
 No production source modules were moved. No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, restore, deployment, `dev` or `main` change was performed. N-02 remains deferred.
 
 **Next step:** confirm S6cs with fresh AST and CI, then continue with the read-only diagnostics candidates. Do not expose setup/migration helpers or operation-mutating helpers mechanically.
+
+
+---
+
+## S6ct — Settings validation and timezone preflight APIs (2026-12-06)
+
+**Source/test HEAD:** `fcb6003258f0b271ff60cfb3fd6dec60824994de`. All three CI workflow families PASS on this exact HEAD.
+
+- Added `di3ValidateSettingsRepository()` and migrated the external read-only ReleaseDiagnostics caller. The owning SettingsRepository module retains its same-module private validation call for setup.
+- Added `di3PreflightTimeZoneConfig()` and migrated InstallationPreflight. The same-module timezone menu action retains its private call.
+- Added Core Foundation delegation tests for both report contracts.
+- Both facades preserve the existing return shapes and read-only behavior; no lock or mutation was introduced.
+- AST: **44** cross-module private-call edges, **35** targets, **18** caller files, **33** file pairs; 1,032 unique global names, 929 function declarations; zero parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles or production SCCs.
+- [Apps Script Quality Gates #2107](https://github.com/brusvv/dots_inventory-/actions/runs/47655555458) — PASS; AST artifact [15989879355](https://github.com/brusvv/dots_inventory-/actions/runs/47655555458/artifacts/15989879355).
+- [Package Build #2703](https://github.com/brusvv/dots_inventory-/actions/runs/47655555516) — PASS.
+- [Release Pipeline #2757](https://github.com/brusvv/dots_inventory-/actions/runs/47655555550) — PASS.
+- Candidate bundle: 67 modules, **1,448,595 bytes**, SHA-256 `431ef382f7774ca4704f3a42de44427d87b6cd22af38b82a55a89e5abb293a27`.
+
+No production modules were moved. Runtime acceptance, live workbook, Drive, migrations, FIFO rebuild, restore, deployment, `dev` and `main` remain untouched. N-02 remains deferred.
+
+**Next bounded candidate:** `di3AllocateLedgerSequenceBlock_` from SupplyCorrectionOperation. It is read-only but requires caller-owned ScriptLock; an existing public facade `di3AssignLedgerSequencesToLines(lines)` can express the intended contract. Audit confirms the payload builder is called only from the lock-wrapped Preview and correction entrypoints. Preserve in-memory line identity, sequence order and the full outer lock boundary during migration.
