@@ -364,7 +364,7 @@ function di3BuildSupplyReceiptRows_(operationId, payload) {
     lotRows.push([
       line.lot_id, line.product_id, line.movement_id, "SUPPLY", payload.supply_id,
       line.pack_variant_id, new Date(line.effective_at), new Date(line.recorded_at),
-      line.quantity, line.unit_cost, line.cost_status, di3GetBaseCurrency_(),
+      line.quantity, line.unit_cost, line.cost_status, di3GetBaseCurrency(),
       "Поставка " + payload.supply_number + "; позиция " + line.supply_item_id, "",
       line.total_cost_minor
     ]);
@@ -426,7 +426,7 @@ function di3EnsureSupplyCostHistory_(supply, payload) {
     if (existingSourceKeys[sourceKey]) return;
     rows.push([
       di3MakeUuid(), line.product_id, line.pack_variant_id, line.cost_per_pack,
-      line.unit_cost, di3GetBaseCurrency_(), "SUPPLY_RECEIPT", sourceKey,
+      line.unit_cost, di3GetBaseCurrency(), "SUPPLY_RECEIPT", sourceKey,
       new Date(payload.received_at), new Date(payload.recorded_at),
       "Фактическая приёмка поставки " + payload.supply_number
     ]);
