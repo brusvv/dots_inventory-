@@ -1,3 +1,20 @@
+# Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD b8d4617
+
+> Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Подробный roadmap и исторические записи сохранены далее.
+
+- Текущая ветка: `feature/apps-script-modular-architecture`; source/test HEAD: `b8d46177ee8575b94f8a1d2961b0cb26df65d385`.
+- Production manifest: **77 модулей**; source-root modules: **40**.
+- Подтверждены пять M3 переносов с пройденным CI: OrderWorkspaceHooks → `application/orders/projections/`; FifoReplayHooks → `application/fifo/projections/`; CryptoServices → `infrastructure/crypto/`; SchemaDefinitions → `infrastructure/schema/`; TriggerLifecycle → `infrastructure/triggers/`.
+- Шестой перенос — `20_DI3_FifoHistoryWorkspace.gs` → `presentation/fifo/DI3_FifoHistoryWorkspace.gs`. GitHub compare распознаёт его как чистый rename без изменений исходника. Сохранены menu entrypoints, имя листа, селекторы, колонки и логика графика. Для этого exact HEAD CI ещё ожидает запуска/завершения: Quality Gates #2306, Package Build #3033, Release Pipeline #3026.
+- Последний подтверждённый AST на HEAD `b754104`: 77 modules, 1,063 unique global names, 960 function declarations, 3,207 function-call edges, 1,952 cross-file edges, 33 cross-module private calls (25 targets, 15 caller files, 25 file pairs), 377 production file-dependency edges. Два private cross-module edges удалены после перевода двух workspace callers на существующий public trigger installer.
+- AST blockers на `b754104`: 0 parse errors, duplicate globals, unresolved callbacks (90 inspected), operation handlers (7), HtmlService RPCs (2), initializer cycles and production SCCs. There are 33 top-level side-effectful initializer records and they remain part of load-order review.
+- Все пять подтверждённых переносов прошли три workflow families на своих точных HEAD. Пятый — Quality Gates #2300, Package Build #3022, Release Pipeline #3015. Шестой перенос пока не считается принятым до PASS всех трёх workflow.
+- Source/AST/CI evidence only; disposable Apps Script runtime acceptance remains separate. No live Sheets/Drive, Apps Script deployment, migration, FIFO rebuild, restore, `dev` or `main` changes. N-02 fault injection remains deferred.
+
+**Next step:** завершить CI для FIFO history workspace; затем выбирать следующие root modules только после анализа их UI/stateful/initializer boundaries.
+
+---
+
 # Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD b754104
 
 > Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Подробный roadmap и исторические записи сохранены далее.
