@@ -22,6 +22,9 @@ const files = [
   "src/apps_script/06_DI3_FifoReplayCore.gs",
   "src/apps_script/07_DI3_StockCore.gs",
   "src/apps_script/06_DI3_FifoReplayHooks.gs",
+  // Load the owner module so cross-module callers resolve the public facade;
+  // tests may still monkey-patch its retained private implementation.
+  "src/apps_script/54_DI3_SupplyCorrectionFifoIntegration.gs",
   "src/apps_script/24_DI3_IncrementalFifo.gs",
   "tests/apps_script/09_DI3_StockCoreTests.gs"
 ];
