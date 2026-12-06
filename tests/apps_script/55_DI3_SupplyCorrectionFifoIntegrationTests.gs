@@ -300,7 +300,7 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
 
   test("FULL replay recovery source path uses effective relation map and zeroes superseded lot cache", function () {
     var source = di3RecoverPendingFifoReplaysForRun_.toString();
-    equal(source.indexOf("di3ReadSupplyCorrectionEffectiveMovementMap_(context.operation_id)") >= 0, true);
+    equal(source.indexOf("di3ReadSupplyCorrectionEffectiveMovementMap(context.operation_id)") >= 0, true);
     equal(source.indexOf("di3BuildFifoFullReplayRecoveryInput_(") >= 0, true);
     equal(source.indexOf("di3BuildSupplyCorrectionTargetLotRemainingMap_(") >= 0, true);
     var remaining = di3BuildSupplyCorrectionTargetLotRemainingMap_(
