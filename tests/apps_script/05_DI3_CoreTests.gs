@@ -206,6 +206,19 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+  test("OrderDomain public monetary-rounding facade delegates value and result", function () {
+    var original = di3OrderRoundMoney_;
+    var seen = [];
+    try {
+      di3OrderRoundMoney_ = function (value) { seen.push(value); return 12.34; };
+      equal(di3OrderRoundMoney(12.345), 12.34);
+      equal(seen.length, 1);
+      equal(seen[0], 12.345);
+    } finally {
+      di3OrderRoundMoney_ = original;
+    }
+  });
+
   test("StockCore public product-label facades delegate arguments and results", function () {
     var originalLabel = di3GetProductLabel_;
     var originalOption = di3GetProductOptionLabel_;

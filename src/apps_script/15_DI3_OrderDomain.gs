@@ -11,6 +11,11 @@ var DI3_ORDER_FORM = Object.freeze({
   firstLine: 12, lineCount: 20
 });
 
+/** Public cross-module facade for order-specific monetary rounding. */
+function di3OrderRoundMoney(value) {
+  return di3OrderRoundMoney_(value);
+}
+
 function di3OrderRoundMoney_(value) {
   return di3MoneyRound(value);
 }

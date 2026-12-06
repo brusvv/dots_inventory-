@@ -906,7 +906,7 @@ function di3GetOrderFinancialSummary(orderNumber) {
     commission_quote_amount: order.commission_amount,
     discount_amount: order.discount_amount,
     buyer_payable_quote: order.payable_total,
-    seller_revenue_estimate: di3OrderRoundMoney_(
+    seller_revenue_estimate: di3OrderRoundMoney(
       Number(order.goods_amount) - Number(order.discount_amount) -
       (String(order.commission_payer || "BUYER") === "SELLER" ? Number(order.commission_amount || 0) : 0)
     ),
