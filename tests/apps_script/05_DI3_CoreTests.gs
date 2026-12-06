@@ -562,6 +562,19 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SettingsRepository public base-currency facade delegates to the legacy validator", function () {
+    var original = di3GetBaseCurrency_;
+    var calls = 0;
+    try {
+      di3GetBaseCurrency_ = function () { calls++; return "RUB"; };
+      equal(di3GetBaseCurrency(), "RUB");
+      equal(calls, 1);
+    } finally {
+      di3GetBaseCurrency_ = original;
+    }
+  });
+
   test("OperationExecutor public verified-payload facade delegates to the legacy verifier", function () {
     var original = di3ReadVerifiedOperationPayload_;
     var expected = { order_id: "order-1", lines: [] };
