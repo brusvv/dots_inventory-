@@ -9,7 +9,7 @@ const context = vm.createContext({
 });
 const files = [
   "src/apps_script/core/dates/00_DI3_DateCore.gs",
-  "src/apps_script/00_DI3_SchemaDefinitions.gs",
+  "src/apps_script/infrastructure/schema/DI3_TableSchemaDefinitions.gs",
   "src/apps_script/00_DI3_RuntimeServices.gs",
   "src/apps_script/00_DI3_SchemaRegistry.gs",
   "src/apps_script/00_DI3_OperationState.gs",
