@@ -1,5 +1,10 @@
 /** Read-only timezone preflight. Spreadsheet timezone is synchronized by setup;
  * Apps Script manifest timezone must be edited by the project owner. */
+/** Public read-only timezone preflight used by installation orchestration. */
+function di3PreflightTimeZoneConfig() {
+  return di3PreflightTimeZoneConfig_();
+}
+
 function di3PreflightTimeZoneConfig_() {
   var issues = [];
   var warnings = [];
