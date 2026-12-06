@@ -24,11 +24,12 @@
 | Production modules in `domain/fifo/replay/` | **1** | `src/apps_script/domain/fifo/replay/` |
 | Production modules in `infrastructure/time/` | **1** | `src/apps_script/infrastructure/time/` |
 | Production modules in `application/orders/register/` | **1** | `src/apps_script/application/orders/register/` |
-| Production modules directly in source-root | **49** | `src/apps_script/` |
+| Production modules in `application/events/` | **1** | `src/apps_script/application/events/` |
+| Production modules directly in source-root | **48** | `src/apps_script/` |
 
 The 69 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=69` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
-The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) remain the target. Implemented functional folders now include GitHub Updater, Core dates/money/identity, Infrastructure repositories/products, supplies and time, Application catalog maintenance and orders/register, and Domain FIFO replay; the other target folders remain proposed.
+The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) remain the target. Implemented functional folders now include GitHub Updater, Core dates/money/identity, Infrastructure repositories/products, supplies and time, Application catalog maintenance, orders/register and events, and Domain FIFO replay; the other target folders remain proposed.
 
 ## 2. Production modules (69)
 
@@ -73,7 +74,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 37 | `src/apps_script/24_DI3_IncrementalFifo.gs` | FIFO ledger, replay, archive, projection and recovery |
 | 38 | `src/apps_script/24_DI3_FifoRebuildWorkspace.gs` | Full FIFO rebuild entrypoint |
 | 39 | `src/apps_script/25_DI3_TriggerLifecycle.gs` | Managed edit-trigger lifecycle |
-| 40 | `src/apps_script/26_DI3_EventDispatcher.gs` | Unified edit-event dispatcher |
+| 40 | `src/apps_script/application/events/26_DI3_EventDispatcher.gs` | Unified edit-event dispatcher |
 | 41 | `src/apps_script/27_DI3_OperationExecutor.gs` | Durable operation journal, execution, retry and recovery |
 | 42 | `src/apps_script/27_DI3_OperationRecoveryCoordinator.gs` | Cross-domain recovery coordinator |
 | 43 | `src/apps_script/28_DI3_InstallationPreflight.gs` | Read-only installation preflight |
