@@ -137,6 +137,11 @@ function di3MoneyAllocateLotCostMinor_(totalMinor, initialQuantity, consumedBefo
 
 /** Resolve the exact total cost of a FIFO lot, with a compatibility fallback for pre-migration rows. */
 
+/** Public cross-module facade for resolving a FIFO lot's total cost in minor units. */
+function di3MoneyGetLotTotalCostMinor(lotRow) {
+  return di3MoneyGetLotTotalCostMinor_(lotRow);
+}
+
 function di3MoneyGetLotTotalCostMinor_(lotRow) {
   if (!lotRow) throw new Error("Не передана FIFO-партия для расчёта себестоимости.");
   var status = String(lotRow[10] || "UNKNOWN");
