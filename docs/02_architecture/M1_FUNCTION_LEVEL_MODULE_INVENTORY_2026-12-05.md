@@ -11,10 +11,10 @@
 ## 1. M1 result
 
 ### Current physical-tree delta — 2026-12-06 (refreshed after PR #29)
-The current physical tree now includes `src/apps_script/core/identity/DI3_ProductDisplayCode.gs` as a pure formatter for fallback product display codes. The exact registered code from `ProductPublicCodes` retains priority; the formatter does not read Sheets or acquire locks. Its consumer remains the legacy StockCore facade, so public calls and product-code persistence semantics are unchanged. Manifest count is now 73.
+The current physical tree now includes `src/apps_script/core/identity/DI3_ProductDisplayCode.gs` as a pure formatter for fallback product display codes. The exact registered code from `ProductPublicCodes` retains priority; the formatter does not read Sheets or acquire locks. Its consumer remains the legacy StockCore facade, so public calls and product-code persistence semantics are unchanged. Manifest count is now 75.
 
 
-The M1 inventory below remains a function-level audit of its recorded source snapshot. Subsequent M3 folder work has changed the current tree: FIFO replay is now at `domain/fifo/replay/`; the former mixed DateTimeCore is split into `infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs` and `application/orders/register/DI3_OrderRegisterDateTimeInput.gs`. The current feature-branch manifest has 73 production modules: 46 source-root modules, 11 GitHub Updater modules, and one module in Core dates and money; two in Core identity; one in Domain FIFO replay; one in Infrastructure supplies and products repositories; two in Infrastructure time; one in Application catalog maintenance, one in order-register input, one in events, two in Application diagnostics, and two in Presentation diagnostics. AppConfig remains in the source root as a stable user-configuration/Bootstrap compatibility seam; its public timezone accessors delegate to the Infrastructure provider, while the platform implementation is outside the preserved config file. The former TimeZoneDiagnostics module is split by responsibility into `application/diagnostics/DI3_TimeZonePreflight.gs` and `presentation/diagnostics/DI3_TimeZoneDiagnosticView.gs`; the public preflight API is retained and the view calls it through that public facade. The former ReleaseDiagnostics module is split into `application/diagnostics/DI3_InstallationDiagnosticsReport.gs` (read-only report) and `presentation/diagnostics/DI3_InstallationDiagnosticsView.gs` (toast and sheet-grid logging); public menu entrypoints remain in Presentation. These are path/responsibility updates; historical M1 call-graph counts and baseline evidence below are not recomputed by this note.
+The M1 inventory below remains a function-level audit of its recorded source snapshot. Subsequent M3 folder work has changed the current tree: FIFO replay is now at `domain/fifo/replay/`; the former mixed DateTimeCore is split into `infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs` and `application/orders/register/DI3_OrderRegisterDateTimeInput.gs`. The current feature-branch manifest has 75 production modules: 46 source-root modules, 11 GitHub Updater modules, and one module in Core dates and money; two in Core identity; one in Domain FIFO replay; one in Infrastructure supplies and products repositories; two in Infrastructure time; two in Application catalog maintenance, one in order-register input, one in events, two in Application diagnostics, and two in Presentation diagnostics. AppConfig remains in the source root as a stable user-configuration/Bootstrap compatibility seam; its public timezone accessors delegate to the Infrastructure provider, while the platform implementation is outside the preserved config file. The former TimeZoneDiagnostics module is split by responsibility into `application/diagnostics/DI3_TimeZonePreflight.gs` and `presentation/diagnostics/DI3_TimeZoneDiagnosticView.gs`; the public preflight API is retained and the view calls it through that public facade. The former ReleaseDiagnostics module is split into `application/diagnostics/DI3_InstallationDiagnosticsReport.gs` (read-only report) and `presentation/diagnostics/DI3_InstallationDiagnosticsView.gs` (toast and sheet-grid logging); public menu entrypoints remain in Presentation. These are path/responsibility updates; historical M1 call-graph counts and baseline evidence below are not recomputed by this note.
 
 Historical note: the 2026-12-05 M1 baseline contained 68 production modules. The PR #29 merge checkpoint contained 72 modules. The feature-branch manifest at PR #29 merge HEAD `3922cdaf` contained **72 modules** (`expectedModuleCount=72`, `orderStrategy=legacy-explicit`). All entries still use the generic manifest role `application`; that field is not a useful layer/domain classification.
 
@@ -25,8 +25,8 @@ Physical layout:
 - 1 production module is under `src/apps_script/core/money/` (`30_DI3_MoneyMathCore.gs`).
 - 2 production modules are under `src/apps_script/core/identity/` (`01_DI3_ProductIdentity.gs`, `DI3_ProductDisplayCode.gs`).
 - 1 production module is under `src/apps_script/infrastructure/repositories/supplies/` (`02_DI3_SupplyRepository.gs`).
-- 1 production module is under `src/apps_script/infrastructure/repositories/products/` (`02_DI3_ProductsRepository.gs`).
-- 1 production module is under `src/apps_script/application/catalog/maintenance/` (`DI3_ProductDiameterRepair.gs`).
+- 2 production modules are under `src/apps_script/infrastructure/repositories/products/` (`02_DI3_ProductsRepository.gs`, `DI3_ProductPublicCodesRepository.gs`).
+- 2 production modules are under `src/apps_script/application/catalog/maintenance/` (`DI3_ProductDiameterRepair.gs`, `DI3_ProductPublicCodeAllocator.gs`).
 - 19 QA modules are under `tests/apps_script/`.
 - 13 `.gs` runtime probes/fixtures are under `runtime/probes/`.
 
@@ -3231,4 +3231,17 @@ At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahe
 - Added focused regression tests for complete-row mapping and absent-sheet behavior. Updated FIFO focused runner load order, manifest, repository README, source index and architecture map.
 - Current production manifest count: **74**; product repository folder now contains two modules.
 - The lock-bound `di3EnsureProductPublicCodes_()` allocator remains in StockCore and is deliberately not extracted. It still validates duplicate product IDs/codes and allocates sequential `PRD-####` values inside the existing nested-safe ScriptLock.
+- Runtime acceptance remains open.
+
+
+---
+
+## M3 — ProductPublicCodes allocation workflow extraction (2026-12-06)
+
+- Added `application/catalog/maintenance/DI3_ProductPublicCodeAllocator.gs` with `di3EnsureProductPublicCodesWorkflow()`.
+- Moved sequence allocation, duplicate validation and transaction orchestration out of StockCore. The StockCore public `di3EnsureProductPublicCodes()` facade and private compatibility helper remain in place and delegate to the workflow.
+- Extended `DI3_ProductPublicCodesRepository.gs` with an allocation snapshot reader and append operation. The repository does not acquire locks, allocate sequences, or validate business-level uniqueness.
+- Preserved the existing nested-safe `di3WithLock()` boundary around the complete read/validate/allocate/append transaction, Products storage order, existing `PRD-####` sequence continuation, duplicate errors, row shape and `{ added }` result.
+- Added focused regression tests for lock ownership, sequence continuation, duplicate rejection before append, and missing-sheet behavior. Updated the manifest and FIFO focused runner.
+- Current production manifest count: **75**. No schema, persisted rows, product creation timing, live workbook, Apps Script deployment, `dev` or `main` changes were made.
 - Runtime acceptance remains open.
