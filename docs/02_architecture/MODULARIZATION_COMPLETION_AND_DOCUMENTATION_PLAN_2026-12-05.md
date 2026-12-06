@@ -1143,3 +1143,34 @@ Fresh AST totals: **547** cross-module private call edges, **158** helper target
 | PeriodGuard | 0 | 0 | 0 |
 
 **Next bounded candidate:** `di3GetProductLabel_` (10 calls across seven callers).
+
+
+
+## S5j — StockCore product-label API closure (2026-12-06)
+
+**Verified source/test HEAD:** `514020a564c1ae6e8e72cba13a050cd21d981f7d`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3GetProductLabel(product)` public facade.
+- [x] Add `di3GetProductOptionLabel(product)` public facade.
+- [x] Replace all 11 cross-module calls (10 product-label calls across seven callers; one product-option-label call).
+- [x] Preserve private formatter implementations and same-module composition.
+- [x] Preserve focused private-helper monkey-patches; add Core Foundation delegation coverage for both APIs.
+- [x] Verify AST has zero cross-module private calls to both formatter helpers.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **536** cross-module private call edges, **156** helper targets, **38** caller modules and **170** file pairs. Cumulative reduction from baseline: **1,218** calls (1,754 → 536). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| StockCore | 38 | 10 | 11 |
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyDomain | 69 | 20 | 7 |
+| ProductIdentity | 12 | 4 | 4 |
+| FifoReplayCore | 8 | 2 | 2 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| PeriodGuard | 0 | 0 | 0 |
+
+**Next candidates:** StockCore schema ensure (9 calls) and pending-operation safety guard (8 calls); inspect side effects and fail-closed semantics before adding facades.
