@@ -545,3 +545,13 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - Added a focused Supply Full Edit regression test for exact argument identity and unchanged result.
 - The remaining private edges are predominantly setup/migration lifecycle, lock-owning write/recovery, FIFO replay dispatch and operation-specific supply/order workflows. Keep `di3GetOrCreatePackVariant_()` and `di3ReceiveSupply_()` private for their previously documented lock/operation ownership contracts.
 - This is source/AST/CI evidence only; no live form state or Apps Script lock was exercised.
+
+
+## M3 — intentional FIFO bootstrap and replay-hook boundaries (2026-12-06)
+
+**Source/test HEAD reviewed:** `7445ec51a2d075897f5e935543c4c615d0c40af1`.
+
+- `di3EnsureIncrementalFifoReady_()` remains private. It is not a read-only readiness probe: when the FIFO state version/cursor is absent or inconsistent, it checks pending stock operations, may run `di3RebuildFifoAllocations_("FIFO_INCREMENTAL_BOOTSTRAP", null)`, and writes `fifo_state_version`, the ledger-sequence cursor and product-state projections. It is called from the explicit setup path and StockCore schema/bootstrap path. Exposing it as a generic API would obscure the authorization and sequencing requirements for a mutating FIFO bootstrap.
+- `di3RunFifoReplayProjectionHooks_()` remains private. The FIFO engine invokes it only after allocation/lot/product-state projections have been written and before the replay run is marked COMMITTED. It dispatches registered hooks in sorted-key order. Calling it outside this replay commit window could publish derived views for an incomplete or uncommitted replay.
+- These are intentional lifecycle boundaries, not candidates for cosmetic public facades. If they ever need to be invoked elsewhere, introduce an explicit setup/replay coordinator that owns the state checks and commit ordering.
+- No FIFO bootstrap, rebuild, replay or projection hook was executed during this audit.

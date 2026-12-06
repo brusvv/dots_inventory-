@@ -12,7 +12,7 @@
 - Намеренно оставлены private: `di3GetOrCreatePackVariant_()` и `di3ReceiveSupply_()` из-за ScriptLock/receipt operation lifecycle. Не заменять их публичными lock-owning wrappers без redesign.
 - Source/AST/CI evidence only; Apps Script runtime acceptance remains separate. No live Sheets/Drive, deployment, migration, FIFO rebuild/restore, N-02 fault injection, `dev` or `main` changes.
 
-**Next bounded step:** remaining 23 private edges are now dominated by setup/migration, lock-owning write/recovery, FIFO replay and supply/order orchestration. Continue only with a caller-specific contract review; do not reduce the count by exposing internal mutation helpers.
+**Next bounded step:** remaining 23 private edges are now dominated by setup/migration, lock-owning write/recovery, FIFO replay and supply/order orchestration. `di3EnsureIncrementalFifoReady_()` and `di3RunFifoReplayProjectionHooks_()` are confirmed intentional private lifecycle boundaries. Continue only with a caller-specific contract review; do not reduce the count by exposing internal mutation helpers.
 
 ---
 
