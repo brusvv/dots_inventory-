@@ -794,7 +794,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         if (!Array.isArray(scope) || scope.length !== 1 || !scope[0]) throw di3FifoReplayIntegrityError_("Некорректный PRODUCT replay scope.");
         var productId = String(scope[0]);
         var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
-          ? di3ReadSupplyCorrectionEffectiveMovementMap_(context.operation_id)
+          ? di3ReadSupplyCorrectionEffectiveMovementMap(context.operation_id)
           : { relations: [], fingerprint: "" };
         var productSnapshot = null;
         var productLedgerRows = ledgerRows;
@@ -855,7 +855,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         var recoveryInput;
         if (typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function" &&
             typeof di3BuildSupplyCorrectionEffectiveFifoSnapshot_ === "function") {
-          var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_(context.operation_id);
+          var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap(context.operation_id);
           recoveryInput = di3BuildFifoFullReplayRecoveryInput_(
             ledgerRows, detailRows, lotRows, correctionMap
           );
@@ -1334,7 +1334,7 @@ function di3ReplaceFifoProjectionSafely_(predicate, newAllocationRows, lotRows, 
 
 function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, detailRows, lotRows, activeAllocationRows, stateRows, allLedgerRows, operationId, runCreatedAt) {
   var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
-    ? di3ReadSupplyCorrectionEffectiveMovementMap_(operationId)
+    ? di3ReadSupplyCorrectionEffectiveMovementMap(operationId)
     : { relations: [], fingerprint: "" };
   var physicalLotRows = lotRows || [];
   var allSourceLotRows = null;
@@ -1437,7 +1437,7 @@ function di3PreflightFifoForProducts_(candidateLedgerRows, candidateDetailRows, 
   var stateRows = di3ReadTableValues("FifoProductState");
   var activeAllocations = di3ReadTableValues("StockAllocations");
   var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
-    ? di3ReadSupplyCorrectionEffectiveMovementMap_()
+    ? di3ReadSupplyCorrectionEffectiveMovementMap()
     : { relations: [], fingerprint: "" };
   var preflightLotRows = candidateLotRows || [];
   var allSourceLots = null;
@@ -1534,7 +1534,7 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
   });
 
   var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
-    ? di3ReadSupplyCorrectionEffectiveMovementMap_()
+    ? di3ReadSupplyCorrectionEffectiveMovementMap()
     : { relations: [], fingerprint: "" };
   var correctionLedgerRows = null, correctionDetailRows = null, correctionLotRows = null;
   if ((correctionMap.relations || []).length) {
@@ -1620,7 +1620,7 @@ function di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candid
     detailRows.push(candidateDetailRow.slice());
   }
   var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
-    ? di3ReadSupplyCorrectionEffectiveMovementMap_()
+    ? di3ReadSupplyCorrectionEffectiveMovementMap()
     : { relations: [], fingerprint: "" };
   var fullCorrectionLedger = null, fullCorrectionDetails = null, fullCorrectionLots = null;
   if ((correctionMap.relations || []).length) {
@@ -1805,7 +1805,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
   // Correction relations are part of the immutable FIFO input. A changed
   // committed relation map invalidates the prior projection and forces a full
   // replay, including REMOVE-only products with no new ledger tail.
-  var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_(operationId);
+  var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap(operationId);
   var storedCorrectionFingerprint = String(di3GetAppMetaValue("fifo_supply_correction_fingerprint") || "");
   if (!isFullReplay && storedCorrectionFingerprint !== correctionMap.fingerprint) isFullReplay = true;
 
