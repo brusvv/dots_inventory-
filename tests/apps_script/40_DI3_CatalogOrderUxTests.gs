@@ -34,6 +34,23 @@ function di3RunCatalogOrderUxUnitTests() {
     includes(source, "RETRY_DEFERRED");
     includes(source, "Форма сохранена");
   });
+  test("product form baseline facade delegates sheet and product ID", function () {
+    var original = di3SetProductFormStateBaseline_;
+    var received = null;
+    var expected = { baseline_set: true, product_id: "P-7" };
+    try {
+      di3SetProductFormStateBaseline_ = function (sheet, productId) {
+        received = [sheet, productId];
+        return expected;
+      };
+      var sheet = { name: "Product form test double" };
+      equal(di3SetProductFormStateBaseline(sheet, "P-7"), expected);
+      equal(received[0], sheet);
+      equal(received[1], "P-7");
+    } finally {
+      di3SetProductFormStateBaseline_ = original;
+    }
+  });
   test("product fingerprint excludes selector and read-only pack summary", function () {
     var source = di3GetProductFormStateHash_.toString();
     includes(source, 'getRange("B6:B15")');
