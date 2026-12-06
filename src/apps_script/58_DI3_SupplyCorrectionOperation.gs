@@ -388,7 +388,7 @@ function di3AssertNoOrderReturnsForSupplyCorrectionSourceLots_(sourceLines) {
 
 function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, operationId) {
   spec = spec || {};
-  var supply = di3GetSupplyById_(supplyId);
+  var supply = di3GetSupplyById(supplyId);
   if (!supply) throw new Error("Поставка не найдена: " + supplyId);
   if (di3NormalizeSupplyStatus_(supply.status) !== DI3_SUPPLY_STATUS.RECEIVED) {
     throw new Error("Исправлять можно только поставку со статусом «Получена».");
@@ -819,7 +819,7 @@ function di3BuildSupplyCorrectionDocumentProjectionAudit_(currentSupplyRow, curr
 
 function di3AssertSupplyCorrectionDocumentProjectionReady_(payload) {
   var supplyId = String(payload && payload.supply_id || "");
-  var supply = di3GetSupplyById_(supplyId);
+  var supply = di3GetSupplyById(supplyId);
   if (!supply) throw new Error("Не найдена поставка для проверки document projection.");
   var currentSupplyRow = di3SupplyCorrectionRowFromRecord_("V3_Supplies", supply);
   var currentItems = di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId);
@@ -829,7 +829,7 @@ function di3AssertSupplyCorrectionDocumentProjectionReady_(payload) {
 /** Idempotent before-or-after document projection writer with fail-closed conflict detection. */
 function di3ApplySupplyCorrectionDocumentProjection_(payload) {
   var supplyId = String(payload.supply_id);
-  var currentSupply = di3GetSupplyById_(supplyId);
+  var currentSupply = di3GetSupplyById(supplyId);
   if (!currentSupply) throw new Error("Не найдена поставка при применении коррекции.");
   var beforeSupply = di3HydrateSupplyFullEditRow_(payload.before_supply_row, "SUPPLY");
   var afterSupply = di3HydrateSupplyFullEditRow_(payload.after_supply_row, "SUPPLY");
@@ -880,7 +880,7 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
     di3GetSheetOrThrow("V3_SupplyItems").deleteRow(rowNumber);
   });
 
-  var finalSupply = di3GetSupplyById_(supplyId);
+  var finalSupply = di3GetSupplyById(supplyId);
   if (!finalSupply || !di3SupplyCorrectionRowEquals_(
     di3SupplyCorrectionRowFromRecord_("V3_Supplies", finalSupply), afterSupply)) {
     throw new Error("Не удалось подтвердить target row V3_Supplies после коррекции.");
