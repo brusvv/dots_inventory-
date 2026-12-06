@@ -1,3 +1,15 @@
+# Актуальное состояние проекта — 06.12.2026 (M3 FIFO domain move staged)
+
+- M3: `06_DI3_FifoReplayCore.gs` перемещён в `src/apps_script/domain/fifo/replay/`; это rename-only move чистого доменного FIFO replay модуля.
+- Добавлены обязательные README в `domain/`, `domain/fifo/` и `domain/fifo/replay/`; обновлены source-root README, source manifest, FIFO focused runner и source module index.
+- Manifest сохраняет 68 production-модулей и исходную позицию FIFO replay в ordered load sequence; source-root count уменьшается с 51 до 50, в `domain/fifo/replay/` — 1 модуль.
+- Проверка содержимого и профильный runner/CI ещё должны быть выполнены до переноса staging-результата в основную feature-ветку.
+- Изменения готовятся изолированно в staging branch; `dev`, `main`, production Apps Script, live Sheets/Drive и deployment не затрагиваются.
+
+**Next step:** завершить структурную проверку staging tree, запустить focused FIFO runner и CI; только затем fast-forward feature branch.
+
+---
+
 # Актуальное состояние проекта — 06.12.2026 (M3 folder migration in progress)
 
 > Последний source/test HEAD: `3baf61ada0a924b7c32f5f48331c7c85d9b6b60c`.
