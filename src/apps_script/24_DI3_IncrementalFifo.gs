@@ -1212,7 +1212,7 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
       var status = currentLot.cost_status;
       var unitCost = status === "UNKNOWN" ? null : (status === "FREE" ? 0 : Number(currentLot.unit_cost));
       if (status === "KNOWN" && (!Number.isFinite(unitCost) || unitCost < 0)) throw new Error("Некорректная себестоимость партии " + currentLot.lot_id + ".");
-      var allocatedCostMinor = status === "UNKNOWN" ? null : di3MoneyAllocateLotCostMinor_(
+      var allocatedCostMinor = status === "UNKNOWN" ? null : di3MoneyAllocateLotCostMinor(
         Number(currentLot.total_cost_minor), Number(currentLot.initial_quantity),
         Number(currentLot.consumed_quantity), take);
       var allocatedCost = allocatedCostMinor == null ? null : di3MoneyFromMinorUnits(allocatedCostMinor);
@@ -2272,7 +2272,7 @@ function di3GetFifoIntegrityDiagnostics_() {
       var totalMinor = di3MoneyGetLotTotalCostMinor(lot);
       if (totalMinor !== null) {
         var allocatedMinor = Number(allocatedCostMinorByLot[lotId] || 0);
-        var expectedAllocated = di3MoneyRoundRatioToInteger_(totalMinor, Number(lot[8]) - Math.max(0, expected), Number(lot[8]));
+        var expectedAllocated = di3MoneyRoundRatioToInteger(totalMinor, Number(lot[8]) - Math.max(0, expected), Number(lot[8]));
         if (allocatedMinor !== expectedAllocated) errors.push("Money FIFO: сумма allocated_cost_minor не совпадает с количеством потребления партии " + lotId + ".");
         if (lot.length <= 14 || lot[14] === "" || lot[14] == null) errors.push("Money FIFO: отсутствует total_cost_minor у партии " + lotId + ".");
       }
