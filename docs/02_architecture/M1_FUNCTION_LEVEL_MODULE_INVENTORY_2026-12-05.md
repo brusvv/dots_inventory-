@@ -3050,3 +3050,24 @@ No production modules were moved. Runtime acceptance, live workbook, Drive, migr
 No persistent ledger sequence cursor is written by the allocator; it reads the sequence index and computes values under the caller-owned lock. No production modules were moved, and no Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, restore, deployment, `dev` or `main` change was performed. N-02 remains deferred.
 
 **Next audit candidate:** `di3BuildSupplyCorrectionCandidateFifoReplayPlan_` — inspect snapshot immutability, deterministic fingerprints and correction-operation preconditions before exposing a public facade.
+
+
+---
+
+## S6cv — Supply Correction candidate FIFO planner API (2026-12-06)
+
+**Source/test HEAD:** `ada791f09f2aadffa6b55452ba0a0fd217611436`. All three CI workflow families PASS on this exact HEAD.
+
+- Added public `di3BuildSupplyCorrectionCandidateFifoReplayPlan()` over the retained private planner.
+- Migrated the only production caller in `SupplyCorrectionOperation` to the public facade.
+- The planner accepts consistent caller-supplied ledger/detail/lot/relation/operation snapshots and options; it does not read or write Spreadsheet state. It builds local indexes, derives effective relations, clones FIFO order aliases and calls replay/revaluation planning helpers.
+- Added exact-argument/result delegation coverage and a source-contract test for the snapshot-only, read-only boundary. Existing integration tests cover root FIFO aliases, two-pass ORDER_RETURN revaluation and preservation of original ledger/lot rows.
+- AST: **42** cross-module private-call edges, **33** targets, **18** caller files, **32** file pairs; 1,033 unique global names, 930 function declarations; zero parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles or production SCCs.
+- [Apps Script Quality Gates #2112](https://github.com/brusvv/dots_inventory-/actions/runs/47656130399) — PASS; AST artifact [15990337464](https://github.com/brusvv/dots_inventory-/actions/runs/47656130399/artifacts/15990337464).
+- [Package Build #2715](https://github.com/brusvv/dots_inventory-/actions/runs/47656130376) — PASS.
+- [Release Pipeline #2769](https://github.com/brusvv/dots_inventory-/actions/runs/47656130365) — PASS.
+- Candidate bundle: 67 modules, **1,448,885 bytes**, SHA-256 `52ee3a36be734eb34fee97d436d89e4594a57a7df41673ef69ec0af886994202`.
+
+The facade does not acquire a lock; it is a pure planner over a caller-supplied consistent snapshot. The production caller remains inside the lock-wrapped correction payload builder. No production modules were moved and no runtime/live workbook/Drive/migration/FIFO rebuild/restore/deployment/`dev`/`main` change was performed. N-02 remains deferred.
+
+**Next audit candidate:** `di3BuildSupplyCorrectionRelationPlan_`; inspect metadata normalization, input mutation and injected ID-factory determinism before exposing it.
