@@ -1,12 +1,13 @@
-# Актуальное состояние проекта — 06.12.2026 (M3 FIFO domain move staged)
+# Актуальное состояние проекта — 06.12.2026 (M3 FIFO domain move completed)
 
-- M3: `06_DI3_FifoReplayCore.gs` перемещён в `src/apps_script/domain/fifo/replay/`; это rename-only move чистого доменного FIFO replay модуля.
+- M3: `06_DI3_FifoReplayCore.gs` перемещён в `src/apps_script/domain/fifo/replay/`; это rename-only move чистого доменного FIFO replay модуля. Изменения fast-forward перенесены в `feature/apps-script-modular-architecture` коммитом `6c5b9fc`.
 - Добавлены обязательные README в `domain/`, `domain/fifo/` и `domain/fifo/replay/`; обновлены source-root README, source manifest, FIFO focused runner и source module index.
 - Manifest сохраняет 68 production-модулей и исходную позицию FIFO replay в ordered load sequence; source-root count уменьшается с 51 до 50, в `domain/fifo/replay/` — 1 модуль.
-- Проверка содержимого и профильный runner/CI ещё должны быть выполнены до переноса staging-результата в основную feature-ветку.
-- Изменения готовятся изолированно в staging branch; `dev`, `main`, production Apps Script, live Sheets/Drive и deployment не затрагиваются.
+- Структурные проверки пройдены: 68 записей manifest, 68 уникальных basename, FIFO replay сохранён на прежней позиции загрузки, старый путь отсутствует, новый путь существует, focused runner указывает на новый путь. GitHub compare распознал исходник как чистый rename без изменения содержимого.
+- Для нового HEAD `6c5b9fc` GitHub Actions пока не вернул push workflow runs или status checks; поэтому профильный runner и CI остаются непроверенными, не считаются PASS и требуют отдельного прогона.
+- Изменения подготовлены в staging branch и fast-forward перенесены в feature branch; `dev`, `main`, production Apps Script, live Sheets/Drive и deployment не затрагивались.
 
-**Next step:** завершить структурную проверку staging tree, запустить focused FIFO runner и CI; только затем fast-forward feature branch.
+**Next step:** получить CI evidence для `6c5b9fc` и запустить `node tools/run_fifo_replay_tests.js`; затем продолжить аудит следующего безопасного кандидата на folder move.
 
 ---
 
