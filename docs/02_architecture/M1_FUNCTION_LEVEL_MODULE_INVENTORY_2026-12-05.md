@@ -13,9 +13,10 @@
 The current production manifest contains exactly **67 production modules** and is explicit, ordered and fail-closed (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). All 67 entries currently use the generic manifest role `application`; that field is not a useful layer/domain classification.
 
 Physical layout:
-- 55 production modules are directly under `src/apps_script/`.
+- 54 production modules are directly under `src/apps_script/`.
 - 11 production modules are under `src/apps_script/github_updater/`.
 - 1 production module is under `src/apps_script/core/dates/` (`00_DI3_DateCore.gs`).
+- 1 production module is under `src/apps_script/core/money/` (`30_DI3_MoneyMathCore.gs`).
 - 19 QA modules are under `tests/apps_script/`.
 - 13 `.gs` runtime probes/fixtures are under `runtime/probes/`.
 
@@ -3133,3 +3134,16 @@ Both facades deliberately do not acquire a lock; they fail closed unless the cur
 No behavior or return shape changed; this was an ownership move only. No production module files were moved between directories, and no runtime/live workbook/Drive/migration/FIFO rebuild/restore/deployment/`dev`/`main` change was performed. N-02 remains deferred.
 
 **Next audit candidate:** `di3ReadRowsByColumnValuesViaTextFinder_` — verify exact-match semantics, fallback, physical row numbers and C-08 test coverage before considering a public specialized query facade.
+
+
+## M3 physical migration log — 2026-12-06
+
+**Rename-only slice:** `30_DI3_MoneyMathCore.gs` moved from the source root to `core/money/30_DI3_MoneyMathCore.gs`.
+
+- Ownership is high-confidence Core: the module contains deterministic integer minor-unit conversion, rounding, safe mul/div and FIFO cost-allocation primitives; no SpreadsheetApp/Drive/UI access.
+- Source text was copied unchanged; the original path was removed.
+- The explicit production manifest path was updated in place, preserving the module's manifest position and total count (67).
+- Five focused runners were updated: FIFO replay, order domain, supply workspace UX, system safety UX and warehouse dashboard. The three full-tree runners discover nested files recursively.
+- Added `core/README.md`, `core/dates/README.md` and `core/money/README.md`; updated `src/apps_script/README.md`.
+- The build recursively discovers nested production .gs files and checks exact manifest coverage. Apps Script deployment remains a flat file set, so directories are source-repository organization only.
+- This is a path-only migration; it does not claim that broader Core, Domain or Presentation responsibility boundaries are complete. Runtime acceptance remains open.
