@@ -569,3 +569,24 @@ Fresh AST totals: **684** calls / **165** targets / **39** caller modules / **18
 | SchemaRegistry | 31 | 8 | 15 |
 
 Next SupplyDomain candidate: `di3ToCents_` (22 calls across two callers).
+
+
+
+## S5c AST update — SupplyDomain currency adapter (2026-12-06)
+
+**Verified source/test HEAD:** `75bf3ba279fde057bd83f900c0e63b1b2c18f27b`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+All 22 cross-module calls to `di3ToCents_` were replaced across two production callers. The public `di3ToCents(value, fieldName)` facade preserves the default field label and non-negative-only policy while delegating the conversion to MoneyMathCore. Core Foundation tests cover delegation.
+
+Fresh AST totals: **662** calls / **164** targets / **39** caller modules / **188** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SupplyDomain | 69 | 20 | 7 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| SchemaRegistry | 31 | 8 | 15 |
+
+Next candidates: `di3BuildFifoFingerprint_` (30 calls / four callers) and `di3NormalizeText_` (27 / ten callers).
