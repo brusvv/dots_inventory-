@@ -509,3 +509,22 @@ Fresh AST totals: **793** calls / **174** targets / **40** caller modules / **20
 | MoneyMathCore | 25 | 6 | — |
 
 Next: inspect remaining MoneyMathCore cost and rounding helpers one contract at a time.
+
+
+
+## S4c AST update — MoneyMathCore boundary closure (2026-12-06)
+
+**Verified source/test HEAD:** `722fc7e80bcc19820ce531600a78016fdab6154b`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The remaining 25 cross-module calls to MoneyMathCore were migrated to public facades covering allocation cost (6), cumulative FIFO allocation (4), decimal rounding (3), remaining lot cost (2) and proportional rounding (1), with the rest of the owner total accounted for by previously migrated converters and lot-total-cost API. Private implementations, same-module composition and direct behavior tests remain intact; Core Foundation tests cover delegation.
+
+Fresh AST totals: **768** calls / **168** targets / **39** caller modules / **196** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 31 | 8 | 15 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| MoneyMathCore | **0** | **0** | **0** |
+
+Next candidate: SupplyRepository `di3GetSupplyById_` (35 calls across seven callers).
