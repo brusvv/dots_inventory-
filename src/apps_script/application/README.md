@@ -5,6 +5,7 @@ Application содержит use cases, команды и координацию
 ## Структура
 
 - [catalog/README.md](catalog/README.md) — сценарии и обслуживание каталога товаров.
+- [orders/README.md](orders/README.md) — application-level order input and register workflows.
 
 ## Правила
 
