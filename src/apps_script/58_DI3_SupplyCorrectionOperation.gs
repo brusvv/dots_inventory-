@@ -1188,7 +1188,7 @@ function di3AssertSupplyCorrectionPeriodOpen_(payload) {
   if (!Number.isFinite(receivedAt.getTime())) {
     throw new Error("SUPPLY_CORRECTION: received_at отсутствует или некорректен для PeriodGuard.");
   }
-  return di3AssertPeriodOpen_(receivedAt, "Исправление поставки");
+  return di3AssertPeriodOpen(receivedAt, "Исправление поставки");
 }
 
 function di3ApplySupplyCorrectionOperation_(operationRecord, payload) {
