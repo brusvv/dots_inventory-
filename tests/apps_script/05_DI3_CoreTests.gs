@@ -932,6 +932,19 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("SupplyDomain public planning-date validator delegates exact date arguments", function () {
+    var original = di3ValidateSupplyPlanningDates_;
+    var orderDate = new Date(2026, 11, 5, 12, 0, 0, 0);
+    var expectedDate = new Date(2026, 11, 10, 12, 0, 0, 0);
+    var received = null;
+    try {
+      di3ValidateSupplyPlanningDates_ = function (order, arrival) { received = [order, arrival]; return true; };
+      equal(di3ValidateSupplyPlanningDates(orderDate, expectedDate), true);
+      equal(received[0], orderDate);
+      equal(received[1], expectedDate);
+    } finally { di3ValidateSupplyPlanningDates_ = original; }
+  });
+
   test("OperationExecutor public recovery report facade delegates without changing the report", function () {
     var original = di3GetOperationRecoveryReport_;
     var expected = { recoverable: [], quarantined: [], rejected: [], unsupported: [], other_nonterminal: [], incomplete_attempts: [], manual_reviews: [], counts: {} };

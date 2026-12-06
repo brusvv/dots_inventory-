@@ -46,7 +46,7 @@ function di3ValidateHistoricalSupplyDates_(input) {
   var orderDate = di3ParseSupplyCalendarDate(input.order_date, "Дата заказа в магазине");
   if (!orderDate) throw new Error("Для старой поставки обязательно укажи дату заказа в G2.");
   var expectedDate = di3ParseSupplyCalendarDate(input.expected_date, "Ожидаемая дата прибытия");
-  di3ValidateSupplyPlanningDates_(orderDate, expectedDate);
+  di3ValidateSupplyPlanningDates(orderDate, expectedDate);
 
   var sentAt = di3ParseSupplyEffectiveDate(input.sent_at, null);
   var awaitingAt = di3ParseSupplyEffectiveDate(input.awaiting_at, null);

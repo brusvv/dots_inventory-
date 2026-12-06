@@ -234,7 +234,7 @@ function di3ParseSupplyFullEditInput_(sheet) {
   var dates = sheet.getRange("G2:G7").getValues().map(function (row) { return row[0]; });
   var orderDate = di3ParseSupplyCalendarDate(dates[0], "Дата заказа в магазине");
   var expectedDate = di3ParseSupplyCalendarDate(dates[1], "Ожидаемая дата прибытия");
-  di3ValidateSupplyPlanningDates_(orderDate, expectedDate);
+  di3ValidateSupplyPlanningDates(orderDate, expectedDate);
   var sentAt = di3ReadSupplyStageDateTime(sheet, "G5", "Дата отправки", true);
   var awaitingAt = di3ReadSupplyStageDateTime(sheet, "G6", "Дата ожидания получения", true);
   var receivedAt = di3ReadSupplyStageDateTime(sheet, "G7", "Дата получения", true);
@@ -265,7 +265,7 @@ function di3ValidateSupplyFullEditDates_(input, nowMillis) {
   input = input || {};
   var orderDate = input.order_date ? di3ParseSupplyCalendarDate(input.order_date, "Дата заказа в магазине") : null;
   var expectedDate = input.expected_date ? di3ParseSupplyCalendarDate(input.expected_date, "Ожидаемая дата прибытия") : null;
-  di3ValidateSupplyPlanningDates_(orderDate, expectedDate);
+  di3ValidateSupplyPlanningDates(orderDate, expectedDate);
   var sentAt = input.sent_at ? di3ParseSupplyEffectiveDate(input.sent_at, null) : null;
   var awaitingAt = input.awaiting_at ? di3ParseSupplyEffectiveDate(input.awaiting_at, null) : null;
   var receivedAt = input.received_at ? di3ParseSupplyEffectiveDate(input.received_at, null) : null;

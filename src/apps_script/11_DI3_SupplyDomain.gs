@@ -350,6 +350,11 @@ function di3CompareSupplyOrderChronology_(aOrderDate, aSystemCreatedAt, aNumber,
   return String(bNumber || "").localeCompare(String(aNumber || ""));
 }
 
+/** Public cross-module facade for supply planning-date validation. */
+function di3ValidateSupplyPlanningDates(orderCreatedInStoreDate, expectedReceivedDate) {
+  return di3ValidateSupplyPlanningDates_(orderCreatedInStoreDate, expectedReceivedDate);
+}
+
 function di3ValidateSupplyPlanningDates_(orderCreatedInStoreDate, expectedReceivedDate) {
   var today = di3ParseSupplyCalendarDate_(new Date(), "Сегодня");
   if (orderCreatedInStoreDate && orderCreatedInStoreDate.getTime() > today.getTime()) {
