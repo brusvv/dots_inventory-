@@ -2142,6 +2142,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SettingsRepository public read-only preflight facade delegates the report", function () {
+    var original = di3PreflightSettingsRepository_;
+    var expected = { issues: [], warnings: ["missing defaults will be seeded by setup"] };
+    var calls = 0;
+    try {
+      di3PreflightSettingsRepository_ = function () { calls++; return expected; };
+      equal(di3PreflightSettingsRepository(), expected);
+      equal(calls, 1);
+    } finally {
+      di3PreflightSettingsRepository_ = original;
+    }
+  });
+
   test("SchemaRegistry public table read facade delegates to the legacy reader", function () {
     var original = di3ReadTableValues_;
     var expected = [["product-1", "Brand"]];
