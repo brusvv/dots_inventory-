@@ -506,3 +506,19 @@ AST after migration: 909 private cross-module call edges / 181 targets / 44 call
 SchemaRegistry owns form request anti-duplicate token persistence. Cross-module consumers now use public get, rotate and legacy-adopt facades. They preserve uppercase property keys, DocumentProperties storage, UUID creation, existing-token reuse, explicit rotation and migration from hidden legacy cells (including clearing the old cell). The adoption implementation's internal getter call remains private. All 15 calls across the Warehouse and Order workspaces were migrated.
 
 AST after migration: 894 private cross-module call edges / 178 targets / 44 callers / 226 pairs. SchemaRegistry has 31 calls / 8 helpers / 15 callers; RuntimeServices remains at zero. Next high-fan-out candidates are money conversion and configured timezone access.
+
+
+
+## S3l boundary decision — AppConfig timezone services (2026-12-06)
+
+**Verified source/test HEAD:** `4dddbe6e9c70320c385cc3fe507b57924cd4dde4`. All three CI workflow families PASS.
+
+Timezone configuration and Apps Script project timezone lookup remain owned by AppConfig. Cross-module consumers use `di3GetConfiguredTimeZone()` and `di3GetScriptTimeZone()`. The configured accessor preserves strict IANA validation and actionable errors; the script accessor preserves best-effort Session lookup and empty-string fallback. All 31 configured-timezone calls and both script-timezone calls were migrated. AppConfig now has zero cross-module private calls.
+
+## S4a boundary decision — MoneyMathCore minor-unit conversion (2026-12-06)
+
+**Verified source/test HEAD:** `742defb12dd9b1cedbfd4836a94dbc62acf95501`. All three CI workflow families PASS.
+
+MoneyMathCore owns conversion from integer minor units to decimal currency values. Cross-module consumers use `di3MoneyFromMinorUnits(minorUnits)`, which delegates to the unchanged private implementation. It preserves safe-integer validation, the existing validation message and division by the configured scale. Same-module `di3MoneyRound_` composition remains private. All 41 cross-module calls across eight callers were migrated.
+
+AST after migration: 820 private cross-module call edges / 175 targets / 40 callers / 210 pairs. SchemaRegistry has 31 calls / 8 helpers / 15 callers; RuntimeServices and AppConfig have zero; MoneyMathCore has 52 remaining calls. The next money conversion contract is decimal-to-minor-unit rounding and validation.
