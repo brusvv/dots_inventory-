@@ -2044,3 +2044,36 @@ CI on exact source/test HEAD `b23e396`:
 - AST artifact: [15987790618](https://github.com/brusvv/dots_inventory-/actions/runs/47648908655/artifacts/15987790618); production candidate: [15987920133](https://github.com/brusvv/dots_inventory-/actions/runs/47648908655/artifacts/15987920133).
 
 The audit did not change execution/recovery semantics, lock ownership, retry policy, operation state transitions, FIFO projections or business logic. This is static/CI evidence only. No physical module relocation, Apps Script runtime test, live workbook operation, migration, deployment or release publication was performed.
+
+---
+
+## S6cn — MoneyCore read-only readiness API (2026-12-06)
+
+**Source/test HEAD:** `0d3964e5b13777f3280c67003098e82d9cc4a619`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- Added `di3AssertMoneyMinorUnitsReady()` as a public MoneyCore facade and migrated the OperationExecutor registration precondition from the private `di3AssertMoneyMinorUnitsReady_()` call.
+- Preserved the optional-function guard for compatibility with source sets where the MoneyCore assertion is unavailable.
+- The assertion remains read-only: it reads the money/FIFO migration status and schema version, throws the same migration-required error unless both markers are READY/current, and returns `true` when ready.
+- Added Core Foundation delegation coverage. The private implementation remains the behavior-test seam.
+- Deliberately did **not** expose or change `di3EnsureMoneyMinorUnitsState_()`: that helper can write AppMeta readiness markers and is a separate setup/migration concern.
+
+### Latest verified AST and CI
+
+- Production modules: **67**; top-level symbols / unique global names: **1,026**; function declarations: **923**.
+- Function call edges: **3,169**; cross-file call edges: **1,935**; cross-module private call edges: **51**.
+- Private helper targets / caller files / file pairs: **42 / 21 / 37**.
+- Original private cross-module baseline: **1,754**; reduction: **1,703 / 1,754 (97.09%)**.
+- Duplicate globals: **0**; unresolved callbacks: **0/90**; unresolved operation handlers: **0/7**; unresolved HTML RPCs: **0/2**; parse errors: **0**.
+- Top-level initializer cycles: **0**; production SCCs: **0**; application file-dependency edges: **358**.
+
+This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2092](https://github.com/brusvv/dots_inventory-/actions/runs/47649183832) — PASS.
+- [Package Build #2677](https://github.com/brusvv/dots_inventory-/actions/runs/47649183839) — PASS.
+- [Release Pipeline #2731](https://github.com/brusvv/dots_inventory-/actions/runs/47649183790) — PASS.
+- AST artifact: [15987044581](https://github.com/brusvv/dots_inventory-/actions/runs/47649183832/artifacts/15987044581); production candidate: [15987487270](https://github.com/brusvv/dots_inventory-/actions/runs/47649183832/artifacts/15987487270).
+- Candidate bundle SHA-256: `97b096ddaacb0026d32e08e6dd82fefeb86dee3de9b0343f61f5a9c4125b30a8`.
+
+No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
+
+**Next bounded audit candidate:** `di3GetFifoEventsForProduct_` in IncrementalFifo, called by StockCore's product FIFO valuation history. It is an in-memory projection over already-loaded ledger/detail/lot snapshots; before exposing it, preserve movement/detail validation, positive/negative direction checks, required inbound lot matching, quantity equality, date conversion and canonical FIFO event ordering.
