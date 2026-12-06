@@ -3113,3 +3113,23 @@ The relation plan remains a pure calculation over supplied snapshots and an inje
 Both facades deliberately do not acquire a lock; they fail closed unless the current synchronous execution already owns ScriptLock. No production modules were moved; no runtime/live workbook/Drive/migration/FIFO rebuild/restore/deployment/`dev`/`main` change was performed. N-02 remains deferred.
 
 **Next audit candidates:** `di3GetMovementFifoCostWithinOperation_` and `di3GetMovementFinancialResultWithinOperation_`; determine whether they are stable read-only APIs or internal projections of the active OperationExecutor snapshot.
+
+
+---
+
+## S6cy — StockCore owns operation-scoped movement cost projections (2026-12-06)
+
+**Source/test HEAD:** `5cd8f1f9b0a86f69b69ead2f716bae39ad5e1824`. All three CI workflow families PASS on this exact HEAD.
+
+- Moved `di3GetMovementFifoCostWithinOperation_` and `di3GetMovementFinancialResultWithinOperation_` unchanged from OperationExecutor to StockCore.
+- Kept both functions private. They are used only by the manual stock movement handler after FIFO replay is committed and before the enclosing operation is marked COMMITTED. Public FIFO cost readers intentionally reject pending operations; exposing these intermediate-state helpers would weaken that safety rule.
+- The moved implementations use only public SchemaRegistry/MoneyCore helpers and no OperationExecutor-private functions.
+- AST: **36** cross-module private-call edges, **27** targets, **17** caller files, **28** file pairs; 1,037 unique global names, 934 function declarations, 1,933 cross-file call edges; zero parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles or production SCCs.
+- [Apps Script Quality Gates #2126](https://github.com/brusvv/dots_inventory-/actions/runs/47657056521) — PASS; AST artifact [15990707200](https://github.com/brusvv/dots_inventory-/actions/runs/47657056521/artifacts/15990707200).
+- [Package Build #2738](https://github.com/brusvv/dots_inventory-/actions/runs/47657056529) — PASS.
+- [Release Pipeline #2792](https://github.com/brusvv/dots_inventory-/actions/runs/47657056523) — PASS.
+- Candidate bundle: 67 modules, **1,450,202 bytes**, SHA-256 `02c60da2c369f775cc05c741ce72d164c0045392aaab013d891942d1bc91737c`.
+
+No behavior or return shape changed; this was an ownership move only. No production module files were moved between directories, and no runtime/live workbook/Drive/migration/FIFO rebuild/restore/deployment/`dev`/`main` change was performed. N-02 remains deferred.
+
+**Next audit candidate:** `di3ReadRowsByColumnValuesViaTextFinder_` — verify exact-match semantics, fallback, physical row numbers and C-08 test coverage before considering a public specialized query facade.
