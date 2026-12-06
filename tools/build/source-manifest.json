@@ -134,7 +134,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/13_DI3_SupplyFormEvents.gs",
+      "path": "src/apps_script/presentation/supplies/DI3_SupplyFormEvents.gs",
       "role": "application"
     },
     {
