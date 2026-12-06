@@ -239,7 +239,7 @@ function di3GetMovementFifoCostWithinOperation_(movementId) {
       knownCostMinor += Number(di3MoneyGetAllocationCostMinor_(row) || 0);
     }
   });
-  var knownCost = di3MoneyFromMinorUnits_(knownCostMinor);
+  var knownCost = di3MoneyFromMinorUnits(knownCostMinor);
   return {
     movement_id: String(movementId), quantity: quantity,
     known_quantity: knownQuantity, unknown_quantity: unknownQuantity,
@@ -255,7 +255,7 @@ function di3GetMovementFinancialResultWithinOperation_(movementId) {
   if (!detail) throw new Error("Не найдено описание складского движения " + movementId + ".");
   var row = detail.values;
   var movementType = String(row[2]);
-  var revenue = row[5] === "" || row[5] == null ? null : di3MoneyFromMinorUnits_(di3MoneyToMinorUnits_(row[5], "Выручка", false));
+  var revenue = row[5] === "" || row[5] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits_(row[5], "Выручка", false));
   var revenueMinor = revenue == null ? null : di3MoneyToMinorUnits_(revenue, "Выручка", false);
   var fifo = movementType === "OUT" ? di3GetMovementFifoCostWithinOperation_(movementId) : null;
   var grossProfitMinor = revenueMinor != null && fifo && fifo.total_cost_minor != null
@@ -264,7 +264,7 @@ function di3GetMovementFinancialResultWithinOperation_(movementId) {
     movement_id: String(movementId), display_code: String(row[1] || ""),
     movement_type: movementType, reason_code: String(row[3] || ""), revenue: revenue, revenue_minor: revenueMinor,
     fifo_cost: fifo, gross_profit_minor: grossProfitMinor,
-    gross_profit: grossProfitMinor == null ? null : di3MoneyFromMinorUnits_(grossProfitMinor),
+    gross_profit: grossProfitMinor == null ? null : di3MoneyFromMinorUnits(grossProfitMinor),
     gross_profit_status: revenue == null ? "NO_REVENUE" : (fifo && fifo.total_cost != null ? "COMPLETE" : "INCOMPLETE_FIFO_COST")
   };
 }
