@@ -361,9 +361,9 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
 
   var orderEffectiveAt = new Date(snapshot.order_date.getTime());
   orderEffectiveAt.setHours(0, 0, 0, 0);
-  di3EnsureSupplyStatusHistory_(supplyId, "", DI3_SUPPLY_STATUS.CREATED, orderEffectiveAt, "", "Внесение старой поставки: дата заказа в магазине");
-  di3EnsureSupplyStatusHistory_(supplyId, DI3_SUPPLY_STATUS.CREATED, DI3_SUPPLY_STATUS.SENT, snapshot.sent_at, "", "Историческая дата отправки");
-  di3EnsureSupplyStatusHistory_(supplyId, DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, snapshot.awaiting_at, "", "Историческая дата ожидания получения");
+  di3EnsureSupplyStatusHistory(supplyId, "", DI3_SUPPLY_STATUS.CREATED, orderEffectiveAt, "", "Внесение старой поставки: дата заказа в магазине");
+  di3EnsureSupplyStatusHistory(supplyId, DI3_SUPPLY_STATUS.CREATED, DI3_SUPPLY_STATUS.SENT, snapshot.sent_at, "", "Историческая дата отправки");
+  di3EnsureSupplyStatusHistory(supplyId, DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, snapshot.awaiting_at, "", "Историческая дата ожидания получения");
 
   var receiptResult = di3ReceiveSupply_(supply, snapshot.received_at);
   if (["COMMITTED", "ALREADY_RECEIVED"].indexOf(String(receiptResult.status)) === -1) {

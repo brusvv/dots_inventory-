@@ -1406,6 +1406,26 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("SupplyReceiving public status-history facade delegates with all event fields", function () {
+    var original = di3EnsureSupplyStatusHistory_;
+    var effectiveAt = new Date(2026, 11, 6, 12, 0, 0, 0);
+    var expected = true;
+    var received = null;
+    try {
+      di3EnsureSupplyStatusHistory_ = function (supplyId, oldStatus, newStatus, at, operationId, comment) {
+        received = [supplyId, oldStatus, newStatus, at, operationId, comment];
+        return expected;
+      };
+      equal(di3EnsureSupplyStatusHistory("SUP-1", "CREATED", "SENT", effectiveAt, "OP-1", "historical"), expected);
+      equal(received[0], "SUP-1");
+      equal(received[1], "CREATED");
+      equal(received[2], "SENT");
+      equal(received[3], effectiveAt);
+      equal(received[4], "OP-1");
+      equal(received[5], "historical");
+    } finally { di3EnsureSupplyStatusHistory_ = original; }
+  });
+
   test("OrderDomain public financial-plan facade delegates with the exact input", function () {
     var original = di3BuildOrderFinancialPlan_;
     var input = { lines: [{ product_id: "P-FACADE", quantity: 2, sale_unit_price: 12.5 }], commission_rate: 0.05, commission_paid_by_buyer: true };

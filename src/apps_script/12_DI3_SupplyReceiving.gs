@@ -174,6 +174,11 @@ function di3SupplyStatusHistoryEventMatches_(row, supplyId, oldStatus, newStatus
   return di3ToMillis(row[5]) === di3ToMillis(effectiveAt);
 }
 
+/** Public cross-module facade for idempotent supply status-history persistence. */
+function di3EnsureSupplyStatusHistory(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+  return di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment);
+}
+
 function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment) {
   var matches = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId);
   var exists = matches.some(function (match) {
