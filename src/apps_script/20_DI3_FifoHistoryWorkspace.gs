@@ -48,7 +48,7 @@ function di3RefreshFifoHistoryProductOptions() {
   var sheet = di3GetSpreadsheet().getSheetByName(DI3_FIFO_HISTORY_SHEET);
   if (!sheet) throw new Error("Сначала создай лист «История FIFO».");
   var products = di3ListAllProductsForWarehouse_();
-  var codes = di3GetProductPublicCodeMap_();
+  var codes = di3GetProductPublicCodeMap();
   var options = products.map(function (product) { return di3GetProductOptionLabelWithMap_(product, codes); });
   if (options.length) sheet.getRange("B3").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(options, true).setAllowInvalid(false).build());
   else sheet.getRange("B3").clearDataValidations();
@@ -64,7 +64,7 @@ function di3RefreshFifoHistorySheet() {
   var days = Number(sheet.getRange("D3").getValue() || 30);
   if ([30, 90, 180].indexOf(days) === -1) throw new Error("Выбери период 30, 90 или 180 дней.");
   var products = di3ListAllProductsForWarehouse_();
-  var codes = di3GetProductPublicCodeMap_();
+  var codes = di3GetProductPublicCodeMap();
   var matches = products.filter(function (p) { return di3GetProductOptionLabelWithMap_(p, codes) === selected; });
   var oldCount = Math.max(0, sheet.getLastRow() - 6);
   if (oldCount) sheet.getRange(7, 1, oldCount, 7).clearContent();
