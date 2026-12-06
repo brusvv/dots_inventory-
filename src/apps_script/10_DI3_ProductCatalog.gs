@@ -490,7 +490,7 @@ function di3SaveProductForm() {
       brand: form[0], model: form[1], diameter: form[2], category: form[3], shape: form[4],
       material: form[5], thickness: form[6], foam: form[7], current_sale_price: form[8], units_per_pack: form[9]
     };
-    if (!di3NormalizeText_(command.brand)) throw new Error('Заполни обязательное поле «Бренд».');
+    if (!di3NormalizeText(command.brand)) throw new Error('Заполни обязательное поле «Бренд».');
     var products = di3ListAllProductsForWarehouse_();
     var codeMap = di3GetProductPublicCodeMap_();
     var properties = di3DocumentProperties();
@@ -510,11 +510,11 @@ function di3SaveProductForm() {
       throw new Error('Товар с такой комбинацией бренда, модели и диаметра уже существует.');
     }
     var parsed = {
-      identity_key: newIdentity, brand: di3NormalizeText_(command.brand), model: di3NormalizeText_(command.model),
+      identity_key: newIdentity, brand: di3NormalizeText(command.brand), model: di3NormalizeText(command.model),
       diameter: normalizedDiameter.value,
-      category: di3NormalizeText_(command.category), shape: di3NormalizeText_(command.shape),
-      material: di3NormalizeText_(command.material), thickness: di3NormalizeText_(command.thickness),
-      foam: di3NormalizeText_(command.foam), current_sale_price: command.current_sale_price === "" ? "" : Number(command.current_sale_price),
+      category: di3NormalizeText(command.category), shape: di3NormalizeText(command.shape),
+      material: di3NormalizeText(command.material), thickness: di3NormalizeText(command.thickness),
+      foam: di3NormalizeText(command.foam), current_sale_price: command.current_sale_price === "" ? "" : Number(command.current_sale_price),
       source_row: ""
     };
     if (parsed.current_sale_price !== "" && (!Number.isFinite(parsed.current_sale_price) || parsed.current_sale_price < 0)) {
