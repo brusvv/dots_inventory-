@@ -217,7 +217,7 @@ function di3SetSupplyStatusCell_(supply, newStatus, effectiveAt) {
 /** Public transition entry point. Only the next state in the supply state machine is accepted. */
 function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
   return di3WithLock(function () {
-    di3EnsureStockCoreSchemas_();
+    di3EnsureStockCoreSchemas();
     var supply = di3FindSupplyByNumber_(String(supplyNumber || "").trim());
     if (!supply) throw new Error("Поставка не найдена: " + supplyNumber);
     nextStatus = di3NormalizeSupplyStatus(nextStatus);
@@ -587,7 +587,7 @@ function di3ReceiveSupply_(supply, effectiveAt) {
 
 function di3ReceiveSupply(supplyNumber, effectiveAt) {
   return di3WithLock(function () {
-    di3EnsureStockCoreSchemas_();
+    di3EnsureStockCoreSchemas();
     var supply = di3FindSupplyByNumber_(String(supplyNumber || "").trim());
     if (!supply) throw new Error("Поставка не найдена: " + supplyNumber);
     return di3ReceiveSupply_(supply, effectiveAt);
@@ -696,7 +696,7 @@ function di3ValidateSupplyCancellation_(supply, receiptOperation, receiptMovemen
 /** Cancel a supply before receipt. No stock movements or FIFO lots are created/reversed. */
 function di3CancelSupplyByNumber_(supplyNumber, reason) {
   return di3WithLock(function () {
-    di3EnsureStockCoreSchemas_();
+    di3EnsureStockCoreSchemas();
     var number = String(supplyNumber || "").trim();
     var supply = di3FindSupplyByNumber_(number);
     if (!supply) throw new Error("Поставка не найдена: " + number);
