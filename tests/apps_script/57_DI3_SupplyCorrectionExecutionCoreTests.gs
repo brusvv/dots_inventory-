@@ -30,6 +30,35 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }, function () { n++; return "REL-" + n; });
   }
 
+  test("public relation plan facade delegates exact snapshots, metadata and ID factory", function () {
+    var original = di3BuildSupplyCorrectionRelationPlan_;
+    var sourceLines = [source("OLD", "P1", "V1")];
+    var replacementLines = [replacement("NEW", "P1", "V1")];
+    var metadata = { supply_id: "SUP-1", correction_id: "CORR-1", operation_id: "OP-1" };
+    var makeId = function () { return "REL-1"; };
+    var expected = [{ relation_id: "REL-1", relation_type: "REPLACE" }];
+    var received = null;
+    try {
+      di3BuildSupplyCorrectionRelationPlan_ = function (a, b, c, d) {
+        received = [a, b, c, d];
+        return expected;
+      };
+      equal(di3BuildSupplyCorrectionRelationPlan(sourceLines, replacementLines, metadata, makeId), expected);
+      equal(received[0], sourceLines);
+      equal(received[1], replacementLines);
+      equal(received[2], metadata);
+      equal(received[3], makeId);
+    } finally {
+      di3BuildSupplyCorrectionRelationPlan_ = original;
+    }
+  });
+
+  test("relation plan uses normalized public metadata validation without a private cross-module call", function () {
+    var sourceText = di3BuildSupplyCorrectionRelationPlan_.toString();
+    equal(sourceText.indexOf("di3ValidateSupplyCorrectionRelationMetadata(") !== -1, true);
+    equal(sourceText.indexOf("di3ValidateSupplyCorrectionRelationMetadata_"), -1);
+  });
+
   test("same product and variant maps to REPLACE", function () {
     var result = build([source("OLD", "P1", "V1")], [replacement("NEW", "P1", "V1")]);
     equal(result.length, 1);
