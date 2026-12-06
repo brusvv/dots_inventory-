@@ -178,7 +178,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/30_DI3_MoneyMathCore.gs",
+      "path": "src/apps_script/core/money/30_DI3_MoneyMathCore.gs",
       "role": "application"
     },
     {
