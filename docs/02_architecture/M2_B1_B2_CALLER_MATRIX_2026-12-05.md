@@ -637,3 +637,28 @@ Fresh AST totals: **589** calls / **161** targets / **38** caller modules / **17
 | AppConfig | 0 | 0 | 0 |
 
 Next candidate: period-open guard `di3AssertPeriodOpen_` (15 calls / five callers).
+
+
+
+## S5g AST update — PeriodGuard public closed-period API (2026-12-06)
+
+**Verified source/test HEAD:** `c45fd4056978889a97f6fdd5e5837da54e21652c`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+All 15 cross-module calls to `di3AssertPeriodOpen_` were replaced across five production callers. The public `di3AssertPeriodOpen(effectiveAt, operationLabel)` facade preserves strict date conversion, no-locked-period allow behavior, rejection at/before the latest locked-period end, operation-specific error text and period metadata. Core Foundation tests cover delegation; the Supply Correction execution test's private-helper monkey-patch remains intact.
+
+Fresh AST totals: **574** calls / **160** targets / **38** caller modules / **174** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| PeriodGuard | **0** | **0** | **0** |
+| StockCore | 76 | 14 | 15 |
+| SupplyDomain | 69 | 20 | 7 |
+| SchemaRegistry | 31 | 8 | 15 |
+| ProductIdentity | 12 | 4 | 4 |
+| FifoReplayCore | 8 | 2 | 2 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+
+Next candidate: `di3GetProductOptionLabelWithMap_` (14 calls / nine callers).
