@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `691f42493cc35b9a834b5e80994430a715c72cd7`  
+**Audited source/test HEAD:** `5ad0c2d0f64706c3f63c48baf6214eee11445834`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -33,6 +33,7 @@
 | Production modules in `application/orders/projections/` | **1** | `src/apps_script/application/orders/projections/` |
 | Production modules in `application/fifo/projections/` | **1** | `src/apps_script/application/fifo/projections/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
+| Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
 | Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 
@@ -2299,3 +2300,8 @@ The former root module `00_DI3_CryptoServices.gs` now lives at `infrastructure/c
 ## M3 — static schema definitions move (2026-12-06)
 
 The former root module `00_DI3_SchemaDefinitions.gs` now lives at `infrastructure/schema/DI3_TableSchemaDefinitions.gs`. GitHub should recognize this as a pure rename: source content, frozen table definitions, column order, table names, `DI3_CORE_TABLE_NAMES`, `DI3_TABLE_MIN_ROWS` and manifest position immediately before SchemaRegistry are preserved. Four explicit runners and Infrastructure indexes were updated. Production count remains 77; source-root count decreases from 43 to 42. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
+
+
+## M3 — static schema definitions move verified (2026-12-06)
+
+The former root module `00_DI3_SchemaDefinitions.gs` now lives at `infrastructure/schema/DI3_TableSchemaDefinitions.gs`. GitHub compare recognizes a pure rename (zero source additions/deletions). The module preserves 28 frozen table schemas, every column name/order, `DI3_CORE_TABLE_NAMES`, `DI3_TABLE_MIN_ROWS` and its manifest position immediately before SchemaRegistry. Four explicit runners and Infrastructure indexes were updated. Production count remains 77; source-root count decreases from 43 to 42. All three workflow families PASS on exact HEAD `5ad0c2d0f64706c3f63c48baf6214eee11445834`: Quality Gates #2287, Package Build #3004 and Release Pipeline #3002. AST confirms the 77-module/35-private-edge graph is unchanged. This is source/AST/CI evidence, not Apps Script runtime acceptance.
