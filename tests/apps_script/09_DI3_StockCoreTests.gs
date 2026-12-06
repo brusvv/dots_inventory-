@@ -842,7 +842,7 @@ function di3RunStockCoreUnitTests() {
       readCorrectionMap: typeof di3ReadSupplyCorrectionEffectiveMovementMap === "function" ? di3ReadSupplyCorrectionEffectiveMovementMap : undefined,
       effectiveSnapshot: typeof di3BuildSupplyCorrectionEffectiveFifoSnapshot_ === "function" ? di3BuildSupplyCorrectionEffectiveFifoSnapshot_ : undefined,
       orderAliases: typeof di3ApplySupplyCorrectionFifoOrderAliases_ === "function" ? di3ApplySupplyCorrectionFifoOrderAliases_ : undefined,
-      valuations: typeof di3ApplySupplyCorrectionReturnLotValuations_ === "function" ? di3ApplySupplyCorrectionReturnLotValuations_ : undefined,
+      valuations: typeof di3ApplySupplyCorrectionReturnLotValuations === "function" ? di3ApplySupplyCorrectionReturnLotValuations : undefined,
       correctionFingerprint: typeof di3BuildCorrectionAwareProductFifoReplayInputFingerprint_ === "function" ? di3BuildCorrectionAwareProductFifoReplayInputFingerprint_ : undefined,
       replayPlan: di3BuildProductFifoReplayPlan_,
       allocationRows: di3BuildFifoAllocationRows_,
@@ -894,7 +894,7 @@ function di3RunStockCoreUnitTests() {
           var copy = row.slice(); copy._di3FifoOrderLotId = "root-lot"; return copy;
         }) };
       };
-      di3ApplySupplyCorrectionReturnLotValuations_ = function (lotRows, records) {
+      di3ApplySupplyCorrectionReturnLotValuations = function (lotRows, records) {
         equal(records[0].return_lot_id, "return-lot");
         return lotRows.map(function (row) {
           var copy = row.slice(); copy[9] = 7; copy[14] = 700;
@@ -957,8 +957,8 @@ function di3RunStockCoreUnitTests() {
       else delete di3BuildSupplyCorrectionEffectiveFifoSnapshot_;
       if (originals.orderAliases) di3ApplySupplyCorrectionFifoOrderAliases_ = originals.orderAliases;
       else delete di3ApplySupplyCorrectionFifoOrderAliases_;
-      if (originals.valuations) di3ApplySupplyCorrectionReturnLotValuations_ = originals.valuations;
-      else delete di3ApplySupplyCorrectionReturnLotValuations_;
+      if (originals.valuations) di3ApplySupplyCorrectionReturnLotValuations = originals.valuations;
+      else delete di3ApplySupplyCorrectionReturnLotValuations;
       if (originals.correctionFingerprint) di3BuildCorrectionAwareProductFifoReplayInputFingerprint_ = originals.correctionFingerprint;
       else delete di3BuildCorrectionAwareProductFifoReplayInputFingerprint_;
       if (originals.remainingMap) di3BuildSupplyCorrectionTargetLotRemainingMap_ = originals.remainingMap;
