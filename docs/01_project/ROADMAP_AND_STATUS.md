@@ -1,3 +1,21 @@
+# Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD 691f424
+
+> Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Подробный roadmap и исторические записи сохранены далее.
+
+- Текущая ветка: `feature/apps-script-modular-architecture`; source/test HEAD: `691f42493cc35b9a834b5e80994430a715c72cd7`.
+- Production manifest: **77 модулей**; source-root modules: **43**.
+- Подтверждены три rename-only M3 moves: OrderWorkspaceHooks → `application/orders/projections/`; FifoReplayHooks → `application/fifo/projections/`; CryptoServices → `infrastructure/crypto/DI3_Sha256Service.gs`. Для всех сохранены исходный код и manifest load position; обновлены явные runners и индексы каталогов.
+- Crypto adapter сохраняет публичный `di3Sha256JsonHex(value)`, deprecated `di3SupplyFullEditHash_(value)`, JSON.stringify, SHA-256, UTF-8 и lowercase hex. Он зависит от Apps Script Utilities, поэтому размещён в Infrastructure, а не в pure Core.
+- Fresh AST after crypto move: 77 modules, 1,063 unique global names, 960 function declarations, 3,207 function-call edges, 1,952 cross-file edges, 35 cross-module private calls (26 targets, 16 caller files, 27 file pairs), 377 production file-dependency edges.
+- AST blockers: 0 parse errors, duplicate globals, unresolved callbacks (90 inspected), operation handlers (7), HtmlService RPCs (2), initializer cycles and production SCCs. There are 33 top-level side-effectful initializer records and they remain part of load-order review.
+- All three workflow families PASS on exact HEAD: Quality Gates #2277, Package Build #2988, Release Pipeline #2990. Regression suites, AST audit, production candidate build, release contract and installation packaging all completed successfully.
+- Artifacts: AST [16004062669](https://github.com/brusvv/dots_inventory-/actions/runs/47688408836/artifacts/16004062669), candidate [16003329395](https://github.com/brusvv/dots_inventory-/actions/runs/47688408836/artifacts/16003329395), installation ZIP [16003928292](https://github.com/brusvv/dots_inventory-/actions/runs/47688408754/artifacts/16003928292), 5,115,249 bytes.
+- Source/AST/CI evidence only; disposable Apps Script runtime acceptance remains separate. No live Sheets/Drive, Apps Script deployment, migration, FIFO rebuild, restore, `dev` or `main` changes. N-02 fault injection remains deferred.
+
+**Next step:** inspect the next remaining source-root modules by responsibility and dependency graph; do not make further mechanical moves where initializer, UI or stateful behavior is mixed.
+
+---
+
 # Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD 49cf3a9
 
 > Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже; подробный журнал и прежние roadmap-секции сохранены далее без удаления.
