@@ -3295,3 +3295,8 @@ At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahe
 ## M3 physical-tree update — managed trigger lifecycle (2026-12-06)
 
 `25_DI3_TriggerLifecycle.gs` has been moved without implementation changes to `src/apps_script/infrastructure/triggers/DI3_TriggerLifecycle.gs`. The move preserves the managed handler allowlist, idempotent installer and compatibility alias. `WarehouseViews` and `FifoHistoryWorkspace` now call the existing public `di3InstallUnifiedEditTrigger()` facade instead of the private alias; this removes two cross-module private calls without changing trigger lifecycle behavior. Five explicit runners were updated.
+
+
+## M3 physical-tree update — FIFO history workspace (2026-12-06)
+
+`20_DI3_FifoHistoryWorkspace.gs` has been moved byte-for-byte to `src/apps_script/presentation/fifo/DI3_FifoHistoryWorkspace.gs`. The move preserves the sheet name, public menu entrypoints, product/period selectors, displayed columns, historical valuation query and chart rendering. No explicit runner contained the old path; the source manifest and Presentation indexes were updated. The module remains a spreadsheet-facing view adapter and does not implement FIFO allocation policy.
