@@ -527,6 +527,39 @@ function di3RunSupplyCorrectionFifoIntegrationTests() {
   });
 
 
+  test("public candidate FIFO planner facade delegates the complete snapshot contract", function () {
+    var original = di3BuildSupplyCorrectionCandidateFifoReplayPlan_;
+    var ledger = [[ "MOVE-1" ]], details = [[ "MOVE-1", "OUT" ]], lots = [[ "LOT-1" ]];
+    var relations = [[ "EVENT-1" ]], operations = [[ "OP-1" ]];
+    var options = { include_operation_id: "OP-1", return_lines: [{ movement_id: "RETURN-1" }] };
+    var expected = { status: "READY", replay: { allocations: [] } };
+    var received = null;
+    try {
+      di3BuildSupplyCorrectionCandidateFifoReplayPlan_ = function (a, b, c, d, e, f) {
+        received = [a, b, c, d, e, f];
+        return expected;
+      };
+      equal(di3BuildSupplyCorrectionCandidateFifoReplayPlan(
+        ledger, details, lots, relations, operations, options
+      ), expected);
+      equal(received[0], ledger);
+      equal(received[1], details);
+      equal(received[2], lots);
+      equal(received[3], relations);
+      equal(received[4], operations);
+      equal(received[5], options);
+    } finally {
+      di3BuildSupplyCorrectionCandidateFifoReplayPlan_ = original;
+    }
+  });
+
+  test("candidate FIFO planner remains a snapshot-only read-only calculation", function () {
+    var source = di3BuildSupplyCorrectionCandidateFifoReplayPlan_.toString();
+    ["di3ReadTableValues(", "di3AppendTableRows(", "di3UpdateTableRow(", "SpreadsheetApp"].forEach(function (name) {
+      equal(source.indexOf(name), -1, "candidate planner must not access or mutate workbook state: " + name);
+    });
+  });
+
   test("effective FIFO snapshot applies return revaluation only to derived lot rows", function () {
     var date = "2026-01-02T09:00:00Z";
     var sourceLedger = ledger("SRC", "P1", 10, date);
