@@ -10,11 +10,11 @@ function di3RecoverAllPendingOperations() {
   if (answer !== ui.Button.YES) return { status: "CANCELLED_BY_USER", recovered: 0 };
   return di3WithLock(function () {
     di3EnsureStockCoreSchemas();
-    var manual = di3RecoverPreparedOperations_(["MANUAL_STOCK_MOVEMENT"]);
-    var supply = di3RecoverPreparedOperations_(["SUPPLY_RECEIVE"]);
-    var supplyCorrections = di3RecoverPreparedOperations_(["SUPPLY_CORRECTION"]);
-    var supplyEdits = di3RecoverPreparedOperations_(["SUPPLY_DOCUMENT_EDIT"]);
-    var orders = di3RecoverPreparedOperations_(["ORDER_CREATE", "ORDER_DISPATCH", "ORDER_RETURN"]);
+    var manual = di3RecoverPreparedOperations(["MANUAL_STOCK_MOVEMENT"]);
+    var supply = di3RecoverPreparedOperations(["SUPPLY_RECEIVE"]);
+    var supplyCorrections = di3RecoverPreparedOperations(["SUPPLY_CORRECTION"]);
+    var supplyEdits = di3RecoverPreparedOperations(["SUPPLY_DOCUMENT_EDIT"]);
+    var orders = di3RecoverPreparedOperations(["ORDER_CREATE", "ORDER_DISPATCH", "ORDER_RETURN"]);
     if (orders && Number(orders.recovered || 0) > 0 && typeof di3RefreshOrderRegister === "function") {
       di3RefreshOrderRegister(null, { refreshFifoSnapshots: false });
     }

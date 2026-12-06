@@ -947,7 +947,7 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
 function di3RecoverPendingStockOperations() {
   return di3WithLock(function () {
     di3EnsureStockCoreSchemas_();
-    return di3RecoverPreparedOperations_(["MANUAL_STOCK_MOVEMENT"]);
+    return di3RecoverPreparedOperations(["MANUAL_STOCK_MOVEMENT"]);
   });
 }
 

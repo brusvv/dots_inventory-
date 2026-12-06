@@ -605,7 +605,7 @@ function di3ReceiveSupply(supplyNumber, effectiveAt) {
 }
 
 function di3RecoverPendingSupplyReceipts_() {
-  return di3RecoverPreparedOperations_(["SUPPLY_RECEIVE"]);
+  return di3RecoverPreparedOperations(["SUPPLY_RECEIVE"]);
 }
 
 function di3GetSelectedSupplyRegisterRow_() {

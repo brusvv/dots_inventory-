@@ -663,6 +663,18 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("OperationExecutor public recovery facade delegates with the exact operation-type filter", function () {
+    var original = di3RecoverPreparedOperations_;
+    var types = ["SUPPLY_RECEIVE", "ORDER_DISPATCH"];
+    var expected = { recovered: 2, results: [] };
+    var received = null;
+    try {
+      di3RecoverPreparedOperations_ = function (operationTypes) { received = operationTypes; return expected; };
+      equal(di3RecoverPreparedOperations(types), expected);
+      equal(received, types);
+    } finally { di3RecoverPreparedOperations_ = original; }
+  });
+
   test("SupplyReceiving public effective date parser facade delegates with exact value and fallback", function () {
     var original = di3ParseSupplyEffectiveDate_;
     var value = "20.11.2026 14:35";

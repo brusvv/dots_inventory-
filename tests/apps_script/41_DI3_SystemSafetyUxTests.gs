@@ -32,7 +32,7 @@ function di3RunSystemSafetyUxUnitTests() {
   });
   test("batch recovery resumes SUPPLY_CORRECTION and returns its recovery report", function () {
     var source = di3RecoverAllPendingOperations.toString();
-    includes(source, 'di3RecoverPreparedOperations_(["SUPPLY_CORRECTION"])');
+    includes(source, 'di3RecoverPreparedOperations(["SUPPLY_CORRECTION"])');
     includes(source, "supply_corrections: supplyCorrections");
   });
   test("recovery counts only registered and currently eligible operations as ready", function () {

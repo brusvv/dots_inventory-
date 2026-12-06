@@ -762,6 +762,11 @@ function di3MarkOperationErrorDisposition_(error, disposition) {
   return target;
 }
 
+/** Public cross-module facade for locked, type-scoped prepared-operation recovery. */
+function di3RecoverPreparedOperations(operationTypes) {
+  return di3RecoverPreparedOperations_(operationTypes);
+}
+
 function di3RecoverPreparedOperations_(operationTypes) {
   return di3WithLock(function () {
     return di3RecoverPreparedOperationsLocked_(operationTypes);
