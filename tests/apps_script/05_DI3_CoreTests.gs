@@ -2331,6 +2331,159 @@ function di3RunCoreFoundationUnitTests() {
     });
   });
 
+  test("SchemaRegistry exact-key query escapes small key sets and revalidates physical rows", function () {
+    var originalGetSheet = di3GetSheetOrThrow;
+    var schema = DI3_TABLE_SCHEMAS.Operations;
+    var finderCalls = [];
+    var blockReads = [];
+    function makeRow(id, status) {
+      var row = [];
+      for (var i = 0; i < schema.length; i++) row.push("");
+      row[0] = id;
+      row[5] = status;
+      return row;
+    }
+    var data = {
+      2: makeRow("OP-2", "PREPARED"),
+      3: makeRow("OP-3", "A.*"),
+      4: makeRow("OP-4", "x|y"),
+      5: makeRow("OP-5", "NOT_A_MATCH"),
+      6: makeRow("OP-6", "COMMITTED")
+    };
+    var sheet = {
+      getLastRow: function () { return 6; },
+      getRange: function (row, column, rowCount, columnCount) {
+        if (row === 2 && column === 6 && rowCount === 5 && columnCount === 1) {
+          return {
+            createTextFinder: function (pattern) {
+              var call = { pattern: pattern, options: [] };
+              finderCalls.push(call);
+              return {
+                matchCase: function (value) { call.options.push(["matchCase", value]); return this; },
+                matchEntireCell: function (value) { call.options.push(["matchEntireCell", value]); return this; },
+                matchFormulaText: function (value) { call.options.push(["matchFormulaText", value]); return this; },
+                useRegularExpression: function (value) { call.options.push(["useRegularExpression", value]); return this; },
+                findAll: function () {
+                  return [5, 2, 4, 4, 999].map(function (rowNumber) {
+                    return { getRow: function () { return rowNumber; } };
+                  });
+                }
+              };
+            }
+          };
+        }
+        blockReads.push([row, column, rowCount, columnCount]);
+        return {
+          getValues: function () {
+            var result = [];
+            for (var offset = 0; offset < rowCount; offset++) result.push(data[row + offset].slice());
+            return result;
+          }
+        };
+      }
+    };
+    try {
+      di3GetSheetOrThrow = function (name) { equal(name, "Operations"); return sheet; };
+      var result = di3ReadRowsByColumnValuesViaTextFinder_(
+        "Operations", 5, ["PREPARED", "A.*", "x|y", "PREPARED", null, ""]
+      );
+      equal(finderCalls.length, 1);
+      equal(finderCalls[0].pattern, "^(?:PREPARED|A\\.\\*|x\\|y)$");
+      equal(JSON.stringify(finderCalls[0].options), JSON.stringify([
+        ["matchCase", true], ["matchEntireCell", true],
+        ["matchFormulaText", false], ["useRegularExpression", true]
+      ]));
+      equal(blockReads.length, 2);
+      equal(JSON.stringify(blockReads), JSON.stringify([[2, 1, 1, schema.length], [4, 1, 2, schema.length]]));
+      equal(result.length, 2);
+      equal(result[0].row_number, 2);
+      equal(result[0].values[0], "OP-2");
+      equal(result[1].row_number, 4);
+      equal(result[1].values[0], "OP-4");
+    } finally {
+      di3GetSheetOrThrow = originalGetSheet;
+    }
+  });
+
+  test("SchemaRegistry exact-key query switches to individual literal searches above 25 keys", function () {
+    var originalGetSheet = di3GetSheetOrThrow;
+    var schema = DI3_TABLE_SCHEMAS.Operations;
+    var finderCalls = [];
+    function makeRow(id, status) {
+      var row = [];
+      for (var i = 0; i < schema.length; i++) row.push("");
+      row[0] = id;
+      row[5] = status;
+      return row;
+    }
+    var sheet = {
+      getLastRow: function () { return 3; },
+      getRange: function (row, column, rowCount, columnCount) {
+        if (row === 2 && column === 6 && rowCount === 2 && columnCount === 1) {
+          return {
+            createTextFinder: function (pattern) {
+              var call = { pattern: pattern, regex: null };
+              finderCalls.push(call);
+              return {
+                matchCase: function () { return this; },
+                matchEntireCell: function () { return this; },
+                matchFormulaText: function () { return this; },
+                useRegularExpression: function (value) { call.regex = value; return this; },
+                findAll: function () {
+                  return [{ getRow: function () { return 2; } }, { getRow: function () { return 3; } }];
+                }
+              };
+            }
+          };
+        }
+        return {
+          getValues: function () { return [makeRow("OP-2", "K00"), makeRow("OP-3", "K01")]; }
+        };
+      }
+    };
+    try {
+      di3GetSheetOrThrow = function () { return sheet; };
+      var keys = [];
+      for (var i = 0; i < 26; i++) keys.push("K" + (i < 10 ? "0" : "") + i);
+      var result = di3ReadRowsByColumnValuesViaTextFinder_("Operations", 5, keys);
+      equal(finderCalls.length, 26);
+      equal(finderCalls[0].pattern, "K00");
+      equal(finderCalls[25].pattern, "K25");
+      equal(finderCalls.every(function (call) { return call.regex === false; }), true);
+      equal(result.length, 2);
+      equal(result[0].row_number, 2);
+      equal(result[1].row_number, 3);
+    } finally {
+      di3GetSheetOrThrow = originalGetSheet;
+    }
+  });
+
+  test("SchemaRegistry exact-key query uses the legacy exact-row fallback when TextFinder is unavailable", function () {
+    var originalGetSheet = di3GetSheetOrThrow;
+    var originalFallback = di3ReadRowsByColumnValues_;
+    var expected = [{ row_number: 8, values: ["OP-8"] }];
+    var received = null;
+    try {
+      di3GetSheetOrThrow = function () {
+        return {
+          getLastRow: function () { return 8; },
+          getRange: function () { return {}; }
+        };
+      };
+      di3ReadRowsByColumnValues_ = function (sheet, column, keys) {
+        received = [sheet, column, keys];
+        return expected;
+      };
+      equal(di3ReadRowsByColumnValuesViaTextFinder_("Operations", 5, ["A", "B", "A", null]), expected);
+      equal(received[0], "Operations");
+      equal(received[1], 5);
+      equal(JSON.stringify(received[2]), JSON.stringify(["A", "B"]));
+    } finally {
+      di3GetSheetOrThrow = originalGetSheet;
+      di3ReadRowsByColumnValues_ = originalFallback;
+    }
+  });
+
   test("SchemaRegistry public table read facade delegates to the legacy reader", function () {
     var original = di3ReadTableValues_;
     var expected = [["product-1", "Brand"]];
