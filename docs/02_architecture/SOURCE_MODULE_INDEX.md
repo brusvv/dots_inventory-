@@ -29,8 +29,9 @@
 | Production modules in `application/events/` | **1** | `src/apps_script/application/events/` |
 | Production modules in `application/diagnostics/` | **2** | `src/apps_script/application/diagnostics/` |
 | Production modules in `presentation/diagnostics/` | **2** | `src/apps_script/presentation/diagnostics/` |
-| Production modules directly in source-root | **45** | `src/apps_script/` |
+| Production modules directly in source-root | **44** | `src/apps_script/` |
 | Production modules in `application/orders/projections/` | **1** | `src/apps_script/application/orders/projections/` |
+| Production modules in `application/fifo/projections/` | **1** | `src/apps_script/application/fifo/projections/` |
 
 The 77 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=77` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
@@ -69,7 +70,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 19 | `src/apps_script/03_DI3_PackVariants.gs` | Pack variant identity, validation and persistence |
 | 20 | `src/apps_script/04_DI3_Setup.gs` | Application/workbook setup orchestration |
 | 21 | `src/apps_script/domain/fifo/replay/06_DI3_FifoReplayCore.gs` | Deterministic FIFO replay plan |
-| 22 | `src/apps_script/06_DI3_FifoReplayHooks.gs` | FIFO projection hook registry |
+| 22 | `src/apps_script/application/fifo/projections/DI3_FifoReplayHooks.gs` | Application FIFO projection hook registry and dispatcher |
 | 23 | `src/apps_script/application/catalog/maintenance/DI3_ProductPublicCodeAllocator.gs` | Lock-bound ProductPublicCodes allocation workflow |
 | 24 | `src/apps_script/domain/valuation/DI3_ProductFifoValuation.gs` | Deterministic FIFO lot valuation projection |
 | 25 | `src/apps_script/domain/stock/DI3_ManualMovementPolicy.gs` | Manual stock movement validation and command policy |
@@ -2275,3 +2276,8 @@ The mixed root module was removed after splitting repository responsibilities fr
 ## M3 — Order workspace projection hooks move (2026-12-06)
 
 The former root module `15_DI3_OrderWorkspaceHooks.gs` now lives at `application/orders/projections/DI3_OrderWorkspaceHooks.gs`. This is a rename-only move: source implementation, public facade, callback registry, deterministic sorted dispatch, result shape and manifest position are preserved. Three explicit runners and both affected folder indexes were updated. Production count remains 77; source-root count decreases from 46 to 45. The module remains before OrderWorkflow in the ordered manifest. All three CI workflow families PASS on exact move HEAD `edbe8a7c8d38a41240fb03ea39a798fac67f1f14` (Quality Gates #2258, Package Build #2958, Release Pipeline #2966). AST confirms the same 77-module/35-private-edge graph after the rename-only move. This is source/CI evidence, not Apps Script runtime acceptance.
+
+
+## M3 — FIFO projection hooks move (2026-12-06)
+
+The former root module `06_DI3_FifoReplayHooks.gs` now lives at `application/fifo/projections/DI3_FifoReplayHooks.gs`. This is a rename-only move: source implementation, registry, deterministic sorted dispatch, result shape and manifest position are preserved. Four explicit runners and the application/root folder indexes were updated. Production count remains 77; source-root count decreases from 45 to 44. The module remains before IncrementalFifo in the ordered manifest. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
