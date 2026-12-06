@@ -623,7 +623,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
     currentDetails.concat(replacementRows.details),
     currentLots.concat(replacementRows.lots),
     relationRows.concat(syntheticEvents),
-    di3ReadSupplyCorrectionOperationRows_(relationRows).concat([syntheticOperation]),
+    di3ReadSupplyCorrectionOperationRows(relationRows).concat([syntheticOperation]),
     { include_operation_id: operationId, return_lines: returnGuard.return_lines || [] }
   );
   payload.return_lot_revaluations = candidate.return_lot_revaluations || [];
@@ -1052,7 +1052,7 @@ function di3AssertSupplyCorrectionFifoSourceArchive_(fifoRunId, payload) {
   if (!run || String(run.values[2]) !== "COMMITTED" || !String(run.values[11] || "")) {
     throw new Error("FifoAllocationRuns: correction replay has no committed F-06 archive reference.");
   }
-  var archive = di3ReadFifoReplayArchiveSnapshots_(String(run.values[11]));
+  var archive = di3ReadFifoReplayArchiveSnapshots(String(run.values[11]));
   var sourceLotIds = Object.create(null);
   (payload.source_lot_ids || []).forEach(function (id) { sourceLotIds[String(id)] = true; });
   var archivedAllocations = (archive.allocation_rows || []).filter(function (row) {
