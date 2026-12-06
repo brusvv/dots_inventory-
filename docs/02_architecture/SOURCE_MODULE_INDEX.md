@@ -44,7 +44,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 11 | `src/apps_script/core/identity/01_DI3_ProductIdentity.gs` | Product identity normalization |
 | 12 | `src/apps_script/infrastructure/repositories/products/02_DI3_ProductsRepository.gs` | Product persistence/index |
 | 13 | `src/apps_script/application/catalog/maintenance/DI3_ProductDiameterRepair.gs` | One-time mutating product diameter repair workflow |
-| 14 | `src/apps_script/application/catalog/maintenance/DI3_ProductDiameterRepair.gs` | One-time mutating product diameter repair workflow |
+| 14 | `src/apps_script/infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs` | Supply lookup repository facade |
 | 15 | `src/apps_script/03_DI3_PackVariants.gs` | Pack variant identity, validation and persistence |
 | 16 | `src/apps_script/04_DI3_Setup.gs` | Application/workbook setup orchestration |
 | 17 | `src/apps_script/06_DI3_FifoReplayCore.gs` | Deterministic FIFO replay plan |
