@@ -2842,3 +2842,39 @@ This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
 
 **Next bounded audit candidate:** `di3GetFifoEventsForProduct_` in IncrementalFifo, called by StockCore's product FIFO valuation history. It is an in-memory projection over already-loaded ledger/detail/lot snapshots; before exposing it, preserve movement/detail validation, positive/negative direction checks, required inbound lot matching, quantity equality, date conversion and canonical FIFO event ordering.
+
+---
+
+## S6co — validated product FIFO event API (2026-12-06)
+
+**Source/test HEAD:** `57eef97865095e2743742afd1714496fdd30cb44`. All three CI workflow families PASS on this exact source/test HEAD.
+
+- Added `di3BuildFifoEventsForProduct(productId, ledgerRows, detailRows, lotRows)` in IncrementalFifo as a public facade over the retained private event builder.
+- Migrated the StockCore product FIFO valuation-history caller to the public facade.
+- Changed the event builder's comparator call to the existing public `di3FifoEventCompare()` facade; the private comparator implementation remains encapsulated in FifoReplayCore.
+- Added behavior tests for product scoping, effective/recorded timestamp ordering, correction-inherited FIFO tie-break identity, lot attachment and fallback row numbering.
+- Added fail-closed regression coverage for missing movement details, non-finite/zero quantities, invalid movement types or direction signs, missing inbound lots and lot/movement quantity mismatch.
+- Added Core Foundation delegation coverage for exact argument identity and returned event-array identity.
+
+The helper remains an in-memory projection over caller-supplied snapshots. It does not read or write Sheets, acquire locks, mutate ledger/lot rows, allocate costs or trigger replay. Existing correction aliases and the exact event ordering comparator are preserved.
+
+### Latest verified AST and CI
+
+- Production modules: **67**; top-level symbols / unique global names: **1,027**; function declarations: **924**.
+- Function call edges: **3,170**; cross-file call edges: **1,935**; cross-module private call edges: **50**.
+- Private helper targets / caller files / file pairs: **41 / 21 / 37**.
+- Original private cross-module baseline: **1,754**; reduction: **1,704 / 1,754 (97.15%)**.
+- Duplicate globals: **0**; unresolved callbacks: **0/90**; unresolved operation handlers: **0/7**; unresolved HTML RPCs: **0/2**; parse errors: **0**.
+- Top-level initializer cycles: **0**; production SCCs: **0**; application file-dependency edges: **358**.
+
+This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2093](https://github.com/brusvv/dots_inventory-/actions/runs/47652931051) — PASS.
+- [Package Build #2679](https://github.com/brusvv/dots_inventory-/actions/runs/47652931035) — PASS.
+- [Release Pipeline #2733](https://github.com/brusvv/dots_inventory-/actions/runs/47652931054) — PASS.
+- AST artifact: [15989181527](https://github.com/brusvv/dots_inventory-/actions/runs/47652931051/artifacts/15989181527); production candidate: [15988669496](https://github.com/brusvv/dots_inventory-/actions/runs/47652931051/artifacts/15988669496).
+- Candidate bundle SHA-256: `618e0fa31c31bc5462f68fc41d071e644c3ba395398c9a23d6139cb4eb385dfe`; installation artifact size: **5,097,108 bytes**.
+
+No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
+
+**Next bounded audit candidate:** `di3BuildFifoTailPlanForProduct_` in IncrementalFifo. It composes event projection with committed product state, remaining-quantity cache and active allocations. Treat it as stateful planning logic: audit cursor/state freshness, missing-cache fallback, replay-required conditions and ordering before considering a public facade.
