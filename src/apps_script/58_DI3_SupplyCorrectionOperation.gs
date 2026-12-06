@@ -15,7 +15,7 @@ function di3BuildSupplyCorrectionRequestFingerprint_(supplyId, spec) {
       pack_variant_id: String(line.pack_variant_id || ""),
       units_per_pack: Number(line.units_per_pack),
       packs: Number(line.packs),
-      purchase_price_minor: di3ToCents_(line.purchase_price_per_pack, "Закупочная цена")
+      purchase_price_minor: di3ToCents(line.purchase_price_per_pack, "Закупочная цена")
     };
   });
   return di3SupplyFullEditHash_({
@@ -23,9 +23,9 @@ function di3BuildSupplyCorrectionRequestFingerprint_(supplyId, spec) {
     supply_id: String(supplyId || ""),
     correction_id: String(spec.correction_id || ""),
     reason: String(spec.reason || "").trim(),
-    seller_discount_minor: di3ToCents_(spec.seller_discount_amount || 0, "Скидка продавца"),
-    partner_discount_minor: di3ToCents_(spec.partner_discount_amount || 0, "Скидка партнёров"),
-    shipping_minor: di3ToCents_(spec.shipping_amount || 0, "Доставка"),
+    seller_discount_minor: di3ToCents(spec.seller_discount_amount || 0, "Скидка продавца"),
+    partner_discount_minor: di3ToCents(spec.partner_discount_amount || 0, "Скидка партнёров"),
+    shipping_minor: di3ToCents(spec.shipping_amount || 0, "Доставка"),
     lines: normalizedLines
   });
 }
@@ -452,18 +452,18 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   var oldItems = di3GetSupplyItems_(supplyId);
   var oldComparable = oldItems.map(function (item) {
     return [String(item.product_id), String(item.pack_variant_id), Number(item.units_per_pack),
-      Number(item.packs), di3ToCents_(item.purchase_price_per_pack, "Исходная закупочная цена")];
+      Number(item.packs), di3ToCents(item.purchase_price_per_pack, "Исходная закупочная цена")];
   }).sort(function (a, b) { return JSON.stringify(a).localeCompare(JSON.stringify(b)); });
   var newComparable = plan.lines.map(function (line) {
     return [String(line.product_id), String(line.pack_variant_id), Number(line.units_per_pack),
-      Number(line.packs), di3ToCents_(line.purchase_price_per_pack, "Новая закупочная цена")];
+      Number(line.packs), di3ToCents(line.purchase_price_per_pack, "Новая закупочная цена")];
   }).sort(function (a, b) { return JSON.stringify(a).localeCompare(JSON.stringify(b)); });
   var documentFinancials = [
-    [di3ToCents_(supply.goods_amount, "Исходная стоимость товаров"), di3ToCents_(plan.goods_amount, "Новая стоимость товаров")],
-    [di3ToCents_(supply.seller_discount_amount, "Исходная скидка продавца"), di3ToCents_(plan.seller_discount_amount, "Новая скидка продавца")],
-    [di3ToCents_(supply.partner_discount_amount, "Исходная скидка партнёров"), di3ToCents_(plan.partner_discount_amount, "Новая скидка партнёров")],
-    [di3ToCents_(supply.shipping_amount, "Исходная доставка"), di3ToCents_(plan.shipping_amount, "Новая доставка")],
-    [di3ToCents_(supply.final_amount, "Исходная итоговая сумма"), di3ToCents_(plan.final_amount, "Новая итоговая сумма")]
+    [di3ToCents(supply.goods_amount, "Исходная стоимость товаров"), di3ToCents(plan.goods_amount, "Новая стоимость товаров")],
+    [di3ToCents(supply.seller_discount_amount, "Исходная скидка продавца"), di3ToCents(plan.seller_discount_amount, "Новая скидка продавца")],
+    [di3ToCents(supply.partner_discount_amount, "Исходная скидка партнёров"), di3ToCents(plan.partner_discount_amount, "Новая скидка партнёров")],
+    [di3ToCents(supply.shipping_amount, "Исходная доставка"), di3ToCents(plan.shipping_amount, "Новая доставка")],
+    [di3ToCents(supply.final_amount, "Исходная итоговая сумма"), di3ToCents(plan.final_amount, "Новая итоговая сумма")]
   ];
   var linesChanged = JSON.stringify(oldComparable) !== JSON.stringify(newComparable);
   var financialChanged = documentFinancials.some(function (pair) { return pair[0] !== pair[1]; });
