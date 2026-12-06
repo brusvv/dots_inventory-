@@ -1,4 +1,18 @@
-# Актуальное состояние проекта — 06.12.2026 (S6s)
+# Актуальное состояние проекта — 06.12.2026 (S6t)
+
+> Последнее подтверждённое source/test изменение: `fca22841eb2b42afe1de771b9b8b98916aa1a5e6` в `feature/apps-script-modular-architecture`.
+
+- S6t завершён: публичный `di3BuildOptionalPositiveIntegerValidation(cellA1, maxValue)` заменил 5 межмодульных приватных вызовов.
+- Текущий AST: 246 межмодульных приватных call edges, 118 helper targets, 35 caller files, 115 file pairs; накопленное сокращение от исходных 1,754 — 1,508 (86.0%).
+- 67 production-модулей; 0 duplicate globals, parse errors, unresolved callbacks, unresolved operation handlers, unresolved HTML RPC calls, top-level initializer cycles и production SCC.
+- Quality Gates #2008, Package Build #2552, Release Pipeline #2608 и branch-selector #254 — PASS на одном source/test HEAD.
+- Следующий кандидат на аудит — `di3BuildSupplyFinancialPlan_`; до аудита его контракт не изменяется.
+- Физическая раскладка модулей по целевым каталогам остаётся незавершённой; массовый перенос не начинался.
+- Disposable Apps Script runtime acceptance остаётся открытой. Рабочая таблица, production Apps Script, `dev` и `main` не затрагивались.
+
+---
+
+# Исторический снимок проекта — 06.12.2026 (S6s)
 
 > Последнее подтверждённое source/test изменение: `76b872153d88fc67deb60c51c66b137a4eb5bc18` в `feature/apps-script-modular-architecture`.
 
@@ -1450,3 +1464,25 @@ CI evidence on the exact HEAD:
 This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
 
 **Next bounded candidate for audit:** `di3BuildOptionalPositiveIntegerValidation_` (5 cross-module calls; owned by MenuAndFilterUtils). Review cell-reference normalization, integer bounds, default maximum, formula-separator handling and callers before exposing a public facade.
+
+## S6t — MenuAndFilterUtils public optional positive-integer validation API (2026-12-06)
+
+**Verified source/test HEAD:** `fca22841eb2b42afe1de771b9b8b98916aa1a5e6`. Quality Gates, Package Build, Release Pipeline and GitHub branch-selector checks all PASS on this exact HEAD.
+
+- [x] Add `di3BuildOptionalPositiveIntegerValidation(cellA1, maxValue)` as the public MenuAndFilterUtils facade; retain the private builder implementation.
+- [x] Replace all 5 cross-module calls across ProductCatalog (1), SupplyDomain (2) and OrderWorkspace (2).
+- [x] Preserve cell-reference trim/uppercase normalization and strict A1 validation, default maximum of 100,000,000, positive integer bound validation, locale-aware formula argument separator and the optional-cell formula contract (`OR(cell="", AND(ISNUMBER(cell), cell=INT(cell), cell>=1, cell<=limit))`). Invalid values remain disallowed.
+- [x] Add Core Foundation delegation coverage asserting both inputs and return passthrough.
+
+Fresh AST totals: **246** cross-module private call edges, **118** helper targets, **35** caller files and **115** file pairs. This is 5 fewer private cross-module edges than S6s and a cumulative reduction of **1,508** from the original 1,754 baseline (**86.0%**). AST confirms zero remaining cross-module calls to `di3BuildOptionalPositiveIntegerValidation_`; all 67 production modules remain present, with zero duplicate globals, parse errors, unresolved callbacks, top-level initializer cycles or production SCCs.
+
+CI evidence on the exact HEAD:
+- [Apps Script Quality Gates #2008](https://github.com/brusvv/dots_inventory-/actions/runs/47617412327) — PASS.
+- [Package Build #2552](https://github.com/brusvv/dots_inventory-/actions/runs/47617412334) — PASS.
+- [Release Pipeline #2608](https://github.com/brusvv/dots_inventory-/actions/runs/47617412431) — PASS.
+- [GitHub branch selector #254](https://github.com/brusvv/dots_inventory-/actions/runs/47617412404) — PASS.
+- AST artifact: `15973464930`; production candidate artifact: `15974077309`.
+
+This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
+
+**Next bounded candidate for audit:** `di3BuildSupplyFinancialPlan_` (5 cross-module calls; identify its exact owner and caller contracts from the AST before changing it).
