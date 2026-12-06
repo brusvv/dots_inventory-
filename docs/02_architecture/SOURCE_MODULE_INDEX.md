@@ -288,3 +288,9 @@ Cross-module consumers now use `di3ToCents(value, fieldName)`. The facade preser
 ## FifoReplayCore and ProductIdentity public APIs — 2026-12-06
 
 FifoReplayCore cross-module consumers now use `di3BuildFifoFingerprint(value)`; it delegates to the existing guarded canonical payload-hash implementation. ProductIdentity cross-module consumers now use `di3NormalizeText(value)`, preserving String coercion, nullish handling, optional NFKC normalization, trimming and whitespace collapse. Same-module composition and private test seams remain intact. Latest verified source/test HEAD: `6af4a5a6bef21e34f786f8f17ce85f39bbccb3ed`; all three CI workflow families pass.
+
+
+
+## StockCore public product-code map API — 2026-12-06
+
+Cross-module consumers now use `di3GetProductPublicCodeMap()`. The facade delegates to the existing private lookup, preserving empty-map behavior when ProductPublicCodes is absent and the product_id-to-display_code mapping when present. Existing private-helper test seams remain available; the Supply Catalog probe uses the public API. Latest verified source/test HEAD: `1200d1010af5dbcf318e75eeeb04da78b8d6da59`; all three CI workflow families pass.
