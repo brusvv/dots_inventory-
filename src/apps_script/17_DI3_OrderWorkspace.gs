@@ -44,7 +44,7 @@ function di3GetOrderProductOptionIndex_(options) {
   options = options || {};
   if (options.readOnly !== true) di3EnsureProductPublicCodes_();
   var products = di3ListActiveProductsForWarehouse_();
-  var codes = di3GetProductPublicCodeMap_();
+  var codes = di3GetProductPublicCodeMap();
   var byOption = {};
   var options = products.map(function (product) {
     var option = di3GetProductOptionLabelWithMap_(product, codes);
