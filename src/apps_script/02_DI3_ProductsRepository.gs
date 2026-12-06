@@ -1,4 +1,9 @@
 /** Products repository for the clean-start v3 application. */
+/** Public cross-module facade for the Products repository index. */
+function di3LoadProductsIndex() {
+  return di3LoadProductsIndex_();
+}
+
 function di3LoadProductsIndex_() {
   var rows = di3ReadTableValues("Products");
   var schema = DI3_TABLE_SCHEMAS.Products;

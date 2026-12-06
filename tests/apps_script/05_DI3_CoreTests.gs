@@ -663,6 +663,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("ProductsRepository public product-index facade delegates to the legacy loader", function () {
+    var original = di3LoadProductsIndex_;
+    var expected = { byIdentity: { identity: { product_id: "product-1" } }, byId: { "product-1": { identity_key: "identity" } } };
+    var calls = 0;
+    try {
+      di3LoadProductsIndex_ = function () { calls++; return expected; };
+      equal(di3LoadProductsIndex(), expected);
+      equal(calls, 1);
+    } finally {
+      di3LoadProductsIndex_ = original;
+    }
+  });
+
   test("OperationState public pending-operation guard facade propagates the legacy guard failure", function () {
     var original = di3AssertNoPendingStockOperations_;
     var calls = 0;

@@ -125,7 +125,7 @@ function di3ValidateSupplyPackLines_(lines, variantsById) {
 }
 
 function di3ValidateSupplyPackLinesAgainstRepository_(lines) {
-  var products = di3LoadProductsIndex_();
+  var products = di3LoadProductsIndex();
   var variants = di3LoadPackVariantIndex_();
   var errors = [];
   (lines || []).forEach(function (line, index) {
@@ -143,7 +143,7 @@ function di3ValidateSupplyPackLinesAgainstRepository_(lines) {
 /** Batch variant resolver used by supply form materialization. */
 function di3GetOrCreatePackVariants_(requests, source, productsById, variantIndex) {
   if (!Array.isArray(requests)) throw new Error("Для пакетного создания фасовок передай массив позиций.");
-  var productMap = productsById || di3LoadProductsIndex_().byId;
+  var productMap = productsById || di3LoadProductsIndex().byId;
   var variants = variantIndex || di3LoadPackVariantIndex_();
   var rowsToAppend = [];
   var results = [];

@@ -145,7 +145,7 @@ function di3CreateProduct(command) {
         throw new Error("Фасовка должна быть положительным целым числом.");
       }
     }
-    var products = di3LoadProductsIndex_();
+    var products = di3LoadProductsIndex();
     if (products.byIdentity[identityKey]) {
       var existing = products.byIdentity[identityKey];
       // Creating a product must never mutate an existing product's pack catalogue.
@@ -194,7 +194,7 @@ function di3ListAllProductsForWarehouse() {
 }
 
 function di3ListAllProductsForWarehouse_() {
-  var index = di3LoadProductsIndex_();
+  var index = di3LoadProductsIndex();
   return Object.keys(index.byId).map(function (id) { return index.byId[id]; })
     .sort(function (a, b) {
       return di3GetProductLabel_(a).localeCompare(di3GetProductLabel_(b), "ru");

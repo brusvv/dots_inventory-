@@ -382,7 +382,7 @@ function di3BuildOrderDraftPayload_(command) {
     throw new Error("Метод доставки отсутствует в справочнике «V3_DeliveryMethods».");
   }
 
-  var products = di3LoadProductsIndex_();
+  var products = di3LoadProductsIndex();
   var normalizedLines = [];
   var quantitiesByProduct = {};
   var valuationByProductId = Object.create(null);
