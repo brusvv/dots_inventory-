@@ -15,8 +15,8 @@ The project has achieved meaningful **source-level decomposition**: 67 productio
 
 However, the modularization is **not complete as a layered folder architecture**:
 
-- 55 of 67 production modules remain directly in `src/apps_script/`.
-- 11 production modules are grouped under `src/apps_script/github_updater/` and one is under `src/apps_script/core/dates/`.
+- 54 of 67 production modules remain directly in `src/apps_script/`.
+- 11 production modules are grouped under `src/apps_script/github_updater/`, one is under `src/apps_script/core/dates/`, and one is under `src/apps_script/core/money/`.
 - All 19 QA modules remain directly under `tests/apps_script/`.
 - The architecture map describes a proposed target tree; most of that tree has not been implemented.
 - Several existing files are still mixed-responsibility modules. A file move alone will not resolve those boundaries.
@@ -71,7 +71,7 @@ These paths require semantic reconciliation before the modular feature is integr
 | Production Apps Script modules | 67 | 55 at `src/apps_script/` root; 11 in `github_updater/`; 1 in `core/dates/` |
 | QA Apps Script modules | 19 | All directly under `tests/apps_script/` |
 | Runtime probe `.gs` files | 13 | Under `runtime/probes/` subfolders |
-| Production subdirectories | 2 | `src/apps_script/github_updater/`; `src/apps_script/core/dates/` |
+| Production subdirectories | 3 | `src/apps_script/github_updater/`; `src/apps_script/core/dates/`; `src/apps_script/core/money/` |
 
 The exact production inventory is `tools/build/source-manifest.json`, with `expectedModuleCount: 67`. The manifest's ordered list is the build authority; directory enumeration must not replace it implicitly.
 
@@ -3133,3 +3133,7 @@ This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
 
 **Next step:** classify the remaining private cross-module calls by side-effect and lock risk before choosing another facade. Keep setup/migration helpers and operation-internal read models out of mechanical API exposure until their write behavior and allowed call-time lifecycle are audited.
+
+## M3 execution update — 2026-12-06
+
+The first rename-only production folder slice is complete on the modular feature branch: `30_DI3_MoneyMathCore.gs` now lives in `src/apps_script/core/money/`. Its source bytes and explicit manifest position were preserved; the source manifest, five focused test runners, source-root index and folder READMEs were updated. The `core/`, `core/dates/` and `core/money/` directories now have tailored READMEs. Production count remains 67. This is the first physical move only; the remaining 66 modules still require their own ownership/migration treatment, and mixed modules must be split rather than relocated wholesale.
