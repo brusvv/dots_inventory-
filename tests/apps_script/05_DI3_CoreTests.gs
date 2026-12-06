@@ -175,6 +175,25 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("MoneyMathCore public decimal-to-minor-unit facade delegates all arguments and result", function () {
+    var original = di3MoneyToMinorUnits_;
+    var calls = 0;
+    try {
+      di3MoneyToMinorUnits_ = function (value, fieldName, allowNegative) {
+        calls++;
+        equal(value, -10.075);
+        equal(fieldName, "Корректировка");
+        equal(allowNegative, true);
+        return -1008;
+      };
+      equal(di3MoneyToMinorUnits(-10.075, "Корректировка", true), -1008);
+      equal(calls, 1);
+    } finally {
+      di3MoneyToMinorUnits_ = original;
+    }
+  });
+
   test("MoneyMathCore public minor-unit conversion facade delegates to the legacy converter", function () {
     var original = di3MoneyFromMinorUnits_;
     var calls = 0;
