@@ -42,11 +42,18 @@ context.di3BuildSupplyCorrectionEffectiveFifoSnapshot = function (ledgerRows, de
   if (typeof implementation !== "function") throw new Error("Supply Correction effective FIFO snapshot implementation is unavailable.");
   return implementation(ledgerRows, detailRows, lotRows, effectiveMap);
 };
-context.di3BuildSupplyCorrectionTargetLotRemainingMap = function (candidateRemainingLots, allLotRows, supersededMovementIds) {
-  const implementation = context.di3BuildSupplyCorrectionTargetLotRemainingMap_;
-  if (typeof implementation !== "function") throw new Error("Supply Correction target lot remaining-map implementation is unavailable.");
-  return implementation(candidateRemainingLots, allLotRows, supersededMovementIds);
-};
+Object.defineProperty(context, "di3BuildSupplyCorrectionTargetLotRemainingMap", {
+  configurable: true,
+  enumerable: true,
+  get() {
+    // Preserve the focused runner's optional-module contract: the public facade
+    // exists only while a private implementation/test stub is actually loaded.
+    if (typeof context.di3BuildSupplyCorrectionTargetLotRemainingMap_ !== "function") return undefined;
+    return function (candidateRemainingLots, allLotRows, supersededMovementIds) {
+      return context.di3BuildSupplyCorrectionTargetLotRemainingMap_(candidateRemainingLots, allLotRows, supersededMovementIds);
+    };
+  }
+});
 const result = vm.runInContext("di3RunStockCoreUnitTests()", context, { timeout: 10000 });
 console.log(JSON.stringify(result, null, 2));
 if (result.failed) process.exit(1);
