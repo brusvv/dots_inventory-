@@ -255,8 +255,8 @@ function di3GetMovementFinancialResultWithinOperation_(movementId) {
   if (!detail) throw new Error("Не найдено описание складского движения " + movementId + ".");
   var row = detail.values;
   var movementType = String(row[2]);
-  var revenue = row[5] === "" || row[5] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits_(row[5], "Выручка", false));
-  var revenueMinor = revenue == null ? null : di3MoneyToMinorUnits_(revenue, "Выручка", false);
+  var revenue = row[5] === "" || row[5] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits(row[5], "Выручка", false));
+  var revenueMinor = revenue == null ? null : di3MoneyToMinorUnits(revenue, "Выручка", false);
   var fifo = movementType === "OUT" ? di3GetMovementFifoCostWithinOperation_(movementId) : null;
   var grossProfitMinor = revenueMinor != null && fifo && fifo.total_cost_minor != null
     ? revenueMinor - fifo.total_cost_minor : null;
