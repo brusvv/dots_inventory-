@@ -50,7 +50,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/01_DI3_ProductIdentity.gs",
+      "path": "src/apps_script/core/identity/01_DI3_ProductIdentity.gs",
       "role": "application"
     },
     {
