@@ -422,3 +422,19 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - AST artifact [16004062669](https://github.com/brusvv/dots_inventory-/actions/runs/47688408836/artifacts/16004062669); candidate bundle [16003329395](https://github.com/brusvv/dots_inventory-/actions/runs/47688408836/artifacts/16003329395); installation ZIP [16003928292](https://github.com/brusvv/dots_inventory-/actions/runs/47688408754/artifacts/16003928292), 5,115,249 bytes.
 
 This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+---
+
+## M3 follow-up — static schema definitions move verified (2026-12-06)
+
+**Exact source/test HEAD:** `5ad0c2d0f64706c3f63c48baf6214eee11445834`.
+
+- GitHub compare recognizes `00_DI3_SchemaDefinitions.gs` → `infrastructure/schema/DI3_TableSchemaDefinitions.gs` as a pure rename (zero source additions/deletions).
+- Preserved all 28 frozen schema tables, every column name/order, `DI3_CORE_TABLE_NAMES`, `DI3_TABLE_MIN_ROWS` and manifest position immediately before SchemaRegistry.
+- Updated four explicit runners: FIFO replay, finance schema, order domain and system safety.
+- Fresh AST remains: 77 modules; 1,063 global symbols; 960 functions; 3,207 call edges; 1,952 cross-file edges; 35 private cross-module edges; 377 production dependency edges. Zero parse errors, duplicate globals, unresolved callbacks/operation handlers/HtmlService RPCs, initializer cycles and production SCCs.
+- [Quality Gates #2287](https://github.com/brusvv/dots_inventory-/actions/runs/47688676679), [Package Build #3004](https://github.com/brusvv/dots_inventory-/actions/runs/47688676790), [Release Pipeline #3002](https://github.com/brusvv/dots_inventory-/actions/runs/47688676647) all PASS on exact HEAD.
+- AST artifact [16004540088](https://github.com/brusvv/dots_inventory-/actions/runs/47688676679/artifacts/16004540088); candidate bundle [16004282118](https://github.com/brusvv/dots_inventory-/actions/runs/47688676679/artifacts/16004282118); installation ZIP [16004112222](https://github.com/brusvv/dots_inventory-/actions/runs/47688676790/artifacts/16004112222), 5,115,682 bytes.
+
+This is source/AST/CI evidence, not Apps Script runtime acceptance.
