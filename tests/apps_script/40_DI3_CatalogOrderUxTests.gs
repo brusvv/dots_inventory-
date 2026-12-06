@@ -198,7 +198,7 @@ function di3RunCatalogOrderUxUnitTests() {
         calls.push({ dateTimes: dateTimes, options: options });
         return { refreshed: true };
       };
-      var result = di3RefreshOrderWorkspaceProjections_({
+      var result = di3RefreshOrderWorkspaceProjections({
         options: { refreshFifoSnapshots: false }
       });
       equal(result.executed, 1);

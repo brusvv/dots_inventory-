@@ -932,6 +932,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("OrderWorkspaceHooks public projection dispatcher delegates with the exact context", function () {
+    var original = di3RefreshOrderWorkspaceProjections_;
+    var context = { options: { refreshFifoSnapshots: false }, operation_id: "OP-1" };
+    var expected = { executed: 2, hook_keys: ["ORDER_REGISTER", "WAREHOUSE"] };
+    var received = null;
+    try {
+      di3RefreshOrderWorkspaceProjections_ = function (input) { received = input; return expected; };
+      equal(di3RefreshOrderWorkspaceProjections(context), expected);
+      equal(received, context);
+    } finally { di3RefreshOrderWorkspaceProjections_ = original; }
+  });
+
   test("DateTimeCore public effective date/time splitter delegates with exact value and label", function () {
     var original = di3SplitEffectiveDateTime_;
     var value = new Date(2026, 11, 6, 14, 35, 0, 0);

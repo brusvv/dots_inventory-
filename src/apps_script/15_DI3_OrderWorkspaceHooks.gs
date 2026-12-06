@@ -9,6 +9,11 @@ function di3RegisterOrderWorkspaceProjectionHook_(key, callback) {
   return true;
 }
 
+/** Public cross-module facade for ordered order-workspace projection hooks. */
+function di3RefreshOrderWorkspaceProjections(context) {
+  return di3RefreshOrderWorkspaceProjections_(context);
+}
+
 function di3RefreshOrderWorkspaceProjections_(context) {
   context = context || {};
   var keys = Object.keys(DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_).sort();
