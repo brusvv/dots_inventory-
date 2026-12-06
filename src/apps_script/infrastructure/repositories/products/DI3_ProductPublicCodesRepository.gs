@@ -16,3 +16,31 @@ function di3LoadProductPublicCodeMap_() {
   });
   return map;
 }
+
+/** Public repository snapshot for the serialized product-code allocation workflow. */
+function di3LoadProductPublicCodeAllocationData() {
+  return di3LoadProductPublicCodeAllocationData_();
+}
+
+function di3LoadProductPublicCodeAllocationData_() {
+  var spreadsheet = di3GetSpreadsheet();
+  if (!spreadsheet ||
+      !spreadsheet.getSheetByName("ProductPublicCodes") ||
+      !spreadsheet.getSheetByName("Products")) {
+    return { ready: false, productRows: [], codeRows: [] };
+  }
+  return {
+    ready: true,
+    productRows: di3ReadTableValues("Products"),
+    codeRows: di3ReadTableValues("ProductPublicCodes")
+  };
+}
+
+/** Public repository append for rows allocated by the Application workflow. */
+function di3AppendProductPublicCodeRows(rows) {
+  return di3AppendProductPublicCodeRows_(rows);
+}
+
+function di3AppendProductPublicCodeRows_(rows) {
+  return di3AppendTableRows("ProductPublicCodes", rows);
+}
