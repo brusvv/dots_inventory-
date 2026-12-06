@@ -29,10 +29,11 @@
 | Production modules in `application/events/` | **1** | `src/apps_script/application/events/` |
 | Production modules in `application/diagnostics/` | **2** | `src/apps_script/application/diagnostics/` |
 | Production modules in `presentation/diagnostics/` | **2** | `src/apps_script/presentation/diagnostics/` |
-| Production modules directly in source-root | **43** | `src/apps_script/` |
+| Production modules directly in source-root | **42** | `src/apps_script/` |
 | Production modules in `application/orders/projections/` | **1** | `src/apps_script/application/orders/projections/` |
 | Production modules in `application/fifo/projections/` | **1** | `src/apps_script/application/fifo/projections/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
+| Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 
 The 77 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=77` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
@@ -58,7 +59,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 05 | `src/apps_script/github_updater/00_DI3_GitHubStartup.gs` | Read-only updater startup |
 | 06 | `src/apps_script/00_DI3_RuntimeServices.gs` | Apps Script spreadsheet, lock and actor/session services |
 | 07 | `src/apps_script/infrastructure/crypto/DI3_Sha256Service.gs` | Apps Script Utilities SHA-256 service adapter |
-| 08 | `src/apps_script/00_DI3_SchemaDefinitions.gs` | Schema and header definitions |
+| 08 | `src/apps_script/infrastructure/schema/DI3_TableSchemaDefinitions.gs` | Frozen static table and persistence-schema definitions |
 | 09 | `src/apps_script/00_DI3_SchemaRegistry.gs` | Sheet/table repository, metadata, schema helpers and migration hooks |
 | 10 | `src/apps_script/application/diagnostics/DI3_TimeZonePreflight.gs` | Application timezone preflight |
 | 11 | `src/apps_script/presentation/diagnostics/DI3_TimeZoneDiagnosticView.gs` | Presentation toast view for timezone preflight |
@@ -2293,3 +2294,8 @@ The former root module `00_DI3_CryptoServices.gs` now lives at `infrastructure/c
 ## M3 — SHA-256 service adapter move verified (2026-12-06)
 
 The former root module `00_DI3_CryptoServices.gs` now lives at `infrastructure/crypto/DI3_Sha256Service.gs`. GitHub compare recognizes a pure rename (zero source additions/deletions). The public `di3Sha256JsonHex(value)` facade, deprecated compatibility alias, JSON serialization, SHA-256 algorithm, UTF-8 input and lowercase hex output are preserved. Two explicit runners were updated. Production count remains 77; source-root count decreases from 44 to 43. The module retains its existing manifest position after RuntimeServices and before SchemaDefinitions. All three workflow families PASS on exact HEAD `691f42493cc35b9a834b5e80994430a715c72cd7`: Quality Gates #2277, Package Build #2988 and Release Pipeline #2990. AST confirms the 77-module/35-private-edge graph is unchanged. This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+## M3 — static schema definitions move (2026-12-06)
+
+The former root module `00_DI3_SchemaDefinitions.gs` now lives at `infrastructure/schema/DI3_TableSchemaDefinitions.gs`. GitHub should recognize this as a pure rename: source content, frozen table definitions, column order, table names, `DI3_CORE_TABLE_NAMES`, `DI3_TABLE_MIN_ROWS` and manifest position immediately before SchemaRegistry are preserved. Four explicit runners and Infrastructure indexes were updated. Production count remains 77; source-root count decreases from 43 to 42. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
