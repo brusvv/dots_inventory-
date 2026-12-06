@@ -24,6 +24,7 @@ const files = [
   "src/apps_script/30_DI3_MoneyMigration.gs",
   "src/apps_script/domain/valuation/DI3_ProductFifoValuation.gs",
   "src/apps_script/domain/fifo/replay/06_DI3_FifoReplayCore.gs",
+  "src/apps_script/domain/stock/DI3_ManualMovementPolicy.gs",
   "src/apps_script/07_DI3_StockCore.gs",
   "src/apps_script/06_DI3_FifoReplayHooks.gs",
   "src/apps_script/24_DI3_IncrementalFifo.gs",
