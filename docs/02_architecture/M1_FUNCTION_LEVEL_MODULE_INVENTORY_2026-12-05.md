@@ -3,22 +3,24 @@
 **Audit date:** 2026-12-05  
 **Repository:** `brusvv/dots_inventory-`  
 **Branch:** `feature/apps-script-modular-architecture`  
-**Inspected source HEAD:** `355d502a5f212a532acc9651c423d3db61e81dc9`  
+**Inspected source HEAD:** `3baf61ada0a924b7c32f5f48331c7c85d9b6b60c`  
 **Manifest:** `tools/build/source-manifest.json` at blob `9b258cd1cbdb38e95389d6ebbef7b3615c67e4a9`
 
 > This is a source-informed M1 inventory and a provisional target-path proposal. It does not authorize file moves or behavior changes. Existing files can contain several responsibilities; target paths describe where functions should ultimately live after extraction, not where the current file can safely be moved as a whole.
 
 ## 1. M1 result
 
-The current production manifest contains exactly **67 production modules** and is explicit, ordered and fail-closed (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). All 67 entries currently use the generic manifest role `application`; that field is not a useful layer/domain classification.
+The current production manifest contains exactly **68 production modules** and is explicit, ordered and fail-closed (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). All 67 entries currently use the generic manifest role `application`; that field is not a useful layer/domain classification.
 
 Physical layout:
-- 52 production modules are directly under `src/apps_script/`.
+- 51 production modules are directly under `src/apps_script/`.
 - 11 production modules are under `src/apps_script/github_updater/`.
 - 1 production module is under `src/apps_script/core/dates/` (`00_DI3_DateCore.gs`).
 - 1 production module is under `src/apps_script/core/money/` (`30_DI3_MoneyMathCore.gs`).
 - 1 production module is under `src/apps_script/core/identity/` (`01_DI3_ProductIdentity.gs`).
 - 1 production module is under `src/apps_script/infrastructure/repositories/supplies/` (`02_DI3_SupplyRepository.gs`).
+- 1 production module is under `src/apps_script/infrastructure/repositories/products/` (`02_DI3_ProductsRepository.gs`).
+- 1 production module is under `src/apps_script/application/catalog/maintenance/` (`DI3_ProductDiameterRepair.gs`).
 - 19 QA modules are under `tests/apps_script/`.
 - 13 `.gs` runtime probes/fixtures are under `runtime/probes/`.
 
@@ -3160,3 +3162,8 @@ On source/test HEAD `bd7fc4106dffadc8ea2d1e3424b98587d5bd016f`, Quality Gates #2
 
 
 **Third rename-only slice:** `02_DI3_SupplyRepository.gs` moved to `infrastructure/repositories/supplies/`. The 569-byte read-only adapter was copied unchanged; the source manifest and the Supply Workspace UX/System Safety focused runners were updated. Folder READMEs were added at Infrastructure, Repositories and Supplies levels. The exact-head AST still reports 35 private cross-module calls and zero parse errors, duplicate globals, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs.
+
+
+## M3 mixed-module split — ProductsRepository
+
+`02_DI3_ProductsRepository.gs` contained two different responsibilities. Its four repository facade pairs (`di3LoadProductsIndex`, lookup by identity/ID, and `di3ProductToRow`) now live in `infrastructure/repositories/products/02_DI3_ProductsRepository.gs`. The one-time write-capable `di3RepairDateCoercedProductDiameters()` was extracted unchanged to `application/catalog/maintenance/DI3_ProductDiameterRepair.gs`; its public function name is preserved. The explicit manifest count is now 68 and the FIFO replay/order runners load the new repository path. The maintenance README warns that the repair requires a separately approved disposable-workbook scenario. CI for this exact split HEAD is still pending/unavailable; do not treat it as verified until gates complete.
