@@ -46,7 +46,7 @@ function di3RefreshWarehouseManagerValidations() {
   var products = di3ListActiveProductsForWarehouse_();
   di3EnsureProductPublicCodes_();
   var codeMap = di3GetProductPublicCodeMap();
-  var options = products.map(function (product) { return di3GetProductOptionLabelWithMap_(product, codeMap); });
+  var options = products.map(function (product) { return di3GetProductOptionLabelWithMap(product, codeMap); });
   di3SetWarehouseManagerListValidation_(sheet, DI3_WAREHOUSE_MANAGER_CELLS.product, options);
   di3SetWarehouseManagerListValidation_(sheet, DI3_WAREHOUSE_MANAGER_CELLS.direction, ["Приход", "Расход"]);
   di3SetWarehouseManagerListValidation_(sheet, DI3_WAREHOUSE_MANAGER_CELLS.cost_status, ["Известна", "Бесплатно", "Неизвестна"]);
@@ -271,7 +271,7 @@ function di3SubmitWarehouseManagerForm() {
   if (!productLabel) throw new Error("Выбери товар.");
   var products = di3ListActiveProductsForWarehouse_();
   var codeMap = di3GetProductPublicCodeMap();
-  var selected = products.filter(function (product) { return di3GetProductOptionLabelWithMap_(product, codeMap) === productLabel; });
+  var selected = products.filter(function (product) { return di3GetProductOptionLabelWithMap(product, codeMap) === productLabel; });
   if (selected.length !== 1) throw new Error("Не удалось однозначно определить товар. Обнови список товаров.");
   var reasonCode = di3GetWarehouseReasonCode_(directionLabel, String(values[3] || ""));
   if (!reasonCode) throw new Error("Выбери основание, соответствующее типу движения.");
