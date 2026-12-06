@@ -49,42 +49,11 @@ function di3GetProductPublicCodeMap_() {
 
 /** Public cross-module facade for ensuring durable product display codes. */
 function di3EnsureProductPublicCodes() {
-  return di3EnsureProductPublicCodes_();
+  return di3EnsureProductPublicCodesWorkflow();
 }
 
 function di3EnsureProductPublicCodes_() {
-  return di3WithLock(function () {
-    if (!di3GetSpreadsheet().getSheetByName("ProductPublicCodes") || !di3GetSpreadsheet().getSheetByName("Products")) return { added: 0 };
-  var products = di3ReadTableValues("Products");
-  var codes = di3ReadTableValues("ProductPublicCodes");
-  var byProduct = {};
-  var usedCodes = {};
-  var maxSequence = 0;
-  codes.forEach(function (row, index) {
-    var productId = String(row[0] || "");
-    var code = String(row[1] || "");
-    if (!productId || !code) throw new Error("ProductPublicCodes: пустой product_id или display_code в строке " + (index + 2) + ".");
-    if (byProduct[productId]) throw new Error("ProductPublicCodes: повторяется product_id " + productId + ".");
-    if (usedCodes[code]) throw new Error("ProductPublicCodes: повторяется display_code " + code + ".");
-    byProduct[productId] = true;
-    usedCodes[code] = true;
-    var match = code.match(/^PRD-(\d+)$/);
-    if (match) maxSequence = Math.max(maxSequence, Number(match[1]));
-  });
-  var rows = [];
-  products.forEach(function (row) {
-    var productId = String(row[0] || "");
-    if (!productId || byProduct[productId]) return;
-    maxSequence++;
-    var code = "PRD-" + String(maxSequence).padStart(4, "0");
-    if (usedCodes[code]) throw new Error("Не удалось выделить уникальный код товара " + code + ".");
-    rows.push([productId, code, new Date()]);
-    byProduct[productId] = true;
-    usedCodes[code] = true;
-  });
-    di3AppendTableRows("ProductPublicCodes", rows);
-    return { added: rows.length };
-  });
+  return di3EnsureProductPublicCodes();
 }
 
 function di3GetShortProductCodeWithMap_(productId, codeMap) {
