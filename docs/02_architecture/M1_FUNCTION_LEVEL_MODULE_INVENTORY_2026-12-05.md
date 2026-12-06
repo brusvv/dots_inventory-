@@ -890,3 +890,15 @@ Added public facades `di3MoneyGetAllocationCostMinor(allocationRow)`, `di3MoneyA
 Fresh AST totals: **768** cross-module private call edges, **168** helper targets, **39** caller modules and **196** file pairs. Cumulative reduction from the original 1,754 baseline: **986** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 MoneyMathCore now has **zero cross-module private calls**. RuntimeServices and AppConfig also remain at zero. SchemaRegistry remains at 31 calls / 8 helpers / 15 callers. The next largest repository-owned candidate is `di3GetSupplyById_` (35 calls), which belongs to SupplyRepository and should be assessed as a narrow record lookup API.
+
+
+
+## S5a — SupplyRepository public supply lookup API (2026-12-06)
+
+**Verified source/test HEAD:** `bea2c738e40c3c15ac185bfbaaa38a1ad9f5664a`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3GetSupplyById(supplyId)` as the public SupplyRepository facade over `di3GetSupplyById_`. All 35 cross-module calls across seven production callers now use the public API. The private implementation retains the registered-table lookup, `null` result for a missing ID, schema-header-to-record mapping and physical `row_number` metadata. Core Foundation tests verify ID/result delegation; focused Supply Full Edit tests retain private-helper monkey-patching and now assert the public call at the production source boundary. Two runtime probes were migrated.
+
+Fresh AST totals: **733** cross-module private call edges, **167** helper targets, **39** caller modules and **189** file pairs. Cumulative reduction from the original 1,754 baseline: **1,021** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SupplyRepository now has zero cross-module private calls. MoneyMathCore, RuntimeServices and AppConfig remain at zero. SchemaRegistry remains at 31 calls / 8 helpers / 15 callers. The next bounded supply-domain slice is the status-label/normalization pair: `di3GetSupplyStatusLabel_` (17) and `di3NormalizeSupplyStatus_` (32).
