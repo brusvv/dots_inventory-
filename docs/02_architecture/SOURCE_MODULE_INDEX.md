@@ -21,15 +21,13 @@
 | Production modules in `infrastructure/repositories/supplies/` | **1** | `src/apps_script/infrastructure/repositories/supplies/` |
 | Production modules in `infrastructure/repositories/products/` | **1** | `src/apps_script/infrastructure/repositories/products/` |
 | Production modules in `application/catalog/maintenance/` | **1** | `src/apps_script/application/catalog/maintenance/` |
-| Production modules in `infrastructure/repositories/products/` | **1** | `src/apps_script/infrastructure/repositories/products/` |
-| Production modules in `application/catalog/maintenance/` | **1** | `src/apps_script/application/catalog/maintenance/` |
 | Production modules directly in source-root | **51** | `src/apps_script/` |
 
 The 68 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=68` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
-The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) are still a proposed target. Two production subfolders currently exist: `github_updater/` and `core/dates/`; all other layered/domain folders remain proposed.
+The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) remain the target. Implemented functional folders now include GitHub Updater, Core dates/money/identity, Infrastructure repositories/products and supplies, and Application catalog maintenance; the other target folders remain proposed.
 
-## 2. Production modules (67)
+## 2. Production modules (68)
 
 | # | Current path | Current responsibility (first-pass) |
 |---:|---|---|
@@ -43,63 +41,64 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 08 | `src/apps_script/00_DI3_SchemaRegistry.gs` | Sheet/table repository, metadata, schema helpers and migration hooks |
 | 09 | `src/apps_script/00_DI3_TimeZoneDiagnostics.gs` | Timezone diagnostics |
 | 10 | `src/apps_script/00_DI3_OperationState.gs` | Pending operation state and status helpers |
-| 11 | `src/apps_script/01_DI3_ProductIdentity.gs` | Product identity normalization |
+| 11 | `src/apps_script/core/identity/01_DI3_ProductIdentity.gs` | Product identity normalization |
 | 12 | `src/apps_script/infrastructure/repositories/products/02_DI3_ProductsRepository.gs` | Product persistence/index |
-| 13 | `src/apps_script/infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs` | Supply lookup repository facade |
-| 14 | `src/apps_script/03_DI3_PackVariants.gs` | Pack variant identity, validation and persistence |
-| 15 | `src/apps_script/04_DI3_Setup.gs` | Application/workbook setup orchestration |
-| 16 | `src/apps_script/06_DI3_FifoReplayCore.gs` | Deterministic FIFO replay plan |
-| 17 | `src/apps_script/06_DI3_FifoReplayHooks.gs` | FIFO projection hook registry |
-| 18 | `src/apps_script/07_DI3_StockCore.gs` | Stock rules, valuation, manual movements and recovery |
-| 19 | `src/apps_script/08_DI3_WarehouseManager.gs` | Warehouse manager UI and command entrypoints |
-| 20 | `src/apps_script/10_DI3_ProductCatalog.gs` | Product catalog forms/register and save workflow |
-| 21 | `src/apps_script/10_DI3_ProductCatalogEntrypoints.gs` | Thin product catalog entrypoint |
-| 22 | `src/apps_script/11_DI3_SupplyDomain.gs` | Supply rules, draft workflow, form state and preview |
-| 23 | `src/apps_script/12_DI3_SupplyReceiving.gs` | Supply lifecycle, receiving, cancellation and recovery |
-| 24 | `src/apps_script/13_DI3_SupplyFormEvents.gs` | Supply form event adapter |
-| 25 | `src/apps_script/14_DI3_SupplyFormLifecycle.gs` | Full supply-edit UI mode lifecycle |
-| 26 | `src/apps_script/15_DI3_OrderDomain.gs` | Order calculations, repository and creation |
-| 27 | `src/apps_script/15_DI3_OrderWorkspaceHooks.gs` | Order workspace projection hooks |
-| 28 | `src/apps_script/16_DI3_OrderWorkflow.gs` | Order dispatch, return, status and recovery workflow |
-| 29 | `src/apps_script/17_DI3_OrderWorkspace.gs` | Order forms/register and historical sale UI |
-| 30 | `src/apps_script/19_DI3_WarehouseViews.gs` | Warehouse dashboard, journal and views |
-| 31 | `src/apps_script/20_DI3_FifoHistoryWorkspace.gs` | FIFO history UI |
-| 32 | `src/apps_script/21_DI3_ReleaseDiagnostics.gs` | Release/installation diagnostics |
-| 33 | `src/apps_script/22_DI3_MenuAndFilterUtils.gs` | Menus, navigation and filter/validation UI helpers |
-| 34 | `src/apps_script/23_DI3_PeriodGuard.gs` | Financial period lock/close/reopen |
-| 35 | `src/apps_script/24_DI3_IncrementalFifo.gs` | FIFO ledger, replay, archive, projection and recovery |
-| 36 | `src/apps_script/24_DI3_FifoRebuildWorkspace.gs` | Full FIFO rebuild entrypoint |
-| 37 | `src/apps_script/25_DI3_TriggerLifecycle.gs` | Managed edit-trigger lifecycle |
-| 38 | `src/apps_script/26_DI3_EventDispatcher.gs` | Unified edit-event dispatcher |
-| 39 | `src/apps_script/27_DI3_OperationExecutor.gs` | Durable operation journal, execution, retry and recovery |
-| 40 | `src/apps_script/27_DI3_OperationRecoveryCoordinator.gs` | Cross-domain recovery coordinator |
-| 41 | `src/apps_script/28_DI3_InstallationPreflight.gs` | Read-only installation preflight |
-| 42 | `src/apps_script/29_DI3_SettingsRepository.gs` | Settings persistence and workspace |
-| 43 | `src/apps_script/30_DI3_MoneyMathCore.gs` | Integer money arithmetic |
-| 44 | `src/apps_script/30_DI3_MoneyCore.gs` | Money schema/readiness state |
-| 45 | `src/apps_script/30_DI3_MoneyMigration.gs` | Money migration coordinator |
-| 46 | `src/apps_script/31_DI3_FinanceDashboard.gs` | Finance aggregation and dashboard |
-| 47 | `src/apps_script/32_DI3_BackupRestore.gs` | Spreadsheet backup/restore and dialogs |
-| 48 | `src/apps_script/33_DI3_SchemaVersioning.gs` | Schema version and migration journal |
-| 49 | `src/apps_script/34_DI3_HistoricalSupply.gs` | Historical supply staged entry/receipt |
-| 50 | `src/apps_script/36_DI3_SupplyFullEdit.gs` | Supply full-edit audit, preview and operation |
-| 51 | `src/apps_script/github_updater/43_DI3_GitHubApiClient.gs` | GitHub API transport and validation |
-| 52 | `src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs` | Release inspection and compatibility |
-| 53 | `src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs` | Branch selection, commit pinning and tree validation |
-| 54 | `src/apps_script/github_updater/43_DI3_GitHubSourceBackup.gs` | Apps Script source backup and retention |
-| 55 | `src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs` | Apps Script source fingerprint |
-| 56 | `src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs` | Read-only pinned-source install preview |
-| 57 | `src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs` | Confirmed project install and read-back |
-| 58 | `src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs` | Verified Apps Script code rollback |
-| 59 | `src/apps_script/github_updater/47_DI3_GitHubTokenSettings.gs` | GitHub token settings |
-| 60 | `src/apps_script/github_updater/48_DI3_GitHubDiagnostics.gs` | Apps Script API diagnostics |
-| 61 | `src/apps_script/48_DI3_SupplyCorrection.gs` | Read-only supply correction source audit |
-| 62 | `src/apps_script/50_DI3_SupplyCorrectionRelations.gs` | Correction relation metadata/journal |
-| 63 | `src/apps_script/52_DI3_SupplyCorrectionFifoPreview.gs` | Candidate correction FIFO preview |
-| 64 | `src/apps_script/54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO correction overlay/integration |
-| 65 | `src/apps_script/56_DI3_SupplyCorrectionExecutionCore.gs` | Correction execution staging and cost history |
-| 66 | `src/apps_script/58_DI3_SupplyCorrectionOperation.gs` | Immutable supply correction operation |
-| 67 | `src/apps_script/59_DI3_SupplyCorrectionPackVariantProjection.gs` | PackVariant current-state reconciliation |
+| 13 | `src/apps_script/application/catalog/maintenance/DI3_ProductDiameterRepair.gs` | One-time mutating product diameter repair workflow |
+| 14 | `src/apps_script/application/catalog/maintenance/DI3_ProductDiameterRepair.gs` | One-time mutating product diameter repair workflow |
+| 15 | `src/apps_script/03_DI3_PackVariants.gs` | Pack variant identity, validation and persistence |
+| 16 | `src/apps_script/04_DI3_Setup.gs` | Application/workbook setup orchestration |
+| 17 | `src/apps_script/06_DI3_FifoReplayCore.gs` | Deterministic FIFO replay plan |
+| 18 | `src/apps_script/06_DI3_FifoReplayHooks.gs` | FIFO projection hook registry |
+| 19 | `src/apps_script/07_DI3_StockCore.gs` | Stock rules, valuation, manual movements and recovery |
+| 20 | `src/apps_script/08_DI3_WarehouseManager.gs` | Warehouse manager UI and command entrypoints |
+| 21 | `src/apps_script/10_DI3_ProductCatalog.gs` | Product catalog forms/register and save workflow |
+| 22 | `src/apps_script/10_DI3_ProductCatalogEntrypoints.gs` | Thin product catalog entrypoint |
+| 23 | `src/apps_script/11_DI3_SupplyDomain.gs` | Supply rules, draft workflow, form state and preview |
+| 24 | `src/apps_script/12_DI3_SupplyReceiving.gs` | Supply lifecycle, receiving, cancellation and recovery |
+| 25 | `src/apps_script/13_DI3_SupplyFormEvents.gs` | Supply form event adapter |
+| 26 | `src/apps_script/14_DI3_SupplyFormLifecycle.gs` | Full supply-edit UI mode lifecycle |
+| 27 | `src/apps_script/15_DI3_OrderDomain.gs` | Order calculations, repository and creation |
+| 28 | `src/apps_script/15_DI3_OrderWorkspaceHooks.gs` | Order workspace projection hooks |
+| 29 | `src/apps_script/16_DI3_OrderWorkflow.gs` | Order dispatch, return, status and recovery workflow |
+| 30 | `src/apps_script/17_DI3_OrderWorkspace.gs` | Order forms/register and historical sale UI |
+| 31 | `src/apps_script/19_DI3_WarehouseViews.gs` | Warehouse dashboard, journal and views |
+| 32 | `src/apps_script/20_DI3_FifoHistoryWorkspace.gs` | FIFO history UI |
+| 33 | `src/apps_script/21_DI3_ReleaseDiagnostics.gs` | Release/installation diagnostics |
+| 34 | `src/apps_script/22_DI3_MenuAndFilterUtils.gs` | Menus, navigation and filter/validation UI helpers |
+| 35 | `src/apps_script/23_DI3_PeriodGuard.gs` | Financial period lock/close/reopen |
+| 36 | `src/apps_script/24_DI3_IncrementalFifo.gs` | FIFO ledger, replay, archive, projection and recovery |
+| 37 | `src/apps_script/24_DI3_FifoRebuildWorkspace.gs` | Full FIFO rebuild entrypoint |
+| 38 | `src/apps_script/25_DI3_TriggerLifecycle.gs` | Managed edit-trigger lifecycle |
+| 39 | `src/apps_script/26_DI3_EventDispatcher.gs` | Unified edit-event dispatcher |
+| 40 | `src/apps_script/27_DI3_OperationExecutor.gs` | Durable operation journal, execution, retry and recovery |
+| 41 | `src/apps_script/27_DI3_OperationRecoveryCoordinator.gs` | Cross-domain recovery coordinator |
+| 42 | `src/apps_script/28_DI3_InstallationPreflight.gs` | Read-only installation preflight |
+| 43 | `src/apps_script/29_DI3_SettingsRepository.gs` | Settings persistence and workspace |
+| 44 | `src/apps_script/core/money/30_DI3_MoneyMathCore.gs` | Integer money arithmetic |
+| 45 | `src/apps_script/30_DI3_MoneyCore.gs` | Money schema/readiness state |
+| 46 | `src/apps_script/30_DI3_MoneyMigration.gs` | Money migration coordinator |
+| 47 | `src/apps_script/31_DI3_FinanceDashboard.gs` | Finance aggregation and dashboard |
+| 48 | `src/apps_script/32_DI3_BackupRestore.gs` | Spreadsheet backup/restore and dialogs |
+| 49 | `src/apps_script/33_DI3_SchemaVersioning.gs` | Schema version and migration journal |
+| 50 | `src/apps_script/34_DI3_HistoricalSupply.gs` | Historical supply staged entry/receipt |
+| 51 | `src/apps_script/36_DI3_SupplyFullEdit.gs` | Supply full-edit audit, preview and operation |
+| 52 | `src/apps_script/github_updater/43_DI3_GitHubApiClient.gs` | GitHub API transport and validation |
+| 53 | `src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs` | Release inspection and compatibility |
+| 54 | `src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs` | Branch selection, commit pinning and tree validation |
+| 55 | `src/apps_script/github_updater/43_DI3_GitHubSourceBackup.gs` | Apps Script source backup and retention |
+| 56 | `src/apps_script/github_updater/43_DI3_GitHubSourceFingerprint.gs` | Apps Script source fingerprint |
+| 57 | `src/apps_script/github_updater/44_DI3_GitHubInstallPreview.gs` | Read-only pinned-source install preview |
+| 58 | `src/apps_script/github_updater/45_DI3_GitHubConfirmedInstaller.gs` | Confirmed project install and read-back |
+| 59 | `src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs` | Verified Apps Script code rollback |
+| 60 | `src/apps_script/github_updater/47_DI3_GitHubTokenSettings.gs` | GitHub token settings |
+| 61 | `src/apps_script/github_updater/48_DI3_GitHubDiagnostics.gs` | Apps Script API diagnostics |
+| 62 | `src/apps_script/48_DI3_SupplyCorrection.gs` | Read-only supply correction source audit |
+| 63 | `src/apps_script/50_DI3_SupplyCorrectionRelations.gs` | Correction relation metadata/journal |
+| 64 | `src/apps_script/52_DI3_SupplyCorrectionFifoPreview.gs` | Candidate correction FIFO preview |
+| 65 | `src/apps_script/54_DI3_SupplyCorrectionFifoIntegration.gs` | Effective FIFO correction overlay/integration |
+| 66 | `src/apps_script/56_DI3_SupplyCorrectionExecutionCore.gs` | Correction execution staging and cost history |
+| 67 | `src/apps_script/58_DI3_SupplyCorrectionOperation.gs` | Immutable supply correction operation |
+| 68 | `src/apps_script/59_DI3_SupplyCorrectionPackVariantProjection.gs` | PackVariant current-state reconciliation |
  
 For proposed layer/domain ownership, mixed-responsibility split decisions, function groups, QA associations and unresolved dependency checks, use the detailed [M1 function-level inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md). Do not move a whole file merely because its first-pass responsibility is shown in one row.
 
