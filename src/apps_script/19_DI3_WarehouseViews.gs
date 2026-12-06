@@ -624,6 +624,11 @@ function di3OpenFifoHistorySheet() {
   return { opened: true, sheet: DI3_FIFO_HISTORY_SHEET };
 }
 
+/** Public cross-module contract for refreshing views affected by catalog changes. */
+function di3RefreshDependentCatalogViews() {
+  return di3RefreshDependentCatalogViews_();
+}
+
 function di3RefreshDependentCatalogViews_() {
   var ss = di3GetSpreadsheet();
   var results = {};

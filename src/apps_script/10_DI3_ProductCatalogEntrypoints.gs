@@ -5,7 +5,7 @@ function di3SaveNewProductForm() {
   var selected = String(sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).getValue() || "");
   if (selected) {
     var updated = di3SaveProductForm();
-    if (typeof di3RefreshDependentCatalogViews_ === "function") di3RefreshDependentCatalogViews_();
+    if (typeof di3RefreshDependentCatalogViews_ === "function") di3RefreshDependentCatalogViews();
     var message = "Карточка товара обновлена";
     if (updated.pack_variant) {
       message += updated.pack_variant.created
@@ -43,7 +43,7 @@ function di3SaveNewProductForm() {
   }
   di3RefreshProductsSheet();
   di3RefreshProductFormValidations();
-  if (typeof di3RefreshDependentCatalogViews_ === "function") di3RefreshDependentCatalogViews_();
+  if (typeof di3RefreshDependentCatalogViews_ === "function") di3RefreshDependentCatalogViews();
   sheet.getRange("B4:B15").clearContent();
   sheet.getRange("B16").setValue("Создано: " + result.display_code + ". Фасовки можно добавить при редактировании товара.");
   di3SetProductFormStateBaseline(sheet);

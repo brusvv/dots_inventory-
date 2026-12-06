@@ -188,17 +188,28 @@ function di3RunCatalogOrderUxUnitTests() {
   });
 
 
+  test("dependent catalog views facade delegates and preserves refresh result", function () {
+    var original = di3RefreshDependentCatalogViews_;
+    var expected = { dashboard: { refreshed: true }, journal_filters: { refreshed: true } };
+    try {
+      di3RefreshDependentCatalogViews_ = function () { return expected; };
+      equal(di3RefreshDependentCatalogViews(), expected);
+    } finally {
+      di3RefreshDependentCatalogViews_ = original;
+    }
+  });
+
   test("product catalog command entrypoint owns cross-view refresh after a successful save", function () {
     var productSave = di3SaveProductForm.toString();
-    equal(productSave.indexOf("di3RefreshDependentCatalogViews_()"), -1,
+    equal(productSave.indexOf("di3RefreshDependentCatalogViews()"), -1,
       "catalog persistence must not depend directly on warehouse presentation");
     var entrypoint = di3SaveNewProductForm.toString();
     var updateSave = entrypoint.indexOf("di3SaveProductForm()");
-    var updateRefresh = entrypoint.indexOf("di3RefreshDependentCatalogViews_()", updateSave);
+    var updateRefresh = entrypoint.indexOf("di3RefreshDependentCatalogViews()", updateSave);
     equal(updateSave >= 0 && updateRefresh > updateSave, true,
       "successful product edit must refresh dependent views after saving");
     var create = entrypoint.indexOf("di3CreateProduct(command)");
-    var createRefresh = entrypoint.indexOf("di3RefreshDependentCatalogViews_()", create);
+    var createRefresh = entrypoint.indexOf("di3RefreshDependentCatalogViews()", create);
     equal(create >= 0 && createRefresh > create, true,
       "successful product creation must refresh dependent views");
   });
