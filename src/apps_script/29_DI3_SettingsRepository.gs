@@ -258,6 +258,11 @@ function di3SetDocumentMonthCodes_(codes) {
   });
 }
 
+/** Public read-only Settings Repository diagnostic used by installation preflight. */
+function di3PreflightSettingsRepository() {
+  return di3PreflightSettingsRepository_();
+}
+
 function di3PreflightSettingsRepository_() {
   var ss = di3GetSpreadsheet();
   var sheet = ss.getSheetByName("Settings");
