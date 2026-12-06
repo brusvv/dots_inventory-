@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Audited branch:** `feature/apps-script-modular-architecture`  
-**Audited source HEAD:** `7ae0fb4517b968396b070bd2df05cbe6e8525e12`  
+**Audited source/test HEAD:** `c1fb077d973ce984b4341e22f68734c113902428`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
