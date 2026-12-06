@@ -527,7 +527,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   var replacementLines = plan.lines.map(function (line, index) {
     var itemRow = afterItemRows[index];
     var itemId = String(itemRow[0]);
-    var totalCostMinor = di3MoneyToMinorUnits_(line.final_line_amount, "Полная себестоимость позиции", false);
+    var totalCostMinor = di3MoneyToMinorUnits(line.final_line_amount, "Полная себестоимость позиции", false);
     return {
       supply_item_id: itemId,
       product_id: String(line.product_id),
@@ -958,7 +958,7 @@ function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
         Number(item[14]) !== Number(line.quantity) ||
         Number(item[13]) !== Number(line.cost_per_pack) ||
         Number(item[16]) !== Number(line.unit_cost) ||
-        di3MoneyToMinorUnits_(Number(item[15]), "before_item_rows.final_line_amount", false) !== Number(line.total_cost_minor)) {
+        di3MoneyToMinorUnits(Number(item[15]), "before_item_rows.final_line_amount", false) !== Number(line.total_cost_minor)) {
       throw new Error("before_item_rows не совпадает с исходной receipt line " + line.supply_item_id + ".");
     }
   });
