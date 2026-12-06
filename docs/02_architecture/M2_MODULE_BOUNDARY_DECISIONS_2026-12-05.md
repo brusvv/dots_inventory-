@@ -522,3 +522,13 @@ Timezone configuration and Apps Script project timezone lookup remain owned by A
 MoneyMathCore owns conversion from integer minor units to decimal currency values. Cross-module consumers use `di3MoneyFromMinorUnits(minorUnits)`, which delegates to the unchanged private implementation. It preserves safe-integer validation, the existing validation message and division by the configured scale. Same-module `di3MoneyRound_` composition remains private. All 41 cross-module calls across eight callers were migrated.
 
 AST after migration: 820 private cross-module call edges / 175 targets / 40 callers / 210 pairs. SchemaRegistry has 31 calls / 8 helpers / 15 callers; RuntimeServices and AppConfig have zero; MoneyMathCore has 52 remaining calls. The next money conversion contract is decimal-to-minor-unit rounding and validation.
+
+
+
+## S4b boundary decision — MoneyMathCore decimal-to-minor-unit conversion (2026-12-06)
+
+**Verified source/test HEAD:** `64c36065e8653cca598d81553f1ee53a75750836`. All three CI workflow families PASS.
+
+MoneyMathCore owns decimal-to-minor-unit conversion. Cross-module consumers now use `di3MoneyToMinorUnits(value, fieldName, allowNegative)`, which delegates to the unchanged private implementation. It preserves Number coercion, field-specific validation, negative-value policy, decimal half-up rounding, sign-aware negative-half behavior, precision-noise normalization and safe-integer overflow rejection. Same-module money rounding remains private, and direct private-helper behavior tests remain intact. All 27 calls across ten production callers were migrated.
+
+AST after migration: 793 private cross-module call edges / 174 targets / 40 callers / 207 pairs. SchemaRegistry has 31 calls / 8 helpers / 15 callers; RuntimeServices and AppConfig have zero; MoneyMathCore has 25 calls / 6 helpers. Further money helpers should be exposed only after their individual cost/rounding contracts are reviewed.
