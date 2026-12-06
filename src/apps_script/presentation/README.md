@@ -5,6 +5,7 @@ Presentation contains user-facing views and adapters that format application rea
 ## Subsystems
 
 - [diagnostics/README.md](diagnostics/README.md) — read-only diagnostic views.
+- [fifo/README.md](fifo/README.md) — historical FIFO valuation sheet and chart.
 
 ## Rules
 
