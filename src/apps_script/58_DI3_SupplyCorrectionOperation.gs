@@ -516,9 +516,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   }
   // Preview and initial registration must respect the same closed-period boundary as recovery.
   di3AssertSupplyCorrectionPeriodOpen_({ received_at: effectiveAt.toISOString() });
-  // Reserve a contiguous append identity block under ScriptLock. This also
-  // rejects a concurrent/unresolved FIFO replay before any operation is stored.
-  var ledgerSequences = di3AllocateLedgerSequenceBlock_(plan.lines.length);
+  // Assign the contiguous append identity block through the public, ScriptLock-guarded FIFO contract.
   var nextDisplayCode = di3NextMovementDisplayCode();
   var displayMatch = String(nextDisplayCode).match(/^(.*?)(\d+)$/);
   var displayPrefix = displayMatch ? displayMatch[1] : "MOV-";
@@ -545,11 +543,12 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
       lot_id: di3MakeUuid(),
       event_key: "SUPPLY_CORRECTION:" + correctionId + ":" + itemId,
       display_code: displayPrefix + String(displayNumber + index).padStart(Math.max(6, String(displayNumber + index).length), "0"),
-      ledger_sequence: ledgerSequences[index],
+      ledger_sequence: null,
       effective_at: effectiveAt.toISOString(),
       recorded_at: originalRecordedAt.toISOString()
     };
   });
+  di3AssignLedgerSequencesToLines(replacementLines);
   var sourceLines = sourceAudit.source_map.source_lines;
   var relationPlan = di3BuildSupplyCorrectionRelationPlan_(
     sourceLines, replacementLines,
