@@ -64,6 +64,11 @@ function di3BuildOptionalPositiveIntegerValidation_(cellA1, maxValue) {
 }
 
 /** Build a non-negative numeric validation for optional amounts. */
+/** Public cross-module facade for optional non-negative amount validation. */
+function di3BuildOptionalNonnegativeNumberValidation(maxValue) {
+  return di3BuildOptionalNonnegativeNumberValidation_(maxValue);
+}
+
 function di3BuildOptionalNonnegativeNumberValidation_(maxValue) {
   var limit = Number(maxValue == null ? 1000000000 : maxValue);
   if (!Number.isFinite(limit) || limit < 0) throw new Error("Некорректный верхний предел суммы.");

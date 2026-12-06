@@ -718,6 +718,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("MenuAndFilterUtils public optional nonnegative validation facade delegates with the exact maximum", function () {
+    var original = di3BuildOptionalNonnegativeNumberValidation_;
+    var maxValue = 250000;
+    var expected = { rule: "nonnegative", maximum: maxValue };
+    var received = null;
+    try {
+      di3BuildOptionalNonnegativeNumberValidation_ = function (limit) { received = limit; return expected; };
+      equal(di3BuildOptionalNonnegativeNumberValidation(maxValue), expected);
+      equal(received, maxValue);
+    } finally { di3BuildOptionalNonnegativeNumberValidation_ = original; }
+  });
+
   test("FifoReplayCore public planner facade delegates with all replay inputs", function () {
     var original = di3BuildFifoReplayPlan_;
     var ledger = [["MOVE-1"]], details = [["MOVE-1", "OUT"]], lots = [["LOT-1"]];

@@ -242,7 +242,7 @@ function di3RefreshProductFormValidations() {
     SpreadsheetApp.newDataValidation().requireValueInList(options, true).setAllowInvalid(false).build()
   );
   else selector.clearDataValidations();
-  sheet.getRange("B14").setDataValidation(di3BuildOptionalNonnegativeNumberValidation_());
+  sheet.getRange("B14").setDataValidation(di3BuildOptionalNonnegativeNumberValidation());
   sheet.getRange("B15").setDataValidation(di3BuildOptionalPositiveIntegerValidation_("B15"));
   sheet.getRange("B14").setNote("Необязательно. Цена должна быть числом от 0 и выше; пустое значение допустимо.");
   sheet.getRange("B15").setNote("Необязательно. Фасовка — положительное целое количество штук; пустое значение допустимо.");

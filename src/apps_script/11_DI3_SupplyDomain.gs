@@ -1058,7 +1058,7 @@ function di3RefreshSupplyFormValidations(options) {
   } else {
     productRange.clearDataValidations();
   }
-  var moneyValidation = di3BuildOptionalNonnegativeNumberValidation_();
+  var moneyValidation = di3BuildOptionalNonnegativeNumberValidation();
   sheet.getRange("B5:B7").setDataValidation(moneyValidation).setNumberFormat("#,##0.00 ₽");
   sheet.getRange("B12:B31").setDataValidation(di3BuildOptionalPositiveIntegerValidation_("B12")).setNumberFormat("0");
   sheet.getRange("C12:C31").setDataValidation(di3BuildOptionalPositiveIntegerValidation_("C12")).setNumberFormat("0");
