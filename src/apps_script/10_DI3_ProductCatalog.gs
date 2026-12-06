@@ -504,7 +504,7 @@ function di3SaveProductForm() {
     var normalizedDiameter = di3NormalizeDiameter_(command.diameter, command.diameter);
     if (normalizedDiameter.invalidDate) throw new Error('Диаметр похож на дату. Укажи корректный диаметр или оставь поле пустым.');
     var newIdentity = di3BuildIdentityKey_(command.brand, command.model, normalizedDiameter.value);
-    var index = di3LoadProductsIndex_();
+    var index = di3LoadProductsIndex();
     var duplicate = index.byIdentity[newIdentity];
     if (duplicate && String(duplicate.product_id) !== String(oldProduct.product_id)) {
       throw new Error('Товар с такой комбинацией бренда, модели и диаметра уже существует.');

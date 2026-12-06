@@ -210,7 +210,7 @@ function di3ReadOrderFormCommand_(options) {
 }
 
 function di3BuildOrderPreviewPlan_(command) {
-  var products = di3LoadProductsIndex_();
+  var products = di3LoadProductsIndex();
   var lines = [];
   var quantities = {};
   var valuationByProductId = Object.create(null);
@@ -706,7 +706,7 @@ function di3PreviewHistoricalSaleForm(command) {
   // Accept the already-read command so the confirmation and eventual create
   // operation always describe the exact same immutable form snapshot.
   command = command || di3ReadHistoricalSaleFormCommand_({ readOnly: true });
-  var products = di3LoadProductsIndex_();
+  var products = di3LoadProductsIndex();
   var lines = command.lines.map(function (raw, index) {
     var product = products.byId[String(raw.product_id || "")];
     if (!product) throw new Error("Позиция " + (index + 1) + ": товар не найден в каталоге.");
