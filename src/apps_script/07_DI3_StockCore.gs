@@ -494,7 +494,7 @@ function di3AddNextFifoPriceGuidance_(suggestion, valuation, currentSalePrice, t
 }
 
 function di3SuggestProductPricing(productId, targetGrossMargin) {
-  var product = di3LoadProductById_(productId);
+  var product = di3LoadProductById(productId);
   if (!product) throw new Error("Товар не найден.");
   var valuation = di3GetProductFifoValuation(productId);
   var currentPrice = product.current_sale_price === "" || product.current_sale_price == null
@@ -713,7 +713,7 @@ function di3BuildManualMovementCommand_(command) {
   var direction = String(command.direction || "").toUpperCase();
   if (direction !== "IN" && direction !== "OUT") throw new Error("Тип движения должен быть IN или OUT.");
   var productId = String(command.product_id || "");
-  var product = di3LoadProductById_(productId);
+  var product = di3LoadProductById(productId);
   if (!product) throw new Error("Выбранный товар не найден в Products.");
   if (product.active === false || String(product.active).toLowerCase() === "false") throw new Error("Выбранный товар отключён.");
   var quantity = Number(command.quantity);

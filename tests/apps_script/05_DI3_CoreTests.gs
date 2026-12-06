@@ -932,6 +932,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("ProductsRepository public product-by-ID facade delegates the exact product ID", function () {
+    var original = di3LoadProductById_;
+    var expected = { product_id: "P-1", identity_key: "[\"brand\",\"model\",\"6.5\"]", row_number: 4 };
+    var received = null;
+    try {
+      di3LoadProductById_ = function (productId) { received = productId; return expected; };
+      equal(di3LoadProductById("P-1"), expected);
+      equal(received, "P-1");
+    } finally { di3LoadProductById_ = original; }
+  });
+
   test("OrderDomain public order-number lookup facade delegates the exact order number", function () {
     var original = di3FindOrderByNumber_;
     var input = "26A06001";

@@ -59,7 +59,7 @@ function di3GetOrCreatePackVariant(productId, unitsPerPack, source) {
 
 /** Internal version for an application service that already owns the script lock. */
 function di3GetOrCreatePackVariant_(productId, unitsPerPack, source) {
-  var product = di3LoadProductById_(productId);
+  var product = di3LoadProductById(productId);
   if (!product) throw new Error('Не найден товар с product_id ' + productId + '.');
   if (product.active === false || String(product.active).toLowerCase() === "false") {
     throw new Error('Товар отключён и не может использоваться в новой поставке.');

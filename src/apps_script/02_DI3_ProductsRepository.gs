@@ -35,6 +35,11 @@ function di3LoadProductByIdentity_(identityKey) {
   return index.byIdentity[String(identityKey)] || null;
 }
 
+/** Public cross-module facade for product lookup by immutable product_id. */
+function di3LoadProductById(productId) {
+  return di3LoadProductById_(productId);
+}
+
 function di3LoadProductById_(productId) {
   var index = di3LoadProductsIndex_();
   return index.byId[String(productId)] || null;
