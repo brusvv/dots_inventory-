@@ -1,19 +1,18 @@
-# Актуальное состояние проекта — 06.12.2026 (S6cz + M3 folder slices 1–3)
+# Актуальное состояние проекта — 06.12.2026 (M3 folder migration in progress)
 
-> Последний source/test HEAD: `6a9faab91028433e16dcf0ba0f7a603576e1319a`.
+> Последний source/test HEAD: `3baf61ada0a924b7c32f5f48331c7c85d9b6b60c`.
 
-- S6cz: OperationState переведён на публичный exact-key reader SchemaRegistry `di3ReadRowsByColumnValuesExact()`.
-- M3: три bounded folder moves выполнены без изменения исходного кода: `30_DI3_MoneyMathCore.gs` → `core/money/`; `01_DI3_ProductIdentity.gs` → `core/identity/`; `02_DI3_SupplyRepository.gs` → `infrastructure/repositories/supplies/`.
-- Обновлены explicit source manifest, все затронутые focused Node runners и folder index README. Добавлены README для `core/`, `core/dates/`, `core/money/`, `core/identity/`, `infrastructure/`, `infrastructure/repositories/` и `infrastructure/repositories/supplies/`.
-- Production count остаётся **67**: 52 модуля в корне `src/apps_script/`, 11 в `github_updater/`, по одному в `core/dates/`, `core/money/`, `core/identity/` и `infrastructure/repositories/supplies/`.
-- На точном HEAD `6a9faab` прошли Quality Gates #2124 (run 47658462103), Package Build #2733 (run 47658462020) и Release Pipeline #2787 (run 47658462033): все три PASS.
-- AST: 67 production files, 1,038 unique globals, 935 functions, 1,933 cross-file call edges; 35 private cross-module calls, 26 targets, 16 caller files, 27 file pairs. Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, initializer cycles и production SCC: **0**.
-- Candidate bundle: 67 modules, **1,450,581 bytes**, SHA-256 `ef319ab98766bc67a583b77f6e27fa5183dd71d903fc430f5f1d52e3f5be4ad2`. Source SHA-256 moved files preserved: MoneyMathCore `157b1f9b72313e8f0aab552869be4c8a36f77b475b955273abbb6bef328e48e5`, ProductIdentity `57e5e75c1a5a56e0b8086b29bc806e138f773c00611fe49368849cd3da9a37dd`, SupplyRepository `ecfba0a1c3d1c684693801eba88c7a3d75a65529b7121aca8e975475ef960bd1`.
-- Это организационные переносы и выделение папок; Apps Script получает плоский набор файлов в explicit manifest order. Production behaviour, schema, FIFO and runtime data were not changed.
-- Следующий кандидат — аудит смешанного `02_DI3_ProductsRepository.gs`: в нём repository API соседствует с one-time repair workflow; переносить весь файл в Infrastructure нельзя без предварительного split.
-- Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались. `dev` и `main` не менялись; N-02 fault injection deferred.
+- S6cz: OperationState использует публичный exact-key reader SchemaRegistry `di3ReadRowsByColumnValuesExact()`.
+- M3: три rename-only moves завершены: MoneyMathCore → `core/money/`; ProductIdentity → `core/identity/`; SupplyRepository → `infrastructure/repositories/supplies/`.
+- Четвёртый slice — responsibility split ProductsRepository: repository API перенесён в `infrastructure/repositories/products/02_DI3_ProductsRepository.gs`; one-time mutating repair `di3RepairDateCoercedProductDiameters()` вынесен без изменения реализации в `application/catalog/maintenance/DI3_ProductDiameterRepair.gs`. Публичное имя функции сохранено.
+- Source manifest теперь содержит **68** модулей (`expectedModuleCount=68`). Текущая раскладка: 51 модуль в source root, 11 в GitHub Updater, по одному в Core dates/money/identity, по одному в Infrastructure repositories/products и supplies, один в Application catalog maintenance.
+- Добавлены folder READMEs для Core, Infrastructure, Application и соответствующих функциональных подкаталогов; обновлены manifest и два focused runners, которые явно загружали ProductsRepository.
+- Последний полностью подтверждённый CI checkpoint до ProductsRepository split — HEAD `6a9faab`: Quality Gates #2124, Package Build #2733 и Release Pipeline #2787 PASS; AST: 67 production modules, 35 private cross-module calls, 0 parse errors/duplicate globals/unresolved callbacks/handlers/RPCs/initializer cycles/production SCCs.
+- Для нового HEAD `3baf61a` workflow runs пока не обнаружены. Поэтому split ещё не объявляется CI-verified; необходимо прогнать syntax, профильные тесты, AST и package build на текущем HEAD.
+- Это source-only refactor: не менялись бизнес-правила, schema, FIFO history, spreadsheet data или production deployment. Новая maintenance-функция по-прежнему mutating и не должна запускаться без отдельного разрешения и disposable workbook.
+- `dev` и `main` не менялись. Disposable runtime acceptance открыта. N-02 fault injection deferred.
 
-**Next step:** завершить folder migration чистых repository adapters; смешанные файлы сначала разделять по ownership и только затем перемещать.
+**Next step:** проверить текущий 68-модульный manifest и split ProductsRepository локальными/CI gates; затем продолжить перенос только чистых модулей и разделение смешанных файлов.
 
 ---
 
