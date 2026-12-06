@@ -42,6 +42,11 @@ function di3GetFormulaArgumentSeparator_() {
 }
 
 /** Build a required positive-integer validation for a single input cell. */
+/** Public cross-module facade for a required positive-integer cell validation rule. */
+function di3BuildPositiveIntegerValidation(cellA1, maxValue) {
+  return di3BuildPositiveIntegerValidation_(cellA1, maxValue);
+}
+
 function di3BuildPositiveIntegerValidation_(cellA1, maxValue) {
   var cell = String(cellA1 || "").trim().toUpperCase();
   if (!/^[A-Z]+[1-9][0-9]*$/.test(cell)) throw new Error("Для проверки целого числа нужна корректная ссылка на ячейку.");

@@ -646,6 +646,20 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+  test("Menu utilities public required-positive-integer validation facade delegates arguments and result", function () {
+    var original = di3BuildPositiveIntegerValidation_;
+    var expected = { marker: "validation-rule" };
+    var received = null;
+    try {
+      di3BuildPositiveIntegerValidation_ = function (cell, maxValue) { received = [cell, maxValue]; return expected; };
+      equal(di3BuildPositiveIntegerValidation("B7", 5000), expected);
+      equal(received[0], "B7");
+      equal(received[1], 5000);
+    } finally {
+      di3BuildPositiveIntegerValidation_ = original;
+    }
+  });
+
   test("Menu utilities public row-banding facade delegates to the legacy formatter", function () {
     var original = di3ApplyLightBandingWithDarkText_;
     var expected = { status: "READY", font_color: "#202124" };

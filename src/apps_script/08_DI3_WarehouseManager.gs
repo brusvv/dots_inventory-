@@ -53,7 +53,7 @@ function di3RefreshWarehouseManagerValidations() {
 
   // Cell-level validation mirrors the domain rules; submit-time validation remains authoritative.
   var dateRule = SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).build();
-  var quantityRule = di3BuildPositiveIntegerValidation_(DI3_WAREHOUSE_MANAGER_CELLS.quantity);
+  var quantityRule = di3BuildPositiveIntegerValidation(DI3_WAREHOUSE_MANAGER_CELLS.quantity);
   var nonnegativeMoneyRule = di3BuildOptionalNonnegativeNumberValidation();
   sheet.getRange(DI3_WAREHOUSE_MANAGER_CELLS.effective_at).setDataValidation(dateRule)
     .setNumberFormat("dd.mm.yyyy")
