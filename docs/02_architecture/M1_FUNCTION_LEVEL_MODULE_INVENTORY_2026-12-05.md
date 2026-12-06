@@ -2993,9 +2993,16 @@ No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild,
 
 ### Verification status
 
-- GitHub contents API confirms the three intended files were updated.
-- No workflow run or combined status is reported for `04d4aba1`; syntax, Core Foundation tests, AST and all three CI workflow results remain **PENDING**.
-- The pre-change AST baseline at `4d5eb31` reported 47 cross-module private-call edges. S6cs replaces one of those calls; the expected count reduction must not be treated as verified until a fresh AST artifact is available.
+<badge color="success">AST + all 3 CI workflows PASS</badge>
+
+- Verified on exact source/test HEAD `04d4aba1a9ea0224f3ab7001d31430d0649c88a5`.
+- Fresh AST: 67 production modules, 1,030 unique global names, 927 function declarations, 1,935 cross-file call edges, **46** cross-module private-call edges, 37 targets, 20 caller files and 35 file pairs.
+- Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, top-level initializer cycles and production SCCs: **0**.
+- [Apps Script Quality Gates #2102](https://github.com/brusvv/dots_inventory-/actions/runs/47655146077) — PASS; AST artifact [15990231758](https://github.com/brusvv/dots_inventory-/actions/runs/47655146077/artifacts/15990231758).
+- [Package Build #2692](https://github.com/brusvv/dots_inventory-/actions/runs/47655146036) — PASS.
+- [Release Pipeline #2746](https://github.com/brusvv/dots_inventory-/actions/runs/47655146076) — PASS.
+- Candidate bundle: 67 modules, **1,448,257 bytes**, SHA-256 `11b13cce4aac5ddb0f7c550b02ed92f3123e45706ac7075fbed0fa0a3d2e022d`; artifact [15989539581](https://github.com/brusvv/dots_inventory-/actions/runs/47655146077/artifacts/15989539581).
+- S6cs reduced the baseline from 47 to 46 private cross-module call edges, exactly one edge as intended.
 - Full risk classification of the 47 baseline edges is recorded in [M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md](M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
 
 No production source modules were moved. No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, restore, deployment, `dev` or `main` change was performed. N-02 remains deferred.
