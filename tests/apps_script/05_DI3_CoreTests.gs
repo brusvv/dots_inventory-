@@ -932,6 +932,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("DateTimeCore public register effective-input parser delegates the exact saved value", function () {
+    var original = di3SplitRegisterEffectiveInput_;
+    var input = new Date("2026-12-06T09:15:00Z");
+    var expected = { date: "2026-12-06", time: "09:15" };
+    var received = null;
+    try {
+      di3SplitRegisterEffectiveInput_ = function (value) { received = value; return expected; };
+      equal(di3SplitRegisterEffectiveInput(input), expected);
+      equal(received, input);
+    } finally { di3SplitRegisterEffectiveInput_ = original; }
+  });
+
   test("SupplyDomain public supply-line identity key facade delegates the exact line", function () {
     var original = di3SupplyLineIdentityKey_;
     var line = { product_id: "P-1", pack_variant_id: "PV-2" };

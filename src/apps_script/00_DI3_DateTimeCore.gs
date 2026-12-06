@@ -14,6 +14,11 @@ function di3SplitEffectiveDateTime_(value, label) {
   };
 }
 
+/** Public cross-module facade for parsing a saved register effective-date input. */
+function di3SplitRegisterEffectiveInput(value) {
+  return di3SplitRegisterEffectiveInput_(value);
+}
+
 function di3SplitRegisterEffectiveInput_(value) {
   if (value === "" || value == null) return { date: "", time: "" };
   if (value instanceof Date && !isNaN(value.getTime())) {

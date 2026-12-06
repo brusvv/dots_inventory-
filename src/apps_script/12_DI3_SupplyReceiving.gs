@@ -812,7 +812,7 @@ function di3GetSupplyRegisterEffectiveDates_(sheet) {
     if (!Object.prototype.hasOwnProperty.call(result, String(supplyId))) {
       result[String(supplyId)] = current14
         ? { date: row[12] || "", time: String(row[13] || "") }
-        : di3SplitRegisterEffectiveInput_(row[dateIndex] || "");
+        : di3SplitRegisterEffectiveInput(row[dateIndex] || "");
     }
   });
   return result;

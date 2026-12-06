@@ -87,7 +87,7 @@ function di3RunCatalogOrderUxUnitTests() {
     equal(DI3_ORDER_REGISTER_HEADERS[16], "Время следующего этапа (HH:mm)");
     var setup = di3SetupOrderRegister.toString();
     includes(setup, "DI3_ORDER_REGISTER_PREVIOUS_CURRENT_HEADERS");
-    includes(setup, "di3SplitRegisterEffectiveInput_");
+    includes(setup, "di3SplitRegisterEffectiveInput");
     var selected = di3GetSelectedOrderRegisterRow_.toString();
     includes(selected, "di3BuildEffectiveDateTime");
     includes(selected, "sheet.getRange(row, 17).getDisplayValue()");
@@ -216,6 +216,7 @@ function di3RunCatalogOrderUxUnitTests() {
     equal(di3SplitRegisterEffectiveInput_("").date, "");
     equal(di3SplitRegisterEffectiveInput_("").time, "");
     equal(typeof di3SplitEffectiveDateTime_, "function");
+    equal(typeof di3SplitRegisterEffectiveInput, "function");
     equal(typeof di3SplitRegisterEffectiveInput_, "function");
   });
 

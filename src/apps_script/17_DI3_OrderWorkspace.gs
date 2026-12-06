@@ -384,7 +384,7 @@ function di3SetupOrderRegister() {
       var legacyRows = sheet.getLastRow() >= 4 ? sheet.getRange(4, 1, sheet.getLastRow() - 3, 13).getValues() : [];
       legacyRows.forEach(function (row) {
         if (!row[12]) return;
-        preservedDateTimes[String(row[12])] = di3SplitRegisterEffectiveInput_(row[11] || "");
+        preservedDateTimes[String(row[12])] = di3SplitRegisterEffectiveInput(row[11] || "");
       });
       if (typeof sheet.getFilter === "function" && sheet.getFilter()) sheet.getFilter().remove();
       if (typeof sheet.getRange("A1:M1").breakApart === "function") sheet.getRange("A1:M1").breakApart();
@@ -396,7 +396,7 @@ function di3SetupOrderRegister() {
       var previousRows = sheet.getLastRow() >= 4 ? sheet.getRange(4, 1, sheet.getLastRow() - 3, 18).getValues() : [];
       previousRows.forEach(function (row) {
         if (!row[16]) return;
-        preservedDateTimes[String(row[16])] = di3SplitRegisterEffectiveInput_(row[15] || "");
+        preservedDateTimes[String(row[16])] = di3SplitRegisterEffectiveInput(row[15] || "");
       });
       if (typeof sheet.getFilter === "function" && sheet.getFilter()) sheet.getFilter().remove();
       if (typeof sheet.getRange("A1:R1").breakApart === "function") sheet.getRange("A1:R1").breakApart();
