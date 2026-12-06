@@ -23,7 +23,7 @@ function di3EnsureProductPublicCodesWorkflow() {
       if (usedCodes[code]) throw new Error("ProductPublicCodes: повторяется display_code " + code + ".");
       byProduct[productId] = true;
       usedCodes[code] = true;
-      var match = code.match(/^PRD-(\\d+)$/);
+      var match = code.match(/^PRD-(\d+)$/);
       if (match) maxSequence = Math.max(maxSequence, Number(match[1]));
     });
 
