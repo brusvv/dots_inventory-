@@ -93,7 +93,7 @@ function di3WarehouseManagerOnEdit(e) {
 
 function di3InstallWarehouseManagerTrigger_() {
   if (typeof ScriptApp === "undefined") return false;
-  di3InstallUnifiedEditTrigger_();
+  di3InstallUnifiedEditTrigger();
 
   // Keep exactly one installable onOpen trigger for all top-level menus.
   var triggers = ScriptApp.getProjectTriggers();

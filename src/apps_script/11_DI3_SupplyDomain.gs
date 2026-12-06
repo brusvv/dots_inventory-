@@ -1445,7 +1445,7 @@ function di3LoadSelectedSupplyDraft(options) {
 }
 
 function di3InstallSupplyFormTrigger_() {
-  return di3InstallUnifiedEditTrigger_();
+  return di3InstallUnifiedEditTrigger();
 }
 
 

@@ -11,6 +11,11 @@ var DI3_MANAGED_EDIT_TRIGGER_HANDLERS = Object.freeze([
  * Installs exactly one managed onEdit trigger and removes legacy per-workspace triggers.
  * Safe to call repeatedly from any workspace setup function.
  */
+/** Public cross-module facade for the idempotent managed edit-trigger installer. */
+function di3InstallUnifiedEditTrigger() {
+  return di3InstallUnifiedEditTrigger_();
+}
+
 function di3InstallUnifiedEditTrigger_() {
   if (typeof ScriptApp === "undefined") return false;
 

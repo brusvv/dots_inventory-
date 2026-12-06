@@ -932,6 +932,16 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("TriggerLifecycle public unified edit-trigger facade delegates to the legacy installer", function () {
+    var original = di3InstallUnifiedEditTrigger_;
+    var calls = 0;
+    try {
+      di3InstallUnifiedEditTrigger_ = function () { calls++; return true; };
+      equal(di3InstallUnifiedEditTrigger(), true);
+      equal(calls, 1);
+    } finally { di3InstallUnifiedEditTrigger_ = original; }
+  });
+
   test("SupplyFullEdit public row hydrator facade delegates exact row and kind", function () {
     var original = di3HydrateSupplyFullEditRow_;
     var row = ["SUP-1", "SUP-001", "Supplier", "SENT"];

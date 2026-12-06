@@ -547,7 +547,7 @@ function di3NormalizeProductPackInput_(value) {
 
 
 function di3InstallProductCatalogTrigger_() {
-  return di3InstallUnifiedEditTrigger_();
+  return di3InstallUnifiedEditTrigger();
 }
 
 function di3ProductCatalogOnEdit(e) {

@@ -466,7 +466,7 @@ function di3SetupFinanceDashboard() {
   sheet.getRange("F3").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(options, true).setAllowInvalid(false).build());
   if (options.indexOf(String(sheet.getRange("F3").getValue() || "")) === -1) sheet.getRange("F3").setValue(DI3_FINANCE_ALL_PRODUCTS_LABEL);
   sheet.setHiddenGridlines(true);
-  di3InstallUnifiedEditTrigger_();
+  di3InstallUnifiedEditTrigger();
   di3RefreshFinanceDashboard();
   return { status: "READY", sheet: DI3_FINANCE_DASHBOARD_SHEET, product_options: options.length };
 }
