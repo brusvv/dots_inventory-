@@ -177,6 +177,20 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("MoneyMathCore public FIFO allocation-cost facade delegates argument and result", function () {
+    var original = di3MoneyGetAllocationCostMinor_;
+    var allocation = ["ALLOC-1"];
+    var calls = 0;
+    try {
+      di3MoneyGetAllocationCostMinor_ = function (row) { calls++; equal(row, allocation); return null; };
+      equal(di3MoneyGetAllocationCostMinor(allocation), null);
+      equal(calls, 1);
+    } finally {
+      di3MoneyGetAllocationCostMinor_ = original;
+    }
+  });
+
   test("MoneyMathCore public FIFO lot total-cost facade delegates argument and result", function () {
     var original = di3MoneyGetLotTotalCostMinor_;
     var lot = ["LOT-1"];
