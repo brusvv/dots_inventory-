@@ -341,6 +341,11 @@ function di3ParseSupplyCalendarDate_(value, fieldName) {
  * automatic system-record timestamp. Undated legacy records stay at the end;
  * system created_at is only a tie-breaker for equal/missing order dates.
  */
+/** Public cross-module facade for the supply register's stable chronology comparator. */
+function di3CompareSupplyOrderChronology(aOrderDate, aSystemCreatedAt, aNumber, bOrderDate, bSystemCreatedAt, bNumber) {
+  return di3CompareSupplyOrderChronology_(aOrderDate, aSystemCreatedAt, aNumber, bOrderDate, bSystemCreatedAt, bNumber);
+}
+
 function di3CompareSupplyOrderChronology_(aOrderDate, aSystemCreatedAt, aNumber, bOrderDate, bSystemCreatedAt, bNumber) {
   var aOrderMs = aOrderDate ? di3ToMillis(aOrderDate) : 0;
   var bOrderMs = bOrderDate ? di3ToMillis(bOrderDate) : 0;

@@ -902,7 +902,7 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
       input.date || "", input.time || ""
     ];
   }).sort(function (a, b) {
-    return di3CompareSupplyOrderChronology_(a[3], a[0], a[1], b[3], b[0], b[1]);
+    return di3CompareSupplyOrderChronology(a[3], a[0], a[1], b[3], b[0], b[1]);
   });
   var oldCount = Math.max(0, sheet.getLastRow() - 3);
   di3EnsureSheetCapacity(sheet, Math.max(3, 3 + rows.length), DI3_SUPPLY_REGISTER_HEADERS.length);

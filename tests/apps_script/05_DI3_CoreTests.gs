@@ -1334,6 +1334,19 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("SupplyDomain public chronology comparator delegates all six exact values", function () {
+    var original = di3CompareSupplyOrderChronology_;
+    var values = [new Date(2026, 10, 5), new Date(2026, 10, 6), "SUP-5", new Date(2026, 10, 4), new Date(2026, 10, 6), "SUP-4"];
+    var received = null;
+    var expected = -86400000;
+    try {
+      di3CompareSupplyOrderChronology_ = function () { received = Array.prototype.slice.call(arguments); return expected; };
+      equal(di3CompareSupplyOrderChronology.apply(null, values), expected);
+      equal(received.length, 6);
+      for (var i = 0; i < values.length; i++) equal(received[i], values[i]);
+    } finally { di3CompareSupplyOrderChronology_ = original; }
+  });
+
   test("SchemaRegistry public existing-core-schema validator delegates and preserves issues", function () {
     var original = di3ValidateExistingCoreSchemas_;
     var expected = ["Products: несовместимый заголовок."];
