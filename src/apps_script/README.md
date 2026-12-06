@@ -4,7 +4,8 @@
 
 ## Структура
 
-- Файлы в корне src/apps_script/ — основные доменные модули, конфигурация, инфраструктура, интерфейсы и операции приложения.
+- Файлы в корне src/apps_script/ — ещё не распределённые по функциональным областям production-модули.
+- [domain/README.md](domain/README.md) — бизнес-доменные модели и детерминированные правила предметной области.
 - [core/README.md](core/README.md) — чистые общие примитивы; README каждого подкаталога описывает конкретную подсистему.
 - [infrastructure/README.md](infrastructure/README.md) — repository adapters и инфраструктурные сервисы; каждый функциональный подкаталог имеет собственный README.
 - [application/README.md](application/README.md) — use cases и ручные maintenance-команды.
@@ -42,3 +43,8 @@ README, тесты из tests/apps_script/, документация и вспо
 ## Текущая граница
 
 В отдельные папки вынесены GitHub Updater и Core primitives (dates, money). Следующие функциональные переносы должны повторять структуру и уровень документации соответствующих README, адаптируя содержание под свою подсистему.
+
+
+## FIFO replay
+
+Детерминированное воспроизведение FIFO вынесено в [domain/fifo/replay/](domain/fifo/replay/). Перенос меняет только расположение исходника: порядок подключения по-прежнему задаёт source manifest, а Apps Script bundle остаётся плоским.
