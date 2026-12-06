@@ -551,7 +551,7 @@ function di3RefreshFinanceDashboard() {
     sheet.getRange(11, 8, monthlyRows.length, 1).setNumberFormat("#,##0");
     sheet.getRange(11, 9, monthlyRows.length, 1).setNumberFormat("#,##0.00 ₽");
     sheet.getRange(11, 10, monthlyRows.length, 1).setNumberFormat("0.0%");
-    di3ApplyLightBandingWithDarkText_(sheet.getRange(11, 1, monthlyRows.length, 10));
+    di3ApplyLightBandingWithDarkText(sheet.getRange(11, 1, monthlyRows.length, 10));
   }
 
   var purchaseRows = data.purchase_history.slice(-250).map(function (item) {
@@ -564,7 +564,7 @@ function di3RefreshFinanceDashboard() {
     sheet.getRange(11, 11, purchaseRows.length, 1).setNumberFormat("dd.mm.yyyy");
     sheet.getRange(11, 15, purchaseRows.length, 1).setNumberFormat("#,##0");
     sheet.getRange(11, 16, purchaseRows.length, 2).setNumberFormat("#,##0.00 ₽");
-    di3ApplyLightBandingWithDarkText_(sheet.getRange(11, 11, purchaseRows.length, 7));
+    di3ApplyLightBandingWithDarkText(sheet.getRange(11, 11, purchaseRows.length, 7));
   }
 
   var deliverySectionRow = Math.max(15, 11 + monthlyRows.length + 3);
@@ -582,7 +582,7 @@ function di3RefreshFinanceDashboard() {
     sheet.getRange(deliveryStart, 1, deliveryRows.length, 6).setValues(deliveryRows);
     sheet.getRange(deliveryStart, 3, deliveryRows.length, 2).setNumberFormat("dd.mm.yyyy");
     sheet.getRange(deliveryStart, 5, deliveryRows.length, 1).setNumberFormat("0.0");
-    di3ApplyLightBandingWithDarkText_(sheet.getRange(deliveryStart, 1, deliveryRows.length, 6));
+    di3ApplyLightBandingWithDarkText(sheet.getRange(deliveryStart, 1, deliveryRows.length, 6));
   }
   if (data.deliveries.length > deliveryRows.length) {
     sheet.getRange(deliveryStart + deliveryRows.length, 1, 1, 6).merge()
