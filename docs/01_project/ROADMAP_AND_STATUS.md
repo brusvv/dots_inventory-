@@ -1,4 +1,18 @@
-# Актуальное состояние проекта — 06.12.2026 (S6k)
+# Актуальное состояние проекта — 06.12.2026 (S6l)
+
+> Последнее подтверждённое source/test изменение: `0b8c7c0b2444ea8f47e4dbd7d223caea68cfd148` в `feature/apps-script-modular-architecture`.
+
+- S6l завершён: публичный `di3GetTargetGrossMargin()` заменил 6 межмодульных приватных вызовов.
+- Текущий AST: 289 межмодульных приватных call edges, 126 helper targets, 35 caller files, 125 file pairs; накопленное сокращение от исходных 1,754 — 1,465 (83.5%).
+- 67 production-модулей; 0 duplicate globals, parse errors, unresolved callbacks, unresolved operation handlers, unresolved HTML RPC calls, top-level initializer cycles и production SCC.
+- Quality Gates #1999, Package Build #2535 и Release Pipeline #2591 — PASS на одном source/test HEAD.
+- Следующий кандидат на аудит — `di3NormalizeDiameter_`; до аудита его контракт не изменяется.
+- Физическая раскладка модулей по целевым каталогам остаётся незавершённой; массовый перенос не начинался.
+- Disposable Apps Script runtime acceptance остаётся открытой. Рабочая таблица, production Apps Script, `dev` и `main` не затрагивались.
+
+---
+
+# Исторический снимок проекта — 06.12.2026 (S6k)
 
 > Последнее подтверждённое source/test изменение: `cfab626da64a0fe84f476690a84745583b94222b` в `feature/apps-script-modular-architecture`.
 
@@ -1168,3 +1182,24 @@ CI evidence on the exact HEAD:
 This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
 
 **Next bounded candidate for audit:** `di3GetTargetGrossMargin_` (6 cross-module calls; owned by SettingsRepository). Review settings fallback, parsing/validation, effective default and callers before exposing a public facade.
+
+## S6l — SettingsRepository public target gross-margin API (2026-12-06)
+
+**Verified source/test HEAD:** `0b8c7c0b2444ea8f47e4dbd7d223caea68cfd148`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3GetTargetGrossMargin()` as the public SettingsRepository facade; retain `di3GetTargetGrossMargin_()` as the private implementation.
+- [x] Replace all 6 cross-module calls across StockCore (1), ProductCatalog (1) and WarehouseViews (4). Update ProductCatalog's optional-dependency guard to check the public facade; keep the existing 0.30 fallback when the facade is unavailable.
+- [x] Preserve settings precedence and validation: a non-empty Settings value is parsed and invalid configured values throw; otherwise the legacy `Склад!B10` fallback is used, with the existing default margin for absent/invalid legacy values. No migration or settings writes were introduced.
+- [x] Add Core Foundation delegation coverage. Retain the System Safety UX assertion against the private owner implementation because that test verifies its Settings repository and legacy fallback responsibilities.
+
+Fresh AST totals: **289** cross-module private call edges, **126** helper targets, **35** caller files and **125** file pairs. This is 6 fewer private cross-module edges than S6k and a cumulative reduction of **1,465** from the original 1,754 baseline (**83.5%**). AST confirms zero remaining cross-module calls to `di3GetTargetGrossMargin_`; all 67 production modules remain present, with zero duplicate globals, parse errors, unresolved callbacks, top-level initializer cycles or production SCCs.
+
+CI evidence on the exact HEAD:
+- [Apps Script Quality Gates #1999](https://github.com/brusvv/dots_inventory-/actions/runs/47615721712) — PASS.
+- [Package Build #2535](https://github.com/brusvv/dots_inventory-/actions/runs/47615721734) — PASS.
+- [Release Pipeline #2591](https://github.com/brusvv/dots_inventory-/actions/runs/47615721718) — PASS.
+- AST artifact: `15973775459`; production candidate artifact: `15973471577`.
+
+This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
+
+**Next bounded candidate for audit:** `di3NormalizeDiameter_` (6 cross-module calls; owned by ProductCatalog). Review accepted numeric/string formats, decimal separator and text preservation before exposing a public facade.
