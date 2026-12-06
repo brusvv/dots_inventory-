@@ -2155,6 +2155,32 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SettingsRepository public validation facade delegates the complete report", function () {
+    var original = di3ValidateSettingsRepository_;
+    var expected = { issues: [], settings_count: 7, target_gross_margin: 0.35, currency: "RUB", time_zone: "Europe/Moscow" };
+    var calls = 0;
+    try {
+      di3ValidateSettingsRepository_ = function () { calls++; return expected; };
+      equal(di3ValidateSettingsRepository(), expected);
+      equal(calls, 1);
+    } finally {
+      di3ValidateSettingsRepository_ = original;
+    }
+  });
+
+  test("TimeZoneDiagnostics public preflight facade delegates the complete report", function () {
+    var original = di3PreflightTimeZoneConfig_;
+    var expected = { status: "READY", configured_time_zone: "Europe/Moscow", script_time_zone: "Europe/Moscow", spreadsheet_time_zone: "Europe/Moscow", issues: [], warnings: [], planned_changes: [] };
+    var calls = 0;
+    try {
+      di3PreflightTimeZoneConfig_ = function () { calls++; return expected; };
+      equal(di3PreflightTimeZoneConfig(), expected);
+      equal(calls, 1);
+    } finally {
+      di3PreflightTimeZoneConfig_ = original;
+    }
+  });
+
   test("SchemaRegistry public table read facade delegates to the legacy reader", function () {
     var original = di3ReadTableValues_;
     var expected = [["product-1", "Brand"]];
