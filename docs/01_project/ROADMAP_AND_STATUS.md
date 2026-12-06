@@ -495,3 +495,17 @@ The public `di3ToCents(value, fieldName)` facade now serves cross-module SupplyD
 Fresh AST: **662** private cross-module calls / **164** targets / **39** caller modules / **188** file pairs. Cumulative reduction from baseline: **1,092** calls (1,754 → 662). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SupplyDomain has 69 calls / 20 helpers / 7 callers. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero; SchemaRegistry has 31. Next candidates: FIFO fingerprinting (30) and text normalization (27).
+
+
+
+## S5d/S5e — FIFO fingerprint and ProductIdentity APIs (2026-12-06)
+
+The public `di3BuildFifoFingerprint(value)` facade now serves 30 cross-module calls across four callers. The dependency-availability guard and canonical payload-hash delegation remain unchanged; focused private-helper test seams remain intact.
+
+The public `di3NormalizeText(value)` facade now serves 27 calls across ten callers. Nullish handling, String coercion, optional NFKC normalization, trimming and whitespace collapse are preserved. Same-module ProductIdentity composition and private-helper monkey-patches remain intact.
+
+**Verified source/test HEAD:** `6af4a5a6bef21e34f786f8f17ce85f39bbccb3ed`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+Fresh AST: **605** private cross-module calls / **162** targets / **38** caller modules / **179** file pairs. Cumulative reduction from baseline: **1,149** calls (1,754 → 605). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SchemaRegistry has 31 calls, SupplyDomain 69, ProductIdentity 12 and FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. Next candidates: product public-code mapping (16) and period-open assertion (15).
