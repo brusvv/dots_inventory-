@@ -932,6 +932,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("StockCore public returned-order chronology guard delegates all exact arguments", function () {
+    var original = di3AssertNoBackdatedMovementBeforeReturnedOrder_;
+    var effectiveAt = new Date(2026, 11, 6, 12, 0, 0, 0);
+    var expected = true;
+    var received = null;
+    try {
+      di3AssertNoBackdatedMovementBeforeReturnedOrder_ = function (productId, date, label) { received = [productId, date, label]; return expected; };
+      equal(di3AssertNoBackdatedMovementBeforeReturnedOrder("P-42", effectiveAt, "приёмка поставки"), expected);
+      equal(received[0], "P-42");
+      equal(received[1], effectiveAt);
+      equal(received[2], "приёмка поставки");
+    } finally { di3AssertNoBackdatedMovementBeforeReturnedOrder_ = original; }
+  });
+
   test("CryptoServices public JSON SHA-256 facade delegates the exact payload", function () {
     var original = di3Sha256JsonHex_;
     var payload = { order_id: "ORDER-42", rows: [{ amount: 125 }] };

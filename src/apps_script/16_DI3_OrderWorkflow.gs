@@ -267,7 +267,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
   }
   di3AssertPeriodOpen(date, "Отправка заказа");
   items.forEach(function (item) {
-    di3AssertNoBackdatedMovementBeforeReturnedOrder_(item.product_id, date, "отправка заказа");
+    di3AssertNoBackdatedMovementBeforeReturnedOrder(item.product_id, date, "отправка заказа");
   });
   var payload = di3BuildOrderDispatchPayload_(order, items, date, options);
   di3AssignLedgerSequencesToLines_(payload.lines);
@@ -467,7 +467,7 @@ function di3ReturnOrder_(order, effectiveAt) {
   di3AssertPeriodOpen(date, "Фактический возврат заказа");
   var items = di3GetOrderItems_(order.order_id);
   items.forEach(function (item) {
-    di3AssertNoBackdatedMovementBeforeReturnedOrder_(item.product_id, date, "возврат заказа");
+    di3AssertNoBackdatedMovementBeforeReturnedOrder(item.product_id, date, "возврат заказа");
   });
   var payload = di3BuildOrderReturnPayload_(order, items, date);
   di3AssignLedgerSequencesToLines_(payload.lines);
@@ -496,7 +496,7 @@ function di3CreateHistoricalSale(command) {
     di3AssertPeriodOpen(dispatchAt, "Историческая отправка");
     di3AssertPeriodOpen(completionAt, "Историческое завершение");
     (command.lines || []).forEach(function (line) {
-      di3AssertNoBackdatedMovementBeforeReturnedOrder_(String(line.product_id || ""), dispatchAt, "историческая продажа");
+      di3AssertNoBackdatedMovementBeforeReturnedOrder(String(line.product_id || ""), dispatchAt, "историческая продажа");
     });
     var createResult = di3CreateOrder(command);
     var order = di3GetOrderById(createResult.order_id);

@@ -401,7 +401,7 @@ function di3CreateSupplyReceiptOperation_(supply, effectiveAt) {
   var payload = di3BuildSupplyReceiptPayload_(supply, items, effectiveAt, new Date());
   di3AssignLedgerSequencesToLines_(payload.lines);
   payload.lines.forEach(function (line) {
-    di3AssertNoBackdatedMovementBeforeReturnedOrder_(line.product_id, line.effective_at, "приёмка поставки");
+    di3AssertNoBackdatedMovementBeforeReturnedOrder(line.product_id, line.effective_at, "приёмка поставки");
   });
   var key = "SUPPLY_RECEIVE:" + supply.supply_id;
   var operation = di3RegisterPreparedOperation({

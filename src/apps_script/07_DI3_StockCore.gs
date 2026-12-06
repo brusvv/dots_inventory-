@@ -797,6 +797,11 @@ function di3AssertNoOtherPendingStockOperations_(currentIdempotencyKey) {
 }
 
 /** Prevent any late stock movement from silently changing the original FIFO cost of an already-returned order. */
+/** Public cross-module facade for the returned-order FIFO chronology guard. */
+function di3AssertNoBackdatedMovementBeforeReturnedOrder(productId, effectiveAt, operationLabel) {
+  return di3AssertNoBackdatedMovementBeforeReturnedOrder_(productId, effectiveAt, operationLabel);
+}
+
 function di3AssertNoBackdatedMovementBeforeReturnedOrder_(productId, effectiveAt, operationLabel) {
   var orderSheet = di3GetSpreadsheet().getSheetByName("V3_Orders");
   var itemSheet = di3GetSpreadsheet().getSheetByName("V3_OrderItems");
