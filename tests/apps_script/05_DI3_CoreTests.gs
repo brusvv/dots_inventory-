@@ -1698,6 +1698,16 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3MarkOperationErrorDisposition_ = original; }
   });
 
+  test("MoneyCore public minor-unit readiness facade delegates to the private guard", function () {
+    var original = di3AssertMoneyMinorUnitsReady_;
+    var calls = 0;
+    try {
+      di3AssertMoneyMinorUnitsReady_ = function () { calls++; return true; };
+      equal(di3AssertMoneyMinorUnitsReady(), true);
+      equal(calls, 1);
+    } finally { di3AssertMoneyMinorUnitsReady_ = original; }
+  });
+
   test("SupplyReceiving public effective date parser facade delegates with exact value and fallback", function () {
     var original = di3ParseSupplyEffectiveDate_;
     var value = "20.11.2026 14:35";

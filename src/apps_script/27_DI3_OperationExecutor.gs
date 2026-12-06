@@ -207,7 +207,7 @@ function di3RegisterPreparedOperation_(spec) {
   // Serialize and validate size before creating either durable row. OperationPayloads
   // is currently one JSON string per cell (Google Sheets limit: 50,000 chars).
   var payloadJson = di3SerializeOperationPayloadForStorage_(spec.payload);
-  if (typeof di3AssertMoneyMinorUnitsReady_ === "function") di3AssertMoneyMinorUnitsReady_();
+  if (typeof di3AssertMoneyMinorUnitsReady === "function") di3AssertMoneyMinorUnitsReady();
   var operationId = di3MakeUuid();
   var startedAt = new Date();
   var actor = "";

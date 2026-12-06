@@ -20,6 +20,11 @@ function di3EnsureMoneyMinorUnitsState_() {
   return { status: "MIGRATION_REQUIRED", version: String(version || ""), lots: lots.length, allocations: allocations.length, movements: ledger.length };
 }
 
+/** Public read-only precondition for operations that require the minor-unit FIFO schema. */
+function di3AssertMoneyMinorUnitsReady() {
+  return di3AssertMoneyMinorUnitsReady_();
+}
+
 function di3AssertMoneyMinorUnitsReady_() {
   var status = typeof di3GetAppMetaValue === "function" ? di3GetAppMetaValue("money_fifo_migration_status") : null;
   var version = typeof di3GetAppMetaValue === "function" ? di3GetAppMetaValue("money_fifo_schema_version") : null;
