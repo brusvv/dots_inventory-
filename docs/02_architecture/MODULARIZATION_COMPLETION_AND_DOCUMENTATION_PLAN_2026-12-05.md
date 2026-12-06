@@ -3140,3 +3140,6 @@ The first rename-only production folder slice is complete on the modular feature
 
 
 The second bounded Core move is complete: `01_DI3_ProductIdentity.gs` is now in `src/apps_script/core/identity/`; the explicit manifest and FIFO replay runner were updated, and the folder README was added. Current source-tree counts: 67 production modules; 53 at the source root, 11 in GitHub Updater, and one each in Core dates, money and identity.
+
+
+The first two Core moves passed all three CI workflow families on source/test HEAD `bd7fc4106dffadc8ea2d1e3424b98587d5bd016f`: Quality Gates #2124, Package Build #2733 and Release Pipeline #2787. AST confirms 67 production files, zero parse/duplicate/callback/handler/RPC/initializer-cycle/production-SCC issues and 35 cross-module private calls. Candidate bundle: 1,450,507 bytes, SHA-256 `2ca439e7caea6a1b71dbc1cb6198d9e38e84872864a3fc3ab55ead69661a14f2`.
