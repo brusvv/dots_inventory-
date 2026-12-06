@@ -628,7 +628,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
     { include_operation_id: operationId, return_lines: returnGuard.return_lines || [] }
   );
   payload.return_lot_revaluations = candidate.return_lot_revaluations || [];
-  payload.return_lot_revaluation_fingerprint = candidate.return_lot_revaluation_fingerprint || di3BuildFifoFingerprint_([]);
+  payload.return_lot_revaluation_fingerprint = candidate.return_lot_revaluation_fingerprint || di3BuildFifoFingerprint([]);
   payload.candidate_fifo_input_fingerprint = candidate.input_fingerprint;
   payload.candidate_fifo_preview = {
     affected_product_ids: candidate.affected_product_ids,
@@ -1151,7 +1151,7 @@ function di3FindCommittedSupplyCorrectionFifoRun_(operationId, payload) {
   var activeAllocations = di3ReadTableValues("StockAllocations");
   var allLots = di3ReadTableValues("StockLots");
   var allocationFingerprint = di3BuildFifoAllocationSnapshotFingerprint_(activeAllocations);
-  var lotFingerprint = di3BuildFifoFingerprint_(di3BuildFifoLotCacheSnapshot_(allLots, null, null));
+  var lotFingerprint = di3BuildFifoFingerprint(di3BuildFifoLotCacheSnapshot_(allLots, null, null));
   if (allocationFingerprint !== String(selected.replay_event[10]) ||
       lotFingerprint !== String(selected.replay_event[12])) {
     throw new Error("SUPPLY_CORRECTION: committed FIFO projection больше не совпадает с target fingerprints; повторный replay запрещён до сверки.");
