@@ -70,6 +70,11 @@ function di3GetLatestLockedPeriod_() {
 }
 
 /** Rejects an operation that would change stock/financial history inside or before a closed period. */
+/** Public cross-module facade for the closed-period operation guard. */
+function di3AssertPeriodOpen(effectiveAt, operationLabel) {
+  return di3AssertPeriodOpen_(effectiveAt, operationLabel);
+}
+
 function di3AssertPeriodOpen_(effectiveAt, operationLabel) {
   var date = di3ToDate(effectiveAt, "Дата операции");
   var latest = di3GetLatestLockedPeriod_();
