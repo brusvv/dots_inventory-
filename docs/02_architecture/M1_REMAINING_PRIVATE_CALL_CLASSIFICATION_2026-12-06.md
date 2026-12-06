@@ -141,3 +141,30 @@ The AST artifact and candidate package are both downloaded and inspected.
 ## Safety boundary
 
 No runtime Apps Script, Google Sheets, Drive, production workbook, migration, FIFO rebuild, restore, deployment, release publication, `dev` or `main` change was performed. N-02 fault injection remains deferred. This audit does not authorize runtime mutations or integration.
+
+
+---
+
+## S6ct — Settings and timezone diagnostic facades (2026-12-06)
+
+**Source/test HEAD:** `fcb6003258f0b271ff60cfb3fd6dec60824994de`. All three CI workflow families PASS on this exact HEAD.
+
+- Added `di3ValidateSettingsRepository()` as the public read-only validation report; `ReleaseDiagnostics` now calls the facade. The internal `di3EnsureSettingsRepository_` continues to use the private implementation within its owning module.
+- Added `di3PreflightTimeZoneConfig()` as the public read-only timezone preflight; `InstallationPreflight` now calls the facade. The same-module `di3ShowTimeZoneConfiguration()` retains its private call.
+- Added Core Foundation delegation tests for both complete report objects.
+- Both implementations only read current settings/configuration and construct diagnostic reports. They do not seed settings, change time zones, write cells, mutate properties or install triggers. No lock is added; the original call-time behavior is preserved.
+- Fresh AST confirms **44** cross-module private-call edges, **35** targets, **18** caller files and **33** file pairs: two fewer than S6cs.
+- Production modules: **67**; unique global names: **1,032**; function declarations: **929**; cross-file call edges: **1,935**.
+- Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, top-level initializer cycles and production SCCs: **0**.
+- [Apps Script Quality Gates #2107](https://github.com/brusvv/dots_inventory-/actions/runs/47655555458) — PASS; AST artifact [15989879355](https://github.com/brusvv/dots_inventory-/actions/runs/47655555458/artifacts/15989879355).
+- [Package Build #2703](https://github.com/brusvv/dots_inventory-/actions/runs/47655555516) — PASS.
+- [Release Pipeline #2757](https://github.com/brusvv/dots_inventory-/actions/runs/47655555550) — PASS.
+- Candidate bundle: 67 modules, **1,448,595 bytes**, SHA-256 `431ef382f7774ca4704f3a42de44427d87b6cd22af38b82a55a89e5abb293a27`; artifact [15990246892](https://github.com/brusvv/dots_inventory-/actions/runs/47655555458/artifacts/15990246892).
+
+### Next bounded candidate: lock-bound ledger sequence assignment
+
+The remaining `di3AllocateLedgerSequenceBlock_` call is not a persistent write. The helper requires an existing `ScriptLock`, rejects pending FIFO runs, reads the sequence index and calculates the next values in memory. An existing public facade, `di3AssignLedgerSequencesToLines(lines)`, expresses the intended cross-module contract and has delegation coverage.
+
+The caller `di3BuildSupplyCorrectionOperationPayload_` is reached only from `di3PreviewSupplyCorrection()` and `di3CorrectReceivedSupply()`, both of which hold `ScriptLock` for the full call. The replacement-line array is newly constructed inside the payload builder. A bounded migration can therefore build those new line objects first and then call `di3AssignLedgerSequencesToLines(replacementLines)`, preserving sequence order and the caller-owned lock requirement.
+
+Before changing it, verify that the exact replacement object shape and assignment order remain unchanged, and add a source-contract assertion that the payload builder uses the public facade rather than the private allocator.
