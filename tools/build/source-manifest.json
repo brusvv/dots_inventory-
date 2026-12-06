@@ -58,7 +58,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/02_DI3_SupplyRepository.gs",
+      "path": "src/apps_script/infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs",
       "role": "application"
     },
     {
