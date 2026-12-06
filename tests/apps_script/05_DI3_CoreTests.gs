@@ -188,6 +188,26 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("StockCore public product-label facades delegate arguments and results", function () {
+    var originalLabel = di3GetProductLabel_;
+    var originalOption = di3GetProductOptionLabel_;
+    var product = { product_id: "PRODUCT-1", brand: "Brand", model: "Model", diameter: "6,5" };
+    var calls = [];
+    try {
+      di3GetProductLabel_ = function (value) { calls.push(["label", value]); return "Brand Model 6,5"; };
+      di3GetProductOptionLabel_ = function (value) { calls.push(["option", value]); return "PRD-0001 | Brand Model 6,5"; };
+      equal(di3GetProductLabel(product), "Brand Model 6,5");
+      equal(di3GetProductOptionLabel(product), "PRD-0001 | Brand Model 6,5");
+      equal(calls.length, 2);
+      equal(calls[0][0], "label"); equal(calls[0][1], product);
+      equal(calls[1][0], "option"); equal(calls[1][1], product);
+    } finally {
+      di3GetProductLabel_ = originalLabel;
+      di3GetProductOptionLabel_ = originalOption;
+    }
+  });
+
   test("StockCore public all-products list facade delegates result", function () {
     var original = di3ListAllProductsForWarehouse_;
     var expected = [{ product_id: "PRODUCT-1", active: false }];
