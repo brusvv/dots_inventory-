@@ -179,6 +179,20 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SupplyRepository public supply lookup facade delegates ID and result", function () {
+    var original = di3GetSupplyById_;
+    var expected = { supply_id: "SUPPLY-1", row_number: 4 };
+    var calls = 0;
+    try {
+      di3GetSupplyById_ = function (id) { calls++; equal(id, "SUPPLY-1"); return expected; };
+      equal(di3GetSupplyById("SUPPLY-1"), expected);
+      equal(calls, 1);
+    } finally {
+      di3GetSupplyById_ = original;
+    }
+  });
+
   test("MoneyMathCore public FIFO arithmetic facades delegate arguments and results", function () {
     var originals = [di3MoneyRound_, di3MoneyRoundRatioToInteger_, di3MoneyAllocateLotCostMinor_, di3MoneyGetLotRemainingCostMinor_];
     var calls = [];
