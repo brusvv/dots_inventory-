@@ -427,7 +427,7 @@ function di3BuildStockJournalRows_(options) {
       unitCost = cost.knownQty > 0 ? knownCost / cost.knownQty : null;
       totalCost = cost.unknownQty ? null : knownCost;
     }
-    var productLabel = product.product_id ? di3GetProductLabel_(product) : ("Неизвестный товар · " + String(r[3]));
+    var productLabel = product.product_id ? di3GetProductLabel(product) : ("Неизвестный товар · " + String(r[3]));
     return {
       effective_at: r[7], recorded_at: r[8], movement_id: id,
       display_code: detail[1] || "", movement_type: movementType,
