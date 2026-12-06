@@ -221,7 +221,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
   if (String(order.status) === DI3_ORDER_STATUS.IN_TRANSIT) {
     var inTransitOperation = di3GetOrderOperationByKey_(key);
     if (inTransitOperation) {
-      di3AssertNoOtherPendingStockOperations_(key);
+      di3AssertNoOtherPendingStockOperations(key);
       var inTransitPayload = di3ReadVerifiedOperationPayload_(inTransitOperation);
       if (!hasExplicitEffectiveAt) date = di3ToDate(inTransitPayload.dispatched_at, "Сохранённая дата отправки");
       if (String(inTransitPayload.dispatched_at || "") !== date.toISOString()) {
@@ -250,7 +250,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
   }
   var items = di3GetOrderItems_(order.order_id);
   if (!items.length) throw new Error("У заказа нет товарных позиций.");
-  di3AssertNoOtherPendingStockOperations_(key);
+  di3AssertNoOtherPendingStockOperations(key);
   var existing = di3GetOrderOperationByKey_(key);
   if (existing) {
     var savedPayload = di3ReadVerifiedOperationPayload_(existing);
@@ -457,7 +457,7 @@ function di3ReturnOrder_(order, effectiveAt) {
   if (date.getTime() > Date.now() + 5 * 60 * 1000) throw new Error("Дата возврата не может быть в будущем.");
   if (date.getTime() < di3ToMillis(order.returning_at)) throw new Error("Дата возврата не может быть раньше даты статуса «Возвращается».");
   var key = "ORDER_RETURN:" + order.order_id;
-  di3AssertNoOtherPendingStockOperations_(key);
+  di3AssertNoOtherPendingStockOperations(key);
   var existing = di3GetOrderOperationByKey_(key);
   if (existing) {
     if (String(existing.values[5]) === "COMMITTED") return { status: "ALREADY_RETURNED", order_number: order.order_number };
