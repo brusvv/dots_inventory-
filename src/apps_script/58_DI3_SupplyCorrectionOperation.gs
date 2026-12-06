@@ -1241,7 +1241,7 @@ function di3ApplySupplyCorrectionOperation_(operationRecord, payload) {
   var costHistoryAdded = di3EnsureSupplyCorrectionCostHistory_(payload);
   di3EnsureSupplyCorrectionRelationStage_(payload.relations, operationId, "COMMITTED");
 
-  var committedMap = di3ReadSupplyCorrectionEffectiveMovementMap_(operationId);
+  var committedMap = di3ReadSupplyCorrectionEffectiveMovementMap(operationId);
   if (committedMap.relations.filter(function (relation) {
     return String(relation.operation_id) === operationId;
   }).length !== payload.relations.length) {
