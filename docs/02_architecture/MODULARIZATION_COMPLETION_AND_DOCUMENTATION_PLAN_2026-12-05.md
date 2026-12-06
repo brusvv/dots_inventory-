@@ -954,3 +954,30 @@ Fresh AST totals: **684** cross-module private call edges, **165** helper target
 | SchemaRegistry | 31 | 8 | 15 |
 
 **Next bounded candidate:** `di3ToCents_` (22 calls across two callers). Preserve its default label and non-negative-only policy.
+
+
+
+## S5c — SupplyDomain currency adapter facade (2026-12-06)
+
+**Verified source/test HEAD:** `75bf3ba279fde057bd83f900c0e63b1b2c18f27b`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3ToCents(value, fieldName)` public SupplyDomain facade.
+- [x] Replace all 22 cross-module calls across two production callers.
+- [x] Preserve the default field label `Сумма` and non-negative-only validation policy.
+- [x] Preserve MoneyMathCore as the underlying conversion owner.
+- [x] Add Core Foundation delegation coverage.
+- [x] Verify AST has zero cross-module private calls to `di3ToCents_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **662** cross-module private call edges, **164** helper targets, **39** caller modules and **188** file pairs. Cumulative reduction from baseline: **1,092** calls (1,754 → 662). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SupplyDomain | 69 | 20 | 7 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| SchemaRegistry | 31 | 8 | 15 |
+
+**Next candidates:** FIFO fingerprinting (`di3BuildFifoFingerprint_`, 30 calls / four callers) and shared text normalization (`di3NormalizeText_`, 27 calls / ten callers). Inspect each contract before selecting a public facade.
