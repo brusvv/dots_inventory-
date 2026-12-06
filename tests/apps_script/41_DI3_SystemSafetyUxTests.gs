@@ -213,7 +213,8 @@ function di3RunSystemSafetyUxUnitTests() {
   });
 
   test("remaining manual and administrative audit writers use the centralized actor accessor", function () {
-    includes(di3RequeueQuarantinedOperation.toString(), "di3SettingsActor_()");
+    includes(di3RequeueQuarantinedOperation.toString(), "di3GetActorEmail()");
+    equal(di3RequeueQuarantinedOperation.toString().indexOf("di3SettingsActor_()"), -1);
     includes(di3RequeueQuarantinedOperation.toString(), '"MANUAL_REOPEN"');
     includes(di3CloseAccountingPeriod.toString(), "di3GetActorEmail()");
     includes(di3ReopenAccountingPeriod.toString(), "di3GetActorEmail()");
