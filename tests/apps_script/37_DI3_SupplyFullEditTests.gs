@@ -301,7 +301,7 @@ function di3RunSupplyFullEditUnitTests() {
     equal(source.indexOf("di3RebuildFifoAllocations_") === -1, true);
     var handler = di3SupplyFormOnEdit.toString();
     equal(handler.indexOf("di3IsSupplyFullEditFinancialInputRange") !== -1, true);
-    equal(handler.indexOf("di3RefreshSupplyFullEditFinancialPreview_") !== -1, true);
+    equal(handler.indexOf("di3RefreshSupplyFullEditFinancialPreview") !== -1, true);
   });
 
   test("full edit item projection batches identity resolution and plans updates, appends and removals", function () {
