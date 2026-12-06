@@ -418,12 +418,12 @@ function di3BuildStockJournalRows_(options) {
         valuationStatus = String(lot[10] || "UNKNOWN");
         unitCost = lot[9] === "" || lot[9] == null ? null : Number(lot[9]);
         var totalCostMinor = di3MoneyGetLotTotalCostMinor_(lot);
-        totalCost = totalCostMinor == null ? null : di3MoneyFromMinorUnits_(totalCostMinor);
+        totalCost = totalCostMinor == null ? null : di3MoneyFromMinorUnits(totalCostMinor);
       }
     } else {
       var cost = costByMovement[id] || { knownQty: 0, unknownQty: quantity, knownCostMinor: 0 };
       valuationStatus = cost.unknownQty ? (cost.knownQty ? "PARTIAL" : "UNKNOWN") : "KNOWN";
-      var knownCost = di3MoneyFromMinorUnits_(cost.knownCostMinor);
+      var knownCost = di3MoneyFromMinorUnits(cost.knownCostMinor);
       unitCost = cost.knownQty > 0 ? knownCost / cost.knownQty : null;
       totalCost = cost.unknownQty ? null : knownCost;
     }
@@ -434,8 +434,8 @@ function di3BuildStockJournalRows_(options) {
       reason: reason, product_label: productLabel,
       product_option: product.product_id ? (codes[String(product.product_id)] || "") + " | " + productLabel : productLabel,
       quantity: quantity, unit_cost: unitCost, total_cost: totalCost,
-      unit_sale_price: detail[4] === "" || detail[4] == null ? null : di3MoneyFromMinorUnits_(di3MoneyToMinorUnits_(detail[4], "Цена продажи", false)),
-      revenue: detail[5] === "" || detail[5] == null ? null : di3MoneyFromMinorUnits_(di3MoneyToMinorUnits_(detail[5], "Выручка", false)),
+      unit_sale_price: detail[4] === "" || detail[4] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits_(detail[4], "Цена продажи", false)),
+      revenue: detail[5] === "" || detail[5] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits_(detail[5], "Выручка", false)),
       valuation_status: valuationStatus,
       source: detail[10] || r[4] || "", note: detail[9] || r[11] || "",
       product_id: String(r[3] || "")
