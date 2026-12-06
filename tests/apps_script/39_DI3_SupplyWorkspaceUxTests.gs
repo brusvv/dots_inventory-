@@ -129,7 +129,7 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     var source = di3SaveFullSupplyEdit.toString();
     var readPayload = source.indexOf("di3ReadVerifiedOperationPayload(existingOperation)");
     var compare = source.indexOf("savedPayload.request_fingerprint");
-    var execute = source.indexOf("di3ExecutePreparedOperation_(existingOperation)");
+    var execute = source.indexOf("di3ExecutePreparedOperation(existingOperation)");
     equal(readPayload >= 0 && compare > readPayload && execute > compare, true);
     includes(source, "Форма поставки отличается от неизменяемого payload");
     includes(source, "Автоматическое возобновление остановлено");
