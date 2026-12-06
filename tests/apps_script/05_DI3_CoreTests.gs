@@ -174,6 +174,19 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("MoneyMathCore public minor-unit conversion facade delegates to the legacy converter", function () {
+    var original = di3MoneyFromMinorUnits_;
+    var calls = 0;
+    try {
+      di3MoneyFromMinorUnits_ = function (minorUnits) { calls++; equal(minorUnits, 12345); return 123.45; };
+      equal(di3MoneyFromMinorUnits(12345), 123.45);
+      equal(calls, 1);
+    } finally {
+      di3MoneyFromMinorUnits_ = original;
+    }
+  });
+
   test("AppConfig public script timezone facade delegates to the legacy accessor", function () {
     var original = di3GetScriptTimeZone_;
     var calls = 0;
