@@ -20,9 +20,9 @@ Baseline AST totals:
 | Risk class | Edges | Default disposition |
 |---|---:|---|
 | Setup, schema and migration lifecycle | 12 | Keep private; invoke only through explicit setup/migration coordinators |
-| Stateful writes, projections and trigger lifecycle | 17 | Keep private until operation, lock, idempotency and retry contracts are audited |
+| Stateful writes, projections and trigger lifecycle | 16 | Keep private until operation, lock, idempotency and retry contracts are audited |
 | UI, form and menu lifecycle | 7 | Prefer moving ownership to presentation/application boundary or expose a narrow UI contract |
-| Read-only diagnostics, planning and operation read models | 11 | Potential facade candidates, but preserve snapshot, lock and call-time contracts |
+| Read-only diagnostics, planning and operation read models | 12 | Potential facade candidates, but preserve snapshot, lock and call-time contracts |
 | **Total** | **47** | |
 
 ### 1. Setup, schema and migration lifecycle — 12
@@ -41,7 +41,7 @@ Baseline AST totals:
 
 **Decision:** these functions are not ordinary domain APIs. Their effects depend on explicit setup/migration authorization and ordering. Do not expose them just to reduce the AST count. If a cross-module contract is needed, expose a coordinator that enforces the lifecycle and approval flag.
 
-### 2. Stateful writes, projections and trigger lifecycle — 17
+### 2. Stateful writes, projections and trigger lifecycle — 16
 
 | Caller | Private target | Owner |
 |---|---|---|
@@ -54,7 +54,6 @@ Baseline AST totals:
 | IncrementalFifo | `di3RunFifoReplayProjectionHooks_` (2 calls) | FifoReplayHooks |
 | BackupRestore | `di3InstallWarehouseManagerTrigger_` | WarehouseManager |
 | HistoricalSupply | `di3ReceiveSupply_` (2 calls) | SupplyReceiving |
-| SupplyCorrectionOperation | `di3AllocateLedgerSequenceBlock_` | IncrementalFifo |
 | SupplyCorrectionOperation | `di3EnsureSupplyCorrectionCostHistory_` | SupplyCorrectionExecutionCore |
 | SupplyCorrectionOperation | `di3ReconcileCurrentPackVariantsForProducts_` | SupplyCorrectionPackVariantProjection |
 
@@ -74,11 +73,12 @@ Baseline AST totals:
 
 **Decision:** these are presentation/workspace contracts rather than domain APIs. Determine whether ownership should move to a dedicated form/presentation module. If retained, expose narrow operations with explicit sheet/range assumptions; do not make all form internals public.
 
-### 4. Read-only diagnostics, planning and operation read models — 11
+### 4. Read-only diagnostics, planning and operation read models — 12
 
 | Caller | Private target | Owner |
 |---|---|---|
 | OperationState | `di3ReadRowsByColumnValuesViaTextFinder_` | SchemaRegistry |
+| SupplyCorrectionOperation | `di3AllocateLedgerSequenceBlock_` | IncrementalFifo |
 | StockCore | `di3GetMovementFifoCostWithinOperation_` | OperationExecutor |
 | StockCore | `di3GetMovementFinancialResultWithinOperation_` | OperationExecutor |
 | ReleaseDiagnostics | `di3ValidateSettingsRepository_` | SettingsRepository |
@@ -91,6 +91,14 @@ Baseline AST totals:
 | SupplyCorrectionOperation | `di3BuildSupplyCorrectionRelationPlan_` | SupplyCorrectionExecutionCore |
 
 **Decision:** this is the best pool for further bounded audits, not automatic API promotion. Distinguish pure calculations from Spreadsheet reads and operation-scoped snapshots. A read-only helper may still require a caller-owned lock or a fresh, internally consistent snapshot.
+
+
+
+### Lock-bound sequence assignment clarification
+
+The AST baseline includes one call from `di3BuildSupplyCorrectionOperationPayload_` to `di3AllocateLedgerSequenceBlock_`. Although the name says “allocate”, the inspected implementation is **read-only with respect to the workbook**: it verifies that the caller already owns `ScriptLock`, rejects pending FIFO runs, reads the current sequence index, and calculates the next contiguous values. It does not persist a cursor or write ledger rows.
+
+An existing public facade already expresses the intended cross-module contract: `di3AssignLedgerSequencesToLines(lines)`. It calls the same lock-guarded allocator and assigns the resulting sequence values to the supplied in-memory line objects. The payload builder is called from the lock-wrapped Preview and execution entrypoints. This is therefore a good bounded migration candidate, provided the line array is newly constructed and the outer lock remains held through payload registration/execution.
 
 ## First implementation selected: Settings Repository preflight
 
