@@ -612,3 +612,13 @@ AST after migration: 574 private cross-module call edges / 160 targets / 38 call
 StockCore owns product option formatting from a supplied public-code map. Cross-module consumers now use `di3GetProductOptionLabelWithMap(product, codeMap)`, which delegates to the existing private formatter. It preserves short-code fallback and the combined code/product-label output; same-module code and label helpers remain private. All 14 calls across nine production callers were migrated, with Core Foundation delegation coverage and private test seams retained.
 
 AST after migration: 560 private cross-module call edges / 159 targets / 38 callers / 174 pairs. StockCore has 62 calls / 13 helpers / 15 callers; SchemaRegistry 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard have zero. Next candidate is product listing.
+
+
+
+## S5i boundary decision — StockCore all-products listing (2026-12-06)
+
+**Verified source/test HEAD:** `6165fc1a236668d6a65f7dbb2a438490c8aa1a64`. All three CI workflow families PASS.
+
+StockCore owns the complete warehouse product listing. Cross-module consumers now use `di3ListAllProductsForWarehouse()`, which delegates to the unchanged private listing. It preserves inactive products and Russian-locale sorting by canonical product label; active-only filtering remains a separate same-module concern. All 13 calls across six production callers were migrated. Core Foundation tests and the Supply Catalog runtime probe use the public facade, while private test seams remain intact.
+
+AST after migration: 547 private cross-module call edges / 158 targets / 38 callers / 172 pairs. StockCore has 49 calls / 12 helpers / 13 callers; SchemaRegistry 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard have zero. Next candidate is product-label formatting.
