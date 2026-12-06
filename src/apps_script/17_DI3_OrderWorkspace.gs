@@ -177,7 +177,7 @@ function di3ReadOrderFormCommand_(options) {
   var optionIndex = di3GetOrderProductOptionIndex_(options);
   var formRows = sheet.getRange(DI3_ORDER_FORM.firstLine, 1, DI3_ORDER_FORM.lineCount, 3).getValues();
   var lines = formRows.map(function (row, index) {
-    var label = di3NormalizeText_(row[0]);
+    var label = di3NormalizeText(row[0]);
     var quantity = row[1];
     var price = row[2];
     if (!label && (quantity === "" || quantity == null) && (price === "" || price == null)) return null;
@@ -679,7 +679,7 @@ function di3ReadHistoricalSaleFormCommand_(options) {
   var products = di3GetOrderProductOptionIndex_(options);
   var rows = sheet.getRange("A18:C36").getValues();
   var lines = rows.map(function (row, index) {
-    var label = di3NormalizeText_(row[0]);
+    var label = di3NormalizeText(row[0]);
     if (!label && (row[1] === "" || row[1] == null) && (row[2] === "" || row[2] == null)) return null;
     var product = products.byOption[label];
     if (!product) throw new Error("Строка " + (index + 18) + ": выбери товар из списка.");
