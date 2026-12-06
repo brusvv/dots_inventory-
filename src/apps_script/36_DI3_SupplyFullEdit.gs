@@ -600,7 +600,7 @@ function di3SaveFullSupplyEdit() {
         // Variant creation is deliberately not repeated for the comparison path.
         // PREVIEW IDs are normalized away by the request fingerprint helper.
       }
-      var savedPayload = di3ReadVerifiedOperationPayload_(existingOperation);
+      var savedPayload = di3ReadVerifiedOperationPayload(existingOperation);
       if (!savedPayload || !savedPayload.request_fingerprint) {
         throw new Error("Для этой версии операции SUPPLY_DOCUMENT_EDIT нет fingerprint исходных данных. Автоматическое возобновление остановлено, чтобы не применить старый payload к изменённой форме. Проверь запись Operations и восстанови/отмени режим после сверки.");
       }
