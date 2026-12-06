@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 70,
+  "expectedModuleCount": 71,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -146,7 +146,11 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/21_DI3_ReleaseDiagnostics.gs",
+      "path": "src/apps_script/application/diagnostics/DI3_InstallationDiagnosticsReport.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/presentation/diagnostics/DI3_InstallationDiagnosticsView.gs",
       "role": "application"
     },
     {

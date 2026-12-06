@@ -2168,6 +2168,27 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("InstallationDiagnostics view delegates to the public report facade and preserves toast output", function () {
+    var originalReport = di3BuildInstallationDiagnosticsReport;
+    var originalGetSpreadsheet = di3GetSpreadsheet;
+    var expected = { status: "READY", errors: [], warnings: [], sheet_grids: [] };
+    var toastCalls = [];
+    try {
+      di3BuildInstallationDiagnosticsReport = function () { return expected; };
+      di3GetSpreadsheet = function () {
+        return { toast: function (message, title, seconds) { toastCalls.push([message, title, seconds]); } };
+      };
+      equal(di3RunInstallationDiagnostics(), expected);
+      equal(toastCalls.length, 1);
+      equal(toastCalls[0][0], "Критических проблем не найдено.");
+      equal(toastCalls[0][1], "Диагностика · READY");
+      equal(toastCalls[0][2], 8);
+    } finally {
+      di3BuildInstallationDiagnosticsReport = originalReport;
+      di3GetSpreadsheet = originalGetSpreadsheet;
+    }
+  });
+
   test("TimeZoneDiagnosticView delegates to the public preflight facade and preserves toast output", function () {
     var originalPreflight = di3PreflightTimeZoneConfig;
     var originalGetSpreadsheet = di3GetSpreadsheet;

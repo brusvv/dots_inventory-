@@ -150,3 +150,16 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Intended PR target (base): `feature/apps-script-modular-architecture`
 - PR: https://github.com/brusvv/dots_inventory-/pull/27
 - Notes: The public preflight and toast entrypoints are preserved. No spreadsheet, timezone setting, Apps Script manifest or deployment was changed.
+
+
+### `feature/installation-diagnostics-split`
+
+- Created at (UTC): `2026-12-06T16:28:54Z`
+- Base ref: `feature/apps-script-modular-architecture`
+- Base commit: `a14df6b5b94359391914366e94a7d02e44eb5e18`
+- Purpose: Split ReleaseDiagnostics by responsibility: move read-only installation report generation into application/diagnostics and toast/grid logging entrypoints into presentation/diagnostics; preserve public menu APIs
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `feature/apps-script-modular-architecture`
+- PR: https://github.com/brusvv/dots_inventory-/pull/28
+- Notes: The existing public menu entrypoints and report result are preserved. No spreadsheet data, schema, triggers or deployments were changed.
