@@ -469,3 +469,24 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 Next candidates: money conversion (41 calls) and configured timezone access (31 calls).
+
+
+
+## S3l / S4a AST update — AppConfig closure and MoneyMathCore facade (2026-12-06)
+
+**Verified source/test HEAD:** `742defb12dd9b1cedbfd4836a94dbc62acf95501`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+AppConfig timezone access is now fully public: 31 configured-timezone calls across 16 callers and two script-timezone calls across two callers use `di3GetConfiguredTimeZone()` and `di3GetScriptTimeZone()`. The strict config validation and best-effort Session behavior are preserved. AppConfig has zero cross-module private calls.
+
+MoneyMathCore now exposes `di3MoneyFromMinorUnits(minorUnits)`; all 41 calls across eight callers were migrated. The private converter retains safe-integer validation, error text and decimal scaling. Same-module rounding remains private, and Core Foundation tests cover delegation.
+
+Fresh AST totals: **820** calls / **175** targets / **40** caller modules / **210** file pairs. Zero duplicate globals, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SchemaRegistry | 31 | 8 | 15 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| MoneyMathCore | 52 | — | — |
+
+Next candidate: `di3MoneyToMinorUnits_` (27 calls), keeping numeric coercion, rounding, validation and overflow behavior intact.
