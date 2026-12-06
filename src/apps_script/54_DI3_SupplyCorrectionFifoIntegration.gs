@@ -213,6 +213,14 @@ function di3BuildSupplyCorrectionEffectiveFifoSnapshot_(ledgerRows, detailRows, 
 }
 
 /** Read only Operations rows referenced by correction relation events. */
+/** Public lock-bound read model for Operations rows referenced by correction relations. */
+function di3ReadSupplyCorrectionOperationRows(relationRows) {
+  if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
+    throw new Error("Supply correction operation snapshot requires caller-owned ScriptLock.");
+  }
+  return di3ReadSupplyCorrectionOperationRows_(relationRows);
+}
+
 function di3ReadSupplyCorrectionOperationRows_(relationRows) {
   var relationHeaders = DI3_TABLE_SCHEMAS.SupplyCorrectionEvents || [];
   var operationHeaders = DI3_TABLE_SCHEMAS.Operations || [];
