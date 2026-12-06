@@ -176,7 +176,7 @@ function di3SetupWarehouseManager() {
     ]);
     sheet.getRange("B3").setValue("Приход");
     var initialNow = new Date();
-    var initialParts = di3SplitEffectiveDateTime_(initialNow, "Дата ручного движения");
+    var initialParts = di3SplitEffectiveDateTime(initialNow, "Дата ручного движения");
     sheet.getRange("B4").setValue(initialParts.date).setNumberFormat("dd.mm.yyyy");
     sheet.getRange("C3").setValue("Время (HH:mm)").setFontWeight("bold").setBackground("#EEF2F7");
     sheet.getRange("C4").setNumberFormat("@").setValue(initialParts.time);
@@ -208,7 +208,7 @@ function di3SetupWarehouseManager() {
     var oldDateValue = sheet.getRange("B4").getValue();
     var oldTimeValue = String(sheet.getRange("C4").getDisplayValue() || "").trim();
     if (oldDateValue instanceof Date && !isNaN(oldDateValue.getTime()) && !oldTimeValue) {
-      var oldParts = di3SplitEffectiveDateTime_(oldDateValue, "Существующая дата ручного движения");
+      var oldParts = di3SplitEffectiveDateTime(oldDateValue, "Существующая дата ручного движения");
       sheet.getRange("B4").setValue(oldParts.date);
       sheet.getRange("C4").setNumberFormat("@").setValue(oldParts.time === "00:00" ? "" : oldParts.time);
     }
@@ -309,7 +309,7 @@ function di3SubmitWarehouseManagerForm() {
     throw error;
   }
   sheet.getRange("B5:B11").clearContent();
-  var nextNow = di3SplitEffectiveDateTime_(new Date(), "Дата следующего ручного движения");
+  var nextNow = di3SplitEffectiveDateTime(new Date(), "Дата следующего ручного движения");
   sheet.getRange("B4").setValue(nextNow.date).setNumberFormat("dd.mm.yyyy");
   sheet.getRange("C4").setNumberFormat("@").setValue(nextNow.time);
   di3RotateFormRequestToken("WAREHOUSE");

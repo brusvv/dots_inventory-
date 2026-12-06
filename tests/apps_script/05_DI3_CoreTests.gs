@@ -932,6 +932,19 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("DateTimeCore public effective date/time splitter delegates with exact value and label", function () {
+    var original = di3SplitEffectiveDateTime_;
+    var value = new Date(2026, 11, 6, 14, 35, 0, 0);
+    var expected = { date: new Date(2026, 11, 6, 12, 0, 0, 0), time: "14:35" };
+    var received = null;
+    try {
+      di3SplitEffectiveDateTime_ = function (input, label) { received = [input, label]; return expected; };
+      equal(di3SplitEffectiveDateTime(value, "Дата отправки"), expected);
+      equal(received[0], value);
+      equal(received[1], "Дата отправки");
+    } finally { di3SplitEffectiveDateTime_ = original; }
+  });
+
   test("SupplyDomain public supply-items facade delegates with the exact supply ID", function () {
     var original = di3GetSupplyItems_;
     var expected = [{ supply_item_id: "ITEM-1", supply_id: "SUP-1", line_no: 1, row_number: 4 }];

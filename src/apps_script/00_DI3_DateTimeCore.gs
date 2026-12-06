@@ -1,4 +1,9 @@
 /** Dots Inventory — timezone-aware date/time presentation helpers. */
+/** Public cross-module facade for configured-timezone effective date/time splitting. */
+function di3SplitEffectiveDateTime(value, label) {
+  return di3SplitEffectiveDateTime_(value, label);
+}
+
 function di3SplitEffectiveDateTime_(value, label) {
   var date = di3ToDate(value, label || "Дата события");
   var timezone = di3GetConfiguredTimeZone();

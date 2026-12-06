@@ -402,7 +402,7 @@ function di3RefreshSupplyDatePanel_(supply, options) {
   var dateValues = ["", "", ""], timeValues = ["", "", ""];
   for (var i = 0; i < 3; i++) {
     if (values[i + 1]) {
-      var parts = di3SplitEffectiveDateTime_(values[i + 1], "Сохранённый этап поставки");
+      var parts = di3SplitEffectiveDateTime(values[i + 1], "Сохранённый этап поставки");
       dateValues[i] = parts.date; timeValues[i] = parts.time;
     } else if (historicalMode || fullEditMode ||
         (options.preservePendingInput === true && nextStage && nextStage.input_cell === ("G" + (i + 5)))) {
@@ -504,7 +504,7 @@ function di3EnsureSupplyDatePanelLayout_(sheet) {
     if (!(value instanceof Date) || isNaN(value.getTime())) {
       throw new Error("Поле G" + (index + 5) + " содержит некорректную старую дату. Исправь её вручную до обновления панели.");
     }
-    var parts = di3SplitEffectiveDateTime_(value, "Старый этап поставки");
+    var parts = di3SplitEffectiveDateTime(value, "Старый этап поставки");
     migratedDates.push([parts.date]);
     migratedTimes.push([legacyTimes[index] || (parts.time === "00:00" ? "" : parts.time)]);
   });
