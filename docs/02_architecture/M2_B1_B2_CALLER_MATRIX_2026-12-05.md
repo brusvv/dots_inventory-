@@ -528,3 +528,23 @@ Fresh AST totals: **768** calls / **168** targets / **39** caller modules / **19
 | MoneyMathCore | **0** | **0** | **0** |
 
 Next candidate: SupplyRepository `di3GetSupplyById_` (35 calls across seven callers).
+
+
+
+## S5a AST update — SupplyRepository public lookup API (2026-12-06)
+
+**Verified source/test HEAD:** `bea2c738e40c3c15ac185bfbaaa38a1ad9f5664a`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+All 35 cross-module calls to `di3GetSupplyById_` were replaced across seven production callers. The public `di3GetSupplyById(supplyId)` facade preserves missing-record `null`, schema-header record mapping and physical `row_number` metadata. Core Foundation tests verify delegation; Supply Full Edit retains private-helper monkey-patches and now asserts the public call at the production source boundary. Two runtime probes were migrated.
+
+Fresh AST totals: **733** calls / **167** targets / **39** caller modules / **189** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| SupplyRepository | **0** | **0** | **0** |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| SchemaRegistry | 31 | 8 | 15 |
+
+Next: paired SupplyDomain status-label and normalization APIs (17 + 32 calls).
