@@ -18,6 +18,7 @@ const files = [
   "src/apps_script/core/identity/DI3_ProductDisplayCode.gs",
   "src/apps_script/infrastructure/repositories/products/02_DI3_ProductsRepository.gs",
   "src/apps_script/infrastructure/repositories/products/DI3_ProductPublicCodesRepository.gs",
+  "src/apps_script/application/catalog/maintenance/DI3_ProductPublicCodeAllocator.gs",
   "src/apps_script/core/money/30_DI3_MoneyMathCore.gs",
   "src/apps_script/30_DI3_MoneyCore.gs",
   "src/apps_script/30_DI3_MoneyMigration.gs",
