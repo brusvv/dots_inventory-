@@ -653,7 +653,7 @@ function di3ResolveSupplyDraftEditTarget_(sheet) {
   var formNumber = String(sheet.getRange(DI3_SUPPLY_FORM.number).getValue() || "").trim();
 
   if (editSupplyId) {
-    var byId = di3GetSupplyById_(editSupplyId);
+    var byId = di3GetSupplyById(editSupplyId);
     if (!byId) {
       // A hard stop may have happened after the form stored its generated ID but
       // before V3_Supplies accepted the parent row. Recover as a new draft only
@@ -791,7 +791,7 @@ function di3SaveSupplyDraft(options) {
       try {
         di3AppendTableRows("V3_Supplies", [supplyRow]);
       } catch (parentWriteError) {
-        var persistedParent = di3GetSupplyById_(supplyId);
+        var persistedParent = di3GetSupplyById(supplyId);
         if (!persistedParent) {
           di3ClearStaleSupplyDraftEditContext_(sheet);
           throw parentWriteError;
@@ -1040,7 +1040,7 @@ function di3RefreshSupplyFormValidations(options) {
   // Re-apply the next-stage validation from the authoritative loaded supply ID,
   // preserving any pending date already entered in the currently active field.
   var activeSupplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
-  var activeSupply = activeSupplyId ? di3GetSupplyById_(activeSupplyId) : null;
+  var activeSupply = activeSupplyId ? di3GetSupplyById(activeSupplyId) : null;
   if (activeSupply) {
     var selectedNumber = String(sheet.getRange(DI3_SUPPLY_FORM.selector).getValue() || "").trim();
     if (selectedNumber && selectedNumber !== String(activeSupply.supply_number)) {
@@ -1057,7 +1057,7 @@ function di3RefreshSupplyFormValidations(options) {
 function di3DiagnoseSupplyStageInputState() {
   var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
-  var supply = supplyId ? di3GetSupplyById_(supplyId) : null;
+  var supply = supplyId ? di3GetSupplyById(supplyId) : null;
   var rawStatus = supply ? String(supply.status || "") : "";
   var normalizedStatus = supply ? di3NormalizeSupplyStatus_(rawStatus) : "";
   var nextStage = supply ? di3GetNextSupplyStageConfig_(rawStatus) : null;
@@ -1178,7 +1178,7 @@ function di3SetupSupplyForm() {
     sheet.getRange("D8").setValue("Режим «Внести старую поставку»: заполни G2, при необходимости G3, а также фактические даты G5:G7 и время HH:mm в H5:H7. После проверки и отдельного подтверждения создаётся документ и выполняется одна складская приёмка. G4 остаётся системным временем внесения записи.");
   }
   if (editSupplyId) {
-    var editSupply = di3GetSupplyById_(editSupplyId);
+    var editSupply = di3GetSupplyById(editSupplyId);
     if (editSupply) {
       sheet.getRange("M2").setValue(historicalMode
         ? "Внесение старой поставки: " + editSupply.supply_number + " — " + di3GetSupplyStatusLabel_(editSupply.status)
@@ -1289,7 +1289,7 @@ function di3ShouldConfirmSupplyFormDiscard_(hasUnsavedChanges, options) {
 
 function di3GetCurrentSupplyFormSelector_(sheet) {
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
-  var supply = supplyId ? di3GetSupplyById_(supplyId) : null;
+  var supply = supplyId ? di3GetSupplyById(supplyId) : null;
   return supply ? String(supply.supply_number || "") : "";
 }
 
@@ -1338,7 +1338,7 @@ function di3LoadSelectedSupplyDraft(options) {
   var number = pendingNumber || String(sheet.getRange(DI3_SUPPLY_FORM.selector).getValue() || "").trim();
   if (!number) return { loaded: false };
   var currentSupplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
-  var currentSupply = currentSupplyId ? di3GetSupplyById_(currentSupplyId) : null;
+  var currentSupply = currentSupplyId ? di3GetSupplyById(currentSupplyId) : null;
   if (di3ShouldConfirmSupplyFormDiscard_(di3HasUnsavedSupplyFormChanges_(sheet), options)) {
     var confirmed = di3ConfirmSupplyFormDiscard_("Заменить данные формы поставки?",
       "В форме есть несохранённые изменения. При загрузке поставки " + number + " текущие данные формы будут заменены. Документы, уже сохранённые в реестре, не изменяются. Продолжить?");
