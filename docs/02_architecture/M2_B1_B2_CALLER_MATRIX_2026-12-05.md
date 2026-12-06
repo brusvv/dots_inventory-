@@ -712,3 +712,44 @@ Fresh AST totals: **547** calls / **158** targets / **38** caller modules / **17
 | PeriodGuard | 0 | 0 | 0 |
 
 Next candidate: `di3GetProductLabel_` (10 calls / seven callers).
+
+
+
+## S5k–S5m — StockCore, OperationState and Supply Correction API checkpoints (2026-12-06)
+
+**Verified source/test HEAD:** `4edf2c9bf72ff66d5552a5a47285e3ef9bdf9cfc`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+### S5k — StockCore schema and pending-operation services
+
+- [x] Add `di3EnsureStockCoreSchemas()` facade; migrate all 9 cross-module calls across five callers. Preserve its orchestration of core schemas, money minor-unit state, product public codes and incremental FIFO readiness; return the original created-schema result.
+- [x] Add `di3AssertNoOtherPendingStockOperations(currentIdempotencyKey)`; migrate all 8 cross-module calls across three callers. Preserve exclusion of the current idempotency key and the existing fail-closed error when another pending operation exists.
+- [x] Add Core Foundation delegation tests; retain private implementation seams.
+
+### S5l — OperationState pending-operation guard
+
+- [x] Add `di3AssertNoPendingStockOperations()` facade; migrate all 9 cross-module calls across four callers.
+- [x] Preserve fail-closed behavior and the existing actionable recovery error; add a test proving the facade propagates the underlying guard failure.
+- [x] Update the Money Migration callers and verify AST has zero cross-module private calls to this helper.
+
+### S5m — Supply Correction FIFO relation and return-lot APIs
+
+- [x] Add `di3ReadSupplyCorrectionEffectiveMovementMap(includeOperationId)` facade and migrate all 13 cross-module calls across three callers. Preserve relation-event loading, operation lookup, return-lot revaluation metadata and fingerprint composition.
+- [x] Add `di3ApplySupplyCorrectionReturnLotValuations(lotRows, revaluationRecords)` facade and migrate all 13 cross-module calls across three callers. Preserve copy-on-transform behavior, lot identity/quantity checks, valuation-state validation, immutable snapshot verification and overlay markers.
+- [x] Keep same-module composition and private implementation tests intact. Update FIFO replay availability checks and focused test fixtures to stub the public contract rather than a private symbol.
+- [x] Verify AST has zero cross-module private calls to all four helpers migrated in S5k–S5m.
+
+Fresh AST totals: **484** cross-module private call edges, **151** helper targets, **38** caller modules and **165** file pairs. Cumulative reduction from the original 1,754 baseline: **1,270** calls. Duplicate globals, parse errors, unresolved callback references and production SCCs remain zero; all 67 production modules remain present.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SupplyDomain | 69 | 20 | 7 |
+| OperationExecutor | 56 | 12 | 13 |
+| OrderDomain | 35 | 11 | 5 |
+| IncrementalFifo | 32 | 13 | 9 |
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyCorrectionFifoIntegration | 30 | 7 | 4 |
+| OperationState | 21 | 3 | 12 |
+| StockCore | 21 | 8 | 9 |
+| RuntimeServices | 0 | 0 | 0 |
+
+**Next bounded candidate:** `di3ReadVerifiedOperationPayload_` (11 calls across six callers, owned by OperationExecutor). Inspect payload-hash verification, operation ownership/identity checks and failure semantics before adding a facade.
