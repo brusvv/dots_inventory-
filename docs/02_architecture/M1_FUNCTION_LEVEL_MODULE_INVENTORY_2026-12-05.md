@@ -3,21 +3,21 @@
 **Audit date:** 2026-12-05  
 **Repository:** `brusvv/dots_inventory-`  
 **Branch:** `feature/apps-script-modular-architecture`  
-**Inspected source HEAD:** `3baf61ada0a924b7c32f5f48331c7c85d9b6b60c`  
+**Inspected source HEAD:** `3922cdafbb36f3e531c4410525988dfe16d28b8b` (PR #29 squash merge; CI: Quality Gates, Package Build, Release Pipeline and Branch Selector all PASS)  
 **Manifest:** `tools/build/source-manifest.json` at blob `47ef24aae8858a6475b8f1a00fb876c04c087650`
 
 > This is a source-informed M1 inventory and a provisional target-path proposal. It does not authorize file moves or behavior changes. Existing files can contain several responsibilities; target paths describe where functions should ultimately live after extraction, not where the current file can safely be moved as a whole.
 
 ## 1. M1 result
 
-### Current physical-tree delta — 2026-12-06
+### Current physical-tree delta — 2026-12-06 (refreshed after PR #29)
 
 The M1 inventory below remains a function-level audit of its recorded source snapshot. Subsequent M3 folder work has changed the current tree: FIFO replay is now at `domain/fifo/replay/`; the former mixed DateTimeCore is split into `infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs` and `application/orders/register/DI3_OrderRegisterDateTimeInput.gs`. The current manifest has 72 production modules: 46 source-root modules, 11 GitHub Updater modules, and one module in each of Core dates/money/identity, Infrastructure repositories/products and supplies/time, Application catalog maintenance, orders/register, events, two Application diagnostics modules, two Presentation diagnostics modules, and Domain FIFO replay. AppConfig remains in the source root as a stable user-configuration/Bootstrap compatibility seam; its public timezone accessors delegate to the Infrastructure provider, while the platform implementation is outside the preserved config file. The former TimeZoneDiagnostics module is split by responsibility into `application/diagnostics/DI3_TimeZonePreflight.gs` and `presentation/diagnostics/DI3_TimeZoneDiagnosticView.gs`; the public preflight API is retained and the view calls it through that public facade. The former ReleaseDiagnostics module is split into `application/diagnostics/DI3_InstallationDiagnosticsReport.gs` (read-only report) and `presentation/diagnostics/DI3_InstallationDiagnosticsView.gs` (toast and sheet-grid logging); public menu entrypoints remain in Presentation. These are path/responsibility updates; historical M1 call-graph counts and baseline evidence below are not recomputed by this note.
 
-At the M1 audit baseline (2026-12-05), the production manifest contained 68 production modules. The current feature-branch manifest has since grown to 69 modules (`expectedModuleCount=69`, `orderStrategy=legacy-explicit`). All entries use the generic manifest role `application`; that field is not a useful layer/domain classification.
+Historical note: the 2026-12-05 M1 baseline contained 68 production modules. The current feature-branch manifest at merge HEAD `3922cdaf` contains **72 modules** (`expectedModuleCount=72`, `orderStrategy=legacy-explicit`). All entries still use the generic manifest role `application`; that field is not a useful layer/domain classification.
 
 Physical layout:
-- 51 production modules are directly under `src/apps_script/`.
+- 46 production modules are directly under `src/apps_script/`.
 - 11 production modules are under `src/apps_script/github_updater/`.
 - 1 production module is under `src/apps_script/core/dates/` (`00_DI3_DateCore.gs`).
 - 1 production module is under `src/apps_script/core/money/` (`30_DI3_MoneyMathCore.gs`).
@@ -28,13 +28,13 @@ Physical layout:
 - 19 QA modules are under `tests/apps_script/`.
 - 13 `.gs` runtime probes/fixtures are under `runtime/probes/`.
 
-The current folder tree implements initial Core, Infrastructure and Application slices, but not the complete layered/domain layout. Production modules are grouped under `github_updater/`, Core dates/money/identity, Infrastructure repositories/products and supplies, and Application catalog maintenance; the remaining target folders are still proposed.
+The current folder tree implements initial Core, Domain, Infrastructure, Application and Presentation slices, but not the complete layered/domain layout. Production modules are grouped under `github_updater/`; Core dates/money/identity; Domain FIFO replay; Infrastructure repositories and time; Application catalog maintenance, order-register parsing, events and diagnostics; and Presentation diagnostics. Most functional subfolders in the target tree remain proposed.
 
 ### Evidence and confidence
 
 This inventory used:
-- the exact feature-branch source tree and the 68 paths in the current source manifest;
-- source blobs for all 68 production modules;
+- the exact feature-branch source tree at the recorded M1 baseline and its 68-path source manifest;
+- source blobs for all 68 production modules at the recorded M1 baseline;
 - declared function names and code structure in those modules;
 - the current QA module filenames and runtime-probe paths;
 - the existing A0 function inventory, dependency/coupling register, A0.7 boundary analysis, A0.8 initializer-order audit, A0.9 package-role audit and A0.10 reconciliation.
@@ -111,7 +111,7 @@ The more granular candidates in the module table (for example crypto primitives,
 These are organizational folders, not runtime namespaces. Apps Script still loads a shared global symbol space; the release builder concatenates files in explicit manifest order. Basename uniqueness, public facade names and initializer dependencies remain mandatory.
 
 
-## 3. Production module inventory (67)
+## 3. Production module inventory (historical M1 baseline: 67)
 
 The "target path(s)" column is function-level. When multiple paths are shown, the source file must be split; do not move it intact into one of them.
 
@@ -3142,7 +3142,7 @@ Both facades deliberately do not acquire a lock; they fail closed unless the cur
 
 No behavior or return shape changed; this was an ownership move only. No production module files were moved between directories, and no runtime/live workbook/Drive/migration/FIFO rebuild/restore/deployment/`dev`/`main` change was performed. N-02 remains deferred.
 
-**Next audit candidate:** `di3ReadRowsByColumnValuesViaTextFinder_` — verify exact-match semantics, fallback, physical row numbers and C-08 test coverage before considering a public specialized query facade.
+**Next audit candidate (superseded by current code):** `di3ReadRowsByColumnValuesViaTextFinder_` was reviewed at source level. Its behavior and safety implications are summarized in the 2026-12-06 continuation note; do not mechanically expose this helper as a public API.
 
 
 ## M3 physical migration log — 2026-12-06
@@ -3172,3 +3172,36 @@ On source/test HEAD `bd7fc4106dffadc8ea2d1e3424b98587d5bd016f`, Quality Gates #2
 ## M3 mixed-module split — ProductsRepository
 
 `02_DI3_ProductsRepository.gs` contained two different responsibilities. Its four repository facade pairs (`di3LoadProductsIndex`, lookup by identity/ID, and `di3ProductToRow`) now live in `infrastructure/repositories/products/02_DI3_ProductsRepository.gs`. The one-time write-capable `di3RepairDateCoercedProductDiameters()` was extracted unchanged to `application/catalog/maintenance/DI3_ProductDiameterRepair.gs`; its public function name is preserved. The explicit manifest count is now 68 and the FIFO replay/order runners load the new repository path. The maintenance README warns that the repair requires a separately approved disposable-workbook scenario. CI for this exact split HEAD is still pending/unavailable; do not treat it as verified until gates complete.
+
+
+---
+
+## Current M1/M3 continuation — 2026-12-06 (PR #29 merged)
+
+**Current branch HEAD:** `3922cdafbb36f3e531c4410525988dfe16d28b8b`  
+**Production manifest:** 72 modules; `expectedModuleCount=72`; 46 source-root modules; 19 QA modules; 13 runtime probes.
+
+- PR #29 (`refactor(time): extract configured timezone provider`) was squash-merged into `feature/apps-script-modular-architecture`.
+- `00_DI3_AppConfig.gs` remains in the source root as the stable user-configuration / Bootstrap compatibility seam. The public timezone accessors remain there as compatibility wrappers.
+- Apps Script-specific `Utilities` and `Session` implementations live in `infrastructure/time/DI3_ConfiguredTimeZoneProvider.gs`; that provider is included in the 72-module manifest and the 14-module Bootstrap set.
+- CI on exact PR HEAD `952e1e3`: Branch provenance PASS, Apps Script Quality Gates PASS, Package Build PASS; Core Foundation 176/176 and GitHub Bootstrap 20/20. On squash merge HEAD `3922cda`, four merge-triggered workflows all passed: Apps Script Quality Gates, Package Build, Release Pipeline and GitHub Branch Selector.
+- Codex P1 finding on intermediate commit `f04fe31` concerned a missing temporary Bootstrap fixture file. It was stale by current HEAD; current `tools/test_github_bootstrap.js` includes the required `00_DI3_GitHubBootstrap` fixture and the merge Quality Gates passed.
+- Runtime acceptance remains open: no live Apps Script Utilities/Session check or Bootstrap installation was performed.
+
+### TextFinder multi-key reader — audit conclusion
+
+The specialized helper `di3ReadRowsByColumnValuesViaTextFinder_` remains private and is called through the existing public `di3ReadRowsByColumnValuesExact()` facade. Its contract is not a generic single-call lookup:
+
+- Empty/non-array key input returns an empty result.
+- Duplicate and empty keys are normalized into a unique exact-key set.
+- Up to 25 keys use one anchored escaped regex TextFinder query; larger key sets use separate exact non-regex TextFinder searches.
+- Search results are deduplicated and sorted by physical row number.
+- Matching rows are fetched in contiguous full-row blocks and revalidated against raw cell values before returning `{row_number, values}`.
+- If TextFinder is unavailable, the helper falls back to the existing multi-key table read path.
+- `StockCore` uses this read path to locate pending stock operations (`PREPARED`, `RETRYABLE`, `QUARANTINED`). Changing it can affect recovery/lock safety. No new public facade or module move was justified by this audit.
+
+C-08 runtime probe remains read-only and should later be executed with representative sample sizes (5 and 30 keys) on the disposable Apps Script test copy. N-02 fault injection remains deferred.
+
+### Current branch comparison (refreshed after PR #29)
+
+At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahead, 38 behind**, merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`, 245 changed paths. These counts are informational; do not interpret changed paths as conflicts or merge readiness. No synchronization with `dev` or `main` was performed.
