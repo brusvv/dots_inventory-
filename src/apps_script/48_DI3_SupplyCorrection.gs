@@ -364,7 +364,7 @@ function di3AuditSupplyCorrectionSource(supplyId) {
       throw new Error("Хэш исходного payload приёмки не совпадает с Operations.");
     }
     if (String(payload.supply_id || "") !== id) throw new Error("supply_id в payload не совпадает с выбранной поставкой.");
-    var currentItems = di3GetSupplyItems_(id);
+    var currentItems = di3GetSupplyItems(id);
     di3SupplyCorrectionSameInstant_(supply.received_at, payload.received_at, "V3_Supplies.received_at");
     if (String(supply.supply_number || "") !== String(payload.supply_number || "")) {
       throw new Error("Номер поставки в V3_Supplies не совпадает с исходным receipt payload.");

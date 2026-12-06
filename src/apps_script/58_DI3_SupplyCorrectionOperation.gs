@@ -449,7 +449,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
     partner_discount_amount: spec.partner_discount_amount || 0,
     shipping_amount: spec.shipping_amount || 0
   });
-  var oldItems = di3GetSupplyItems_(supplyId);
+  var oldItems = di3GetSupplyItems(supplyId);
   var oldComparable = oldItems.map(function (item) {
     return [String(item.product_id), String(item.pack_variant_id), Number(item.units_per_pack),
       Number(item.packs), di3ToCents(item.purchase_price_per_pack, "Исходная закупочная цена")];
@@ -885,7 +885,7 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
     di3SupplyCorrectionRowFromRecord_("V3_Supplies", finalSupply), afterSupply)) {
     throw new Error("Не удалось подтвердить target row V3_Supplies после коррекции.");
   }
-  var finalItems = di3GetSupplyItems_(supplyId);
+  var finalItems = di3GetSupplyItems(supplyId);
   var finalById = Object.create(null);
   finalItems.forEach(function (item) { finalById[String(item.supply_item_id)] = item; });
   if (finalItems.length !== Object.keys(afterById).length) throw new Error("Количество строк V3_SupplyItems не совпадает с target snapshot.");

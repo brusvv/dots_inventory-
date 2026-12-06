@@ -387,7 +387,7 @@ function di3GetSupplyReceiptOperation_(supplyId) {
 }
 
 function di3CreateSupplyReceiptOperation_(supply, effectiveAt) {
-  var items = di3GetSupplyItems_(supply.supply_id);
+  var items = di3GetSupplyItems(supply.supply_id);
   var variants = di3LoadPackVariantIndex();
   items.forEach(function (item, index) {
     var variant = variants.byId[String(item.pack_variant_id)];

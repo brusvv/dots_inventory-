@@ -663,6 +663,17 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyDomain public supply-items facade delegates with the exact supply ID", function () {
+    var original = di3GetSupplyItems_;
+    var expected = [{ supply_item_id: "ITEM-1", supply_id: "SUP-1", line_no: 1, row_number: 4 }];
+    var received = null;
+    try {
+      di3GetSupplyItems_ = function (supplyId) { received = supplyId; return expected; };
+      equal(di3GetSupplyItems("SUP-1"), expected);
+      equal(received, "SUP-1");
+    } finally { di3GetSupplyItems_ = original; }
+  });
+
   test("SupplyCorrectionFifoIntegration public effective snapshot facade delegates with all snapshot inputs", function () {
     var original = di3BuildSupplyCorrectionEffectiveFifoSnapshot_;
     var ledger = [["MOVE-1"]], details = [["MOVE-1", "CODE"]], lots = [["LOT-1"]], effectiveMap = { relations: [] };

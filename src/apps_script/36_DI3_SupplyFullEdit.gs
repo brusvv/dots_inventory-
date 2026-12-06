@@ -38,7 +38,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
   var includeReceiptPayload = options.includeReceiptPayload !== false;
   var supply = options.supply || di3GetSupplyById(id);
   if (!supply) throw new Error("Поставка не найдена по supply_id " + id + ".");
-  var items = di3GetSupplyItems_(id);
+  var items = di3GetSupplyItems(id);
   var receiptOperation = options.includeReceiptOperation === false ? null
     : (Object.prototype.hasOwnProperty.call(options, "receiptOperation")
       ? options.receiptOperation : di3GetSupplyReceiptOperation(id));
@@ -329,7 +329,7 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
       shipping_amount: input.shipping_amount
     });
   }
-  var oldItems = di3GetSupplyItems_(context.supply_id);
+  var oldItems = di3GetSupplyItems(context.supply_id);
   var oldByKey = Object.create(null);
   oldItems.forEach(function (item) {
     var key = di3SupplyLineIdentityKey_(item);
@@ -483,7 +483,7 @@ function di3PreviewFullSupplyEdit() {
     throw new Error("Поставка изменилась после включения режима. Предварительный просмотр остановлен; выключи режим и загрузи актуальную версию.");
   }
   var plan = di3BuildSupplyFullEditPlan_(context, false);
-  var currentItems = di3GetSupplyItems_(context.supply_id);
+  var currentItems = di3GetSupplyItems(context.supply_id);
   return {
     status: "PREVIEW_ONLY",
     supply_id: context.supply_id,

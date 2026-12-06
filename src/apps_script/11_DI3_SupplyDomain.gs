@@ -578,6 +578,11 @@ function di3FindSupplyByNumber_(supplyNumber) {
   return record;
 }
 
+/** Public cross-module facade for ordered supply line records. */
+function di3GetSupplyItems(supplyId) {
+  return di3GetSupplyItems_(supplyId);
+}
+
 function di3GetSupplyItems_(supplyId) {
   return di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId).map(function (match) {
     var record = {};
