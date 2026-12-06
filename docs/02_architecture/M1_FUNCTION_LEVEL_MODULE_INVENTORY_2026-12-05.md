@@ -11,10 +11,12 @@
 ## 1. M1 result
 
 ### Current physical-tree delta — 2026-12-06 (refreshed after PR #29)
+The current physical tree now includes `src/apps_script/core/identity/DI3_ProductDisplayCode.gs` as a pure formatter for fallback product display codes. The exact registered code from `ProductPublicCodes` retains priority; the formatter does not read Sheets or acquire locks. Its consumer remains the legacy StockCore facade, so public calls and product-code persistence semantics are unchanged. Manifest count is now 73.
+
 
 The M1 inventory below remains a function-level audit of its recorded source snapshot. Subsequent M3 folder work has changed the current tree: FIFO replay is now at `domain/fifo/replay/`; the former mixed DateTimeCore is split into `infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs` and `application/orders/register/DI3_OrderRegisterDateTimeInput.gs`. The current manifest has 72 production modules: 46 source-root modules, 11 GitHub Updater modules, and one module in each of Core dates/money/identity, Infrastructure repositories/products and supplies/time, Application catalog maintenance, orders/register, events, two Application diagnostics modules, two Presentation diagnostics modules, and Domain FIFO replay. AppConfig remains in the source root as a stable user-configuration/Bootstrap compatibility seam; its public timezone accessors delegate to the Infrastructure provider, while the platform implementation is outside the preserved config file. The former TimeZoneDiagnostics module is split by responsibility into `application/diagnostics/DI3_TimeZonePreflight.gs` and `presentation/diagnostics/DI3_TimeZoneDiagnosticView.gs`; the public preflight API is retained and the view calls it through that public facade. The former ReleaseDiagnostics module is split into `application/diagnostics/DI3_InstallationDiagnosticsReport.gs` (read-only report) and `presentation/diagnostics/DI3_InstallationDiagnosticsView.gs` (toast and sheet-grid logging); public menu entrypoints remain in Presentation. These are path/responsibility updates; historical M1 call-graph counts and baseline evidence below are not recomputed by this note.
 
-Historical note: the 2026-12-05 M1 baseline contained 68 production modules. The current feature-branch manifest at merge HEAD `3922cdaf` contains **72 modules** (`expectedModuleCount=72`, `orderStrategy=legacy-explicit`). All entries still use the generic manifest role `application`; that field is not a useful layer/domain classification.
+Historical note: the 2026-12-05 M1 baseline contained 68 production modules. The feature-branch manifest at PR #29 merge HEAD `3922cdaf` contained **72 modules** (`expectedModuleCount=72`, `orderStrategy=legacy-explicit`). All entries still use the generic manifest role `application`; that field is not a useful layer/domain classification.
 
 Physical layout:
 - 46 production modules are directly under `src/apps_script/`.
@@ -3205,3 +3207,15 @@ C-08 runtime probe remains read-only and should later be executed with represent
 ### Current branch comparison (refreshed after PR #29)
 
 At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahead, 38 behind**, merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`, 245 changed paths. These counts are informational; do not interpret changed paths as conflicts or merge readiness. No synchronization with `dev` or `main` was performed.
+
+
+---
+
+## M3 — Pure ProductDisplayCode extraction (2026-12-06)
+
+- Added `core/identity/DI3_ProductDisplayCode.gs` with public `di3FormatProductDisplayCode(productId)` and private same-module implementation.
+- Migrated the fallback path in `di3GetShortProductCodeWithMap_` to the new public pure formatter. Explicit persisted codes in `ProductPublicCodes` continue to win before the fallback is invoked.
+- Preserved the existing StockCore public display-code facade, ProductPublicCodes map read, lock-bound sequence generation, product creation timing, and all persisted rows. No table schema, code allocation, lock scope or return shape changed.
+- Added Core Foundation tests for facade delegation, sanitization, uppercasing, eight-character truncation, and empty/null fallback.
+- Updated the exact production manifest path/count, Core Identity README, source module index and FIFO focused runner load order. Current manifest count: **73**.
+- This is a source decomposition only. It does not move or expose the lock-bound code allocation or table persistence workflow. Runtime acceptance remains open.
