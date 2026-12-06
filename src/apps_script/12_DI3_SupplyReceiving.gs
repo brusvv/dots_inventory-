@@ -246,7 +246,7 @@ function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
       throw new Error("Дата получения не может быть раньше даты «Ожидает получения».");
     }
     if (date.getTime() > Date.now() + 5 * 60 * 1000) throw new Error("Нельзя установить дату этапа в будущем.");
-    di3AssertPeriodOpen_(date, "Изменение статуса поставки");
+    di3AssertPeriodOpen(date, "Изменение статуса поставки");
     var oldStatus = currentStatus;
     di3SetSupplyStatusCell_(supply, nextStatus, date);
     di3EnsureSupplyStatusHistory_(supply.supply_id, oldStatus, nextStatus, date, "", "Изменение статуса поставки");
@@ -578,7 +578,7 @@ function di3ReceiveSupply_(supply, effectiveAt) {
   if (supply.awaiting_at && date.getTime() < di3ToMillis(supply.awaiting_at)) {
     throw new Error("Дата получения не может быть раньше даты «Ожидает получения».");
   }
-  di3AssertPeriodOpen_(date, "Приёмка поставки");
+  di3AssertPeriodOpen(date, "Приёмка поставки");
   var previous = di3GetSupplyPreviousDate_(supply, DI3_SUPPLY_STATUS.RECEIVED);
   if (!previous) throw new Error("У поставки отсутствует дата перехода «Ожидает получения».");
   var created = di3CreateSupplyReceiptOperation_(supply, date);
