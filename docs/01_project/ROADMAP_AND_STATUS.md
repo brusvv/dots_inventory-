@@ -1,4 +1,18 @@
-# Актуальное состояние проекта — 06.12.2026 (S5q)
+# Актуальное состояние проекта — 06.12.2026 (S6j)
+
+> Последнее подтверждённое source/test изменение: `5e7b5c05891dda389e5bfcbc0febf36b86520d60` в `feature/apps-script-modular-architecture`.
+
+- S6j завершён: публичный `di3FindSupplyByNumber(supplyNumber)` заменил 6 межмодульных приватных вызовов.
+- Текущий AST: 301 межмодульный приватный call edge, 128 helper targets, 35 caller files, 131 file pairs; накопленное сокращение от исходных 1,754 — 1,453 (82.8%).
+- 67 production-модулей; 0 duplicate globals, parse errors, unresolved callbacks, unresolved operation handlers, unresolved HTML RPC calls, top-level initializer cycles и production SCC.
+- Quality Gates #1997, Package Build #2531 и Release Pipeline #2587 — PASS на одном source/test HEAD.
+- Следующий кандидат на аудит — `di3GetPendingStockOperations_`; до аудита его контракт не изменяется.
+- Физическая раскладка модулей по целевым каталогам остаётся незавершённой; массовый перенос не начинался.
+- Disposable Apps Script runtime acceptance остаётся открытой. Рабочая таблица, production Apps Script, `dev` и `main` не затрагивались.
+
+---
+
+# Исторический снимок проекта — 06.12.2026 (S5q)
 
 > Последнее подтверждённое архитектурное изменение: `3ec4fbc4fdf706add5abf23ebfbc253ecb1ead08` в `feature/apps-script-modular-architecture`.
 
@@ -1098,3 +1112,24 @@ CI evidence on the exact HEAD:
 This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
 
 **Next bounded candidate for audit:** `di3FindSupplyByNumber_` (6 cross-module calls; owned by SupplyRepository). Review normalization, exact/partial matching, duplicate handling, physical row metadata and callers before exposing a public facade.
+
+## S6j — SupplyDomain public supply-number lookup API (2026-12-06)
+
+**Verified source/test HEAD:** `5e7b5c05891dda389e5bfcbc0febf36b86520d60`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3FindSupplyByNumber(supplyNumber)` as the public SupplyDomain facade; retain `di3FindSupplyByNumber_()` as the private implementation and same-module helper.
+- [x] Replace all 6 cross-module calls across SupplyReceiving (3), SupplyFormLifecycle (1) and SupplyFullEdit (2). Same-module implementation details remain private.
+- [x] Preserve exact lookup semantics: pass the supplied key unchanged to the private helper; the helper stringifies it using the existing `String(supplyNumber || "")` rule, performs the existing first-match lookup in `V3_Supplies` by column 1, returns `null` if missing, maps the row through the existing schema, and preserves physical `row_number`. No implicit trim, duplicate detection or new normalization was introduced.
+- [x] Add Core Foundation delegation coverage asserting that the exact input value, including surrounding whitespace, reaches the private implementation.
+
+Fresh AST totals: **301** cross-module private call edges, **128** helper targets, **35** caller files and **131** file pairs. This is 6 fewer private cross-module edges than S6i and a cumulative reduction of **1,453** from the original 1,754 baseline (**82.8%**). AST confirms zero remaining cross-module calls to `di3FindSupplyByNumber_`; all 67 production modules remain present, with zero duplicate globals, parse errors, unresolved callbacks, top-level initializer cycles or production SCCs.
+
+CI evidence on the exact HEAD:
+- [Apps Script Quality Gates #1997](https://github.com/brusvv/dots_inventory-/actions/runs/47615363270) — PASS.
+- [Package Build #2531](https://github.com/brusvv/dots_inventory-/actions/runs/47615363318) — PASS.
+- [Release Pipeline #2587](https://github.com/brusvv/dots_inventory-/actions/runs/47615363248) — PASS.
+- AST artifact: `15972579940`; production candidate artifact: `15973460953`.
+
+This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
+
+**Next bounded candidate for audit:** `di3GetPendingStockOperations_` (6 cross-module calls; owned by OperationState). Review status filtering, operation ordering, journal read semantics and callers before exposing a public facade.
