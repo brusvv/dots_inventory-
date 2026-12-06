@@ -170,6 +170,11 @@ function di3MoneyGetLotTotalCostMinor_(lotRow) {
 }
 
 /** Resolve the exact cost of a FIFO allocation, preserving UNKNOWN and FREE semantics. */
+/** Public cross-module facade for resolving an allocation's cost in minor units. */
+function di3MoneyGetAllocationCostMinor(allocationRow) {
+  return di3MoneyGetAllocationCostMinor_(allocationRow);
+}
+
 function di3MoneyGetAllocationCostMinor_(allocationRow) {
   if (!allocationRow) throw new Error("Не передана строка FIFO-распределения.");
   var status = String(allocationRow[8] || "UNKNOWN");
