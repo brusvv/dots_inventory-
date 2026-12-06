@@ -472,3 +472,11 @@ Latest AST (HEAD `c45fd4056978889a97f6fdd5e5837da54e21652c`): 574 cross-module p
 StockCore now exposes `di3GetProductOptionLabelWithMap(product, codeMap)` for cross-module option formatting. Fourteen calls across nine callers were migrated. The public facade preserves short-code fallback and the combined code/product-label output; private helper seams remain available.
 
 Latest AST (HEAD `d66b298beb864cc213430d92f4896518cb650443`): 560 cross-module private calls / 159 targets / 38 callers / 174 pairs. StockCore has 62 calls / 13 helpers / 15 callers; SchemaRegistry 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. All three CI workflow families pass.
+
+
+
+## StockCore all-products listing API checkpoint — 2026-12-06
+
+StockCore now exposes `di3ListAllProductsForWarehouse()` for cross-module product listing. Thirteen calls across six callers were migrated. The facade preserves inactive products and Russian-locale sorting; the same-module active-only filter remains separate. Core Foundation tests and the Supply Catalog runtime probe use the public API; private test seams remain intact.
+
+Latest AST (HEAD `6165fc1a236668d6a65f7dbb2a438490c8aa1a64`): 547 cross-module private calls / 158 targets / 38 callers / 172 pairs. StockCore has 49 calls / 12 helpers / 13 callers; SchemaRegistry 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. All three CI workflow families pass.
