@@ -104,7 +104,7 @@ function di3RunHistoricalSupplyUnitTests() {
     var receiveSource = di3ReceiveSupply_.toString();
     equal(receiveSource.indexOf('var idempotencyKey = "SUPPLY_RECEIVE:" + supply.supply_id;') !== -1, true,
       "Standard receipt pipeline must derive its idempotency key from supply_id");
-    equal(receiveSource.indexOf("di3GetSupplyReceiptOperation(supply.supply_id)") !== -1, true,
+    equal(receiveSource.indexOf("di3GetSupplyReceiptOperation_(supply.supply_id)") !== -1, true,
       "Standard receipt pipeline must check for an existing receipt operation before creating one");
   });
 
