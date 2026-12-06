@@ -932,6 +932,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("OrderDomain public order-items facade delegates the exact order ID", function () {
+    var original = di3GetOrderItems_;
+    var expected = [{ order_item_id: "ITEM-1", order_id: "ORDER-1", line_no: 1, row_number: 4 }];
+    var received = null;
+    try {
+      di3GetOrderItems_ = function (orderId) { received = orderId; return expected; };
+      equal(di3GetOrderItems("ORDER-1"), expected);
+      equal(received, "ORDER-1");
+    } finally { di3GetOrderItems_ = original; }
+  });
+
   test("IncrementalFifo public ledger-sequence assignment facade delegates the exact lines array", function () {
     var original = di3AssignLedgerSequencesToLines_;
     var lines = [{ movement_id: "MOVE-1" }, { movement_id: "MOVE-2" }];

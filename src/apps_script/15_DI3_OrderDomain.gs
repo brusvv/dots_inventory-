@@ -263,6 +263,11 @@ function di3FindOrderByNumber_(orderNumber) {
   return record;
 }
 
+/** Public cross-module facade for ordered order-line records. */
+function di3GetOrderItems(orderId) {
+  return di3GetOrderItems_(orderId);
+}
+
 function di3GetOrderItems_(orderId) {
   return di3ReadRowsByColumnValue("V3_OrderItems", 1, orderId).map(function (match) {
     var item = {};

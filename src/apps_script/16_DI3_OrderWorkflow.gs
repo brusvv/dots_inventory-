@@ -248,7 +248,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
   if (!allowHistoricalBackdate && date.getTime() < di3ToMillis(order.created_at)) {
     throw new Error("Дата отправки не может быть раньше создания заказа.");
   }
-  var items = di3GetOrderItems_(order.order_id);
+  var items = di3GetOrderItems(order.order_id);
   if (!items.length) throw new Error("У заказа нет товарных позиций.");
   di3AssertNoOtherPendingStockOperations(key);
   var existing = di3GetOrderOperationByKey_(key);
@@ -465,7 +465,7 @@ function di3ReturnOrder_(order, effectiveAt) {
     return di3CompleteOrderReturn_(existing, null);
   }
   di3AssertPeriodOpen(date, "Фактический возврат заказа");
-  var items = di3GetOrderItems_(order.order_id);
+  var items = di3GetOrderItems(order.order_id);
   items.forEach(function (item) {
     di3AssertNoBackdatedMovementBeforeReturnedOrder(item.product_id, date, "возврат заказа");
   });
@@ -549,7 +549,7 @@ function di3CreateHistoricalSale(command) {
     di3EnsureOrderStatusHistory_(order.order_id, DI3_ORDER_STATUS.IN_TRANSIT,
       DI3_ORDER_STATUS.COMPLETED, completionAt, "", "Историческое завершение продажи");
     if (completionAlreadyApplied) {
-      var recoveryItems = di3GetOrderItems_(order.order_id);
+      var recoveryItems = di3GetOrderItems(order.order_id);
       var recoveryProductIds = [];
       var recoveryProductSet = Object.create(null);
       recoveryItems.forEach(function (item) {
@@ -586,7 +586,7 @@ function di3ChangeOrderNonStockStatus_(order, nextStatus, effectiveAt) {
   di3AssertPeriodOpen(date, "Изменение статуса заказа");
   var updated = di3WriteOrderStatus_(order, nextStatus, date, "", "Изменение статуса заказа");
   if (nextStatus === DI3_ORDER_STATUS.COMPLETED) {
-    var items = di3GetOrderItems_(order.order_id);
+    var items = di3GetOrderItems(order.order_id);
     var productIds = [];
     var productSet = Object.create(null);
     items.forEach(function (item) {
