@@ -22,6 +22,11 @@ function di3MoneyToMinorUnits_(value, fieldName, allowNegative) {
 
 /** Convert integer minor units to the current base-currency decimal amount. */
 
+/** Public cross-module facade for converting integer minor units to a decimal amount. */
+function di3MoneyFromMinorUnits(minorUnits) {
+  return di3MoneyFromMinorUnits_(minorUnits);
+}
+
 function di3MoneyFromMinorUnits_(minorUnits) {
   var value = Number(minorUnits);
   if (!Number.isSafeInteger(value)) throw new Error("Денежная сумма в копейках должна быть безопасным целым числом.");
