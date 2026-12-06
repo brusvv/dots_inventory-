@@ -131,9 +131,9 @@ function di3WriteOrderStatus_(order, newStatus, effectiveAt, operationId, note) 
     var commissionCents = di3OrderToCents_(Number(row[schema.indexOf("commission_amount")]) || 0);
     var payer = String(row[schema.indexOf("commission_payer")] || "BUYER");
     var split = di3CalculateOrderCommissionSplit_(goodsCents, discountCents, commissionCents, payer);
-    row[sellerRevenueIndex] = di3MoneyFromMinorUnits_(split.seller_revenue_cents);
-    row[realizedFeeIndex] = di3MoneyFromMinorUnits_(commissionCents);
-    row[buyerPaidIndex] = di3MoneyFromMinorUnits_(split.buyer_paid_cents);
+    row[sellerRevenueIndex] = di3MoneyFromMinorUnits(split.seller_revenue_cents);
+    row[realizedFeeIndex] = di3MoneyFromMinorUnits(commissionCents);
+    row[buyerPaidIndex] = di3MoneyFromMinorUnits(split.buyer_paid_cents);
     row[settlementStatusIndex] = "SETTLED";
     row[finalizedAtIndex] = effectiveAt;
   } else if (newStatus === DI3_ORDER_STATUS.RETURNED || newStatus === DI3_ORDER_STATUS.CANCELLED) {
@@ -867,10 +867,10 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
     if (!orderId || !bucket) return;
     var status = di3ResolveOrderFifoSnapshotStatus_(bucket);
     var total = "", profit = "";
-    if (status === "COMPLETE") total = di3MoneyFromMinorUnits_(bucket.total_minor);
+    if (status === "COMPLETE") total = di3MoneyFromMinorUnits(bucket.total_minor);
     if (String(row[3]) === DI3_ORDER_STATUS.COMPLETED && status === "COMPLETE") {
       var sellerRevenueMinor = di3MoneyToMinorUnits_(Number(row[23]), "Выручка продавца", false);
-      profit = di3MoneyFromMinorUnits_(sellerRevenueMinor - bucket.total_minor);
+      profit = di3MoneyFromMinorUnits(sellerRevenueMinor - bucket.total_minor);
     }
     var values = row.slice();
     values[12] = total;
