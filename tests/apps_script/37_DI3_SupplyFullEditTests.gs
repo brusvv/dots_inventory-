@@ -304,6 +304,23 @@ function di3RunSupplyFullEditUnitTests() {
     equal(handler.indexOf("di3RefreshSupplyFullEditFinancialPreview") !== -1, true);
   });
 
+  test("supply financial preview renderer facade delegates plan and preserves result", function () {
+    var original = di3RenderSupplyFinancialPreview_;
+    var received = null;
+    var expected = { rendered: true };
+    try {
+      di3RenderSupplyFinancialPreview_ = function (plan) {
+        received = plan;
+        return expected;
+      };
+      var plan = { final_amount: 123.45, lines: [] };
+      equal(di3RenderSupplyFinancialPreview(plan), expected);
+      equal(received, plan);
+    } finally {
+      di3RenderSupplyFinancialPreview_ = original;
+    }
+  });
+
   test("full edit item projection batches identity resolution and plans updates, appends and removals", function () {
     var plan = di3BuildSupplyFullEditItemProjectionPlan_([
       ["I1", "S1", "P1", "V1"],

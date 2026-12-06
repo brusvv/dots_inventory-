@@ -466,7 +466,7 @@ function di3RefreshSupplyFullEditFinancialPreview_(sheet) {
       partner_discount_amount: financialInputs[1],
       shipping_amount: financialInputs[2]
     });
-    di3RenderSupplyFinancialPreview_(plan);
+    di3RenderSupplyFinancialPreview(plan);
     sheet.getRange("M2").setNote("Предварительный расчёт обновляется автоматически при изменении товара, фасовки, количества упаковок, закупочной цены, скидок или доставки. Это расчёт документа, не проведение складской корректировки.");
     return {
       status: "PREVIEW_UPDATED",

@@ -1035,6 +1035,11 @@ function di3PreviewSupplyForm() {
   };
 }
 
+/** Public presentation contract for rendering the supply financial preview. */
+function di3RenderSupplyFinancialPreview(plan) {
+  return di3RenderSupplyFinancialPreview_(plan);
+}
+
 function di3RenderSupplyFinancialPreview_(plan) {
   var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var rows = plan.lines.map(function (line) {
