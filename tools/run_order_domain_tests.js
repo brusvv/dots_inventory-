@@ -20,7 +20,7 @@ const files = [
   "src/apps_script/domain/valuation/DI3_ProductFifoValuation.gs",
   "src/apps_script/domain/stock/DI3_ManualMovementPolicy.gs",
   "src/apps_script/07_DI3_StockCore.gs",
-  "src/apps_script/06_DI3_FifoReplayHooks.gs",
+  "src/apps_script/application/fifo/projections/DI3_FifoReplayHooks.gs",
   "src/apps_script/24_DI3_IncrementalFifo.gs",
   "src/apps_script/15_DI3_OrderDomain.gs",
   "src/apps_script/application/orders/projections/DI3_OrderWorkspaceHooks.gs",
