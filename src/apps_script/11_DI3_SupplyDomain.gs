@@ -278,6 +278,11 @@ function di3GetProductFormOptionIndex_(skipPublicCodeEnsure) {
  * materialization transaction. The snapshot is operation-local and must not
  * be persisted or reused across separate executions.
  */
+/** Public cross-module facade for an operation-local supply form/catalogue snapshot. */
+function di3LoadSupplyFormLineSnapshot(readOnlyCatalog) {
+  return di3LoadSupplyFormLineSnapshot_(readOnlyCatalog);
+}
+
 function di3LoadSupplyFormLineSnapshot_(readOnlyCatalog) {
   var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   return {

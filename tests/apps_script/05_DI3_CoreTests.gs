@@ -1406,6 +1406,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("SupplyDomain public form-line snapshot facade delegates with the exact catalogue mode", function () {
+    var original = di3LoadSupplyFormLineSnapshot_;
+    var expected = { values: [["Product A", 1, 2, 10]], products: { byId: { P1: {} } }, variants: { byId: { V1: {} } } };
+    var received = null;
+    try {
+      di3LoadSupplyFormLineSnapshot_ = function (readOnlyCatalog) { received = readOnlyCatalog; return expected; };
+      equal(di3LoadSupplyFormLineSnapshot(true), expected);
+      equal(received, true);
+      received = null;
+      equal(di3LoadSupplyFormLineSnapshot(false), expected);
+      equal(received, false);
+    } finally { di3LoadSupplyFormLineSnapshot_ = original; }
+  });
+
   test("SupplyReceiving public status-history facade delegates with all event fields", function () {
     var original = di3EnsureSupplyStatusHistory_;
     var effectiveAt = new Date(2026, 11, 6, 12, 0, 0, 0);

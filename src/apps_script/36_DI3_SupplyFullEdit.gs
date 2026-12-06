@@ -594,7 +594,7 @@ function di3SaveFullSupplyEdit() {
       // Never resume an immutable operation blindly: the user may have changed
       // the form after a failed/lost acknowledgement. Rebuild a side-effect-free
       // request fingerprint and only resume when it exactly matches the payload.
-      var requestLineSnapshot = di3LoadSupplyFormLineSnapshot_(false);
+      var requestLineSnapshot = di3LoadSupplyFormLineSnapshot(false);
       var currentRequestPlan = di3BuildSupplyFullEditPlan_(context, false, requestLineSnapshot);
       if (currentRequestPlan.current_status !== DI3_SUPPLY_STATUS.RECEIVED) {
         // Variant creation is deliberately not repeated for the comparison path.
@@ -632,7 +632,7 @@ function di3SaveFullSupplyEdit() {
     if (snapshot.fingerprint !== context.baseline_hash) {
       throw new Error("Поставка была изменена после включения полного редактирования. Изменения не применены. Отмени режим и загрузи свежую версию.");
     }
-    var lineSnapshot = di3LoadSupplyFormLineSnapshot_(false);
+    var lineSnapshot = di3LoadSupplyFormLineSnapshot(false);
     var plan = di3BuildSupplyFullEditPlan_(context, false, lineSnapshot);
     if (plan.current_status !== DI3_SUPPLY_STATUS.RECEIVED) {
       plan = di3BuildSupplyFullEditPlan_(context, true, lineSnapshot);

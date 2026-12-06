@@ -378,7 +378,7 @@ function di3RunSupplyFullEditUnitTests() {
     var saveSource = di3SaveFullSupplyEdit.toString();
     equal(planSource.indexOf("di3ResolveSupplyFormLines(false, false, lineSnapshot)") !== -1, true);
     equal(planSource.indexOf("di3ResolveSupplyFormLines(true, false, lineSnapshot)") !== -1, true);
-    equal(saveSource.indexOf("var lineSnapshot = di3LoadSupplyFormLineSnapshot_(false)") !== -1, true);
+    equal(saveSource.indexOf("var lineSnapshot = di3LoadSupplyFormLineSnapshot(false)") !== -1, true);
     equal(saveSource.indexOf("di3BuildSupplyFullEditPlan_(context, false, lineSnapshot)") !== -1, true);
     equal(saveSource.indexOf("di3BuildSupplyFullEditPlan_(context, true, lineSnapshot)") !== -1, true);
   });
