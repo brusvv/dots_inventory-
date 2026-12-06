@@ -146,7 +146,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/15_DI3_OrderWorkspaceHooks.gs",
+      "path": "src/apps_script/application/orders/projections/DI3_OrderWorkspaceHooks.gs",
       "role": "application"
     },
     {
