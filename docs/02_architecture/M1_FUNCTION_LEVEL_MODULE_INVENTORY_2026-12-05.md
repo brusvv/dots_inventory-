@@ -2877,7 +2877,39 @@ This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 
 No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
 
-**Next bounded audit candidate:** `di3PreflightFifoForProductScoped_` in IncrementalFifo, called by StockCore before manual stock operation execution. It performs multi-table reads, applies correction aliases and may run either a tail plan or a full product replay preflight. Audit its caller's lock boundary, the candidate-vs-persisted row contract, correction projection freshness, and the guarantee that all branches remain read-only before considering a facade. `di3BuildFifoTailPlanForProduct_` remains an internal helper, not a cross-module API candidate.
+## S6cq — product-scoped FIFO preflight API (2026-12-06)
+
+**Source/test HEAD:** `f392f2905a4bf26b4b5771e521b1222c3455deb5`. All three CI workflow families PASS on this exact source/test HEAD.
+
+- Added `di3PreflightFifoForProductScoped(...)` as a public IncrementalFifo facade over the retained private `di3PreflightFifoForProductScoped_(...)` implementation.
+- Migrated the manual stock-operation handler in StockCore to the public facade.
+- Confirmed the lock boundary: normal manual stock posting enters through `di3PostManualStockMovement()` under `di3WithLock()`; the registered handler is invoked by `di3ExecutePreparedOperation()`, which independently acquires/reuses the ScriptLock and re-resolves the durable operation. Recovery also runs under the lock. The preflight itself does not acquire a lock; its caller must already own ScriptLock.
+- The preflight reads product-scoped ledger/lot/detail/allocation/state rows. If correction relations exist, it also builds a full correction-aware snapshot and applies FIFO order aliases and return-lot revaluations to in-memory copies.
+- Candidate ledger/detail/lot arrays are copied before row-number metadata is attached or they are added to snapshots. The correction alias path also clones rows before adding alias metadata. No sheet writes, FIFO cursor changes, operation state transitions or allocation writes occur during preflight.
+- Added StockCore regression coverage for candidate-copy isolation, physical row hints, the read-only tail-preflight path and its result; added Core Foundation facade-delegation coverage.
+- Preserved the existing tail-plan/full-replay decision, correction projection logic, failure behavior and caller-owned lock contract. The private implementation remains the behavior-test seam.
+
+### Latest verified AST and CI
+
+- Production modules: **67**; top-level symbols / unique global names: **1,029**.
+- Function call edges: **3,172**; cross-file call edges: **1,935**; cross-module private call edges: **48**.
+- Private helper targets / caller files / file pairs: **39 / 21 / 37**.
+- Original private cross-module baseline: **1,754**; reduction: **1,706 / 1,754 (97.26%)**.
+- Duplicate global names: **0**; unresolved callbacks: **0/90**; unresolved operation registry handlers: **0**; unresolved embedded RPC calls: **0**; parse errors: **0**.
+- Unresolved direct call names: **11** (AST candidates requiring manual classification; not treated as unresolved callbacks/handlers).
+- Top-level initializer SCCs: **0**; production SCCs: **0**; production file-dependency edges: **358**.
+
+This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2097](https://github.com/brusvv/dots_inventory-/actions/runs/47653997548) — PASS.
+- [Package Build #2685](https://github.com/brusvv/dots_inventory-/actions/runs/47653997438) — PASS.
+- [Release Pipeline #2739](https://github.com/brusvv/dots_inventory-/actions/runs/47653997402) — PASS.
+- AST artifact: [15988514982](https://github.com/brusvv/dots_inventory-/actions/runs/47653997548/artifacts/15988514982); production candidate: [15988649709](https://github.com/brusvv/dots_inventory-/actions/runs/47653997548/artifacts/15988649709).
+- Candidate bundle SHA-256: `d9c972efdaf36e6ef39b66deabadf55882656fe959af237226bf94d075132f61`; installation artifact size: **5,099,508 bytes**.
+
+No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
+
+**Next step:** classify the remaining private cross-module calls by side-effect and lock risk before choosing another facade. In particular, keep setup/migration helpers out of mechanical API exposure until their write behavior and call-time lifecycle are audited.
 
 ---
 
