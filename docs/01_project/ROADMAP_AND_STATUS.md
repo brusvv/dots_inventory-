@@ -1,3 +1,23 @@
+# Актуальное состояние проекта — 06.12.2026 (S6ct verified)
+
+> Последний source/test HEAD: `fcb6003258f0b271ff60cfb3fd6dec60824994de`.
+
+- S6cs добавил публичный read-only Settings preflight facade; S6ct добавил публичные read-only Settings validation и TimeZone preflight facades. Все три caller-перехода сохранили прежние результаты и lifecycle.
+- На точном HEAD `fcb6003` прошли Apps Script Quality Gates #2107, Package Build #2703 и Release Pipeline #2757.
+- Свежий AST: **44** межмодульных приватных вызова, **35** целей, **18** файлов-вызывателей, **33** пары; 67 production-модулей, 1,032 уникальных глобальных имени, 929 функций, 1,935 cross-file call edges.
+- 0 parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles и production SCC.
+- Candidate bundle: 67 модулей, **1,448,595 bytes**, SHA-256 `431ef382f7774ca4704f3a42de44427d87b6cd22af38b82a55a89e5abb293a27`.
+- Сократили private cross-module calls с 47 до 44 за три проверенных read-only facade migration.
+- Подробная классификация и риски: [M1 remaining private-call classification](../02_architecture/M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
+- Следующий кандидат: заменить lock-bound `di3AllocateLedgerSequenceBlock_` в SupplyCorrectionOperation на уже существующий public `di3AssignLedgerSequencesToLines()`. Перед изменением сохранить ScriptLock boundary и идентичность replacement-line sequence.
+- Physical folder decomposition остаётся незавершённой; 67 production-модулей пока не переносились массово.
+- Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались.
+- `dev` и `main` не менялись. N-02 fault injection остаётся deferred.
+
+**Next step:** выполнить S6cu — миграцию sequence-assignment call на существующий публичный фасад, добавить проверку контракта и повторить AST/CI. После этого продолжить аудит remaining high-risk call sites, не раскрывая migration и operation-mutating helpers механически.
+
+---
+
 # Актуальное состояние проекта — 06.12.2026 (S6cs verified)
 
 > Последний source/test HEAD: `04d4aba1a9ea0224f3ab7001d31430d0649c88a5`. Последний documentation update before this snapshot: `d45c76577bd8c674d568f167e706f432745cea03`.
