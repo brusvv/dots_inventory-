@@ -459,7 +459,7 @@ function di3RefreshOrderRegister(preservedDateTimesOverride, options) {
       .setNote("Обязательное время следующего этапа в формате HH:mm (24 часа).");
     sheet.getRange(4, 19, rows.length, 1).setNumberFormat("dd.mm.yyyy");
     sheet.getBandings().forEach(function (banding) { banding.remove(); });
-    di3ApplyLightBandingWithDarkText_(sheet.getRange(4, 1, rows.length, 19));
+    di3ApplyLightBandingWithDarkText(sheet.getRange(4, 1, rows.length, 19));
     var filter = sheet.getFilter();
     var filterRange = sheet.getRange(3, 1, rows.length + 1, 19);
     if (filter) di3SetFilterRangePreservingCriteria_(sheet, filterRange); else filterRange.createFilter();
