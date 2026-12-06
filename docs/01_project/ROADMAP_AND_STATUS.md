@@ -2452,3 +2452,61 @@ Fresh AST artifact from Quality Gates: `15985181505`.
 This is source and CI verification only. No Apps Script runtime, live Google Sheets, Drive backup/restore, migration, production FIFO rebuild or deployment was performed. Neither `dev` nor `main` was changed.
 
 **Next bounded audit candidate:** `di3GetLatestFifoAllocationRun_` (one remaining cross-module call from OrderWorkflow; owned by StockCore). Inspect latest-run selection, ordering and returned metadata shape before deciding whether to expose a facade. The two-call readiness/migration helpers remain higher-risk and are not selected without a separate behavior review.
+
+---
+
+## S6cm — safe OperationExecutor recovery API boundaries (2026-12-06)
+
+**Source/test HEAD:** `b23e39623176c878606b57466fbd8d28f6dce3b6`. All three CI workflow families PASS on this exact source/test HEAD.
+
+### Completed API-boundary migrations
+
+- **OperationExecutor → IncrementalFifo:** added `di3GetOperationAttemptRows(operationId)`, a read-only facade over the attempt journal. FIFO quarantine resolution now reads the durable attempt rows through the public contract; the private helper and its internal call sites remain unchanged. The existing `[]` behavior for a blank operation ID or absent journal sheet and the `{ row_number, values }` row shape are preserved.
+- **OperationExecutor → IncrementalFifo:** added `di3HasOperationHandler(operationType)`, a read-only boolean capability check. It reports whether a registered handler exists without returning or exposing executable domain-handler functions. FIFO quarantine resolution now uses this predicate.
+- **OperationExecutor → StockCore:** added `di3MarkOperationErrorDisposition(error, disposition)`; StockCore uses it for the existing preflight rejection path. The private implementation retains the allowed dispositions (`REJECTED`, `RETRYABLE`, `QUARANTINED`), error identity behavior and quarantine marker semantics.
+- **OperationExecutor → SettingsRepository:** replaced the one-line private `di3SettingsActor_()` alias with the existing public `di3GetActorEmail()` accessor. The alias delegated directly to that accessor; actor resolution semantics are unchanged.
+
+All three new facades delegate to retained private implementations and have Core Foundation delegation tests. The FIFO quarantine regression now stubs the public capability/read facades at its isolated module boundary. No operation execution, status transition, lock, retry, payload, FIFO, journal-write or business-domain logic was changed.
+
+### Operation execution and recovery audit
+
+- `di3ExecutePreparedOperation()` is the public mutation boundary. It acquires the shared ScriptLock, re-reads the durable operation by ID, verifies unique operation and idempotency identities, then dispatches only a pending operation.
+- The executor verifies the immutable payload before writing a durable `STARTED` attempt row; the attempt row is verified before the domain handler can write business data.
+- A successful handler is followed by the terminal `COMMITTED` transition. Attempt-journal completion is best-effort after commit. Failure handling re-reads durable state and never downgrades a terminal status after a lost write acknowledgement.
+- Retry eligibility remains bounded by configured max attempts, stale-attempt timeout and exponential backoff. Ambiguous or integrity failures remain fail-closed; exhausted attempts enter quarantine.
+- Manual quarantine release still requires explicit confirmation, a reconciliation reason, no unfinished attempts, and re-verification of the immutable payload. A `MANUAL_REOPEN` audit row is persisted before the operation becomes `RETRYABLE`; it is not automatically executed.
+- `di3RecoverAllPendingOperations()` shows the read-only confirmation before taking the lock, then rechecks and recovers operation types sequentially inside one outer lock. Nested `di3WithLock()` calls reuse the execution-local lock-depth counter; they do not acquire a second native ScriptLock.
+- FIFO replay resolution appends and verifies `MANUALLY_RESOLVED` and updates the FIFO run before attempting a linked operation requeue outside that FIFO lock. A requeue failure is reported separately and does not undo the already-recorded FIFO resolution.
+
+These are audit findings, not new runtime acceptance evidence. The orchestration, execution, recovery and lock mechanisms were deliberately left unchanged.
+
+### Latest verified AST and CI
+
+- Production modules: **67**; top-level symbols / unique global names: **1,025**; function declarations: **922**.
+- Function call edges: **3,168**; cross-file call edges: **1,935**; cross-module private call edges: **52**.
+- Private helper targets / caller files / file pairs: **43 / 22 / 38**.
+- Original private cross-module baseline: **1,754**; reduction: **1,702 / 1,754 (97.04%)**.
+- Duplicate globals: **0**; unresolved callbacks: **0/90**; unresolved operation handlers: **0/7**; unresolved HTML RPCs: **0/2**; parse errors: **0**.
+- Top-level initializer cycles: **0**; production SCCs: **0**; application file-dependency edges: **358**.
+
+This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2091](https://github.com/brusvv/dots_inventory-/actions/runs/47648908655) — PASS.
+- [Package Build #2675](https://github.com/brusvv/dots_inventory-/actions/runs/47648908632) — PASS.
+- [Release Pipeline #2729](https://github.com/brusvv/dots_inventory-/actions/runs/47648908736) — PASS.
+- AST artifact: [15987790618](https://github.com/brusvv/dots_inventory-/actions/runs/47648908655/artifacts/15987790618); production candidate: [15987920133](https://github.com/brusvv/dots_inventory-/actions/runs/47648908655/artifacts/15987920133).
+- Candidate bundle SHA-256: `f41616bfd78799679d7371193a2809c770bc674ef37a31ecc496677414b50fc9`.
+
+No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
+
+### Current modularization phase status
+
+- **M1 — function ownership/inventory:** ongoing; reconcile the remaining 52 private cross-module edges and document side effects/contracts.
+- **M2 — boundary contracts:** ongoing; 97.04% reduction from the original private-call baseline.
+- **M3 — physical folder decomposition:** not started as a bulk move; preserve the 67-module manifest and initializer order.
+- **M4 — QA/probe organization:** not started.
+- **M5 — static verification:** PASS on source/test HEAD `b23e396`.
+- **M6/M7 — Apps Script runtime / RC9 acceptance:** not performed; a disposable bound Apps Script project and workbook remain necessary.
+- **M8 — dev integration:** not started; `dev` and `main` remain untouched.
+
+**Next bounded audit:** MoneyCore's `di3AssertMoneyMinorUnitsReady_` precondition. Treat it separately from the mutating money-schema readiness/migration path.

@@ -2029,3 +2029,18 @@ This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 
 The 67-module production manifest and explicit initializer order remain unchanged. No physical module relocation was performed.
 
+---
+
+## Latest API-boundary checkpoint — S6cm (2026-12-06)
+
+Source/test HEAD: `b23e39623176c878606b57466fbd8d28f6dce3b6`. OperationExecutor now exposes read-only attempt-journal and handler-capability facades plus an explicit error-disposition facade; StockCore and IncrementalFifo callers use those public contracts. The one-line SettingsRepository actor alias was replaced by the existing public actor accessor. Details, preserved behavior and the operation/recovery audit are in the [M1 function inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md).
+
+**Latest verified AST:** 67 production modules; 1,025 top-level symbols; 922 functions; 3,168 call edges; 1,935 cross-file edges; **52 cross-module private calls** (43 targets, 22 caller files, 38 file pairs). The original 1,754-edge baseline is reduced by 1,702 / 1,754 (**97.04%**). Duplicate globals, unresolved callbacks/handlers/RPCs, parse errors, initializer cycles and production SCCs: **0**. Application file-dependency edges: 358.
+
+CI on exact source/test HEAD `b23e396`:
+- [Apps Script Quality Gates #2091](https://github.com/brusvv/dots_inventory-/actions/runs/47648908655) — PASS.
+- [Package Build #2675](https://github.com/brusvv/dots_inventory-/actions/runs/47648908632) — PASS.
+- [Release Pipeline #2729](https://github.com/brusvv/dots_inventory-/actions/runs/47648908736) — PASS.
+- AST artifact: [15987790618](https://github.com/brusvv/dots_inventory-/actions/runs/47648908655/artifacts/15987790618); production candidate: [15987920133](https://github.com/brusvv/dots_inventory-/actions/runs/47648908655/artifacts/15987920133).
+
+The audit did not change execution/recovery semantics, lock ownership, retry policy, operation state transitions, FIFO projections or business logic. This is static/CI evidence only. No physical module relocation, Apps Script runtime test, live workbook operation, migration, deployment or release publication was performed.
