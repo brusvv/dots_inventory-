@@ -1631,6 +1631,14 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
 }
 
 
+/**
+ * Public cross-module facade for the read-only, product-scoped FIFO preflight.
+ * Caller must already own ScriptLock so the ledger/detail/lot snapshots stay coherent.
+ */
+function di3PreflightFifoForProductScoped(productId, candidateLedgerRow, candidateDetailRow, candidateLotRow, existingLedgerMatch) {
+  return di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candidateDetailRow, candidateLotRow, existingLedgerMatch);
+}
+
 /** Preflight one candidate stock movement using only that product's history and current FIFO projection. */
 function di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candidateDetailRow, candidateLotRow, existingLedgerMatch) {
   // The caller already performs an exact event_key lookup. Reuse that record and

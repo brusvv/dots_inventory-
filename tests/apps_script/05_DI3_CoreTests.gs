@@ -2276,6 +2276,31 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+
+  test("IncrementalFifo public product preflight facade delegates all candidate identities and result", function () {
+    var original = di3PreflightFifoForProductScoped_;
+    var ledger = ["movement", "operation", "event", "product"];
+    var detail = ["movement", "code", "IN"];
+    var lot = ["lot", "product", "movement"];
+    var existing = { row_number: 7, values: ["persisted"] };
+    var expected = { status: "READY", mode: "INCREMENTAL_TAIL", product_id: "product" };
+    var received = null;
+    try {
+      di3PreflightFifoForProductScoped_ = function (productId, ledgerRow, detailRow, lotRow, existingMatch) {
+        received = [productId, ledgerRow, detailRow, lotRow, existingMatch];
+        return expected;
+      };
+      equal(di3PreflightFifoForProductScoped("product", ledger, detail, lot, existing), expected);
+      equal(received[0], "product");
+      equal(received[1], ledger);
+      equal(received[2], detail);
+      equal(received[3], lot);
+      equal(received[4], existing);
+    } finally {
+      di3PreflightFifoForProductScoped_ = original;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   console.log(JSON.stringify(report, null, 2));
   if (failed.length) throw new Error('Core Foundation tests failed: ' + failed.length + '/' + (passed + failed.length));

@@ -1859,6 +1859,63 @@ function di3RunStockCoreUnitTests() {
     equal(plan.allocations[0].allocated_cost_minor, 500);
   });
 
+
+  test("product-scoped FIFO preflight is read-only and evaluates copied candidate rows", function () {
+    var originals = {
+      readTagged: di3ReadTaggedRowsByColumnValue_,
+      getSheet: di3GetSheetOrThrow,
+      correctionMap: di3ReadSupplyCorrectionEffectiveMovementMap,
+      tailPlan: di3BuildFifoTailPlanForProduct_
+    };
+    var candidateLedger = rowLedger("PREFLIGHT-IN", "p1", 3, "2026-01-02T10:00:00Z");
+    var candidateDetail = rowDetail("PREFLIGHT-IN", "IN");
+    var candidateLot = rowLot("PREFLIGHT-LOT", "p1", "PREFLIGHT-IN", 3, 10, "KNOWN", "2026-01-02T10:00:00Z");
+    var observed = null;
+    try {
+      di3ReadTaggedRowsByColumnValue_ = function (table, column, value) {
+        if (table === "StockLots") { equal(column, 1); equal(value, "p1"); return []; }
+        if (table === "StockMovementDetails") { equal(column, 0); equal(value, "PREFLIGHT-IN"); return []; }
+        if (table === "StockAllocations") { equal(column, 2); equal(value, "PREFLIGHT-IN"); return []; }
+        if (table === "FifoProductState") { equal(column, 0); equal(value, "p1"); return []; }
+        throw new Error("Unexpected read table " + table);
+      };
+      di3GetSheetOrThrow = function (name) {
+        if (name !== "StockLots") throw new Error("Unexpected sheet " + name);
+        return { getLastRow: function () { return 12; } };
+      };
+      di3ReadSupplyCorrectionEffectiveMovementMap = function () { return { relations: [], fingerprint: "" }; };
+      di3BuildFifoTailPlanForProduct_ = function (productId, ledgerRows, detailRows, lotRows, allocations, stateRows) {
+        observed = { productId: productId, ledger: ledgerRows, details: detailRows, lots: lotRows,
+          allocations: allocations, state: stateRows };
+        return { mode: "INCREMENTAL_TAIL" };
+      };
+
+      var result = di3PreflightFifoForProductScoped_("p1", candidateLedger, candidateDetail, candidateLot, null);
+      equal(result.status, "READY");
+      equal(result.mode, "INCREMENTAL_TAIL");
+      equal(result.product_id, "p1");
+      equal(observed.productId, "p1");
+      equal(observed.ledger.length, 1);
+      equal(observed.ledger[0] === candidateLedger, false);
+      equal(observed.ledger[0]._di3RowNumber, undefined);
+      equal(observed.details.length, 1);
+      equal(observed.details[0] === candidateDetail, false);
+      equal(observed.lots.length, 1);
+      equal(observed.lots[0] === candidateLot, false);
+      equal(observed.lots[0]._di3RowNumber, 13);
+      equal(observed.allocations.length, 0);
+      equal(observed.state.length, 0);
+      equal(candidateLedger._di3RowNumber, undefined);
+      equal(candidateDetail._di3RowNumber, undefined);
+      equal(candidateLot._di3RowNumber, undefined);
+    } finally {
+      di3ReadTaggedRowsByColumnValue_ = originals.readTagged;
+      di3GetSheetOrThrow = originals.getSheet;
+      di3ReadSupplyCorrectionEffectiveMovementMap = originals.correctionMap;
+      di3BuildFifoTailPlanForProduct_ = originals.tailPlan;
+    }
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Stock Core tests failed: " + JSON.stringify(failures));
   return report;
