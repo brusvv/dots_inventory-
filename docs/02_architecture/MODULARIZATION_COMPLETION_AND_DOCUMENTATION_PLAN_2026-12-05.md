@@ -1111,3 +1111,35 @@ Fresh AST totals: **560** cross-module private call edges, **159** helper target
 | PeriodGuard | 0 | 0 | 0 |
 
 **Next bounded candidate:** `di3ListAllProductsForWarehouse_` (13 calls), preserving active/inactive inclusion and ordering semantics.
+
+
+
+## S5i — StockCore all-products listing API (2026-12-06)
+
+**Verified source/test HEAD:** `6165fc1a236668d6a65f7dbb2a438490c8aa1a64`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3ListAllProductsForWarehouse()` public StockCore facade.
+- [x] Replace all 13 cross-module calls across six production callers.
+- [x] Preserve inclusion of inactive products and Russian-locale sorting by canonical product label.
+- [x] Keep same-module active-products filtering private and unchanged.
+- [x] Preserve private-helper monkey-patches; add Core Foundation delegation coverage.
+- [x] Update the Supply Catalog runtime probe to check/use the public API.
+- [x] Verify AST has zero cross-module private calls to `di3ListAllProductsForWarehouse_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **547** cross-module private call edges, **158** helper targets, **38** caller modules and **172** file pairs. Cumulative reduction from baseline: **1,207** calls (1,754 → 547). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| StockCore | 49 | 12 | 13 |
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyDomain | 69 | 20 | 7 |
+| ProductIdentity | 12 | 4 | 4 |
+| FifoReplayCore | 8 | 2 | 2 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| PeriodGuard | 0 | 0 | 0 |
+
+**Next bounded candidate:** `di3GetProductLabel_` (10 calls across seven callers).
