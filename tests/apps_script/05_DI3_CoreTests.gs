@@ -559,6 +559,24 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("Supply Correction public effective movement-map facade delegates to the legacy reader", function () {
+    var original = di3ReadSupplyCorrectionEffectiveMovementMap_;
+    var expected = { fingerprint: "fifo-fingerprint", relations: [] };
+    var calls = [];
+    try {
+      di3ReadSupplyCorrectionEffectiveMovementMap_ = function (operationId) {
+        calls.push(operationId);
+        return expected;
+      };
+      equal(di3ReadSupplyCorrectionEffectiveMovementMap("OP-CORRECTION-1"), expected);
+      equal(calls.length, 1);
+      equal(calls[0], "OP-CORRECTION-1");
+    } finally {
+      di3ReadSupplyCorrectionEffectiveMovementMap_ = original;
+    }
+  });
+
   test("OperationState public pending-operation guard facade propagates the legacy guard failure", function () {
     var original = di3AssertNoPendingStockOperations_;
     var calls = 0;
