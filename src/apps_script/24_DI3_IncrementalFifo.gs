@@ -448,7 +448,7 @@ function di3AppendFifoReplayEvent_(context, eventType, fingerprints, details) {
  */
 function di3ResolveQuarantinedFifoReplay(replayId, confirmation, reason) {
   var id = String(replayId || "").trim();
-  var why = di3NormalizeText_(reason);
+  var why = di3NormalizeText(reason);
   if (!id) throw new Error("Укажи replay_id FIFO.");
   if (String(confirmation || "") !== "RESOLVE_AFTER_MANUAL_RECONCILIATION") {
     throw new Error("Для разрешения FIFO quarantine требуется точное подтверждение RESOLVE_AFTER_MANUAL_RECONCILIATION.");
