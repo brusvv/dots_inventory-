@@ -294,3 +294,9 @@ FifoReplayCore cross-module consumers now use `di3BuildFifoFingerprint(value)`; 
 ## StockCore public product-code map API — 2026-12-06
 
 Cross-module consumers now use `di3GetProductPublicCodeMap()`. The facade delegates to the existing private lookup, preserving empty-map behavior when ProductPublicCodes is absent and the product_id-to-display_code mapping when present. Existing private-helper test seams remain available; the Supply Catalog probe uses the public API. Latest verified source/test HEAD: `1200d1010af5dbcf318e75eeeb04da78b8d6da59`; all three CI workflow families pass.
+
+
+
+## PeriodGuard public closed-period API — 2026-12-06
+
+Cross-module consumers now use `di3AssertPeriodOpen(effectiveAt, operationLabel)`. The facade delegates to the existing guard, preserving strict date conversion, no-locked-period allow behavior, rejection at/before the latest closed-period end, operation-specific error text and period metadata. Same-module composition remains private; focused private-helper test seams remain supported. Latest verified source/test HEAD: `c45fd4056978889a97f6fdd5e5837da54e21652c`; all three CI workflow families pass.
