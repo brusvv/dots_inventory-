@@ -1,4 +1,9 @@
 /** Pure product normalization and stable identity functions. */
+/** Public cross-module facade for canonical Unicode-aware text normalization. */
+function di3NormalizeText(value) {
+  return di3NormalizeText_(value);
+}
+
 function di3NormalizeText_(value) {
   var text = String(value == null ? "" : value);
   if (typeof text.normalize === "function") text = text.normalize("NFKC");
