@@ -148,7 +148,7 @@ function di3BuildSupplyCorrectionReceiptRows_(operationId, payload) {
     lots.push([
       lotId, String(line.product_id), movementId, "SUPPLY", String(payload.supply_id),
       String(line.pack_variant_id), effectiveAt, recordedAt, quantity, unitCost,
-      String(line.cost_status), String(payload.currency || di3GetBaseCurrency_()),
+      String(line.cost_status), String(payload.currency || di3GetBaseCurrency()),
       "Исправление поставки " + String(payload.supply_number) + "; позиция " + String(line.supply_item_id),
       "", totalCostMinor
     ]);
@@ -182,7 +182,7 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
     var key = sourceKeys[index];
     var expectedTail = [
       String(line.product_id), String(line.pack_variant_id), Number(line.cost_per_pack),
-      Number(line.unit_cost), String(payload.currency || di3GetBaseCurrency_()),
+      Number(line.unit_cost), String(payload.currency || di3GetBaseCurrency()),
       "SUPPLY_CORRECTION", key, new Date(payload.received_at),
       new Date(payload.created_at), "Исправление поставки " + String(payload.supply_number) +
         "; correction " + String(payload.correction_id) + "; " + String(payload.reason || "")
