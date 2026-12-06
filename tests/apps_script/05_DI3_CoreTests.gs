@@ -1406,6 +1406,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("ProductIdentity public identity-part normalizer delegates with the exact value", function () {
+    var original = di3NormalizeIdentityPart_;
+    var input = "  Pure   AIM ";
+    var expected = "pure aim";
+    var received = null;
+    try {
+      di3NormalizeIdentityPart_ = function (value) { received = value; return expected; };
+      equal(di3NormalizeIdentityPart(input), expected);
+      equal(received, input);
+    } finally { di3NormalizeIdentityPart_ = original; }
+  });
+
   test("SupplyDomain public form-line snapshot facade delegates with the exact catalogue mode", function () {
     var original = di3LoadSupplyFormLineSnapshot_;
     var expected = { values: [["Product A", 1, 2, 10]], products: { byId: { P1: {} } }, variants: { byId: { V1: {} } } };

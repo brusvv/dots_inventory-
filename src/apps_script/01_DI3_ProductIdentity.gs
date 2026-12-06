@@ -10,6 +10,11 @@ function di3NormalizeText_(value) {
   return text.trim().replace(/\s+/g, " ");
 }
 
+/** Public cross-module facade for normalized product identity components. */
+function di3NormalizeIdentityPart(value) {
+  return di3NormalizeIdentityPart_(value);
+}
+
 function di3NormalizeIdentityPart_(value) {
   return di3NormalizeText_(value).toLowerCase();
 }
