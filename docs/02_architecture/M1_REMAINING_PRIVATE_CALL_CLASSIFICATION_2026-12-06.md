@@ -438,3 +438,20 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - AST artifact [16004540088](https://github.com/brusvv/dots_inventory-/actions/runs/47688676679/artifacts/16004540088); candidate bundle [16004282118](https://github.com/brusvv/dots_inventory-/actions/runs/47688676679/artifacts/16004282118); installation ZIP [16004112222](https://github.com/brusvv/dots_inventory-/actions/runs/47688676790/artifacts/16004112222), 5,115,682 bytes.
 
 This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+---
+
+## M3 follow-up — managed trigger lifecycle moved and private callers corrected (2026-12-06)
+
+**Exact source/test HEAD:** `b754104a497f9272d3bcda14f0a19dc73fead858`.
+
+- `25_DI3_TriggerLifecycle.gs` moved to `infrastructure/triggers/DI3_TriggerLifecycle.gs`; GitHub compare recognizes the source as a pure rename (zero source additions/deletions).
+- Preserved managed handler allowlist, idempotent installer, public `di3InstallUnifiedEditTrigger()` facade and deprecated private compatibility alias.
+- `WarehouseViews` and `FifoHistoryWorkspace` now call the existing public facade rather than `di3InstallWarehouseViewsTrigger_()`. No new facade was introduced; two cross-module private call edges were removed.
+- Updated five explicit runners, source manifest and Infrastructure indexes.
+- Fresh AST: 77 modules; 1,063 global symbols; 960 functions; 3,207 call edges; 1,952 cross-file edges; **33** private cross-module edges (25 targets, 15 caller files, 25 file pairs); 377 production dependency edges. Zero parse errors, duplicate globals, unresolved callbacks/operation handlers/HtmlService RPCs, initializer cycles and production SCCs.
+- [Quality Gates #2300](https://github.com/brusvv/dots_inventory-/actions/runs/47688976456), [Package Build #3022](https://github.com/brusvv/dots_inventory-/actions/runs/47688976439), [Release Pipeline #3015](https://github.com/brusvv/dots_inventory-/actions/runs/47688976465) all PASS on exact HEAD.
+- AST artifact [16003693881](https://github.com/brusvv/dots_inventory-/actions/runs/47688976456/artifacts/16003693881); candidate bundle [16004043666](https://github.com/brusvv/dots_inventory-/actions/runs/47688976456/artifacts/16004043666); installation ZIP [16004476532](https://github.com/brusvv/dots_inventory-/actions/runs/47688976439/artifacts/16004476532), 5,116,003 bytes.
+
+This is source/AST/CI evidence, not Apps Script runtime acceptance.
