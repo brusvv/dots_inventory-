@@ -34,7 +34,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/00_DI3_CryptoServices.gs",
+      "path": "src/apps_script/infrastructure/crypto/DI3_Sha256Service.gs",
       "role": "application"
     },
     {
