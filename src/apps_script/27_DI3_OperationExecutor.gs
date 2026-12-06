@@ -819,7 +819,7 @@ function di3RecoverPreparedOperationsLocked_(operationTypes) {
 function di3RequeueQuarantinedOperation(operationId, confirmation, reason) {
   return di3WithLock(function () {
     var id = String(operationId || "").trim();
-    var why = di3NormalizeText_(reason);
+    var why = di3NormalizeText(reason);
     if (!id) throw new Error("Укажи operation_id операции.");
     if (String(confirmation || "") !== "RESUME_AFTER_RECONCILIATION") {
       throw new Error("Для ручного снятия карантина требуется confirmation=RESUME_AFTER_RECONCILIATION.");
