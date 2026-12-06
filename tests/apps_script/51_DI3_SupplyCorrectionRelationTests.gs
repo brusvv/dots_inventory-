@@ -33,6 +33,22 @@ function di3RunSupplyCorrectionRelationUnitTests() {
     return di3BuildSupplyCorrectionEffectiveMovementMap_(events, operations, options);
   }
 
+  test("public relation metadata validator returns normalized copy without mutating input", function () {
+    var metadata = {
+      relation_id: "REL-1", correction_id: "CORR-1", operation_id: "OP-1", supply_id: "SUP-1",
+      relation_type: "REPLACE", source_movement_id: "MOVE-OLD", replacement_movement_id: "MOVE-NEW",
+      source_product_id: "P1", replacement_product_id: "P1",
+      source_supply_item_id: "ITEM-OLD", replacement_supply_item_id: "ITEM-NEW",
+      effective_at: "2026-11-28T12:00:00+02:00"
+    };
+    var before = JSON.stringify(metadata);
+    var normalized = di3ValidateSupplyCorrectionRelationMetadata(metadata);
+    equal(normalized === metadata, false);
+    equal(metadata.effective_at, "2026-11-28T12:00:00+02:00");
+    equal(normalized.effective_at, "2026-11-28T10:00:00.000Z");
+    equal(JSON.stringify(metadata), before);
+  });
+
   test("committed REPLACE supersedes source and exposes replacement", function () {
     var result = resolve([
       event(1, "REL-1", "PREPARED", "REPLACE", "MOVE-A", "MOVE-B", "P1", "P1"),
