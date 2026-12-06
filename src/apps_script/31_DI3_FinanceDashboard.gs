@@ -126,7 +126,7 @@ function di3FinanceResolveItemCost_(itemRow, latestSnapshots) {
   // Compatibility for completed legacy rows whose immutable snapshot was not yet created.
   var legacyCost = itemRow[col.actual_fifo_cost];
   if (String(itemRow[col.actual_fifo_cost_status] || "") === "COMPLETE" && legacyCost !== "" && legacyCost != null) {
-    return { known: true, minor: di3MoneyToMinorUnits_(Number(legacyCost), "Фактическая себестоимость позиции", false), source: "ITEM_FALLBACK" };
+    return { known: true, minor: di3MoneyToMinorUnits(Number(legacyCost), "Фактическая себестоимость позиции", false), source: "ITEM_FALLBACK" };
   }
   return { known: false, minor: null, source: "MISSING" };
 }
@@ -212,13 +212,13 @@ function di3GetFinanceDashboardData(filters) {
     var lineGoodsMinor = orderItems.map(function (item) {
       var lineAmount = item[itemCol.line_revenue] === "" || item[itemCol.line_revenue] == null
         ? Number(item[itemCol.quantity]) * Number(item[itemCol.sale_unit_price]) : Number(item[itemCol.line_revenue]);
-      return di3MoneyToMinorUnits_(lineAmount, "Выручка строки заказа", false);
+      return di3MoneyToMinorUnits(lineAmount, "Выручка строки заказа", false);
     });
     var goodsMinor = lineGoodsMinor.reduce(function (sum, value) { return sum + value; }, 0);
-    var discountMinor = di3MoneyToMinorUnits_(Number(order[orderCol.discount_amount] || 0), "Скидка заказа", false);
+    var discountMinor = di3MoneyToMinorUnits(Number(order[orderCol.discount_amount] || 0), "Скидка заказа", false);
     var commissionRecorded = order[orderCol.platform_commission_realized] !== "" && order[orderCol.platform_commission_realized] != null;
     var commissionValue = commissionRecorded ? order[orderCol.platform_commission_realized] : order[orderCol.commission_amount];
-    var commissionMinor = di3MoneyToMinorUnits_(Number(commissionValue || 0), "Комиссия площадки", false);
+    var commissionMinor = di3MoneyToMinorUnits(Number(commissionValue || 0), "Комиссия площадки", false);
     if (!commissionRecorded && commissionMinor > 0) {
       warnings.push("Заказ " + String(order[orderCol.order_number] || orderId) + ": фактическая комиссия не зафиксирована; использована сумма комиссии из документа.");
     }
@@ -234,9 +234,9 @@ function di3GetFinanceDashboardData(filters) {
       commissionPayer = "BUYER";
     }
     var storedSellerRevenue = order[orderCol.seller_revenue] === "" || order[orderCol.seller_revenue] == null ? null
-      : di3MoneyToMinorUnits_(Number(order[orderCol.seller_revenue]), "Выручка продавца в заказе", false);
+      : di3MoneyToMinorUnits(Number(order[orderCol.seller_revenue]), "Выручка продавца в заказе", false);
     var storedBuyerPaid = order[orderCol.buyer_paid_total] === "" || order[orderCol.buyer_paid_total] == null ? null
-      : di3MoneyToMinorUnits_(Number(order[orderCol.buyer_paid_total]), "Сумма оплаты покупателя в заказе", false);
+      : di3MoneyToMinorUnits(Number(order[orderCol.buyer_paid_total]), "Сумма оплаты покупателя в заказе", false);
     var calculatedSplit = di3CalculateOrderCommissionSplit_(goodsMinor, discountMinor, commissionMinor, commissionPayer);
     var calculatedSellerRevenue = calculatedSplit.seller_revenue_cents;
     var calculatedBuyerPaid = calculatedSplit.buyer_paid_cents;
@@ -327,7 +327,7 @@ function di3GetFinanceDashboardData(filters) {
       var units = Number(line[supplyItemCol.received_units]) || 0;
       var amountValue = line[supplyItemCol.final_line_amount] === "" || line[supplyItemCol.final_line_amount] == null
         ? Number(line[supplyItemCol.unit_cost] || 0) * units : Number(line[supplyItemCol.final_line_amount]);
-      var amountMinor = di3MoneyToMinorUnits_(amountValue, "Итоговая стоимость строки поставки", false);
+      var amountMinor = di3MoneyToMinorUnits(amountValue, "Итоговая стоимость строки поставки", false);
       purchases.total_minor += amountMinor;
       purchases.units += units;
       purchases.line_count++;
