@@ -174,6 +174,26 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     }
   });
 
+  test("supply selector validation facade delegates all arguments and result", function () {
+    var original = di3SetSupplySelectorValidation_;
+    var received = null;
+    var expected = ["SUP-1", "SUP-2"];
+    try {
+      di3SetSupplySelectorValidation_ = function (sheet, includeNumber, summary) {
+        received = [sheet, includeNumber, summary];
+        return expected;
+      };
+      var sheet = { name: "Supply form test double" };
+      var summary = [{ supply_number: "SUP-1" }];
+      equal(di3SetSupplySelectorValidation(sheet, "SUP-2", summary), expected);
+      equal(received[0], sheet);
+      equal(received[1], "SUP-2");
+      equal(received[2], summary);
+    } finally {
+      di3SetSupplySelectorValidation_ = original;
+    }
+  });
+
   test("full-edit financial preview facade delegates the target sheet", function () {
     var original = di3RefreshSupplyFullEditFinancialPreview_;
     var received = null;

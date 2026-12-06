@@ -238,7 +238,7 @@ function di3RunSupplyFullEditUnitTests() {
     var endSource = di3EndFullSupplyEditMode.toString();
     var loadSource = di3LoadSelectedSupplyDraft.toString();
     includes(endSource, "skipValidationRefresh: true");
-    includes(endSource, "di3SetSupplySelectorValidation_(sheet, current.supply_number)");
+    includes(endSource, "di3SetSupplySelectorValidation(sheet, current.supply_number)");
     includes(loadSource, "options.skipValidationRefresh !== true");
   });
 
