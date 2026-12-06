@@ -718,6 +718,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("ProductIdentity public diameter normalizer delegates with both original inputs", function () {
+    var original = di3NormalizeDiameter_;
+    var value = "6,5 мм";
+    var displayValue = "6,50";
+    var expected = { value: "6.5", invalidDate: false };
+    var received = null;
+    try {
+      di3NormalizeDiameter_ = function (actualValue, actualDisplay) { received = [actualValue, actualDisplay]; return expected; };
+      equal(di3NormalizeDiameter(value, displayValue), expected);
+      equal(received[0], value);
+      equal(received[1], displayValue);
+    } finally { di3NormalizeDiameter_ = original; }
+  });
+
   test("SettingsRepository public target-margin facade delegates and preserves the configured value", function () {
     var original = di3GetTargetGrossMargin_;
     var expected = 0.375;

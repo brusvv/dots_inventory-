@@ -33,7 +33,7 @@ function di3ProductUiOption_(product, codeMap) {
 
 /** User-facing diameter text: keep locale decimal commas and never expose date serials. */
 function di3ProductDiameterForUi_(value) {
-  var normalized = di3NormalizeDiameter_(value, value);
+  var normalized = di3NormalizeDiameter(value, value);
   if (normalized.invalidDate) return "ПРОВЕРИТЬ ДИАМЕТР";
   return normalized.value ? String(normalized.value).replace(".", ",") : "";
 }
@@ -450,7 +450,7 @@ function di3LoadSelectedProductToForm(options) {
   var matches = products.filter(function (p) { return di3ProductUiOption_(p, codeMap) === selected; });
   if (matches.length !== 1) throw new Error('Не удалось однозначно найти выбранный товар. Обнови каталог.');
   var p = matches[0];
-  var storedDiameter = di3NormalizeDiameter_(p.diameter, p.diameter);
+  var storedDiameter = di3NormalizeDiameter(p.diameter, p.diameter);
   var diameterForForm = storedDiameter.invalidDate ? "" : String(storedDiameter.value || "").replace(".", ",");
   sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).setValue(selected);
   sheet.getRange("B8").setNumberFormat("@");
@@ -501,7 +501,7 @@ function di3SaveProductForm() {
       : products.filter(function (p) { return di3ProductUiOption_(p, codeMap) === selectedValue; });
     if (selected.length !== 1) throw new Error('Не удалось определить редактируемый товар. Обнови список.');
     var oldProduct = selected[0];
-    var normalizedDiameter = di3NormalizeDiameter_(command.diameter, command.diameter);
+    var normalizedDiameter = di3NormalizeDiameter(command.diameter, command.diameter);
     if (normalizedDiameter.invalidDate) throw new Error('Диаметр похож на дату. Укажи корректный диаметр или оставь поле пустым.');
     var newIdentity = di3BuildIdentityKey_(command.brand, command.model, normalizedDiameter.value);
     var index = di3LoadProductsIndex();

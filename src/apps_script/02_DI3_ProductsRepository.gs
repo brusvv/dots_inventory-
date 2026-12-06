@@ -90,7 +90,7 @@ function di3RepairDateCoercedProductDiameters() {
       var modelMatches = identityParts && identityParts.length === 3 &&
         String(identityParts[1]) === di3NormalizeIdentityPart_(row[3]);
       var identityDiameter = identityParts && identityParts.length === 3
-        ? di3NormalizeDiameter_(identityParts[2], identityParts[2]) : { value: "", invalidDate: true };
+        ? di3NormalizeDiameter(identityParts[2], identityParts[2]) : { value: "", invalidDate: true };
       var dateDayMonth = Utilities.formatDate(diameter, ss.getSpreadsheetTimeZone(), "d.M");
       if (brandMatches && modelMatches && !identityDiameter.invalidDate && identityDiameter.value &&
           identityDiameter.value === dateDayMonth) {

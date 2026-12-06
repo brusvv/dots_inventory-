@@ -20,7 +20,7 @@ function di3SaveNewProductForm() {
     brand: form[0], model: form[1], diameter: form[2], category: form[3], shape: form[4],
     material: form[5], thickness: form[6], foam: form[7], current_sale_price: form[8], units_per_pack: form[9]
   };
-  var normalizedDiameter = di3NormalizeDiameter_(command.diameter, command.diameter);
+  var normalizedDiameter = di3NormalizeDiameter(command.diameter, command.diameter);
   if (!di3NormalizeText(command.brand)) throw new Error('Заполни обязательное поле «Бренд».');
   if (normalizedDiameter.invalidDate) throw new Error('Диаметр похож на дату. Укажи корректный диаметр или оставь поле пустым.');
   var identityKey = di3BuildIdentityKey_(command.brand, command.model, normalizedDiameter.value);

@@ -39,6 +39,11 @@ function di3IsDateLikeDiameter_(value, displayValue) {
 }
 
 /** Returns canonical diameter text and whether the source looked like a date. */
+/** Public cross-module facade for canonical product diameter normalization. */
+function di3NormalizeDiameter(value, displayValue) {
+  return di3NormalizeDiameter_(value, displayValue);
+}
+
 function di3NormalizeDiameter_(value, displayValue) {
   if (di3IsDateLikeDiameter_(value, displayValue)) {
     return { value: "", invalidDate: true };

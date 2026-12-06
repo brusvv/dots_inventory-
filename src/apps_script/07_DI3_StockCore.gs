@@ -134,7 +134,7 @@ function di3CreateProduct(command) {
     command = command || {};
     var brand = di3NormalizeText(command.brand);
     var model = di3NormalizeText(command.model);
-    var diameterResult = di3NormalizeDiameter_(command.diameter, command.diameter);
+    var diameterResult = di3NormalizeDiameter(command.diameter, command.diameter);
     if (!brand) throw new Error("Для товара обязательно заполнить бренд.");
     if (diameterResult.invalidDate) throw new Error("Диаметр похож на дату. Укажи корректный диаметр или оставь поле пустым.");
     var identityKey = di3BuildIdentityKey_(brand, model, diameterResult.value);
