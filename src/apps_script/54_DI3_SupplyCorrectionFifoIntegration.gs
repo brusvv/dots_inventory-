@@ -361,6 +361,11 @@ function di3ReadSupplyCorrectionEffectiveMovementMap_(includeOperationId) {
  * stale FIFO allocations. Empty relation maps remain backward compatible for
  * existing workbooks until their next normal FIFO rebuild.
  */
+/** Public cross-module facade for the fail-closed correction/FIFO projection consistency guard. */
+function di3AssertSupplyCorrectionFifoProjectionCurrent(effectiveMap) {
+  return di3AssertSupplyCorrectionFifoProjectionCurrent_(effectiveMap);
+}
+
 function di3AssertSupplyCorrectionFifoProjectionCurrent_(effectiveMap) {
   var map = effectiveMap || di3ReadSupplyCorrectionEffectiveMovementMap_();
   if (!(map.relations || []).length) return true;

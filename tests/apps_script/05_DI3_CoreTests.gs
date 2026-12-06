@@ -718,6 +718,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("SupplyCorrectionFifoIntegration public projection guard delegates with the exact map", function () {
+    var original = di3AssertSupplyCorrectionFifoProjectionCurrent_;
+    var effectiveMap = { fingerprint: "FINGERPRINT-1", relations: [{ relation_id: "REL-1" }] };
+    var received = null;
+    try {
+      di3AssertSupplyCorrectionFifoProjectionCurrent_ = function (map) { received = map; return true; };
+      equal(di3AssertSupplyCorrectionFifoProjectionCurrent(effectiveMap), true);
+      equal(received, effectiveMap);
+    } finally { di3AssertSupplyCorrectionFifoProjectionCurrent_ = original; }
+  });
+
   test("OperationState public status writer delegates with the exact envelope arguments", function () {
     var original = di3SetOperationStatus_;
     var rowNumber = 17;
