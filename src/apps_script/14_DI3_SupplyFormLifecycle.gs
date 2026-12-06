@@ -6,7 +6,7 @@ function di3EndFullSupplyEditMode(reload) {
   sheet.getRange("N4:N7").clearContent();
   sheet.getRange("M9").clearContent();
   if (reload !== false && supplyId) {
-    var current = di3GetSupplyById_(supplyId);
+    var current = di3GetSupplyById(supplyId);
     if (current) {
       var previousNumber = String(sheet.getRange(DI3_SUPPLY_FORM.selector).getValue() || "").trim();
       sheet.getRange(DI3_SUPPLY_FORM.selector).setValue(current.supply_number);
