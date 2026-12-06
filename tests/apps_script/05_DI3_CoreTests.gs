@@ -2181,6 +2181,24 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("FifoReplay public archive snapshot facade enforces ScriptLock and delegates replay ID", function () {
+    var original = di3ReadFifoReplayArchiveSnapshots_;
+    var oldDepth = DI3_SCRIPT_LOCK_DEPTH_;
+    var expected = { allocation_rows: [], allocation_archive_rows: [], lot_archive_rows: [] };
+    var received = null;
+    try {
+      DI3_SCRIPT_LOCK_DEPTH_ = 0;
+      throws(function () { di3ReadFifoReplayArchiveSnapshots("RUN-1"); }, /ScriptLock/);
+      DI3_SCRIPT_LOCK_DEPTH_ = 1;
+      di3ReadFifoReplayArchiveSnapshots_ = function (id) { received = id; return expected; };
+      equal(di3ReadFifoReplayArchiveSnapshots("RUN-1"), expected);
+      equal(received, "RUN-1");
+    } finally {
+      di3ReadFifoReplayArchiveSnapshots_ = original;
+      DI3_SCRIPT_LOCK_DEPTH_ = oldDepth;
+    }
+  });
+
   test("SchemaRegistry public table read facade delegates to the legacy reader", function () {
     var original = di3ReadTableValues_;
     var expected = [["product-1", "Brand"]];
