@@ -21,11 +21,12 @@
 | Production modules in `infrastructure/repositories/supplies/` | **1** | `src/apps_script/infrastructure/repositories/supplies/` |
 | Production modules in `infrastructure/repositories/products/` | **1** | `src/apps_script/infrastructure/repositories/products/` |
 | Production modules in `application/catalog/maintenance/` | **1** | `src/apps_script/application/catalog/maintenance/` |
-| Production modules directly in source-root | **51** | `src/apps_script/` |
+| Production modules in `domain/fifo/replay/` | **1** | `src/apps_script/domain/fifo/replay/` |
+| Production modules directly in source-root | **50** | `src/apps_script/` |
 
 The 68 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=68` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
-The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) remain the target. Implemented functional folders now include GitHub Updater, Core dates/money/identity, Infrastructure repositories/products and supplies, and Application catalog maintenance; the other target folders remain proposed.
+The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) remain the target. Implemented functional folders now include GitHub Updater, Core dates/money/identity, Infrastructure repositories/products and supplies, Application catalog maintenance, and Domain FIFO replay; the other target folders remain proposed.
 
 ## 2. Production modules (68)
 
@@ -47,7 +48,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 14 | `src/apps_script/infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs` | Supply lookup repository facade |
 | 15 | `src/apps_script/03_DI3_PackVariants.gs` | Pack variant identity, validation and persistence |
 | 16 | `src/apps_script/04_DI3_Setup.gs` | Application/workbook setup orchestration |
-| 17 | `src/apps_script/06_DI3_FifoReplayCore.gs` | Deterministic FIFO replay plan |
+| 17 | `src/apps_script/domain/fifo/replay/06_DI3_FifoReplayCore.gs` | Deterministic FIFO replay plan |
 | 18 | `src/apps_script/06_DI3_FifoReplayHooks.gs` | FIFO projection hook registry |
 | 19 | `src/apps_script/07_DI3_StockCore.gs` | Stock rules, valuation, manual movements and recovery |
 | 20 | `src/apps_script/08_DI3_WarehouseManager.gs` | Warehouse manager UI and command entrypoints |
@@ -2228,3 +2229,13 @@ The three initial bounded moves are complete: MoneyMathCore → core/money, Prod
 ## ProductsRepository split — 2026-12-06
 
 The mixed root module was removed after splitting repository responsibilities from one-time repair workflow. Product index/lookups/row projection now live in `infrastructure/repositories/products/02_DI3_ProductsRepository.gs`; the mutating repair entrypoint is preserved in `application/catalog/maintenance/DI3_ProductDiameterRepair.gs`. Production manifest count is 68. This exact split is awaiting CI/AST/package verification.
+
+
+## M3 — FIFO replay domain folder move (2026-12-06)
+
+- Перенесён `06_DI3_FifoReplayCore.gs` из source root в `domain/fifo/replay/`; публичные и private function names и тело production-модуля не менялись.
+- Модуль классифицирован как доменная логика: deterministic FIFO event/lot ordering, replay plan, allocations, cost status и fingerprint; прямых SpreadsheetApp/DriveApp/LockService/UI вызовов в модуле нет.
+- Обновлены ordered source manifest и focused `tools/run_fifo_replay_tests.js`; позиция модуля в manifest сохранена, поэтому runtime load order не меняется.
+- Добавлены README для `domain/`, `domain/fifo/`, `domain/fifo/replay/` и ссылка из source-root README.
+- Production module count остаётся 68; source-root modules: 50; domain/fifo/replay: 1. QA tests и runtime probes остаются вне production manifest.
+- Validation must include manifest path existence/count, unique flattened basenames, focused FIFO runner, full quality gates/package/release workflows. No live Apps Script or spreadsheet runtime was invoked by the folder move.
