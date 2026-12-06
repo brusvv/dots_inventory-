@@ -289,7 +289,7 @@ function di3SubmitWarehouseManagerForm() {
   };
   // Validate and normalize the read-only command before asking the user to confirm.
   // The posting function rebuilds and validates the payload again under the shared lock.
-  var normalized = di3BuildManualMovementCommand_(command);
+  var normalized = di3BuildManualMovementCommand(command);
   var ui = SpreadsheetApp.getUi();
   var answer = ui.alert(
     "Подтверждение ручного складского движения",
