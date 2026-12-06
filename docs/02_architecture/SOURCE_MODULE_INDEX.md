@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Audited branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `c1fb077d973ce984b4341e22f68734c113902428`  
+**Audited source/test HEAD:** `de830c3b8645df361a1fb2531252e0bcfb39b634`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -28,6 +28,8 @@
 | Production modules directly in source-root | **48** | `src/apps_script/` |
 
 The 69 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=69` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
+
+The EventDispatcher folder move was validated by PR #26 CI on source/test HEAD `de830c3b8645df361a1fb2531252e0bcfb39b634`: Branch provenance, source/regression tests, Package Build and Release Contract all passed. This is source/CI evidence, not live Apps Script trigger acceptance.
 
 The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) remain the target. Implemented functional folders now include GitHub Updater, Core dates/money/identity, Infrastructure repositories/products, supplies and time, Application catalog maintenance, orders/register and events, and Domain FIFO replay; the other target folders remain proposed.
 

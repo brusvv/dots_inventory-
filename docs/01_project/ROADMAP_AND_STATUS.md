@@ -10,9 +10,11 @@
 - `dev`, `main`, production Apps Script, live Sheets/Drive и deployment не затрагивались.
 
 - AppConfig split отложен: текущий Bootstrap сохраняет существующий `00_DI3_AppConfig`, а Branch Selector и bootstrap validation зависят от его старого source path. Перенос timezone accessors без миграции Bootstrap создаст дубли функций в уже установленном Apps Script.
-- Следующий rename-only move подготовлен: `26_DI3_EventDispatcher.gs` → `application/events/`; публичная trigger-функция и порядок manifest не меняются. Проверки CI для этого изменения ожидаются.
+- Следующий rename-only move выполнен в PR #26: `26_DI3_EventDispatcher.gs` → `application/events/`; публичная trigger-функция и позиция manifest сохранены.
+- PR #26 CI на source/test HEAD `de830c3b8645df361a1fb2531252e0bcfb39b634`: Branch provenance PASS; source-and-regression-tests PASS; Package Build PASS; Release Contract PASS. Core Foundation — 172/172; Catalog/Order UX — 23/23; System Safety UX — 44/44; Supply Correction — 145/145; Historical Supply — 12/12; Warehouse Dashboard — 12/12; Finance Schema — 4/4; остальные включённые suites также PASS.
+- `application/events/README.md` описывает стабильный installable trigger handler, маршрутизацию и границу с TriggerLifecycle. Это source/CI evidence, не проверка installable trigger в живом Apps Script.
 
-**Next step:** завершить CI для EventDispatcher move; затем разработать отдельный совместимый план миграции AppConfig/Bootstrap.
+**Next step:** после PR #26 merge продолжить перенос следующего безопасного модуля; AppConfig/Bootstrap вынести в отдельный migration design до любых перемещений.
 
 ---
 
