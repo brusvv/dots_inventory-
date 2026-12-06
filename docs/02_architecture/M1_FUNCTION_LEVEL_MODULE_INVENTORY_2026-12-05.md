@@ -3151,3 +3151,8 @@ No behavior or return shape changed; this was an ownership move only. No product
 
 
 **Second rename-only slice:** `01_DI3_ProductIdentity.gs` moved to `core/identity/01_DI3_ProductIdentity.gs`. Source code and manifest position were preserved. The FIFO replay focused runner was updated; AST runner inventory confirmed this is the only explicit runner path reference. Added `core/identity/README.md` and indexed it in `core/README.md`. The module is pure Unicode/text/product-identity normalization with no Apps Script service calls.
+
+
+## M3 current-source AST checkpoint — 2026-12-06
+
+On source/test HEAD `bd7fc4106dffadc8ea2d1e3424b98587d5bd016f`, Quality Gates #2124, Package Build #2733 and Release Pipeline #2787 passed. AST reports 67 production files, 1,038 unique globals, 935 function declarations, 1,933 cross-file call edges, 35 cross-module private-call edges, 26 private targets, 16 caller files and 27 file pairs. Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, initializer cycles and production SCCs: 0. Candidate bundle: 67 modules, 1,450,507 bytes, SHA-256 `2ca439e7caea6a1b71dbc1cb6198d9e38e84872864a3fc3ab55ead69661a14f2`.
