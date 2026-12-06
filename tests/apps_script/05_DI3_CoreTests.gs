@@ -2188,7 +2188,10 @@ function di3RunCoreFoundationUnitTests() {
     var received = null;
     try {
       DI3_SCRIPT_LOCK_DEPTH_ = 0;
-      throws(function () { di3ReadFifoReplayArchiveSnapshots("RUN-1"); }, /ScriptLock/);
+      var blockedWithoutLock = false;
+      try { di3ReadFifoReplayArchiveSnapshots("RUN-1"); }
+      catch (error) { blockedWithoutLock = /ScriptLock/.test(String(error && error.message || error)); }
+      truthy(blockedWithoutLock, "archive snapshot reader must reject calls without ScriptLock");
       DI3_SCRIPT_LOCK_DEPTH_ = 1;
       di3ReadFifoReplayArchiveSnapshots_ = function (id) { received = id; return expected; };
       equal(di3ReadFifoReplayArchiveSnapshots("RUN-1"), expected);
