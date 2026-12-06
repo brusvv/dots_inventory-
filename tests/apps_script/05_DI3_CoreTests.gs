@@ -557,6 +557,21 @@ function di3RunCoreFoundationUnitTests() {
   });
 
 
+
+  test("StockCore public pending-operation guard facade delegates to the legacy guard", function () {
+    var original = di3AssertNoOtherPendingStockOperations_;
+    var expected = { allowed: true };
+    var calls = [];
+    try {
+      di3AssertNoOtherPendingStockOperations_ = function (key) { calls.push(key); return expected; };
+      equal(di3AssertNoOtherPendingStockOperations("ORDER_DISPATCH:order-1"), expected);
+      equal(calls.length, 1);
+      equal(calls[0], "ORDER_DISPATCH:order-1");
+    } finally {
+      di3AssertNoOtherPendingStockOperations_ = original;
+    }
+  });
+
   test("StockCore public schema ensure facade delegates to the legacy orchestrator", function () {
     var original = di3EnsureStockCoreSchemas_;
     var expected = ["Products", "StockLedger"];
