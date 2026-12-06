@@ -255,14 +255,14 @@ function di3BuildProductValuation_(productId, lotRows, allocationRows) {
     var costStatus = String(row[10] || "UNKNOWN");
     var unitCost = row[9] === "" || row[9] == null ? null : Number(row[9]);
     var totalCostMinor = di3MoneyGetLotTotalCostMinor(row);
-    var remainingCostMinor = costStatus === "UNKNOWN" ? null : di3MoneyGetLotRemainingCostMinor_(row, remaining);
+    var remainingCostMinor = costStatus === "UNKNOWN" ? null : di3MoneyGetLotRemainingCostMinor(row, remaining);
     if (costStatus === "UNKNOWN") unknownQuantity += remaining;
     else {
       knownQuantity += remaining;
       knownValueMinor += Number(remainingCostMinor);
     }
     var nextUnitCostMinor = remaining > 0 && costStatus !== "UNKNOWN"
-      ? di3MoneyAllocateLotCostMinor_(Number(totalCostMinor), original, consumed, 1) : null;
+      ? di3MoneyAllocateLotCostMinor(Number(totalCostMinor), original, consumed, 1) : null;
     lots.push({
       lot_id: String(row[0]), source_movement_id: String(row[2]),
       effective_at: row[6], recorded_at: row[7], initial_quantity: original,
@@ -473,7 +473,7 @@ function di3CalculateAverageKnownUnitCost_(knownInventoryValue, knownUnits) {
   var value = Number(knownInventoryValue);
   var units = Number(knownUnits);
   if (!Number.isFinite(value) || !Number.isFinite(units) || units <= 0) return null;
-  return di3MoneyRound_(value / units);
+  return di3MoneyRound(value / units);
 }
 
 function di3GetWarehouseDashboardData(targetGrossMargin) {
@@ -645,7 +645,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
       if (lot.cost_status === "UNKNOWN") unknownQty += remaining;
       else {
         knownQty += remaining;
-        knownValueMinor += di3MoneyGetLotRemainingCostMinor_([
+        knownValueMinor += di3MoneyGetLotRemainingCostMinor([
           lot.lot_id, productId, "", "", "", "", lot.effective_at, lot.recorded_at,
           lot.initial_quantity, lot.unit_cost, lot.cost_status, "", "", lot.remaining_quantity,
           lot.total_cost_minor
