@@ -1497,7 +1497,7 @@ function di3RunStockCoreUnitTests() {
       findOperation: typeof di3FindRowByFirstColumn_ === "function" ? di3FindRowByFirstColumn_ : null,
       attempts: typeof di3GetOperationAttemptRows_ === "function" ? di3GetOperationAttemptRows_ : null,
       registry: typeof di3GetOperationHandlerRegistry_ === "function" ? di3GetOperationHandlerRegistry_ : null,
-      readPayload: typeof di3ReadVerifiedOperationPayload_ === "function" ? di3ReadVerifiedOperationPayload_ : null,
+      readPayload: typeof di3ReadVerifiedOperationPayload === "function" ? di3ReadVerifiedOperationPayload : null,
       requeue: typeof di3RequeueQuarantinedOperation === "function" ? di3RequeueQuarantinedOperation : null
     };
     var event = ["event-2", "OP:op-1:PRODUCT:p1", 2, "QUARANTINED", "run-1", "op-1",
@@ -1516,7 +1516,7 @@ function di3RunStockCoreUnitTests() {
       di3FindRowByFirstColumn_ = function (table, id) { equal(table, "Operations"); equal(id, "op-1"); return operation; };
       di3GetOperationAttemptRows_ = function () { return []; };
       di3GetOperationHandlerRegistry_ = function () { return { SUPPLY_RECEIVE: function () {} }; };
-      di3ReadVerifiedOperationPayload_ = function () { sequence.push("VERIFY_PAYLOAD"); return {}; };
+      di3ReadVerifiedOperationPayload = function () { sequence.push("VERIFY_PAYLOAD"); return {}; };
       di3AppendFifoReplayEvent_ = function (context, type) { sequence.push("APPEND_" + type); return {}; };
       di3UpdateFifoRunStatus_ = function (row, status) { sequence.push("RUN_" + status); };
       di3RequeueQuarantinedOperation = function (id, confirmation, reason) {
@@ -1543,7 +1543,7 @@ function di3RunStockCoreUnitTests() {
       if (originals.findOperation) di3FindRowByFirstColumn_ = originals.findOperation; else delete di3FindRowByFirstColumn_;
       if (originals.attempts) di3GetOperationAttemptRows_ = originals.attempts; else delete di3GetOperationAttemptRows_;
       if (originals.registry) di3GetOperationHandlerRegistry_ = originals.registry; else delete di3GetOperationHandlerRegistry_;
-      if (originals.readPayload) di3ReadVerifiedOperationPayload_ = originals.readPayload; else delete di3ReadVerifiedOperationPayload_;
+      if (originals.readPayload) di3ReadVerifiedOperationPayload = originals.readPayload; else delete di3ReadVerifiedOperationPayload;
       if (originals.requeue) di3RequeueQuarantinedOperation = originals.requeue; else delete di3RequeueQuarantinedOperation;
     }
   });
