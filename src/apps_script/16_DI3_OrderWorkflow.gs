@@ -126,9 +126,9 @@ function di3WriteOrderStatus_(order, newStatus, effectiveAt, operationId, note) 
   var settlementStatusIndex = schema.indexOf("settlement_status");
   var finalizedAtIndex = schema.indexOf("settlement_finalized_at");
   if (newStatus === DI3_ORDER_STATUS.COMPLETED) {
-    var goodsCents = di3OrderToCents_(Number(row[schema.indexOf("goods_amount")]) || 0);
-    var discountCents = di3OrderToCents_(Number(row[schema.indexOf("discount_amount")]) || 0);
-    var commissionCents = di3OrderToCents_(Number(row[schema.indexOf("commission_amount")]) || 0);
+    var goodsCents = di3OrderToCents(Number(row[schema.indexOf("goods_amount")]) || 0);
+    var discountCents = di3OrderToCents(Number(row[schema.indexOf("discount_amount")]) || 0);
+    var commissionCents = di3OrderToCents(Number(row[schema.indexOf("commission_amount")]) || 0);
     var payer = String(row[schema.indexOf("commission_payer")] || "BUYER");
     var split = di3CalculateOrderCommissionSplit(goodsCents, discountCents, commissionCents, payer);
     row[sellerRevenueIndex] = di3MoneyFromMinorUnits(split.seller_revenue_cents);

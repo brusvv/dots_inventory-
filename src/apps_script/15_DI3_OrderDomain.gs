@@ -15,6 +15,11 @@ function di3OrderRoundMoney_(value) {
   return di3MoneyRound(value);
 }
 
+/** Public cross-module facade for converting order money to integer minor units. */
+function di3OrderToCents(value, fieldName) {
+  return di3OrderToCents_(value, fieldName);
+}
+
 function di3OrderToCents_(value, fieldName) {
   return di3MoneyToMinorUnits(value, fieldName || "Сумма", false);
 }

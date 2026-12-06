@@ -932,6 +932,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("OrderDomain public minor-unit converter delegates exact value and field label", function () {
+    var original = di3OrderToCents_;
+    var expected = 12345;
+    var received = null;
+    try {
+      di3OrderToCents_ = function (value, fieldName) { received = [value, fieldName]; return expected; };
+      equal(di3OrderToCents(123.45, "Комиссия"), expected);
+      equal(received[0], 123.45);
+      equal(received[1], "Комиссия");
+    } finally { di3OrderToCents_ = original; }
+  });
+
   test("ProductsRepository public product-by-ID facade delegates the exact product ID", function () {
     var original = di3LoadProductById_;
     var expected = { product_id: "P-1", identity_key: "[\"brand\",\"model\",\"6.5\"]", row_number: 4 };
