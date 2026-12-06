@@ -346,7 +346,7 @@ function di3SetupStockJournalSheet() {
 function di3RefreshStockJournalFilters() {
   var sheet = di3GetSpreadsheet().getSheetByName(DI3_STOCK_JOURNAL_SHEET);
   if (!sheet) throw new Error("Сначала создай журнал склада.");
-  var products = di3ListAllProductsForWarehouse_();
+  var products = di3ListAllProductsForWarehouse();
   var codes = di3GetProductPublicCodeMap();
   var productOptions = ["Все"].concat(products.map(function (p) { return di3GetProductOptionLabelWithMap(p, codes); }));
   var reasons = ["Все"];
