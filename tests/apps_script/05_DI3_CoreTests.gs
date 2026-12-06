@@ -185,6 +185,21 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("PeriodGuard public period-open facade delegates date, label and result", function () {
+    var original = di3AssertPeriodOpen_;
+    var date = new Date("2026-01-02T00:00:00Z");
+    var expected = { allowed: true, period_key: "2026-01", locked_through: null };
+    var calls = 0;
+    try {
+      di3AssertPeriodOpen_ = function (value, label) { calls++; equal(value, date); equal(label, "Ручное складское движение"); return expected; };
+      equal(di3AssertPeriodOpen(date, "Ручное складское движение"), expected);
+      equal(calls, 1);
+    } finally {
+      di3AssertPeriodOpen_ = original;
+    }
+  });
+
   test("StockCore public product-code map facade delegates result", function () {
     var original = di3GetProductPublicCodeMap_;
     var expected = { "PRODUCT-1": "PRD-0001" };
