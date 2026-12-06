@@ -8,7 +8,7 @@
 - Source manifest теперь содержит **68** модулей (`expectedModuleCount=68`). Текущая раскладка: 51 модуль в source root, 11 в GitHub Updater, по одному в Core dates/money/identity, по одному в Infrastructure repositories/products и supplies, один в Application catalog maintenance.
 - Добавлены folder READMEs для Core, Infrastructure, Application и соответствующих функциональных подкаталогов; обновлены manifest и два focused runners, которые явно загружали ProductsRepository.
 - Последний полностью подтверждённый CI checkpoint до ProductsRepository split — HEAD `6a9faab`: Quality Gates #2124, Package Build #2733 и Release Pipeline #2787 PASS; AST: 67 production modules, 35 private cross-module calls, 0 parse errors/duplicate globals/unresolved callbacks/handlers/RPCs/initializer cycles/production SCCs.
-- Для нового HEAD `3baf61a` workflow runs пока не обнаружены. Поэтому split ещё не объявляется CI-verified; необходимо прогнать syntax, профильные тесты, AST и package build на текущем HEAD.
+- На точном source/test HEAD `3baf61a` все три workflow завершились успешно: Apps Script Quality Gates #2171, Package Build #2805 и Release Pipeline #2846. ProductsRepository split подтверждён CI; повторный прогон понадобится после следующего изменения исходников или manifest.
 - Это source-only refactor: не менялись бизнес-правила, schema, FIFO history, spreadsheet data или production deployment. Новая maintenance-функция по-прежнему mutating и не должна запускаться без отдельного разрешения и disposable workbook.
 - `dev` и `main` не менялись. Disposable runtime acceptance открыта. N-02 fault injection deferred.
 
