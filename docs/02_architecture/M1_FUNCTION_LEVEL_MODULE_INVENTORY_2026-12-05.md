@@ -3290,3 +3290,8 @@ At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahe
 ## M3 physical-tree update — static schema definitions (2026-12-06)
 
 `00_DI3_SchemaDefinitions.gs` has been moved byte-for-byte to `src/apps_script/infrastructure/schema/DI3_TableSchemaDefinitions.gs`. The move preserves frozen table definitions, all column orders and field names, `DI3_CORE_TABLE_NAMES`, `DI3_TABLE_MIN_ROWS` and manifest position immediately before SchemaRegistry. Four explicit runners were updated. This module is declarative Infrastructure metadata; runtime schema access and migration orchestration remain in their existing owners.
+
+
+## M3 physical-tree update — managed trigger lifecycle (2026-12-06)
+
+`25_DI3_TriggerLifecycle.gs` has been moved without implementation changes to `src/apps_script/infrastructure/triggers/DI3_TriggerLifecycle.gs`. The move preserves the managed handler allowlist, idempotent installer and compatibility alias. `WarehouseViews` and `FifoHistoryWorkspace` now call the existing public `di3InstallUnifiedEditTrigger()` facade instead of the private alias; this removes two cross-module private calls without changing trigger lifecycle behavior. Five explicit runners were updated.
