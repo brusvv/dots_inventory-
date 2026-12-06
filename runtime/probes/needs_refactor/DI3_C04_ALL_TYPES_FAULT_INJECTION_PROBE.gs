@@ -371,7 +371,7 @@ function di3TmpC04VerifyBusinessProjection_(operationType, operationId, payload,
   if (lots.length !== expectedLots) report.errors.push("LOT_ROW_COUNT_MISMATCH");
 
   if (operationType === "SUPPLY_RECEIVE") {
-    var supply = di3GetSupplyById_(payload.supply_id);
+    var supply = di3GetSupplyById(payload.supply_id);
     report.supply_status = supply ? String(supply.status || "") : "MISSING";
     report.received_at_present = !!(supply && supply.received_at);
     var supplyHistory = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, payload.supply_id).filter(function (match) {
