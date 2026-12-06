@@ -558,6 +558,22 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("OperationState public pending-operation guard facade propagates the legacy guard failure", function () {
+    var original = di3AssertNoPendingStockOperations_;
+    var calls = 0;
+    try {
+      di3AssertNoPendingStockOperations_ = function () {
+        calls++;
+        throw new Error("pending-operation-guard-sentinel");
+      };
+      throws(function () { di3AssertNoPendingStockOperations(); }, /pending-operation-guard-sentinel/);
+      equal(calls, 1);
+    } finally {
+      di3AssertNoPendingStockOperations_ = original;
+    }
+  });
+
   test("StockCore public pending-operation guard facade delegates to the legacy guard", function () {
     var original = di3AssertNoOtherPendingStockOperations_;
     var expected = { allowed: true };
