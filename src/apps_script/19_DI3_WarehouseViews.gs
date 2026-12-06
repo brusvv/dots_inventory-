@@ -540,7 +540,7 @@ function di3WarehouseViewsOnEdit(e) {
   var name = sheet.getName();
   if (name === DI3_WAREHOUSE_DASHBOARD_SHEET && e.range.getA1Notation() === "B10") {
     try {
-      di3SetTargetGrossMargin_(sheet.getRange("B10").getValue());
+      di3SetTargetGrossMargin(sheet.getRange("B10").getValue());
     } catch (marginError) {
       sheet.getRange("B10").setValue(di3GetTargetGrossMargin());
       try { di3GetSpreadsheet().toast(marginError.message || String(marginError), "Настройки маржи", 8); } catch (toastError) {}

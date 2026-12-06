@@ -213,6 +213,11 @@ function di3SetSettingValue_(key, value) {
   return di3WithLock(function () { return di3SetSettingValueUnlocked_(key, value); });
 }
 
+/** Public cross-module facade for updating the validated target gross margin setting. */
+function di3SetTargetGrossMargin(value) {
+  return di3SetTargetGrossMargin_(value);
+}
+
 function di3SetTargetGrossMargin_(value) {
   return di3WithLock(function () {
     var result = di3SetSettingValue_("target_gross_margin", value);

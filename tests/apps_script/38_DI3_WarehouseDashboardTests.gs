@@ -102,6 +102,22 @@ function di3RunWarehouseDashboardUnitTests() {
     equal(refreshSource.indexOf("allowPending: true") >= 0, true);
   });
 
+  test("target gross margin facade delegates the value and preserves the result", function () {
+    var original = di3SetTargetGrossMargin_;
+    var received = null;
+    var expected = { updated: true, target_gross_margin: 0.42 };
+    try {
+      di3SetTargetGrossMargin_ = function (value) {
+        received = value;
+        return expected;
+      };
+      equal(di3SetTargetGrossMargin(0.42), expected);
+      equal(received, 0.42);
+    } finally {
+      di3SetTargetGrossMargin_ = original;
+    }
+  });
+
   test("one failed warehouse view does not prevent other views from refreshing", function () {
     var originalDashboard = typeof di3RefreshWarehouseDashboard === "function" ? di3RefreshWarehouseDashboard : null;
     var originalJournal = typeof di3RefreshStockJournal === "function" ? di3RefreshStockJournal : null;
