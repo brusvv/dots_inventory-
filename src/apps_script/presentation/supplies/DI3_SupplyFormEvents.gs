@@ -6,7 +6,7 @@ function di3SupplyFormOnEdit(e) {
   var fullEdit = String(sheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "") === "FULL_EDIT";
   if (fullEdit && di3IsSupplyFullEditFinancialInputRange(
       e.range.getRow(), e.range.getColumn(), e.range.getNumRows(), e.range.getNumColumns())) {
-    return di3RefreshSupplyFullEditFinancialPreview_(sheet);
+    return di3RefreshSupplyFullEditFinancialPreview(sheet);
   }
   if (e.range.getA1Notation() !== DI3_SUPPLY_FORM.selector) return;
   var attemptedNumber = String(e.value == null ? sheet.getRange(DI3_SUPPLY_FORM.selector).getValue() || "" : e.value).trim();

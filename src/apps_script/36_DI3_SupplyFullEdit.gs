@@ -448,6 +448,11 @@ function di3IsSupplyFullEditFinancialInputRange_(row, column, numRows, numColumn
  * Invalid intermediate input clears the previous preview so stale values are
  * never mistaken for the current calculation.
  */
+/** Public cross-module facade for refreshing the full-edit financial preview. */
+function di3RefreshSupplyFullEditFinancialPreview(sheet) {
+  return di3RefreshSupplyFullEditFinancialPreview_(sheet);
+}
+
 function di3RefreshSupplyFullEditFinancialPreview_(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   try {

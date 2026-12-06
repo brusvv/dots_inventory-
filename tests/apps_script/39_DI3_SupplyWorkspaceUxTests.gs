@@ -174,6 +174,23 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     }
   });
 
+  test("full-edit financial preview facade delegates the target sheet", function () {
+    var original = di3RefreshSupplyFullEditFinancialPreview_;
+    var received = null;
+    var expected = { status: "PREVIEW_UPDATED" };
+    try {
+      di3RefreshSupplyFullEditFinancialPreview_ = function (sheet) {
+        received = sheet;
+        return expected;
+      };
+      var sheet = { name: "Supply form test double" };
+      equal(di3RefreshSupplyFullEditFinancialPreview(sheet), expected);
+      equal(received, sheet);
+    } finally {
+      di3RefreshSupplyFullEditFinancialPreview_ = original;
+    }
+  });
+
   test("full-edit financial-input range detects line and discount intersections only", function () {
     var first = DI3_SUPPLY_FORM.firstLine;
     var last = first + DI3_SUPPLY_FORM.lineCount - 1;
