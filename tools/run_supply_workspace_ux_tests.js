@@ -21,7 +21,7 @@ const files = [
   "src/apps_script/12_DI3_SupplyReceiving.gs",
   "src/apps_script/34_DI3_HistoricalSupply.gs",
   "src/apps_script/22_DI3_MenuAndFilterUtils.gs",
-  "src/apps_script/06_DI3_FifoReplayHooks.gs",
+  "src/apps_script/application/fifo/projections/DI3_FifoReplayHooks.gs",
   "src/apps_script/24_DI3_IncrementalFifo.gs",
   "src/apps_script/24_DI3_FifoRebuildWorkspace.gs",
   "tests/apps_script/39_DI3_SupplyWorkspaceUxTests.gs"
