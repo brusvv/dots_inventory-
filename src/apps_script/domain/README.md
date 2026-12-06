@@ -11,7 +11,7 @@
 
 ## Подсистемы
 
-- [fifo/README.md](fifo/README.md) — FIFO ordering, replay planning и связанные доменные правила.
+- [fifo/README.md](fifo/README.md) — FIFO ordering, replay planning и связанные доменные правила.\n- [valuation/README.md](valuation/README.md) — детерминированные read-model вычисления FIFO-оценки товара.
 
 ## Build и тесты
 
