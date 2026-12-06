@@ -742,6 +742,11 @@ function di3ResolveSupplyDraftEditTarget_(sheet) {
   return null;
 }
 
+/** Public cross-module facade for stable supply-line identity keys. */
+function di3SupplyLineIdentityKey(line) {
+  return di3SupplyLineIdentityKey_(line);
+}
+
 function di3SupplyLineIdentityKey_(line) {
   return String(line.product_id || "") + "\u001f" + String(line.pack_variant_id || "");
 }

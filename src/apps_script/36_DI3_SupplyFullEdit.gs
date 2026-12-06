@@ -310,7 +310,7 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
   if (!rawLines.length) throw new Error("Добавь хотя бы одну товарную позицию.");
   var seen = Object.create(null);
   rawLines.forEach(function (line, index) {
-    var key = di3SupplyLineIdentityKey_(line);
+    var key = di3SupplyLineIdentityKey(line);
     if (seen[key]) throw new Error("Позиции " + seen[key] + " и " + (index + 1) + " повторяют товар и фасовку.");
     seen[key] = index + 1;
   });
@@ -332,13 +332,13 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
   var oldItems = di3GetSupplyItems(context.supply_id);
   var oldByKey = Object.create(null);
   oldItems.forEach(function (item) {
-    var key = di3SupplyLineIdentityKey_(item);
+    var key = di3SupplyLineIdentityKey(item);
     if (oldByKey[key]) throw new Error("В сохранённой поставке дублируются товарные строки. Корректировка остановлена.");
     oldByKey[key] = item;
   });
   var retainedIds = Object.create(null);
   var itemRows = plan.lines.map(function (line, index) {
-    var old = oldByKey[di3SupplyLineIdentityKey_(line)] || null;
+    var old = oldByKey[di3SupplyLineIdentityKey(line)] || null;
     var row = di3SupplyItemToRow_(context.supply_id, line, index + 1, old);
     retainedIds[String(row[0])] = true;
     return row;

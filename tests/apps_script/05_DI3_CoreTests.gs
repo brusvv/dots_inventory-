@@ -932,6 +932,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("SupplyDomain public supply-line identity key facade delegates the exact line", function () {
+    var original = di3SupplyLineIdentityKey_;
+    var line = { product_id: "P-1", pack_variant_id: "PV-2" };
+    var expected = "P-1\u001fPV-2";
+    var received = null;
+    try {
+      di3SupplyLineIdentityKey_ = function (value) { received = value; return expected; };
+      equal(di3SupplyLineIdentityKey(line), expected);
+      equal(received, line);
+    } finally { di3SupplyLineIdentityKey_ = original; }
+  });
+
   test("OrderDomain public minor-unit converter delegates exact value and field label", function () {
     var original = di3OrderToCents_;
     var expected = 12345;
