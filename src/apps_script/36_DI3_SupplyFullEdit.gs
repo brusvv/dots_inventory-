@@ -36,7 +36,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
   // request only the business fingerprint and receipt-payload integrity.
   var includeStockAudit = options.includeStockAudit !== false;
   var includeReceiptPayload = options.includeReceiptPayload !== false;
-  var supply = options.supply || di3GetSupplyById_(id);
+  var supply = options.supply || di3GetSupplyById(id);
   if (!supply) throw new Error("Поставка не найдена по supply_id " + id + ".");
   var items = di3GetSupplyItems_(id);
   var receiptOperation = options.includeReceiptOperation === false ? null
@@ -159,7 +159,7 @@ function di3GetSupplyFullEditContext_() {
   }
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   if (!supplyId) throw new Error("В форме нет загруженной поставки. Выбери её в B2 и загрузи.");
-  var supply = di3GetSupplyById_(supplyId);
+  var supply = di3GetSupplyById(supplyId);
   if (!supply) throw new Error("Загруженная поставка больше не существует. Повторно выбери документ в B2.");
   var selectedNumber = String(sheet.getRange(DI3_SUPPLY_FORM.selector).getValue() || "").trim();
   var formNumber = String(sheet.getRange(DI3_SUPPLY_FORM.number).getValue() || "").trim();
@@ -183,7 +183,7 @@ function di3EnableFullSupplyEditMode() {
     }
     var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
     if (!supplyId) throw new Error("Сначала выбери поставку в B2 и дождись её загрузки.");
-    var supply = di3GetSupplyById_(supplyId);
+    var supply = di3GetSupplyById(supplyId);
     if (!supply) throw new Error("Поставка не найдена. Обнови список и загрузи её повторно.");
     var status = di3NormalizeSupplyStatus_(supply.status);
     if (status === DI3_SUPPLY_STATUS.CANCELLED) {
@@ -750,7 +750,7 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
   if (!payload || Number(payload.schema_version) !== 1 || !payload.supply_id || !Array.isArray(payload.supply_row) || !Array.isArray(payload.item_rows)) {
     throw new Error("Некорректный immutable payload SUPPLY_DOCUMENT_EDIT.");
   }
-  var supply = di3GetSupplyById_(String(payload.supply_id));
+  var supply = di3GetSupplyById(String(payload.supply_id));
   if (!supply) throw new Error("Поставка для корректировки больше не найдена: " + payload.supply_id);
   var receipt = di3GetSupplyReceiptOperation_(payload.supply_id);
   var storedStatus = di3NormalizeSupplyStatus_(supply.status);
@@ -849,7 +849,7 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
 function di3DiagnoseFullSupplyEditMode() {
   var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
-  var supply = supplyId ? di3GetSupplyById_(supplyId) : null;
+  var supply = supplyId ? di3GetSupplyById(supplyId) : null;
   var snapshot = supply ? di3BuildSupplyFullEditSnapshot_(supplyId) : null;
   return {
     mode: String(sheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "STANDARD"),
