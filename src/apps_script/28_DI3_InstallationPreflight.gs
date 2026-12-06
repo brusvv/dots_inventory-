@@ -376,8 +376,8 @@ function di3DryRunInstallation() {
     ? di3PreflightSettingsRepository() : { issues: [], warnings: [] };
   var schemaVersioning = typeof di3GetSchemaVersioningReport_ === "function"
     ? di3GetSchemaVersioningReport() : { status: "READY", current_version: 0, target_version: 0, issues: [], warnings: [], planned_changes: [] };
-  var timeZone = typeof di3PreflightTimeZoneConfig_ === "function"
-    ? di3PreflightTimeZoneConfig_() : { issues: [], warnings: [], planned_changes: [] };
+  var timeZone = typeof di3PreflightTimeZoneConfig === "function"
+    ? di3PreflightTimeZoneConfig() : { issues: [], warnings: [], planned_changes: [] };
   var unknownTabs = di3PreflightUnknownPopulatedTabs_();
   var issues = core.issues.concat(workspace.issues, settings.issues, timeZone.issues, schemaVersioning.issues || [], unknownTabs.issues);
   var warnings = core.warnings.concat(workspace.warnings, settings.warnings, timeZone.warnings, schemaVersioning.warnings || [], unknownTabs.warnings);
