@@ -303,6 +303,11 @@ function di3PreflightSettingsRepository_() {
   return { issues: issues, warnings: warnings };
 }
 
+/** Public read-only validation report for an already-initialized Settings Repository. */
+function di3ValidateSettingsRepository() {
+  return di3ValidateSettingsRepository_();
+}
+
 function di3ValidateSettingsRepository_() {
   var rows = di3GetSettingsRows_();
   var issues = [];
