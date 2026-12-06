@@ -336,7 +336,7 @@ function di3GetProductFifoValuation(productId) {
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap();
   di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
   var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadRowsByColumnValue("StockLots", 1, productId).map(function (match) { return match.values; }), correctionMap);
-  lots = di3ApplySupplyCorrectionReturnLotValuations_(lots, correctionMap.return_lot_revaluations || []);
+  lots = di3ApplySupplyCorrectionReturnLotValuations(lots, correctionMap.return_lot_revaluations || []);
   var allocations = di3ReadRowsByColumnValue("StockAllocations", 4, productId).map(function (match) { return match.values; });
   return di3BuildProductValuation_(productId, lots, allocations);
 }
@@ -408,7 +408,7 @@ function di3GetInventoryValuationSummary() {
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap();
   di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
   var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadTableValues("StockLots"), correctionMap);
-  lots = di3ApplySupplyCorrectionReturnLotValuations_(lots, correctionMap.return_lot_revaluations || []);
+  lots = di3ApplySupplyCorrectionReturnLotValuations(lots, correctionMap.return_lot_revaluations || []);
   var totals = {
     products: products.length,
     active_products: products.filter(function (p) { return p.active !== false && String(p.active).toLowerCase() !== "false"; }).length,
@@ -521,7 +521,7 @@ function di3GetWarehouseDashboardData(targetGrossMargin) {
   var lots = di3ReadTableValues("StockLots").filter(function (row) {
     return !superseded[String(row[2] || "")];
   });
-  lots = di3ApplySupplyCorrectionReturnLotValuations_(lots, correctionMap.return_lot_revaluations || []);
+  lots = di3ApplySupplyCorrectionReturnLotValuations(lots, correctionMap.return_lot_revaluations || []);
   var rows = [];
   var totals = { products: products.length, stock_units: 0, known_units: 0, unknown_units: 0, known_inventory_value: 0,
     known_inventory_value_minor: 0, average_known_unit_cost: null, inventory_value: 0,
@@ -617,7 +617,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
     : [];
   var allProductLots = di3ReadRowsByColumnValue("StockLots", 1, productId).map(function (match) { return match.values; });
   var lotRows = di3FilterSupplyCorrectionSupersededLotRows_(allProductLots, correctionMap);
-  lotRows = di3ApplySupplyCorrectionReturnLotValuations_(lotRows, correctionMap.return_lot_revaluations || []);
+  lotRows = di3ApplySupplyCorrectionReturnLotValuations(lotRows, correctionMap.return_lot_revaluations || []);
   var ordered = di3ApplySupplyCorrectionFifoOrderAliases_(ledgerRows, lotRows, correctionMap, allProductLots);
   ledgerRows = ordered.ledger_rows;
   lotRows = ordered.lot_rows;
