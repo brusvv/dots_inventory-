@@ -221,6 +221,25 @@ function di3RunSupplyCorrectionUnitTests() {
     equal(result.status, "BLOCKED");
   });
 
+  test("SC-04 payload builder assigns FIFO sequences through the public lock-guarded facade", function () {
+    var source = di3BuildSupplyCorrectionOperationPayload_.toString();
+    var replacementLinesIndex = source.indexOf("var replacementLines =");
+    var assignIndex = source.indexOf("di3AssignLedgerSequencesToLines(replacementLines)");
+    var relationPlanIndex = source.indexOf("di3BuildSupplyCorrectionRelationPlan_");
+    equal(replacementLinesIndex >= 0, true);
+    equal(assignIndex > replacementLinesIndex, true);
+    equal(relationPlanIndex > assignIndex, true);
+    equal(source.indexOf("di3AllocateLedgerSequenceBlock_"), -1);
+    equal(source.indexOf("ledger_sequence: null") !== -1, true,
+      "sequence assignment must preserve the existing payload property order");
+    var previewSource = di3PreviewSupplyCorrection.toString();
+    var correctionSource = di3CorrectReceivedSupply.toString();
+    equal(previewSource.indexOf("di3WithLock(function") !== -1, true);
+    equal(previewSource.indexOf("di3BuildSupplyCorrectionOperationPayload_") !== -1, true);
+    equal(correctionSource.indexOf("di3WithLock(function") !== -1, true);
+    equal(correctionSource.indexOf("di3BuildSupplyCorrectionOperationPayload_") !== -1, true);
+  });
+
   test("SC-04 mutating entrypoint fails closed instead of bootstrapping schemas or FIFO", function () {
     var source = di3CorrectReceivedSupply.toString();
     equal(source.indexOf("di3AssertSupplyCorrectionRuntimeReady_") !== -1, true);
