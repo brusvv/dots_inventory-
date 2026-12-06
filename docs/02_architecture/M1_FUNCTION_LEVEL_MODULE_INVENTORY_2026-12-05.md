@@ -3180,8 +3180,8 @@ On source/test HEAD `bd7fc4106dffadc8ea2d1e3424b98587d5bd016f`, Quality Gates #2
 
 ## Current M1/M3 continuation — 2026-12-06 (PR #29 merged)
 
-**Current branch HEAD:** `3922cdafbb36f3e531c4410525988dfe16d28b8b`  
-**Production manifest at PR #29 merge checkpoint:** 72 modules; `expectedModuleCount=72`; 46 source-root modules; 19 QA modules; 13 runtime probes. **Current feature HEAD `8072262`:** 73 production modules after ProductDisplayCode extraction.
+**Current branch HEAD at ProductPublicCodes read extraction:** `b1b8d98951912f19fb9315b41fe816761b242cd5`  
+**Production manifest at PR #29 merge checkpoint:** 72 modules; `expectedModuleCount=72`; 46 source-root modules; 19 QA modules; 13 runtime probes. **Current feature HEAD `8072262`:** 73 modules after ProductDisplayCode extraction. **Current feature HEAD `b1b8d98`:** 74 modules after ProductPublicCodes read extraction.
 
 - PR #29 (`refactor(time): extract configured timezone provider`) was squash-merged into `feature/apps-script-modular-architecture`.
 - `00_DI3_AppConfig.gs` remains in the source root as the stable user-configuration / Bootstrap compatibility seam. The public timezone accessors remain there as compatibility wrappers.
@@ -3217,5 +3217,18 @@ At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahe
 - Migrated the fallback path in `di3GetShortProductCodeWithMap_` to the new public pure formatter. Explicit persisted codes in `ProductPublicCodes` continue to win before the fallback is invoked.
 - Preserved the existing StockCore public display-code facade, ProductPublicCodes map read, lock-bound sequence generation, product creation timing, and all persisted rows. No table schema, code allocation, lock scope or return shape changed.
 - Added Core Foundation tests for facade delegation, sanitization, uppercasing, eight-character truncation, and empty/null fallback.
-- Updated the exact production manifest path/count, Core Identity README, source module index and FIFO focused runner load order. Current manifest count: **73**.
+- Updated the exact production manifest path/count, Core Identity README, source module index and FIFO focused runner load order. Current manifest count at that M3 slice: **73**.
 - This is a source decomposition only. It does not move or expose the lock-bound code allocation or table persistence workflow. Runtime acceptance remains open.
+
+
+---
+
+## M3 — ProductPublicCodes read repository extraction (2026-12-06)
+
+- Added `infrastructure/repositories/products/DI3_ProductPublicCodesRepository.gs` with public `di3LoadProductPublicCodeMap()`.
+- Moved only the read-only sheet lookup/map construction out of StockCore. The existing public `di3GetProductPublicCodeMap()` and private compatibility helper remain in StockCore; the private helper delegates to the repository.
+- Preserved behavior: absent spreadsheet/sheet returns an empty map; only rows with both product_id and display_code are included; keys and codes are stringified; no sheet creation, writes, code allocation, locking, or schema changes.
+- Added focused regression tests for complete-row mapping and absent-sheet behavior. Updated FIFO focused runner load order, manifest, repository README, source index and architecture map.
+- Current production manifest count: **74**; product repository folder now contains two modules.
+- The lock-bound `di3EnsureProductPublicCodes_()` allocator remains in StockCore and is deliberately not extracted. It still validates duplicate product IDs/codes and allocates sequential `PRD-####` values inside the existing nested-safe ScriptLock.
+- Runtime acceptance remains open.
