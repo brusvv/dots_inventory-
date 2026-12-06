@@ -47,7 +47,7 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     equal(DI3_SUPPLY_REGISTER_HEADERS.length, 14);
     equal(DI3_SUPPLY_REGISTER_HEADERS[12], "Дата следующего этапа");
     equal(DI3_SUPPLY_REGISTER_HEADERS[13], "Время следующего этапа (HH:mm)");
-    includes(di3GetSelectedSupplyRegisterRow_.toString(), "di3BuildEffectiveDateTime_");
+    includes(di3GetSelectedSupplyRegisterRow_.toString(), "di3BuildEffectiveDateTime");
     includes(di3RefreshSupplyRegister.toString(), "input.time");
     var transition = di3TransitionSelectedSupply_.toString();
     includes(transition, "selected.supply_id");

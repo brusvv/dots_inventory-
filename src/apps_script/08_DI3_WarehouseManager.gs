@@ -277,7 +277,7 @@ function di3SubmitWarehouseManagerForm() {
   if (!reasonCode) throw new Error("Выбери основание, соответствующее типу движения.");
   var command = {
     direction: direction,
-    effective_at: di3BuildEffectiveDateTime_(values[1], sheet.getRange("C4").getDisplayValue(), "Ручное складское движение"),
+    effective_at: di3BuildEffectiveDateTime(values[1], sheet.getRange("C4").getDisplayValue(), "Ручное складское движение"),
     product_id: selected[0].product_id,
     reason_code: reasonCode,
     quantity: values[4],

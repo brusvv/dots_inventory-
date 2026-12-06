@@ -729,6 +729,22 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3AssertSupplyCorrectionFifoProjectionCurrent_ = original; }
   });
 
+  test("SchemaRegistry public effective date-time builder delegates with exact inputs", function () {
+    var original = di3BuildEffectiveDateTime_;
+    var dateValue = new Date(2026, 2, 29, 0, 0, 0, 0);
+    var timeValue = "03:30";
+    var label = "Этап поставки";
+    var expected = new Date(2026, 2, 29, 0, 30, 0, 0);
+    var received = null;
+    try {
+      di3BuildEffectiveDateTime_ = function (date, time, fieldLabel) { received = [date, time, fieldLabel]; return expected; };
+      equal(di3BuildEffectiveDateTime(dateValue, timeValue, label), expected);
+      equal(received[0], dateValue);
+      equal(received[1], timeValue);
+      equal(received[2], label);
+    } finally { di3BuildEffectiveDateTime_ = original; }
+  });
+
   test("OperationState public status writer delegates with the exact envelope arguments", function () {
     var original = di3SetOperationStatus_;
     var rowNumber = 17;

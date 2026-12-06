@@ -798,7 +798,7 @@ function di3RunSystemSafetyUxUnitTests() {
     includes(setup, 'sheet.getRange("B4").setValue(initialParts.date)');
     includes(setup, 'sheet.getRange("C4").setNumberFormat("@").setValue(initialParts.time)');
     var submit = di3SubmitWarehouseManagerForm.toString();
-    includes(submit, 'di3BuildEffectiveDateTime_(values[1], sheet.getRange("C4").getDisplayValue()');
+    includes(submit, 'di3BuildEffectiveDateTime(values[1], sheet.getRange("C4").getDisplayValue()');
     includes(submit, "di3PostManualStockMovement(command)");
   });
 

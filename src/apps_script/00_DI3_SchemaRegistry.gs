@@ -603,6 +603,11 @@ function di3ApplyContiguousRowUpdates(sheetName, updates) {
   return di3ApplyContiguousRowUpdates_(sheetName, updates);
 }
 
+/** Public cross-module facade for configured-timezone effective date/time construction. */
+function di3BuildEffectiveDateTime(dateValue, timeValue, label) {
+  return di3BuildEffectiveDateTime_(dateValue, timeValue, label);
+}
+
 function di3BuildEffectiveDateTime_(dateValue, timeValue, label) {
   label = String(label || "Дата и время операции");
   if (!(dateValue instanceof Date) || !Number.isFinite(dateValue.getTime())) {

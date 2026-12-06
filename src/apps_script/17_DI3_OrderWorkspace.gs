@@ -502,7 +502,7 @@ function di3GetSelectedOrderRegisterRow_() {
     order_number: number,
     order_id: orderId,
     row_number: row,
-    effective_at: di3BuildEffectiveDateTime_(
+    effective_at: di3BuildEffectiveDateTime(
       sheet.getRange(row, 16).getValue(),
       sheet.getRange(row, 17).getDisplayValue(),
       "Переход заказа"
@@ -670,7 +670,7 @@ function di3RefreshHistoricalSaleFormValidations() {
 }
 
 function di3BuildHistoricalDateTime_(dateValue, timeValue, label) {
-  return di3BuildEffectiveDateTime_(dateValue, timeValue, "Историческая продажа — " + String(label || "этап"));
+  return di3BuildEffectiveDateTime(dateValue, timeValue, "Историческая продажа — " + String(label || "этап"));
 }
 
 function di3ReadHistoricalSaleFormCommand_(options) {

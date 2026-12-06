@@ -622,7 +622,7 @@ function di3GetSelectedSupplyRegisterRow_() {
   var supplyNumber = String(sheet.getRange(rowNumber, 2).getValue() || "").trim();
   var supplyId = String(sheet.getRange(rowNumber, 12).getValue() || "").trim();
   if (!supplyNumber) throw new Error("В выбранной строке нет номера поставки.");
-  var effectiveAt = di3BuildEffectiveDateTime_(
+  var effectiveAt = di3BuildEffectiveDateTime(
     sheet.getRange(rowNumber, 13).getValue(),
     sheet.getRange(rowNumber, 14).getDisplayValue(),
     "Следующий этап поставки"

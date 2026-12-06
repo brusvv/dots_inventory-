@@ -89,7 +89,7 @@ function di3RunCatalogOrderUxUnitTests() {
     includes(setup, "DI3_ORDER_REGISTER_PREVIOUS_CURRENT_HEADERS");
     includes(setup, "di3SplitRegisterEffectiveInput_");
     var selected = di3GetSelectedOrderRegisterRow_.toString();
-    includes(selected, "di3BuildEffectiveDateTime_");
+    includes(selected, "di3BuildEffectiveDateTime");
     includes(selected, "sheet.getRange(row, 17).getDisplayValue()");
     includes(selected, "sheet.getRange(row, 18).getValue()");
     var transition = di3TransitionSelectedOrder_.toString();

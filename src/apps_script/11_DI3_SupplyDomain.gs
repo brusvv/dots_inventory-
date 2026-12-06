@@ -372,7 +372,7 @@ function di3ReadSupplyStageDateTime_(sheet, dateCell, label, optional) {
   var rowNumber = String(dateCell).replace(/^[A-Z]+/, "");
   var timeValue = sheet.getRange("H" + rowNumber).getDisplayValue();
   if ((dateValue === "" || dateValue == null) && !String(timeValue || "").trim() && optional === true) return null;
-  return di3BuildEffectiveDateTime_(dateValue, timeValue, label);
+  return di3BuildEffectiveDateTime(dateValue, timeValue, label);
 }
 
 /** G4 is system time; G5:G7 are date-picker values and H5:H7 are mandatory HH:mm inputs. */
