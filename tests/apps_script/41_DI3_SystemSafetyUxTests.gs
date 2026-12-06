@@ -59,7 +59,7 @@ function di3RunSystemSafetyUxUnitTests() {
   });
   test("manual warehouse movement confirms before posting the stock operation", function () {
     var source = di3SubmitWarehouseManagerForm.toString();
-    var normalize = source.indexOf("di3BuildManualMovementCommand_(command)");
+    var normalize = source.indexOf("di3BuildManualMovementCommand(command)");
     var prompt = source.indexOf("ui.alert(");
     var post = source.indexOf("di3PostManualStockMovement(command)");
     var clear = source.indexOf('sheet.getRange("B5:B11").clearContent()');
