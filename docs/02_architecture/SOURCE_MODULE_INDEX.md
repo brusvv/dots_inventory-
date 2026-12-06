@@ -300,3 +300,9 @@ Cross-module consumers now use `di3GetProductPublicCodeMap()`. The facade delega
 ## PeriodGuard public closed-period API — 2026-12-06
 
 Cross-module consumers now use `di3AssertPeriodOpen(effectiveAt, operationLabel)`. The facade delegates to the existing guard, preserving strict date conversion, no-locked-period allow behavior, rejection at/before the latest closed-period end, operation-specific error text and period metadata. Same-module composition remains private; focused private-helper test seams remain supported. Latest verified source/test HEAD: `c45fd4056978889a97f6fdd5e5837da54e21652c`; all three CI workflow families pass.
+
+
+
+## StockCore public product option-label API — 2026-12-06
+
+Cross-module consumers now use `di3GetProductOptionLabelWithMap(product, codeMap)`. The facade delegates to the existing private formatter, preserving short-code fallback and the combined code/product-label output. Same-module helper composition and private test seams remain intact. Latest verified source/test HEAD: `d66b298beb864cc213430d92f4896518cb650443`; all three CI workflow families pass.
