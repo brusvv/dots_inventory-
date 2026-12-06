@@ -180,6 +180,25 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SupplyDomain public status facades delegate arguments and results", function () {
+    var originalLabel = di3GetSupplyStatusLabel_;
+    var originalNormalize = di3NormalizeSupplyStatus_;
+    var calls = [];
+    try {
+      di3GetSupplyStatusLabel_ = function (status) { calls.push(["label", status]); return "Получена"; };
+      di3NormalizeSupplyStatus_ = function (status) { calls.push(["normalize", status]); return DI3_SUPPLY_STATUS.RECEIVED; };
+      equal(di3GetSupplyStatusLabel("Доставлен"), "Получена");
+      equal(di3NormalizeSupplyStatus("Получена"), DI3_SUPPLY_STATUS.RECEIVED);
+      equal(calls.length, 2);
+      equal(calls[0].join("|"), "label|Доставлен");
+      equal(calls[1].join("|"), "normalize|Получена");
+    } finally {
+      di3GetSupplyStatusLabel_ = originalLabel;
+      di3NormalizeSupplyStatus_ = originalNormalize;
+    }
+  });
+
   test("SupplyRepository public supply lookup facade delegates ID and result", function () {
     var original = di3GetSupplyById_;
     var expected = { supply_id: "SUPPLY-1", row_number: 4 };
