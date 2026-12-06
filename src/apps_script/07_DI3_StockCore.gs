@@ -24,6 +24,11 @@ var DI3_STOCK_REASON_LABELS = Object.freeze({
   }
 });
 
+/** Public cross-module facade for preparing stock, money and FIFO schemas. */
+function di3EnsureStockCoreSchemas() {
+  return di3EnsureStockCoreSchemas_();
+}
+
 function di3EnsureStockCoreSchemas_() {
   // Uses additive standalone schemas and performs a one-time bootstrap of the active FIFO state.
   var created = di3EnsureCoreFoundationSchemas();
