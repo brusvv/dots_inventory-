@@ -812,7 +812,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
             productLedgerRows, productSnapshot.all_lot_rows,
             correctionMap, productSnapshot.all_lot_rows
           );
-          productPhysicalLots = di3ApplySupplyCorrectionReturnLotValuations_(
+          productPhysicalLots = di3ApplySupplyCorrectionReturnLotValuations(
             physicalOrdered.lot_rows, correctionMap.return_lot_revaluations || []
           ).filter(function (row) { return String(row[1]) === productId; });
         }
@@ -912,9 +912,9 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         recoveredAllocations += Number(fullReplace.allocations_written || fullReplace.allocations_already_present || 0);
         recoveredRemoved += Number(fullReplace.allocations_removed || 0);
         recoveredLots += Object.keys(fullRemaining).length;
-        var valuationLotRows = typeof di3ApplySupplyCorrectionReturnLotValuations_ === "function" &&
+        var valuationLotRows = typeof di3ApplySupplyCorrectionReturnLotValuations === "function" &&
           correctionMap && Array.isArray(correctionMap.return_lot_revaluations)
-          ? di3ApplySupplyCorrectionReturnLotValuations_(allLotRows, correctionMap.return_lot_revaluations)
+          ? di3ApplySupplyCorrectionReturnLotValuations(allLotRows, correctionMap.return_lot_revaluations)
           : allLotRows;
         var stateLotRows = valuationLotRows.map(function (row) {
           var copy = row.slice();
@@ -1343,7 +1343,7 @@ function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, de
     var orderedProductLots = di3ApplySupplyCorrectionFifoOrderAliases_(
       allLedgerRows || [], physicalLotRows, correctionMap, allSourceLotRows
     );
-    physicalLotRows = di3ApplySupplyCorrectionReturnLotValuations_(
+    physicalLotRows = di3ApplySupplyCorrectionReturnLotValuations(
       orderedProductLots.lot_rows, correctionMap.return_lot_revaluations || []
     );
   }
@@ -1451,7 +1451,7 @@ function di3PreflightFifoForProducts_(candidateLedgerRows, candidateDetailRows, 
     var orderedPreflightLots = di3ApplySupplyCorrectionFifoOrderAliases_(
       candidateLedgerRows, preflightLotRows, correctionMap, allSourceLots
     );
-    preflightLotRows = di3ApplySupplyCorrectionReturnLotValuations_(
+    preflightLotRows = di3ApplySupplyCorrectionReturnLotValuations(
       orderedPreflightLots.lot_rows, correctionMap.return_lot_revaluations || []
     );
   }
@@ -1565,7 +1565,7 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
     var orderedScopedLots = di3ApplySupplyCorrectionFifoOrderAliases_(
       correctionLedgerRows, lotRows, correctionMap, correctionLotRows
     );
-    lotRows = di3ApplySupplyCorrectionReturnLotValuations_(
+    lotRows = di3ApplySupplyCorrectionReturnLotValuations(
       orderedScopedLots.lot_rows, correctionMap.return_lot_revaluations || []
     );
   }
@@ -1639,7 +1639,7 @@ function di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candid
     var orderedPreflightLots = di3ApplySupplyCorrectionFifoOrderAliases_(
       fullCorrectionLedger, productLots, correctionMap, fullCorrectionLots
     );
-    productLots = di3ApplySupplyCorrectionReturnLotValuations_(
+    productLots = di3ApplySupplyCorrectionReturnLotValuations(
       orderedPreflightLots.lot_rows, correctionMap.return_lot_revaluations || []
     );
   }
@@ -1894,7 +1894,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
       created = fullRows.length;
       replaced = fullReplace.allocations_removed;
       replayedMovements = candidateReplay.movement_count;
-      var allLotRowsForState = di3ApplySupplyCorrectionReturnLotValuations_(
+      var allLotRowsForState = di3ApplySupplyCorrectionReturnLotValuations(
         allLotRows || [], correctionMap.return_lot_revaluations || []
       );
       fullReplayStateRows = di3BuildFifoProductStateRows_(productIds, ledgerRows, allLotRowsForState.map(function (row) {
@@ -1913,7 +1913,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
           productLots = di3ApplySupplyCorrectionFifoOrderAliases_(
             [], productLots, correctionMap, sourceLotsForAliases
           ).lot_rows;
-          productLots = di3ApplySupplyCorrectionReturnLotValuations_(
+          productLots = di3ApplySupplyCorrectionReturnLotValuations(
             productLots, correctionMap.return_lot_revaluations || []
           );
         }
