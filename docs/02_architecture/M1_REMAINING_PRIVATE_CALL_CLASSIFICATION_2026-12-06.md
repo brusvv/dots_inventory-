@@ -392,3 +392,18 @@ This move completes one bounded M3 folder slice. Next move should be selected fr
 - Production count remains 77; source-root count is 44.
 - GitHub compare recognizes the source as a pure rename (zero source additions/deletions).
 - Quality Gates #2269, Package Build #2974 and Release Pipeline #2978 were queued for this exact HEAD at the time of this note. Verification remains **awaiting CI**; do not treat the move as accepted until all three complete successfully.
+
+
+---
+
+## M3 follow-up — FIFO projection hooks move verified (2026-12-06)
+
+**Exact source/test HEAD:** `49cf3a993c21094cb4eadd7e6d763ecefc380572`.
+
+- GitHub compare recognizes `06_DI3_FifoReplayHooks.gs` → `application/fifo/projections/DI3_FifoReplayHooks.gs` as a pure rename (zero source additions/deletions).
+- Manifest position remains before IncrementalFifo; the four explicit runners and application indexes were updated.
+- Fresh AST after move: 77 modules; 1,063 global symbols; 960 functions; 3,207 call edges; 1,952 cross-file edges; 35 private cross-module edges; 377 production dependency edges. Zero parse errors, duplicate globals, unresolved callbacks/operation handlers/HtmlService RPCs, initializer cycles and production SCCs.
+- [Quality Gates #2269](https://github.com/brusvv/dots_inventory-/actions/runs/47686231445), [Package Build #2974](https://github.com/brusvv/dots_inventory-/actions/runs/47686231334), [Release Pipeline #2978](https://github.com/brusvv/dots_inventory-/actions/runs/47686231336) all PASS on exact HEAD.
+- AST artifact [16003136332](https://github.com/brusvv/dots_inventory-/actions/runs/47686231445/artifacts/16003136332); candidate bundle [16001939858](https://github.com/brusvv/dots_inventory-/actions/runs/47686231445/artifacts/16001939858); installation ZIP [16003191537](https://github.com/brusvv/dots_inventory-/actions/runs/47686231334/artifacts/16003191537), 5,115,032 bytes.
+
+This is source/AST/CI evidence, not Apps Script runtime acceptance.
