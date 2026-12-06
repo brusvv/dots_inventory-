@@ -657,6 +657,11 @@ function di3SaveFullSupplyEdit() {
   });
 }
 
+/** Public cross-module facade for defensive full-edit row hydration. */
+function di3HydrateSupplyFullEditRow(row, kind) {
+  return di3HydrateSupplyFullEditRow_(row, kind);
+}
+
 function di3HydrateSupplyFullEditRow_(row, kind) {
   var values = row.slice();
   if (kind === "SUPPLY") {

@@ -932,6 +932,19 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("SupplyFullEdit public row hydrator facade delegates exact row and kind", function () {
+    var original = di3HydrateSupplyFullEditRow_;
+    var row = ["SUP-1", "SUP-001", "Supplier", "SENT"];
+    var expected = row.slice();
+    var received = null;
+    try {
+      di3HydrateSupplyFullEditRow_ = function (input, kind) { received = [input, kind]; return expected; };
+      equal(di3HydrateSupplyFullEditRow(row, "SUPPLY"), expected);
+      equal(received[0], row);
+      equal(received[1], "SUPPLY");
+    } finally { di3HydrateSupplyFullEditRow_ = original; }
+  });
+
   test("SupplyCorrectionFifoIntegration public target lot remaining map facade delegates all exact inputs", function () {
     var original = di3BuildSupplyCorrectionTargetLotRemainingMap_;
     var candidate = [{ lot_id: "LOT-1", remaining_quantity: 3 }];

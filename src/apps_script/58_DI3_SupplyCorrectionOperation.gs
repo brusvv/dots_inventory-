@@ -831,8 +831,8 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
   var supplyId = String(payload.supply_id);
   var currentSupply = di3GetSupplyById(supplyId);
   if (!currentSupply) throw new Error("Не найдена поставка при применении коррекции.");
-  var beforeSupply = di3HydrateSupplyFullEditRow_(payload.before_supply_row, "SUPPLY");
-  var afterSupply = di3HydrateSupplyFullEditRow_(payload.after_supply_row, "SUPPLY");
+  var beforeSupply = di3HydrateSupplyFullEditRow(payload.before_supply_row, "SUPPLY");
+  var afterSupply = di3HydrateSupplyFullEditRow(payload.after_supply_row, "SUPPLY");
   var currentSupplyRow = di3SupplyCorrectionRowFromRecord_("V3_Supplies", currentSupply);
   if (di3SupplyCorrectionRowEquals_(currentSupplyRow, beforeSupply)) {
     di3ApplyContiguousRowUpdates("V3_Supplies", [{ row_number: currentSupply.row_number, values: afterSupply }]);
@@ -841,8 +841,8 @@ function di3ApplySupplyCorrectionDocumentProjection_(payload) {
   }
 
   var beforeById = Object.create(null), afterById = Object.create(null);
-  (payload.before_item_rows || []).forEach(function (row) { beforeById[String(row[0])] = di3HydrateSupplyFullEditRow_(row, "ITEM"); });
-  (payload.after_item_rows || []).forEach(function (row) { afterById[String(row[0])] = di3HydrateSupplyFullEditRow_(row, "ITEM"); });
+  (payload.before_item_rows || []).forEach(function (row) { beforeById[String(row[0])] = di3HydrateSupplyFullEditRow(row, "ITEM"); });
+  (payload.after_item_rows || []).forEach(function (row) { afterById[String(row[0])] = di3HydrateSupplyFullEditRow(row, "ITEM"); });
   var currentMatches = di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId);
   var currentById = Object.create(null);
   currentMatches.forEach(function (match) {
