@@ -12,7 +12,7 @@ const files = [
   "src/apps_script/core/money/30_DI3_MoneyMathCore.gs",
   "src/apps_script/30_DI3_MoneyCore.gs",
   "src/apps_script/30_DI3_MoneyMigration.gs",
-  "src/apps_script/25_DI3_TriggerLifecycle.gs",
+  "src/apps_script/infrastructure/triggers/DI3_TriggerLifecycle.gs",
   "src/apps_script/infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs",
   "src/apps_script/11_DI3_SupplyDomain.gs",
   "src/apps_script/14_DI3_SupplyFormLifecycle.gs",
