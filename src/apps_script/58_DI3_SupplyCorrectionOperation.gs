@@ -143,7 +143,7 @@ function di3AssertSupplyCorrectionRuntimeReady_(recoveryContext) {
       fifo_state_version: di3GetAppMetaValue("fifo_state_version"),
       fifo_ledger_sequence_cursor: di3GetAppMetaValue("fifo_ledger_sequence_cursor")
     },
-    di3ReadLedgerSequenceIndex_(),
+    di3GetLedgerSequenceIndex(),
     recoveryContext
   );
   if (audit.status !== "READY") {

@@ -1284,6 +1284,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetFifoEventsForProduct_ = original; }
   });
 
+  test("IncrementalFifo public ledger sequence index facade delegates to the read-only scanner", function () {
+    var original = di3ReadLedgerSequenceIndex_;
+    var expected = { max_sequence: 12, rows: [], movement_count: 3 };
+    var calls = 0;
+    try {
+      di3ReadLedgerSequenceIndex_ = function () { calls++; return expected; };
+      equal(di3GetLedgerSequenceIndex(), expected);
+      equal(calls, 1);
+    } finally { di3ReadLedgerSequenceIndex_ = original; }
+  });
+
   test("OrderDomain public commission split facade delegates exact monetary inputs and payer", function () {
     var original = di3CalculateOrderCommissionSplit_;
     var expected = { commission_payer: "SELLER", buyer_paid_cents: 9500, seller_revenue_cents: 9000 };

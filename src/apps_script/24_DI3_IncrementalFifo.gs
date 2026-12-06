@@ -20,6 +20,11 @@ function di3ReadTaggedRowsByColumnValues_(sheetName, columnIndexZeroBased, value
   });
 }
 
+/** Public read-only facade for validating and indexing immutable StockLedger sequences. */
+function di3GetLedgerSequenceIndex() {
+  return di3ReadLedgerSequenceIndex_();
+}
+
 /** Validate immutable ledger sequences and retain physical row locations only for reads. */
 function di3ReadLedgerSequenceIndex_() {
   var sequenceIndex = DI3_TABLE_SCHEMAS.StockLedger.indexOf("ledger_sequence");
