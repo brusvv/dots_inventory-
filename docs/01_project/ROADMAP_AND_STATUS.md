@@ -557,3 +557,15 @@ The public `di3ListAllProductsForWarehouse()` facade now serves 13 cross-module 
 Fresh AST: **547** private cross-module calls / **158** targets / **38** caller modules / **172** file pairs. Cumulative reduction from baseline: **1,207** calls (1,754 → 547). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 StockCore has 49 calls / 12 helpers / 13 callers. SchemaRegistry has 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. Next: product-label formatting (10 calls / seven callers).
+
+
+
+## S5j — StockCore product-label APIs (2026-12-06)
+
+**Verified source/test HEAD:** `514020a564c1ae6e8e72cba13a050cd21d981f7d`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3GetProductLabel(product)` and `di3GetProductOptionLabel(product)` facades now serve all 11 cross-module calls to the private formatters. Ten label calls across seven callers and one option-label call were migrated. Private implementations and same-module composition remain unchanged; Core Foundation tests cover both delegations, and private-helper test seams remain intact.
+
+Fresh AST: **536** private cross-module calls / **156** targets / **38** caller modules / **170** file pairs. Cumulative reduction from baseline: **1,218** calls (1,754 → 536). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+StockCore has 38 calls / 10 helpers / 11 callers. SchemaRegistry has 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. Next: review StockCore schema ensure (9) and pending-operation guard (8).
