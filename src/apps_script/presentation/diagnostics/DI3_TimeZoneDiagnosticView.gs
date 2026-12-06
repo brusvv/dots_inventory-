@@ -1,5 +1,5 @@
 function di3ShowTimeZoneConfiguration() {
-  var report = di3PreflightTimeZoneConfig_();
+  var report = di3PreflightTimeZoneConfig();
   var message = "Конфигурация: " + (report.configured_time_zone || "не задана") +
     " · проект: " + (report.script_time_zone || "неизвестен") +
     " · таблица: " + (report.spreadsheet_time_zone || "неизвестен") +
