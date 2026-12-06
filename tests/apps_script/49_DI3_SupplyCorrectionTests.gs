@@ -225,7 +225,7 @@ function di3RunSupplyCorrectionUnitTests() {
     var source = di3BuildSupplyCorrectionOperationPayload_.toString();
     var replacementLinesIndex = source.indexOf("var replacementLines =");
     var assignIndex = source.indexOf("di3AssignLedgerSequencesToLines(replacementLines)");
-    var relationPlanIndex = source.indexOf("di3BuildSupplyCorrectionRelationPlan_");
+    var relationPlanIndex = source.indexOf("di3BuildSupplyCorrectionRelationPlan(");
     equal(replacementLinesIndex >= 0, true);
     equal(assignIndex > replacementLinesIndex, true);
     equal(relationPlanIndex > assignIndex, true);
