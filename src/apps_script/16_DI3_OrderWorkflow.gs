@@ -21,7 +21,7 @@ function di3CreateOrderOperation_(idempotencyKey, operationType, orderId, payloa
 }
 
 function di3GetNextMovementDisplayCodeSequence_() {
-  return di3ReadTableColumnValues_("StockMovementDetails", 1).reduce(function (max, value) {
+  return di3ReadTableColumnValues("StockMovementDetails", 1).reduce(function (max, value) {
     var match = String(value || "").match(/^MOV-(\d+)$/);
     return match ? Math.max(max, Number(match[1])) : max;
   }, 0);

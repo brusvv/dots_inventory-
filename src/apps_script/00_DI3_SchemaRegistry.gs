@@ -539,6 +539,11 @@ function di3ReadRowsByColumnValues(sheetName, columnIndexZeroBased, values) {
 }
 
 /** Read a single repository column when a caller only needs one index field. */
+/** Public cross-module facade for schema-validated single-column table reads. */
+function di3ReadTableColumnValues(sheetName, columnIndexZeroBased) {
+  return di3ReadTableColumnValues_(sheetName, columnIndexZeroBased);
+}
+
 function di3ReadTableColumnValues_(sheetName, columnIndexZeroBased) {
   var schema = DI3_TABLE_SCHEMAS[sheetName];
   var columnIndex = Number(columnIndexZeroBased);

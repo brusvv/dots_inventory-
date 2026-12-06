@@ -281,7 +281,7 @@ function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operatio
       if (existingByKey[key]) throw new Error("SupplyCorrectionEvents: повторяется событие " + key + ".");
       existingByKey[key] = row;
     });
-    var sequenceValues = di3ReadTableColumnValues_("SupplyCorrectionEvents", 5);
+    var sequenceValues = di3ReadTableColumnValues("SupplyCorrectionEvents", 5);
     var seenSequences = Object.create(null);
     var maxSequence = sequenceValues.reduce(function (max, value) {
       var sequence = Number(value);
@@ -355,7 +355,7 @@ function di3AppendSupplyCorrectionRelationEvents_(relations, eventType, operatio
         throw new Error("SupplyCorrectionEvents: записанное событие " + key + " отличается от immutable payload.");
       }
     });
-    var verifiedSequences = di3ReadTableColumnValues_("SupplyCorrectionEvents", 5);
+    var verifiedSequences = di3ReadTableColumnValues("SupplyCorrectionEvents", 5);
     var sequenceIndex = Object.create(null);
     verifiedSequences.forEach(function (value) {
       var sequence = Number(value);

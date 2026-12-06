@@ -718,6 +718,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("SchemaRegistry public single-column reader facade delegates exact table and zero-based index", function () {
+    var original = di3ReadTableColumnValues_;
+    var sheetName = "V3_Supplies";
+    var columnIndex = 1;
+    var expected = ["SUP-001", "SUP-002"];
+    var received = null;
+    try {
+      di3ReadTableColumnValues_ = function (table, index) { received = [table, index]; return expected; };
+      equal(di3ReadTableColumnValues(sheetName, columnIndex), expected);
+      equal(received[0], sheetName);
+      equal(received[1], columnIndex);
+    } finally { di3ReadTableColumnValues_ = original; }
+  });
+
   test("IncrementalFifo public scoped preflight facade delegates all four inputs", function () {
     var original = di3PreflightFifoForProductsScoped_;
     var ledger = [["MOVE-1", "", "", "P-1"]];

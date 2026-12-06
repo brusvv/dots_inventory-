@@ -281,7 +281,7 @@ function di3GenerateOrderNumber_(createdAt) {
   var monthCode = monthCodes[month - 1];
   if (!monthCode) throw new Error("Не задан код месяца для номера заказа.");
   var prefix = year + monthCode + day;
-  var orderNumbers = di3ReadTableColumnValues_("V3_Orders", 1);
+  var orderNumbers = di3ReadTableColumnValues("V3_Orders", 1);
   var maxSequence = orderNumbers.reduce(function (max, value) {
     var number = String(value || "");
     if (number.indexOf(prefix) !== 0) return max;

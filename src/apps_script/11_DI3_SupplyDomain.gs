@@ -558,7 +558,7 @@ function di3SupplyNumberPrefixForDate_(date) {
 
 function di3GetSupplyNumberCandidate_(date) {
   var prefix = di3SupplyNumberPrefixForDate_(date);
-  var supplyNumbers = di3ReadTableColumnValues_("V3_Supplies", 1);
+  var supplyNumbers = di3ReadTableColumnValues("V3_Supplies", 1);
   var maxSequence = 0;
   supplyNumbers.forEach(function (value) {
     var number = String(value || "");
