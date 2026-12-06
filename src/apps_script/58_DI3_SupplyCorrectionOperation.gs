@@ -618,7 +618,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
     "SUPPLY_CORRECTION", "SUPPLY", String(supplyId), "PREPARED",
     "PREVIEW-HASH", now, "", "", ""
   ];
-  var candidate = di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
+  var candidate = di3BuildSupplyCorrectionCandidateFifoReplayPlan(
     currentLedger.concat(replacementRows.ledger),
     currentDetails.concat(replacementRows.details),
     currentLots.concat(replacementRows.lots),
