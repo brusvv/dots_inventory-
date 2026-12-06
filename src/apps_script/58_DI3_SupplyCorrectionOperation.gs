@@ -1382,7 +1382,7 @@ function di3CorrectReceivedSupply(supplyId, correctionSpec) {
         });
         di3AssertNoOtherPendingStockOperations(idempotencyKey);
       }
-      return di3ExecutePreparedOperation_(existing);
+      return di3ExecutePreparedOperation(existing);
     }
     di3AssertSupplyCorrectionRuntimeReady_();
     di3AssertNoOtherPendingStockOperations(idempotencyKey);
@@ -1401,6 +1401,6 @@ function di3CorrectReceivedSupply(supplyId, correctionSpec) {
       payload: payload
     });
     di3EnsureSupplyCorrectionRelationStage_(payload.relations, String(operation.values[0]), "PREPARED");
-    return di3ExecutePreparedOperation_(operation);
+    return di3ExecutePreparedOperation(operation);
   });
 }

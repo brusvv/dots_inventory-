@@ -548,7 +548,7 @@ function di3ApplySupplyReceiptOperation_(operationRecord, payload) {
 
 function di3ResumeSupplyReceiptOperation_(operationRecord, payloadOverride) {
   // Always resume from the persisted and hash-verified payload.
-  return di3ExecutePreparedOperation_(operationRecord);
+  return di3ExecutePreparedOperation(operationRecord);
 }
 
 function di3ReceiveSupply_(supply, effectiveAt) {

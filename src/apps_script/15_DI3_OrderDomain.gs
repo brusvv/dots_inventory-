@@ -475,7 +475,7 @@ function di3GetOrderCreateOperation_(requestToken) {
 
 function di3ResumeOrderCreateOperation_(operationRecord, payloadOverride) {
   // Always execute from the persisted and hash-verified payload.
-  return di3ExecutePreparedOperation_(operationRecord);
+  return di3ExecutePreparedOperation(operationRecord);
 }
 
 function di3OrderCreateCellEquals_(actual, expected) {

@@ -602,6 +602,11 @@ function di3FormatOperationError_(error) {
   return "[" + errorClass + "] " + message;
 }
 
+/** Public cross-module facade for the locked, idempotent operation executor. */
+function di3ExecutePreparedOperation(operationRecord) {
+  return di3ExecutePreparedOperation_(operationRecord);
+}
+
 function di3ExecutePreparedOperation_(operationRecord) {
   if (!operationRecord || !operationRecord.values) throw new Error("Не передана запись операции для исполнения.");
   var requestedOperationId = String(operationRecord.values[0] || "");

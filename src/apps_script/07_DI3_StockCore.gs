@@ -954,5 +954,5 @@ function di3RecoverPendingStockOperations() {
 function di3ResumeManualStockOperation_(operationRecord, payloadOverride) {
   // payloadOverride is intentionally ignored: the executor always reads and
   // verifies the immutable persisted payload before invoking the domain handler.
-  return di3ExecutePreparedOperation_(operationRecord);
+  return di3ExecutePreparedOperation(operationRecord);
 }

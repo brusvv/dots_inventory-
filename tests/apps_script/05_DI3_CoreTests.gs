@@ -663,6 +663,20 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("OperationExecutor public execution facade delegates to the locked legacy executor", function () {
+    var original = di3ExecutePreparedOperation_;
+    var operation = { row_number: 4, values: ["OP-FACADE", "IDEMP-FACADE", "MANUAL_STOCK_MOVEMENT", "PRODUCT", "P-1", "PREPARED", "HASH"] };
+    var expected = { status: "COMMITTED", operation_id: "OP-FACADE" };
+    var received = null;
+    try {
+      di3ExecutePreparedOperation_ = function (value) { received = value; return expected; };
+      equal(di3ExecutePreparedOperation(operation), expected);
+      equal(received, operation);
+    } finally {
+      di3ExecutePreparedOperation_ = original;
+    }
+  });
+
   test("ProductsRepository public product-index facade delegates to the legacy loader", function () {
     var original = di3LoadProductsIndex_;
     var expected = { byIdentity: { identity: { product_id: "product-1" } }, byId: { "product-1": { identity_key: "identity" } } };

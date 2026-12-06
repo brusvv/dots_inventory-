@@ -380,7 +380,7 @@ function di3BuildStockJournalRows_(options) {
   var details = di3ReadTableValues("StockMovementDetails");
   var lots = di3ReadTableValues("StockLots");
   var active = di3GetActiveRunAllocations_();
-  var products = di3LoadProductsIndex().byId;
+  var products = di3LoadProductsIndex_().byId;
   var codes = di3GetProductPublicCodeMap();
   var detailById = {};
   details.forEach(function (r) { detailById[String(r[0])] = r; });

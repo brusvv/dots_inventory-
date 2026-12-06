@@ -608,7 +608,7 @@ function di3SaveFullSupplyEdit() {
       if (String(savedPayload.request_fingerprint) !== currentRequestFingerprint) {
         throw new Error("Форма поставки отличается от неизменяемого payload незавершённой/уже сохранённой корректировки. Старые данные не будут применены повторно. Отмени режим и заново включи полное редактирование либо сначала разберись с операцией в Operations.");
       }
-      var resumed = di3ExecutePreparedOperation_(existingOperation);
+      var resumed = di3ExecutePreparedOperation(existingOperation);
       if (["COMMITTED", "ALREADY_COMMITTED"].indexOf(String(resumed.status)) !== -1) {
         di3GetSpreadsheet().toast("Изменения поставки сохранены", "Поставки", 5);
         di3EndFullSupplyEditMode(true);
@@ -648,7 +648,7 @@ function di3SaveFullSupplyEdit() {
       document_id: context.supply_id,
       payload: payload
     });
-    var result = di3ExecutePreparedOperation_(operation);
+    var result = di3ExecutePreparedOperation(operation);
     if (["COMMITTED", "ALREADY_COMMITTED"].indexOf(String(result.status)) !== -1) {
       di3GetSpreadsheet().toast("Изменения поставки сохранены", "Поставки", 5);
       di3EndFullSupplyEditMode(true);

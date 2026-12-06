@@ -165,7 +165,7 @@ function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt
 
 function di3CompleteOrderDispatch_(operationRecord, payloadOverride) {
   // payloadOverride is ignored; only the persisted, verified payload is executable.
-  return di3ExecutePreparedOperation_(operationRecord);
+  return di3ExecutePreparedOperation(operationRecord);
 }
 
 function di3ApplyOrderDispatchOperation_(operationRecord, payload) {
@@ -409,7 +409,7 @@ function di3BuildOrderReturnRows_(operationId, payload) {
 
 function di3CompleteOrderReturn_(operationRecord, payloadOverride) {
   // payloadOverride is ignored; only the persisted, verified payload is executable.
-  return di3ExecutePreparedOperation_(operationRecord);
+  return di3ExecutePreparedOperation(operationRecord);
 }
 
 function di3ApplyOrderReturnOperation_(operationRecord, payload) {
