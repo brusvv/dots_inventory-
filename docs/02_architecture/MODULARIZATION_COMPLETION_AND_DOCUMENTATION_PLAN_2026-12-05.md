@@ -11,11 +11,11 @@
 
 ## 1. Executive conclusion
 
-The project has achieved meaningful **source-level decomposition**: 67 production modules are listed in an explicit build manifest, QA modules and runtime probes are excluded from the production bundle, and the latest recorded AST/CI checkpoint reports no production dependency SCCs.
+The project has achieved meaningful **source-level decomposition**: 68 production modules are listed in an explicit build manifest, QA modules and runtime probes are excluded from the production bundle, and the latest recorded AST/CI checkpoint reports no production dependency SCCs.
 
 However, the modularization is **not complete as a layered folder architecture**:
 
-- 52 of 67 production modules remain directly in `src/apps_script/`.
+- 51 of 68 production modules remain directly in `src/apps_script/`.
 - 11 production modules are grouped under `src/apps_script/github_updater/`, one is under `src/apps_script/core/dates/`, and one is under `src/apps_script/core/money/`, one is under `src/apps_script/core/identity/`, and one is under `src/apps_script/infrastructure/repositories/supplies/`.
 - All 19 QA modules remain directly under `tests/apps_script/`.
 - The architecture map describes a proposed target tree; most of that tree has not been implemented.
@@ -357,7 +357,7 @@ Verified before this update:
 - `main`: `8fb6458d01c6128fe4a3e519cf4a4bf557c32f8b`; its tree remains identical to the pre-correction tree.
 - Compare: **684 ahead / 38 behind**, 205 changed paths; merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
 
-Current tree remains 67 production modules, 19 QA modules and 13 runtime probes. Production folders currently include `github_updater/`, `core/dates/` and `core/money/`. The first bounded rename-only move is complete; bulk folder migration and responsibility-level splits remain open.
+Current tree contains 68 production modules, 19 QA modules and 13 runtime probes. Production folders currently include `github_updater/`, `core/dates/` and `core/money/`. The first bounded rename-only move is complete; bulk folder migration and responsibility-level splits remain open.
 
 M2 now has a proposed first slice:
 - S1a: add public DateCore facades `di3ToDate` and `di3ToMillis`, preserving existing private implementations and behavior. This is expected to remove 72 cross-module private-helper edges.
@@ -3146,3 +3146,6 @@ The first two Core moves passed all three CI workflow families on source/test HE
 
 
 Third M3 slice: the read-only `02_DI3_SupplyRepository.gs` adapter now lives in `infrastructure/repositories/supplies/`. The source manifest and the two focused runners that explicitly load it were updated. Folder-level READMEs were added at `infrastructure/`, `infrastructure/repositories/` and `infrastructure/repositories/supplies/`. The exact source/test HEAD `6a9faab` passed Quality Gates, Package Build and Release Pipeline; AST still reports 35 cross-module private calls, zero parse errors/duplicate globals/unresolved callbacks/operation handlers/HtmlService RPCs/initializer cycles/production SCCs. Candidate bundle: 1,450,581 bytes, SHA-256 `ef319ab98766bc67a583b77f6e27fa5183dd71d903fc430f5f1d52e3f5be4ad2`.
+
+
+M3 fourth slice split the mixed ProductsRepository module. Four repository functions moved to `infrastructure/repositories/products/02_DI3_ProductsRepository.gs`; the one-time mutating diameter repair retained its public entrypoint but moved to `application/catalog/maintenance/DI3_ProductDiameterRepair.gs`. Manifest count is 68; the two focused runners were updated. The exact split HEAD `3baf61a` has no associated CI runs yet, so the slice remains **awaiting verification**.
