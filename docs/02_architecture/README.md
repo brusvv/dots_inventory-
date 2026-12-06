@@ -3,7 +3,7 @@
 Structural documentation, module inventory and schema design:
 
 - [SOURCE_MODULE_INDEX.md](SOURCE_MODULE_INDEX.md) — verified source inventory and responsibilities.
-- [M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md) — 67-module responsibility map, provisional target paths, mixed-boundary splits and M1 open gates.
+- [M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md) — 68-module responsibility map, provisional target paths, mixed-boundary splits and M1 open gates.
 - [M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md](M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md) — proposed contracts and extraction boundaries for SchemaRegistry, RuntimeServices, SupplyDomain, FIFO, operations and presentation.
 - [M2_B1_B2_CALLER_MATRIX_2026-12-05.md](M2_B1_B2_CALLER_MATRIX_2026-12-05.md) — source-scanned caller/helper matrix for SchemaRegistry and RuntimeServices.
 - [MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md](MODULARIZATION_COMPLETION_AND_DOCUMENTATION_PLAN_2026-12-05.md) — current folder-migration status, documentation reconciliation and executable completion gates.
