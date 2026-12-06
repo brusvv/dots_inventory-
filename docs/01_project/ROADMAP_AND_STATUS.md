@@ -1,3 +1,20 @@
+# Текущий архитектурный checkpoint — 06.12.2026, HEAD 8b7f793
+
+> Этот checkpoint supersedes более ранние исторические module-count и AST показатели ниже. Исторические записи сохранены как журнал, но не должны использоваться как описание текущего HEAD.
+
+- Текущая ветка: `feature/apps-script-modular-architecture`; точный HEAD: `8b7f7936e2f493b30bd71a4fc22b97a861118821`.
+- Production manifest: **77 модулей**; AST на том же HEAD: 77 файлов, 1,063 уникальных global names, 960 function declarations, 3,207 function-call edges, 1,952 cross-file call edges.
+- Cross-module private calls: **35** (26 targets, 16 caller files, 27 file pairs); production dependency edges: 377.
+- AST blockers: 0 parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles и production SCCs.
+- Remaining private-call classification: 10 setup/schema/migration; 16 stateful writes/projections/triggers/operation lifecycle; 9 UI/form/workspace. Read-only TextFinder helper is same-module implementation behind public `di3ReadRowsByColumnValuesExact()`, not a cross-module API.
+- Exact-key TextFinder behavior tests added in `8b7f793`; all three workflow families PASS on this exact HEAD: Quality Gates #2249, Package Build #2945, Release Pipeline #2956.
+- Package installation artifact: 5,114,381 bytes. AST and CI evidence do not replace disposable Apps Script runtime acceptance.
+- No production source changed in the TextFinder test commit. No live Sheets/Drive, Apps Script deployment, migration, FIFO rebuild, restore, `dev` or `main` changes were performed. N-02 fault injection remains deferred.
+
+**Next step:** continue M3 with a narrowly scoped, pure-module rename-only move; do not expose remaining setup/stateful/UI private helpers as generic public APIs.
+
+---
+
 # Актуальное состояние проекта — 06.12.2026 (M3 TimezoneProvider extraction verified; diagnostics and EventDispatcher splits verified)
 
 - M3: смешанный `00_DI3_DateTimeCore.gs` разделён по ответственности: `di3SplitEffectiveDateTime()` → `infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs`; `di3SplitRegisterEffectiveInput()` → `application/orders/register/DI3_OrderRegisterDateTimeInput.gs`.
