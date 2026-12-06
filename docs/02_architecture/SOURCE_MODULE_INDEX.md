@@ -64,7 +64,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 28 | `src/apps_script/15_DI3_OrderWorkspaceHooks.gs` | Order workspace projection hooks |
 | 29 | `src/apps_script/16_DI3_OrderWorkflow.gs` | Order dispatch, return, status and recovery workflow |
 | 30 | `src/apps_script/application/orders/register/DI3_OrderRegisterDateTimeInput.gs` | Saved order-register effective date/time input parser |
-| 32 | `src/apps_script/17_DI3_OrderWorkspace.gs` | Order forms/register and historical sale UI |
+| 31 | `src/apps_script/17_DI3_OrderWorkspace.gs` | Order forms/register and historical sale UI |
 | 32 | `src/apps_script/19_DI3_WarehouseViews.gs` | Warehouse dashboard, journal and views |
 | 33 | `src/apps_script/20_DI3_FifoHistoryWorkspace.gs` | FIFO history UI |
 | 34 | `src/apps_script/21_DI3_ReleaseDiagnostics.gs` | Release/installation diagnostics |
