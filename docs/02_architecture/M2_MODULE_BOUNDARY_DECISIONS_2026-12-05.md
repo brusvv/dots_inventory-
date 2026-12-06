@@ -532,3 +532,13 @@ AST after migration: 820 private cross-module call edges / 175 targets / 40 call
 MoneyMathCore owns decimal-to-minor-unit conversion. Cross-module consumers now use `di3MoneyToMinorUnits(value, fieldName, allowNegative)`, which delegates to the unchanged private implementation. It preserves Number coercion, field-specific validation, negative-value policy, decimal half-up rounding, sign-aware negative-half behavior, precision-noise normalization and safe-integer overflow rejection. Same-module money rounding remains private, and direct private-helper behavior tests remain intact. All 27 calls across ten production callers were migrated.
 
 AST after migration: 793 private cross-module call edges / 174 targets / 40 callers / 207 pairs. SchemaRegistry has 31 calls / 8 helpers / 15 callers; RuntimeServices and AppConfig have zero; MoneyMathCore has 25 calls / 6 helpers. Further money helpers should be exposed only after their individual cost/rounding contracts are reviewed.
+
+
+
+## S4c boundary decision — MoneyMathCore closure (2026-12-06)
+
+**Verified source/test HEAD:** `722fc7e80bcc19820ce531600a78016fdab6154b`. All three CI workflow families PASS.
+
+MoneyMathCore is the owner of the pure minor-unit and FIFO cost arithmetic contracts. Cross-module consumers now use public facades for decimal/minor-unit conversion, lot and allocation cost resolution, cumulative FIFO allocation, remaining lot cost, decimal rounding and proportional rounding. All 25 remaining cross-module private calls were migrated. Private implementations and same-module composition remain unchanged; direct private-helper behavior tests are retained, and Core Foundation tests verify facade delegation.
+
+AST after migration: 768 private cross-module call edges / 168 targets / 39 callers / 196 pairs. MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry has 31; the next candidate is the SupplyRepository record lookup contract.
