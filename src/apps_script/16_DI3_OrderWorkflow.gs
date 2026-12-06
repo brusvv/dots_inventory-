@@ -399,7 +399,7 @@ function di3BuildOrderReturnRows_(operationId, payload) {
     lots.push([
       line.lot_id, line.product_id, line.movement_id, "ORDER_RETURN", payload.order_id,
       line.pack_variant_id, new Date(payload.returned_at), new Date(payload.recorded_at),
-      line.quantity, line.unit_cost, line.cost_status, di3GetBaseCurrency_(),
+      line.quantity, line.unit_cost, line.cost_status, di3GetBaseCurrency(),
       "Возврат заказа " + payload.order_number + "; исходная партия " + line.source_lot_id, "",
       line.total_cost_minor
     ]);
