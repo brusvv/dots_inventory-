@@ -28,7 +28,7 @@ var DI3_PRODUCT_FORM_FIELD_CELLS = Object.freeze([
 ]);
 
 function di3ProductUiOption_(product, codeMap) {
-  return di3GetProductOptionLabelWithMap_(product, codeMap);
+  return di3GetProductOptionLabelWithMap(product, codeMap);
 }
 
 /** User-facing diameter text: keep locale decimal commas and never expose date serials. */
