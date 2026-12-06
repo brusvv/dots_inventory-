@@ -130,7 +130,7 @@ function di3ApplyNextSupplyStageFromForm() {
   }
   if (updatedSupply) {
     sheet.getRange("M2").setValue("Просмотр / этапы: " + updatedSupply.supply_number + " — " + di3GetSupplyStatusLabel(updatedSupply.status));
-    di3SetSupplyFormStateBaseline_(sheet);
+    di3SetSupplyFormStateBaseline(sheet);
   }
   ss.toast("Статус: " + di3GetSupplyStatusLabel(result.new_status || (updatedSupply && updatedSupply.status)), "Поставка " + supply.supply_number, 5);
   return result;

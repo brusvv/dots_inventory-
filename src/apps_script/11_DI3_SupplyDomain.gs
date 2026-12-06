@@ -1297,6 +1297,11 @@ function di3GetSupplyFormStateHash_(sheet) {
   return di3Sha256JsonHex_(payload);
 }
 
+/** Public cross-module facade for resetting the supply-form state baseline. */
+function di3SetSupplyFormStateBaseline(sheet) {
+  return di3SetSupplyFormStateBaseline_(sheet);
+}
+
 function di3SetSupplyFormStateBaseline_(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var hash = di3GetSupplyFormStateHash_(sheet);

@@ -93,11 +93,11 @@ function di3RunSupplyWorkspaceUxUnitTests() {
 
   test("saving a draft and committing a stage reset the form baseline only after persistence", function () {
     var saveSource = di3SaveSupplyDraft.toString();
-    var saveBaseline = saveSource.indexOf("di3SetSupplyFormStateBaseline_(sheet)");
+    var saveBaseline = saveSource.indexOf("di3SetSupplyFormStateBaseline(sheet)");
     var saveRefresh = saveSource.indexOf("di3RefreshSupplyDatePanel_");
     equal(saveBaseline > saveRefresh, true);
     var stageSource = di3ApplyNextSupplyStageFromForm.toString();
-    includes(stageSource, "di3SetSupplyFormStateBaseline_(sheet)");
+    includes(stageSource, "di3SetSupplyFormStateBaseline(sheet)");
   });
 
   test("menu separates read-only FIFO integrity checking from full rebuild", function () {

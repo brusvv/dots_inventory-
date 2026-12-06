@@ -37,7 +37,7 @@ function di3StartHistoricalSupplyEntry() {
   di3RefreshSupplyFormValidations();
   // The refresh function respects the mode marker and therefore leaves all G5:G7 editable.
   sheet.getRange("M2").setValue("Внесение старой поставки");
-  di3SetSupplyFormStateBaseline_(sheet);
+  di3SetSupplyFormStateBaseline(sheet);
   return { status: "READY", mode: DI3_HISTORICAL_SUPPLY_MODE_VALUE, sheet: DI3_SUPPLY_FORM_SHEET };
 }
 
@@ -134,7 +134,7 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
   var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
   if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
     di3RefreshSupplyDatePanel(updatedSupply);
-    di3SetSupplyFormStateBaseline_(formSheet);
+    di3SetSupplyFormStateBaseline(formSheet);
   }
   return { status: "PREPARED", supply_id: supply.supply_id };
 }

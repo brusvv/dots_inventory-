@@ -932,6 +932,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("SupplyDomain public form-baseline setter delegates the exact sheet and return hash", function () {
+    var original = di3SetSupplyFormStateBaseline_;
+    var sheet = { name: "Поставка" };
+    var expected = "HASH-BASELINE";
+    var received = null;
+    try {
+      di3SetSupplyFormStateBaseline_ = function (value) { received = value; return expected; };
+      equal(di3SetSupplyFormStateBaseline(sheet), expected);
+      equal(received, sheet);
+    } finally { di3SetSupplyFormStateBaseline_ = original; }
+  });
+
   test("SupplyDomain public unsaved-form detector delegates the exact sheet", function () {
     var original = di3HasUnsavedSupplyFormChanges_;
     var sheet = { name: "Поставка" };
