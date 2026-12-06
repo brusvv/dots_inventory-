@@ -1495,8 +1495,8 @@ function di3RunStockCoreUnitTests() {
       allocationFingerprint: di3BuildFifoAllocationSnapshotFingerprint_, fingerprint: di3BuildFifoFingerprint_,
       append: di3AppendFifoReplayEvent_, updateRun: di3UpdateFifoRunStatus_,
       findOperation: typeof di3FindRowByFirstColumn_ === "function" ? di3FindRowByFirstColumn_ : null,
-      attempts: typeof di3GetOperationAttemptRows_ === "function" ? di3GetOperationAttemptRows_ : null,
-      registry: typeof di3GetOperationHandlerRegistry_ === "function" ? di3GetOperationHandlerRegistry_ : null,
+      attemptsPublic: typeof di3GetOperationAttemptRows === "function" ? di3GetOperationAttemptRows : null,
+      handlerCheck: typeof di3HasOperationHandler === "function" ? di3HasOperationHandler : null,
       readPayload: typeof di3ReadVerifiedOperationPayload === "function" ? di3ReadVerifiedOperationPayload : null,
       requeue: typeof di3RequeueQuarantinedOperation === "function" ? di3RequeueQuarantinedOperation : null
     };
@@ -1514,8 +1514,8 @@ function di3RunStockCoreUnitTests() {
       di3BuildFifoAllocationSnapshotFingerprint_ = function () { return "source-a"; };
       di3BuildFifoFingerprint_ = function () { return "source-l"; };
       di3FindRowByFirstColumn_ = function (table, id) { equal(table, "Operations"); equal(id, "op-1"); return operation; };
-      di3GetOperationAttemptRows_ = function () { return []; };
-      di3GetOperationHandlerRegistry_ = function () { return { SUPPLY_RECEIVE: function () {} }; };
+      di3GetOperationAttemptRows = function () { return []; };
+      di3HasOperationHandler = function (type) { return String(type) === "SUPPLY_RECEIVE"; };
       di3ReadVerifiedOperationPayload = function () { sequence.push("VERIFY_PAYLOAD"); return {}; };
       di3AppendFifoReplayEvent_ = function (context, type) { sequence.push("APPEND_" + type); return {}; };
       di3UpdateFifoRunStatus_ = function (row, status) { sequence.push("RUN_" + status); };
@@ -1541,8 +1541,8 @@ function di3RunStockCoreUnitTests() {
       di3BuildFifoFingerprint_ = originals.fingerprint; di3AppendFifoReplayEvent_ = originals.append;
       di3UpdateFifoRunStatus_ = originals.updateRun;
       if (originals.findOperation) di3FindRowByFirstColumn_ = originals.findOperation; else delete di3FindRowByFirstColumn_;
-      if (originals.attempts) di3GetOperationAttemptRows_ = originals.attempts; else delete di3GetOperationAttemptRows_;
-      if (originals.registry) di3GetOperationHandlerRegistry_ = originals.registry; else delete di3GetOperationHandlerRegistry_;
+      if (originals.attemptsPublic) di3GetOperationAttemptRows = originals.attemptsPublic; else delete di3GetOperationAttemptRows;
+      if (originals.handlerCheck) di3HasOperationHandler = originals.handlerCheck; else delete di3HasOperationHandler;
       if (originals.readPayload) di3ReadVerifiedOperationPayload = originals.readPayload; else delete di3ReadVerifiedOperationPayload;
       if (originals.requeue) di3RequeueQuarantinedOperation = originals.requeue; else delete di3RequeueQuarantinedOperation;
     }
