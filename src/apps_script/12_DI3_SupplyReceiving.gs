@@ -311,7 +311,7 @@ function di3BuildSupplyReceiptPayload_(supply, items, effectiveAt, recordedAt) {
       throw new Error("Позиция " + (index + 1) + ": итоговая себестоимость не рассчитана.");
     }
   });
-  var movementCodeNumber = di3NextMovementDisplayCode_().match(/(\d+)$/);
+  var movementCodeNumber = di3NextMovementDisplayCode().match(/(\d+)$/);
   var movementSequence = movementCodeNumber ? Number(movementCodeNumber[1]) - 1 : 0;
   var lines = items.map(function (item, index) {
     var itemId = String(item.supply_item_id || "");

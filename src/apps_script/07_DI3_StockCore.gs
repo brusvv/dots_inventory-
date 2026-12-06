@@ -763,6 +763,11 @@ function di3BuildManualMovementCommand_(command) {
   };
 }
 
+/** Public cross-module facade for the next append-only stock movement display code. */
+function di3NextMovementDisplayCode(existingRows) {
+  return di3NextMovementDisplayCode_(existingRows);
+}
+
 function di3NextMovementDisplayCode_(existingRows) {
   if (Array.isArray(existingRows)) {
     var suppliedMax = existingRows.reduce(function (value, row) {

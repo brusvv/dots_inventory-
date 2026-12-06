@@ -519,7 +519,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   // Reserve a contiguous append identity block under ScriptLock. This also
   // rejects a concurrent/unresolved FIFO replay before any operation is stored.
   var ledgerSequences = di3AllocateLedgerSequenceBlock_(plan.lines.length);
-  var nextDisplayCode = di3NextMovementDisplayCode_();
+  var nextDisplayCode = di3NextMovementDisplayCode();
   var displayMatch = String(nextDisplayCode).match(/^(.*?)(\d+)$/);
   var displayPrefix = displayMatch ? displayMatch[1] : "MOV-";
   var displayNumber = displayMatch ? Number(displayMatch[2]) : 1;

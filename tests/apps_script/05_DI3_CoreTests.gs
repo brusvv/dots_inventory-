@@ -1334,6 +1334,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("StockCore public movement display-code facade delegates the optional existing rows", function () {
+    var original = di3NextMovementDisplayCode_;
+    var rows = [["ID-1", "MOV-000007"], ["ID-2", "MOV-000009"]];
+    var expected = "MOV-000010";
+    var received = null;
+    try {
+      di3NextMovementDisplayCode_ = function (value) { received = value; return expected; };
+      equal(di3NextMovementDisplayCode(rows), expected);
+      equal(received, rows);
+    } finally { di3NextMovementDisplayCode_ = original; }
+  });
+
   test("SettingsRepository public document month-code getter delegates and returns the original result", function () {
     var original = di3GetDocumentMonthCodes_;
     var expected = ["JAN", "FEB", "MAR"];
