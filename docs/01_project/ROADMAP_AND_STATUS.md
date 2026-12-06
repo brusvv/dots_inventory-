@@ -545,3 +545,15 @@ The public `di3GetProductOptionLabelWithMap(product, codeMap)` facade now serves
 Fresh AST: **560** private cross-module calls / **159** targets / **38** caller modules / **174** file pairs. Cumulative reduction from baseline: **1,194** calls (1,754 → 560). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 StockCore has 62 calls / 13 helpers / 15 callers. SchemaRegistry has 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. Next: product listing API (13 calls), preserving active/inactive and sort semantics.
+
+
+
+## S5i — StockCore all-products listing API (2026-12-06)
+
+**Verified source/test HEAD:** `6165fc1a236668d6a65f7dbb2a438490c8aa1a64`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3ListAllProductsForWarehouse()` facade now serves 13 cross-module calls across six callers. It preserves inclusion of inactive products and Russian-locale sorting by canonical product label. The separate same-module active-products filter remains unchanged. Core Foundation tests cover delegation; private-helper test seams remain intact; the Supply Catalog runtime probe now uses the public API.
+
+Fresh AST: **547** private cross-module calls / **158** targets / **38** caller modules / **172** file pairs. Cumulative reduction from baseline: **1,207** calls (1,754 → 547). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+StockCore has 49 calls / 12 helpers / 13 callers. SchemaRegistry has 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. Next: product-label formatting (10 calls / seven callers).
