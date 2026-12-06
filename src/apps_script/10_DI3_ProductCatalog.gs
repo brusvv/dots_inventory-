@@ -345,7 +345,7 @@ function di3RefreshProductsSheet() {
   sheet.getBandings().forEach(function (banding) { banding.remove(); });
   if (rows.length) {
     var productBodyRange = sheet.getRange(startRow, 1, rows.length, DI3_PRODUCTS_UI_COLUMN_COUNT);
-    di3ApplyLightBandingWithDarkText_(productBodyRange);
+    di3ApplyLightBandingWithDarkText(productBodyRange);
   }
   var filter = sheet.getFilter();
   if (rows.length) {
