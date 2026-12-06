@@ -352,8 +352,8 @@ function di3GetMovementFinancialResult(movementId) {
   if (!detail) throw new Error("Не найдено описание складского движения " + movementId + ".");
   var row = detail.values;
   var movementType = String(row[2]);
-  var revenue = row[5] === "" || row[5] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits_(row[5], "Выручка", false));
-  var revenueMinor = revenue == null ? null : di3MoneyToMinorUnits_(revenue, "Выручка", false);
+  var revenue = row[5] === "" || row[5] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits(row[5], "Выручка", false));
+  var revenueMinor = revenue == null ? null : di3MoneyToMinorUnits(revenue, "Выручка", false);
   var fifo = movementType === "OUT" ? di3GetMovementFifoCost(movementId) : null;
   var grossProfitMinor = revenueMinor != null && fifo && fifo.total_cost_minor != null
     ? revenueMinor - fifo.total_cost_minor : null;
@@ -861,7 +861,7 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
   ];
   if (existingMovement) ledgerRow._di3RowNumber = Number(existingMovement.row_number);
   var revenue = storedPayload.direction === "OUT" && storedPayload.reason_code === "OFFLINE_SALE"
-    ? di3MoneyFromMinorUnits(di3MoneyToMinorUnits_(storedPayload.unit_sale_price, "Цена продажи", false) * Number(storedPayload.quantity)) : "";
+    ? di3MoneyFromMinorUnits(di3MoneyToMinorUnits(storedPayload.unit_sale_price, "Цена продажи", false) * Number(storedPayload.quantity)) : "";
   var detailRow = detailsRecord ? detailsRecord.values : [
     movementId, displayCode, storedPayload.direction, storedPayload.reason_code,
     storedPayload.unit_sale_price, revenue,
@@ -876,7 +876,7 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
       storedPayload.cost_status === "UNKNOWN" ? "" : storedPayload.unit_cost,
       storedPayload.cost_status, di3GetBaseCurrency_(), storedPayload.note, "",
       storedPayload.cost_status === "UNKNOWN" ? "" : (storedPayload.cost_status === "FREE" ? 0 :
-        di3MoneyToMinorUnits_(Number(storedPayload.unit_cost) * Number(storedPayload.quantity), "Полная себестоимость ручного прихода", false))
+        di3MoneyToMinorUnits(Number(storedPayload.unit_cost) * Number(storedPayload.quantity), "Полная себестоимость ручного прихода", false))
     ];
     if (lotRecord) lotRow._di3RowNumber = Number(lotRecord.row_number);
   }
@@ -896,9 +896,9 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
   var cost = storedPayload.direction === "OUT"
     ? di3GetMovementFifoCostWithinOperation_(movementId)
     : { total_cost_minor: storedPayload.cost_status === "UNKNOWN" ? null :
-        (storedPayload.cost_status === "FREE" ? 0 : di3MoneyToMinorUnits_(Number(storedPayload.unit_cost) * Number(storedPayload.quantity), "Полная себестоимость ручного прихода", false)),
+        (storedPayload.cost_status === "FREE" ? 0 : di3MoneyToMinorUnits(Number(storedPayload.unit_cost) * Number(storedPayload.quantity), "Полная себестоимость ручного прихода", false)),
       total_cost: storedPayload.cost_status === "UNKNOWN" ? null : di3MoneyFromMinorUnits(storedPayload.cost_status === "FREE" ? 0 :
-        di3MoneyToMinorUnits_(Number(storedPayload.unit_cost) * Number(storedPayload.quantity), "Полная себестоимость ручного прихода", false)),
+        di3MoneyToMinorUnits(Number(storedPayload.unit_cost) * Number(storedPayload.quantity), "Полная себестоимость ручного прихода", false)),
       cost_status: storedPayload.cost_status || "NOT_APPLICABLE" };
   return {
     status: "COMMITTED", operation_id: operationId, movement_id: movementId,
