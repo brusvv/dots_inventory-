@@ -21,7 +21,9 @@
 | Production modules in `infrastructure/repositories/supplies/` | **1** | `src/apps_script/infrastructure/repositories/supplies/` |
 | Production modules in `infrastructure/repositories/products/` | **2** | `src/apps_script/infrastructure/repositories/products/` |
 | Production modules in `application/catalog/maintenance/` | **2** | `src/apps_script/application/catalog/maintenance/` |
-| Production modules in `domain/fifo/replay/` | **1** |\n| Production modules in `domain/valuation/` | **1** | `src/apps_script/domain/fifo/replay/` |
+| Production modules in `domain/fifo/replay/` | **1** | `src/apps_script/domain/fifo/replay/` |
+| Production modules in `domain/valuation/` | **1** | `src/apps_script/domain/valuation/` |
+| Production modules in `domain/stock/` | **1** | `src/apps_script/domain/stock/` |
 | Production modules in `infrastructure/time/` | **2** | `src/apps_script/infrastructure/time/` |
 | Production modules in `application/orders/register/` | **1** | `src/apps_script/application/orders/register/` |
 | Production modules in `application/events/` | **1** | `src/apps_script/application/events/` |
