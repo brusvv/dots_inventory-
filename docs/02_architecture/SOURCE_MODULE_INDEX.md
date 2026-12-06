@@ -306,3 +306,9 @@ Cross-module consumers now use `di3AssertPeriodOpen(effectiveAt, operationLabel)
 ## StockCore public product option-label API — 2026-12-06
 
 Cross-module consumers now use `di3GetProductOptionLabelWithMap(product, codeMap)`. The facade delegates to the existing private formatter, preserving short-code fallback and the combined code/product-label output. Same-module helper composition and private test seams remain intact. Latest verified source/test HEAD: `d66b298beb864cc213430d92f4896518cb650443`; all three CI workflow families pass.
+
+
+
+## StockCore public all-products listing API — 2026-12-06
+
+Cross-module consumers now use `di3ListAllProductsForWarehouse()`. The facade delegates to the existing private listing and preserves inclusion of inactive products and Russian-locale sorting by canonical product label. Same-module active-product filtering remains private. Existing private-helper test seams remain available; the Supply Catalog runtime probe uses the public API. Latest verified source/test HEAD: `6165fc1a236668d6a65f7dbb2a438490c8aa1a64`; all three CI workflow families pass.
