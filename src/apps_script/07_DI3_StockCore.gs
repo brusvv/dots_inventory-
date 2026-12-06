@@ -107,8 +107,8 @@ function di3CreateProduct(command) {
   return di3WithLock(function () {
     di3EnsureStockCoreSchemas_();
     command = command || {};
-    var brand = di3NormalizeText_(command.brand);
-    var model = di3NormalizeText_(command.model);
+    var brand = di3NormalizeText(command.brand);
+    var model = di3NormalizeText(command.model);
     var diameterResult = di3NormalizeDiameter_(command.diameter, command.diameter);
     if (!brand) throw new Error("Для товара обязательно заполнить бренд.");
     if (diameterResult.invalidDate) throw new Error("Диаметр похож на дату. Укажи корректный диаметр или оставь поле пустым.");
@@ -143,9 +143,9 @@ function di3CreateProduct(command) {
     var now = new Date();
     var row = [
       productId, identityKey, brand, model, diameterResult.value,
-      di3NormalizeText_(command.category), di3NormalizeText_(command.shape),
-      di3NormalizeText_(command.material), di3NormalizeText_(command.thickness),
-      di3NormalizeText_(command.foam), salePrice, true, now, now, now
+      di3NormalizeText(command.category), di3NormalizeText(command.shape),
+      di3NormalizeText(command.material), di3NormalizeText(command.thickness),
+      di3NormalizeText(command.foam), salePrice, true, now, now, now
     ];
     di3AppendTableRows("Products", [row]);
     di3EnsureProductPublicCodes_();
@@ -204,7 +204,7 @@ function di3ValidateStockReason_(movementType, reasonCode, note) {
   if (!table || !Object.prototype.hasOwnProperty.call(table, reasonCode)) {
     throw new Error("Основание операции не подходит выбранному типу движения.");
   }
-  if (reasonCode === "OTHER" && !di3NormalizeText_(note)) {
+  if (reasonCode === "OTHER" && !di3NormalizeText(note)) {
     throw new Error("Для основания «Другое» обязательно заполни комментарий.");
   }
 }
@@ -683,7 +683,7 @@ function di3BuildManualMovementCommand_(command) {
     throw new Error("Нельзя провести ручное складское движение будущей датой. Для ожидаемого поступления используй документ поставки.");
   }
   var reasonCode = String(command.reason_code || "");
-  var note = di3NormalizeText_(command.note);
+  var note = di3NormalizeText(command.note);
   di3ValidateStockReason_(direction, reasonCode, note);
   var cost = null;
   var salePrice = null;
