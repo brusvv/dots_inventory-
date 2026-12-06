@@ -30,6 +30,11 @@ function di3LoadProductsIndex_() {
   return { byIdentity: byIdentity, byId: byId };
 }
 
+/** Public cross-module facade for product lookup by canonical identity key. */
+function di3LoadProductByIdentity(identityKey) {
+  return di3LoadProductByIdentity_(identityKey);
+}
+
 function di3LoadProductByIdentity_(identityKey) {
   var index = di3LoadProductsIndex_();
   return index.byIdentity[String(identityKey)] || null;

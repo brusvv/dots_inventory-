@@ -24,7 +24,7 @@ function di3SaveNewProductForm() {
   if (!di3NormalizeText(command.brand)) throw new Error('Заполни обязательное поле «Бренд».');
   if (normalizedDiameter.invalidDate) throw new Error('Диаметр похож на дату. Укажи корректный диаметр или оставь поле пустым.');
   var identityKey = di3BuildIdentityKey(command.brand, command.model, normalizedDiameter.value);
-  var existing = di3LoadProductByIdentity_(identityKey);
+  var existing = di3LoadProductByIdentity(identityKey);
   if (existing) {
     var existingOption = di3GetProductOptionLabel(existing);
     sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected).setValue(existingOption);

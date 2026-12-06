@@ -1141,6 +1141,20 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("ProductsRepository public product-by-identity facade delegates the canonical identity key", function () {
+    var original = di3LoadProductByIdentity_;
+    var identityKey = '["brand","model","6.5"]';
+    var expected = { product_id: "P-1", identity_key: identityKey, row_number: 4 };
+    var received = null;
+    try {
+      di3LoadProductByIdentity_ = function (key) { received = key; return expected; };
+      equal(di3LoadProductByIdentity(identityKey), expected);
+      equal(received, identityKey);
+    } finally {
+      di3LoadProductByIdentity_ = original;
+    }
+  });
+
   test("ProductsRepository public product-by-ID facade delegates the exact product ID", function () {
     var original = di3LoadProductById_;
     var expected = { product_id: "P-1", identity_key: "[\"brand\",\"model\",\"6.5\"]", row_number: 4 };
