@@ -318,3 +318,9 @@ Cross-module consumers now use `di3ListAllProductsForWarehouse()`. The facade de
 ## StockCore public product-label APIs — 2026-12-06
 
 Cross-module consumers now use `di3GetProductLabel(product)` and `di3GetProductOptionLabel(product)`. Both facades delegate to the existing private formatters; their same-module composition and private test seams remain unchanged. Core Foundation tests cover delegation. Latest verified source/test HEAD: `514020a564c1ae6e8e72cba13a050cd21d981f7d`; all three CI workflow families pass.
+
+
+
+## SchemaRegistry single-key read API — 2026-12-06
+
+Cross-module consumers now use `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)`. The facade delegates to `di3ReadRowsByColumnValue_`, preserving exact String equality, exact-cell TextFinder matching, compatibility fallback, sorted physical row numbers and contiguous full-row reads. Same-module composition and private test monkey-patches remain intact. All 41 cross-module calls across seven production callers were migrated. Latest verified source/test HEAD: `96ff626689a7d2e5613299a9067a98b19f43bbe7`; all three CI workflow families pass.
