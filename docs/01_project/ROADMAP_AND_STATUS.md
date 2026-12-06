@@ -1,3 +1,19 @@
+# Текущий архитектурный checkpoint — 06.12.2026, HEAD edbe8a7
+
+> Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Исторические записи сохранены как журнал, но не должны использоваться как описание текущего HEAD.
+
+- Текущая ветка: `feature/apps-script-modular-architecture`; точный HEAD: `edbe8a7c8d38a41240fb03ea39a798fac67f1f14`.
+- Production manifest: **77 модулей**; source-root modules: **45**; новый application path: `application/orders/projections/DI3_OrderWorkspaceHooks.gs`.
+- OrderWorkspaceHooks перемещён rename-only из source root. Source bytes, public facade, callback registry, sorted dispatch и manifest position сохранены; обновлены manifest, три explicit runners и folder indexes.
+- Fresh AST on exact move HEAD: 77 modules, 1,063 unique global names, 960 function declarations, 3,207 function-call edges, 1,952 cross-file edges, 35 cross-module private calls (26 targets, 16 caller files, 27 file pairs), 377 production file-dependency edges.
+- AST blockers: 0 parse errors, duplicate globals, unresolved callbacks (90 inspected), operation handlers (7), HtmlService RPCs (2), initializer cycles и production SCCs.
+- All three workflow families PASS on exact HEAD: Quality Gates #2258, Package Build #2958, Release Pipeline #2966. Candidate installation artifact: 5,114,771 bytes. AST artifact: 16002564546.
+- Это source/AST/CI evidence only; disposable Apps Script runtime acceptance остаётся отдельной задачей. No live Sheets/Drive, Apps Script deployment, migration, FIFO rebuild, restore, `dev` or `main` changes. N-02 fault injection remains deferred.
+
+**Next step:** select the next M3 move from the current module inventory and verify its dependency, initializer, manifest and explicit-runner contracts before relocating it.
+
+---
+
 # Текущий архитектурный checkpoint — 06.12.2026, HEAD 8b7f793
 
 > Этот checkpoint supersedes более ранние исторические module-count и AST показатели ниже. Исторические записи сохранены как журнал, но не должны использоваться как описание текущего HEAD.
