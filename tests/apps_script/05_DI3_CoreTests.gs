@@ -1334,6 +1334,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("SupplyReceiving public status transition validator delegates exact statuses", function () {
+    var original = di3ValidateSupplyStatusTransition_;
+    var current = "SENT";
+    var next = "AWAITING";
+    var expected = true;
+    var received = null;
+    try {
+      di3ValidateSupplyStatusTransition_ = function (from, to) { received = [from, to]; return expected; };
+      equal(di3ValidateSupplyStatusTransition(current, next), expected);
+      equal(received[0], current);
+      equal(received[1], next);
+    } finally { di3ValidateSupplyStatusTransition_ = original; }
+  });
+
   test("BackupRestore public internal backup facade delegates the exact reason", function () {
     var original = di3CreateSpreadsheetBackupInternal_;
     var reason = "MANUAL_FULL_FIFO_REBUILD";

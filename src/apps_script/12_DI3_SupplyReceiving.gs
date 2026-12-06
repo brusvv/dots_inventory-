@@ -194,6 +194,11 @@ function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effective
   return true;
 }
 
+/** Public cross-module facade for validating a supply status state-machine transition. */
+function di3ValidateSupplyStatusTransition(currentStatus, nextStatus) {
+  return di3ValidateSupplyStatusTransition_(currentStatus, nextStatus);
+}
+
 function di3ValidateSupplyStatusTransition_(currentStatus, nextStatus) {
   currentStatus = di3NormalizeSupplyStatus(currentStatus);
   nextStatus = di3NormalizeSupplyStatus(nextStatus);

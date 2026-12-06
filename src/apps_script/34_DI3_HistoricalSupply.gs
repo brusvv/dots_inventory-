@@ -112,8 +112,8 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
   if (currentStatus !== DI3_SUPPLY_STATUS.CREATED) {
     throw new Error("Историческую приёмку можно продолжить только из нового черновика или состояния «Ожидает получения». Текущий статус: " + di3GetSupplyStatusLabel(supply.status));
   }
-  di3ValidateSupplyStatusTransition_(currentStatus, DI3_SUPPLY_STATUS.SENT);
-  di3ValidateSupplyStatusTransition_(DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING);
+  di3ValidateSupplyStatusTransition(currentStatus, DI3_SUPPLY_STATUS.SENT);
+  di3ValidateSupplyStatusTransition(DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING);
   var headers = DI3_TABLE_SCHEMAS.V3_Supplies;
   var statusColumn = headers.indexOf("status") + 1;
   var updatedColumn = headers.indexOf("updated_at") + 1;
