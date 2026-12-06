@@ -10,6 +10,7 @@
 - [core/README.md](core/README.md) — чистые общие примитивы; README каждого подкаталога описывает конкретную подсистему.
 - [infrastructure/README.md](infrastructure/README.md) — repository adapters и инфраструктурные сервисы; каждый функциональный подкаталог имеет собственный README.
 - [application/orders/README.md](application/orders/README.md) — application-level order register input and workflows.
+- [application/orders/projections/README.md](application/orders/projections/README.md) — order workspace projection hook registry and dispatch contract.
 - [application/events/README.md](application/events/README.md) — installable edit-event routing and handler dispatch.
 - [application/diagnostics/README.md](application/diagnostics/README.md) — read-only application timezone preflight.
 - [presentation/README.md](presentation/README.md) — user-facing presentation adapters.
