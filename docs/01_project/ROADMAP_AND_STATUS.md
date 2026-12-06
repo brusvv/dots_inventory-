@@ -435,3 +435,15 @@ The public `di3MoneyFromMinorUnits(minorUnits)` facade now serves cross-module c
 Fresh AST: **820** private cross-module calls / **175** targets / **40** caller modules / **210** file pairs. Cumulative reduction from baseline: **934** calls (1,754 → 820). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 Owner totals: SchemaRegistry 31 calls / 8 helpers / 15 callers; RuntimeServices 0; AppConfig 0; MoneyMathCore 52 remaining calls. Next candidate: `di3MoneyToMinorUnits_` (27 calls), with its rounding and validation behavior reviewed separately.
+
+
+
+## S4b — MoneyMathCore decimal-to-minor-unit conversion (2026-12-06)
+
+**Verified source/test HEAD:** `64c36065e8653cca598d81553f1ee53a75750836`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3MoneyToMinorUnits(value, fieldName, allowNegative)` facade now serves cross-module decimal-to-minor-unit conversion. All 27 calls across ten production callers were migrated. Number coercion, field-specific validation, negative-value policy, half-up rounding, sign-aware negative rounding, precision normalization and safe-integer overflow checks remain unchanged. Core Foundation tests cover argument/result delegation; same-module money rounding and direct private-helper behavior tests remain intact.
+
+Fresh AST: **793** private cross-module calls / **174** targets / **40** caller modules / **207** file pairs. Cumulative reduction from baseline: **961** calls (1,754 → 793). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+Owner totals: SchemaRegistry 31 calls / 8 helpers / 15 callers; RuntimeServices 0; AppConfig 0; MoneyMathCore 25 calls / 6 helpers. Next: review the remaining MoneyMathCore cost and rounding helpers individually before exposing additional API.
