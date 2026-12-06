@@ -793,7 +793,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         var scope = JSON.parse(context.scope_json);
         if (!Array.isArray(scope) || scope.length !== 1 || !scope[0]) throw di3FifoReplayIntegrityError_("Некорректный PRODUCT replay scope.");
         var productId = String(scope[0]);
-        var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
+        var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap === "function"
           ? di3ReadSupplyCorrectionEffectiveMovementMap(context.operation_id)
           : { relations: [], fingerprint: "" };
         var productSnapshot = null;
@@ -853,7 +853,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         // exposes this correction's PREPARED relations during recovery, while
         // ordinary readers still cannot see them before operation commit.
         var recoveryInput;
-        if (typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function" &&
+        if (typeof di3ReadSupplyCorrectionEffectiveMovementMap === "function" &&
             typeof di3BuildSupplyCorrectionEffectiveFifoSnapshot_ === "function") {
           var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap(context.operation_id);
           recoveryInput = di3BuildFifoFullReplayRecoveryInput_(
@@ -1333,7 +1333,7 @@ function di3ReplaceFifoProjectionSafely_(predicate, newAllocationRows, lotRows, 
 }
 
 function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, detailRows, lotRows, activeAllocationRows, stateRows, allLedgerRows, operationId, runCreatedAt) {
-  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
+  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap === "function"
     ? di3ReadSupplyCorrectionEffectiveMovementMap(operationId)
     : { relations: [], fingerprint: "" };
   var physicalLotRows = lotRows || [];
@@ -1436,7 +1436,7 @@ function di3PreflightFifoForProducts_(candidateLedgerRows, candidateDetailRows, 
   (productIds || []).forEach(function (id) { if (id && newProductIds[String(id)]) newProductIds[String(id)] = true; });
   var stateRows = di3ReadTableValues("FifoProductState");
   var activeAllocations = di3ReadTableValues("StockAllocations");
-  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
+  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap === "function"
     ? di3ReadSupplyCorrectionEffectiveMovementMap()
     : { relations: [], fingerprint: "" };
   var preflightLotRows = candidateLotRows || [];
@@ -1533,7 +1533,7 @@ function di3PreflightFifoForProductsScoped_(candidateLedgerRows, candidateDetail
     lotMovementIds[movementId] = true;
   });
 
-  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
+  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap === "function"
     ? di3ReadSupplyCorrectionEffectiveMovementMap()
     : { relations: [], fingerprint: "" };
   var correctionLedgerRows = null, correctionDetailRows = null, correctionLotRows = null;
@@ -1619,7 +1619,7 @@ function di3PreflightFifoForProductScoped_(productId, candidateLedgerRow, candid
   if (candidateDetailRow && !detailRows.some(function (row) { return String(row[0]) === String(candidateDetailRow[0]); })) {
     detailRows.push(candidateDetailRow.slice());
   }
-  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function"
+  var correctionMap = typeof di3ReadSupplyCorrectionEffectiveMovementMap === "function"
     ? di3ReadSupplyCorrectionEffectiveMovementMap()
     : { relations: [], fingerprint: "" };
   var fullCorrectionLedger = null, fullCorrectionDetails = null, fullCorrectionLots = null;
