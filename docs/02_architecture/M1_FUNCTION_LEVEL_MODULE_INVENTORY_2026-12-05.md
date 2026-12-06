@@ -3029,3 +3029,24 @@ No production source modules were moved. No Apps Script runtime, live workbook, 
 No production modules were moved. Runtime acceptance, live workbook, Drive, migrations, FIFO rebuild, restore, deployment, `dev` and `main` remain untouched. N-02 remains deferred.
 
 **Next bounded candidate:** `di3AllocateLedgerSequenceBlock_` from SupplyCorrectionOperation. It is read-only but requires caller-owned ScriptLock; an existing public facade `di3AssignLedgerSequencesToLines(lines)` can express the intended contract. Audit confirms the payload builder is called only from the lock-wrapped Preview and correction entrypoints. Preserve in-memory line identity, sequence order and the full outer lock boundary during migration.
+
+
+---
+
+## S6cu — Supply Correction sequence-assignment boundary (2026-12-06)
+
+**Source/test HEAD:** `881352632cbea1009bac0531cc236fd01a2fef8f`. All three CI workflow families PASS on this exact HEAD.
+
+- Migrated `di3BuildSupplyCorrectionOperationPayload_` from private `di3AllocateLedgerSequenceBlock_` to the existing public `di3AssignLedgerSequencesToLines(replacementLines)` facade.
+- The replacement-line array is built first; `ledger_sequence` is initialized to `null` in its original object-property position and then assigned in-place. This preserves immutable payload property order and line order.
+- Both public entrypoints that call the payload builder — Preview and correction execution — hold ScriptLock. The public facade retains the private allocator's caller-owned lock guard and pending-FIFO-run rejection.
+- Added an SC-04 source-contract test for facade use, assignment order, property order and both lock-wrapped call paths.
+- AST: **43** cross-module private-call edges, **34** targets, **18** caller files, **33** file pairs; 1,032 unique global names, 929 function declarations; zero parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles or production SCCs.
+- [Apps Script Quality Gates #2109](https://github.com/brusvv/dots_inventory-/actions/runs/47655913769) — PASS; AST artifact [15989559783](https://github.com/brusvv/dots_inventory-/actions/runs/47655913769/artifacts/15989559783).
+- [Package Build #2709](https://github.com/brusvv/dots_inventory-/actions/runs/47655913745) — PASS.
+- [Release Pipeline #2763](https://github.com/brusvv/dots_inventory-/actions/runs/47655913746) — PASS.
+- Candidate bundle: 67 modules, **1,448,500 bytes**, SHA-256 `75671ead581eaca17404e2747b779c3c983b278dc3d9193da94043d2d3d71aca`.
+
+No persistent ledger sequence cursor is written by the allocator; it reads the sequence index and computes values under the caller-owned lock. No production modules were moved, and no Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, restore, deployment, `dev` or `main` change was performed. N-02 remains deferred.
+
+**Next audit candidate:** `di3BuildSupplyCorrectionCandidateFifoReplayPlan_` — inspect snapshot immutability, deterministic fingerprints and correction-operation preconditions before exposing a public facade.
