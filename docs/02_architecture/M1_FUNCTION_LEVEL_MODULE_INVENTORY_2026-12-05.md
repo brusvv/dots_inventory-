@@ -3280,3 +3280,8 @@ At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahe
 ## M3 physical-tree update — FIFO projection hooks (2026-12-06)
 
 `06_DI3_FifoReplayHooks.gs` has been moved without implementation changes to `src/apps_script/application/fifo/projections/DI3_FifoReplayHooks.gs`. The move preserves the ordered manifest slot and the private dispatcher contract used by IncrementalFifo. This is a path/responsibility organization update; the historical M1 call-graph counts in this document remain historical. See the current AST checkpoint in [M1 remaining private-call classification](M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
+
+
+## M3 physical-tree update — SHA-256 service adapter (2026-12-06)
+
+`00_DI3_CryptoServices.gs` has been moved without implementation changes to `src/apps_script/infrastructure/crypto/DI3_Sha256Service.gs`. The move preserves the public `di3Sha256JsonHex(value)` facade, deprecated compatibility alias and manifest position. Two explicit runners were updated. The adapter depends on Apps Script Utilities and therefore belongs to Infrastructure rather than pure Core. Historical M1 call-graph counts in this document remain historical; see [M1 remaining private-call classification](M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md) for current AST evidence.
