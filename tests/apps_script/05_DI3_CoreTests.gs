@@ -187,6 +187,20 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("StockCore public all-products list facade delegates result", function () {
+    var original = di3ListAllProductsForWarehouse_;
+    var expected = [{ product_id: "PRODUCT-1", active: false }];
+    var calls = 0;
+    try {
+      di3ListAllProductsForWarehouse_ = function () { calls++; return expected; };
+      equal(di3ListAllProductsForWarehouse(), expected);
+      equal(calls, 1);
+    } finally {
+      di3ListAllProductsForWarehouse_ = original;
+    }
+  });
+
   test("StockCore public product option-label facade delegates product, map and result", function () {
     var original = di3GetProductOptionLabelWithMap_;
     var product = { product_id: "PRODUCT-1", brand: "Brand", model: "Model", diameter: "6,5" };
