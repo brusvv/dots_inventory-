@@ -408,3 +408,11 @@ Latest AST (HEAD `742defb12dd9b1cedbfd4836a94dbc62acf95501`): 820 cross-module p
 MoneyMathCore now exposes `di3MoneyToMinorUnits(value, fieldName, allowNegative)` for cross-module conversion. Twenty-seven calls across ten production callers were migrated. The private implementation retains field-specific validation, negative policy, half-up rounding, negative-half behavior, precision normalization and safe-integer overflow checks. Same-module calls and direct private-helper behavior tests remain intact.
 
 Latest AST (HEAD `64c36065e8653cca598d81553f1ee53a75750836`): 793 cross-module private calls / 174 targets / 40 caller modules / 207 pairs. MoneyMathCore has 25 remaining cross-module calls to six helpers; SchemaRegistry has 31; RuntimeServices and AppConfig remain at zero. All three CI workflow families pass.
+
+
+
+## MoneyMathCore boundary closure — 2026-12-06
+
+The MoneyMathCore boundary is now closed for the current AST inventory. Public facades cover decimal/minor-unit conversion, FIFO lot and allocation cost resolution, cumulative lot-cost allocation, remaining lot cost, decimal rounding and proportional rounding. All 25 remaining cross-module private calls were migrated; same-module implementation composition and direct private-helper tests remain intact.
+
+Latest AST (HEAD `722fc7e80bcc19820ce531600a78016fdab6154b`): 768 cross-module private calls / 168 targets / 39 caller modules / 196 file pairs. MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry has 31; next major candidate is SupplyRepository's supply-record lookup (35 calls). All three CI workflow families pass.
