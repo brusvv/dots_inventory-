@@ -459,3 +459,15 @@ The remaining MoneyMathCore helpers now have public facades for allocation cost,
 Fresh AST: **768** private cross-module calls / **168** targets / **39** caller modules / **196** file pairs. Cumulative reduction from baseline: **986** calls (1,754 → 768). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 MoneyMathCore, RuntimeServices and AppConfig now each have zero cross-module private calls. SchemaRegistry has 31 calls / 8 helpers / 15 callers. Next bounded candidate: SupplyRepository's `di3GetSupplyById_` (35 calls across seven callers).
+
+
+
+## S5a — SupplyRepository boundary closure (2026-12-06)
+
+**Verified source/test HEAD:** `bea2c738e40c3c15ac185bfbaaa38a1ad9f5664a`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3GetSupplyById(supplyId)` facade now serves cross-module supply-record lookup. All 35 calls across seven production callers were migrated. Missing IDs still return `null`; records retain schema-header mapping and physical `row_number` metadata. Core Foundation tests cover delegation, Supply Full Edit retains private-helper test seams, and two runtime probes now use the public API.
+
+Fresh AST: **733** private cross-module calls / **167** targets / **39** caller modules / **189** file pairs. Cumulative reduction from baseline: **1,021** calls (1,754 → 733). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry has 31 calls / 8 helpers / 15 callers. Next: review the paired SupplyDomain status-label and status-normalization contracts.
