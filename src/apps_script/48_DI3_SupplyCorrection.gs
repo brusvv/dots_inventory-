@@ -346,7 +346,7 @@ function di3AuditSupplyCorrectionSource(supplyId) {
   var id = String(supplyId || "").trim();
   try {
     if (!id) throw new Error("Не указан supply_id.");
-    var supply = di3GetSupplyById_(id);
+    var supply = di3GetSupplyById(id);
     if (!supply) throw new Error("Поставка не найдена.");
     if (di3NormalizeSupplyStatus_(supply.status) !== DI3_SUPPLY_STATUS.RECEIVED) {
       throw new Error("Корректировать можно только поставку со статусом «Получена».");
