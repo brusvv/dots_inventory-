@@ -902,3 +902,15 @@ Added `di3GetSupplyById(supplyId)` as the public SupplyRepository facade over `d
 Fresh AST totals: **733** cross-module private call edges, **167** helper targets, **39** caller modules and **189** file pairs. Cumulative reduction from the original 1,754 baseline: **1,021** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SupplyRepository now has zero cross-module private calls. MoneyMathCore, RuntimeServices and AppConfig remain at zero. SchemaRegistry remains at 31 calls / 8 helpers / 15 callers. The next bounded supply-domain slice is the status-label/normalization pair: `di3GetSupplyStatusLabel_` (17) and `di3NormalizeSupplyStatus_` (32).
+
+
+
+## S5b — SupplyDomain public status APIs (2026-12-06)
+
+**Verified source/test HEAD:** `a20ae4a3e650da964ff818144f733254bd084d5e`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3GetSupplyStatusLabel(status)` and `di3NormalizeSupplyStatus(status)` as public SupplyDomain facades. All 49 cross-module calls were migrated across six production callers: 17 status-label calls and 32 status-normalization calls. The private implementations preserve the distinction between user-facing labels (e.g. «Оформлена», «Отправлена», «Получена») and stable stored values (`Создан`, `Отправлен`, `Доставлен`, etc.); the internal normalization-to-label call remains private. Core Foundation tests verify both wrappers; existing direct private behavior tests and test monkey-patches remain intact.
+
+Fresh AST totals: **684** cross-module private call edges, **165** helper targets, **39** caller modules and **188** file pairs. Cumulative reduction from the original 1,754 baseline: **1,070** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SupplyDomain now owns **91** cross-module private calls / **21** helper targets / **7** caller modules. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. SchemaRegistry remains at 31 calls / 8 helpers / 15 callers. Next SupplyDomain candidate: `di3ToCents_` (22 calls across two callers), a narrow non-negative currency conversion adapter.
