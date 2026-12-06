@@ -562,3 +562,13 @@ AST after migration: 733 private cross-module call edges / 167 targets / 39 call
 SupplyDomain owns supply status interpretation. Cross-module consumers now use `di3GetSupplyStatusLabel(status)` for the user-facing label and `di3NormalizeSupplyStatus(status)` for conversion to stable stored values. The distinction between display strings and stored enum values is preserved; same-module normalization-to-label composition remains private. All 49 calls across six production callers were migrated and Core Foundation tests cover both facades.
 
 AST after migration: 684 private cross-module call edges / 165 targets / 39 callers / 188 pairs. SupplyDomain has 91 calls / 21 helpers / 7 callers; SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero; SchemaRegistry has 31. The next candidate is the SupplyDomain currency adapter `di3ToCents_`.
+
+
+
+## S5c boundary decision — SupplyDomain currency conversion adapter (2026-12-06)
+
+**Verified source/test HEAD:** `75bf3ba279fde057bd83f900c0e63b1b2c18f27b`. All three CI workflow families PASS.
+
+SupplyDomain retains its domain-specific currency adapter. Cross-module consumers now use `di3ToCents(value, fieldName)`, which delegates to the existing private helper and preserves the default field label and non-negative-only policy. The underlying integer conversion remains owned by MoneyMathCore. All 22 calls across two production callers were migrated.
+
+AST after migration: 662 private cross-module call edges / 164 targets / 39 callers / 188 pairs. SupplyDomain has 69 calls / 20 helpers / 7 callers; SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero; SchemaRegistry has 31. Next candidates are FIFO fingerprinting and shared text normalization.
