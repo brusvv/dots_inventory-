@@ -1,4 +1,18 @@
-# Актуальное состояние проекта — 06.12.2026 (S6n)
+# Актуальное состояние проекта — 06.12.2026 (S6o)
+
+> Последнее подтверждённое source/test изменение: `ab7516a1daff72d4b5a328ca4f5851a3f4bc24a0` в `feature/apps-script-modular-architecture`.
+
+- S6o завершён: публичный `di3SetOperationStatus(operationRowNumber, status, committedAt, errorText)` заменил 6 межмодульных приватных вызовов.
+- Текущий AST: 271 межмодульный приватный call edge, 123 helper targets, 35 caller files, 119 file pairs; накопленное сокращение от исходных 1,754 — 1,483 (84.5%).
+- 67 production-модулей; 0 duplicate globals, parse errors, unresolved callbacks, unresolved operation handlers, unresolved HTML RPC calls, top-level initializer cycles и production SCC.
+- Quality Gates #2002, Package Build #2541 и Release Pipeline #2597 — PASS на одном source/test HEAD.
+- Следующий кандидат на аудит — `di3AssertSupplyCorrectionFifoProjectionCurrent_`; до аудита его контракт не изменяется.
+- Физическая раскладка модулей по целевым каталогам остаётся незавершённой; массовый перенос не начинался.
+- Disposable Apps Script runtime acceptance остаётся открытой. Рабочая таблица, production Apps Script, `dev` и `main` не затрагивались.
+
+---
+
+# Исторический снимок проекта — 06.12.2026 (S6n)
 
 > Последнее подтверждённое source/test изменение: `f6802b1c3661587ce31887720644e1ca23b36f33` в `feature/apps-script-modular-architecture`.
 
@@ -1273,3 +1287,24 @@ CI evidence on the exact HEAD:
 This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
 
 **Next bounded candidate for audit:** `di3SetOperationStatus_` (6 cross-module calls; owned by OperationState). Review status-envelope fields, read-modify-write semantics, read-back confirmation, error propagation and caller expectations before exposing a public facade.
+
+## S6o — OperationState public verified status-envelope writer API (2026-12-06)
+
+**Verified source/test HEAD:** `ab7516a1daff72d4b5a328ca4f5851a3f4bc24a0`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3SetOperationStatus(operationRowNumber, status, committedAt, errorText)` as the public OperationState facade; retain `di3SetOperationStatus_()` as the private implementation.
+- [x] Replace all 6 cross-module calls in OperationExecutor. Owner-local OperationState code and test harnesses that deliberately capture/monkey-patch the private helper remain unchanged; the facade dynamically delegates to the private implementation so those seams continue to work.
+- [x] Preserve row-number validation, the single status-envelope read-modify-write, retention of payload hash/started_at/actor fields, committedAt/error placement, complete read-back comparison (including Date normalization), and existing failure propagation. No status transition policy or lock semantics were changed.
+- [x] Add Core Foundation delegation coverage asserting all four arguments and return passthrough.
+
+Fresh AST totals: **271** cross-module private call edges, **123** helper targets, **35** caller files and **119** file pairs. This is 6 fewer private cross-module edges than S6n and a cumulative reduction of **1,483** from the original 1,754 baseline (**84.5%**). AST confirms zero remaining cross-module calls to `di3SetOperationStatus_`; all 67 production modules remain present, with zero duplicate globals, parse errors, unresolved callbacks, top-level initializer cycles or production SCCs.
+
+CI evidence on the exact HEAD:
+- [Apps Script Quality Gates #2002](https://github.com/brusvv/dots_inventory-/actions/runs/47616325984) — PASS.
+- [Package Build #2541](https://github.com/brusvv/dots_inventory-/actions/runs/47616325897) — PASS.
+- [Release Pipeline #2597](https://github.com/brusvv/dots_inventory-/actions/runs/47616325918) — PASS.
+- AST artifact: `15973233227`; production candidate artifact: `15974080168`.
+
+This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
+
+**Next bounded candidate for audit:** `di3AssertSupplyCorrectionFifoProjectionCurrent_` (5 cross-module calls; owned by SupplyCorrectionFifoPreview). Review snapshot version/hash comparison, stale-projection failure semantics and callers before exposing a public facade.
