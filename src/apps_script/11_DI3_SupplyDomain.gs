@@ -263,7 +263,7 @@ function di3GetProductFormOptionIndex_(skipPublicCodeEnsure) {
   var byId = Object.create(null);
   allProducts.forEach(function (product) { byId[String(product.product_id)] = product; });
   products.forEach(function (product) {
-    byLabel[di3GetProductOptionLabelWithMap_(product, codes)] = product;
+    byLabel[di3GetProductOptionLabelWithMap(product, codes)] = product;
   });
   return { products: products, byId: byId, codes: codes, byLabel: byLabel, options: Object.keys(byLabel).sort() };
 }
@@ -290,7 +290,7 @@ function di3BuildSupplyLoadedLineRows_(items, productIndex) {
   return (items || []).map(function (item) {
     var product = productsById[String(item.product_id)] || null;
     var label = product
-      ? di3GetProductOptionLabelWithMap_(product, codes)
+      ? di3GetProductOptionLabelWithMap(product, codes)
       : (item.product_label_snapshot || "Неизвестный товар");
     return [label, item.units_per_pack, item.packs, item.purchase_price_per_pack];
   });
