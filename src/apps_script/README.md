@@ -18,6 +18,7 @@
 - [application/events/README.md](application/events/README.md) — installable edit-event routing and handler dispatch.
 - [application/diagnostics/README.md](application/diagnostics/README.md) — read-only application timezone preflight.
 - [presentation/README.md](presentation/README.md) — user-facing presentation adapters.
+- [presentation/fifo/README.md](presentation/fifo/README.md) — FIFO history spreadsheet workspace.
 - [presentation/diagnostics/README.md](presentation/diagnostics/README.md) — timezone diagnostic toast view.
 - [application/README.md](application/README.md) — use cases и ручные maintenance-команды.
 - [github_updater/README.md](github_updater/README.md) — отдельная подсистема GitHub Updater: состав модулей, связи, порядок работы, установка и правила изменения.
