@@ -881,10 +881,10 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
   var movementId = String(operationRecord.values[4]);
   var eventKey = String(operationRecord.values[1]);
   // Resolve only this event's records; do not materialize the full ledger, details or lot tables.
-  var existingMovement = di3ReadRowByColumnValue_("StockLedger", 2, eventKey);
-  var detailsRecord = di3ReadRowByColumnValue_("StockMovementDetails", 0, movementId);
+  var existingMovement = di3FindRowByColumnValue("StockLedger", 2, eventKey);
+  var detailsRecord = di3FindRowByColumnValue("StockMovementDetails", 0, movementId);
   var lotRecord = storedPayload.direction === "IN"
-    ? di3ReadRowByColumnValue_("StockLots", 2, movementId) : null;
+    ? di3FindRowByColumnValue("StockLots", 2, movementId) : null;
   var effectiveAt = new Date(storedPayload.effective_at);
   var recordedAt = storedPayload.recorded_at ? new Date(storedPayload.recorded_at) : new Date();
   var displayCode = detailsRecord ? String(detailsRecord.values[1]) : di3NextMovementDisplayCode_();

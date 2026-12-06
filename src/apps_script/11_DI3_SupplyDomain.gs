@@ -565,7 +565,7 @@ function di3SupplyNumberForDate_(date) {
 }
 
 function di3FindSupplyByNumber_(supplyNumber) {
-  var match = di3ReadRowByColumnValue_("V3_Supplies", 1, String(supplyNumber || ""));
+  var match = di3FindRowByColumnValue("V3_Supplies", 1, String(supplyNumber || ""));
   if (!match) return null;
   var record = {};
   DI3_TABLE_SCHEMAS.V3_Supplies.forEach(function (header, index) { record[header] = match.values[index]; });

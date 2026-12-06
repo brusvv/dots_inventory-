@@ -279,7 +279,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
   return di3CompleteOrderDispatch_(operation, payload);
 }
 function di3GetLotById_(lotId) {
-  var match = di3ReadRowByColumnValue_("StockLots", 0, lotId);
+  var match = di3FindRowByColumnValue("StockLots", 0, lotId);
   return match ? match.values : null;
 }
 

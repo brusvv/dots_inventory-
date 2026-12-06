@@ -241,7 +241,7 @@ function di3UpgradeOrderSettlementSchema_() {
 }
 
 function di3GetOrderById_(orderId) {
-  var match = di3ReadRowByColumnValue_("V3_Orders", 0, orderId);
+  var match = di3FindRowByColumnValue("V3_Orders", 0, orderId);
   if (!match) return null;
   var record = {};
   DI3_TABLE_SCHEMAS.V3_Orders.forEach(function (header, index) { record[header] = match.values[index]; });
@@ -250,7 +250,7 @@ function di3GetOrderById_(orderId) {
 }
 
 function di3FindOrderByNumber_(orderNumber) {
-  var match = di3ReadRowByColumnValue_("V3_Orders", 1, String(orderNumber || ""));
+  var match = di3FindRowByColumnValue("V3_Orders", 1, String(orderNumber || ""));
   if (!match) return null;
   var record = {};
   DI3_TABLE_SCHEMAS.V3_Orders.forEach(function (header, index) { record[header] = match.values[index]; });

@@ -357,7 +357,7 @@ function di3RunCatalogAndSupplyUnitTests() {
     includes(stage, "DI3_SUPPLY_STATUS.SENT");
     includes(stage, "DI3_SUPPLY_STATUS.AWAITING");
     var lookup = di3GetSupplyById_.toString();
-    includes(lookup, 'di3ReadRowByColumnValue_("V3_Supplies", 0, supplyId)');
+    includes(lookup, 'di3FindRowByColumnValue("V3_Supplies", 0, supplyId)');
     includes(lookup, "DI3_TABLE_SCHEMAS.V3_Supplies");
   });
 
