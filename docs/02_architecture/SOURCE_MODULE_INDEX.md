@@ -29,12 +29,13 @@
 | Production modules in `application/events/` | **1** | `src/apps_script/application/events/` |
 | Production modules in `application/diagnostics/` | **2** | `src/apps_script/application/diagnostics/` |
 | Production modules in `presentation/diagnostics/` | **2** | `src/apps_script/presentation/diagnostics/` |
-| Production modules directly in source-root | **41** | `src/apps_script/` |
+| Production modules directly in source-root | **40** | `src/apps_script/` |
 | Production modules in `application/orders/projections/` | **1** | `src/apps_script/application/orders/projections/` |
 | Production modules in `application/fifo/projections/` | **1** | `src/apps_script/application/fifo/projections/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 | Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
 | Production modules in `infrastructure/triggers/` | **1** | `src/apps_script/infrastructure/triggers/` |
+| Production modules in `presentation/fifo/` | **1** | `src/apps_script/presentation/fifo/` |
 | Production modules in `infrastructure/triggers/` | **1** | `src/apps_script/infrastructure/triggers/` |
 | Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
@@ -94,7 +95,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 37 | `src/apps_script/application/orders/register/DI3_OrderRegisterDateTimeInput.gs` | Saved order-register effective date/time input parser |
 | 38 | `src/apps_script/17_DI3_OrderWorkspace.gs` | Order forms/register and historical sale UI |
 | 39 | `src/apps_script/19_DI3_WarehouseViews.gs` | Warehouse dashboard, journal and views |
-| 40 | `src/apps_script/20_DI3_FifoHistoryWorkspace.gs` | FIFO history UI |
+| 40 | `src/apps_script/presentation/fifo/DI3_FifoHistoryWorkspace.gs` | Historical FIFO valuation spreadsheet workspace |
 | 41 | `src/apps_script/application/diagnostics/DI3_InstallationDiagnosticsReport.gs` | Read-only installation diagnostics report |
 | 42 | `src/apps_script/presentation/diagnostics/DI3_InstallationDiagnosticsView.gs` | Installation diagnostics toast and sheet-grid view |
 | 43 | `src/apps_script/22_DI3_MenuAndFilterUtils.gs` | Menus, navigation and filter/validation UI helpers |
@@ -2312,3 +2313,8 @@ The former root module `00_DI3_SchemaDefinitions.gs` now lives at `infrastructur
 ## M3 — managed trigger lifecycle move (2026-12-06)
 
 The former root module `25_DI3_TriggerLifecycle.gs` now lives at `infrastructure/triggers/DI3_TriggerLifecycle.gs`. Its trigger allowlist, idempotent installer and compatibility alias are preserved. Two workspace callers now use the existing public `di3InstallUnifiedEditTrigger()` facade rather than calling the private compatibility alias across modules. Five explicit runners and Infrastructure indexes were updated. Production count remains 77; source-root count decreases from 42 to 41. The module retains its existing manifest position. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
+
+
+## M3 — FIFO history workspace move (2026-12-06)
+
+The former root module `20_DI3_FifoHistoryWorkspace.gs` now lives byte-for-byte at `presentation/fifo/DI3_FifoHistoryWorkspace.gs`. Its menu entrypoints, sheet name, selectors, displayed columns, history query and chart behavior are preserved. No explicit test runner referenced the old path; production manifest and presentation indexes were updated. Production count remains 77; source-root count decreases from 41 to 40. The module retains its existing manifest position. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
