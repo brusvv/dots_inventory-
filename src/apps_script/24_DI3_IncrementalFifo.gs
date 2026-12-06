@@ -605,6 +605,14 @@ function di3PromptResolveQuarantinedFifoReplay() {
     "RESOLVE_AFTER_MANUAL_RECONCILIATION", reasonPrompt.getResponseText());
 }
 
+/** Public lock-bound read facade for immutable F-06 FIFO replay archive snapshots. */
+function di3ReadFifoReplayArchiveSnapshots(replayId) {
+  if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
+    throw new Error("FIFO replay archive snapshots require caller-owned ScriptLock.");
+  }
+  return di3ReadFifoReplayArchiveSnapshots_(replayId);
+}
+
 function di3ReadFifoReplayArchiveSnapshots_(replayId) {
   var allocationMatches = di3ReadRowsByColumnValue("FifoAllocationArchive", 1, replayId);
   var lotMatches = di3ReadRowsByColumnValue("FifoLotCacheArchive", 1, replayId);
