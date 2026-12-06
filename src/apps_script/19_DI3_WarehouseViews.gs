@@ -434,8 +434,8 @@ function di3BuildStockJournalRows_(options) {
       reason: reason, product_label: productLabel,
       product_option: product.product_id ? (codes[String(product.product_id)] || "") + " | " + productLabel : productLabel,
       quantity: quantity, unit_cost: unitCost, total_cost: totalCost,
-      unit_sale_price: detail[4] === "" || detail[4] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits_(detail[4], "Цена продажи", false)),
-      revenue: detail[5] === "" || detail[5] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits_(detail[5], "Выручка", false)),
+      unit_sale_price: detail[4] === "" || detail[4] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits(detail[4], "Цена продажи", false)),
+      revenue: detail[5] === "" || detail[5] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits(detail[5], "Выручка", false)),
       valuation_status: valuationStatus,
       source: detail[10] || r[4] || "", note: detail[9] || r[11] || "",
       product_id: String(r[3] || "")
