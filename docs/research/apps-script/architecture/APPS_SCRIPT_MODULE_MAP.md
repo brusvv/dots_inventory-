@@ -392,3 +392,11 @@ SchemaRegistry now exposes `di3NormalizeHeader(value)` for cross-module header n
 ## SchemaRegistry form-token lifecycle API checkpoint — 2026-12-05
 
 SchemaRegistry now exposes public get, rotate and legacy-adopt facades for form request tokens. Fifteen calls across the Warehouse and Order workspaces were migrated; DocumentProperties storage, uppercase key normalization, UUID generation, legacy hidden-cell clearing and token reuse/rotation remain unchanged. Latest AST (HEAD `114710a67ea707060d81e0088c729acab6a1e092`) reports 894 cross-module private calls / 178 targets / 44 callers / 226 pairs. SchemaRegistry has 31 remaining calls; RuntimeServices remains at zero.
+
+
+
+## AppConfig and MoneyMathCore API migration — 2026-12-06
+
+The AppConfig timezone boundary is closed: all configured and script timezone cross-module reads use public accessors, preserving strict IANA validation and best-effort Session semantics respectively. MoneyMathCore now exposes `di3MoneyFromMinorUnits(minorUnits)`; 41 cross-module calls across eight callers use the facade, while the implementation's safe-integer validation and decimal scaling remain unchanged.
+
+Latest AST (HEAD `742defb12dd9b1cedbfd4836a94dbc62acf95501`): 820 cross-module private calls / 175 targets / 40 caller modules / 210 file pairs. RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry has 31; MoneyMathCore has 52 remaining calls. All three CI workflow families pass.
