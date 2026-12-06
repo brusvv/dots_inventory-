@@ -1,4 +1,4 @@
-# Актуальное состояние проекта — 06.12.2026 (M3 EventDispatcher folder move prepared; DateTimeCore split merged)
+# Актуальное состояние проекта — 06.12.2026 (M3 TimeZoneDiagnostics split prepared; EventDispatcher folder move verified)
 
 - M3: смешанный `00_DI3_DateTimeCore.gs` разделён по ответственности: `di3SplitEffectiveDateTime()` → `infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs`; `di3SplitRegisterEffectiveInput()` → `application/orders/register/DI3_OrderRegisterDateTimeInput.gs`.
 - Публичные имена функций, формат результата, пустой ввод, legacy date-only midnight handling и диагностическая ошибка сохранены. Parser теперь вызывает timezone adapter через публичный facade, а не через private underscore implementation.
@@ -9,8 +9,9 @@
 - GitHub Actions package job собрал candidate installation bundle с 69 production-модулями. Это source/CI evidence, не live Apps Script runtime acceptance.
 - `dev`, `main`, production Apps Script, live Sheets/Drive и deployment не затрагивались.
 
+- Следующий responsibility split подготовлен в отдельной ветке: `00_DI3_TimeZoneDiagnostics.gs` разделяется на application-level read-only preflight и presentation toast view; публичный `di3PreflightTimeZoneConfig()` сохраняется, view использует только публичный facade. Manifest будет содержать 70 production-модулей, source-root count — 47; CI для этого изменения ожидается.
 - AppConfig split отложен: текущий Bootstrap сохраняет существующий `00_DI3_AppConfig`, а Branch Selector и bootstrap validation зависят от его старого source path. Перенос timezone accessors без миграции Bootstrap создаст дубли функций в уже установленном Apps Script.
-- Следующий rename-only move выполнен в PR #26: `26_DI3_EventDispatcher.gs` → `application/events/`; публичная trigger-функция и позиция manifest сохранены.
+- Rename-only move выполнен в PR #26: `26_DI3_EventDispatcher.gs` → `application/events/`; публичная trigger-функция и позиция manifest сохранены.
 - PR #26 CI на source/test HEAD `de830c3b8645df361a1fb2531252e0bcfb39b634`: Branch provenance PASS; source-and-regression-tests PASS; Package Build PASS; Release Contract PASS. Core Foundation — 172/172; Catalog/Order UX — 23/23; System Safety UX — 44/44; Supply Correction — 145/145; Historical Supply — 12/12; Warehouse Dashboard — 12/12; Finance Schema — 4/4; остальные включённые suites также PASS.
 - `application/events/README.md` описывает стабильный installable trigger handler, маршрутизацию и границу с TriggerLifecycle. Это source/CI evidence, не проверка installable trigger в живом Apps Script.
 

@@ -10,6 +10,9 @@
 - [infrastructure/README.md](infrastructure/README.md) — repository adapters и инфраструктурные сервисы; каждый функциональный подкаталог имеет собственный README.
 - [application/orders/README.md](application/orders/README.md) — application-level order register input and workflows.
 - [application/events/README.md](application/events/README.md) — installable edit-event routing and handler dispatch.
+- [application/diagnostics/README.md](application/diagnostics/README.md) — read-only application timezone preflight.
+- [presentation/README.md](presentation/README.md) — user-facing presentation adapters.
+- [presentation/diagnostics/README.md](presentation/diagnostics/README.md) — timezone diagnostic toast view.
 - [application/README.md](application/README.md) — use cases и ручные maintenance-команды.
 - [github_updater/README.md](github_updater/README.md) — отдельная подсистема GitHub Updater: состав модулей, связи, порядок работы, установка и правила изменения.
 - QA-only Apps Script tests are stored in [tests/apps_script/](../../tests/apps_script/), outside the production source root; their entry points are loaded only by Node test runners.
@@ -44,7 +47,7 @@ README, тесты из tests/apps_script/, документация и вспо
 
 ## Текущая граница
 
-В отдельные папки вынесены GitHub Updater, Core primitives (dates, money, identity), Domain FIFO replay, Infrastructure repositories/time и Application catalog/orders/events. Следующие функциональные переносы должны повторять структуру и уровень документации соответствующих README, адаптируя содержание под свою подсистему.
+В отдельные папки вынесены GitHub Updater, Core primitives (dates, money, identity), Domain FIFO replay, Infrastructure repositories/time и Application catalog/orders/events/diagnostics and Presentation diagnostics. Следующие функциональные переносы должны повторять структуру и уровень документации соответствующих README, адаптируя содержание под свою подсистему.
 
 
 ## FIFO replay

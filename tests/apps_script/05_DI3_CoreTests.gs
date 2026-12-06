@@ -2168,6 +2168,35 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("TimeZoneDiagnosticView delegates to the public preflight facade and preserves toast output", function () {
+    var originalPreflight = di3PreflightTimeZoneConfig;
+    var originalGetSpreadsheet = di3GetSpreadsheet;
+    var expected = {
+      status: "BLOCKED",
+      configured_time_zone: "Europe/Moscow",
+      script_time_zone: "Europe/Helsinki",
+      spreadsheet_time_zone: "Europe/Moscow",
+      issues: ["timezone mismatch"],
+      warnings: [],
+      planned_changes: []
+    };
+    var toastCalls = [];
+    try {
+      di3PreflightTimeZoneConfig = function () { return expected; };
+      di3GetSpreadsheet = function () {
+        return { toast: function (message, title, seconds) { toastCalls.push([message, title, seconds]); } };
+      };
+      equal(di3ShowTimeZoneConfiguration(), expected);
+      equal(toastCalls.length, 1);
+      equal(toastCalls[0][1], "Часовой пояс");
+      equal(toastCalls[0][2], 10);
+      truthy(toastCalls[0][0].indexOf("BLOCKED: timezone mismatch") >= 0);
+    } finally {
+      di3PreflightTimeZoneConfig = originalPreflight;
+      di3GetSpreadsheet = originalGetSpreadsheet;
+    }
+  });
+
   test("TimeZoneDiagnostics public preflight facade delegates the complete report", function () {
     var original = di3PreflightTimeZoneConfig_;
     var expected = { status: "READY", configured_time_zone: "Europe/Moscow", script_time_zone: "Europe/Moscow", spreadsheet_time_zone: "Europe/Moscow", issues: [], warnings: [], planned_changes: [] };
