@@ -812,3 +812,40 @@ Updated owner totals:
 | RuntimeServices | 0 | 0 | 0 |
 
 **Next candidates:** money conversion (41 calls) and configured timezone access (31 calls). Review timezone access as part of the central regional-time configuration contract.
+
+
+
+## S3l — AppConfig timezone boundary closure (2026-12-06)
+
+**Verified source/test HEAD:** `4dddbe6e9c70320c385cc3fe507b57924cd4dde4`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+- [x] Route all 31 cross-module configured-timezone calls across 16 callers through `di3GetConfiguredTimeZone()`.
+- [x] Route the two script-timezone calls across two callers through `di3GetScriptTimeZone()`.
+- [x] Preserve strict IANA configuration validation/errors and best-effort Session lookup with empty-string fallback.
+- [x] Add Core Foundation delegation coverage for both public accessors.
+- [x] Verify zero cross-module private calls to both AppConfig timezone implementations.
+
+AppConfig now has zero cross-module private calls. The configured-timezone slice reduced the AST from 894 to 863; the script-timezone calls were then removed as part of closing the same boundary.
+
+## S4a — MoneyMathCore minor-unit-to-decimal facade (2026-12-06)
+
+**Verified source/test HEAD:** `742defb12dd9b1cedbfd4836a94dbc62acf95501`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3MoneyFromMinorUnits(minorUnits)` over the existing private converter.
+- [x] Replace all 41 cross-module calls across eight production callers.
+- [x] Preserve safe-integer validation, error text and minor-unit scale conversion.
+- [x] Keep `di3MoneyRound_`'s same-module call private and preserve direct private-helper tests.
+- [x] Add Core Foundation delegation coverage.
+- [x] Verify AST has zero cross-module private calls to `di3MoneyFromMinorUnits_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **820** cross-module private call edges, **175** helper targets, **40** caller modules and **210** file pairs. Cumulative reduction from baseline: **934** calls (1,754 → 820). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 31 | 8 | 15 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| MoneyMathCore | 52 | — | — |
+
+**Next bounded candidate:** `di3MoneyToMinorUnits_` (27 calls). Review numeric coercion, negative-value policy, field labels, half-up rounding and safe-integer overflow behavior before exposing the facade.
