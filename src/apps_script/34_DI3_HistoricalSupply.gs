@@ -100,7 +100,7 @@ function di3GetHistoricalSupplyFormSnapshot_() {
 }
 
 function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
-  var currentStatus = di3NormalizeSupplyStatus_(supply.status);
+  var currentStatus = di3NormalizeSupplyStatus(supply.status);
   if (currentStatus === DI3_SUPPLY_STATUS.AWAITING) {
     if (!supply.sent_at || !supply.awaiting_at ||
         di3ToMillis(supply.sent_at) !== sentAt.getTime() ||
@@ -110,7 +110,7 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
     return { status: "ALREADY_PREPARED", supply_id: supply.supply_id };
   }
   if (currentStatus !== DI3_SUPPLY_STATUS.CREATED) {
-    throw new Error("Историческую приёмку можно продолжить только из нового черновика или состояния «Ожидает получения». Текущий статус: " + di3GetSupplyStatusLabel_(supply.status));
+    throw new Error("Историческую приёмку можно продолжить только из нового черновика или состояния «Ожидает получения». Текущий статус: " + di3GetSupplyStatusLabel(supply.status));
   }
   di3ValidateSupplyStatusTransition_(currentStatus, DI3_SUPPLY_STATUS.SENT);
   di3ValidateSupplyStatusTransition_(DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING);
@@ -164,7 +164,7 @@ function di3BuildHistoricalSupplyCommitPreflight_() {
         action: "RESUME_RECEIPT",
         supply_id: supplyId,
         supply_number: String(supply.supply_number),
-        supply_status: di3NormalizeSupplyStatus_(supply.status),
+        supply_status: di3NormalizeSupplyStatus(supply.status),
         operation_id: String(receiptOperation.values[0]),
         operation_status: operationStatus,
         payload_hash: String(receiptOperation.values[6] || ""),
@@ -175,7 +175,7 @@ function di3BuildHistoricalSupplyCommitPreflight_() {
       };
     }
 
-    var status = supply ? di3NormalizeSupplyStatus_(supply.status) : "";
+    var status = supply ? di3NormalizeSupplyStatus(supply.status) : "";
     if (receiptOperation && ["QUARANTINED", "REJECTED"].indexOf(operationStatus) !== -1) {
       throw new Error("Операция SUPPLY_RECEIVE находится в терминальном состоянии " + operationStatus + ". Повторное оприходование запрещено; сначала требуется отдельная проверка журнала Operations.");
     }
@@ -269,7 +269,7 @@ function di3FinalizeHistoricalSupplyReceipt_(sheet, supplyId, sourceLabel, recei
   var finalSupply = di3GetSupplyById(supplyId);
   if (!finalSupply) throw new Error("Поставка исчезла после завершения приёмки. Проверь Operations и supply_id " + supplyId + ".");
   di3RefreshSupplyDatePanel_(finalSupply);
-  sheet.getRange("M2").setValue("Просмотр / этапы: " + finalSupply.supply_number + " — " + di3GetSupplyStatusLabel_(finalSupply.status));
+  sheet.getRange("M2").setValue("Просмотр / этапы: " + finalSupply.supply_number + " — " + di3GetSupplyStatusLabel(finalSupply.status));
   di3RefreshSupplyFormValidations();
   if (typeof di3RefreshWarehouseViewsAfterCommit_ === "function") di3RefreshWarehouseViewsAfterCommit_(sourceLabel + " " + finalSupply.supply_number);
   return receiptResult;
@@ -292,7 +292,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
   var operationStatus = receiptOperation ? String(receiptOperation.values[5] || "") : "";
 
   if (preflight.action === "ALREADY_RECEIVED") {
-    if (!supply || di3NormalizeSupplyStatus_(supply.status) !== DI3_SUPPLY_STATUS.RECEIVED || !receiptOperation ||
+    if (!supply || di3NormalizeSupplyStatus(supply.status) !== DI3_SUPPLY_STATUS.RECEIVED || !receiptOperation ||
         String(receiptOperation.values[0]) !== preflight.operation_id || operationStatus !== "COMMITTED") {
       throw new Error("Состояние уже полученной поставки изменилось после предварительной проверки. Повтори команду и проверь журнал Operations.");
     }
@@ -317,7 +317,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
   }
 
   if (preflight.action !== "COMMIT") throw new Error("Неизвестный тип подтверждённой операции исторической поставки.");
-  if ((supply ? di3NormalizeSupplyStatus_(supply.status) : "") !== String(preflight.supply_status || "") ||
+  if ((supply ? di3NormalizeSupplyStatus(supply.status) : "") !== String(preflight.supply_status || "") ||
       (receiptOperation ? String(receiptOperation.values[0]) : "") !== String(preflight.receipt_operation_id || "") ||
       operationStatus !== String(preflight.receipt_operation_status || "")) {
     throw new Error("Состояние поставки или операции приёмки изменилось после подтверждения. Ничего не проведено; проверь документ и подтверди заново.");
@@ -339,24 +339,24 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
     supplyId = String(saved.supply_id || sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "");
     supply = supplyId ? di3GetSupplyById(supplyId) : null;
     if (!supply) throw new Error("Черновик старой поставки не найден после сохранения. Повтори команду; служебный контекст защитит от дублирования.");
-    sheet.getRange("M2").setValue("Внесение старой поставки: " + supply.supply_number + " — " + di3GetSupplyStatusLabel_(supply.status));
-  } else if (di3NormalizeSupplyStatus_(supply.status) === DI3_SUPPLY_STATUS.CREATED) {
+    sheet.getRange("M2").setValue("Внесение старой поставки: " + supply.supply_number + " — " + di3GetSupplyStatusLabel(supply.status));
+  } else if (di3NormalizeSupplyStatus(supply.status) === DI3_SUPPLY_STATUS.CREATED) {
     di3SaveSupplyDraft({ skipInitialStatusHistory: true });
     supply = di3GetSupplyById(supplyId);
-    sheet.getRange("M2").setValue("Внесение старой поставки: " + supply.supply_number + " — " + di3GetSupplyStatusLabel_(supply.status));
+    sheet.getRange("M2").setValue("Внесение старой поставки: " + supply.supply_number + " — " + di3GetSupplyStatusLabel(supply.status));
   }
 
-  var currentStatus = di3NormalizeSupplyStatus_(supply.status);
+  var currentStatus = di3NormalizeSupplyStatus(supply.status);
   if (currentStatus === DI3_SUPPLY_STATUS.CREATED) {
     di3SetSupplyHistoricalPreReceiptState_(supply, snapshot.sent_at, snapshot.awaiting_at);
     supply = di3GetSupplyById(supplyId);
-    sheet.getRange("M2").setValue("Внесение старой поставки: " + supply.supply_number + " — " + di3GetSupplyStatusLabel_(supply.status));
+    sheet.getRange("M2").setValue("Внесение старой поставки: " + supply.supply_number + " — " + di3GetSupplyStatusLabel(supply.status));
   } else if (currentStatus === DI3_SUPPLY_STATUS.AWAITING) {
     if (di3ToMillis(supply.sent_at) !== snapshot.sent_at.getTime() || di3ToMillis(supply.awaiting_at) !== snapshot.awaiting_at.getTime()) {
       throw new Error("Сохранённые даты G5/G6 не совпадают с введёнными. Ничего не изменено; загрузи актуальную поставку и сверь даты.");
     }
   } else {
-    throw new Error("Нельзя продолжить внесение старой поставки из статуса «" + di3GetSupplyStatusLabel_(supply.status) + "».");
+    throw new Error("Нельзя продолжить внесение старой поставки из статуса «" + di3GetSupplyStatusLabel(supply.status) + "».");
   }
 
   var orderEffectiveAt = new Date(snapshot.order_date.getTime());
@@ -367,7 +367,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
 
   var receiptResult = di3ReceiveSupply_(supply, snapshot.received_at);
   if (["COMMITTED", "ALREADY_RECEIVED"].indexOf(String(receiptResult.status)) === -1) {
-    throw new Error("Историческая поставка сохранена, но складская приёмка не завершена. Статус документа: " + di3GetSupplyStatusLabel_(di3GetSupplyById(supplyId).status) + ". Не создавай новую поставку; повтори команду после проверки журнала Operations.");
+    throw new Error("Историческая поставка сохранена, но складская приёмка не завершена. Статус документа: " + di3GetSupplyStatusLabel(di3GetSupplyById(supplyId).status) + ". Не создавай новую поставку; повтори команду после проверки журнала Operations.");
   }
 
   var finalResult = di3FinalizeHistoricalSupplyReceipt_(sheet, supplyId, "Внесение старой поставки", receiptResult);
@@ -406,7 +406,7 @@ function di3DiagnoseHistoricalSupplyMode() {
     mode: String(sheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "STANDARD"),
     supply_id: supplyId,
     supply_number: supply ? String(supply.supply_number) : String(sheet.getRange(DI3_SUPPLY_FORM.number).getValue() || ""),
-    status: supply ? di3NormalizeSupplyStatus_(supply.status) : "UNSAVED",
+    status: supply ? di3NormalizeSupplyStatus(supply.status) : "UNSAVED",
     has_receipt_operation: !!receipt,
     receipt_operation_status: receipt ? String(receipt.values[5] || "") : "",
     dates: {
