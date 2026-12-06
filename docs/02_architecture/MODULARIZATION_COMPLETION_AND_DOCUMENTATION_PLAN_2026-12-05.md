@@ -1019,3 +1019,33 @@ Fresh AST totals: **605** cross-module private call edges, **162** helper target
 | AppConfig | 0 | 0 | 0 |
 
 Next highest candidates: product public-code mapping (16) and period-open assertion (15).
+
+
+
+## S5f — StockCore product-code map API (2026-12-06)
+
+**Verified source/test HEAD:** `1200d1010af5dbcf318e75eeeb04da78b8d6da59`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3GetProductPublicCodeMap()` public StockCore facade.
+- [x] Replace all 16 cross-module calls across eight production callers.
+- [x] Preserve empty-map behavior when ProductPublicCodes is absent and registered-table product_id-to-display_code mapping.
+- [x] Preserve private-helper monkey-patches; add Core Foundation delegation coverage.
+- [x] Update the Supply Catalog runtime probe to check/use the public API.
+- [x] Verify AST has zero cross-module private calls to `di3GetProductPublicCodeMap_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **589** cross-module private call edges, **161** helper targets, **38** caller modules and **179** file pairs. Cumulative reduction from baseline: **1,165** calls (1,754 → 589). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| StockCore | 76 | 14 | 15 |
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyDomain | 69 | 20 | 7 |
+| ProductIdentity | 12 | 4 | 4 |
+| FifoReplayCore | 8 | 2 | 2 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+
+**Next bounded candidate:** `di3AssertPeriodOpen_` (15 calls across five callers), with its date-validation and closed-period rejection contract preserved.
