@@ -147,7 +147,7 @@ function di3GetSupplyPreviousDate_(supply, nextStatus) {
     // The first logistics event is bounded by the store order date (G2),
     // not by the later timestamp when the draft was entered into this system (G4).
     if (supply && supply.supplier_order_date) {
-      var orderDate = di3ParseSupplyCalendarDate_(supply.supplier_order_date, "Дата заказа в магазине");
+      var orderDate = di3ParseSupplyCalendarDate(supply.supplier_order_date, "Дата заказа в магазине");
       if (orderDate) {
         orderDate.setHours(0, 0, 0, 0);
         return orderDate;

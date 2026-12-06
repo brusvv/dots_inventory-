@@ -232,8 +232,8 @@ function di3EnableFullSupplyEditMode() {
 function di3ParseSupplyFullEditInput_(sheet) {
   var fields = sheet.getRange("B4:B8").getValues().map(function (row) { return row[0]; });
   var dates = sheet.getRange("G2:G7").getValues().map(function (row) { return row[0]; });
-  var orderDate = di3ParseSupplyCalendarDate_(dates[0], "Дата заказа в магазине");
-  var expectedDate = di3ParseSupplyCalendarDate_(dates[1], "Ожидаемая дата прибытия");
+  var orderDate = di3ParseSupplyCalendarDate(dates[0], "Дата заказа в магазине");
+  var expectedDate = di3ParseSupplyCalendarDate(dates[1], "Ожидаемая дата прибытия");
   di3ValidateSupplyPlanningDates_(orderDate, expectedDate);
   var sentAt = di3ReadSupplyStageDateTime_(sheet, "G5", "Дата отправки", true);
   var awaitingAt = di3ReadSupplyStageDateTime_(sheet, "G6", "Дата ожидания получения", true);
@@ -263,8 +263,8 @@ function di3ParseSupplyFullEditInput_(sheet) {
 /** Pure chronology validation shared by the form and the regression suite. */
 function di3ValidateSupplyFullEditDates_(input, nowMillis) {
   input = input || {};
-  var orderDate = input.order_date ? di3ParseSupplyCalendarDate_(input.order_date, "Дата заказа в магазине") : null;
-  var expectedDate = input.expected_date ? di3ParseSupplyCalendarDate_(input.expected_date, "Ожидаемая дата прибытия") : null;
+  var orderDate = input.order_date ? di3ParseSupplyCalendarDate(input.order_date, "Дата заказа в магазине") : null;
+  var expectedDate = input.expected_date ? di3ParseSupplyCalendarDate(input.expected_date, "Ожидаемая дата прибытия") : null;
   di3ValidateSupplyPlanningDates_(orderDate, expectedDate);
   var sentAt = input.sent_at ? di3ParseSupplyEffectiveDate_(input.sent_at, null) : null;
   var awaitingAt = input.awaiting_at ? di3ParseSupplyEffectiveDate_(input.awaiting_at, null) : null;
@@ -507,7 +507,7 @@ function di3PreviewFullSupplyEdit() {
 function di3RecalculateSupplyNumberInFullEdit() {
   return di3WithLock(function () {
     var context = di3GetSupplyFullEditContext_();
-    var orderDate = di3ParseSupplyCalendarDate_(context.sheet.getRange("G2").getValue(), "Дата заказа в магазине");
+    var orderDate = di3ParseSupplyCalendarDate(context.sheet.getRange("G2").getValue(), "Дата заказа в магазине");
     if (!orderDate) throw new Error("Для пересчёта номера нужна дата заказа в G2.");
     var nextNumber = di3PeekSupplyNumberForDate_(orderDate);
     var collision = di3FindSupplyByNumber_(nextNumber);

@@ -663,6 +663,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyDomain public calendar-date parser facade delegates with the exact input", function () {
+    var original = di3ParseSupplyCalendarDate_;
+    var input = "31.12.2026";
+    var expected = new Date(2026, 11, 31, 12, 0, 0, 0);
+    var received = null;
+    try {
+      di3ParseSupplyCalendarDate_ = function (value, fieldName) { received = [value, fieldName]; return expected; };
+      equal(di3ParseSupplyCalendarDate(input, "Дата заказа"), expected);
+      equal(received[0], input);
+      equal(received[1], "Дата заказа");
+    } finally { di3ParseSupplyCalendarDate_ = original; }
+  });
+
   test("PackVariants public index facade delegates to the legacy loader", function () {
     var original = di3LoadPackVariantIndex_;
     var expected = { byProductAndUnits: { "P1\u001f5": { pack_variant_id: "PV-1" } }, byId: { "PV-1": { product_id: "P1" } } };

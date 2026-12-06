@@ -297,6 +297,11 @@ function di3BuildSupplyLoadedLineRows_(items, productIndex) {
 }
 
 /** Parse a date-only input into a stable local calendar date (stored at noon). */
+/** Public cross-module facade for local calendar-date parsing. */
+function di3ParseSupplyCalendarDate(value, fieldName) {
+  return di3ParseSupplyCalendarDate_(value, fieldName);
+}
+
 function di3ParseSupplyCalendarDate_(value, fieldName) {
   if (value === "" || value === null || value === undefined) return null;
   var date = null;
