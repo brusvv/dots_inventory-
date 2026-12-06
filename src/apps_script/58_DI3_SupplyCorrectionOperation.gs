@@ -390,7 +390,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   spec = spec || {};
   var supply = di3GetSupplyById(supplyId);
   if (!supply) throw new Error("Поставка не найдена: " + supplyId);
-  if (di3NormalizeSupplyStatus_(supply.status) !== DI3_SUPPLY_STATUS.RECEIVED) {
+  if (di3NormalizeSupplyStatus(supply.status) !== DI3_SUPPLY_STATUS.RECEIVED) {
     throw new Error("Исправлять можно только поставку со статусом «Получена».");
   }
   if (!sourceAudit || sourceAudit.status !== "READY" || !sourceAudit.source_map) {
