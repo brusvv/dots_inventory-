@@ -1358,6 +1358,27 @@ function di3RunStockCoreUnitTests() {
   });
 
 
+  test("Domain product FIFO valuation facade delegates exact inputs and preserves the result", function () {
+    var original = di3BuildProductValuationDomain_;
+    var productId = "P-VALUATION";
+    var lots = [{ lot_id: "L-1" }];
+    var allocations = [{ allocation_id: "A-1" }];
+    var expected = { product_id: productId, valuation_status: "COMPLETE" };
+    var received = null;
+    try {
+      di3BuildProductValuationDomain_ = function (id, lotRows, allocationRows) {
+        received = [id, lotRows, allocationRows];
+        return expected;
+      };
+      equal(di3BuildProductValuation(productId, lots, allocations), expected);
+      equal(received[0], productId);
+      equal(received[1], lots);
+      equal(received[2], allocations);
+    } finally {
+      di3BuildProductValuationDomain_ = original;
+    }
+  });
+
   test("ProductPublicCodes repository maps only complete product/code rows", function () {
     var originalGetSpreadsheet = di3GetSpreadsheet;
     var originalReadTableValues = di3ReadTableValues;
