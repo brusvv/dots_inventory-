@@ -2257,7 +2257,7 @@ function di3GetFifoIntegrityDiagnostics_() {
     if (!Number.isFinite(quantity) || quantity <= 0) errors.push("StockAllocations: некорректное количество для " + movementId + ".");
     consumedByLot[lotId] = (consumedByLot[lotId] || 0) + (Number.isFinite(quantity) ? quantity : 0);
     try {
-      var allocationMinor = di3MoneyGetAllocationCostMinor_(row);
+      var allocationMinor = di3MoneyGetAllocationCostMinor(row);
       if (allocationMinor != null) allocatedCostMinorByLot[lotId] = (allocatedCostMinorByLot[lotId] || 0) + allocationMinor;
     } catch (moneyAllocationError) { errors.push("StockAllocations: " + moneyAllocationError.message); }
   });
