@@ -38,6 +38,11 @@ function di3MoneyFromMinorUnits_(minorUnits) {
   return value / DI3_MONEY_MINOR_UNIT_SCALE;
 }
 
+/** Public cross-module facade for decimal money rounding. */
+function di3MoneyRound(value) {
+  return di3MoneyRound_(value);
+}
+
 /** Round a decimal amount to the base currency's minor-unit precision. */
 
 function di3MoneyRound_(value) {
@@ -99,6 +104,11 @@ function di3MoneyMulDivRoundHalfUpSafe_(left, right, denominator) {
 
 /** Round a non-negative rational amount to the nearest integer minor unit (half up). */
 
+/** Public cross-module facade for proportional minor-unit rounding. */
+function di3MoneyRoundRatioToInteger(totalMinor, numerator, denominator) {
+  return di3MoneyRoundRatioToInteger_(totalMinor, numerator, denominator);
+}
+
 function di3MoneyRoundRatioToInteger_(totalMinor, numerator, denominator) {
   var total = Number(totalMinor), part = Number(numerator), whole = Number(denominator);
   if (!Number.isSafeInteger(total) || total < 0 || !Number.isSafeInteger(part) ||
@@ -122,6 +132,11 @@ function di3MoneyRoundRatioToInteger_(totalMinor, numerator, denominator) {
  * The sum of all chunks consumed from a lot is exactly its total_cost_minor,
  * independent of how consumption is split across movements.
  */
+
+/** Public cross-module facade for cumulative FIFO lot-cost allocation. */
+function di3MoneyAllocateLotCostMinor(totalMinor, initialQuantity, consumedBefore, takeQuantity) {
+  return di3MoneyAllocateLotCostMinor_(totalMinor, initialQuantity, consumedBefore, takeQuantity);
+}
 
 function di3MoneyAllocateLotCostMinor_(totalMinor, initialQuantity, consumedBefore, takeQuantity) {
   var total = Number(totalMinor), initial = Number(initialQuantity);
@@ -196,6 +211,11 @@ function di3MoneyGetAllocationCostMinor_(allocationRow) {
     return value;
   }
   return di3MoneyToMinorUnits_(Number(allocationRow[9]), "Стоимость FIFO-распределения", false);
+}
+
+/** Public cross-module facade for resolving remaining FIFO lot cost. */
+function di3MoneyGetLotRemainingCostMinor(lotRow, remainingQuantity) {
+  return di3MoneyGetLotRemainingCostMinor_(lotRow, remainingQuantity);
 }
 
 function di3MoneyGetLotRemainingCostMinor_(lotRow, remainingQuantity) {
