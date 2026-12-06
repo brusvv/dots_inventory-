@@ -1069,6 +1069,26 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3OrderToCents_ = original; }
   });
 
+  test("ProductsRepository public product-row projection facade delegates all inputs and result", function () {
+    var original = di3ProductToRow_;
+    var product = { identity_key: "IDENTITY-1", brand: "Brand", model: "Model", diameter: "6,5" };
+    var productId = "PRODUCT-1";
+    var timestamp = new Date("2026-12-06T12:00:00.000Z");
+    var stored = { created_at: new Date("2026-01-01T00:00:00.000Z"), active: false };
+    var expected = [productId, "IDENTITY-1", "Brand", "Model", "6,5"];
+    var received = null;
+    try {
+      di3ProductToRow_ = function (p, id, at, previous) { received = [p, id, at, previous]; return expected; };
+      equal(di3ProductToRow(product, productId, timestamp, stored), expected);
+      equal(received[0], product);
+      equal(received[1], productId);
+      equal(received[2], timestamp);
+      equal(received[3], stored);
+    } finally {
+      di3ProductToRow_ = original;
+    }
+  });
+
   test("ProductsRepository public product-by-ID facade delegates the exact product ID", function () {
     var original = di3LoadProductById_;
     var expected = { product_id: "P-1", identity_key: "[\"brand\",\"model\",\"6.5\"]", row_number: 4 };

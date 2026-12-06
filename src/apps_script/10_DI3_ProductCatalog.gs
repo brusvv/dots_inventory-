@@ -522,7 +522,7 @@ function di3SaveProductForm() {
     }
     var units = di3NormalizeProductPackInput_(command.units_per_pack);
     var now = new Date();
-    var row = di3ProductToRow_(parsed, String(oldProduct.product_id), now, oldProduct);
+    var row = di3ProductToRow(parsed, String(oldProduct.product_id), now, oldProduct);
     // Validate/create the optional pack before changing product fields. If the
     // variant is invalid or disabled, the product edit remains untouched.
     var variant = units == null ? null : di3GetOrCreatePackVariant_(String(oldProduct.product_id), units, "PRODUCT_CATALOG");

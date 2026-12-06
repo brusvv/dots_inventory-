@@ -45,6 +45,11 @@ function di3LoadProductById_(productId) {
   return index.byId[String(productId)] || null;
 }
 
+/** Public cross-module facade for product-row projection before repository writes. */
+function di3ProductToRow(product, productId, timestamp, stored) {
+  return di3ProductToRow_(product, productId, timestamp, stored);
+}
+
 function di3ProductToRow_(product, productId, timestamp, stored) {
   var createdAt = stored && stored.created_at ? stored.created_at : timestamp;
   var active = stored ? stored.active : true;
