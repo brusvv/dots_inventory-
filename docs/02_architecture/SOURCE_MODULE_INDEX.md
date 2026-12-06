@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Audited branch:** `feature/apps-script-modular-architecture`  
-**Audited source HEAD:** `6a9faab91028433e16dcf0ba0f7a603576e1319a`  
+**Audited source HEAD:** `3baf61ada0a924b7c32f5f48331c7c85d9b6b60c`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -11,7 +11,7 @@
 
 | Role | Count | Location |
 |---|---:|---|
-| Production Apps Script modules | **67** | `src/apps_script/` |
+| Production Apps Script modules | **68** | `src/apps_script/` |
 | QA Apps Script modules | **19** | `tests/apps_script/` |
 | Runtime probe/fixture `.gs` files | **13** | `runtime/probes/` |
 | Production modules in `github_updater/` | **11** | `src/apps_script/github_updater/` |
@@ -19,7 +19,9 @@
 | Production modules in `core/money/` | **1** | `src/apps_script/core/money/` |
 | Production modules in `core/identity/` | **1** | `src/apps_script/core/identity/` |
 | Production modules in `infrastructure/repositories/supplies/` | **1** | `src/apps_script/infrastructure/repositories/supplies/` |
-| Production modules directly in source-root | **52** | `src/apps_script/` |
+| Production modules in `infrastructure/repositories/products/` | **1** | `src/apps_script/infrastructure/repositories/products/` |
+| Production modules in `application/catalog/maintenance/` | **1** | `src/apps_script/application/catalog/maintenance/` |
+| Production modules directly in source-root | **51** | `src/apps_script/` |
 
 The 67 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=67` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
@@ -2220,3 +2222,8 @@ No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild,
 ## Physical folder migration update — 2026-12-06
 
 The three initial bounded moves are complete: MoneyMathCore → core/money, ProductIdentity → core/identity and SupplyRepository → infrastructure/repositories/supplies. Each moved file retained its source content and manifest order. Production count remains 67; the current exact paths are verified in the explicit source manifest. Folder READMEs exist for Core and its three subfolders, and Infrastructure/Repositories/Supplies at each level. The remaining source-root modules are not to be moved mechanically: inspect mixed responsibility before splitting or assigning a folder.
+
+
+## ProductsRepository split — 2026-12-06
+
+The mixed root module was removed after splitting repository responsibilities from one-time repair workflow. Product index/lookups/row projection now live in `infrastructure/repositories/products/02_DI3_ProductsRepository.gs`; the mutating repair entrypoint is preserved in `application/catalog/maintenance/DI3_ProductDiameterRepair.gs`. Production manifest count is 68. This exact split is awaiting CI/AST/package verification.
