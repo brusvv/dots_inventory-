@@ -3181,7 +3181,7 @@ On source/test HEAD `bd7fc4106dffadc8ea2d1e3424b98587d5bd016f`, Quality Gates #2
 ## Current M1/M3 continuation — 2026-12-06 (PR #29 merged)
 
 **Current branch HEAD:** `3922cdafbb36f3e531c4410525988dfe16d28b8b`  
-**Production manifest:** 72 modules; `expectedModuleCount=72`; 46 source-root modules; 19 QA modules; 13 runtime probes.
+**Production manifest at PR #29 merge checkpoint:** 72 modules; `expectedModuleCount=72`; 46 source-root modules; 19 QA modules; 13 runtime probes. **Current feature HEAD `8072262`:** 73 production modules after ProductDisplayCode extraction.
 
 - PR #29 (`refactor(time): extract configured timezone provider`) was squash-merged into `feature/apps-script-modular-architecture`.
 - `00_DI3_AppConfig.gs` remains in the source root as the stable user-configuration / Bootstrap compatibility seam. The public timezone accessors remain there as compatibility wrappers.
