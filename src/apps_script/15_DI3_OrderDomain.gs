@@ -401,7 +401,7 @@ function di3BuildOrderDraftPayload_(command) {
     }
     var price = hasPriceOverride ? Number(raw.sale_unit_price) : Number(product.current_sale_price);
     if (!Number.isFinite(price) || price < 0) throw new Error("Позиция " + (index + 1) + ": укажи корректную цену продажи или заполни её в карточке товара.");
-    var label = di3GetProductLabel_(product);
+    var label = di3GetProductLabel(product);
     var valuation = valuationByProductId[productId];
     if (!valuation) {
       valuation = di3GetProductFifoValuation(productId);
@@ -424,7 +424,7 @@ function di3BuildOrderDraftPayload_(command) {
     var valuation = valuationByProductId[productId];
     if (quantitiesByProduct[productId] > valuation.total_quantity) {
       var product = products.byId[productId];
-      throw new Error("Недостаточно товара: " + di3GetProductLabel_(product) + ". Нужно " + quantitiesByProduct[productId] + ", в наличии " + valuation.total_quantity + ".");
+      throw new Error("Недостаточно товара: " + di3GetProductLabel(product) + ". Нужно " + quantitiesByProduct[productId] + ", в наличии " + valuation.total_quantity + ".");
     }
   });
   var plan = di3BuildOrderFinancialPlan_({
