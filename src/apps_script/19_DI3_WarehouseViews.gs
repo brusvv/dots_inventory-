@@ -394,7 +394,7 @@ function di3BuildStockJournalRows_(options) {
     var c = costByMovement[id];
     var qty = Number(r[6]) || 0;
     if (String(r[8]) === "UNKNOWN") c.unknownQty += qty;
-    else { c.knownQty += qty; c.knownCostMinor += Number(di3MoneyGetAllocationCostMinor_(r) || 0); }
+    else { c.knownQty += qty; c.knownCostMinor += Number(di3MoneyGetAllocationCostMinor(r) || 0); }
   });
   return ledger.map(function (r) {
     var id = String(r[0]);
