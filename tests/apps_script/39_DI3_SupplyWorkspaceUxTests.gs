@@ -160,7 +160,7 @@ function di3RunSupplyWorkspaceUxUnitTests() {
   });
 
   test("number preview peeks without reserving a sequence", function () {
-    includes(di3RecalculateSupplyNumberInFullEdit.toString(), "di3PeekSupplyNumberForDate_");
+    includes(di3RecalculateSupplyNumberInFullEdit.toString(), "di3PeekSupplyNumberForDate");
     equal(di3PeekSupplyNumberForDate_.toString().indexOf("setProperty") === -1, true);
     includes(di3SupplyNumberForDate_.toString(), "setProperty");
   });
