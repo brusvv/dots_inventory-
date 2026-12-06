@@ -258,3 +258,9 @@ MoneyMathCore now exposes `di3MoneyFromMinorUnits(minorUnits)` for cross-module 
 ## MoneyMathCore public decimal-to-minor-unit API — 2026-12-06
 
 Cross-module consumers now use `di3MoneyToMinorUnits(value, fieldName, allowNegative)`. The facade delegates to the existing private converter and preserves numeric coercion, field-specific errors, negative-value policy, half-up rounding, negative-half handling, precision normalization and safe-integer bounds. Same-module money rounding remains private; direct private-helper behavior tests remain in place. Latest verified source/test HEAD: `64c36065e8653cca598d81553f1ee53a75750836`; all three CI workflow families pass.
+
+
+
+## MoneyMathCore boundary closure — 2026-12-06
+
+MoneyMathCore now exposes public cross-module facades for minor-unit conversion, decimal-to-minor-unit conversion, lot/allocation cost resolution, cumulative FIFO cost allocation, remaining lot cost, decimal rounding and proportional rounding. All currently inventoried cross-module private calls to MoneyMathCore have been eliminated. The private implementations and same-module composition remain intact; Core Foundation tests cover facade delegation, while existing direct private-helper behavior tests remain available. Latest verified source/test HEAD: `722fc7e80bcc19820ce531600a78016fdab6154b`; all three CI workflow families pass.
