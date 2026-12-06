@@ -113,7 +113,7 @@ test("build keeps the existing menu when overwrite is declined (caller must canc
 });
 test("adds unique timezone provider while preserving installed AppConfig",()=>{
  const legacyConfig="var DI3_APP_CONFIG={GITHUB_RELEASE:{}}; function di3GetConfiguredTimeZone_(){return \"legacy\";}";
- const current=[{name:"00_DI3_AppConfig",type:"SERVER_JS",source:legacyConfig}];
+ const current=[{name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temporary"},{name:"00_DI3_AppConfig",type:"SERVER_JS",source:legacyConfig}];
  const modules=[
   {name:"00_DI3_AppConfig.gs",source:"new AppConfig source"},
   {name:"DI3_ConfiguredTimeZoneProvider.gs",source:"function di3ResolveConfiguredTimeZone(){}"}
