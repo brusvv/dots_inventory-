@@ -849,3 +849,28 @@ Fresh AST totals: **820** cross-module private call edges, **175** helper target
 | MoneyMathCore | 52 | — | — |
 
 **Next bounded candidate:** `di3MoneyToMinorUnits_` (27 calls). Review numeric coercion, negative-value policy, field labels, half-up rounding and safe-integer overflow behavior before exposing the facade.
+
+
+
+## S4b — MoneyMathCore decimal-to-minor-unit facade (2026-12-06)
+
+**Verified source/test HEAD:** `64c36065e8653cca598d81553f1ee53a75750836`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3MoneyToMinorUnits(value, fieldName, allowNegative)` public MoneyMathCore facade.
+- [x] Replace all 27 cross-module calls across ten production callers.
+- [x] Preserve Number coercion, field-specific validation, negative-value policy, decimal half-up rounding, sign-aware negative rounding, precision normalization and safe-integer overflow rejection.
+- [x] Keep same-module calls private and retain direct private-helper behavior tests.
+- [x] Add Core Foundation delegation coverage for all three arguments and result.
+- [x] Verify AST has zero cross-module private calls to `di3MoneyToMinorUnits_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **793** cross-module private call edges, **174** helper targets, **40** caller modules and **207** file pairs. Cumulative reduction from baseline: **961** calls (1,754 → 793). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 31 | 8 | 15 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| MoneyMathCore | 25 | 6 | — |
+
+Next step: inspect the remaining pure money/FIFO helpers (lot cost, allocation cost, cost allocation and rounding) and choose one narrow contract at a time.
