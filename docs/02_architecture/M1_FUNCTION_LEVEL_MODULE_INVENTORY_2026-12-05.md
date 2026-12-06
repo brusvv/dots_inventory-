@@ -914,3 +914,15 @@ Added `di3GetSupplyStatusLabel(status)` and `di3NormalizeSupplyStatus(status)` a
 Fresh AST totals: **684** cross-module private call edges, **165** helper targets, **39** caller modules and **188** file pairs. Cumulative reduction from the original 1,754 baseline: **1,070** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SupplyDomain now owns **91** cross-module private calls / **21** helper targets / **7** caller modules. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. SchemaRegistry remains at 31 calls / 8 helpers / 15 callers. Next SupplyDomain candidate: `di3ToCents_` (22 calls across two callers), a narrow non-negative currency conversion adapter.
+
+
+
+## S5c — SupplyDomain public currency adapter (2026-12-06)
+
+**Verified source/test HEAD:** `75bf3ba279fde057bd83f900c0e63b1b2c18f27b`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3ToCents(value, fieldName)` as the public SupplyDomain facade over `di3ToCents_`. All 22 cross-module calls across two production callers now use the public API. The private adapter retains its default field label (`Сумма`) and non-negative-only policy while delegating conversion to MoneyMathCore. Core Foundation tests verify argument/result forwarding.
+
+Fresh AST totals: **662** cross-module private call edges, **164** helper targets, **39** caller modules and **188** file pairs. Cumulative reduction from the original 1,754 baseline: **1,092** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+SupplyDomain now owns **69** cross-module private calls / **20** helper targets / **7** caller modules. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. SchemaRegistry remains at 31 calls / 8 helpers / 15 callers. Next highest-fan-out candidates are `di3BuildFifoFingerprint_` (30 calls across four callers) and `di3NormalizeText_` (27 calls across ten callers).
