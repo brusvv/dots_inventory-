@@ -1,3 +1,18 @@
+# Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD 49cf3a9
+
+> Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. CI для этого source/test HEAD был поставлен в очередь; результаты не объявляются до завершения всех трёх workflow.
+
+- Текущая ветка: `feature/apps-script-modular-architecture`; source/test HEAD: `49cf3a993c21094cb4eadd7e6d763ecefc380572`.
+- Production manifest: **77 модулей**; source-root modules: **44**.
+- Второй rename-only M3 move: `06_DI3_FifoReplayHooks.gs` → `application/fifo/projections/DI3_FifoReplayHooks.gs`. Сохранены исходный код, registry, deterministic sorted dispatch, result shape и прежняя manifest position перед IncrementalFifo. Обновлены четыре explicit runners, source manifest и folder indexes.
+- Первый move `OrderWorkspaceHooks` в `application/orders/projections/` уже прошёл Quality Gates #2258, Package Build #2958 и Release Pipeline #2966 на exact HEAD `edbe8a7`.
+- Для текущего FIFO move workflows queued: Quality Gates #2269, Package Build #2974, Release Pipeline #2978. До их завершения статус второго move — **awaiting CI**.
+- Никаких изменений бизнес-логики, данных, live Sheets/Drive, Apps Script deployment, миграций, FIFO rebuild или restore не выполнялось. `dev` и `main` не менялись; N-02 fault injection остаётся deferred.
+
+**Next step:** получить и проверить три workflow result’а на exact source/test HEAD `49cf3a9`; только после PASS обновить статус M3 и выбирать следующий module move.
+
+---
+
 # Текущий архитектурный checkpoint — 06.12.2026, HEAD edbe8a7
 
 > Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Исторические записи сохранены как журнал, но не должны использоваться как описание текущего HEAD.
