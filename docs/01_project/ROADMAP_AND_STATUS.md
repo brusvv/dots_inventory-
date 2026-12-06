@@ -1,3 +1,25 @@
+# Актуальное состояние проекта — 06.12.2026 (S6cv verified)
+
+> Последний source/test HEAD: `ada791f09f2aadffa6b55452ba0a0fd217611436`.
+
+- S6cs–S6ct: выделены три read-only диагностических фасада Settings/TimeZone.
+- S6cu: Supply Correction использует публичный lock-guarded `di3AssignLedgerSequencesToLines()`, сохраняя ScriptLock и порядок полей immutable payload.
+- S6cv: выделен публичный read-only planner `di3BuildSupplyCorrectionCandidateFifoReplayPlan()`; production caller переведён на snapshot API, добавлены delegation и read-only source-contract tests.
+- На точном HEAD `ada791f` прошли Apps Script Quality Gates #2112, Package Build #2715 и Release Pipeline #2769.
+- Свежий AST: **42** межмодульных приватных вызова, **33** цели, **18** файлов-вызывателей, **32** пары; 67 production-модулей, 1,033 уникальных глобальных имени, 930 функций, 1,935 cross-file call edges.
+- 0 parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles и production SCC.
+- Candidate bundle: 67 модулей, **1,448,885 bytes**, SHA-256 `52ee3a36be734eb34fee97d436d89e4594a57a7df41673ef69ec0af886994202`.
+- Снижение с 47 до **42** private cross-module calls за пять проверенных boundary migrations.
+- Подробная классификация и риски: [M1 remaining private-call classification](../02_architecture/M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
+- Следующий кандидат — `di3BuildSupplyCorrectionRelationPlan_`; перед фасадом проверить мутацию metadata, детерминированность ID factory и fail-closed validation.
+- Physical folder decomposition остаётся незавершённой; 67 production-модулей массово не перемещались.
+- Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались.
+- `dev` и `main` не менялись. N-02 fault injection остаётся deferred.
+
+**Next step:** аудит relation-plan builder и его metadata/ID contracts. Не раскрывать archive readers, operation-scoped cost readers и mutation helpers механически.
+
+---
+
 # Актуальное состояние проекта — 06.12.2026 (S6cu verified)
 
 > Последний source/test HEAD: `881352632cbea1009bac0531cc236fd01a2fef8f`.
