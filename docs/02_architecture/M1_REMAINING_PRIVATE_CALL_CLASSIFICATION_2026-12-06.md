@@ -269,3 +269,28 @@ Both public facades deliberately do not acquire a lock; they fail closed unless 
 ### Next audit focus
 
 The next operation-scoped candidates are `di3GetMovementFifoCostWithinOperation_` and `di3GetMovementFinancialResultWithinOperation_`. Audit their dependence on the executor's in-memory operation snapshot, lock scope, and return-value stability before exposing them. They must not be split into generic readers if their correctness depends on the active operation context.
+
+
+---
+
+## S6cy — move operation-scoped stock cost projections to StockCore (2026-12-06)
+
+**Source/test HEAD:** `5cd8f1f9b0a86f69b69ead2f716bae39ad5e1824`. All three CI workflow families PASS on this exact HEAD.
+
+- Moved `di3GetMovementFifoCostWithinOperation_` and `di3GetMovementFinancialResultWithinOperation_` unchanged from `27_DI3_OperationExecutor.gs` to `07_DI3_StockCore.gs`.
+- Kept both functions private. They are StockCore business projections, called only by the manual stock movement executor. They are valid only after the operation's FIFO run is committed but before the enclosing Operations row is finally marked COMMITTED.
+- The ordinary public FIFO cost readers intentionally reject pending operations. Exposing these special intermediate-state readers as general public APIs would weaken that safety boundary. Moving them to their owning domain module is the correct fix.
+- Their implementation continues to use public SchemaRegistry and MoneyCore read/calculation helpers; no OperationExecutor-private helper is needed.
+- Fresh AST confirms **36** cross-module private-call edges, **27** targets, **17** caller files and **28** file pairs: two fewer than S6cx. Cross-file call edges also decreased from 1,935 to **1,933**.
+- Production modules: **67**; unique global names: **1,037**; function declarations: **934**.
+- Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, top-level initializer cycles and production SCCs: **0**.
+- [Apps Script Quality Gates #2126](https://github.com/brusvv/dots_inventory-/actions/runs/47657056521) — PASS; AST artifact [15990707200](https://github.com/brusvv/dots_inventory-/actions/runs/47657056521/artifacts/15990707200).
+- [Package Build #2738](https://github.com/brusvv/dots_inventory-/actions/runs/47657056529) — PASS.
+- [Release Pipeline #2792](https://github.com/brusvv/dots_inventory-/actions/runs/47657056523) — PASS.
+- Candidate bundle: 67 modules, **1,450,202 bytes**, SHA-256 `02c60da2c369f775cc05c741ce72d164c0045392aaab013d891942d1bc91737c`; artifact [15991181331](https://github.com/brusvv/dots_inventory-/actions/runs/47657056521/artifacts/15991181331).
+
+No behavior or return shape changed; the functions were relocated unchanged. The two helpers remain private because their correctness depends on the executor's intermediate commit window.
+
+### Next audit focus
+
+The remaining `di3ReadRowsByColumnValuesViaTextFinder_` edge is a read-only, performance-sensitive SchemaRegistry query used by OperationState. Audit its exact matching, fallback behavior, physical row-number contract and existing C-08/TextFinder coverage before deciding whether it merits a public specialized query facade.
