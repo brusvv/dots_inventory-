@@ -1658,6 +1658,46 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3RecoverPreparedOperations_ = original; }
   });
 
+  test("OperationExecutor public handler capability facade delegates the exact operation type", function () {
+    var original = di3HasOperationHandler_;
+    var received = null;
+    try {
+      di3HasOperationHandler_ = function (operationType) { received = operationType; return operationType === "SUPPLY_RECEIVE"; };
+      equal(di3HasOperationHandler("SUPPLY_RECEIVE"), true);
+      equal(received, "SUPPLY_RECEIVE");
+      equal(di3HasOperationHandler("UNKNOWN"), false);
+      equal(received, "UNKNOWN");
+    } finally { di3HasOperationHandler_ = original; }
+  });
+
+  test("OperationExecutor public attempt-journal facade delegates the exact operation id", function () {
+    var original = di3GetOperationAttemptRows_;
+    var operationId = "OP-ATTEMPT-FACADE";
+    var expected = [{ row_number: 2, values: ["ATTEMPT-1", operationId] }];
+    var received = null;
+    try {
+      di3GetOperationAttemptRows_ = function (id) { received = id; return expected; };
+      equal(di3GetOperationAttemptRows(operationId), expected);
+      equal(received, operationId);
+    } finally { di3GetOperationAttemptRows_ = original; }
+  });
+
+  test("OperationExecutor public error-disposition facade delegates exact error and disposition", function () {
+    var original = di3MarkOperationErrorDisposition_;
+    var error = new Error("preflight rejected");
+    var expected = new Error("marked");
+    var received = null;
+    try {
+      di3MarkOperationErrorDisposition_ = function (value, disposition) {
+        received = [value, disposition];
+        return expected;
+      };
+      equal(di3MarkOperationErrorDisposition(error, "REJECTED"), expected);
+      equal(received[0], error);
+      equal(received[1], "REJECTED");
+    } finally { di3MarkOperationErrorDisposition_ = original; }
+  });
+
   test("SupplyReceiving public effective date parser facade delegates with exact value and fallback", function () {
     var original = di3ParseSupplyEffectiveDate_;
     var value = "20.11.2026 14:35";

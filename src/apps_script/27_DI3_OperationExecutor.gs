@@ -19,6 +19,16 @@ function di3GetOperationHandlerRegistry_() {
   };
 }
 
+/** Public read-only capability check; never exposes executable domain handlers. */
+function di3HasOperationHandler(operationType) {
+  return di3HasOperationHandler_(operationType);
+}
+
+function di3HasOperationHandler_(operationType) {
+  var registry = di3GetOperationHandlerRegistry_();
+  return typeof registry[String(operationType || "")] === "function";
+}
+
 /**
  * The manual-stock hash intentionally excludes recorded_at. That timestamp is
  * generated once during registration and persisted in the recovery envelope;
@@ -287,6 +297,11 @@ function di3GetMovementFinancialResultWithinOperation_(movementId) {
     gross_profit: grossProfitMinor == null ? null : di3MoneyFromMinorUnits(grossProfitMinor),
     gross_profit_status: revenue == null ? "NO_REVENUE" : (fifo && fifo.total_cost != null ? "COMPLETE" : "INCOMPLETE_FIFO_COST")
   };
+}
+
+/** Public read-only facade for the durable operation-attempt journal rows. */
+function di3GetOperationAttemptRows(operationId) {
+  return di3GetOperationAttemptRows_(operationId);
 }
 
 /** Execute one already-registered operation using only its persisted payload. */
@@ -761,6 +776,11 @@ function di3ExecutePreparedOperationLocked_(operationRecord) {
   }
 }
 
+/** Public facade for assigning an explicit disposition to a domain error. */
+function di3MarkOperationErrorDisposition(error, disposition) {
+  return di3MarkOperationErrorDisposition_(error, disposition);
+}
+
 function di3MarkOperationErrorDisposition_(error, disposition) {
   var target = error instanceof Error ? error : new Error(String(error));
   var value = String(disposition || "RETRYABLE").toUpperCase();
@@ -883,7 +903,7 @@ function di3RequeueQuarantinedOperation(operationId, confirmation, reason) {
     di3ReadVerifiedOperationPayload_(record);
     var now = new Date();
     var actor = "";
-    try { actor = di3SettingsActor_(); } catch (ignoreActor) {}
+    try { actor = di3GetActorEmail(); } catch (ignoreActor) {}
     var reviewId = di3MakeUuid();
     var existingReviewIds = di3ReadRowsByColumnValues("OperationAttempts", 0, [reviewId]);
     if (existingReviewIds && existingReviewIds.length) {

@@ -514,15 +514,14 @@ function di3ResolveQuarantinedFifoReplay(replayId, confirmation, reason) {
       operationRecord = di3FindRowByFirstColumn("Operations", operationId);
       if (!operationRecord) throw new Error("Связанная операция не найдена: " + operationId);
       operationStatus = String(operationRecord.values[5] || "");
-      var attempts = di3GetOperationAttemptRows_(operationId);
+      var attempts = di3GetOperationAttemptRows(operationId);
       if (attempts.some(function (item) {
         return !item.values[7] || String(item.values[8]) === "STARTED";
       })) {
         throw new Error("Нельзя разрешить FIFO quarantine: у связанной операции есть незавершённая попытка.");
       }
       if (operationStatus === "QUARANTINED") {
-        var registry = di3GetOperationHandlerRegistry_();
-        if (typeof registry[String(operationRecord.values[2] || "")] !== "function") {
+        if (!di3HasOperationHandler(operationRecord.values[2])) {
           throw new Error("Для связанной операции нет зарегистрированного обработчика восстановления.");
         }
         di3ReadVerifiedOperationPayload(operationRecord);

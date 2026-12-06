@@ -959,7 +959,7 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
   try {
     di3PreflightFifoForProductScoped_(storedPayload.product_id, ledgerRow, detailRow, lotRow, existingMovement);
   } catch (preflightError) {
-    if (!existingMovement) throw di3MarkOperationErrorDisposition_(preflightError, "REJECTED");
+    if (!existingMovement) throw di3MarkOperationErrorDisposition(preflightError, "REJECTED");
     throw preflightError;
   }
 
