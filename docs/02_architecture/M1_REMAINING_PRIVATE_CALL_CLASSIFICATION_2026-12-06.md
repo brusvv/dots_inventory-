@@ -193,3 +193,28 @@ No persistent ledger sequence cursor is written by the allocator; it reads the c
 ### Next audit focus
 
 The remaining read-only/planning calls are not automatically safe to expose. The most promising next candidate is `di3BuildSupplyCorrectionCandidateFifoReplayPlan_`: it operates on caller-supplied snapshots and explicitly performs no Spreadsheet writes, but it is a correction-critical planner. Audit input immutability, deterministic fingerprints, relation/operation snapshot requirements and the existing integration-test coverage before deciding whether to expose it. Keep archive readers and operation-scoped cost readers private until their snapshot contracts are explicit.
+
+
+---
+
+## S6cv — Supply Correction candidate FIFO planner API (2026-12-06)
+
+**Source/test HEAD:** `ada791f09f2aadffa6b55452ba0a0fd217611436`. All three CI workflow families PASS on this exact HEAD.
+
+- Added public `di3BuildSupplyCorrectionCandidateFifoReplayPlan()` over the existing private implementation.
+- Migrated the only production caller in `SupplyCorrectionOperation` to the public contract.
+- The planner accepts caller-supplied ledger/detail/lot/relation/operation snapshots and options. It does not read or write Spreadsheet state. It constructs local indexes, derives effective relations, clones FIFO ordering aliases and uses pure replay/revaluation planners.
+- Added tests for exact argument/result delegation and a source contract preventing direct workbook reads/writes from the planner. Existing candidate replay integration coverage also checks that original ledger and lot snapshots remain unchanged, including the two-pass ORDER_RETURN revaluation scenario.
+- Fresh AST confirms **42** cross-module private-call edges, **33** targets, **18** caller files and **32** file pairs: one fewer than S6cu.
+- Production modules: **67**; unique global names: **1,033**; function declarations: **930**; cross-file call edges: **1,935**.
+- Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, top-level initializer cycles and production SCCs: **0**.
+- [Apps Script Quality Gates #2112](https://github.com/brusvv/dots_inventory-/actions/runs/47656130399) — PASS; AST artifact [15990337464](https://github.com/brusvv/dots_inventory-/actions/runs/47656130399/artifacts/15990337464).
+- [Package Build #2715](https://github.com/brusvv/dots_inventory-/actions/runs/47656130376) — PASS.
+- [Release Pipeline #2769](https://github.com/brusvv/dots_inventory-/actions/runs/47656130365) — PASS.
+- Candidate bundle: 67 modules, **1,448,885 bytes**, SHA-256 `52ee3a36be734eb34fee97d436d89e4594a57a7df41673ef69ec0af886994202`; artifact [15990900426](https://github.com/brusvv/dots_inventory-/actions/runs/47656130399/artifacts/15990900426).
+
+The facade does not acquire a lock: it is a snapshot planner. The production caller remains inside the lock-wrapped correction payload builder, which receives a consistent snapshot. The caller-owned snapshot contract is part of the API and must be preserved.
+
+### Next audit focus
+
+The remaining `di3BuildSupplyCorrectionRelationPlan_` call is a candidate planning boundary with an injected deterministic ID factory. Audit whether it mutates input metadata, whether the ID factory is the only nondeterministic dependency, and whether relation metadata validation remains fail-closed. Do not expose it until its pure-plan and normalization contracts are explicit.
