@@ -571,6 +571,11 @@ function di3BuildSupplyCorrectionReturnLotRevaluations_(
 }
 
 /** Apply a verified return-lot valuation overlay to cloned FIFO lot rows only. */
+/** Public cross-module facade for applying verified return-lot valuation overlays. */
+function di3ApplySupplyCorrectionReturnLotValuations(lotRows, revaluationRecords) {
+  return di3ApplySupplyCorrectionReturnLotValuations_(lotRows, revaluationRecords);
+}
+
 function di3ApplySupplyCorrectionReturnLotValuations_(lotRows, revaluationRecords) {
   var byLotId = Object.create(null);
   (revaluationRecords || []).forEach(function (record) {
