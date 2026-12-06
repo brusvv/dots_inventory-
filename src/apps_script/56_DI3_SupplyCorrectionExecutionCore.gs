@@ -11,6 +11,11 @@
  * remaining same-product pair is REPLACE only when unambiguous. Ambiguous
  * many-to-one changes are represented as REMOVE + ADD.
  */
+/** Public cross-module facade for building validated correction relations from immutable line snapshots. */
+function di3BuildSupplyCorrectionRelationPlan(sourceLines, replacementLines, metadata, makeId) {
+  return di3BuildSupplyCorrectionRelationPlan_(sourceLines, replacementLines, metadata, makeId);
+}
+
 function di3BuildSupplyCorrectionRelationPlan_(sourceLines, replacementLines, metadata, makeId) {
   metadata = metadata || {};
   if (typeof makeId !== "function") throw new Error("Для relation plan требуется детерминированный ID factory.");
@@ -86,8 +91,7 @@ function di3BuildSupplyCorrectionRelationPlan_(sourceLines, replacementLines, me
       replacement_supply_item_id: replacement ? String(replacement.supply_item_id) : "",
       effective_at: new Date(effectiveAt).toISOString()
     };
-    di3ValidateSupplyCorrectionRelationMetadata_(relation);
-    relations.push(relation);
+    relations.push(di3ValidateSupplyCorrectionRelationMetadata(relation));
   }
   pairs.forEach(function (pair) { add("REPLACE", pair.source, pair.replacement); });
   sourceLines.forEach(function (line) {
