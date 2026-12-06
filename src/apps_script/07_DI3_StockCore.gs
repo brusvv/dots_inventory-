@@ -94,6 +94,16 @@ function di3GetShortProductCode_(productId) {
   return di3GetShortProductCodeWithMap_(productId, di3GetProductPublicCodeMap_());
 }
 
+/** Public cross-module facade for canonical product display labels. */
+function di3GetProductLabel(product) {
+  return di3GetProductLabel_(product);
+}
+
+/** Public cross-module facade for product options with the current public code map. */
+function di3GetProductOptionLabel(product) {
+  return di3GetProductOptionLabel_(product);
+}
+
 function di3GetProductLabel_(product) {
   return di3CreateProductLabel_(product.brand, product.model, product.diameter);
 }
