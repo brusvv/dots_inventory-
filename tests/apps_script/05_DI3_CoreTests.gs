@@ -225,6 +225,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("StockCore public latest FIFO allocation run facade delegates to legacy implementation", function () {
+    var original = di3GetLatestFifoAllocationRun_;
+    var expected = { run_id: "RUN-42", run_sequence: 42, row_number: 9 };
+    var calls = 0;
+    try {
+      di3GetLatestFifoAllocationRun_ = function () { calls++; return expected; };
+      equal(di3GetLatestFifoAllocationRun(), expected);
+      equal(calls, 1);
+    } finally {
+      di3GetLatestFifoAllocationRun_ = original;
+    }
+  });
+
   test("StockCore public all-products list facade delegates result", function () {
     var original = di3ListAllProductsForWarehouse_;
     var expected = [{ product_id: "PRODUCT-1", active: false }];

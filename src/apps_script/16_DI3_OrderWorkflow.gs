@@ -730,7 +730,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
   // the impacted orders. Full refreshes retain the complete active projection.
   var activeRun, allocationRows;
   if (affectedProductSet) {
-    activeRun = di3GetLatestFifoAllocationRun_();
+    activeRun = di3GetLatestFifoAllocationRun();
     var movementIds = [];
     var movementSet = Object.create(null);
     itemMatches.forEach(function (match) {

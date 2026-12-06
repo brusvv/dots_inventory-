@@ -250,6 +250,11 @@ function di3ValidateStockReason_(movementType, reasonCode, note) {
 }
 
 
+/** Public cross-module facade for the latest committed FIFO allocation run metadata. */
+function di3GetLatestFifoAllocationRun() {
+  return di3GetLatestFifoAllocationRun_();
+}
+
 function di3GetLatestFifoAllocationRun_() {
   var rows = di3ReadTableValues("FifoAllocationRuns");
   var latest = null;
