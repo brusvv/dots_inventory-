@@ -173,7 +173,7 @@ function di3BuildSupplyCorrectionSourceMap_(receiptOperation, receiptPayload, le
     }
     di3SupplyCorrectionNearlyEqual_(currentItem.unit_cost, line.unit_cost, prefix + " V3_SupplyItems.unit_cost");
     di3SupplyCorrectionNearlyEqual_(currentItem.final_pack_cost, line.cost_per_pack, prefix + " V3_SupplyItems.final_pack_cost");
-    var itemTotalMinor = di3MoneyToMinorUnits_(Number(currentItem.final_line_amount), prefix + " V3_SupplyItems.final_line_amount", false);
+    var itemTotalMinor = di3MoneyToMinorUnits(Number(currentItem.final_line_amount), prefix + " V3_SupplyItems.final_line_amount", false);
     if (itemTotalMinor !== Number(line.total_cost_minor)) {
       throw new Error(prefix + ": V3_SupplyItems.final_line_amount не совпадает с исходным receipt payload.");
     }
