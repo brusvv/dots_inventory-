@@ -254,7 +254,7 @@ function di3GetProductFormOptionIndex_(skipPublicCodeEnsure) {
   if (skipPublicCodeEnsure !== true) di3EnsureProductPublicCodes_();
   // Load the catalogue once. Active products feed the selector; byId retains
   // inactive products so an existing historical supply still renders its label.
-  var allProducts = di3ListAllProductsForWarehouse_();
+  var allProducts = di3ListAllProductsForWarehouse();
   var products = allProducts.filter(function (product) {
     return product.active !== false && String(product.active).toLowerCase() !== "false";
   });
