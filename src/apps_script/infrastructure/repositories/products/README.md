@@ -7,7 +7,7 @@ Repository adapter для чтения индекса товаров и пост
 | Файл | Ответственность |
 |---|---|
 | `02_DI3_ProductsRepository.gs` | Индекс товаров по identity_key/product_id, lookup по ключам и построение row projection. |
-| `DI3_ProductPublicCodesRepository.gs` | Read-only map `product_id → display_code` для зарегистрированных кодов товара. |
+| `DI3_ProductPublicCodesRepository.gs` | Чтение карты/снимка `ProductPublicCodes` и append выделенных кодов; без бизнес-правил и lock. |
 
 ## Публичный API
 
@@ -15,7 +15,7 @@ Repository adapter для чтения индекса товаров и пост
 - `di3LoadProductByIdentity(identityKey)` — lookup по канонической identity.
 - `di3LoadProductById(productId)` — lookup по immutable product_id.
 - `di3ProductToRow(product, productId, timestamp, stored)` — строит row array, сохраняя created_at/active при обновлении.
-- `di3LoadProductPublicCodeMap()` — возвращает карту только из полных строк `ProductPublicCodes`; если лист отсутствует, возвращает пустую карту.
+- `di3LoadProductPublicCodeMap()` — возвращает карту только из полных строк `ProductPublicCodes`; если лист отсутствует, возвращает пустую карту.\n- `di3LoadProductPublicCodeAllocationData()` — возвращает согласованный в рамках вызывающей транзакции снимок строк Products и ProductPublicCodes либо `ready: false`, если один из листов отсутствует.\n- `di3AppendProductPublicCodeRows(rows)` — добавляет подготовленные Application workflow строки в ProductPublicCodes.
 
 ## Зависимости и ограничения
 
