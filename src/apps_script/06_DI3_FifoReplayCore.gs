@@ -223,6 +223,11 @@ function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
   };
 }
 
+/** Public cross-module facade for the canonical FIFO replay fingerprint. */
+function di3BuildFifoFingerprint(value) {
+  return di3BuildFifoFingerprint_(value);
+}
+
 function di3BuildFifoFingerprint_(value) {
   if (typeof di3BuildManualOperationPayloadHash_ !== "function") {
     throw new Error("FIFO fingerprint helper is unavailable; load StockCore before replay.");
