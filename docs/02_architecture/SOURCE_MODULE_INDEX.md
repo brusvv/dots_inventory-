@@ -312,3 +312,9 @@ Cross-module consumers now use `di3GetProductOptionLabelWithMap(product, codeMap
 ## StockCore public all-products listing API — 2026-12-06
 
 Cross-module consumers now use `di3ListAllProductsForWarehouse()`. The facade delegates to the existing private listing and preserves inclusion of inactive products and Russian-locale sorting by canonical product label. Same-module active-product filtering remains private. Existing private-helper test seams remain available; the Supply Catalog runtime probe uses the public API. Latest verified source/test HEAD: `6165fc1a236668d6a65f7dbb2a438490c8aa1a64`; all three CI workflow families pass.
+
+
+
+## StockCore public product-label APIs — 2026-12-06
+
+Cross-module consumers now use `di3GetProductLabel(product)` and `di3GetProductOptionLabel(product)`. Both facades delegate to the existing private formatters; their same-module composition and private test seams remain unchanged. Core Foundation tests cover delegation. Latest verified source/test HEAD: `514020a564c1ae6e8e72cba13a050cd21d981f7d`; all three CI workflow families pass.
