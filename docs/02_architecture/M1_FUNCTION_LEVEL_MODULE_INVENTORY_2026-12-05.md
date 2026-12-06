@@ -846,3 +846,23 @@ Added public facades `di3GetFormRequestToken(formKey)`, `di3RotateFormRequestTok
 Fresh AST totals: **894** cross-module private call edges, **178** helper targets, **44** caller modules and **226** file pairs. Cumulative reduction from the original 1,754 baseline: **860** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **31** cross-module private calls / **8** helper targets / **15** caller modules. RuntimeServices remains closed at zero. Next high-fan-out candidates include money conversion (41 calls) and configured timezone access (31 calls); timezone accessor work is particularly relevant to the centralized regional-time configuration.
+
+
+
+## S3l — configured and script timezone public APIs (2026-12-06)
+
+**Verified source/test HEAD:** `4dddbe6e9c70320c385cc3fe507b57924cd4dde4`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+The AppConfig module now exposes `di3GetConfiguredTimeZone()` and `di3GetScriptTimeZone()` as the cross-module timezone accessors. All 31 calls to `di3GetConfiguredTimeZone_` across 16 production callers were migrated, followed by the two remaining calls to `di3GetScriptTimeZone_` across two callers. The configured accessor preserves strict IANA validation and the actionable missing/invalid configuration errors; the script accessor preserves best-effort Session lookup and its empty-string fallback. Core Foundation tests cover delegation for both APIs.
+
+AST after the configured-timezone slice: 863 cross-module private call edges / 177 targets / 41 callers / 212 pairs. After completing script-timezone callers and the subsequent money conversion slice, the latest verified AST is recorded below.
+
+## S4a — MoneyMathCore minor-unit-to-decimal API (2026-12-06)
+
+**Verified source/test HEAD:** `742defb12dd9b1cedbfd4836a94dbc62acf95501`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3MoneyFromMinorUnits(minorUnits)` as the public MoneyMathCore facade over `di3MoneyFromMinorUnits_`. All 41 cross-module calls across eight production callers now use the public API. The private implementation retains safe-integer validation, the existing Russian validation error and division by the configured minor-unit scale. The same-module call from `di3MoneyRound_` remains private; existing direct private-helper tests remain available. Core Foundation tests verify argument/result delegation.
+
+Fresh AST totals: **820** cross-module private call edges, **175** helper targets, **40** caller modules and **210** file pairs. Cumulative reduction from the original 1,754 baseline: **934** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+Owner totals: SchemaRegistry **31 / 8 / 15** (calls / helpers / callers); RuntimeServices **0 / 0 / 0**; AppConfig **0 / 0 / 0**; MoneyMathCore **52** remaining cross-module private calls. The next MoneyMathCore candidate is `di3MoneyToMinorUnits_` (27 calls); keep its rounding/validation contract separate from conversion back to decimal.
