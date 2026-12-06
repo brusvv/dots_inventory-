@@ -542,3 +542,13 @@ AST after migration: 793 private cross-module call edges / 174 targets / 40 call
 MoneyMathCore is the owner of the pure minor-unit and FIFO cost arithmetic contracts. Cross-module consumers now use public facades for decimal/minor-unit conversion, lot and allocation cost resolution, cumulative FIFO allocation, remaining lot cost, decimal rounding and proportional rounding. All 25 remaining cross-module private calls were migrated. Private implementations and same-module composition remain unchanged; direct private-helper behavior tests are retained, and Core Foundation tests verify facade delegation.
 
 AST after migration: 768 private cross-module call edges / 168 targets / 39 callers / 196 pairs. MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry has 31; the next candidate is the SupplyRepository record lookup contract.
+
+
+
+## S5a boundary decision — SupplyRepository record lookup (2026-12-06)
+
+**Verified source/test HEAD:** `bea2c738e40c3c15ac185bfbaaa38a1ad9f5664a`. All three CI workflow families PASS.
+
+SupplyRepository owns lookup of a supply record by ID. Cross-module consumers now use `di3GetSupplyById(supplyId)`, which delegates to the unchanged private implementation. Missing IDs still return `null`; returned records retain schema-header mapping and physical row-number metadata. All 35 calls across seven callers and two runtime probes were migrated. Focused test seams remain private.
+
+AST after migration: 733 private cross-module call edges / 167 targets / 39 callers / 189 pairs. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry remains at 31 calls / 8 helpers / 15 callers. Next, expose the SupplyDomain status-label and status-normalization pair without conflating display labels with stored values.
