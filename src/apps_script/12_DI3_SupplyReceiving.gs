@@ -905,7 +905,7 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
     sheet.getRange(4, 14, rows.length, 1).setNumberFormat("@")
       .setNote("Обязательное местное время следующего этапа в формате HH:mm (24 часа).");
     sheet.getBandings().forEach(function (banding) { banding.remove(); });
-    di3ApplyLightBandingWithDarkText_(sheet.getRange(4, 1, rows.length, DI3_SUPPLY_REGISTER_HEADERS.length));
+    di3ApplyLightBandingWithDarkText(sheet.getRange(4, 1, rows.length, DI3_SUPPLY_REGISTER_HEADERS.length));
     var filter = sheet.getFilter();
     var filterRange = sheet.getRange(3, 1, rows.length + 1, DI3_SUPPLY_REGISTER_HEADERS.length);
     if (filter) di3SetFilterRangePreservingCriteria_(sheet, filterRange); else filterRange.createFilter();
