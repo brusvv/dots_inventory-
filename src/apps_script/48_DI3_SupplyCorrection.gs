@@ -407,7 +407,7 @@ function di3AuditSupplyCorrectionSource(supplyId) {
 
 /** Read-only product index for correction previews; unlike the form helper it never allocates public codes. */
 function di3GetProductFormOptionIndexReadOnly_() {
-  var allProducts = di3ListAllProductsForWarehouse_();
+  var allProducts = di3ListAllProductsForWarehouse();
   var products = allProducts.filter(function (product) {
     return product.active !== false && String(product.active).toLowerCase() !== "false";
   });
