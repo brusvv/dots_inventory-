@@ -377,6 +377,11 @@ function di3AssertSupplyCorrectionFifoProjectionCurrent_(effectiveMap) {
 }
 
 /** Build the F-06 target cache: effective lots use replay balances; superseded lots become zero. */
+/** Public cross-module facade for the correction-aware target FIFO lot cache. */
+function di3BuildSupplyCorrectionTargetLotRemainingMap(candidateRemainingLots, allLotRows, supersededMovementIds) {
+  return di3BuildSupplyCorrectionTargetLotRemainingMap_(candidateRemainingLots, allLotRows, supersededMovementIds);
+}
+
 function di3BuildSupplyCorrectionTargetLotRemainingMap_(candidateRemainingLots, allLotRows, supersededMovementIds) {
   var remaining = Object.create(null);
   (candidateRemainingLots || []).forEach(function (lot) {

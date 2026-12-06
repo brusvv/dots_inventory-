@@ -932,6 +932,22 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("SupplyCorrectionFifoIntegration public target lot remaining map facade delegates all exact inputs", function () {
+    var original = di3BuildSupplyCorrectionTargetLotRemainingMap_;
+    var candidate = [{ lot_id: "LOT-1", remaining_quantity: 3 }];
+    var allLots = [["LOT-1", "P-1", "MOVE-1"]];
+    var superseded = ["MOVE-0"];
+    var expected = Object.create(null); expected["LOT-1"] = 3;
+    var received = null;
+    try {
+      di3BuildSupplyCorrectionTargetLotRemainingMap_ = function (a, b, c) { received = [a, b, c]; return expected; };
+      equal(di3BuildSupplyCorrectionTargetLotRemainingMap(candidate, allLots, superseded), expected);
+      equal(received[0], candidate);
+      equal(received[1], allLots);
+      equal(received[2], superseded);
+    } finally { di3BuildSupplyCorrectionTargetLotRemainingMap_ = original; }
+  });
+
   test("OrderDomain public order-items facade delegates the exact order ID", function () {
     var original = di3GetOrderItems_;
     var expected = [{ order_item_id: "ITEM-1", order_id: "ORDER-1", line_no: 1, row_number: 4 }];

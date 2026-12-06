@@ -836,7 +836,7 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         var targetRows = di3BuildFifoAllocationRows_(run.run_id, replay.allocations, context.replay_id);
         var remaining = {};
         if (productSnapshot) {
-          remaining = di3BuildSupplyCorrectionTargetLotRemainingMap_(
+          remaining = di3BuildSupplyCorrectionTargetLotRemainingMap(
             replay.remaining_lots, productPhysicalLots, productSnapshot.superseded_movement_ids
           );
         } else {
@@ -900,8 +900,8 @@ function di3RecoverPendingFifoReplaysForRun_(run, reason) {
         catch (planError) { throw di3FifoReplayIntegrityError_("Невозможно пересобрать полный FIFO replay: " + (planError && planError.message ? planError.message : String(planError))); }
         var fullTargetRows = di3BuildFifoAllocationRows_(run.run_id, fullReplay.allocations, context.replay_id);
         var fullRemaining;
-        if (typeof di3BuildSupplyCorrectionTargetLotRemainingMap_ === "function") {
-          fullRemaining = di3BuildSupplyCorrectionTargetLotRemainingMap_(
+        if (typeof di3BuildSupplyCorrectionTargetLotRemainingMap === "function") {
+          fullRemaining = di3BuildSupplyCorrectionTargetLotRemainingMap(
             fullReplay.remaining_lots, allLotRows, recoveryInput.snapshot.superseded_movement_ids
           );
         } else {
@@ -1389,7 +1389,7 @@ function di3ApplyIncrementalFifoForProduct_(productId, runId, tailLedgerRows, de
     var productPhysicalLots = physicalLotRows.filter(function (row) { return String(row[1]) === String(productId); });
     var remainingFromReplay = {};
     if (correctionSnapshot) {
-      remainingFromReplay = di3BuildSupplyCorrectionTargetLotRemainingMap_(
+      remainingFromReplay = di3BuildSupplyCorrectionTargetLotRemainingMap(
         replay.remaining_lots, productPhysicalLots, correctionSnapshot.superseded_movement_ids
       );
     } else {
@@ -1893,7 +1893,7 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
     replayedMovements += Number(recoveredReplay.movements_replayed || 0);
     if (isFullReplay) {
       var fullRows = di3BuildFifoAllocationRows_(run.run_id, candidateReplay.allocations, run.replay_id);
-      var remaining = di3BuildSupplyCorrectionTargetLotRemainingMap_(
+      var remaining = di3BuildSupplyCorrectionTargetLotRemainingMap(
         candidateReplay.remaining_lots, allLotRows, effectiveSnapshot.superseded_movement_ids
       );
       var fullReplayContext = {
