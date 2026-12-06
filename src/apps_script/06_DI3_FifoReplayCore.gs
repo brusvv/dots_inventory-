@@ -162,7 +162,7 @@ function di3BuildFifoReplayPlan_(ledgerRows, detailRows, lotRows, cutoff) {
         throw new Error("У партии " + currentLot.lot_id + " некорректная себестоимость.");
       }
       if (lotStatus === "FREE") unitCost = 0;
-      var allocatedCostMinor = lotStatus === "UNKNOWN" ? null : di3MoneyAllocateLotCostMinor_(
+      var allocatedCostMinor = lotStatus === "UNKNOWN" ? null : di3MoneyAllocateLotCostMinor(
         Number(currentLot.total_cost_minor), Number(currentLot.initial_quantity),
         Number(currentLot.consumed_quantity), take);
       var allocatedCost = allocatedCostMinor == null ? null : di3MoneyFromMinorUnits(allocatedCostMinor);
