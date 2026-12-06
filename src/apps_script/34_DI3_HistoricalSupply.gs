@@ -196,9 +196,9 @@ function di3BuildHistoricalSupplyCommitPreflight_() {
     }
 
     var snapshot = di3GetHistoricalSupplyFormSnapshot_();
-    di3AssertPeriodOpen_(snapshot.sent_at, "Историческая дата отправки");
-    di3AssertPeriodOpen_(snapshot.awaiting_at, "Историческая дата ожидания получения");
-    di3AssertPeriodOpen_(snapshot.received_at, "Историческая приёмка");
+    di3AssertPeriodOpen(snapshot.sent_at, "Историческая дата отправки");
+    di3AssertPeriodOpen(snapshot.awaiting_at, "Историческая дата ожидания получения");
+    di3AssertPeriodOpen(snapshot.received_at, "Историческая приёмка");
     var totalUnits = snapshot.plan.lines.reduce(function (sum, line) { return sum + Number(line.received_units || 0); }, 0);
     var datesText = [
       "Заказ: " + Utilities.formatDate(snapshot.order_date, di3GetConfiguredTimeZone(), "dd.MM.yyyy"),
@@ -327,9 +327,9 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
   if (di3BuildHistoricalSupplySnapshotFingerprint_(snapshot) !== preflight.snapshot_fingerprint) {
     throw new Error("Данные формы изменились после подтверждения. Приёмка не проведена; проверь даты и позиции, затем подтверди заново.");
   }
-  di3AssertPeriodOpen_(snapshot.sent_at, "Историческая дата отправки");
-  di3AssertPeriodOpen_(snapshot.awaiting_at, "Историческая дата ожидания получения");
-  di3AssertPeriodOpen_(snapshot.received_at, "Историческая приёмка");
+  di3AssertPeriodOpen(snapshot.sent_at, "Историческая дата отправки");
+  di3AssertPeriodOpen(snapshot.awaiting_at, "Историческая дата ожидания получения");
+  di3AssertPeriodOpen(snapshot.received_at, "Историческая приёмка");
 
   var totalUnits = snapshot.plan.lines.reduce(function (sum, line) { return sum + Number(line.received_units || 0); }, 0);
   // First persist the normal supply document and lines. The form-mode flag remains set,
