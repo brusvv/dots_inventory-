@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 67,
+  "expectedModuleCount": 68,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -54,7 +54,11 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/02_DI3_ProductsRepository.gs",
+      "path": "src/apps_script/infrastructure/repositories/products/02_DI3_ProductsRepository.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/application/catalog/maintenance/DI3_ProductDiameterRepair.gs",
       "role": "application"
     },
     {
