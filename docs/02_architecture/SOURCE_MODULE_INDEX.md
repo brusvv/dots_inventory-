@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `3afa45b91489bf3175d6ca0030bc41920b858031`  
+**Audited source/test HEAD:** `691f42493cc35b9a834b5e80994430a715c72cd7`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -32,6 +32,7 @@
 | Production modules directly in source-root | **43** | `src/apps_script/` |
 | Production modules in `application/orders/projections/` | **1** | `src/apps_script/application/orders/projections/` |
 | Production modules in `application/fifo/projections/` | **1** | `src/apps_script/application/fifo/projections/` |
+| Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 
 The 77 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=77` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
@@ -2281,9 +2282,14 @@ The former root module `15_DI3_OrderWorkspaceHooks.gs` now lives at `application
 
 ## M3 — FIFO projection hooks move (2026-12-06)
 
-The former root module `06_DI3_FifoReplayHooks.gs` now lives at `application/fifo/projections/DI3_FifoReplayHooks.gs`. This is a rename-only move: source implementation, registry, deterministic sorted dispatch, result shape and manifest position are preserved. Four explicit runners and the application/root folder indexes were updated. Production count remains 77; source-root count decreases from 45 to 44. The module remains before IncrementalFifo in the ordered manifest. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
+The former root module `06_DI3_FifoReplayHooks.gs` now lives at `application/fifo/projections/DI3_FifoReplayHooks.gs`. This is a rename-only move: source implementation, registry, deterministic sorted dispatch, result shape and manifest position are preserved. Four explicit runners and the application/root folder indexes were updated. Production count remains 77; source-root count decreases from 45 to 44. The module remains before IncrementalFifo in the ordered manifest. All three workflow families PASS on exact move HEAD `49cf3a993c21094cb4eadd7e6d763ecefc380572` (Quality Gates #2269, Package Build #2974, Release Pipeline #2978). This is source/CI evidence, not Apps Script runtime acceptance.
 
 
 ## M3 — SHA-256 service adapter move (2026-12-06)
 
 The former root module `00_DI3_CryptoServices.gs` now lives at `infrastructure/crypto/DI3_Sha256Service.gs`. This is a rename-only move: source implementation, public `di3Sha256JsonHex(value)` facade, deprecated compatibility alias, JSON serialization, SHA-256 algorithm, UTF-8 input and lowercase hex output are preserved. Two explicit runners and Infrastructure indexes were updated. Production count remains 77; source-root count decreases from 44 to 43. The module retains its existing manifest position after RuntimeServices and before SchemaDefinitions. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
+
+
+## M3 — SHA-256 service adapter move verified (2026-12-06)
+
+The former root module `00_DI3_CryptoServices.gs` now lives at `infrastructure/crypto/DI3_Sha256Service.gs`. GitHub compare recognizes a pure rename (zero source additions/deletions). The public `di3Sha256JsonHex(value)` facade, deprecated compatibility alias, JSON serialization, SHA-256 algorithm, UTF-8 input and lowercase hex output are preserved. Two explicit runners were updated. Production count remains 77; source-root count decreases from 44 to 43. The module retains its existing manifest position after RuntimeServices and before SchemaDefinitions. All three workflow families PASS on exact HEAD `691f42493cc35b9a834b5e80994430a715c72cd7`: Quality Gates #2277, Package Build #2988 and Release Pipeline #2990. AST confirms the 77-module/35-private-edge graph is unchanged. This is source/AST/CI evidence, not Apps Script runtime acceptance.
