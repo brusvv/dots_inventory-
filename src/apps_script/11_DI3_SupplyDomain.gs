@@ -175,6 +175,11 @@ function di3AllocateSupplyAmountWithCaps_(amount, weights, capacityAmounts) {
 }
 
 /** Pure financial calculation for one draft. Input lines are already normalized. */
+/** Public cross-module facade for normalized supply financial planning. */
+function di3BuildSupplyFinancialPlan(input) {
+  return di3BuildSupplyFinancialPlan_(input);
+}
+
 function di3BuildSupplyFinancialPlan_(input) {
   input = input || {};
   var lines = Array.isArray(input.lines) ? input.lines : [];

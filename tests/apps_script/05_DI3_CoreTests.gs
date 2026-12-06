@@ -718,6 +718,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("SupplyDomain public financial plan facade delegates the exact normalized draft", function () {
+    var original = di3BuildSupplyFinancialPlan_;
+    var input = { lines: [{ product_id: "P-1", pack_variant_id: "PV-1", units_per_pack: 20, packs: 2, purchase_price_per_pack: 100 }], seller_discount_amount: 5 };
+    var expected = { lines: [], goods_amount: 200, discount_total: 5, final_amount: 195, currency: "RUB" };
+    var received = null;
+    try {
+      di3BuildSupplyFinancialPlan_ = function (draft) { received = draft; return expected; };
+      equal(di3BuildSupplyFinancialPlan(input), expected);
+      equal(received, input);
+    } finally { di3BuildSupplyFinancialPlan_ = original; }
+  });
+
   test("MenuAndFilterUtils public optional positive-integer validation facade delegates both arguments", function () {
     var original = di3BuildOptionalPositiveIntegerValidation_;
     var cellA1 = " B12 ";

@@ -314,7 +314,7 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
     if (seen[key]) throw new Error("Позиции " + seen[key] + " и " + (index + 1) + " повторяют товар и фасовку.");
     seen[key] = index + 1;
   });
-  var plan = di3BuildSupplyFinancialPlan_({
+  var plan = di3BuildSupplyFinancialPlan({
     lines: rawLines,
     seller_discount_amount: input.seller_discount_amount,
     partner_discount_amount: input.partner_discount_amount,
@@ -322,7 +322,7 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
   });
   if (createVariants) {
     rawLines = di3ResolveSupplyFormLines_(true, false, lineSnapshot);
-    plan = di3BuildSupplyFinancialPlan_({
+    plan = di3BuildSupplyFinancialPlan({
       lines: rawLines,
       seller_discount_amount: input.seller_discount_amount,
       partner_discount_amount: input.partner_discount_amount,
@@ -450,7 +450,7 @@ function di3RefreshSupplyFullEditFinancialPreview_(sheet) {
     var financialInputs = sheet.getRange("B5:B7").getValues().map(function (row) {
       return row[0] === "" || row[0] == null ? 0 : row[0];
     });
-    var plan = di3BuildSupplyFinancialPlan_({
+    var plan = di3BuildSupplyFinancialPlan({
       lines: lines,
       seller_discount_amount: financialInputs[0],
       partner_discount_amount: financialInputs[1],

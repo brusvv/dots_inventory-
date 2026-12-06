@@ -89,7 +89,7 @@ function di3GetHistoricalSupplyFormSnapshot_() {
   var lines = di3ResolveSupplyFormLines_(false);
   if (!lines.length) throw new Error("Добавь хотя бы одну товарную позицию старой поставки.");
   var formValues = sheet.getRange("B5:B7").getValues().map(function (row) { return row[0]; });
-  var plan = di3BuildSupplyFinancialPlan_({
+  var plan = di3BuildSupplyFinancialPlan({
     lines: lines,
     seller_discount_amount: formValues[0] === "" ? 0 : formValues[0],
     partner_discount_amount: formValues[1] === "" ? 0 : formValues[1],

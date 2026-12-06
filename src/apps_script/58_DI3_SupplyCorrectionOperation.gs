@@ -443,7 +443,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
       purchase_price_per_pack: Number(line.purchase_price_per_pack)
     };
   });
-  var plan = di3BuildSupplyFinancialPlan_({
+  var plan = di3BuildSupplyFinancialPlan({
     lines: normalizedInputLines,
     seller_discount_amount: spec.seller_discount_amount || 0,
     partner_discount_amount: spec.partner_discount_amount || 0,
