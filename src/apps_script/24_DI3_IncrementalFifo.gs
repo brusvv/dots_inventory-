@@ -1164,7 +1164,7 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
       product_id: String(productId), effective_at: row[6], recorded_at: row[7], remaining_quantity: remaining,
       initial_quantity: Number(row[8]), consumed_quantity: Number(row[8]) - remaining,
       unit_cost: row[9] === "" || row[9] == null ? null : Number(row[9]),
-      total_cost_minor: di3MoneyGetLotTotalCostMinor_(row),
+      total_cost_minor: di3MoneyGetLotTotalCostMinor(row),
       cost_status: String(row[10] || "UNKNOWN")
     });
   });
@@ -1194,7 +1194,7 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
         initial_quantity: Number(lotRow[8]),
         consumed_quantity: alreadyApplied ? Number(lotRow[8]) - Number(lotRow[13]) : 0,
         unit_cost: lotRow[9] === "" || lotRow[9] == null ? null : Number(lotRow[9]),
-        total_cost_minor: di3MoneyGetLotTotalCostMinor_(lotRow),
+        total_cost_minor: di3MoneyGetLotTotalCostMinor(lotRow),
         cost_status: String(lotRow[10] || "UNKNOWN")
       };
       remainingByLot[lotId] = lot.remaining_quantity;
@@ -2269,7 +2269,7 @@ function di3GetFifoIntegrityDiagnostics_() {
       errors.push("FIFO: remaining_quantity не совпадает с allocations для партии " + lotId + ".");
     }
     try {
-      var totalMinor = di3MoneyGetLotTotalCostMinor_(lot);
+      var totalMinor = di3MoneyGetLotTotalCostMinor(lot);
       if (totalMinor !== null) {
         var allocatedMinor = Number(allocatedCostMinorByLot[lotId] || 0);
         var expectedAllocated = di3MoneyRoundRatioToInteger_(totalMinor, Number(lot[8]) - Math.max(0, expected), Number(lot[8]));
