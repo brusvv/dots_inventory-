@@ -90,7 +90,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/06_DI3_FifoReplayHooks.gs",
+      "path": "src/apps_script/application/fifo/projections/DI3_FifoReplayHooks.gs",
       "role": "application"
     },
     {
