@@ -361,6 +361,23 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("ProductIdentity public short display code facade delegates exact ID and result", function () {
+    var original = di3FormatProductDisplayCode_;
+    var received = null;
+    try {
+      di3FormatProductDisplayCode_ = function (productId) { received = productId; return "PRD-TEST"; };
+      equal(di3FormatProductDisplayCode("PRODUCT-7"), "PRD-TEST");
+      equal(received, "PRODUCT-7");
+    } finally { di3FormatProductDisplayCode_ = original; }
+  });
+
+  test("ProductIdentity short display code fallback preserves legacy sanitization and truncation", function () {
+    equal(di3FormatProductDisplayCode("50f4cef3-3dbc-460d-9c83-0d6f2dc5f8df"), "PRD-50F4CEF3");
+    equal(di3FormatProductDisplayCode("xYz_123"), "PRD-XYZ123");
+    equal(di3FormatProductDisplayCode(""), "PRD-UNKNOWN");
+    equal(di3FormatProductDisplayCode(null), "PRD-UNKNOWN");
+  });
+
   test("ProductIdentity public text normalization facade delegates value and result", function () {
     var original = di3NormalizeText_;
     var calls = 0;
