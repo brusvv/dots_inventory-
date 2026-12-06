@@ -438,6 +438,11 @@ function di3FilterSupplyCorrectionSupersededLotRows_(lotRows, effectiveMap) {
  * future partial-return workflow is introduced, its proportional minor-unit
  * allocation contract must be designed separately rather than guessed here.
  */
+/** Public cross-module facade for immutable ORDER_RETURN lot-cost revaluation planning. */
+function di3BuildSupplyCorrectionReturnLotRevaluations(returnLines, returnLotRows, candidateAllocations, effectiveLotRows) {
+  return di3BuildSupplyCorrectionReturnLotRevaluations_(returnLines, returnLotRows, candidateAllocations, effectiveLotRows);
+}
+
 function di3BuildSupplyCorrectionReturnLotRevaluations_(
   returnLines, returnLotRows, candidateAllocations, effectiveLotRows
 ) {

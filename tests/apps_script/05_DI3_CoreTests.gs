@@ -1406,6 +1406,22 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("SupplyCorrectionFifoIntegration public return-lot revaluation facade delegates with all inputs", function () {
+    var original = di3BuildSupplyCorrectionReturnLotRevaluations_;
+    var returns = [{ movement_id: "RETURN-1" }], returnLots = [["LOT-RETURN"]];
+    var allocations = [{ movement_id: "DISPATCH-1" }], effectiveLots = [["LOT-SOURCE"]];
+    var expected = { records: [{ return_lot_id: "LOT-RETURN" }], fingerprint: "hash" };
+    var received = null;
+    try {
+      di3BuildSupplyCorrectionReturnLotRevaluations_ = function (a, b, c, d) { received = [a, b, c, d]; return expected; };
+      equal(di3BuildSupplyCorrectionReturnLotRevaluations(returns, returnLots, allocations, effectiveLots), expected);
+      equal(received[0], returns);
+      equal(received[1], returnLots);
+      equal(received[2], allocations);
+      equal(received[3], effectiveLots);
+    } finally { di3BuildSupplyCorrectionReturnLotRevaluations_ = original; }
+  });
+
   test("SupplyCorrection public allocation-audit facade delegates with both evidence inputs", function () {
     var original = di3BuildSupplyCorrectionAllocationAudit_;
     var sourceLines = [{ lot_id: "LOT-1", remaining_quantity: 2 }];

@@ -116,7 +116,7 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
   var returnRevaluations = { records: [], fingerprint: di3BuildFifoFingerprint([]) };
   var replay = replayPassA;
   if (Array.isArray(options.return_lines) && options.return_lines.length) {
-    returnRevaluations = di3BuildSupplyCorrectionReturnLotRevaluations_(
+    returnRevaluations = di3BuildSupplyCorrectionReturnLotRevaluations(
       options.return_lines, scopedLots, replayPassA.allocations, scopedLots
     );
     var overlaidLots = di3ApplySupplyCorrectionReturnLotValuations(
@@ -126,7 +126,7 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
     // consumers. Re-derive the source allocation proof and require it to be
     // identical: changing a later return layer must not alter its own dispatch.
     var replayPassB = di3BuildFifoReplayPlan(scopedLedger, scopedDetails, overlaidLots, null);
-    var verifiedRevaluations = di3BuildSupplyCorrectionReturnLotRevaluations_(
+    var verifiedRevaluations = di3BuildSupplyCorrectionReturnLotRevaluations(
       options.return_lines, scopedLots, replayPassB.allocations, overlaidLots
     );
     if (verifiedRevaluations.fingerprint !== returnRevaluations.fingerprint) {
