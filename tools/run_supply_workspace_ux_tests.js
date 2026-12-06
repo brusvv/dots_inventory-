@@ -7,7 +7,7 @@ const context = vm.createContext({ console, Date, JSON, Math, Number, String, Ob
 const files = [
   "src/apps_script/core/dates/00_DI3_DateCore.gs",
   "src/apps_script/infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs",
-  "src/apps_script/00_DI3_CryptoServices.gs",
+  "src/apps_script/infrastructure/crypto/DI3_Sha256Service.gs",
   "src/apps_script/00_DI3_OperationState.gs",
   "src/apps_script/core/money/30_DI3_MoneyMathCore.gs",
   "src/apps_script/30_DI3_MoneyCore.gs",
