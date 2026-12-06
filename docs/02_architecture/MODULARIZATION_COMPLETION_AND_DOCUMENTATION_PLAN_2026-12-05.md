@@ -900,3 +900,29 @@ Fresh AST totals: **768** cross-module private call edges, **168** helper target
 | MoneyMathCore | **0** | **0** | **0** |
 
 **Next bounded candidate:** SupplyRepository's `di3GetSupplyById_` (35 calls across seven callers). Inspect its null/missing-record and physical-row-number contract before adding a facade.
+
+
+
+## S5a — SupplyRepository boundary closure (2026-12-06)
+
+**Verified source/test HEAD:** `bea2c738e40c3c15ac185bfbaaa38a1ad9f5664a`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3GetSupplyById(supplyId)` public SupplyRepository facade.
+- [x] Replace all 35 cross-module calls across seven production callers.
+- [x] Preserve missing-record `null`, schema-header record mapping and physical `row_number` metadata.
+- [x] Add Core Foundation delegation coverage; preserve focused private-helper monkey-patches and update Supply Full Edit's static source assertion.
+- [x] Migrate the two runtime probes to the public API.
+- [x] Verify AST has zero cross-module private calls to `di3GetSupplyById_`.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **733** cross-module private call edges, **167** helper targets, **39** caller modules and **189** file pairs. Cumulative reduction from baseline: **1,021** calls (1,754 → 733). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SupplyRepository | **0** | **0** | **0** |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| SchemaRegistry | 31 | 8 | 15 |
+
+**Next bounded candidate:** the SupplyDomain status mapping pair, `di3GetSupplyStatusLabel_` (17) and `di3NormalizeSupplyStatus_` (32). Preserve the distinction between user-facing labels and stable stored status values.
