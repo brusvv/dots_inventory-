@@ -909,7 +909,7 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
       di3MakeUuid(), storedPayload.product_id, movementId, "MANUAL", storedPayload.reason_code,
       "", effectiveAt, recordedAt, storedPayload.quantity,
       storedPayload.cost_status === "UNKNOWN" ? "" : storedPayload.unit_cost,
-      storedPayload.cost_status, di3GetBaseCurrency_(), storedPayload.note, "",
+      storedPayload.cost_status, di3GetBaseCurrency(), storedPayload.note, "",
       storedPayload.cost_status === "UNKNOWN" ? "" : (storedPayload.cost_status === "FREE" ? 0 :
         di3MoneyToMinorUnits(Number(storedPayload.unit_cost) * Number(storedPayload.quantity), "Полная себестоимость ручного прихода", false))
     ];
