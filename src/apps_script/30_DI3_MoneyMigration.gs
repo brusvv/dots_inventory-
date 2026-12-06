@@ -24,7 +24,7 @@ function di3RunMoneyMinorUnitsMigration() {
       var lotRows = di3ReadTableValues("StockLots");
       lotRows.forEach(function (row, index) {
         if (!row[0]) return;
-        var expected = String(row[10] || "UNKNOWN") === "UNKNOWN" ? null : di3MoneyGetLotTotalCostMinor_(row);
+        var expected = String(row[10] || "UNKNOWN") === "UNKNOWN" ? null : di3MoneyGetLotTotalCostMinor(row);
         var stored = row.length > 14 ? row[14] : "";
         if (expected !== null && (stored === "" || stored == null || Number(stored) !== expected)) {
           throw new Error("Партия " + row[0] + ": total_cost_minor не прошёл проверку миграции.");
