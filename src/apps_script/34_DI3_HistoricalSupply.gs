@@ -128,7 +128,7 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
   row[awaitingColumn - first] = new Date(awaitingAt.getTime());
   row[updatedColumn - first] = new Date();
   range.setValues([row]);
-  var updatedSupply = di3GetSupplyById_(supply.supply_id);
+  var updatedSupply = di3GetSupplyById(supply.supply_id);
   if (!updatedSupply) throw new Error("Поставка исчезла после сохранения исторических дат этапов.");
   di3RefreshSupplyRegister();
   var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
@@ -150,7 +150,7 @@ function di3BuildHistoricalSupplyCommitPreflight_() {
     }
 
     var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
-    var supply = supplyId ? di3GetSupplyById_(supplyId) : null;
+    var supply = supplyId ? di3GetSupplyById(supplyId) : null;
     var receiptOperation = supply ? di3GetSupplyReceiptOperation_(supply.supply_id) : null;
     var operationStatus = receiptOperation ? String(receiptOperation.values[5] || "") : "";
 
@@ -266,7 +266,7 @@ function di3BuildHistoricalSupplySnapshotFingerprint_(snapshot) {
 function di3FinalizeHistoricalSupplyReceipt_(sheet, supplyId, sourceLabel, receiptResult) {
   if (["COMMITTED", "ALREADY_RECEIVED"].indexOf(String(receiptResult.status)) === -1) return receiptResult;
   sheet.getRange(DI3_SUPPLY_FORM.historicalMode).clearContent();
-  var finalSupply = di3GetSupplyById_(supplyId);
+  var finalSupply = di3GetSupplyById(supplyId);
   if (!finalSupply) throw new Error("Поставка исчезла после завершения приёмки. Проверь Operations и supply_id " + supplyId + ".");
   di3RefreshSupplyDatePanel_(finalSupply);
   sheet.getRange("M2").setValue("Просмотр / этапы: " + finalSupply.supply_number + " — " + di3GetSupplyStatusLabel_(finalSupply.status));
@@ -287,7 +287,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
   if (supplyId !== String(preflight.supply_id || "")) {
     throw new Error("Выбранная поставка изменилась после подтверждения. Ничего не проведено; проверь форму и подтверди операцию заново.");
   }
-  var supply = supplyId ? di3GetSupplyById_(supplyId) : null;
+  var supply = supplyId ? di3GetSupplyById(supplyId) : null;
   var receiptOperation = supply ? di3GetSupplyReceiptOperation_(supply.supply_id) : null;
   var operationStatus = receiptOperation ? String(receiptOperation.values[5] || "") : "";
 
@@ -337,19 +337,19 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
   if (!supply) {
     var saved = di3SaveSupplyDraft({ skipInitialStatusHistory: true });
     supplyId = String(saved.supply_id || sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "");
-    supply = supplyId ? di3GetSupplyById_(supplyId) : null;
+    supply = supplyId ? di3GetSupplyById(supplyId) : null;
     if (!supply) throw new Error("Черновик старой поставки не найден после сохранения. Повтори команду; служебный контекст защитит от дублирования.");
     sheet.getRange("M2").setValue("Внесение старой поставки: " + supply.supply_number + " — " + di3GetSupplyStatusLabel_(supply.status));
   } else if (di3NormalizeSupplyStatus_(supply.status) === DI3_SUPPLY_STATUS.CREATED) {
     di3SaveSupplyDraft({ skipInitialStatusHistory: true });
-    supply = di3GetSupplyById_(supplyId);
+    supply = di3GetSupplyById(supplyId);
     sheet.getRange("M2").setValue("Внесение старой поставки: " + supply.supply_number + " — " + di3GetSupplyStatusLabel_(supply.status));
   }
 
   var currentStatus = di3NormalizeSupplyStatus_(supply.status);
   if (currentStatus === DI3_SUPPLY_STATUS.CREATED) {
     di3SetSupplyHistoricalPreReceiptState_(supply, snapshot.sent_at, snapshot.awaiting_at);
-    supply = di3GetSupplyById_(supplyId);
+    supply = di3GetSupplyById(supplyId);
     sheet.getRange("M2").setValue("Внесение старой поставки: " + supply.supply_number + " — " + di3GetSupplyStatusLabel_(supply.status));
   } else if (currentStatus === DI3_SUPPLY_STATUS.AWAITING) {
     if (di3ToMillis(supply.sent_at) !== snapshot.sent_at.getTime() || di3ToMillis(supply.awaiting_at) !== snapshot.awaiting_at.getTime()) {
@@ -367,7 +367,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
 
   var receiptResult = di3ReceiveSupply_(supply, snapshot.received_at);
   if (["COMMITTED", "ALREADY_RECEIVED"].indexOf(String(receiptResult.status)) === -1) {
-    throw new Error("Историческая поставка сохранена, но складская приёмка не завершена. Статус документа: " + di3GetSupplyStatusLabel_(di3GetSupplyById_(supplyId).status) + ". Не создавай новую поставку; повтори команду после проверки журнала Operations.");
+    throw new Error("Историческая поставка сохранена, но складская приёмка не завершена. Статус документа: " + di3GetSupplyStatusLabel_(di3GetSupplyById(supplyId).status) + ". Не создавай новую поставку; повтори команду после проверки журнала Operations.");
   }
 
   var finalResult = di3FinalizeHistoricalSupplyReceipt_(sheet, supplyId, "Внесение старой поставки", receiptResult);
@@ -400,7 +400,7 @@ function di3CommitHistoricalSupplyEntry() {
 function di3DiagnoseHistoricalSupplyMode() {
   var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
-  var supply = supplyId ? di3GetSupplyById_(supplyId) : null;
+  var supply = supplyId ? di3GetSupplyById(supplyId) : null;
   var receipt = supply ? di3GetSupplyReceiptOperation_(supplyId) : null;
   return {
     mode: String(sheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "STANDARD"),
