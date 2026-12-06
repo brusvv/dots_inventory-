@@ -918,7 +918,7 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
     di3ApplyLightBandingWithDarkText(sheet.getRange(4, 1, rows.length, DI3_SUPPLY_REGISTER_HEADERS.length));
     var filter = sheet.getFilter();
     var filterRange = sheet.getRange(3, 1, rows.length + 1, DI3_SUPPLY_REGISTER_HEADERS.length);
-    if (filter) di3SetFilterRangePreservingCriteria_(sheet, filterRange); else filterRange.createFilter();
+    if (filter) di3SetFilterRangePreservingCriteria(sheet, filterRange); else filterRange.createFilter();
   } else {
     if (oldCount) sheet.getRange(4, 1, oldCount, DI3_SUPPLY_REGISTER_HEADERS.length).clearContent();
     sheet.getBandings().forEach(function (banding) { banding.remove(); });

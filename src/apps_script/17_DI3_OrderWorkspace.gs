@@ -462,7 +462,7 @@ function di3RefreshOrderRegister(preservedDateTimesOverride, options) {
     di3ApplyLightBandingWithDarkText(sheet.getRange(4, 1, rows.length, 19));
     var filter = sheet.getFilter();
     var filterRange = sheet.getRange(3, 1, rows.length + 1, 19);
-    if (filter) di3SetFilterRangePreservingCriteria_(sheet, filterRange); else filterRange.createFilter();
+    if (filter) di3SetFilterRangePreservingCriteria(sheet, filterRange); else filterRange.createFilter();
   } else {
     sheet.getBandings().forEach(function (banding) { banding.remove(); });
     var emptyFilter = sheet.getFilter();

@@ -98,6 +98,11 @@ function di3ApplyLightBandingWithDarkText_(range) {
  * A Filter has no setRange() method. To resize its range, recreate it while
  * preserving criteria for columns that remain inside the new range.
  */
+/** Public cross-module facade for safely resizing a sheet filter. */
+function di3SetFilterRangePreservingCriteria(sheet, targetRange) {
+  return di3SetFilterRangePreservingCriteria_(sheet, targetRange);
+}
+
 function di3SetFilterRangePreservingCriteria_(sheet, targetRange) {
   if (!sheet || !targetRange) throw new Error("Для обновления фильтра нужны лист и целевой диапазон.");
 

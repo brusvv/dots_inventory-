@@ -932,6 +932,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("MenuAndFilterUtils public filter-range facade delegates exact sheet and range", function () {
+    var original = di3SetFilterRangePreservingCriteria_;
+    var sheet = { name: "Products" };
+    var range = { row: 1, column: 1, rows: 10, columns: 8 };
+    var expected = { changed: true, criteria_preserved: 2, criteria_restore_errors: [] };
+    var received = null;
+    try {
+      di3SetFilterRangePreservingCriteria_ = function (targetSheet, targetRange) { received = [targetSheet, targetRange]; return expected; };
+      equal(di3SetFilterRangePreservingCriteria(sheet, range), expected);
+      equal(received[0], sheet);
+      equal(received[1], range);
+    } finally { di3SetFilterRangePreservingCriteria_ = original; }
+  });
+
   test("SupplyDomain public form-baseline setter delegates the exact sheet and return hash", function () {
     var original = di3SetSupplyFormStateBaseline_;
     var sheet = { name: "Поставка" };

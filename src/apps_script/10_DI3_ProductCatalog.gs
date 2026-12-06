@@ -350,7 +350,7 @@ function di3RefreshProductsSheet() {
   var filter = sheet.getFilter();
   if (rows.length) {
     var filterRange = sheet.getRange(4, 1, rows.length + 1, DI3_PRODUCTS_UI_COLUMN_COUNT);
-    if (filter) di3SetFilterRangePreservingCriteria_(sheet, filterRange);
+    if (filter) di3SetFilterRangePreservingCriteria(sheet, filterRange);
     else filterRange.createFilter();
   } else if (filter && typeof filter.remove === "function") {
     filter.remove();
