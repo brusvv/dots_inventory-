@@ -40,7 +40,7 @@ function di3SetupFifoHistorySheet() {
   // Re-apply dark text to existing history rows when upgrading an already-created sheet.
   var existingHistoryRows = Math.max(0, sheet.getLastRow() - 6);
   if (existingHistoryRows) sheet.getRange(7, 1, existingHistoryRows, 7).setFontColor("#202124");
-  di3InstallWarehouseViewsTrigger_();
+  di3InstallUnifiedEditTrigger();
   return { status: "READY", sheet: DI3_FIFO_HISTORY_SHEET };
 }
 
