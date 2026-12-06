@@ -866,3 +866,15 @@ Added `di3MoneyFromMinorUnits(minorUnits)` as the public MoneyMathCore facade ov
 Fresh AST totals: **820** cross-module private call edges, **175** helper targets, **40** caller modules and **210** file pairs. Cumulative reduction from the original 1,754 baseline: **934** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 Owner totals: SchemaRegistry **31 / 8 / 15** (calls / helpers / callers); RuntimeServices **0 / 0 / 0**; AppConfig **0 / 0 / 0**; MoneyMathCore **52** remaining cross-module private calls. The next MoneyMathCore candidate is `di3MoneyToMinorUnits_` (27 calls); keep its rounding/validation contract separate from conversion back to decimal.
+
+
+
+## S4b — MoneyMathCore decimal-to-minor-unit API (2026-12-06)
+
+**Verified source/test HEAD:** `64c36065e8653cca598d81553f1ee53a75750836`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3MoneyToMinorUnits(value, fieldName, allowNegative)` as the public MoneyMathCore facade over `di3MoneyToMinorUnits_`. All 27 cross-module calls across ten production callers now use the public API. The private implementation retains Number coercion, field-specific validation, negative-value policy, decimal half-up rounding (including sign-aware negative halves), precision-noise normalization and safe-integer overflow rejection. Same-module money rounding remains private; direct private-helper behavior tests remain intact. Core Foundation tests verify all three arguments and the result.
+
+Fresh AST totals: **793** cross-module private call edges, **174** helper targets, **40** caller modules and **207** file pairs. Cumulative reduction from the original 1,754 baseline: **961** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+Owner totals: SchemaRegistry **31 / 8 / 15**; RuntimeServices **0 / 0 / 0**; AppConfig **0 / 0 / 0**; MoneyMathCore **25** remaining cross-module private calls. The remaining MoneyMathCore targets are cost/rounding helpers; inspect their domain contracts individually rather than creating a broad facade surface.
