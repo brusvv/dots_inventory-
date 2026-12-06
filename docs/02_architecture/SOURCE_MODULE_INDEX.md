@@ -75,8 +75,8 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 32 | `src/apps_script/17_DI3_OrderWorkspace.gs` | Order forms/register and historical sale UI |
 | 33 | `src/apps_script/19_DI3_WarehouseViews.gs` | Warehouse dashboard, journal and views |
 | 34 | `src/apps_script/20_DI3_FifoHistoryWorkspace.gs` | FIFO history UI |
-| 35 | `src/apps_script/presentation/diagnostics/DI3_InstallationDiagnosticsView.gs` | Installation diagnostics toast and sheet-grid view |
-| 36 | `src/apps_script/21_DI3_ReleaseDiagnostics.gs` | Release/installation diagnostics |
+| 35 | `src/apps_script/application/diagnostics/DI3_InstallationDiagnosticsReport.gs` | Read-only installation diagnostics report |
+| 36 | `src/apps_script/presentation/diagnostics/DI3_InstallationDiagnosticsView.gs` | Installation diagnostics toast and sheet-grid view |
 | 37 | `src/apps_script/22_DI3_MenuAndFilterUtils.gs` | Menus, navigation and filter/validation UI helpers |
 | 38 | `src/apps_script/23_DI3_PeriodGuard.gs` | Financial period lock/close/reopen |
 | 39 | `src/apps_script/24_DI3_IncrementalFifo.gs` | FIFO ledger, replay, archive, projection and recovery |
