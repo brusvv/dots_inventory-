@@ -38,7 +38,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/00_DI3_SchemaDefinitions.gs",
+      "path": "src/apps_script/infrastructure/schema/DI3_TableSchemaDefinitions.gs",
       "role": "application"
     },
     {
