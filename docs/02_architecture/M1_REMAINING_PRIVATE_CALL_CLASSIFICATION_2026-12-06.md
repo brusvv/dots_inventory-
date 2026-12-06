@@ -294,3 +294,71 @@ No behavior or return shape changed; the functions were relocated unchanged. The
 ### Next audit focus
 
 The remaining `di3ReadRowsByColumnValuesViaTextFinder_` edge is a read-only, performance-sensitive SchemaRegistry query used by OperationState. Audit its exact matching, fallback behavior, physical row-number contract and existing C-08/TextFinder coverage before deciding whether it merits a public specialized query facade.
+
+
+---
+
+## S6cz — exact-key SchemaRegistry query and fresh 77-module AST (2026-12-06)
+
+**Source/test HEAD:** `8b7f7936e2f493b30bd71a4fc22b97a861118821`. This is also the exact current HEAD of `feature/apps-script-modular-architecture`.
+
+The exact-key TextFinder review is complete:
+
+- `OperationState` calls the public `di3ReadRowsByColumnValuesExact()` facade.
+- `di3ReadRowsByColumnValuesViaTextFinder_` is an implementation helper called from that facade inside SchemaRegistry; it is not a cross-module API.
+- No new facade or production-code change was needed.
+- Three Core Foundation behavioral tests were added for escaped small-key regex searches, the >25-key literal-search path, and fallback when TextFinder is unavailable. The tests also assert sorted/deduplicated physical row numbers, contiguous block reads and raw-cell revalidation.
+- The tests-only commit is [`8b7f793`](https://github.com/brusvv/dots_inventory-/commit/8b7f7936e2f493b30bd71a4fc22b97a861118821).
+
+### Fresh AST evidence on exact HEAD
+
+The Quality Gates AST artifact `16001579438` reports:
+
+| Metric | Result |
+|---|---:|
+| Production modules | 77 |
+| Top-level symbols / unique global names | 1,063 |
+| Function declarations | 960 |
+| Function call edges | 3,207 |
+| Cross-file call edges | 1,952 |
+| Cross-module private-call edges | 35 |
+| Private targets / caller files / file pairs | 26 / 16 / 27 |
+| Production file-dependency edges | 377 |
+| Dynamic dispatch sites / global-object member-call sites | 32 / 79 |
+| Mutable global bindings / actual global-binding writes | 103 / 4 |
+| Global-object member mutations | 2 |
+| Spreadsheet schema tables | 28 |
+| Schema-table helper calls | 469 |
+| Sheet lookups / getRange calls | 121 / 1,016 |
+| Sheet read/write/format method calls | 1,496 |
+| Apps Script service calls | 226 |
+
+Zero findings: parse errors, duplicate globals, unresolved callbacks (90 references inspected), unresolved operation handlers (7), unresolved HtmlService RPCs (2), top-level initializer cycles and production dependency SCCs. The analyzer found 103 mutable global bindings; this is a declaration inventory, not 103 observed writes. It separately reports four global-binding writes and two global-object member mutations.
+
+### Current classification of the 35 remaining private cross-module calls
+
+Manual classification of the exact artifact gives:
+
+| Risk class | Edges | Default disposition |
+|---|---:|---|
+| Setup, schema and migration lifecycle | 10 | Keep private; preserve explicit setup/migration sequencing |
+| Stateful writes, projections, triggers and operation lifecycle | 16 | Keep private until lock, idempotency, retry and recovery contracts are audited |
+| UI, form and workspace lifecycle | 9 | Prefer ownership transfer or narrow presentation contracts; do not expose form internals wholesale |
+| **Total** | **35** | |
+
+The previous 12-edge read-only/planning bucket is no longer present in this current call graph. Its candidates were handled by the intervening bounded work, including public diagnostic/snapshot facades and the operation-scoped projection move. In particular, the TextFinder implementation is no longer a cross-module edge.
+
+### CI evidence
+
+All three workflow families completed successfully on this exact source/test HEAD:
+
+- [Apps Script Quality Gates #2249](https://github.com/brusvv/dots_inventory-/actions/runs/47685107567) — PASS. All 26 job steps completed, including AST build, package candidate build and all regression suites.
+- [Package Build #2945](https://github.com/brusvv/dots_inventory-/actions/runs/47685107667) — PASS; installation artifact [`16002790834`](https://github.com/brusvv/dots_inventory-/actions/runs/47685107667/artifacts/16002790834), 5,114,381 bytes.
+- [Release Pipeline #2956](https://github.com/brusvv/dots_inventory-/actions/runs/47685107594) — PASS.
+- AST artifact: [`16001579438`](https://github.com/brusvv/dots_inventory-/actions/runs/47685107567/artifacts/16001579438).
+
+This is source/AST/CI evidence only. It does not establish Apps Script runtime behavior, Google Sheets rendering, Drive behavior, LockService concurrency or production acceptance.
+
+### Next decision
+
+Do not create another generic read-only facade merely to reduce the private-call count: the remaining 35 edges are setup/migration, stateful lifecycle/projection or UI/workspace calls. Continue M3 with a rename-only move of a demonstrably pure module, preserving manifest order and every explicit runner path; for mixed modules, require a separate responsibility split and call-site audit first.
