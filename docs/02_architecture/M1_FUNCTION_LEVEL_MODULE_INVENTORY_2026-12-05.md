@@ -13,14 +13,15 @@
 The current production manifest contains exactly **67 production modules** and is explicit, ordered and fail-closed (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). All 67 entries currently use the generic manifest role `application`; that field is not a useful layer/domain classification.
 
 Physical layout:
-- 54 production modules are directly under `src/apps_script/`.
+- 53 production modules are directly under `src/apps_script/`.
 - 11 production modules are under `src/apps_script/github_updater/`.
 - 1 production module is under `src/apps_script/core/dates/` (`00_DI3_DateCore.gs`).
 - 1 production module is under `src/apps_script/core/money/` (`30_DI3_MoneyMathCore.gs`).
+- 1 production module is under `src/apps_script/core/identity/` (`01_DI3_ProductIdentity.gs`).
 - 19 QA modules are under `tests/apps_script/`.
 - 13 `.gs` runtime probes/fixtures are under `runtime/probes/`.
 
-The current folder tree therefore does not yet implement the proposed layered/domain layout. Three production subdirectories exist: `github_updater/`, `core/dates/` and `core/money/`; the remaining target folders are still proposed.
+The current folder tree therefore does not yet implement the proposed layered/domain layout. Four production subdirectories exist: `github_updater/`, `core/dates/`, `core/money/` and `core/identity/`; the remaining target folders are still proposed.
 
 ### Evidence and confidence
 
@@ -3147,3 +3148,6 @@ No behavior or return shape changed; this was an ownership move only. No product
 - Added `core/README.md`, `core/dates/README.md` and `core/money/README.md`; updated `src/apps_script/README.md`.
 - The build recursively discovers nested production .gs files and checks exact manifest coverage. Apps Script deployment remains a flat file set, so directories are source-repository organization only.
 - This is a path-only migration; it does not claim that broader Core, Domain or Presentation responsibility boundaries are complete. Runtime acceptance remains open.
+
+
+**Second rename-only slice:** `01_DI3_ProductIdentity.gs` moved to `core/identity/01_DI3_ProductIdentity.gs`. Source code and manifest position were preserved. The FIFO replay focused runner was updated; AST runner inventory confirmed this is the only explicit runner path reference. Added `core/identity/README.md` and indexed it in `core/README.md`. The module is pure Unicode/text/product-identity normalization with no Apps Script service calls.
