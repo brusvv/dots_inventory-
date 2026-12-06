@@ -932,6 +932,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("SupplyCorrectionFifoIntegration public superseded-lot filter delegates exact inputs", function () {
+    var original = di3FilterSupplyCorrectionSupersededLotRows_;
+    var rows = [["LOT-1", "P1", "MOVE-1"]];
+    var map = { superseded_movement_ids: ["MOVE-1"] };
+    var expected = [];
+    var received = null;
+    try {
+      di3FilterSupplyCorrectionSupersededLotRows_ = function (lotRows, effectiveMap) { received = [lotRows, effectiveMap]; return expected; };
+      equal(di3FilterSupplyCorrectionSupersededLotRows(rows, map), expected);
+      equal(received[0], rows);
+      equal(received[1], map);
+    } finally { di3FilterSupplyCorrectionSupersededLotRows_ = original; }
+  });
+
   test("OrderDomain public delivery-method lookup facade delegates to the legacy reader", function () {
     var original = di3GetDeliveryMethodNames_;
     var expected = ["Курьер", "Самовывоз"];

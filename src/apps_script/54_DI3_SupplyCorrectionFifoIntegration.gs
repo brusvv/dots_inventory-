@@ -413,6 +413,11 @@ function di3BuildSupplyCorrectionTargetLotRemainingMap_(candidateRemainingLots, 
 
 
 /** Filter historical receipt lots superseded by committed correction relations. */
+/** Public cross-module facade for excluding superseded receipt lots from valuation. */
+function di3FilterSupplyCorrectionSupersededLotRows(lotRows, effectiveMap) {
+  return di3FilterSupplyCorrectionSupersededLotRows_(lotRows, effectiveMap);
+}
+
 function di3FilterSupplyCorrectionSupersededLotRows_(lotRows, effectiveMap) {
   var superseded = Object.create(null);
   ((effectiveMap && effectiveMap.superseded_movement_ids) || []).forEach(function (id) {

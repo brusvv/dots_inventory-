@@ -345,7 +345,7 @@ function di3GetProductFifoValuation(productId) {
   di3AssertNoPendingStockOperations();
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap();
   di3AssertSupplyCorrectionFifoProjectionCurrent(correctionMap);
-  var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadRowsByColumnValue("StockLots", 1, productId).map(function (match) { return match.values; }), correctionMap);
+  var lots = di3FilterSupplyCorrectionSupersededLotRows(di3ReadRowsByColumnValue("StockLots", 1, productId).map(function (match) { return match.values; }), correctionMap);
   lots = di3ApplySupplyCorrectionReturnLotValuations(lots, correctionMap.return_lot_revaluations || []);
   var allocations = di3ReadRowsByColumnValue("StockAllocations", 4, productId).map(function (match) { return match.values; });
   return di3BuildProductValuation_(productId, lots, allocations);
@@ -417,7 +417,7 @@ function di3GetInventoryValuationSummary() {
   var active = di3GetActiveRunAllocations_();
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap();
   di3AssertSupplyCorrectionFifoProjectionCurrent(correctionMap);
-  var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadTableValues("StockLots"), correctionMap);
+  var lots = di3FilterSupplyCorrectionSupersededLotRows(di3ReadTableValues("StockLots"), correctionMap);
   lots = di3ApplySupplyCorrectionReturnLotValuations(lots, correctionMap.return_lot_revaluations || []);
   var totals = {
     products: products.length,
@@ -626,7 +626,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
     ? di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; })
     : [];
   var allProductLots = di3ReadRowsByColumnValue("StockLots", 1, productId).map(function (match) { return match.values; });
-  var lotRows = di3FilterSupplyCorrectionSupersededLotRows_(allProductLots, correctionMap);
+  var lotRows = di3FilterSupplyCorrectionSupersededLotRows(allProductLots, correctionMap);
   lotRows = di3ApplySupplyCorrectionReturnLotValuations(lotRows, correctionMap.return_lot_revaluations || []);
   var ordered = di3ApplySupplyCorrectionFifoOrderAliases(ledgerRows, lotRows, correctionMap, allProductLots);
   ledgerRows = ordered.ledger_rows;
