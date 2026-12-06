@@ -1334,6 +1334,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("SchemaRegistry public existing-core-schema validator delegates and preserves issues", function () {
+    var original = di3ValidateExistingCoreSchemas_;
+    var expected = ["Products: несовместимый заголовок."];
+    var calls = 0;
+    try {
+      di3ValidateExistingCoreSchemas_ = function () { calls++; return expected; };
+      equal(di3ValidateExistingCoreSchemas(), expected);
+      equal(calls, 1);
+    } finally { di3ValidateExistingCoreSchemas_ = original; }
+  });
+
   test("StockCore public movement display-code facade delegates the optional existing rows", function () {
     var original = di3NextMovementDisplayCode_;
     var rows = [["ID-1", "MOV-000007"], ["ID-2", "MOV-000009"]];

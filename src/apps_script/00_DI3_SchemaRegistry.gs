@@ -29,6 +29,11 @@ function di3NormalizeHeader(value) {
 }
 
 /** Validate all existing target sheets without creating or changing anything. */
+/** Public cross-module facade for read-only validation of existing core sheet schemas. */
+function di3ValidateExistingCoreSchemas() {
+  return di3ValidateExistingCoreSchemas_();
+}
+
 function di3ValidateExistingCoreSchemas_() {
   var ss = di3GetSpreadsheet();
   var issues = [];

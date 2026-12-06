@@ -317,7 +317,7 @@ function di3CreateSchemaMigrationRecord_(definition, backup) {
 function di3EnsureSchemaVersioning_(backup) {
   var report = di3GetSchemaVersioningReport_();
   if (report.issues.length) throw new Error("Schema Versioning заблокирован: " + report.issues.join("; "));
-  var schemaIssues = di3ValidateExistingCoreSchemas_();
+  var schemaIssues = di3ValidateExistingCoreSchemas();
   if (schemaIssues.length) throw new Error("Нельзя зарегистрировать schema_version до подтверждения всех заголовков: " + schemaIssues.join("; "));
   var missingSheets = DI3_CORE_TABLE_NAMES.filter(function (name) { return !di3GetSpreadsheet().getSheetByName(name); });
   if (missingSheets.length) throw new Error("Нельзя зарегистрировать schema_version: отсутствуют системные таблицы " + missingSheets.join(", ") + ".");

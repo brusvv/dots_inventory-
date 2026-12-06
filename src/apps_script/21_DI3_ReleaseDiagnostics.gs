@@ -34,7 +34,7 @@ function di3RunInstallationDiagnostics() {
     if (!passed) errors.push(name + (detail ? ": " + detail : ""));
   }
 
-  var schemaIssues = di3ValidateExistingCoreSchemas_();
+  var schemaIssues = di3ValidateExistingCoreSchemas();
   addCheck("Схемы системных таблиц", schemaIssues.length === 0, schemaIssues.join("; "));
 
   var missingCore = DI3_CORE_TABLE_NAMES.filter(function (name) { return !ss.getSheetByName(name); });
