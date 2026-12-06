@@ -3285,3 +3285,8 @@ At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahe
 ## M3 physical-tree update — SHA-256 service adapter (2026-12-06)
 
 `00_DI3_CryptoServices.gs` has been moved without implementation changes to `src/apps_script/infrastructure/crypto/DI3_Sha256Service.gs`. The move preserves the public `di3Sha256JsonHex(value)` facade, deprecated compatibility alias and manifest position. Two explicit runners were updated. The adapter depends on Apps Script Utilities and therefore belongs to Infrastructure rather than pure Core. Historical M1 call-graph counts in this document remain historical; see [M1 remaining private-call classification](M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md) for current AST evidence.
+
+
+## M3 physical-tree update — static schema definitions (2026-12-06)
+
+`00_DI3_SchemaDefinitions.gs` has been moved byte-for-byte to `src/apps_script/infrastructure/schema/DI3_TableSchemaDefinitions.gs`. The move preserves frozen table definitions, all column orders and field names, `DI3_CORE_TABLE_NAMES`, `DI3_TABLE_MIN_ROWS` and manifest position immediately before SchemaRegistry. Four explicit runners were updated. This module is declarative Infrastructure metadata; runtime schema access and migration orchestration remain in their existing owners.
