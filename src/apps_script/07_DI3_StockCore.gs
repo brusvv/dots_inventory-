@@ -332,7 +332,7 @@ function di3BuildProductValuation_(productId, lotRows, allocationRows) {
 }
 
 function di3GetProductFifoValuation(productId) {
-  di3AssertNoPendingStockOperations_();
+  di3AssertNoPendingStockOperations();
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
   di3AssertSupplyCorrectionFifoProjectionCurrent_(correctionMap);
   var lots = di3FilterSupplyCorrectionSupersededLotRows_(di3ReadRowsByColumnValue("StockLots", 1, productId).map(function (match) { return match.values; }), correctionMap);
@@ -342,7 +342,7 @@ function di3GetProductFifoValuation(productId) {
 }
 
 function di3GetMovementFifoCost(movementId) {
-  di3AssertNoPendingStockOperations_();
+  di3AssertNoPendingStockOperations();
   di3AssertSupplyCorrectionFifoProjectionCurrent_(di3ReadSupplyCorrectionEffectiveMovementMap_());
   var active = di3GetActiveRunAllocations_();
   var rows = active.rows.filter(function (row) {
@@ -377,7 +377,7 @@ function di3GetMovementFifoCost(movementId) {
 
 
 function di3GetMovementFinancialResult(movementId) {
-  di3AssertNoPendingStockOperations_();
+  di3AssertNoPendingStockOperations();
   var detail = di3FindRowByFirstColumn("StockMovementDetails", movementId);
   if (!detail) throw new Error("Не найдено описание складского движения " + movementId + ".");
   var row = detail.values;
@@ -402,7 +402,7 @@ function di3GetMovementFinancialResult(movementId) {
 }
 
 function di3GetInventoryValuationSummary() {
-  di3AssertNoPendingStockOperations_();
+  di3AssertNoPendingStockOperations();
   var products = di3ListAllProductsForWarehouse_();
   var active = di3GetActiveRunAllocations_();
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
@@ -596,7 +596,7 @@ function di3GetWarehouseDashboardData(targetGrossMargin) {
 }
 
 function di3GetProductFifoValuationHistory(productId, days) {
-  di3AssertNoPendingStockOperations_();
+  di3AssertNoPendingStockOperations();
   var count = Number(days || 30);
   if (![30, 90, 180].includes(count)) throw new Error("Поддерживаются периоды 30, 90 или 180 дней.");
   var correctionMap = di3ReadSupplyCorrectionEffectiveMovementMap_();
