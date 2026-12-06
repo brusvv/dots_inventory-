@@ -137,3 +137,16 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Intended PR target (base): `feature/apps-script-modular-architecture`
 - PR: https://github.com/brusvv/dots_inventory-/pull/26
 - Notes: The source body and public trigger entrypoint are unchanged. Manifest order is unchanged; no live Apps Script or spreadsheet operations were performed.
+
+
+### `feature/diagnostics-folder-move`
+
+- Created at (UTC): `2026-12-06T16:20:36Z`
+- Base ref: `feature/apps-script-modular-architecture`
+- Base commit: `50604a32d59d2afc1944aa60012a7ceebd90396e`
+- Purpose: Split TimeZoneDiagnostics by responsibility: move read-only preflight into application/diagnostics and the timezone toast view into presentation/diagnostics; preserve public APIs
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `feature/apps-script-modular-architecture`
+- PR: https://github.com/brusvv/dots_inventory-/pull/27
+- Notes: The public preflight and toast entrypoints are preserved. No spreadsheet, timezone setting, Apps Script manifest or deployment was changed.
