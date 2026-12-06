@@ -1016,3 +1016,15 @@ Added `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` as the 
 Fresh AST totals: **1,068** cross-module private call edges, **189** helper targets, **44** caller modules and **243** file pairs. Cumulative reduction from the original 1,754 baseline: **686** calls. Duplicate globals, parse errors, unresolved callback references and production SCCs remain zero; all 67 production modules remain present.
 
 SchemaRegistry now owns **205** cross-module private calls. RuntimeServices remains closed at zero. The remaining SchemaRegistry calls are led by `di3AppendTableRows_` (49); review append semantics, atomicity/locking assumptions, return contract and test seams before exposing a public facade.
+
+
+
+## S3c AST update — public single-key row-read service (2026-12-06)
+
+**Verified source/test HEAD:** `96ff626689a7d2e5613299a9067a98b19f43bbe7`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` as the public SchemaRegistry facade over `di3ReadRowsByColumnValue_`. All 41 cross-module calls across seven production callers were migrated. The private implementation retains exact string matching, TextFinder full-cell matching, fallback behavior, sorted physical row numbers and contiguous full-row reads. Same-module composition remains private; existing monkey-patches remain available. C08, C04 and supply-cancel runtime probes now use the public API where they consume it.
+
+Fresh AST totals: **1,068** cross-module private call edges, **189** helper targets, **44** caller modules and **243** file pairs. Cumulative reduction from the original 1,754 baseline: **686** calls. Duplicate globals, parse errors, unresolved callback references and production SCCs remain zero; all 67 production modules remain present.
+
+SchemaRegistry now owns **205** cross-module private calls. RuntimeServices remains closed at zero. The remaining SchemaRegistry calls are led by `di3AppendTableRows_` (49); review append semantics, atomicity/locking assumptions, return contract and test seams before exposing a public facade.
