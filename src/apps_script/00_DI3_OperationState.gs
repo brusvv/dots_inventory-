@@ -18,6 +18,11 @@ function di3GetPendingStockOperations_() {
   });
 }
 
+/** Public cross-module facade for the fail-closed pending-operation check. */
+function di3AssertNoPendingStockOperations() {
+  return di3AssertNoPendingStockOperations_();
+}
+
 function di3AssertNoPendingStockOperations_() {
   var pending = di3GetPendingStockOperations_();
   if (pending.length) {
