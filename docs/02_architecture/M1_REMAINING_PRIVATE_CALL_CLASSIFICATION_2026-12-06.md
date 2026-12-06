@@ -523,3 +523,14 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - Keep `di3GetOrCreatePackVariant_()` private: both cross-module callers (`di3CreateProduct()`, `di3SaveProductForm()`) already own the ScriptLock; public `di3GetOrCreatePackVariant()` acquires it. Internal helper comment explicitly specifies callers that already own the lock.
 - Keep `di3ReceiveSupply_()` private: standard transition and historical receipt paths call it from lock-owning workflows; it participates in immutable operation payloads, idempotency, ledger/lot writes, FIFO rebuild and recovery. Do not expose it as a generic facade.
 - This is source/AST/CI evidence only; no live margin edit, lock contention, supply receipt or FIFO operation was exercised.
+
+
+## M3 current call-graph checkpoint — supply financial preview renderer (2026-12-06)
+
+**Exact source/test HEAD:** `dc741720bd3d267449e0b6fcef0545775be579fe` — Quality Gates #2321, Package Build #3061 and Release Pipeline #3054 all PASS.
+
+- Fresh AST: 77 production modules, 1,070 unique global names, 967 function declarations, 3,214 call edges, 1,952 cross-file call edges, **24** cross-module private-call edges, 18 distinct private targets, 11 caller files and 19 file pairs. Zero parse errors, duplicate globals, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs; 33 side-effectful top-level initializer records remain a load-order review concern.
+- Added public `di3RenderSupplyFinancialPreview(plan)` as a delegating facade over `di3RenderSupplyFinancialPreview_()`; SupplyFullEdit now calls the public contract. The implementation remains in SupplyDomain and writes only the derived preview cells in the supply form. It does not write business tables or operation state, and the facade does not acquire a lock.
+- Added a focused Supply Full Edit UX test for plan identity and unchanged result delegation. All three CI workflow families pass on the exact source/test HEAD.
+- Keep the receipt and pack-variant helpers private for their previously documented lock/operation ownership reasons.
+- This is source/AST/CI evidence only; no live form render or Apps Script runtime operation was exercised.

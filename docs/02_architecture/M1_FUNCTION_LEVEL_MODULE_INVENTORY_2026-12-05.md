@@ -3348,3 +3348,9 @@ The former root module `13_DI3_SupplyFormEvents.gs` has moved byte-for-byte to `
 - Added public `di3SetTargetGrossMargin(value)` as a delegating facade; the WarehouseViews edit handler no longer calls private `di3SetTargetGrossMargin_()` across modules. The existing setter retains validation, settings persistence, workspace/dashboard synchronization and its current lock behavior. A focused Warehouse Dashboard regression test verifies argument and result delegation.
 - Exact source/test HEAD `e2eb14f8d6e82f55b88b411f7a6f621dc6f958b3`: Quality Gates #2320, Package Build #3059 and Release Pipeline #3052 all PASS; fresh AST reports 25 cross-module private-call edges.
 - RuntimeServices implements nested lock depth through `DI3_SCRIPT_LOCK_DEPTH_`; the existing nested setter call to `di3SetSettingValue_()` reuses the already-owned ScriptLock synchronously. The new facade does not acquire a second lock.
+
+
+## M3 current call-boundary notes — supply preview renderer (2026-12-06)
+
+- Added public `di3RenderSupplyFinancialPreview(plan)`; the SupplyFullEdit caller now uses it instead of cross-module private `di3RenderSupplyFinancialPreview_()`. The existing renderer remains unchanged and only writes derived preview cells in the supply form. A focused regression test checks plan identity and result delegation.
+- Exact source/test HEAD `dc741720bd3d267449e0b6fcef0545775be579fe`: Quality Gates #2321, Package Build #3061 and Release Pipeline #3054 all PASS; fresh AST reports 24 cross-module private-call edges.

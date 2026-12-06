@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `e2eb14f8d6e82f55b88b411f7a6f621dc6f958b3`  
+**Audited source/test HEAD:** `dc741720bd3d267449e0b6fcef0545775be579fe`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -2371,4 +2371,17 @@ Added public `di3SetProductFormStateBaseline(sheet, productId)` as a delegating 
 - All three CI workflow families PASS: Quality Gates #2320, Package Build #3059 and Release Pipeline #3052. Fresh AST: 77 modules, 1,069 unique global names, 966 functions, 3,213 call edges, 1,952 cross-file edges, 25 cross-module private calls (19 targets, 11 caller files, 19 file pairs), 377 production dependency edges.
 - AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. 33 side-effectful top-level initializer records remain a load-order review concern.
 - Artifacts: AST [16006557317](https://github.com/brusvv/dots_inventory-/actions/runs/47694929726/artifacts/16006557317), candidate [16006608045](https://github.com/brusvv/dots_inventory-/actions/runs/47694929726/artifacts/16006608045), installation ZIP [16006397727](https://github.com/brusvv/dots_inventory-/actions/runs/47694929704/artifacts/16006397727), 5,118,947 bytes.
+- This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+## M3 — supply financial preview renderer boundary verified (2026-12-06)
+
+**Exact source/test HEAD:** `dc741720bd3d267449e0b6fcef0545775be579fe`.
+
+- Added public `di3RenderSupplyFinancialPreview(plan)` as a delegating facade over the existing renderer in SupplyDomain; SupplyFullEdit now uses the public contract.
+- The renderer remains unchanged: it writes only the derived preview cells/ranges in the supply form and does not persist supply, ledger, lot, cost-history or operation data. The facade adds no lock and preserves the existing plan object.
+- Added a Supply Full Edit regression test for exact plan forwarding and unchanged return value.
+- All three CI workflow families PASS: Quality Gates #2321, Package Build #3061 and Release Pipeline #3054. Fresh AST: 77 modules, 1,070 unique global names, 967 functions, 3,214 call edges, 1,952 cross-file edges, 24 cross-module private calls (18 targets, 11 caller files, 19 file pairs), 377 production dependency edges.
+- AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. 33 side-effectful top-level initializer records remain a load-order review concern.
+- Artifacts: AST [16006791912](https://github.com/brusvv/dots_inventory-/actions/runs/47695248577/artifacts/16006791912), candidate [16006886592](https://github.com/brusvv/dots_inventory-/actions/runs/47695248577/artifacts/16006886592), installation ZIP [16006283621](https://github.com/brusvv/dots_inventory-/actions/runs/47695248567/artifacts/16006283621), 5,119,455 bytes.
 - This is source/AST/CI evidence, not Apps Script runtime acceptance.
