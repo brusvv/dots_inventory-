@@ -15,8 +15,8 @@ The project has achieved meaningful **source-level decomposition**: 67 productio
 
 However, the modularization is **not complete as a layered folder architecture**:
 
-- 54 of 67 production modules remain directly in `src/apps_script/`.
-- 11 production modules are grouped under `src/apps_script/github_updater/`, one is under `src/apps_script/core/dates/`, and one is under `src/apps_script/core/money/`.
+- 53 of 67 production modules remain directly in `src/apps_script/`.
+- 11 production modules are grouped under `src/apps_script/github_updater/`, one is under `src/apps_script/core/dates/`, and one is under `src/apps_script/core/money/`, and one is under `src/apps_script/core/identity/`.
 - All 19 QA modules remain directly under `tests/apps_script/`.
 - The architecture map describes a proposed target tree; most of that tree has not been implemented.
 - Several existing files are still mixed-responsibility modules. A file move alone will not resolve those boundaries.
@@ -3137,3 +3137,6 @@ No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild,
 ## M3 execution update — 2026-12-06
 
 The first rename-only production folder slice is complete on the modular feature branch: `30_DI3_MoneyMathCore.gs` now lives in `src/apps_script/core/money/`. Its source bytes and explicit manifest position were preserved; the source manifest, five focused test runners, source-root index and folder READMEs were updated. The `core/`, `core/dates/` and `core/money/` directories now have tailored READMEs. Production count remains 67. This is the first physical move only; the remaining 66 modules still require their own ownership/migration treatment, and mixed modules must be split rather than relocated wholesale.
+
+
+The second bounded Core move is complete: `01_DI3_ProductIdentity.gs` is now in `src/apps_script/core/identity/`; the explicit manifest and FIFO replay runner were updated, and the folder README was added. Current source-tree counts: 67 production modules; 53 at the source root, 11 in GitHub Updater, and one each in Core dates, money and identity.
