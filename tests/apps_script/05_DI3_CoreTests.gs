@@ -567,7 +567,10 @@ function di3RunCoreFoundationUnitTests() {
         calls++;
         throw new Error("pending-operation-guard-sentinel");
       };
-      throws(function () { di3AssertNoPendingStockOperations(); }, /pending-operation-guard-sentinel/);
+      var error = null;
+      try { di3AssertNoPendingStockOperations(); } catch (caught) { error = caught; }
+      truthy(error, "Expected the pending-operation guard to fail closed.");
+      equal(error.message, "pending-operation-guard-sentinel");
       equal(calls, 1);
     } finally {
       di3AssertNoPendingStockOperations_ = original;
