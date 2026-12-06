@@ -1,0 +1,125 @@
+# M1 — Classification of remaining cross-module private calls
+
+**Baseline:** source/test HEAD `4d5eb3195d9f451eccf448285e0dff659a49c2b8`  
+**AST artifact:** Quality Gates #2099, artifact `15990155405`  
+**Working branch:** `feature/apps-script-modular-architecture`  
+**Follow-up source/test HEAD:** `04d4aba1a9ea0224f3ab7001d31430d0649c88a5`
+
+## Purpose
+
+This audit classifies the 47 direct cross-module calls to underscore-suffixed functions reported by the TypeScript-compiler-based AST artifact at the baseline above. It is a call-boundary review, not a blanket plan to rename private functions.
+
+Baseline AST totals:
+
+- 67 production modules and 1,029 unique global names.
+- 47 cross-module private-call edges, 38 distinct targets, 20 caller modules and 36 caller/owner file pairs.
+- 0 parse errors, duplicate globals, unresolved callbacks, operation handlers, embedded RPCs, initializer cycles or production SCCs.
+
+## Classification
+
+| Risk class | Edges | Default disposition |
+|---|---:|---|
+| Setup, schema and migration lifecycle | 12 | Keep private; invoke only through explicit setup/migration coordinators |
+| Stateful writes, projections and trigger lifecycle | 17 | Keep private until operation, lock, idempotency and retry contracts are audited |
+| UI, form and menu lifecycle | 7 | Prefer moving ownership to presentation/application boundary or expose a narrow UI contract |
+| Read-only diagnostics, planning and operation read models | 11 | Potential facade candidates, but preserve snapshot, lock and call-time contracts |
+| **Total** | **47** | |
+
+### 1. Setup, schema and migration lifecycle — 12
+
+| Caller | Private target | Owner |
+|---|---|---|
+| Setup | `di3UpgradeStockLotsSchema_` | SchemaRegistry |
+| Setup | `di3UpgradeSupplyPlanningDatesSchema_` | SchemaRegistry |
+| Setup | `di3UpgradeOrderSettlementSchema_` | OrderDomain |
+| Setup; StockCore | `di3EnsureIncrementalFifoReady_` (2 calls) | IncrementalFifo |
+| Setup | `di3EnsureSettingsRepository_` | SettingsRepository |
+| Setup; StockCore | `di3EnsureMoneyMinorUnitsState_` (2 calls) | MoneyCore |
+| Setup | `di3UpgradeStockAllocationsMoneySchema_` | MoneyCore |
+| Setup; MoneyMigration | `di3UpgradeStockLotsMoneySchema_` (2 calls) | MoneyCore |
+| Setup | `di3EnsureSchemaVersioning_` | SchemaVersioning |
+
+**Decision:** these functions are not ordinary domain APIs. Their effects depend on explicit setup/migration authorization and ordering. Do not expose them just to reduce the AST count. If a cross-module contract is needed, expose a coordinator that enforces the lifecycle and approval flag.
+
+### 2. Stateful writes, projections and trigger lifecycle — 17
+
+| Caller | Private target | Owner |
+|---|---|---|
+| StockCore; ProductCatalog | `di3GetOrCreatePackVariant_` (2 calls) | PackVariants |
+| SupplyDomain | `di3GetOrCreatePackVariants_` | PackVariants |
+| ProductCatalogEntrypoints | `di3RefreshDependentCatalogViews_` (2 calls) | WarehouseViews |
+| OrderWorkspace | `di3RefreshAllOrderFifoSnapshots_` | OrderWorkflow |
+| WarehouseViews; FifoHistoryWorkspace | `di3InstallWarehouseViewsTrigger_` (2 calls) | TriggerLifecycle |
+| WarehouseViews | `di3SetTargetGrossMargin_` | SettingsRepository |
+| IncrementalFifo | `di3RunFifoReplayProjectionHooks_` (2 calls) | FifoReplayHooks |
+| BackupRestore | `di3InstallWarehouseManagerTrigger_` | WarehouseManager |
+| HistoricalSupply | `di3ReceiveSupply_` (2 calls) | SupplyReceiving |
+| SupplyCorrectionOperation | `di3AllocateLedgerSequenceBlock_` | IncrementalFifo |
+| SupplyCorrectionOperation | `di3EnsureSupplyCorrectionCostHistory_` | SupplyCorrectionExecutionCore |
+| SupplyCorrectionOperation | `di3ReconcileCurrentPackVariantsForProducts_` | SupplyCorrectionPackVariantProjection |
+
+**Decision:** do not turn these into generic public helpers. Before any change, inspect the full caller lifecycle, existing outer lock, nested-lock behavior, idempotency key, partial-write recovery and whether the action is allowed during setup, restore, replay or a committed operation. Prefer higher-level command/coordinator APIs where the caller should not control individual writes.
+
+### 3. UI, form and menu lifecycle — 7
+
+| Caller | Private target | Owner |
+|---|---|---|
+| ProductCatalogEntrypoints | `di3SetProductFormStateBaseline_` | ProductCatalog |
+| SupplyDomain | `di3BuildMenus_` | MenuAndFilterUtils |
+| SupplyFormEvents | `di3RefreshSupplyFullEditFinancialPreview_` | SupplyFullEdit |
+| SupplyFormLifecycle | `di3SetSupplySelectorValidation_` | SupplyDomain |
+| SupplyFullEdit | `di3ApplySupplyStageInputState_` | SupplyDomain |
+| SupplyFullEdit | `di3RenderSupplyFinancialPreview_` | SupplyDomain |
+| SupplyFullEdit | `di3SetSupplySelectorValidation_` | SupplyDomain |
+
+**Decision:** these are presentation/workspace contracts rather than domain APIs. Determine whether ownership should move to a dedicated form/presentation module. If retained, expose narrow operations with explicit sheet/range assumptions; do not make all form internals public.
+
+### 4. Read-only diagnostics, planning and operation read models — 11
+
+| Caller | Private target | Owner |
+|---|---|---|
+| OperationState | `di3ReadRowsByColumnValuesViaTextFinder_` | SchemaRegistry |
+| StockCore | `di3GetMovementFifoCostWithinOperation_` | OperationExecutor |
+| StockCore | `di3GetMovementFinancialResultWithinOperation_` | OperationExecutor |
+| ReleaseDiagnostics | `di3ValidateSettingsRepository_` | SettingsRepository |
+| InstallationPreflight | `di3PreflightTimeZoneConfig_` | TimeZoneDiagnostics |
+| InstallationPreflight | `di3PreflightSettingsRepository_` | SettingsRepository |
+| SupplyCorrectionExecutionCore | `di3ValidateSupplyCorrectionRelationMetadata_` | SupplyCorrectionRelations |
+| SupplyCorrectionOperation | `di3ReadFifoReplayArchiveSnapshots_` | IncrementalFifo |
+| SupplyCorrectionOperation | `di3BuildSupplyCorrectionCandidateFifoReplayPlan_` | SupplyCorrectionFifoPreview |
+| SupplyCorrectionOperation | `di3ReadSupplyCorrectionOperationRows_` | SupplyCorrectionFifoIntegration |
+| SupplyCorrectionOperation | `di3BuildSupplyCorrectionRelationPlan_` | SupplyCorrectionExecutionCore |
+
+**Decision:** this is the best pool for further bounded audits, not automatic API promotion. Distinguish pure calculations from Spreadsheet reads and operation-scoped snapshots. A read-only helper may still require a caller-owned lock or a fresh, internally consistent snapshot.
+
+## First implementation selected: Settings Repository preflight
+
+`di3PreflightSettingsRepository_` was selected because its implementation:
+
+- reads the Settings sheet and converts rows into an in-memory key map;
+- validates duplicate keys, metadata, configured values and month-code shape;
+- returns only `{ issues, warnings }`;
+- does not write cells, create settings, mutate properties, install triggers or acquire a lock;
+- treats missing Settings rows as defaults to be seeded later by the explicit setup path.
+
+The public facade `di3PreflightSettingsRepository()` was added in SettingsRepository, and InstallationPreflight now calls that facade. The private implementation remains the behavior seam. A Core Foundation delegation test was added.
+
+Commits:
+- `553218d` — public facade;
+- `76193f8` — caller uses public contract;
+- `04d4aba` — delegation test.
+
+**Verification status:** the GitHub contents API confirms all three files contain the intended changes. No workflow run or combined status is currently reported for `04d4aba1`; therefore the AST reduction, syntax, unit tests and CI are **pending**, not PASS. The baseline count remains 47 until a fresh AST artifact proves the expected one-edge reduction.
+
+## Recommended next order
+
+1. Confirm this Settings preflight facade with a fresh AST and all three CI workflows.
+2. Audit `di3PreflightTimeZoneConfig_` and `di3ValidateSettingsRepository_` as read-only diagnostic contracts; check whether one higher-level Settings/Installation diagnostics API is preferable to multiple small facades.
+3. Audit `di3ReadRowsByColumnValuesViaTextFinder_` against existing public SchemaRegistry read APIs and its performance contract.
+4. Review the Supply Correction pure-planning/validation seam: relation metadata validation, relation planning and candidate FIFO replay planning.
+5. Review operation-scoped cost read models separately; do not expose them without documenting their snapshot and lock assumptions.
+6. Keep setup/migrations, sequence allocation, receipt execution, replay hooks, trigger installation, pack-variant creation and projection writes out of mechanical facade work.
+
+## Safety boundary
+
+No runtime Apps Script, Google Sheets, Drive, production workbook, migration, FIFO rebuild, restore, deployment, release publication, `dev` or `main` change was performed. N-02 fault injection remains deferred. This audit does not authorize runtime mutations or integration.
