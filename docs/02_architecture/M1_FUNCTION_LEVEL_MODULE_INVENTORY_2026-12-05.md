@@ -878,3 +878,15 @@ Added `di3MoneyToMinorUnits(value, fieldName, allowNegative)` as the public Mone
 Fresh AST totals: **793** cross-module private call edges, **174** helper targets, **40** caller modules and **207** file pairs. Cumulative reduction from the original 1,754 baseline: **961** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 Owner totals: SchemaRegistry **31 / 8 / 15**; RuntimeServices **0 / 0 / 0**; AppConfig **0 / 0 / 0**; MoneyMathCore **25** remaining cross-module private calls. The remaining MoneyMathCore targets are cost/rounding helpers; inspect their domain contracts individually rather than creating a broad facade surface.
+
+
+
+## S4c — MoneyMathCore FIFO cost and rounding API closure (2026-12-06)
+
+**Verified source/test HEAD:** `722fc7e80bcc19820ce531600a78016fdab6154b`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added public facades `di3MoneyGetAllocationCostMinor(allocationRow)`, `di3MoneyAllocateLotCostMinor(totalMinor, initialQuantity, consumedBefore, takeQuantity)`, `di3MoneyRound(value)`, `di3MoneyGetLotRemainingCostMinor(lotRow, remainingQuantity)` and `di3MoneyRoundRatioToInteger(totalMinor, numerator, denominator)`. Together with S4a/S4b and the FIFO lot-total-cost facade, all 25 remaining cross-module calls owned by MoneyMathCore are now routed through public APIs. The private implementations and same-module composition remain unchanged. Core Foundation tests cover argument/result delegation; existing direct private-helper behavior tests remain intact.
+
+Fresh AST totals: **768** cross-module private call edges, **168** helper targets, **39** caller modules and **196** file pairs. Cumulative reduction from the original 1,754 baseline: **986** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+MoneyMathCore now has **zero cross-module private calls**. RuntimeServices and AppConfig also remain at zero. SchemaRegistry remains at 31 calls / 8 helpers / 15 callers. The next largest repository-owned candidate is `di3GetSupplyById_` (35 calls), which belongs to SupplyRepository and should be assessed as a narrow record lookup API.
