@@ -71,7 +71,7 @@ These paths require semantic reconciliation before the modular feature is integr
 | Production Apps Script modules | 68 | 51 at `src/apps_script/` root; 11 in `github_updater/`; one each in Core dates/money/identity, Infrastructure repositories/products and supplies, and Application catalog maintenance |
 | QA Apps Script modules | 19 | All directly under `tests/apps_script/` |
 | Runtime probe `.gs` files | 13 | Under `runtime/probes/` subfolders |
-| Production subdirectories | 3 | `src/apps_script/github_updater/`; `src/apps_script/core/dates/`; `src/apps_script/core/money/` |
+| Production functional subdirectories | 7 | `github_updater/`; `core/dates/`; `core/money/`; `core/identity/`; `infrastructure/repositories/products/`; `infrastructure/repositories/supplies/`; `application/catalog/maintenance/` |
 
 The exact production inventory is `tools/build/source-manifest.json`, with `expectedModuleCount: 68`. The manifest's ordered list is the build authority; directory enumeration must not replace it implicitly.
 
@@ -357,7 +357,7 @@ Verified before this update:
 - `main`: `8fb6458d01c6128fe4a3e519cf4a4bf557c32f8b`; its tree remains identical to the pre-correction tree.
 - Compare: **684 ahead / 38 behind**, 205 changed paths; merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
 
-Current tree contains 68 production modules, 19 QA modules and 13 runtime probes. Production folders include `github_updater/`, Core dates/money/identity, Infrastructure repositories/products and supplies, and Application catalog maintenance. The first bounded rename-only move is complete; bulk folder migration and responsibility-level splits remain open.
+Current tree contains 68 production modules, 19 QA modules and 13 runtime probes. Production folders include `github_updater/`, Core dates/money/identity, Infrastructure repositories/products and supplies, and Application catalog maintenance. Three bounded moves and one responsibility split are complete; bulk folder migration and remaining responsibility-level splits are open.
 
 M2 now has a proposed first slice:
 - S1a: add public DateCore facades `di3ToDate` and `di3ToMillis`, preserving existing private implementations and behavior. This is expected to remove 72 cross-module private-helper edges.
