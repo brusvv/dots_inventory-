@@ -113,7 +113,7 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
   // Pass A calculates the corrected dispatch allocations while existing
   // ORDER_RETURN lots still carry their event-time cost snapshot.
   var replayPassA = di3BuildFifoReplayPlan_(scopedLedger, scopedDetails, scopedLots, null);
-  var returnRevaluations = { records: [], fingerprint: di3BuildFifoFingerprint_([]) };
+  var returnRevaluations = { records: [], fingerprint: di3BuildFifoFingerprint([]) };
   var replay = replayPassA;
   if (Array.isArray(options.return_lines) && options.return_lines.length) {
     returnRevaluations = di3BuildSupplyCorrectionReturnLotRevaluations_(
