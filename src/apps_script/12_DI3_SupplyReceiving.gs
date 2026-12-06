@@ -313,7 +313,7 @@ function di3BuildSupplyReceiptPayload_(supply, items, effectiveAt, recordedAt) {
     var expectedQuantity = Number(item.packs) * Number(item.units_per_pack);
     if (quantity !== expectedQuantity) throw new Error("Позиция " + (index + 1) + ": received_units не совпадает с packs × units_per_pack.");
     movementSequence++;
-    var totalCostMinor = di3MoneyToMinorUnits_(
+    var totalCostMinor = di3MoneyToMinorUnits(
       item.final_line_amount !== "" && item.final_line_amount != null
         ? Number(item.final_line_amount) : unitCost * quantity,
       "Полная себестоимость позиции поставки", false);
