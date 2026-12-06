@@ -3092,3 +3092,24 @@ The facade does not acquire a lock; it is a pure planner over a caller-supplied 
 The relation plan remains a pure calculation over supplied snapshots and an injected ID factory. No production modules were moved; no runtime/live workbook/Drive/migration/FIFO rebuild/restore/deployment/`dev`/`main` change was performed. N-02 remains deferred.
 
 **Next audit candidates:** `di3ReadSupplyCorrectionOperationRows_` and `di3ReadFifoReplayArchiveSnapshots_`. Review row identity, sorting, schema/version and archive integrity contracts before exposing them.
+
+
+---
+
+## S6cx — lock-bound Supply Correction snapshot readers (2026-12-06)
+
+**Source/test HEAD:** `8f651cda6cd8f4152949524b793ac787e86a8ceb`. All three CI workflow families PASS on this exact HEAD.
+
+- Added `di3ReadSupplyCorrectionOperationRows(relationRows)` as a read-only Operations snapshot facade. It requires caller-owned ScriptLock and returns only operations referenced by the supplied correction-relation snapshot.
+- Added `di3ReadFifoReplayArchiveSnapshots(replayId)` as a read-only F-06 archive snapshot facade. It requires caller-owned ScriptLock and retains duplicate-ID validation, deterministic sorting and archive row projections.
+- Migrated the two SupplyCorrectionOperation cross-module callers. Same-module private readers remain private.
+- Added lock rejection, delegation and source-contract tests. A first test attempt used a nonexistent `throws` helper in Core Foundation; corrected it to use the suite's existing try/catch and `truthy` helper. Final CI is green.
+- AST: **38** cross-module private-call edges, **29** targets, **17** caller files, **29** file pairs; 1,037 unique global names, 934 function declarations; zero parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles or production SCCs.
+- [Apps Script Quality Gates #2124](https://github.com/brusvv/dots_inventory-/actions/runs/47656808126) — PASS; AST artifact [15990896912](https://github.com/brusvv/dots_inventory-/actions/runs/47656808126/artifacts/15990896912).
+- [Package Build #2733](https://github.com/brusvv/dots_inventory-/actions/runs/47656808121) — PASS.
+- [Release Pipeline #2787](https://github.com/brusvv/dots_inventory-/actions/runs/47656808113) — PASS.
+- Candidate bundle: 67 modules, **1,450,202 bytes**, SHA-256 `53af207890beb33da167d226e921ed1490a6f2aaa96bc9f1cb9f10fdf48006c9`.
+
+Both facades deliberately do not acquire a lock; they fail closed unless the current synchronous execution already owns ScriptLock. No production modules were moved; no runtime/live workbook/Drive/migration/FIFO rebuild/restore/deployment/`dev`/`main` change was performed. N-02 remains deferred.
+
+**Next audit candidates:** `di3GetMovementFifoCostWithinOperation_` and `di3GetMovementFinancialResultWithinOperation_`; determine whether they are stable read-only APIs or internal projections of the active OperationExecutor snapshot.
