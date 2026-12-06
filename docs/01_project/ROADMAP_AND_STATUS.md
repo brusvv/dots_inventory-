@@ -1,4 +1,18 @@
-# Актуальное состояние проекта — 06.12.2026 (S6w)
+# Актуальное состояние проекта — 06.12.2026 (S6x)
+
+> Последнее подтверждённое source/test изменение: `a1083d7ea0a9ae6a13e9b835280106d7f0fc91de` в `feature/apps-script-modular-architecture`.
+
+- S6x завершён: публичный `di3PreflightFifoForProductsScoped(...)` заменил 5 межмодульных приватных вызовов.
+- Текущий AST: 226 межмодульных приватных call edges, 114 helper targets, 35 caller files, 112 file pairs; накопленное сокращение от исходных 1,754 — 1,528 (87.1%).
+- 67 production-модулей; 0 duplicate globals, parse errors, unresolved callbacks, unresolved operation handlers, unresolved HTML RPC calls, top-level initializer cycles и production SCC.
+- Quality Gates #2012, Package Build #2560 и Release Pipeline #2616 — PASS на одном source/test HEAD.
+- Следующий кандидат на аудит — `di3ReadTableColumnValues_`; до аудита его контракт не изменяется.
+- Физическая раскладка модулей по целевым каталогам остаётся незавершённой; массовый перенос не начинался.
+- Disposable Apps Script runtime acceptance остаётся открытой. Рабочая таблица, production Apps Script, `dev` и `main` не затрагивались.
+
+---
+
+# Исторический снимок проекта — 06.12.2026 (S6w)
 
 > Последнее подтверждённое source/test изменение: `8cc16f0c31ffe0de37782d05706f9a8bc45da68e` в `feature/apps-script-modular-architecture`.
 
@@ -1591,3 +1605,24 @@ CI evidence on the exact HEAD:
 This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
 
 **Next bounded candidate for audit:** `di3PreflightFifoForProductsScoped_` (5 cross-module calls; identify its exact owner and caller contracts from the AST before changing it).
+
+## S6x — IncrementalFifo public scoped preflight API (2026-12-06)
+
+**Verified source/test HEAD:** `a1083d7ea0a9ae6a13e9b835280106d7f0fc91de`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3PreflightFifoForProductsScoped(candidateLedgerRows, candidateDetailRows, candidateLotRows, productIds)` as the public IncrementalFifo facade; retain the private implementation.
+- [x] Replace all 5 cross-module calls across SupplyReceiving (1) and OrderWorkflow (4).
+- [x] Preserve the read-only scoped preflight contract: derive the affected product set from explicit IDs and candidate ledger rows; read only those products' histories and active projections; preserve physical row metadata; append candidate rows only to in-memory inputs; include correction-aware overlays when relations exist; and validate tail or full product replay without persisting FIFO state.
+- [x] Add Core Foundation delegation coverage asserting all four inputs and result passthrough. No existing test monkey-patches or source-contract assertions required changes.
+
+Fresh AST totals: **226** cross-module private call edges, **114** helper targets, **35** caller files and **112** file pairs. This is 5 fewer private cross-module edges than S6w and a cumulative reduction of **1,528** from the original 1,754 baseline (**87.1%**). AST confirms zero remaining cross-module calls to `di3PreflightFifoForProductsScoped_`; all 67 production modules remain present, with zero duplicate globals, parse errors, unresolved callbacks, top-level initializer cycles or production SCCs.
+
+CI evidence on the exact HEAD:
+- [Apps Script Quality Gates #2012](https://github.com/brusvv/dots_inventory-/actions/runs/47618393003) — PASS.
+- [Package Build #2560](https://github.com/brusvv/dots_inventory-/actions/runs/47618393060) — PASS.
+- [Release Pipeline #2616](https://github.com/brusvv/dots_inventory-/actions/runs/47618392982) — PASS.
+- AST artifact: `15974128452`; production candidate artifact: `15974765927`.
+
+This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
+
+**Next bounded candidate for audit:** `di3ReadTableColumnValues_` (5 cross-module calls; identify its exact owner and caller contracts from the AST before changing it).
