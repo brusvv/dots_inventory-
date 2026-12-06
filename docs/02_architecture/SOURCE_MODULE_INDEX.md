@@ -252,3 +252,9 @@ Cross-module consumers now use `di3GetFormRequestToken(formKey)`, `di3RotateForm
 AppConfig cross-module timezone consumers now use `di3GetConfiguredTimeZone()` and `di3GetScriptTimeZone()`. The former retains strict IANA validation and explicit missing/invalid configuration errors; the latter retains best-effort Apps Script Session lookup and an empty-string fallback. Both private implementations now have zero cross-module callers.
 
 MoneyMathCore now exposes `di3MoneyFromMinorUnits(minorUnits)` for cross-module conversion. It delegates to the unchanged safe-integer-validated implementation; same-module money rounding remains private. Latest verified source/test HEAD: `742defb12dd9b1cedbfd4836a94dbc62acf95501`; all three CI workflow families pass.
+
+
+
+## MoneyMathCore public decimal-to-minor-unit API — 2026-12-06
+
+Cross-module consumers now use `di3MoneyToMinorUnits(value, fieldName, allowNegative)`. The facade delegates to the existing private converter and preserves numeric coercion, field-specific errors, negative-value policy, half-up rounding, negative-half handling, precision normalization and safe-integer bounds. Same-module money rounding remains private; direct private-helper behavior tests remain in place. Latest verified source/test HEAD: `64c36065e8653cca598d81553f1ee53a75750836`; all three CI workflow families pass.
