@@ -178,6 +178,33 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("MoneyMathCore public FIFO arithmetic facades delegate arguments and results", function () {
+    var originals = [di3MoneyRound_, di3MoneyRoundRatioToInteger_, di3MoneyAllocateLotCostMinor_, di3MoneyGetLotRemainingCostMinor_];
+    var calls = [];
+    var lot = ["LOT-2"];
+    try {
+      di3MoneyRound_ = function (value) { calls.push(["round", value]); return "rounded"; };
+      di3MoneyRoundRatioToInteger_ = function (total, numerator, denominator) { calls.push(["ratio", total, numerator, denominator]); return 67; };
+      di3MoneyAllocateLotCostMinor_ = function (total, initial, consumed, take) { calls.push(["allocate", total, initial, consumed, take]); return 333; };
+      di3MoneyGetLotRemainingCostMinor_ = function (row, remaining) { calls.push(["remaining", row, remaining]); return null; };
+      equal(di3MoneyRound(10.075), "rounded");
+      equal(di3MoneyRoundRatioToInteger(100, 2, 3), 67);
+      equal(di3MoneyAllocateLotCostMinor(1000, 3, 1, 1), 333);
+      equal(di3MoneyGetLotRemainingCostMinor(lot, 2), null);
+      equal(calls.length, 4);
+      equal(calls[0].join("|"), "round|10.075");
+      equal(calls[1].join("|"), "ratio|100|2|3");
+      equal(calls[2].join("|"), "allocate|1000|3|1|1");
+      equal(calls[3][0], "remaining"); equal(calls[3][1], lot); equal(calls[3][2], 2);
+    } finally {
+      di3MoneyRound_ = originals[0];
+      di3MoneyRoundRatioToInteger_ = originals[1];
+      di3MoneyAllocateLotCostMinor_ = originals[2];
+      di3MoneyGetLotRemainingCostMinor_ = originals[3];
+    }
+  });
+
   test("MoneyMathCore public FIFO allocation-cost facade delegates argument and result", function () {
     var original = di3MoneyGetAllocationCostMinor_;
     var allocation = ["ALLOC-1"];
