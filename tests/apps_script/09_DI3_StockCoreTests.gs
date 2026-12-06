@@ -839,7 +839,7 @@ function di3RunStockCoreUnitTests() {
     var originals = {
       pending: di3GetPendingFifoReplayEventsForRun_,
       readTable: di3ReadTableValues_,
-      readCorrectionMap: typeof di3ReadSupplyCorrectionEffectiveMovementMap_ === "function" ? di3ReadSupplyCorrectionEffectiveMovementMap_ : undefined,
+      readCorrectionMap: typeof di3ReadSupplyCorrectionEffectiveMovementMap === "function" ? di3ReadSupplyCorrectionEffectiveMovementMap : undefined,
       effectiveSnapshot: typeof di3BuildSupplyCorrectionEffectiveFifoSnapshot_ === "function" ? di3BuildSupplyCorrectionEffectiveFifoSnapshot_ : undefined,
       orderAliases: typeof di3ApplySupplyCorrectionFifoOrderAliases_ === "function" ? di3ApplySupplyCorrectionFifoOrderAliases_ : undefined,
       valuations: typeof di3ApplySupplyCorrectionReturnLotValuations_ === "function" ? di3ApplySupplyCorrectionReturnLotValuations_ : undefined,
@@ -874,7 +874,7 @@ function di3RunStockCoreUnitTests() {
         if (name === "StockLots") return [rawReturnLot];
         throw new Error("Unexpected table " + name);
       };
-      di3ReadSupplyCorrectionEffectiveMovementMap_ = function (operationId) {
+      di3ReadSupplyCorrectionEffectiveMovementMap = function (operationId) {
         equal(operationId, "op-1");
         return correctionMap;
       };
@@ -951,8 +951,8 @@ function di3RunStockCoreUnitTests() {
       di3ReplaceFifoProjectionSafely_ = originals.replace;
       di3BuildFifoProductStateRows_ = originals.stateRows;
       di3UpsertFifoProductStateRows_ = originals.upsert;
-      if (originals.readCorrectionMap) di3ReadSupplyCorrectionEffectiveMovementMap_ = originals.readCorrectionMap;
-      else delete di3ReadSupplyCorrectionEffectiveMovementMap_;
+      if (originals.readCorrectionMap) di3ReadSupplyCorrectionEffectiveMovementMap = originals.readCorrectionMap;
+      else delete di3ReadSupplyCorrectionEffectiveMovementMap;
       if (originals.effectiveSnapshot) di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = originals.effectiveSnapshot;
       else delete di3BuildSupplyCorrectionEffectiveFifoSnapshot_;
       if (originals.orderAliases) di3ApplySupplyCorrectionFifoOrderAliases_ = originals.orderAliases;
