@@ -87,16 +87,16 @@ function di3ApplyNextSupplyStageFromForm() {
     throw new Error("B2 указывает на другую поставку. Дождись загрузки выбранного документа и повтори действие.");
   }
   var config = di3GetNextSupplyStageConfig_(supply.status);
-  if (!config) throw new Error("Для статуса «" + di3GetSupplyStatusLabel_(supply.status) + "» следующего этапа нет.");
+  if (!config) throw new Error("Для статуса «" + di3GetSupplyStatusLabel(supply.status) + "» следующего этапа нет.");
 
   var effectiveAt = di3ReadSupplyStageDateTime_(sheet, config.input_cell, "Этап поставки «" + config.label + "»", false);
 
   // Before sending a draft, persist any pending edits to its header and items.
   // Save refresh preserves the user's entered G5 value instead of clearing it.
-  if (di3NormalizeSupplyStatus_(supply.status) === DI3_SUPPLY_STATUS.CREATED) {
+  if (di3NormalizeSupplyStatus(supply.status) === DI3_SUPPLY_STATUS.CREATED) {
     di3SaveSupplyDraft();
     supply = di3GetSupplyById(supplyId);
-    if (!supply || di3NormalizeSupplyStatus_(supply.status) !== DI3_SUPPLY_STATUS.CREATED) {
+    if (!supply || di3NormalizeSupplyStatus(supply.status) !== DI3_SUPPLY_STATUS.CREATED) {
       throw new Error("Не удалось подтвердить сохранённое состояние черновика перед отправкой.");
     }
   }
@@ -124,17 +124,17 @@ function di3ApplyNextSupplyStageFromForm() {
     di3RefreshWarehouseViewsAfterCommit_("Поставка " + supply.supply_number);
   }
   if (updatedSupply) {
-    sheet.getRange("M2").setValue("Просмотр / этапы: " + updatedSupply.supply_number + " — " + di3GetSupplyStatusLabel_(updatedSupply.status));
+    sheet.getRange("M2").setValue("Просмотр / этапы: " + updatedSupply.supply_number + " — " + di3GetSupplyStatusLabel(updatedSupply.status));
     di3SetSupplyFormStateBaseline_(sheet);
   }
-  ss.toast("Статус: " + di3GetSupplyStatusLabel_(result.new_status || (updatedSupply && updatedSupply.status)), "Поставка " + supply.supply_number, 5);
+  ss.toast("Статус: " + di3GetSupplyStatusLabel(result.new_status || (updatedSupply && updatedSupply.status)), "Поставка " + supply.supply_number, 5);
   return result;
 }
 
 
 
 function di3GetSupplyStatusDateField_(status) {
-  status = di3NormalizeSupplyStatus_(status);
+  status = di3NormalizeSupplyStatus(status);
   if (status === DI3_SUPPLY_STATUS.SENT) return "sent_at";
   if (status === DI3_SUPPLY_STATUS.AWAITING) return "awaiting_at";
   if (status === DI3_SUPPLY_STATUS.RECEIVED) return "received_at";
@@ -142,7 +142,7 @@ function di3GetSupplyStatusDateField_(status) {
 }
 
 function di3GetSupplyPreviousDate_(supply, nextStatus) {
-  nextStatus = di3NormalizeSupplyStatus_(nextStatus);
+  nextStatus = di3NormalizeSupplyStatus(nextStatus);
   if (nextStatus === DI3_SUPPLY_STATUS.SENT) {
     // The first logistics event is bounded by the store order date (G2),
     // not by the later timestamp when the draft was entered into this system (G4).
@@ -185,14 +185,14 @@ function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effective
 }
 
 function di3ValidateSupplyStatusTransition_(currentStatus, nextStatus) {
-  currentStatus = di3NormalizeSupplyStatus_(currentStatus);
-  nextStatus = di3NormalizeSupplyStatus_(nextStatus);
+  currentStatus = di3NormalizeSupplyStatus(currentStatus);
+  nextStatus = di3NormalizeSupplyStatus(nextStatus);
   var expected = DI3_SUPPLY_STATUS_TRANSITIONS[String(currentStatus || "")];
   if (!expected) {
-    throw new Error("Поставка в статусе «" + di3GetSupplyStatusLabel_(currentStatus) + "» не имеет следующего перехода.");
+    throw new Error("Поставка в статусе «" + di3GetSupplyStatusLabel(currentStatus) + "» не имеет следующего перехода.");
   }
   if (expected !== nextStatus) {
-    throw new Error("Недопустимый переход поставки: «" + di3GetSupplyStatusLabel_(currentStatus) + "» → «" + di3GetSupplyStatusLabel_(nextStatus) + "». Следующий статус: «" + di3GetSupplyStatusLabel_(expected) + "».");
+    throw new Error("Недопустимый переход поставки: «" + di3GetSupplyStatusLabel(currentStatus) + "» → «" + di3GetSupplyStatusLabel(nextStatus) + "». Следующий статус: «" + di3GetSupplyStatusLabel(expected) + "».");
   }
   return true;
 }
@@ -220,8 +220,8 @@ function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
     di3EnsureStockCoreSchemas_();
     var supply = di3FindSupplyByNumber_(String(supplyNumber || "").trim());
     if (!supply) throw new Error("Поставка не найдена: " + supplyNumber);
-    nextStatus = di3NormalizeSupplyStatus_(nextStatus);
-    var currentStatus = di3NormalizeSupplyStatus_(supply.status);
+    nextStatus = di3NormalizeSupplyStatus(nextStatus);
+    var currentStatus = di3NormalizeSupplyStatus(supply.status);
     if (nextStatus === DI3_SUPPLY_STATUS.RECEIVED) return di3ReceiveSupply_(supply, effectiveAt);
     if (currentStatus === nextStatus) {
       var alreadyDateField = di3GetSupplyStatusDateField_(nextStatus);
@@ -255,7 +255,7 @@ function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
     var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
     if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
       di3RefreshSupplyDatePanel_(updatedSupply);
-      formSheet.getRange("M2").setValue("Просмотр / этапы: " + supply.supply_number + " — " + di3GetSupplyStatusLabel_(nextStatus));
+      formSheet.getRange("M2").setValue("Просмотр / этапы: " + supply.supply_number + " — " + di3GetSupplyStatusLabel(nextStatus));
     }
     return { status: "UPDATED", supply_number: supply.supply_number, old_status: oldStatus, new_status: nextStatus, effective_at: date };
   });
@@ -552,7 +552,7 @@ function di3ResumeSupplyReceiptOperation_(operationRecord, payloadOverride) {
 }
 
 function di3ReceiveSupply_(supply, effectiveAt) {
-  if (di3NormalizeSupplyStatus_(supply.status) === DI3_SUPPLY_STATUS.RECEIVED) {
+  if (di3NormalizeSupplyStatus(supply.status) === DI3_SUPPLY_STATUS.RECEIVED) {
     var committed = di3GetSupplyReceiptOperation_(supply.supply_id);
     if (committed && String(committed.values[5]) === "COMMITTED") {
       return { status: "ALREADY_RECEIVED", supply_number: supply.supply_number, operation_id: committed.values[0] };
@@ -570,7 +570,7 @@ function di3ReceiveSupply_(supply, effectiveAt) {
     if (String(operation.values[5]) === "REJECTED") throw new Error("Операция приёмки ранее отклонена. Проверь журнал Operations перед повторной попыткой.");
     return di3ResumeSupplyReceiptOperation_(operation, null);
   }
-  if (di3NormalizeSupplyStatus_(supply.status) !== DI3_SUPPLY_STATUS.AWAITING) {
+  if (di3NormalizeSupplyStatus(supply.status) !== DI3_SUPPLY_STATUS.AWAITING) {
     throw new Error("Принять можно только поставку со статусом «Ожидает получения».");
   }
   var date = di3ParseSupplyEffectiveDate_(effectiveAt, null);
@@ -648,7 +648,7 @@ function di3TransitionSelectedSupply_(nextStatus) {
     di3RefreshWarehouseViewsAfterCommit_("Поставка " + selected.supply_number);
   }
   di3GetSpreadsheet().toast(
-    result.status === "ALREADY_RECEIVED" ? "Поставка уже принята" : "Статус: " + di3GetSupplyStatusLabel_(result.new_status),
+    result.status === "ALREADY_RECEIVED" ? "Поставка уже принята" : "Статус: " + di3GetSupplyStatusLabel(result.new_status),
     "Поставка " + selected.supply_number, 5
   );
   return result;
@@ -682,13 +682,13 @@ function di3ValidateSupplyCancellation_(supply, receiptOperation, receiptMovemen
     var operationStatus = String(receiptOperation.values ? receiptOperation.values[5] : receiptOperation.status || "UNKNOWN");
     throw new Error("Для поставки уже существует операция приёмки (" + operationStatus + "). Сначала восстанови или вручную сверь её в Operations; отменять документ с незавершённой/зафиксированной приёмкой нельзя.");
   }
-  var status = di3NormalizeSupplyStatus_(supply.status);
+  var status = di3NormalizeSupplyStatus(supply.status);
   if (status === DI3_SUPPLY_STATUS.CANCELLED) return { already_cancelled: true };
   if (status === DI3_SUPPLY_STATUS.RECEIVED) {
     throw new Error("Полученную поставку отменить нельзя: она уже создала складские движения и FIFO-партии.");
   }
   if ([DI3_SUPPLY_STATUS.CREATED, DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING].indexOf(status) === -1) {
-    throw new Error("Поставку в статусе «" + di3GetSupplyStatusLabel_(status) + "» отменить нельзя.");
+    throw new Error("Поставку в статусе «" + di3GetSupplyStatusLabel(status) + "» отменить нельзя.");
   }
   return { already_cancelled: false };
 }
@@ -878,7 +878,7 @@ function di3RefreshSupplyRegister(preservedDateTimesById) {
       orderDateIndex >= 0 ? row[orderDateIndex] || "" : "",
       row[5], row[6], row[7],
       expectedDateIndex >= 0 ? row[expectedDateIndex] || "" : "",
-      di3GetSupplyStatusLabel_(row[3]), row[13], row[14], supplyId,
+      di3GetSupplyStatusLabel(row[3]), row[13], row[14], supplyId,
       input.date || "", input.time || ""
     ];
   }).sort(function (a, b) {
