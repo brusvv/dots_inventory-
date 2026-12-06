@@ -466,3 +466,14 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - Added a delegation regression test (same sheet object, unchanged result) and updated the Supply Full Edit source-contract assertion to require the public facade.
 - AST private cross-module call count decreased from 33 to 32; unique private targets 25 → 24, caller files 15 → 14, file pairs 25 → 24. No unresolved callbacks, operation handlers, HtmlService RPCs, parse errors, duplicate globals, initializer cycles or production SCCs.
 - This is source/AST/CI evidence, not Apps Script runtime acceptance. No live workbook, lock, Drive backup, deployment or FIFO operation was exercised.
+
+
+## M3 — supply presentation and selector facade cleanup (2026-12-06)
+
+**Exact source/test HEAD:** `1589d7cbf71e6e4398e1cd3a6f16efd7ea638f72` — Quality Gates #2313, Package Build #3046 and Release Pipeline #3039 all PASS.
+
+- `di3RefreshSupplyFullEditFinancialPreview_()`: Presentation caller migrated to public `di3RefreshSupplyFullEditFinancialPreview(sheet)`; the existing implementation remains private and unchanged.
+- `di3SetSupplySelectorValidation_()`: added public `di3SetSupplySelectorValidation(sheet, includeNumber, supplySummary)`; cross-module callers in SupplyFormLifecycle and SupplyFullEdit now use it. Same-module SupplyDomain calls remain private.
+- Added delegation regression tests for exact sheet/argument forwarding and unchanged return values. Updated the Supply Full Edit source-contract test to require public APIs.
+- AST private cross-module calls decreased 32 → 30; unique private targets 24 → 23, caller files 14 → 13, file pairs 24 → 23. No unresolved callbacks, operation handlers, HtmlService RPCs, parse errors, duplicate globals, initializer cycles or production SCCs.
+- This is source/AST/CI evidence, not Apps Script runtime acceptance. No live workbook, lock, Drive backup, deployment or FIFO operation was exercised.
