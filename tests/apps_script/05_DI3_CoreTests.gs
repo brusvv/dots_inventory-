@@ -1406,6 +1406,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("IncrementalFifo public integrity diagnostics facade delegates to the read-only report", function () {
+    var original = di3GetFifoIntegrityDiagnostics_;
+    var expected = { ok: false, errors: ["inconsistent"], warnings: ["bootstrap"], summary: { ledger_movements: 3 } };
+    var calls = 0;
+    try {
+      di3GetFifoIntegrityDiagnostics_ = function () { calls++; return expected; };
+      equal(di3GetFifoIntegrityDiagnostics(), expected);
+      equal(calls, 1);
+    } finally { di3GetFifoIntegrityDiagnostics_ = original; }
+  });
+
   test("SupplyCorrectionRelations public event-append facade delegates with all arguments", function () {
     var original = di3AppendSupplyCorrectionRelationEvents_;
     var relations = [{ relation_id: "REL-1" }];

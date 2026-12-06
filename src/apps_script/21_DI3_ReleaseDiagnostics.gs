@@ -105,7 +105,7 @@ function di3RunInstallationDiagnostics() {
 
   var fifoIntegrity = null;
   try {
-    fifoIntegrity = di3GetFifoIntegrityDiagnostics_();
+    fifoIntegrity = di3GetFifoIntegrityDiagnostics();
     var fifoIntegrityDetail = fifoIntegrity.errors.concat(fifoIntegrity.warnings).join("; ");
     if (fifoIntegrity.errors.length && pending.length) {
       // A partially applied PREPARED/RETRYABLE operation can temporarily make projections differ.

@@ -2197,6 +2197,11 @@ function di3GetFifoReplayArchiveDiagnostics_() {
 }
 
 /** Read-only integrity check for FIFO ledger, active allocations, lot caches and per-product cursors. */
+/** Public cross-module facade for the read-only FIFO integrity report. */
+function di3GetFifoIntegrityDiagnostics() {
+  return di3GetFifoIntegrityDiagnostics_();
+}
+
 function di3GetFifoIntegrityDiagnostics_() {
   var ledgerRows = di3ReadTableValues("StockLedger");
   var detailRows = di3ReadTableValues("StockMovementDetails");
