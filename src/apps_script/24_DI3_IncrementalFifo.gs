@@ -67,6 +67,11 @@ function di3AllocateLedgerSequenceBlock_(count) {
 }
 
 /** Store sequence identities in the immutable operation payload before ledger append. */
+/** Public cross-module facade for assigning immutable ledger sequence blocks. Caller must already own ScriptLock. */
+function di3AssignLedgerSequencesToLines(lines) {
+  return di3AssignLedgerSequencesToLines_(lines);
+}
+
 function di3AssignLedgerSequencesToLines_(lines) {
   if (!Array.isArray(lines) || !lines.length) throw new Error("Не переданы строки для назначения ledger_sequence.");
   var sequences = di3AllocateLedgerSequenceBlock_(lines.length);

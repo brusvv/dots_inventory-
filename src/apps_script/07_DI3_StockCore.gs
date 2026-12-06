@@ -873,7 +873,7 @@ function di3PostManualStockMovement(command) {
     // Keep the original request hash stable while storing the registration time
     // in the immutable event envelope for deterministic FIFO ties.
     var storedPayload = Object.assign({}, payload, { recorded_at: startedAt.toISOString() });
-    di3AssignLedgerSequencesToLines_([storedPayload]);
+    di3AssignLedgerSequencesToLines([storedPayload]);
     var movementId = di3MakeUuid();
     var operation = di3RegisterPreparedOperation({
       idempotency_key: idempotencyKey,

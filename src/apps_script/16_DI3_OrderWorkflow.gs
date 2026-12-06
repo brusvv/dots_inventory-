@@ -270,7 +270,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
     di3AssertNoBackdatedMovementBeforeReturnedOrder(item.product_id, date, "отправка заказа");
   });
   var payload = di3BuildOrderDispatchPayload_(order, items, date, options);
-  di3AssignLedgerSequencesToLines_(payload.lines);
+  di3AssignLedgerSequencesToLines(payload.lines);
   // Preflight before creating the operation record, so insufficient stock does not leave a rejected token.
   var candidate = di3BuildOrderDispatchRows_("PREFLIGHT", payload);
   di3PreflightFifoForProductsScoped(candidate.ledger, candidate.details, [],
@@ -470,7 +470,7 @@ function di3ReturnOrder_(order, effectiveAt) {
     di3AssertNoBackdatedMovementBeforeReturnedOrder(item.product_id, date, "возврат заказа");
   });
   var payload = di3BuildOrderReturnPayload_(order, items, date);
-  di3AssignLedgerSequencesToLines_(payload.lines);
+  di3AssignLedgerSequencesToLines(payload.lines);
   var built = di3BuildOrderReturnRows_("PREFLIGHT", payload);
   di3PreflightFifoForProductsScoped(built.ledger, built.details, built.lots,
     payload.lines.map(function (line) { return line.product_id; }));

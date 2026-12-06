@@ -932,6 +932,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("IncrementalFifo public ledger-sequence assignment facade delegates the exact lines array", function () {
+    var original = di3AssignLedgerSequencesToLines_;
+    var lines = [{ movement_id: "MOVE-1" }, { movement_id: "MOVE-2" }];
+    var expected = [17, 18];
+    var received = null;
+    try {
+      di3AssignLedgerSequencesToLines_ = function (input) { received = input; return expected; };
+      equal(di3AssignLedgerSequencesToLines(lines), expected);
+      equal(received, lines);
+    } finally { di3AssignLedgerSequencesToLines_ = original; }
+  });
+
   test("StockCore public returned-order chronology guard delegates all exact arguments", function () {
     var original = di3AssertNoBackdatedMovementBeforeReturnedOrder_;
     var effectiveAt = new Date(2026, 11, 6, 12, 0, 0, 0);
