@@ -194,6 +194,17 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     }
   });
 
+  test("top-level menu facade delegates to the existing menu builder", function () {
+    var original = di3BuildMenus_;
+    var expected = { menus: ["Продукты", "Поставки", "Склад"] };
+    try {
+      di3BuildMenus_ = function () { return expected; };
+      equal(di3BuildMenus(), expected);
+    } finally {
+      di3BuildMenus_ = original;
+    }
+  });
+
   test("full-edit financial preview facade delegates the target sheet", function () {
     var original = di3RefreshSupplyFullEditFinancialPreview_;
     var received = null;
