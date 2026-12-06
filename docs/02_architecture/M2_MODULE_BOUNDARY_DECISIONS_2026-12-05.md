@@ -582,3 +582,13 @@ AST after migration: 662 private cross-module call edges / 164 targets / 39 call
 FifoReplayCore owns the stable FIFO replay fingerprint. Cross-module consumers now use `di3BuildFifoFingerprint(value)`, which delegates to the existing guarded canonical payload-hash implementation. ProductIdentity owns canonical text normalization. Cross-module consumers now use `di3NormalizeText(value)`, preserving nullish-to-empty handling, String coercion, optional NFKC normalization, trimming and whitespace collapse. Same-module composition and private test seams remain intact. The two migrations replaced 57 calls across 14 caller modules.
 
 AST after migration: 605 private cross-module call edges / 162 targets / 38 callers / 179 pairs. SchemaRegistry has 31 calls, SupplyDomain 69, ProductIdentity 12 and FifoReplayCore 8; SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero.
+
+
+
+## S5f boundary decision — StockCore product-code map lookup (2026-12-06)
+
+**Verified source/test HEAD:** `1200d1010af5dbcf318e75eeeb04da78b8d6da59`. All three CI workflow families PASS.
+
+StockCore owns lookup of the ProductPublicCodes projection. Cross-module consumers now use `di3GetProductPublicCodeMap()`, which delegates to the existing private helper. It preserves an empty map when the optional sheet is absent and maps product IDs to display codes when present. All 16 calls across eight production callers were migrated; Core Foundation tests and the Supply Catalog probe use the public facade, while private test seams remain intact.
+
+AST after migration: 589 private cross-module call edges / 161 targets / 38 callers / 179 pairs. StockCore has 76 calls / 14 helpers / 15 callers; SchemaRegistry 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero. Next candidate is the period-open guard.
