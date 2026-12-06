@@ -1215,7 +1215,7 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
       var allocatedCostMinor = status === "UNKNOWN" ? null : di3MoneyAllocateLotCostMinor_(
         Number(currentLot.total_cost_minor), Number(currentLot.initial_quantity),
         Number(currentLot.consumed_quantity), take);
-      var allocatedCost = allocatedCostMinor == null ? null : di3MoneyFromMinorUnits_(allocatedCostMinor);
+      var allocatedCost = allocatedCostMinor == null ? null : di3MoneyFromMinorUnits(allocatedCostMinor);
       var allocation = {
         movement_id: event.movement_id, lot_id: currentLot.lot_id, product_id: String(productId),
         allocation_type: "CONSUME", quantity: take, unit_cost: unitCost,
@@ -1236,9 +1236,9 @@ function di3BuildFifoTailPlanForProduct_(productId, tailLedgerRows, detailRows, 
       movement_id: event.movement_id, quantity: event.quantity,
       known_quantity: knownQuantity, unknown_quantity: unknownQuantity,
       known_cost_minor: knownCostMinor,
-      known_cost: di3MoneyFromMinorUnits_(knownCostMinor),
+      known_cost: di3MoneyFromMinorUnits(knownCostMinor),
       total_cost_minor: unknownQuantity === 0 ? knownCostMinor : null,
-      total_cost: unknownQuantity === 0 ? di3MoneyFromMinorUnits_(knownCostMinor) : null,
+      total_cost: unknownQuantity === 0 ? di3MoneyFromMinorUnits(knownCostMinor) : null,
       cost_status: unknownQuantity === 0 ? "COMPLETE" : (knownQuantity ? "PARTIAL" : "UNKNOWN"),
       allocation_count: movementAllocations.length
     };
