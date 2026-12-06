@@ -1,3 +1,21 @@
+# Актуальное состояние проекта — 06.12.2026 (S6cz + M3 first slice)
+
+> Source/test HEAD на момент завершения переноса: 50848e65e6712994b6ad01b0136682b50181ba27.
+
+- S6cz: публичный exact-key reader di3ReadRowsByColumnValuesExact() в SchemaRegistry; OperationState использует этот контракт. На исходном HEAD 5d8e08c прошли Quality Gates #2124, Package Build #2733 и Release Pipeline #2787.
+- M3 / первый физический перенос: 30_DI3_MoneyMathCore.gs перемещён в src/apps_script/core/money/ без изменения исходного кода и порядка в production manifest.
+- Обновлены source-manifest.json, пять focused Node runners и навигационный README; добавлены README для core/, core/dates/ и core/money/.
+- Production count остаётся 67. Физическое размещение: 54 модуля в корне src/apps_script/, 11 в github_updater/, по одному в core/dates/ и core/money/.
+- Перенос является организационным: Apps Script по-прежнему получает плоский набор файлов в explicit manifest order. Поведение и байты исходного модуля не менялись.
+- Новые Quality Gates и Release Pipeline для переноса запущены; их результат фиксируется только после завершения на финальном commit.
+- Остальные смешанные модули не перемещались. Следующие slices требуют function ownership review и отдельного README для каждой функциональной папки.
+- Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались.
+- dev и main не менялись. N-02 fault injection остаётся deferred.
+
+**Next step:** завершить CI exact HEAD, затем продолжить rename-only переносы чистых Core-модулей и отдельно подготовить split-планы для смешанных Domain/Application/Infrastructure/Presentation файлов.
+
+---
+
 # Актуальное состояние проекта — 06.12.2026 (S6cy verified)
 
 > Последний source/test HEAD: `5cd8f1f9b0a86f69b69ead2f716bae39ad5e1824`.
