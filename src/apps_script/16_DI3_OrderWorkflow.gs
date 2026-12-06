@@ -350,7 +350,7 @@ function di3BuildOrderReturnPayload_(order, items, effectiveAt) {
       if (!sourceLot) throw new Error("Не найдена исходная FIFO-партия для возврата.");
       sequence++;
       var costStatus = String(allocation[8]);
-      var totalCostMinor = di3MoneyGetAllocationCostMinor_(allocation);
+      var totalCostMinor = di3MoneyGetAllocationCostMinor(allocation);
       lines.push({
         order_item_id: String(item.order_item_id),
         product_id: String(item.product_id),
@@ -801,7 +801,7 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
       allocs.forEach(function (allocation) {
         qty += Number(allocation[6]) || 0;
         if (String(allocation[8]) === "UNKNOWN") unknownQty += Number(allocation[6]) || 0;
-        else totalMinor += Number(di3MoneyGetAllocationCostMinor_(allocation) || 0);
+        else totalMinor += Number(di3MoneyGetAllocationCostMinor(allocation) || 0);
       });
       if (qty === Number(row[5]) && qty > 0) {
         status = unknownQty === 0 ? "COMPLETE" : (unknownQty === qty ? "UNKNOWN" : "PARTIAL");
