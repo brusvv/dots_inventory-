@@ -270,3 +270,9 @@ MoneyMathCore now exposes public cross-module facades for minor-unit conversion,
 ## SupplyRepository public lookup API — 2026-12-06
 
 Cross-module consumers now use `di3GetSupplyById(supplyId)`. The facade delegates to the original private lookup and preserves `null` for missing IDs, schema-header record mapping and physical row-number metadata. Focused tests may continue to monkey-patch the private implementation. Latest verified source/test HEAD: `bea2c738e40c3c15ac185bfbaaa38a1ad9f5664a`; all three CI workflow families pass.
+
+
+
+## SupplyDomain public status APIs — 2026-12-06
+
+Cross-module consumers now use `di3GetSupplyStatusLabel(status)` and `di3NormalizeSupplyStatus(status)`. The first returns the normalized user-facing label; the second maps display/legacy labels to stable stored status values. Same-module normalization-to-label composition remains private. Existing private-helper tests and monkey-patches remain supported. Latest verified source/test HEAD: `a20ae4a3e650da964ff818144f733254bd084d5e`; all three CI workflow families pass.
