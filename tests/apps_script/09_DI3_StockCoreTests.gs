@@ -1357,6 +1357,50 @@ function di3RunStockCoreUnitTests() {
     equal(suggestion.status, "INCOMPLETE_COST_COVERAGE");
   });
 
+
+  test("ProductPublicCodes repository maps only complete product/code rows", function () {
+    var originalGetSpreadsheet = di3GetSpreadsheet;
+    var originalReadTableValues = di3ReadTableValues;
+    try {
+      di3GetSpreadsheet = function () {
+        return { getSheetByName: function (name) { return name === "ProductPublicCodes" ? {} : null; } };
+      };
+      di3ReadTableValues = function (name) {
+        equal(name, "ProductPublicCodes");
+        return [
+          ["p-1", "PRD-0001"],
+          ["", "PRD-0002"],
+          ["p-2", ""],
+          ["p-3", "PRD-0003"]
+        ];
+      };
+      var map = di3LoadProductPublicCodeMap();
+      equal(map["p-1"], "PRD-0001");
+      equal(map["p-3"], "PRD-0003");
+      equal(Object.prototype.hasOwnProperty.call(map, ""), false);
+      equal(Object.prototype.hasOwnProperty.call(map, "p-2"), false);
+    } finally {
+      di3GetSpreadsheet = originalGetSpreadsheet;
+      di3ReadTableValues = originalReadTableValues;
+    }
+  });
+
+  test("ProductPublicCodes repository returns an empty map when the sheet is absent", function () {
+    var originalGetSpreadsheet = di3GetSpreadsheet;
+    var originalReadTableValues = di3ReadTableValues;
+    var readCalled = false;
+    try {
+      di3GetSpreadsheet = function () { return { getSheetByName: function () { return null; } }; };
+      di3ReadTableValues = function () { readCalled = true; throw new Error("must not read absent sheet"); };
+      var map = di3LoadProductPublicCodeMap();
+      equal(Object.keys(map).length, 0);
+      equal(readCalled, false);
+    } finally {
+      di3GetSpreadsheet = originalGetSpreadsheet;
+      di3ReadTableValues = originalReadTableValues;
+    }
+  });
+
   test("display product code does not reveal the full UUID", function () {
     var code = di3GetShortProductCodeWithMap_("50f4cef3-3dbc-460d-9c83-0d6f2dc5f8df", {});
     equal(code, "PRD-50F4CEF3");
