@@ -5,6 +5,7 @@
 ## Структура
 
 - Файлы в корне src/apps_script/ — основные доменные модули, конфигурация, инфраструктура, интерфейсы и операции приложения.
+- [core/README.md](core/README.md) — чистые общие примитивы; README каждого подкаталога описывает конкретную подсистему.
 - [github_updater/README.md](github_updater/README.md) — отдельная подсистема GitHub Updater: состав модулей, связи, порядок работы, установка и правила изменения.
 - QA-only Apps Script tests are stored in [tests/apps_script/](../../tests/apps_script/), outside the production source root; their entry points are loaded only by Node test runners.
 - Этот README описывает структуру; он не является Apps Script-файлом и не загружается в проект.
@@ -38,4 +39,4 @@ README, тесты из tests/apps_script/, документация и вспо
 
 ## Текущая граница
 
-На текущем этапе в отдельную папку вынесен GitHub Updater. Следующие функциональные переносы должны повторять структуру и уровень документации из [github_updater/README.md](github_updater/README.md), адаптируя содержание под свою подсистему.
+В отдельные папки вынесены GitHub Updater и Core primitives (dates, money). Следующие функциональные переносы должны повторять структуру и уровень документации соответствующих README, адаптируя содержание под свою подсистему.
