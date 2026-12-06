@@ -1,4 +1,18 @@
-# Актуальное состояние проекта — 06.12.2026 (S6r)
+# Актуальное состояние проекта — 06.12.2026 (S6s)
+
+> Последнее подтверждённое source/test изменение: `76b872153d88fc67deb60c51c66b137a4eb5bc18` в `feature/apps-script-modular-architecture`.
+
+- S6s завершён: публичный `di3BuildOptionalNonnegativeNumberValidation(maxValue)` заменил 5 межмодульных приватных вызовов.
+- Текущий AST: 251 межмодульный приватный call edge, 119 helper targets, 35 caller files, 115 file pairs; накопленное сокращение от исходных 1,754 — 1,503 (85.7%).
+- 67 production-модулей; 0 duplicate globals, parse errors, unresolved callbacks, unresolved operation handlers, unresolved HTML RPC calls, top-level initializer cycles и production SCC.
+- Quality Gates #2007, Package Build #2550, Release Pipeline #2606 и branch-selector #253 — PASS на одном source/test HEAD.
+- Следующий кандидат на аудит — `di3BuildOptionalPositiveIntegerValidation_`; до аудита его контракт не изменяется.
+- Физическая раскладка модулей по целевым каталогам остаётся незавершённой; массовый перенос не начинался.
+- Disposable Apps Script runtime acceptance остаётся открытой. Рабочая таблица, production Apps Script, `dev` и `main` не затрагивались.
+
+---
+
+# Исторический снимок проекта — 06.12.2026 (S6r)
 
 > Последнее подтверждённое source/test изменение: `0154d1aa2bf35070b8bc35c13ef7e5a241417fdf` в `feature/apps-script-modular-architecture`.
 
@@ -1414,3 +1428,25 @@ CI evidence on the exact HEAD:
 This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
 
 **Next bounded candidate for audit:** `di3BuildOptionalNonnegativeNumberValidation_` (5 cross-module calls; identify its exact owner and caller contracts from the AST before changing it).
+
+## S6s — MenuAndFilterUtils public optional nonnegative validation API (2026-12-06)
+
+**Verified source/test HEAD:** `76b872153d88fc67deb60c51c66b137a4eb5bc18`. Quality Gates, Package Build, Release Pipeline and GitHub branch-selector checks all PASS on this exact HEAD.
+
+- [x] Add `di3BuildOptionalNonnegativeNumberValidation(maxValue)` as the public MenuAndFilterUtils facade; retain the private builder implementation.
+- [x] Replace all 5 cross-module calls across WarehouseManager (1), ProductCatalog (1), SupplyDomain (1) and OrderWorkspace (2).
+- [x] Preserve the existing default maximum of 1,000,000,000, numeric coercion, rejection of non-finite/negative limits, and the same Google Sheets validation rule (`requireNumberBetween(0, limit)`, invalid values disallowed). No field-specific limits or new normalization were introduced.
+- [x] Add Core Foundation delegation coverage asserting the exact maximum argument and return passthrough.
+
+Fresh AST totals: **251** cross-module private call edges, **119** helper targets, **35** caller files and **115** file pairs. This is 5 fewer private cross-module edges than S6r and a cumulative reduction of **1,503** from the original 1,754 baseline (**85.7%**). AST confirms zero remaining cross-module calls to `di3BuildOptionalNonnegativeNumberValidation_`; all 67 production modules remain present, with zero duplicate globals, parse errors, unresolved callbacks, top-level initializer cycles or production SCCs.
+
+CI evidence on the exact HEAD:
+- [Apps Script Quality Gates #2007](https://github.com/brusvv/dots_inventory-/actions/runs/47617206865) — PASS.
+- [Package Build #2550](https://github.com/brusvv/dots_inventory-/actions/runs/47617206883) — PASS.
+- [Release Pipeline #2606](https://github.com/brusvv/dots_inventory-/actions/runs/47617206860) — PASS.
+- [GitHub branch selector #253](https://github.com/brusvv/dots_inventory-/actions/runs/47617206911) — PASS.
+- AST artifact: `15973957535`; production candidate artifact: `15973409551`.
+
+This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
+
+**Next bounded candidate for audit:** `di3BuildOptionalPositiveIntegerValidation_` (5 cross-module calls; owned by MenuAndFilterUtils). Review cell-reference normalization, integer bounds, default maximum, formula-separator handling and callers before exposing a public facade.
