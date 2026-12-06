@@ -483,3 +483,15 @@ The public `di3GetSupplyStatusLabel(status)` and `di3NormalizeSupplyStatus(statu
 Fresh AST: **684** private cross-module calls / **165** targets / **39** caller modules / **188** file pairs. Cumulative reduction from baseline: **1,070** calls (1,754 → 684). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SupplyDomain has 91 calls / 21 helpers / 7 callers. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. SchemaRegistry has 31. Next: review the narrow `di3ToCents_` adapter (22 calls across two callers).
+
+
+
+## S5c — SupplyDomain currency adapter (2026-12-06)
+
+**Verified source/test HEAD:** `75bf3ba279fde057bd83f900c0e63b1b2c18f27b`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3ToCents(value, fieldName)` facade now serves cross-module SupplyDomain currency conversion. All 22 calls across two callers were migrated. The private adapter retains its default `Сумма` label and non-negative-only policy and continues to delegate arithmetic to MoneyMathCore. Core Foundation tests cover forwarding.
+
+Fresh AST: **662** private cross-module calls / **164** targets / **39** caller modules / **188** file pairs. Cumulative reduction from baseline: **1,092** calls (1,754 → 662). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SupplyDomain has 69 calls / 20 helpers / 7 callers. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero; SchemaRegistry has 31. Next candidates: FIFO fingerprinting (30) and text normalization (27).
