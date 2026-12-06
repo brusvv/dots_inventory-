@@ -115,7 +115,7 @@ function di3GetProductOptionLabel(product) {
 }
 
 function di3GetProductLabel_(product) {
-  return di3CreateProductLabel_(product.brand, product.model, product.diameter);
+  return di3CreateProductLabel(product.brand, product.model, product.diameter);
 }
 
 /** Public cross-module facade for formatting a product option with a supplied code map. */

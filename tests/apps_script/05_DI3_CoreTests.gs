@@ -1334,6 +1334,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("ProductIdentity public product label facade delegates all exact display fields", function () {
+    var original = di3CreateProductLabel_;
+    var values = ["X-Raypad", "Jade", "6.5"];
+    var expected = "X-Raypad Jade, 6,5 мм";
+    var received = null;
+    try {
+      di3CreateProductLabel_ = function (brand, model, diameter) { received = [brand, model, diameter]; return expected; };
+      equal(di3CreateProductLabel(values[0], values[1], values[2]), expected);
+      equal(received[0], values[0]);
+      equal(received[1], values[1]);
+      equal(received[2], values[2]);
+    } finally { di3CreateProductLabel_ = original; }
+  });
+
   test("PackVariants public key builder delegates exact product and pack-size inputs", function () {
     var original = di3BuildPackVariantKey_;
     var productId = "PRODUCT-7";

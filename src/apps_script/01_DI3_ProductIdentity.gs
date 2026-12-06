@@ -84,6 +84,11 @@ function di3BuildIdentityKey_(brand, model, diameter) {
   return JSON.stringify([brandPart, modelPart, diameterPart]);
 }
 
+/** Public cross-module facade for the canonical display label of a product. */
+function di3CreateProductLabel(brand, model, diameter) {
+  return di3CreateProductLabel_(brand, model, diameter);
+}
+
 function di3CreateProductLabel_(brand, model, diameter) {
   var parts = [];
   var brandText = di3NormalizeText_(brand);
