@@ -560,6 +560,27 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("Supply Correction public return-lot valuation facade delegates to the legacy overlay", function () {
+    var original = di3ApplySupplyCorrectionReturnLotValuations_;
+    var expected = [{ lot_id: "return-lot", total_cost_minor: 700 }];
+    var calls = [];
+    try {
+      di3ApplySupplyCorrectionReturnLotValuations_ = function (lots, records) {
+        calls.push([lots, records]);
+        return expected;
+      };
+      var lots = [{ lot_id: "return-lot" }];
+      var records = [{ return_lot_id: "return-lot" }];
+      equal(di3ApplySupplyCorrectionReturnLotValuations(lots, records), expected);
+      equal(calls.length, 1);
+      equal(calls[0][0], lots);
+      equal(calls[0][1], records);
+    } finally {
+      di3ApplySupplyCorrectionReturnLotValuations_ = original;
+    }
+  });
+
   test("Supply Correction public effective movement-map facade delegates to the legacy reader", function () {
     var original = di3ReadSupplyCorrectionEffectiveMovementMap_;
     var expected = { fingerprint: "fifo-fingerprint", relations: [] };
