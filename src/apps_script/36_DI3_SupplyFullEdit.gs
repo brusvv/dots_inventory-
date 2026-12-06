@@ -235,9 +235,9 @@ function di3ParseSupplyFullEditInput_(sheet) {
   var orderDate = di3ParseSupplyCalendarDate(dates[0], "Дата заказа в магазине");
   var expectedDate = di3ParseSupplyCalendarDate(dates[1], "Ожидаемая дата прибытия");
   di3ValidateSupplyPlanningDates_(orderDate, expectedDate);
-  var sentAt = di3ReadSupplyStageDateTime_(sheet, "G5", "Дата отправки", true);
-  var awaitingAt = di3ReadSupplyStageDateTime_(sheet, "G6", "Дата ожидания получения", true);
-  var receivedAt = di3ReadSupplyStageDateTime_(sheet, "G7", "Дата получения", true);
+  var sentAt = di3ReadSupplyStageDateTime(sheet, "G5", "Дата отправки", true);
+  var awaitingAt = di3ReadSupplyStageDateTime(sheet, "G6", "Дата ожидания получения", true);
+  var receivedAt = di3ReadSupplyStageDateTime(sheet, "G7", "Дата получения", true);
   di3ValidateSupplyFullEditDates_({
     order_date: orderDate, expected_date: expectedDate, sent_at: sentAt,
     awaiting_at: awaitingAt, received_at: receivedAt

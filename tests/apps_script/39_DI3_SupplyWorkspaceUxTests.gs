@@ -33,9 +33,9 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     includes(di3ReadSupplyStageDateTime_.toString(), "di3BuildEffectiveDateTime_");
     includes(di3RefreshSupplyDatePanel_.toString(), 'sheet.getRange("H5:H7")');
     includes(di3ApplySupplyStageInputState_.toString(), 'sheet.getRange("H" + rowNumber)');
-    includes(di3ApplyNextSupplyStageFromForm.toString(), "di3ReadSupplyStageDateTime_");
-    includes(di3GetHistoricalSupplyFormSnapshot_.toString(), "di3ReadSupplyStageDateTime_");
-    includes(di3ParseSupplyFullEditInput_.toString(), "di3ReadSupplyStageDateTime_");
+    includes(di3ApplyNextSupplyStageFromForm.toString(), "di3ReadSupplyStageDateTime");
+    includes(di3GetHistoricalSupplyFormSnapshot_.toString(), "di3ReadSupplyStageDateTime");
+    includes(di3ParseSupplyFullEditInput_.toString(), "di3ReadSupplyStageDateTime");
     includes(di3GetSupplyFormStateHash_.toString(), 'times: sheet.getRange("H5:H7")');
     includes(di3HasSupplyFormUserData_.toString(), 'sheet.getRange("H5:H7")');
     var layout = di3EnsureSupplyDatePanelLayout_.toString();

@@ -82,9 +82,9 @@ function di3GetHistoricalSupplyFormSnapshot_() {
   var dates = di3ValidateHistoricalSupplyDates_({
     order_date: sheet.getRange("G2").getValue(),
     expected_date: sheet.getRange("G3").getValue(),
-    sent_at: di3ReadSupplyStageDateTime_(sheet, "G5", "Историческая отправка", false),
-    awaiting_at: di3ReadSupplyStageDateTime_(sheet, "G6", "Историческое ожидание получения", false),
-    received_at: di3ReadSupplyStageDateTime_(sheet, "G7", "Историческое получение", false)
+    sent_at: di3ReadSupplyStageDateTime(sheet, "G5", "Историческая отправка", false),
+    awaiting_at: di3ReadSupplyStageDateTime(sheet, "G6", "Историческое ожидание получения", false),
+    received_at: di3ReadSupplyStageDateTime(sheet, "G7", "Историческое получение", false)
   });
   var lines = di3ResolveSupplyFormLines_(false);
   if (!lines.length) throw new Error("Добавь хотя бы одну товарную позицию старой поставки.");

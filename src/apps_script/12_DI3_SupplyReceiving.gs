@@ -94,7 +94,7 @@ function di3ApplyNextSupplyStageFromForm() {
   var config = di3GetNextSupplyStageConfig_(supply.status);
   if (!config) throw new Error("Для статуса «" + di3GetSupplyStatusLabel(supply.status) + "» следующего этапа нет.");
 
-  var effectiveAt = di3ReadSupplyStageDateTime_(sheet, config.input_cell, "Этап поставки «" + config.label + "»", false);
+  var effectiveAt = di3ReadSupplyStageDateTime(sheet, config.input_cell, "Этап поставки «" + config.label + "»", false);
 
   // Before sending a draft, persist any pending edits to its header and items.
   // Save refresh preserves the user's entered G5 value instead of clearing it.

@@ -663,6 +663,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyDomain public stage date/time reader delegates with all input arguments", function () {
+    var original = di3ReadSupplyStageDateTime_;
+    var sheet = { marker: "form" }, expected = new Date(2026, 11, 6, 9, 15, 0, 0), received = null;
+    try {
+      di3ReadSupplyStageDateTime_ = function (a, b, c, d) { received = [a, b, c, d]; return expected; };
+      equal(di3ReadSupplyStageDateTime(sheet, "G5", "Дата отправки", true), expected);
+      equal(received[0], sheet);
+      equal(received[1], "G5");
+      equal(received[2], "Дата отправки");
+      equal(received[3], true);
+    } finally { di3ReadSupplyStageDateTime_ = original; }
+  });
+
   test("SupplyDomain public supply-items facade delegates with the exact supply ID", function () {
     var original = di3GetSupplyItems_;
     var expected = [{ supply_item_id: "ITEM-1", supply_id: "SUP-1", line_no: 1, row_number: 4 }];

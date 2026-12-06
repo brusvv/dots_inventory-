@@ -361,6 +361,11 @@ function di3ValidateSupplyPlanningDates_(orderCreatedInStoreDate, expectedReceiv
  * persisted timestamps, while only the next stage's cell is enabled for input.
  * When saving a draft, preserve the one pending next-stage value typed by the user.
  */
+/** Public cross-module facade for reading the supply stage date/time input cells. */
+function di3ReadSupplyStageDateTime(sheet, dateCell, label, optional) {
+  return di3ReadSupplyStageDateTime_(sheet, dateCell, label, optional);
+}
+
 function di3ReadSupplyStageDateTime_(sheet, dateCell, label, optional) {
   sheet = sheet || di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
   var dateValue = sheet.getRange(dateCell).getValue();
