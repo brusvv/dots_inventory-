@@ -77,6 +77,11 @@ function di3RoundMoney_(value) {
   return di3MoneyRound(value);
 }
 
+/** Public cross-module facade for non-negative supply currency conversion to minor units. */
+function di3ToCents(value, fieldName) {
+  return di3ToCents_(value, fieldName);
+}
+
 function di3ToCents_(value, fieldName) {
   return di3MoneyToMinorUnits(value, fieldName || "Сумма", false);
 }
