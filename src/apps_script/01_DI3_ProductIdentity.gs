@@ -62,6 +62,11 @@ function di3NormalizeDiameter_(value, displayValue) {
   return { value: di3NormalizeIdentityPart_(text.replace(/\s*мм\s*$/i, "")), invalidDate: false };
 }
 
+/** Public cross-module facade for normalized product identity construction. */
+function di3BuildIdentityKey(brand, model, diameter) {
+  return di3BuildIdentityKey_(brand, model, diameter);
+}
+
 function di3BuildIdentityKey_(brand, model, diameter) {
   var brandPart = di3NormalizeIdentityPart_(brand);
   var modelPart = di3NormalizeIdentityPart_(model);

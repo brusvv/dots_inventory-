@@ -932,6 +932,19 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("ProductIdentity public key builder delegates exact identity fields", function () {
+    var original = di3BuildIdentityKey_;
+    var expected = "[\"x-raypad\",\"jade\",\"6.5\"]";
+    var received = null;
+    try {
+      di3BuildIdentityKey_ = function (brand, model, diameter) { received = [brand, model, diameter]; return expected; };
+      equal(di3BuildIdentityKey("X-Raypad", " Jade ", "6.5"), expected);
+      equal(received[0], "X-Raypad");
+      equal(received[1], " Jade ");
+      equal(received[2], "6.5");
+    } finally { di3BuildIdentityKey_ = original; }
+  });
+
   test("SupplyDomain public supply-line resolver delegates all exact options and snapshot", function () {
     var original = di3ResolveSupplyFormLines_;
     var snapshot = { values: [["Product A", 5, 2, 100]], products: {}, variants: {} };

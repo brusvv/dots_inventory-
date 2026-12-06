@@ -142,7 +142,7 @@ function di3CreateProduct(command) {
     var diameterResult = di3NormalizeDiameter(command.diameter, command.diameter);
     if (!brand) throw new Error("Для товара обязательно заполнить бренд.");
     if (diameterResult.invalidDate) throw new Error("Диаметр похож на дату. Укажи корректный диаметр или оставь поле пустым.");
-    var identityKey = di3BuildIdentityKey_(brand, model, diameterResult.value);
+    var identityKey = di3BuildIdentityKey(brand, model, diameterResult.value);
     var normalizedUnitsPerPack = command.units_per_pack;
     if (normalizedUnitsPerPack !== "" && normalizedUnitsPerPack != null) {
       normalizedUnitsPerPack = Number(normalizedUnitsPerPack);
