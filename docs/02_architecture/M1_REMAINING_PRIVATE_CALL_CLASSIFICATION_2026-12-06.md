@@ -407,3 +407,18 @@ This move completes one bounded M3 folder slice. Next move should be selected fr
 - AST artifact [16003136332](https://github.com/brusvv/dots_inventory-/actions/runs/47686231445/artifacts/16003136332); candidate bundle [16001939858](https://github.com/brusvv/dots_inventory-/actions/runs/47686231445/artifacts/16001939858); installation ZIP [16003191537](https://github.com/brusvv/dots_inventory-/actions/runs/47686231334/artifacts/16003191537), 5,115,032 bytes.
 
 This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+---
+
+## M3 follow-up — SHA-256 Utilities adapter move verified (2026-12-06)
+
+**Exact source/test HEAD:** `691f42493cc35b9a834b5e80994430a715c72cd7`.
+
+- GitHub compare recognizes `00_DI3_CryptoServices.gs` → `infrastructure/crypto/DI3_Sha256Service.gs` as a pure rename (zero source additions/deletions).
+- Preserved public `di3Sha256JsonHex(value)`, deprecated compatibility alias `di3SupplyFullEditHash_(value)`, JSON.stringify serialization, SHA-256, UTF-8 and lowercase hexadecimal output.
+- AST confirms 77 modules; 1,063 global symbols; 960 functions; 3,207 call edges; 1,952 cross-file edges; 35 private cross-module edges; 377 production dependency edges. Zero parse errors, duplicate globals, unresolved callbacks/operation handlers/HtmlService RPCs, initializer cycles and production SCCs.
+- [Quality Gates #2277](https://github.com/brusvv/dots_inventory-/actions/runs/47688408836), [Package Build #2988](https://github.com/brusvv/dots_inventory-/actions/runs/47688408754), [Release Pipeline #2990](https://github.com/brusvv/dots_inventory-/actions/runs/47688408803) all PASS on exact HEAD.
+- AST artifact [16004062669](https://github.com/brusvv/dots_inventory-/actions/runs/47688408836/artifacts/16004062669); candidate bundle [16003329395](https://github.com/brusvv/dots_inventory-/actions/runs/47688408836/artifacts/16003329395); installation ZIP [16003928292](https://github.com/brusvv/dots_inventory-/actions/runs/47688408754/artifacts/16003928292), 5,115,249 bytes.
+
+This is source/AST/CI evidence, not Apps Script runtime acceptance.
