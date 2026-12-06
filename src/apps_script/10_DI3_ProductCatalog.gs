@@ -290,7 +290,7 @@ function di3RefreshProductsSheet() {
   di3EnsureProductPublicCodes_();
   var products = di3ListAllProductsForWarehouse();
   var codeMap = di3GetProductPublicCodeMap();
-  var margin = typeof di3GetTargetGrossMargin_ === "function" ? di3GetTargetGrossMargin_() : 0.30;
+  var margin = typeof di3GetTargetGrossMargin === "function" ? di3GetTargetGrossMargin() : 0.30;
   var dashboard = null;
   var metricsError = "";
   try { dashboard = di3GetWarehouseDashboardData(margin); }

@@ -63,6 +63,11 @@ function di3ReadLegacyTargetGrossMargin_() {
   return Number.isFinite(value) && value >= 0 && value < 0.95 ? value : DI3_SETTINGS_DEFAULT_MARGIN;
 }
 
+/** Public cross-module facade for the configured target gross margin. */
+function di3GetTargetGrossMargin() {
+  return di3GetTargetGrossMargin_();
+}
+
 function di3GetTargetGrossMargin_() {
   if (typeof di3GetSettingValue_ === "function") {
     var configured = di3GetSettingValue_("target_gross_margin", null);

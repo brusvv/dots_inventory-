@@ -718,6 +718,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("SettingsRepository public target-margin facade delegates and preserves the configured value", function () {
+    var original = di3GetTargetGrossMargin_;
+    var expected = 0.375;
+    var calls = 0;
+    try {
+      di3GetTargetGrossMargin_ = function () { calls++; return expected; };
+      equal(di3GetTargetGrossMargin(), expected);
+      equal(calls, 1);
+    } finally { di3GetTargetGrossMargin_ = original; }
+  });
+
   test("OperationState public pending-operation reader delegates and preserves the returned projection", function () {
     var original = di3GetPendingStockOperations_;
     var expected = [{ operation_id: "OP-1", operation_type: "SUPPLY_RECEIVE", status: "PREPARED" }];

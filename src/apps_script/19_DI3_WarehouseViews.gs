@@ -100,7 +100,7 @@ function di3SetupWarehouseDashboard() {
     sheet.getRange("A8:H8").merge().setValue("Покрытие себестоимости и ценообразование");
     di3StyleSectionTitle_(sheet.getRange("A8:H8"));
     sheet.getRange("A10").setValue("Целевая валовая маржа");
-    sheet.getRange("B10").setValue(di3GetTargetGrossMargin_()).setNumberFormat("0%");
+    sheet.getRange("B10").setValue(di3GetTargetGrossMargin()).setNumberFormat("0%");
     sheet.getRange("C10").setValue("Применяется к минимальной цене и допустимой скидке");
     sheet.getRange("C10:H10").merge();
     sheet.getRange("A11").setValue("Оценено единиц");
@@ -140,7 +140,7 @@ function di3SetupWarehouseDashboard() {
   di3CompactSheet(sheet, Math.max(13, sheet.getLastRow()), 13);
   sheet.setHiddenGridlines(true);
   sheet.getRange("B10").setDataValidation(SpreadsheetApp.newDataValidation().requireNumberBetween(0, 0.9499).setAllowInvalid(false).build());
-  sheet.getRange("B10").setValue(di3GetTargetGrossMargin_()).setNumberFormat("0%");
+  sheet.getRange("B10").setValue(di3GetTargetGrossMargin()).setNumberFormat("0%");
   di3RefreshWarehouseDashboard();
   return { status: "READY", sheet: DI3_WAREHOUSE_DASHBOARD_SHEET };
 }
@@ -194,7 +194,7 @@ function di3LogWarehouseDashboardChartDiagnostics() {
 function di3RefreshWarehouseDashboard() {
   var sheet = di3GetSpreadsheet().getSheetByName(DI3_WAREHOUSE_DASHBOARD_SHEET);
   if (!sheet) throw new Error("Сначала запусти di3SetupWarehouseDashboard().");
-  var margin = di3GetTargetGrossMargin_();
+  var margin = di3GetTargetGrossMargin();
   var data = di3GetWarehouseDashboardData(margin);
   var totals = data.totals;
   var warningText = data.warning || "Данные актуальны. Все складские операции подтверждены.";
@@ -542,7 +542,7 @@ function di3WarehouseViewsOnEdit(e) {
     try {
       di3SetTargetGrossMargin_(sheet.getRange("B10").getValue());
     } catch (marginError) {
-      sheet.getRange("B10").setValue(di3GetTargetGrossMargin_());
+      sheet.getRange("B10").setValue(di3GetTargetGrossMargin());
       try { di3GetSpreadsheet().toast(marginError.message || String(marginError), "Настройки маржи", 8); } catch (toastError) {}
     }
     di3RefreshWarehouseDashboard();

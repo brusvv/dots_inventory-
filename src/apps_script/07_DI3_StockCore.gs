@@ -508,7 +508,7 @@ function di3CalculateAverageKnownUnitCost_(knownInventoryValue, knownUnits) {
 
 function di3GetWarehouseDashboardData(targetGrossMargin) {
   var pendingOperations = di3GetPendingStockOperations();
-  var margin = targetGrossMargin == null ? di3GetTargetGrossMargin_() : Number(targetGrossMargin);
+  var margin = targetGrossMargin == null ? di3GetTargetGrossMargin() : Number(targetGrossMargin);
   var products = di3ListAllProductsForWarehouse_();
   // Public product codes are a reference lookup shared by every dashboard row.
   // Read once per dashboard render rather than once per product.
