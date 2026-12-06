@@ -192,7 +192,7 @@ No persistent ledger sequence cursor is written by the allocator; it reads the c
 
 ### Next audit focus
 
-The remaining read-only/planning calls are not automatically safe to expose. The most promising next candidate is `di3BuildSupplyCorrectionCandidateFifoReplayPlan_`: it operates on caller-supplied snapshots and explicitly performs no Spreadsheet writes, but it is a correction-critical planner. Audit input immutability, deterministic fingerprints, relation/operation snapshot requirements and the existing integration-test coverage before deciding whether to expose it. Keep archive readers and operation-scoped cost readers private until their snapshot contracts are explicit.
+The remaining read-only/planning calls are not automatically safe to expose. The most promising next candidate is `di3BuildSupplyCorrectionCandidateFifoReplayPlan_`: it operates on caller-supplied snapshots and explicitly performs no Spreadsheet writes, but it is a correction-critical planner. Audit input immutability, deterministic fingerprints, relation/operation snapshot requirements and the existing integration-test coverage before deciding whether to expose it. Keep remaining archive readers and operation-scoped cost readers private until their snapshot contracts are explicit; the F-06 archive snapshot reader was later exposed in S6cx with an explicit ScriptLock contract.
 
 
 ---
@@ -240,6 +240,32 @@ The remaining `di3BuildSupplyCorrectionRelationPlan_` call is a candidate planni
 
 The relation plan remains a pure calculation over supplied line snapshots and an injected ID factory. It does not write workbook state or mutate source/replacement lines. The public validator's copy contract makes metadata normalization explicit and safe for external callers.
 
+### Next audit focus (superseded by S6cx)
+
+The two operation-scoped readers named above were subsequently exposed in S6cx as narrow lock-bound facades. Their public contracts preserve the same snapshot inputs and archive integrity checks; they are not generic table readers.
+
+
+---
+
+## S6cx — lock-bound Supply Correction snapshot readers (2026-12-06)
+
+**Source/test HEAD:** `8f651cda6cd8f4152949524b793ac787e86a8ceb`. All three CI workflow families PASS on this exact HEAD.
+
+- Added `di3ReadSupplyCorrectionOperationRows(relationRows)` as a narrow read-only Operations snapshot facade. It requires caller-owned ScriptLock and returns only operation rows referenced by the supplied relation-event snapshot. The existing same-module private helper remains in use by the effective movement map.
+- Added `di3ReadFifoReplayArchiveSnapshots(replayId)` as a narrow F-06 archive snapshot facade. It requires caller-owned ScriptLock and retains duplicate archive-row checks, deterministic sorting and the existing archive row projections. The FIFO engine continues to use its private helper internally.
+- Migrated the two SupplyCorrectionOperation cross-module callers to the public facades.
+- Added tests for lock rejection without ScriptLock, exact delegation and caller migration.
+- An initial S6cx test run exposed that Core Foundation tests do not provide a `throws` helper. Replaced that assertion with the suite's existing try/catch + `truthy` contract. The final source/test HEAD below passes all suites.
+- Fresh AST confirms **38** cross-module private-call edges, **29** targets, **17** caller files and **29** file pairs: two fewer than S6cw.
+- Production modules: **67**; unique global names: **1,037**; function declarations: **934**; cross-file call edges: **1,935**.
+- Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, top-level initializer cycles and production SCCs: **0**.
+- [Apps Script Quality Gates #2124](https://github.com/brusvv/dots_inventory-/actions/runs/47656808126) — PASS; AST artifact [15990896912](https://github.com/brusvv/dots_inventory-/actions/runs/47656808126/artifacts/15990896912).
+- [Package Build #2733](https://github.com/brusvv/dots_inventory-/actions/runs/47656808121) — PASS.
+- [Release Pipeline #2787](https://github.com/brusvv/dots_inventory-/actions/runs/47656808113) — PASS.
+- Candidate bundle: 67 modules, **1,450,202 bytes**, SHA-256 `53af207890beb33da167d226e921ed1490a6f2aaa96bc9f1cb9f10fdf48006c9`; artifact [15991185525](https://github.com/brusvv/dots_inventory-/actions/runs/47656808126/artifacts/15991185525).
+
+Both public facades deliberately do not acquire a lock; they fail closed unless the current synchronous execution already owns ScriptLock. The lock must remain held while the caller reads the related operation/relation or F-06 archive snapshot.
+
 ### Next audit focus
 
-The remaining `di3ReadSupplyCorrectionOperationRows_` and `di3ReadFifoReplayArchiveSnapshots_` calls are read-only but operation-scoped. Audit their row identity, sorting, schema/version checks, archive integrity and snapshot consistency before exposing them. They should not become generic public table readers if their semantics are tied to the Supply Correction recovery protocol.
+The next operation-scoped candidates are `di3GetMovementFifoCostWithinOperation_` and `di3GetMovementFinancialResultWithinOperation_`. Audit their dependence on the executor's in-memory operation snapshot, lock scope, and return-value stability before exposing them. They must not be split into generic readers if their correctness depends on the active operation context.
