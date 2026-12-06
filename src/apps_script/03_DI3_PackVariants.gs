@@ -1,4 +1,9 @@
 /** Pack variant helpers. A product may have multiple distinct pack sizes. */
+/** Public cross-module facade for the stable product/pack-size identity key. */
+function di3BuildPackVariantKey(productId, unitsPerPack) {
+  return di3BuildPackVariantKey_(productId, unitsPerPack);
+}
+
 function di3BuildPackVariantKey_(productId, unitsPerPack) {
   var units = Number(unitsPerPack);
   if (!productId) throw new Error('Для варианта упаковки не указан product_id.');

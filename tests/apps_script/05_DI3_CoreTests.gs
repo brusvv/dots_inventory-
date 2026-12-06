@@ -1334,6 +1334,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("PackVariants public key builder delegates exact product and pack-size inputs", function () {
+    var original = di3BuildPackVariantKey_;
+    var productId = "PRODUCT-7";
+    var units = 40;
+    var expected = "PRODUCT-7\u001f40";
+    var received = null;
+    try {
+      di3BuildPackVariantKey_ = function (id, count) { received = [id, count]; return expected; };
+      equal(di3BuildPackVariantKey(productId, units), expected);
+      equal(received[0], productId);
+      equal(received[1], units);
+    } finally { di3BuildPackVariantKey_ = original; }
+  });
+
   test("SupplyDomain public chronology comparator delegates all six exact values", function () {
     var original = di3CompareSupplyOrderChronology_;
     var values = [new Date(2026, 10, 5), new Date(2026, 10, 6), "SUP-5", new Date(2026, 10, 4), new Date(2026, 10, 6), "SUP-4"];

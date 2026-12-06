@@ -1061,7 +1061,7 @@ function di3ResolveSupplyFormLines_(createVariants, readOnlyCatalog, lineSnapsho
     if (!product) throw new Error("Строка " + (DI3_SUPPLY_FORM.firstLine + offset) + ": товар не найден в каталоге. Обнови список.");
     var units = Number(row[1]);
     if (!Number.isInteger(units) || units <= 0) throw new Error("Строка " + (DI3_SUPPLY_FORM.firstLine + offset) + ": укажи фасовку в штуках.");
-    var key = di3BuildPackVariantKey_(String(product.product_id), units);
+    var key = di3BuildPackVariantKey(String(product.product_id), units);
     var existingVariant = variants.byProductAndUnits[key];
     lines.push({
       product_id: String(product.product_id),
