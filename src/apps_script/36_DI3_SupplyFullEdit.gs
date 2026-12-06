@@ -648,7 +648,7 @@ function di3SaveFullSupplyEdit() {
       plan = di3BuildSupplyFullEditPlan_(context, true, lineSnapshot);
     }
     if (plan.target_number !== String(context.supply.supply_number)) {
-      di3SetSupplySelectorValidation_(context.sheet, plan.target_number);
+      di3SetSupplySelectorValidation(context.sheet, plan.target_number);
     }
     var payload = di3BuildSupplyFullEditOperationPayload_(context, plan);
     var operation = di3RegisterPreparedOperation({

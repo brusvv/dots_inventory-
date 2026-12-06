@@ -14,7 +14,7 @@ function di3EndFullSupplyEditMode(reload) {
       // A number change can happen after a successful full edit. Refresh only
       // the selector rule in that case; all other form validations are intact.
       if (previousNumber !== String(current.supply_number)) {
-        di3SetSupplySelectorValidation_(sheet, current.supply_number);
+        di3SetSupplySelectorValidation(sheet, current.supply_number);
       }
       return di3LoadSelectedSupplyDraft({
         skipUnsavedConfirmation: true,

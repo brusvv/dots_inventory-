@@ -680,6 +680,11 @@ function di3SupplyItemToRow_(supplyId, line, lineNo, existing) {
   ];
 }
 
+/** Public cross-module facade for refreshing the supply-form selector validation. */
+function di3SetSupplySelectorValidation(sheet, includeNumber, supplySummary) {
+  return di3SetSupplySelectorValidation_(sheet, includeNumber, supplySummary);
+}
+
 function di3SetSupplySelectorValidation_(sheet, includeNumber, supplySummary) {
   var summary = Array.isArray(supplySummary) ? supplySummary : di3GetSupplyFormLoadSummary_();
   var numbers = summary.map(function (supply) { return String(supply.supply_number); });
