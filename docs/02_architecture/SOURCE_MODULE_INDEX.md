@@ -29,11 +29,12 @@
 | Production modules in `application/events/` | **1** | `src/apps_script/application/events/` |
 | Production modules in `application/diagnostics/` | **2** | `src/apps_script/application/diagnostics/` |
 | Production modules in `presentation/diagnostics/` | **2** | `src/apps_script/presentation/diagnostics/` |
-| Production modules directly in source-root | **42** | `src/apps_script/` |
+| Production modules directly in source-root | **41** | `src/apps_script/` |
 | Production modules in `application/orders/projections/` | **1** | `src/apps_script/application/orders/projections/` |
 | Production modules in `application/fifo/projections/` | **1** | `src/apps_script/application/fifo/projections/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 | Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
+| Production modules in `infrastructure/triggers/` | **1** | `src/apps_script/infrastructure/triggers/` |
 | Production modules in `infrastructure/schema/` | **1** | `src/apps_script/infrastructure/schema/` |
 | Production modules in `infrastructure/crypto/` | **1** | `src/apps_script/infrastructure/crypto/` |
 
@@ -99,7 +100,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 44 | `src/apps_script/23_DI3_PeriodGuard.gs` | Financial period lock/close/reopen |
 | 45 | `src/apps_script/24_DI3_IncrementalFifo.gs` | FIFO ledger, replay, archive, projection and recovery |
 | 46 | `src/apps_script/24_DI3_FifoRebuildWorkspace.gs` | Full FIFO rebuild entrypoint |
-| 47 | `src/apps_script/25_DI3_TriggerLifecycle.gs` | Managed edit-trigger lifecycle |
+| 47 | `src/apps_script/infrastructure/triggers/DI3_TriggerLifecycle.gs` | Managed installable edit-trigger lifecycle adapter |
 | 48 | `src/apps_script/application/events/26_DI3_EventDispatcher.gs` | Unified edit-event dispatcher |
 | 49 | `src/apps_script/27_DI3_OperationExecutor.gs` | Durable operation journal, execution, retry and recovery |
 | 50 | `src/apps_script/27_DI3_OperationRecoveryCoordinator.gs` | Cross-domain recovery coordinator |
@@ -2305,3 +2306,8 @@ The former root module `00_DI3_SchemaDefinitions.gs` now lives at `infrastructur
 ## M3 — static schema definitions move verified (2026-12-06)
 
 The former root module `00_DI3_SchemaDefinitions.gs` now lives at `infrastructure/schema/DI3_TableSchemaDefinitions.gs`. GitHub compare recognizes a pure rename (zero source additions/deletions). The module preserves 28 frozen table schemas, every column name/order, `DI3_CORE_TABLE_NAMES`, `DI3_TABLE_MIN_ROWS` and its manifest position immediately before SchemaRegistry. Four explicit runners and Infrastructure indexes were updated. Production count remains 77; source-root count decreases from 43 to 42. All three workflow families PASS on exact HEAD `5ad0c2d0f64706c3f63c48baf6214eee11445834`: Quality Gates #2287, Package Build #3004 and Release Pipeline #3002. AST confirms the 77-module/35-private-edge graph is unchanged. This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+## M3 — managed trigger lifecycle move (2026-12-06)
+
+The former root module `25_DI3_TriggerLifecycle.gs` now lives at `infrastructure/triggers/DI3_TriggerLifecycle.gs`. Its trigger allowlist, idempotent installer and compatibility alias are preserved. Two workspace callers now use the existing public `di3InstallUnifiedEditTrigger()` facade rather than calling the private compatibility alias across modules. Five explicit runners and Infrastructure indexes were updated. Production count remains 77; source-root count decreases from 42 to 41. The module retains its existing manifest position. CI is required on the exact move HEAD; this move does not establish Apps Script runtime acceptance.
