@@ -895,7 +895,7 @@ function di3RecoverPendingOrderOperations_() {
 }
 
 function di3GetOrderFinancialSummary(orderNumber) {
-  di3AssertNoPendingStockOperations_();
+  di3AssertNoPendingStockOperations();
   var order = di3FindOrderByNumber_(orderNumber);
   if (!order) throw new Error("Заказ не найден: " + orderNumber);
   return {
