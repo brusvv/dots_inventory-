@@ -246,7 +246,7 @@ function di3BuildSupplyFinancialPlan_(input) {
     discount_total: discounts,
     shipping_amount: shipping,
     final_amount: goodsAmount - discounts + shipping,
-    currency: typeof di3GetBaseCurrency_ === "function" ? di3GetBaseCurrency_() : "RUB"
+    currency: typeof di3GetBaseCurrency === "function" ? di3GetBaseCurrency() : "RUB"
   };
 }
 
@@ -600,7 +600,7 @@ function di3SupplyToRow_(supply, existing) {
     supply.shipping_amount,
     supply.final_amount,
     supply.notes || "",
-    di3GetBaseCurrency_(),
+    di3GetBaseCurrency(),
     now,
     supply.supplier_order_date || "",
     supply.expected_received_date || ""
