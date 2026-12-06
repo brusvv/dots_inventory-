@@ -346,18 +346,18 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
   var removedIds = oldItems.filter(function (item) { return !retainedIds[String(item.supply_item_id)]; })
     .map(function (item) { return String(item.supply_item_id); });
   var oldComparableLines = oldItems.map(function (item) {
-    return [String(item.product_id), String(item.pack_variant_id), Number(item.units_per_pack), Number(item.packs), di3ToCents_(item.purchase_price_per_pack, "Закупочная цена")];
+    return [String(item.product_id), String(item.pack_variant_id), Number(item.units_per_pack), Number(item.packs), di3ToCents(item.purchase_price_per_pack, "Закупочная цена")];
   }).sort(function (a, b) { return JSON.stringify(a).localeCompare(JSON.stringify(b)); });
   var newComparableLines = plan.lines.map(function (line) {
-    return [String(line.product_id), String(line.pack_variant_id).replace(/^PREVIEW:/, ""), Number(line.units_per_pack), Number(line.packs), di3ToCents_(line.purchase_price_per_pack, "Закупочная цена")];
+    return [String(line.product_id), String(line.pack_variant_id).replace(/^PREVIEW:/, ""), Number(line.units_per_pack), Number(line.packs), di3ToCents(line.purchase_price_per_pack, "Закупочная цена")];
   }).sort(function (a, b) { return JSON.stringify(a).localeCompare(JSON.stringify(b)); });
   var linesChanged = JSON.stringify(oldComparableLines) !== JSON.stringify(newComparableLines);
   var financialChanged = [
-    [di3ToCents_(context.supply.goods_amount, "Старая стоимость товаров"), di3ToCents_(plan.goods_amount, "Стоимость товаров")],
-    [di3ToCents_(context.supply.seller_discount_amount, "Старая скидка продавца"), di3ToCents_(plan.seller_discount_amount, "Скидка продавца")],
-    [di3ToCents_(context.supply.partner_discount_amount, "Старая скидка партнёров"), di3ToCents_(plan.partner_discount_amount, "Скидка партнёров")],
-    [di3ToCents_(context.supply.shipping_amount, "Старая доставка"), di3ToCents_(plan.shipping_amount, "Доставка")],
-    [di3ToCents_(context.supply.final_amount, "Старая итоговая сумма"), di3ToCents_(plan.final_amount, "Итоговая сумма")]
+    [di3ToCents(context.supply.goods_amount, "Старая стоимость товаров"), di3ToCents(plan.goods_amount, "Стоимость товаров")],
+    [di3ToCents(context.supply.seller_discount_amount, "Старая скидка продавца"), di3ToCents(plan.seller_discount_amount, "Скидка продавца")],
+    [di3ToCents(context.supply.partner_discount_amount, "Старая скидка партнёров"), di3ToCents(plan.partner_discount_amount, "Скидка партнёров")],
+    [di3ToCents(context.supply.shipping_amount, "Старая доставка"), di3ToCents(plan.shipping_amount, "Доставка")],
+    [di3ToCents(context.supply.final_amount, "Старая итоговая сумма"), di3ToCents(plan.final_amount, "Итоговая сумма")]
   ].some(function (pair) { return pair[0] !== pair[1]; });
   var receivedDateChanged = currentStatus === DI3_SUPPLY_STATUS.RECEIVED &&
     di3ToMillis(context.supply.received_at) !== (input.received_at ? input.received_at.getTime() : 0);
@@ -536,15 +536,15 @@ function di3BuildSupplyFullEditRequestFingerprint_(plan) {
       // Product + units is the stable business identity across preview/retry.
       units_per_pack: Number(line.units_per_pack),
       packs: Number(line.packs),
-      purchase_price_minor: di3ToCents_(line.purchase_price_per_pack, "Закупочная цена")
+      purchase_price_minor: di3ToCents(line.purchase_price_per_pack, "Закупочная цена")
     };
   });
   return JSON.stringify({
     schema_version: 1,
     supplier: String(input.supplier || ""),
-    seller_discount_minor: di3ToCents_(input.seller_discount_amount || 0, "Скидка продавца"),
-    partner_discount_minor: di3ToCents_(input.partner_discount_amount || 0, "Скидка партнёров"),
-    shipping_minor: di3ToCents_(input.shipping_amount || 0, "Доставка"),
+    seller_discount_minor: di3ToCents(input.seller_discount_amount || 0, "Скидка продавца"),
+    partner_discount_minor: di3ToCents(input.partner_discount_amount || 0, "Скидка партнёров"),
+    shipping_minor: di3ToCents(input.shipping_amount || 0, "Доставка"),
     notes: String(input.notes || ""),
     supplier_order_date: di3SupplyFullEditDateFingerprint_(input.supplier_order_date),
     expected_received_date: di3SupplyFullEditDateFingerprint_(input.expected_received_date),
