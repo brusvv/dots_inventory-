@@ -147,7 +147,7 @@ function di3WriteOrderStatus_(order, newStatus, effectiveAt, operationId, note) 
   // One row write keeps status and its settlement outcome together.
   sheet.getRange(order.row_number, 1, 1, schema.length).setValues([row]);
   di3EnsureOrderStatusHistory_(order.order_id, oldStatus, newStatus, effectiveAt, operationId, note || "Изменение статуса заказа");
-  return di3GetOrderById_(order.order_id);
+  return di3GetOrderById(order.order_id);
 }
 
 function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
@@ -170,7 +170,7 @@ function di3CompleteOrderDispatch_(operationRecord, payloadOverride) {
 
 function di3ApplyOrderDispatchOperation_(operationRecord, payload) {
   var operationId = String(operationRecord.values[0]);
-  var order = di3GetOrderById_(payload.order_id);
+  var order = di3GetOrderById(payload.order_id);
   if (!order) throw new Error("Заказ для восстановления отправки не найден.");
   var rows = di3BuildOrderDispatchRows_(operationId, payload);
   var productIds = payload.lines.map(function (line) { return line.product_id; });
@@ -188,7 +188,7 @@ function di3ApplyOrderDispatchOperation_(operationRecord, payload) {
   di3AppendTableRows("StockMovementDetails", missingDetails);
   di3UpdateOrderItemsDispatchLinks_(payload);
   var fifo = di3RebuildFifoAllocations_("ORDER_DISPATCH", productIds, { operation_id: String(operationId || "") });
-  order = di3GetOrderById_(payload.order_id);
+  order = di3GetOrderById(payload.order_id);
   if (String(order.status) !== DI3_ORDER_STATUS.IN_TRANSIT) {
     order = di3WriteOrderStatus_(order, DI3_ORDER_STATUS.IN_TRANSIT, new Date(payload.dispatched_at), operationId,
       "Склад списан по FIFO при отправке заказа");
@@ -414,7 +414,7 @@ function di3CompleteOrderReturn_(operationRecord, payloadOverride) {
 
 function di3ApplyOrderReturnOperation_(operationRecord, payload) {
   var operationId = String(operationRecord.values[0]);
-  var order = di3GetOrderById_(payload.order_id);
+  var order = di3GetOrderById(payload.order_id);
   if (!order) throw new Error("Заказ для восстановления возврата не найден.");
   var built = di3BuildOrderReturnRows_(operationId, payload);
   var productIds = payload.lines.map(function (line) { return line.product_id; });
@@ -432,7 +432,7 @@ function di3ApplyOrderReturnOperation_(operationRecord, payload) {
   di3AppendTableRows("StockMovementDetails", built.details.filter(function (row) { return !detailIds[String(row[0])]; }));
   di3AppendTableRows("StockLots", built.lots.filter(function (row) { return !lotMovementIds[String(row[2])]; }));
   var fifo = di3RebuildFifoAllocations_("ORDER_RETURN", productIds, { operation_id: String(operationId || "") });
-  order = di3GetOrderById_(payload.order_id);
+  order = di3GetOrderById(payload.order_id);
   if (String(order.status) !== DI3_ORDER_STATUS.RETURNED) {
     order = di3WriteOrderStatus_(order, DI3_ORDER_STATUS.RETURNED, new Date(payload.returned_at), operationId,
       "Товар физически вернулся; восстановлены исходные FIFO-слои");
@@ -499,14 +499,14 @@ function di3CreateHistoricalSale(command) {
       di3AssertNoBackdatedMovementBeforeReturnedOrder_(String(line.product_id || ""), dispatchAt, "историческая продажа");
     });
     var createResult = di3CreateOrder(command);
-    var order = di3GetOrderById_(createResult.order_id);
+    var order = di3GetOrderById(createResult.order_id);
     if (!order) throw new Error("Не удалось восстановить созданный исторический заказ.");
     if (String(order.status) === DI3_ORDER_STATUS.NEW || String(order.status) === DI3_ORDER_STATUS.IN_TRANSIT) {
       // Calling the dispatch workflow for IN_TRANSIT is intentional: it verifies
       // the immutable operation timestamp/mode and resumes PREPARED if a prior
       // execution wrote the status but stopped before committing the operation.
       di3DispatchOrder_(order, dispatchAt, { allowHistoricalBackdate: true });
-      order = di3GetOrderById_(order.order_id);
+      order = di3GetOrderById(order.order_id);
     } else if (String(order.status) === DI3_ORDER_STATUS.COMPLETED) {
       if (!order.dispatched_at || di3ToMillis(order.dispatched_at) !== dispatchAt.getTime()) {
         throw new Error("У заказа уже сохранено другое время отправки. Повтор исторической операции остановлен.");
@@ -525,7 +525,7 @@ function di3CreateHistoricalSale(command) {
     var completionAlreadyApplied = String(order.status) === DI3_ORDER_STATUS.COMPLETED;
     if (String(order.status) === DI3_ORDER_STATUS.IN_TRANSIT) {
       di3ChangeOrderNonStockStatus_(order, DI3_ORDER_STATUS.COMPLETED, completionAt);
-      order = di3GetOrderById_(order.order_id);
+      order = di3GetOrderById(order.order_id);
     } else if (String(order.status) === DI3_ORDER_STATUS.COMPLETED) {
       if (!order.completed_at || di3ToMillis(order.completed_at) !== completionAt.getTime()) {
         throw new Error("У заказа уже сохранено другое время завершения. Повтор исторической операции остановлен.");

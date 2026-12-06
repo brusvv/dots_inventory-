@@ -240,6 +240,11 @@ function di3UpgradeOrderSettlementSchema_() {
   };
 }
 
+/** Public cross-module facade for order lookup by immutable order_id. */
+function di3GetOrderById(orderId) {
+  return di3GetOrderById_(orderId);
+}
+
 function di3GetOrderById_(orderId) {
   var match = di3FindRowByColumnValue("V3_Orders", 0, orderId);
   if (!match) return null;

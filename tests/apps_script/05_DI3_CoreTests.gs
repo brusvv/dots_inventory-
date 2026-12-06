@@ -663,6 +663,17 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("OrderDomain public order lookup facade delegates with the exact order ID", function () {
+    var original = di3GetOrderById_;
+    var expected = { order_id: "ORDER-1", row_number: 12 };
+    var received = null;
+    try {
+      di3GetOrderById_ = function (orderId) { received = orderId; return expected; };
+      equal(di3GetOrderById("ORDER-1"), expected);
+      equal(received, "ORDER-1");
+    } finally { di3GetOrderById_ = original; }
+  });
+
   test("OperationExecutor public initiator accessor delegates to the legacy actor resolver", function () {
     var original = di3GetOperationInitiatorActor_;
     var expected = "initiator@example.test";
