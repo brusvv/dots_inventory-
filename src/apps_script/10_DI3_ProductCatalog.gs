@@ -234,7 +234,7 @@ function di3RefreshProductFormValidations() {
   // Keep the edit selector self-healing even after bulk imports that bypass the
   // normal product form. Public codes must exist before building option labels.
   di3EnsureProductPublicCodes_();
-  var products = di3ListAllProductsForWarehouse_();
+  var products = di3ListAllProductsForWarehouse();
   var codeMap = di3GetProductPublicCodeMap();
   var options = products.map(function (product) { return di3ProductUiOption_(product, codeMap); });
   var selector = sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected);
@@ -288,7 +288,7 @@ function di3RefreshProductsSheet() {
   var sheet = ss.getSheetByName(DI3_PRODUCTS_UI_SHEET);
   if (!sheet) throw new Error('Сначала запусти di3SetupProductsSheet().');
   di3EnsureProductPublicCodes_();
-  var products = di3ListAllProductsForWarehouse_();
+  var products = di3ListAllProductsForWarehouse();
   var codeMap = di3GetProductPublicCodeMap();
   var margin = typeof di3GetTargetGrossMargin_ === "function" ? di3GetTargetGrossMargin_() : 0.30;
   var dashboard = null;
@@ -445,7 +445,7 @@ function di3LoadSelectedProductToForm(options) {
       return { status: "CANCELLED_BY_USER", loaded: false };
     }
   }
-  var products = di3ListAllProductsForWarehouse_();
+  var products = di3ListAllProductsForWarehouse();
   var codeMap = di3GetProductPublicCodeMap();
   var matches = products.filter(function (p) { return di3ProductUiOption_(p, codeMap) === selected; });
   if (matches.length !== 1) throw new Error('Не удалось однозначно найти выбранный товар. Обнови каталог.');
@@ -491,7 +491,7 @@ function di3SaveProductForm() {
       material: form[5], thickness: form[6], foam: form[7], current_sale_price: form[8], units_per_pack: form[9]
     };
     if (!di3NormalizeText(command.brand)) throw new Error('Заполни обязательное поле «Бренд».');
-    var products = di3ListAllProductsForWarehouse_();
+    var products = di3ListAllProductsForWarehouse();
     var codeMap = di3GetProductPublicCodeMap();
     var properties = di3DocumentProperties();
     var trackedOption = String(properties.getProperty(DI3_PRODUCT_FORM_STATE_KEYS.selected) || "");
