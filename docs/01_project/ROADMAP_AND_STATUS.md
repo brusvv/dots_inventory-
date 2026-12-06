@@ -521,3 +521,15 @@ The public `di3GetProductPublicCodeMap()` facade now serves cross-module Product
 Fresh AST: **589** private cross-module calls / **161** targets / **38** caller modules / **179** file pairs. Cumulative reduction from baseline: **1,165** calls (1,754 → 589). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 StockCore has 76 calls / 14 helpers / 15 callers. SchemaRegistry has 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. Next: period-open guard (15 calls across five callers).
+
+
+
+## S5g — PeriodGuard boundary closure (2026-12-06)
+
+**Verified source/test HEAD:** `c45fd4056978889a97f6fdd5e5837da54e21652c`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3AssertPeriodOpen(effectiveAt, operationLabel)` facade now serves all 15 cross-module calls across five callers. Strict date conversion, no-locked-period allow behavior, rejection at/before the latest locked-period end, operation-specific error text and period metadata remain unchanged. Core Foundation tests cover delegation; the Supply Correction execution test retains its private-helper seam.
+
+Fresh AST: **574** private cross-module calls / **160** targets / **38** caller modules / **174** file pairs. Cumulative reduction from baseline: **1,180** calls (1,754 → 574). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+PeriodGuard, SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. StockCore has 76, SupplyDomain 69, SchemaRegistry 31, ProductIdentity 12 and FifoReplayCore 8. Next: product option-label formatting (14 calls / nine callers).
