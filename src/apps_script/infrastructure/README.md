@@ -7,6 +7,7 @@ Infrastructure реализует технические адаптеры и д�
 - [repositories/README.md](repositories/README.md) — адаптеры чтения/записи доменных таблиц.
 - [time/README.md](time/README.md) — Apps Script timezone-aware date/time adapters.
 - [crypto/README.md](crypto/README.md) — Apps Script Utilities SHA-256 service adapter.
+- [schema/README.md](schema/README.md) — static table and persistence-schema definitions.
 - Другие подкаталоги создаются только вместе с реальными модулями и отдельным README.
 
 ## Правила
