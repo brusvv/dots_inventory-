@@ -379,6 +379,11 @@ function di3ReadRowsByColumnValue_(sheetName, columnIndexZeroBased, value) {
 }
 
 /** Find rows matching any exact key with server-side TextFinder, then read only matching row blocks. */
+/** Public exact-key read API; returns physical row numbers and full matching rows. */
+function di3ReadRowsByColumnValuesExact(sheetName, columnIndexZeroBased, values) {
+  return di3ReadRowsByColumnValuesViaTextFinder_(sheetName, columnIndexZeroBased, values);
+}
+
 function di3ReadRowsByColumnValuesViaTextFinder_(sheetName, columnIndexZeroBased, values) {
   if (!Array.isArray(values) || !values.length) return [];
   var schema = DI3_TABLE_SCHEMAS[sheetName];
