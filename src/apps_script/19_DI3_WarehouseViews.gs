@@ -339,7 +339,7 @@ function di3SetupStockJournalSheet() {
   di3CompactSheet(sheet, 7, 14);
   sheet.setHiddenGridlines(true);
   di3RefreshStockJournal();
-  di3InstallWarehouseViewsTrigger_();
+  di3InstallUnifiedEditTrigger();
   return { status: "READY", sheet: DI3_STOCK_JOURNAL_SHEET };
 }
 
