@@ -488,3 +488,9 @@ Latest AST (HEAD `6165fc1a236668d6a65f7dbb2a438490c8aa1a64`): 547 cross-module p
 StockCore now exposes `di3GetProductLabel(product)` and `di3GetProductOptionLabel(product)` for cross-module product formatting. Eleven calls to the private formatters were migrated; private implementations, same-module composition and focused test seams remain intact. Core Foundation tests cover both facades.
 
 Latest AST (HEAD `514020a564c1ae6e8e72cba13a050cd21d981f7d`): 536 cross-module private calls / 156 targets / 38 callers / 170 pairs. StockCore has 38 calls / 10 helpers / 11 callers; SchemaRegistry 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. All three CI workflow families pass.
+
+
+
+## SchemaRegistry single-key read API checkpoint — 2026-12-06
+
+SchemaRegistry now exposes `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` for cross-module single-key reads. Forty-one calls across seven production modules were migrated; exact matching, TextFinder fallback and row-number semantics remain unchanged. Focused tests retain the private implementation as a seam, while C08/C04/supply-cancel probes use the public API. Latest AST (HEAD `96ff626689a7d2e5613299a9067a98b19f43bbe7`) reports 1,068 cross-module private calls / 189 targets / 44 callers / 243 pairs. SchemaRegistry has 205 remaining calls; RuntimeServices remains at zero.
