@@ -6,6 +6,7 @@ Application содержит use cases, команды и координацию
 
 - [catalog/README.md](catalog/README.md) — сценарии и обслуживание каталога товаров.
 - [orders/README.md](orders/README.md) — application-level order input and register workflows.
+- [fifo/README.md](fifo/README.md) — post-replay FIFO projection coordination.
 - [events/README.md](events/README.md) — installable edit-event routing to specialized application handlers.
 - [diagnostics/README.md](diagnostics/README.md) — read-only application preflight reports.
 
