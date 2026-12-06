@@ -6,6 +6,15 @@
  * filters superseded source movements and replays every affected product from
  * its complete history. It performs no Spreadsheet writes.
  */
+/** Public cross-module facade for read-only candidate FIFO replay planning over caller-supplied snapshots. */
+function di3BuildSupplyCorrectionCandidateFifoReplayPlan(
+  ledgerRows, detailRows, lotRows, relationRows, operationRows, options
+) {
+  return di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
+    ledgerRows, detailRows, lotRows, relationRows, operationRows, options
+  );
+}
+
 function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
   ledgerRows, detailRows, lotRows, relationRows, operationRows, options
 ) {
