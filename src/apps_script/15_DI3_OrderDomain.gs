@@ -311,6 +311,11 @@ function di3GenerateOrderNumber_(createdAt) {
   return prefix + next;
 }
 
+/** Public cross-module facade for the active delivery-method catalogue. */
+function di3GetDeliveryMethodNames() {
+  return di3GetDeliveryMethodNames_();
+}
+
 function di3GetDeliveryMethodNames_() {
   if (!di3GetSpreadsheet().getSheetByName("V3_DeliveryMethods")) return [];
   return di3ReadTableValues("V3_DeliveryMethods").filter(function (row) {

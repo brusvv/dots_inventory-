@@ -37,7 +37,7 @@ function di3SetupDeliveryMethodsSheet() {
   sheet.setColumnWidth(2, 260);
   sheet.setColumnWidth(3, 100);
   di3CompactSheet(sheet, Math.max(11, sheet.getLastRow()), 6);
-  return { status: "READY", sheet: "V3_DeliveryMethods", active_methods: di3GetDeliveryMethodNames_().length };
+  return { status: "READY", sheet: "V3_DeliveryMethods", active_methods: di3GetDeliveryMethodNames().length };
 }
 
 function di3GetOrderProductOptionIndex_(options) {
@@ -65,7 +65,7 @@ function di3RefreshOrderFormValidations() {
   } else {
     sheet.getRange(DI3_ORDER_FORM.firstLine, 1, DI3_ORDER_FORM.lineCount, 1).clearDataValidations();
   }
-  var methods = di3GetDeliveryMethodNames_();
+  var methods = di3GetDeliveryMethodNames();
   if (methods.length) {
     sheet.getRange(DI3_ORDER_FORM.deliveryMethod).setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(methods, true).setAllowInvalid(false).build()
@@ -659,7 +659,7 @@ function di3RefreshHistoricalSaleFormValidations() {
       SpreadsheetApp.newDataValidation().requireValueInList(products.options, true).setAllowInvalid(false).build()
     );
   } else sheet.getRange("A18:A36").clearDataValidations();
-  var methods = di3GetDeliveryMethodNames_();
+  var methods = di3GetDeliveryMethodNames();
   if (methods.length) sheet.getRange("B11").setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(methods, true).setAllowInvalid(false).build()
   );

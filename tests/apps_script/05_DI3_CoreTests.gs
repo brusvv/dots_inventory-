@@ -932,6 +932,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("OrderDomain public delivery-method lookup facade delegates to the legacy reader", function () {
+    var original = di3GetDeliveryMethodNames_;
+    var expected = ["Курьер", "Самовывоз"];
+    var calls = 0;
+    try {
+      di3GetDeliveryMethodNames_ = function () { calls++; return expected; };
+      equal(di3GetDeliveryMethodNames(), expected);
+      equal(calls, 1);
+    } finally { di3GetDeliveryMethodNames_ = original; }
+  });
+
   test("OrderDomain public business-date formatter delegates the exact input", function () {
     var original = di3FormatBusinessDate_;
     var input = new Date("2026-12-06T00:00:00Z");
