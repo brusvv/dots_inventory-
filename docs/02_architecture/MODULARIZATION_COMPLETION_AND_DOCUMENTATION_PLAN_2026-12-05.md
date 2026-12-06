@@ -68,12 +68,12 @@ These paths require semantic reconciliation before the modular feature is integr
 
 | Area | Verified count | Current placement |
 |---|---:|---|
-| Production Apps Script modules | 67 | 55 at `src/apps_script/` root; 11 in `github_updater/`; 1 in `core/dates/` |
+| Production Apps Script modules | 68 | 51 at `src/apps_script/` root; 11 in `github_updater/`; one each in Core dates/money/identity, Infrastructure repositories/products and supplies, and Application catalog maintenance |
 | QA Apps Script modules | 19 | All directly under `tests/apps_script/` |
 | Runtime probe `.gs` files | 13 | Under `runtime/probes/` subfolders |
 | Production subdirectories | 3 | `src/apps_script/github_updater/`; `src/apps_script/core/dates/`; `src/apps_script/core/money/` |
 
-The exact production inventory is `tools/build/source-manifest.json`, with `expectedModuleCount: 67`. The manifest's ordered list is the build authority; directory enumeration must not replace it implicitly.
+The exact production inventory is `tools/build/source-manifest.json`, with `expectedModuleCount: 68`. The manifest's ordered list is the build authority; directory enumeration must not replace it implicitly.
 
 The QA count is 19, not 18. The additional file omitted from the earlier index is `42_DI3_TriggerLifecycleTests.gs`.
 
@@ -142,7 +142,7 @@ Do the same for the 19 QA modules and 13 probes, but keep their inventories sepa
 
 **Exit gate:** every source file has an evidence-backed owner, layer, test association and target path; ambiguous modules are explicitly marked for inspection rather than guessed.
 
-**M1 result:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md) covers all 67 production manifest paths, 19 QA modules and 13 runtime probes, with provisional responsibility/layer/path mapping, mixed-file split notes and top-level public-function candidates. The current-source AST graph is acyclic; all 11 unresolved direct-call names were manually classified as built-ins or local function values; 90 menu/trigger callbacks, seven operation handlers and two HtmlService RPCs are mapped to owner modules. M1 remains **PARTIAL** pending site-by-site ownership of 32 dynamic dispatch and 79 global-object member-call sites, a full cross-module underscore-helper/API matrix, public facade vs entrypoint decisions and function-to-test traceability. No production source files were moved.
+**M1 result:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md) covers all 68 production manifest paths, 19 QA modules and 13 runtime probes, with provisional responsibility/layer/path mapping, mixed-file split notes and top-level public-function candidates. The current-source AST graph is acyclic; all 11 unresolved direct-call names were manually classified as built-ins or local function values; 90 menu/trigger callbacks, seven operation handlers and two HtmlService RPCs are mapped to owner modules. M1 remains **PARTIAL** pending site-by-site ownership of 32 dynamic dispatch and 79 global-object member-call sites, a full cross-module underscore-helper/API matrix, public facade vs entrypoint decisions and function-to-test traceability. No production source files were moved.
 
 The current-source AST evidence is now recorded in the M1 inventory: 67 production files, 868 unique global names, 1,936 cross-file call edges, 359 file dependency edges, zero parse errors/duplicate globals/production SCCs, 90 resolved callback references, seven resolved operation handlers and two resolved HtmlService RPC calls. Manual review classified all 11 unresolved call names as built-ins or local function values and identified four global binding writes (the lock-depth counter) plus two hook-registry object mutations. Remaining work: site-by-site ownership of 32 dynamic dispatch sites and 79 global-object member calls, public API/cross-module helper ownership and function-to-test traceability. Three full-tree runners were subsequently made recursive and their loader tests pass 3/3.
 
@@ -164,7 +164,7 @@ The 67-module count is not a target to preserve. A split may increase the count 
 
 **Exit gate:** reviewed dependency diagram and file/function mapping for each slice; existing public entrypoints and data invariants are documented.
 
-**M2 design checkpoint:** [M2 module boundary decisions](M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md) records six high-priority seams. The first-pass [B1/B2 caller matrix](M2_B1_B2_CALLER_MATRIX_2026-12-05.md) now maps SchemaRegistry and RuntimeServices helpers to their callers across all 67 source blobs. M2 remains in progress until AST/token-scan reconciliation, exact public facade contracts and remaining seam caller matrices are reviewed; no source move is authorized by the design note.
+**M2 design checkpoint:** [M2 module boundary decisions](M2_MODULE_BOUNDARY_DECISIONS_2026-12-05.md) records six high-priority seams. The first-pass [B1/B2 caller matrix](M2_B1_B2_CALLER_MATRIX_2026-12-05.md) now maps SchemaRegistry and RuntimeServices helpers to their callers across all 68 source blobs. M2 remains in progress until AST/token-scan reconciliation, exact public facade contracts and remaining seam caller matrices are reviewed; no source move is authorized by the design note.
 
 ### M3 — Migrate folders in bounded slices
 
@@ -357,7 +357,7 @@ Verified before this update:
 - `main`: `8fb6458d01c6128fe4a3e519cf4a4bf557c32f8b`; its tree remains identical to the pre-correction tree.
 - Compare: **684 ahead / 38 behind**, 205 changed paths; merge base `695bd1536adacdeac5aef46a4a447aea8cc4481e`.
 
-Current tree contains 68 production modules, 19 QA modules and 13 runtime probes. Production folders currently include `github_updater/`, `core/dates/` and `core/money/`. The first bounded rename-only move is complete; bulk folder migration and responsibility-level splits remain open.
+Current tree contains 68 production modules, 19 QA modules and 13 runtime probes. Production folders include `github_updater/`, Core dates/money/identity, Infrastructure repositories/products and supplies, and Application catalog maintenance. The first bounded rename-only move is complete; bulk folder migration and responsibility-level splits remain open.
 
 M2 now has a proposed first slice:
 - S1a: add public DateCore facades `di3ToDate` and `di3ToMillis`, preserving existing private implementations and behavior. This is expected to remove 72 cross-module private-helper edges.
