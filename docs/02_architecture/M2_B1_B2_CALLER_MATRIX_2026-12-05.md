@@ -753,3 +753,43 @@ Fresh AST totals: **484** cross-module private call edges, **151** helper target
 | RuntimeServices | 0 | 0 | 0 |
 
 **Next bounded candidate:** `di3ReadVerifiedOperationPayload_` (11 calls across six callers, owned by OperationExecutor). Inspect payload-hash verification, operation ownership/identity checks and failure semantics before adding a facade.
+
+
+
+## S5n–S5o — OperationExecutor payload verification and SettingsRepository currency API (2026-12-06)
+
+**Verified source/test HEAD:** `43eacd34021ac799d2b8649286eb356ff258884f`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+### S5n — immutable operation payload verification
+
+- [x] Add `di3ReadVerifiedOperationPayload(operationRecord)` as the public OperationExecutor facade.
+- [x] Replace all 11 cross-module calls across six production callers; retain same-module private calls inside OperationExecutor.
+- [x] Preserve operation-row validation, unique immutable-payload lookup, JSON parsing, payload hash recomputation, quarantine on missing/corrupt/mismatched payload, and return of the verified payload.
+- [x] Preserve private implementation test seams. Update the StockCore and Order test fixtures to stub the public contract because their focused runners do not load the complete OperationExecutor module; retain direct private implementation tests in the dedicated Supply Correction execution suite.
+- [x] Update the Supply Workspace static source assertion to the public API and verify all three CI workflow families PASS.
+
+### S5o — validated base currency setting
+
+- [x] Add `di3GetBaseCurrency()` as the public SettingsRepository facade.
+- [x] Replace all 9 cross-module calls across six production callers and update the optional-availability check in SupplyDomain to inspect the public API.
+- [x] Preserve the default currency and the existing fail-closed rejection of unsupported base currencies; add Core Foundation delegation coverage.
+- [x] Verify AST has zero cross-module private calls to `di3GetBaseCurrency_` and all three CI workflow families PASS.
+
+Fresh AST totals: **464** cross-module private call edges, **149** helper targets, **38** caller modules and **160** file pairs. Cumulative reduction from the original 1,754 baseline: **1,290** calls. Duplicate globals, parse errors, unresolved callback references and production SCCs remain zero; all 67 production modules remain present.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SupplyDomain | 69 | 20 | 7 |
+| OperationExecutor | 45 | 11 | 12 |
+| OrderDomain | 35 | 11 | 5 |
+| IncrementalFifo | 32 | 13 | 9 |
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyCorrectionFifoIntegration | 30 | 7 | 4 |
+| MenuAndFilterUtils | 24 | 6 | 8 |
+| SupplyReceiving | 24 | 6 | 6 |
+| OperationState | 21 | 3 | 12 |
+| StockCore | 21 | 8 | 9 |
+| SettingsRepository | 13 | 7 | 9 |
+| RuntimeServices | 0 | 0 | 0 |
+
+**Next bounded candidate:** `di3ApplyLightBandingWithDarkText_` (9 calls across six callers, owned by MenuAndFilterUtils). Review range dimensions, formatting side effects and empty-range handling before exposing it. Keep UI formatting APIs separate from domain/data services.
