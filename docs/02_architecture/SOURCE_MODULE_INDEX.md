@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Audited branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `511f360e157615c01d76e3394f6ed83d82818f66`  
+**Audited source/test HEAD:** `3922cdafbb36f3e531c4410525988dfe16d28b8b` (base before the ProductDisplayCode extraction)  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -28,6 +28,7 @@
 | Production modules in `application/diagnostics/` | **2** | `src/apps_script/application/diagnostics/` |
 | Production modules in `presentation/diagnostics/` | **2** | `src/apps_script/presentation/diagnostics/` |
 | Production modules directly in source-root | **46** | `src/apps_script/` |
+| Production modules in `core/identity/` | **2** | `src/apps_script/core/identity/` |
 
 The 72 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=72` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
