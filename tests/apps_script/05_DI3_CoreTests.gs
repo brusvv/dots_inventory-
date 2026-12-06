@@ -181,6 +181,24 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("SupplyDomain public cents facade delegates value and field label", function () {
+    var original = di3ToCents_;
+    var calls = 0;
+    try {
+      di3ToCents_ = function (value, fieldName) {
+        calls++;
+        equal(value, 10.075);
+        equal(fieldName, "Закупочная цена");
+        return 1008;
+      };
+      equal(di3ToCents(10.075, "Закупочная цена"), 1008);
+      equal(calls, 1);
+    } finally {
+      di3ToCents_ = original;
+    }
+  });
+
   test("SupplyDomain public status facades delegate arguments and results", function () {
     var originalLabel = di3GetSupplyStatusLabel_;
     var originalNormalize = di3NormalizeSupplyStatus_;
