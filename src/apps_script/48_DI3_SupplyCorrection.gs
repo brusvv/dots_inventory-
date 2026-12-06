@@ -416,7 +416,7 @@ function di3GetProductFormOptionIndexReadOnly_() {
   var byLabel = Object.create(null);
   allProducts.forEach(function (product) { byId[String(product.product_id)] = product; });
   products.forEach(function (product) {
-    byLabel[di3GetProductOptionLabelWithMap_(product, codes)] = product;
+    byLabel[di3GetProductOptionLabelWithMap(product, codes)] = product;
   });
   return { products: products, byId: byId, codes: codes, byLabel: byLabel, options: Object.keys(byLabel).sort() };
 }
