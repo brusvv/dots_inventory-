@@ -471,3 +471,15 @@ The public `di3GetSupplyById(supplyId)` facade now serves cross-module supply-re
 Fresh AST: **733** private cross-module calls / **167** targets / **39** caller modules / **189** file pairs. Cumulative reduction from baseline: **1,021** calls (1,754 → 733). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. SchemaRegistry has 31 calls / 8 helpers / 15 callers. Next: review the paired SupplyDomain status-label and status-normalization contracts.
+
+
+
+## S5b — SupplyDomain status APIs (2026-12-06)
+
+**Verified source/test HEAD:** `a20ae4a3e650da964ff818144f733254bd084d5e`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3GetSupplyStatusLabel(status)` and `di3NormalizeSupplyStatus(status)` facades now serve cross-module supply-status handling. All 49 calls across six production callers were migrated. Display labels remain separate from stable stored status values; internal normalization-to-label composition remains private. Core Foundation tests cover delegation, while existing direct behavior tests and private-helper test seams remain intact.
+
+Fresh AST: **684** private cross-module calls / **165** targets / **39** caller modules / **188** file pairs. Cumulative reduction from baseline: **1,070** calls (1,754 → 684). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+SupplyDomain has 91 calls / 21 helpers / 7 callers. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. SchemaRegistry has 31. Next: review the narrow `di3ToCents_` adapter (22 calls across two callers).
