@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Audited branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `e50447d98ba544318140120ba5297512cdf0033c`  
+**Audited source/test HEAD:** `511f360e157615c01d76e3394f6ed83d82818f66`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -36,6 +36,8 @@ The EventDispatcher folder move was validated by PR #26 CI on source/test HEAD `
 The TimeZoneDiagnostics responsibility split was validated by PR #27 CI on source/test HEAD `e3ca0e28923ff5822cea491e0d0a4cbe69c40602`: Branch provenance, source/regression tests, Package Build and Release Contract all passed; Core Foundation passed 173/173. This is source/CI evidence, not live Apps Script UI acceptance.
 
 The ReleaseDiagnostics responsibility split was validated by PR #28 CI on source/test HEAD `e50447d98ba544318140120ba5297512cdf0033c`: Branch provenance, source/regression tests, Package Build and Release Contract all passed; Core Foundation passed 174/174. This is source/CI evidence, not live Apps Script toast/logger acceptance.
+
+The timezone provider extraction was validated by PR #29 CI on source/test HEAD `511f360e157615c01d76e3394f6ed83d82818f66`: Branch provenance, source/regression tests, Package Build and Release Contract all passed; Core Foundation passed 176/176 and GitHub Bootstrap passed 20/20. This is source/CI evidence, not live Apps Script Utilities/Session acceptance.
 
 The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps-script/architecture/APPS_SCRIPT_MODULE_MAP.md) remain the target. Implemented functional folders now include GitHub Updater, Core dates/money/identity, Infrastructure repositories/products, supplies and time, Application catalog maintenance, orders/register, events and diagnostics, Presentation diagnostics, and Domain FIFO replay; the other target folders remain proposed.
 
