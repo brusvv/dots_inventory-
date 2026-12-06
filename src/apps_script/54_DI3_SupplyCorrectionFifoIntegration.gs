@@ -238,7 +238,7 @@ function di3ReadSupplyCorrectionReturnLotRevaluations_(operationRows, includeOpe
       (!!includeId && operationId === includeId && ["PREPARED", "RETRYABLE", "QUARANTINED"].indexOf(status) >= 0);
   });
   if (!relevant.length) {
-    return { records: [], fingerprint: di3BuildFifoFingerprint_([]) };
+    return { records: [], fingerprint: di3BuildFifoFingerprint([]) };
   }
   var operationIds = relevant.map(function (row) { return String(row[0] || ""); });
   if (operationIds.some(function (id) { return !id; }) ||
@@ -272,11 +272,11 @@ function di3ReadSupplyCorrectionReturnLotRevaluations_(operationRows, includeOpe
       ? payload.return_lot_revaluations : [];
     var declaredFingerprint = String(payload.return_lot_revaluation_fingerprint || "");
     if (operationRecords.length) {
-      var actualFingerprint = di3BuildFifoFingerprint_(operationRecords);
+      var actualFingerprint = di3BuildFifoFingerprint(operationRecords);
       if (!declaredFingerprint || actualFingerprint !== declaredFingerprint) {
         throw new Error("Supply correction return valuation: immutable revaluation fingerprint mismatch for " + operationId + ".");
       }
-    } else if (declaredFingerprint && declaredFingerprint !== di3BuildFifoFingerprint_([])) {
+    } else if (declaredFingerprint && declaredFingerprint !== di3BuildFifoFingerprint([])) {
       throw new Error("Supply correction return valuation: empty revaluation list has a non-empty fingerprint for " + operationId + ".");
     }
     operationRecords.forEach(function (record) {
@@ -313,7 +313,7 @@ function di3ReadSupplyCorrectionReturnLotRevaluations_(operationRows, includeOpe
   records.sort(function (a, b) {
     return String(a.return_lot_id).localeCompare(String(b.return_lot_id));
   });
-  return { records: records, fingerprint: di3BuildFifoFingerprint_(records) };
+  return { records: records, fingerprint: di3BuildFifoFingerprint(records) };
 }
 
 function di3ReadSupplyCorrectionEffectiveMovementMap_(includeOperationId) {
@@ -333,7 +333,7 @@ function di3ReadSupplyCorrectionEffectiveMovementMap_(includeOperationId) {
   // Preserve the historical relation-only fingerprint for corrections without
   // return lots. Once a revaluation exists, bind it into the projection identity.
   if (revaluations.records.length) {
-    map.fingerprint = di3BuildFifoFingerprint_({
+    map.fingerprint = di3BuildFifoFingerprint({
       relation_fingerprint: String(map.fingerprint || ""),
       return_lot_revaluation_fingerprint: revaluations.fingerprint
     });
@@ -553,7 +553,7 @@ function di3BuildSupplyCorrectionReturnLotRevaluations_(
       unit_cost: unitCost,
       cost_status: costStatus,
       total_cost_minor: totalCostMinor,
-      source_allocation_fingerprint: di3BuildFifoFingerprint_(sourceAllocation)
+      source_allocation_fingerprint: di3BuildFifoFingerprint(sourceAllocation)
     };
   });
   records.sort(function (a, b) {
@@ -561,7 +561,7 @@ function di3BuildSupplyCorrectionReturnLotRevaluations_(
   });
   return {
     records: records,
-    fingerprint: di3BuildFifoFingerprint_(records)
+    fingerprint: di3BuildFifoFingerprint(records)
   };
 }
 
