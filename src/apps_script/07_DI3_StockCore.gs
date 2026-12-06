@@ -254,7 +254,7 @@ function di3BuildProductValuation_(productId, lotRows, allocationRows) {
     totalQuantity += remaining;
     var costStatus = String(row[10] || "UNKNOWN");
     var unitCost = row[9] === "" || row[9] == null ? null : Number(row[9]);
-    var totalCostMinor = di3MoneyGetLotTotalCostMinor_(row);
+    var totalCostMinor = di3MoneyGetLotTotalCostMinor(row);
     var remainingCostMinor = costStatus === "UNKNOWN" ? null : di3MoneyGetLotRemainingCostMinor_(row, remaining);
     if (costStatus === "UNKNOWN") unknownQuantity += remaining;
     else {
@@ -620,7 +620,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
           initial_quantity: Number(lotRow[8]),
           consumed_quantity: 0,
           unit_cost: lotRow[9] === "" || lotRow[9] == null ? null : Number(lotRow[9]),
-          total_cost_minor: di3MoneyGetLotTotalCostMinor_(lotRow),
+          total_cost_minor: di3MoneyGetLotTotalCostMinor(lotRow),
           cost_status: String(lotRow[10] || "UNKNOWN")
         });
         availableLots.sort(di3FifoLotCompare_);
