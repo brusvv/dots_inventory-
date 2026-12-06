@@ -662,3 +662,28 @@ Fresh AST totals: **574** calls / **160** targets / **38** caller modules / **17
 | AppConfig | 0 | 0 | 0 |
 
 Next candidate: `di3GetProductOptionLabelWithMap_` (14 calls / nine callers).
+
+
+
+## S5h AST update — StockCore product option-label API (2026-12-06)
+
+**Verified source/test HEAD:** `d66b298beb864cc213430d92f4896518cb650443`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+All 14 cross-module calls to `di3GetProductOptionLabelWithMap_` were replaced across nine production callers. The public facade preserves short-code fallback and the combined code/product-label output; same-module composition remains private. Core Foundation tests cover delegation and existing private-helper monkey-patches remain intact.
+
+Fresh AST totals: **560** calls / **159** targets / **38** caller modules / **174** file pairs. Zero duplicate global names, parse errors, unresolved callbacks and production SCCs.
+
+| Owner module | Cross-module private calls | Helper targets | Caller modules |
+|---|---:|---:|---:|
+| StockCore | 62 | 13 | 15 |
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyDomain | 69 | 20 | 7 |
+| ProductIdentity | 12 | 4 | 4 |
+| FifoReplayCore | 8 | 2 | 2 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| PeriodGuard | 0 | 0 | 0 |
+
+Next candidate: `di3ListAllProductsForWarehouse_` (13 calls).
