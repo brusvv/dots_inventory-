@@ -328,7 +328,7 @@ function di3GetMovementFifoCost(movementId) {
     if (String(row[8]) === "UNKNOWN") unknownQuantity += q;
     else {
       knownQuantity += q;
-      knownCostMinor += Number(di3MoneyGetAllocationCostMinor_(row) || 0);
+      knownCostMinor += Number(di3MoneyGetAllocationCostMinor(row) || 0);
     }
   });
   var knownCost = di3MoneyFromMinorUnits(knownCostMinor);
