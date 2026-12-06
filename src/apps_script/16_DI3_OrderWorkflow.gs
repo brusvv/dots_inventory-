@@ -222,7 +222,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
     var inTransitOperation = di3GetOrderOperationByKey_(key);
     if (inTransitOperation) {
       di3AssertNoOtherPendingStockOperations(key);
-      var inTransitPayload = di3ReadVerifiedOperationPayload_(inTransitOperation);
+      var inTransitPayload = di3ReadVerifiedOperationPayload(inTransitOperation);
       if (!hasExplicitEffectiveAt) date = di3ToDate(inTransitPayload.dispatched_at, "Сохранённая дата отправки");
       if (String(inTransitPayload.dispatched_at || "") !== date.toISOString()) {
         throw new Error("Заказ уже отправлен с другим временем. Историческую дату отправки изменить нельзя.");
@@ -253,7 +253,7 @@ function di3DispatchOrder_(order, effectiveAt, options) {
   di3AssertNoOtherPendingStockOperations(key);
   var existing = di3GetOrderOperationByKey_(key);
   if (existing) {
-    var savedPayload = di3ReadVerifiedOperationPayload_(existing);
+    var savedPayload = di3ReadVerifiedOperationPayload(existing);
     if (!hasExplicitEffectiveAt) date = di3ToDate(savedPayload.dispatched_at, "Сохранённая дата отправки");
     if (String(savedPayload.dispatched_at || "") !== date.toISOString()) {
       throw new Error("Для этого заказа уже зарегистрирована операция отправки с другим временем. Повтор с изменённой датой запрещён.");
@@ -516,7 +516,7 @@ function di3CreateHistoricalSale(command) {
     }
     var dispatchOperation = di3GetOrderOperationByKey_("ORDER_DISPATCH:" + order.order_id);
     if (!dispatchOperation) throw new Error("Для исторической продажи не найдена неизменяемая операция ORDER_DISPATCH.");
-    var persistedDispatchPayload = di3ReadVerifiedOperationPayload_(dispatchOperation);
+    var persistedDispatchPayload = di3ReadVerifiedOperationPayload(dispatchOperation);
     if (String(dispatchOperation.values[5]) !== "COMMITTED" ||
         String(persistedDispatchPayload.dispatched_at || "") !== dispatchAt.toISOString() ||
         persistedDispatchPayload.historical_mode !== true) {
@@ -538,7 +538,7 @@ function di3CreateHistoricalSale(command) {
     }
     var committedDispatch = di3GetOrderOperationByKey_("ORDER_DISPATCH:" + order.order_id);
     if (!committedDispatch) throw new Error("Для исторической продажи отсутствует журнал операции FIFO-списания.");
-    var committedDispatchPayload = di3ReadVerifiedOperationPayload_(committedDispatch);
+    var committedDispatchPayload = di3ReadVerifiedOperationPayload(committedDispatch);
     if (String(committedDispatchPayload.dispatched_at || "") !== dispatchAt.toISOString() ||
         committedDispatchPayload.historical_mode !== true ||
         String(committedDispatch.values[5]) !== "COMMITTED") {
