@@ -1006,7 +1006,7 @@ function di3ResolveSupplyFormLines_(createVariants, readOnlyCatalog, lineSnapsho
     lines.push({
       product_id: String(product.product_id),
       pack_variant_id: existingVariant ? String(existingVariant.pack_variant_id) : "PREVIEW:" + key,
-      product_label_snapshot: di3GetProductLabel_(product), units_per_pack: units,
+      product_label_snapshot: di3GetProductLabel(product), units_per_pack: units,
       packs: row[2], purchase_price_per_pack: row[3]
     });
   });
