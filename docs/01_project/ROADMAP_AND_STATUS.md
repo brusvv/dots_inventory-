@@ -1,4 +1,18 @@
-# Актуальное состояние проекта — 06.12.2026 (S6l)
+# Актуальное состояние проекта — 06.12.2026 (S6m)
+
+> Последнее подтверждённое source/test изменение: `498cdd8351202bd2e5e9074334dc56898f5c94c9` в `feature/apps-script-modular-architecture`.
+
+- S6m завершён: публичный `di3NormalizeDiameter(value, displayValue)` заменил 6 межмодульных приватных вызовов.
+- Текущий AST: 283 межмодульных приватных call edges, 125 helper targets, 35 caller files, 125 file pairs; накопленное сокращение от исходных 1,754 — 1,471 (83.9%).
+- 67 production-модулей; 0 duplicate globals, parse errors, unresolved callbacks, unresolved operation handlers, unresolved HTML RPC calls, top-level initializer cycles и production SCC.
+- Quality Gates #2000, Package Build #2537 и Release Pipeline #2593 — PASS на одном source/test HEAD.
+- Следующий кандидат — write-critical `di3RegisterPreparedOperation_`; его контракт не изменять до завершения отдельного аудита.
+- Физическая раскладка модулей по целевым каталогам остаётся незавершённой; массовый перенос не начинался.
+- Disposable Apps Script runtime acceptance остаётся открытой. Рабочая таблица, production Apps Script, `dev` и `main` не затрагивались.
+
+---
+
+# Исторический снимок проекта — 06.12.2026 (S6l)
 
 > Последнее подтверждённое source/test изменение: `0b8c7c0b2444ea8f47e4dbd7d223caea68cfd148` в `feature/apps-script-modular-architecture`.
 
@@ -1203,3 +1217,24 @@ CI evidence on the exact HEAD:
 This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
 
 **Next bounded candidate for audit:** `di3NormalizeDiameter_` (6 cross-module calls; owned by ProductCatalog). Review accepted numeric/string formats, decimal separator and text preservation before exposing a public facade.
+
+## S6m — ProductIdentity public diameter normalization API (2026-12-06)
+
+**Verified source/test HEAD:** `498cdd8351202bd2e5e9074334dc56898f5c94c9`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3NormalizeDiameter(value, displayValue)` as the public ProductIdentity facade; retain `di3NormalizeDiameter_()` as the private implementation and same-module helper for identity-key and product-label construction.
+- [x] Replace all 6 cross-module calls across ProductsRepository (1), StockCore (1), ProductCatalog (3) and ProductCatalogEntrypoints (1).
+- [x] Preserve date-coercion detection, display-value precedence, text normalization, comma-to-dot conversion, optional `мм` suffix removal, numeric rounding to four decimal places and nonnumeric identity-part normalization. The return shape remains `{ value, invalidDate }`; invalid date-like inputs still return an empty value with `invalidDate: true`.
+- [x] Add Core Foundation delegation coverage asserting both inputs pass through unchanged. Existing tests that exercise the private normalizer directly remain valid.
+
+Fresh AST totals: **283** cross-module private call edges, **125** helper targets, **35** caller files and **125** file pairs. This is 6 fewer private cross-module edges than S6l and a cumulative reduction of **1,471** from the original 1,754 baseline (**83.9%**). AST confirms zero remaining cross-module calls to `di3NormalizeDiameter_`; all 67 production modules remain present, with zero duplicate globals, parse errors, unresolved callbacks, top-level initializer cycles or production SCCs.
+
+CI evidence on the exact HEAD:
+- [Apps Script Quality Gates #2000](https://github.com/brusvv/dots_inventory-/actions/runs/47615948167) — PASS.
+- [Package Build #2537](https://github.com/brusvv/dots_inventory-/actions/runs/47615948164) — PASS.
+- [Release Pipeline #2593](https://github.com/brusvv/dots_inventory-/actions/runs/47615948203) — PASS.
+- AST artifact: `15973128745`; production candidate artifact: `15972984530`.
+
+This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
+
+**Next bounded candidate for audit:** `di3RegisterPreparedOperation_` (6 cross-module calls; owned by OperationExecutor). This is a write-critical idempotency boundary: review immutable payload verification, duplicate-key behavior, durable payload-before-PREPARED ordering, read-back confirmation and test monkey-patches before exposing a public facade.
