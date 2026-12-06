@@ -35,6 +35,11 @@ function di3SupplyCorrectionRelationMetadata_(values) {
   };
 }
 
+/** Public validator returns a normalized copy and never mutates the caller's metadata object. */
+function di3ValidateSupplyCorrectionRelationMetadata(metadata) {
+  return di3ValidateSupplyCorrectionRelationMetadata_(Object.assign({}, metadata || {}));
+}
+
 function di3ValidateSupplyCorrectionRelationMetadata_(metadata) {
   if (!metadata.relation_id || !metadata.correction_id || !metadata.operation_id || !metadata.supply_id) {
     throw new Error("SupplyCorrectionEvents: отсутствует relation_id, correction_id, operation_id или supply_id.");
