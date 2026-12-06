@@ -3270,3 +3270,8 @@ At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahe
 - Added deterministic tests for inbound normalization, offline-sale normalization, inactive products, future dates, OTHER note requirement and FREE_GOODS cost requirement. Updated manifest and focused FIFO/Order runners.
 - Current production manifest count: **77**. No schema, persisted rows, operation executor, live workbook, Apps Script deployment, `dev` or `main` changes were made.
 - Runtime acceptance remains open.
+
+
+## M3 physical-tree update — order projection hooks (2026-12-06)
+
+`15_DI3_OrderWorkspaceHooks.gs` has been moved without implementation changes to `src/apps_script/application/orders/projections/DI3_OrderWorkspaceHooks.gs`. The move preserves the ordered manifest slot and public `di3RefreshOrderWorkspaceProjections()` contract. This is a path/responsibility organization update; the historical M1 call-graph counts in this document remain historical. See the current AST checkpoint in [M1 remaining private-call classification](M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
