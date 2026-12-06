@@ -13,15 +13,16 @@
 The current production manifest contains exactly **67 production modules** and is explicit, ordered and fail-closed (`expectedModuleCount=67`, `orderStrategy=legacy-explicit`). All 67 entries currently use the generic manifest role `application`; that field is not a useful layer/domain classification.
 
 Physical layout:
-- 53 production modules are directly under `src/apps_script/`.
+- 52 production modules are directly under `src/apps_script/`.
 - 11 production modules are under `src/apps_script/github_updater/`.
 - 1 production module is under `src/apps_script/core/dates/` (`00_DI3_DateCore.gs`).
 - 1 production module is under `src/apps_script/core/money/` (`30_DI3_MoneyMathCore.gs`).
 - 1 production module is under `src/apps_script/core/identity/` (`01_DI3_ProductIdentity.gs`).
+- 1 production module is under `src/apps_script/infrastructure/repositories/supplies/` (`02_DI3_SupplyRepository.gs`).
 - 19 QA modules are under `tests/apps_script/`.
 - 13 `.gs` runtime probes/fixtures are under `runtime/probes/`.
 
-The current folder tree therefore does not yet implement the proposed layered/domain layout. Four production subdirectories exist: `github_updater/`, `core/dates/`, `core/money/` and `core/identity/`; the remaining target folders are still proposed.
+The current folder tree therefore does not yet implement the proposed layered/domain layout. Production modules are now grouped under `github_updater/`, `core/dates/`, `core/money/`, `core/identity/` and `infrastructure/repositories/supplies/`; the remaining target folders are still proposed.
 
 ### Evidence and confidence
 
@@ -122,7 +123,7 @@ The "target path(s)" column is function-level. When multiple paths are shown, th
 | 10 | `00_DI3_OperationState.gs` | Pending stock operation lookup/assertions, operation status writes and shared JSON/SHA-256 payload fingerprint; public `di3BuildManualOperationPayloadHash(payload)` delegates to the retained private implementation. | `application/operations/contracts/` for state rules; `infrastructure/operations/` for journal reads/writes; generic hashing remains a separate service concern. **Split by ownership.** | Operation Safety / System Safety regression coverage; S5q facade delegation. |
 | 11 | `01_DI3_ProductIdentity.gs` | Text/identity normalization, diameter handling, identity key and product label. | `core/identity/` (generic normalization) plus `domain/catalog/identity/` if product-specific rules remain. | A0.7 calls it a good pure extraction candidate; catalog/supply tests. |
 | 12 | `02_DI3_ProductsRepository.gs` | Product index, lookup by identity/ID, row mapping and repair of date-coerced diameters. | `infrastructure/repositories/catalog/`; repair command to `application/catalog/maintenance/`. **Review split.** | Catalog and Supply tests; callers include catalog, stock and supply paths in earlier graph. |
-| 13 | `02_DI3_SupplyRepository.gs` | Thin supply lookup facade (`di3GetSupplyById_`). | `infrastructure/repositories/supplies/`. | 10-line focused module; validate whether repository contract should be co-located with broader supply repository. |
+| 13 | `infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs` | Read-only supply lookup facade (`di3GetSupplyById`). | Implemented path move; source unchanged, explicit manifest and two focused runners updated. | Dedicated folder README documents lookup contract and row-number semantics. |
 | 14 | `03_DI3_PackVariants.gs` | Pack variant identity/key, lookup/index, creation, row mapping and supply pack-line validation. | `domain/catalog/pack-variants/` for key/invariants/validation; `infrastructure/repositories/pack-variants/` for index and persistence. **Split.** | Catalog/Supply and Supply Correction PackVariant suites. |
 | 15 | `04_DI3_Setup.gs` | Application version, spreadsheet timezone, schema migrations, setup orchestration and workbook layout. | `application/setup/`; platform timezone adapter in `platform/apps-script/timezone/`; UI setup entrypoints in `entrypoints/setup/`. **Split.** | Setup and installation acceptance; do not invoke during static refactor. |
 | 16 | `06_DI3_FifoReplayCore.gs` | Deterministic event/lot ordering, replay plan and fingerprint primitives. | `domain/fifo/replay/`. | Pure core candidate; Stock Core/FIFO tests. |
@@ -238,7 +239,7 @@ These are established by the existing A0 source/coupling research, but must be r
 - Map every function to exact QA suite(s), Node runner(s), runtime probe(s) and acceptance status. A filename-based association is only a starting point.
 - Inspect the complete current GitHub updater source/README for its exact bootstrap dependency closure before any updater folder split.
 - Inspect all package/build/test scripts for root-only globbing and basename flattening before moving a file.
-- Confirm whether `02_DI3_SupplyRepository.gs` should remain a distinct repository facade or be consolidated with a future repository implementation.
+- Keep the supply lookup adapter separate until a broader supply repository contract is designed; do not merge it into SupplyDomain.
 - Confirm whether `00_DI3_CryptoServices.gs` contains generic crypto and domain-specific fingerprint policy that should be separated.
 
 ## 7. Recommended first migration slices (after M1 approval)
@@ -533,7 +534,7 @@ The following list was extracted from the exact current 67 source blobs by selec
 | `48_DI3_SupplyCorrection.gs` | `di3AuditSupplyCorrectionSource` |
 | `58_DI3_SupplyCorrectionOperation.gs` | `di3PreviewSupplyCorrection`, `di3CorrectReceivedSupply` |
 
-Modules without a top-level public declaration in this extraction (their current top-level functions are all underscore-suffixed or their contents are constants) are: `00_DI3_DateCore.gs`, `00_DI3_DateTimeCore.gs`, `00_DI3_RuntimeServices.gs`, `00_DI3_CryptoServices.gs`, `00_DI3_SchemaDefinitions.gs`, `00_DI3_OperationState.gs`, `01_DI3_ProductIdentity.gs`, `02_DI3_SupplyRepository.gs`, `06_DI3_FifoReplayCore.gs`, `06_DI3_FifoReplayHooks.gs`, `15_DI3_OrderWorkspaceHooks.gs`, `25_DI3_TriggerLifecycle.gs`, `30_DI3_MoneyMathCore.gs`, `30_DI3_MoneyCore.gs`, `50_DI3_SupplyCorrectionRelations.gs`, `52_DI3_SupplyCorrectionFifoPreview.gs`, `54_DI3_SupplyCorrectionFifoIntegration.gs`, `56_DI3_SupplyCorrectionExecutionCore.gs` and `59_DI3_SupplyCorrectionPackVariantProjection.gs`.
+Modules without a top-level public declaration in this extraction (their current top-level functions are all underscore-suffixed or their contents are constants) are: `00_DI3_DateCore.gs`, `00_DI3_DateTimeCore.gs`, `00_DI3_RuntimeServices.gs`, `00_DI3_CryptoServices.gs`, `00_DI3_SchemaDefinitions.gs`, `00_DI3_OperationState.gs`, `01_DI3_ProductIdentity.gs`, `06_DI3_FifoReplayCore.gs`, `06_DI3_FifoReplayHooks.gs`, `15_DI3_OrderWorkspaceHooks.gs`, `25_DI3_TriggerLifecycle.gs`, `30_DI3_MoneyMathCore.gs`, `30_DI3_MoneyCore.gs`, `50_DI3_SupplyCorrectionRelations.gs`, `52_DI3_SupplyCorrectionFifoPreview.gs`, `54_DI3_SupplyCorrectionFifoIntegration.gs`, `56_DI3_SupplyCorrectionExecutionCore.gs` and `59_DI3_SupplyCorrectionPackVariantProjection.gs`.
 
 The 90 AST callback references resolve to global symbols, but this candidate list still needs a three-way classification:
 1. stable module API used by another module;
@@ -3156,3 +3157,6 @@ No behavior or return shape changed; this was an ownership move only. No product
 ## M3 current-source AST checkpoint — 2026-12-06
 
 On source/test HEAD `bd7fc4106dffadc8ea2d1e3424b98587d5bd016f`, Quality Gates #2124, Package Build #2733 and Release Pipeline #2787 passed. AST reports 67 production files, 1,038 unique globals, 935 function declarations, 1,933 cross-file call edges, 35 cross-module private-call edges, 26 private targets, 16 caller files and 27 file pairs. Parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, initializer cycles and production SCCs: 0. Candidate bundle: 67 modules, 1,450,507 bytes, SHA-256 `2ca439e7caea6a1b71dbc1cb6198d9e38e84872864a3fc3ab55ead69661a14f2`.
+
+
+**Third rename-only slice:** `02_DI3_SupplyRepository.gs` moved to `infrastructure/repositories/supplies/`. The 569-byte read-only adapter was copied unchanged; the source manifest and the Supply Workspace UX/System Safety focused runners were updated. Folder READMEs were added at Infrastructure, Repositories and Supplies levels. The exact-head AST still reports 35 private cross-module calls and zero parse errors, duplicate globals, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs.
