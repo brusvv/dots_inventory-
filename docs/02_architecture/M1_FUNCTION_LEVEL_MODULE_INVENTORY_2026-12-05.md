@@ -926,3 +926,21 @@ Added `di3ToCents(value, fieldName)` as the public SupplyDomain facade over `di3
 Fresh AST totals: **662** cross-module private call edges, **164** helper targets, **39** caller modules and **188** file pairs. Cumulative reduction from the original 1,754 baseline: **1,092** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 SupplyDomain now owns **69** cross-module private calls / **20** helper targets / **7** caller modules. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. SchemaRegistry remains at 31 calls / 8 helpers / 15 callers. Next highest-fan-out candidates are `di3BuildFifoFingerprint_` (30 calls across four callers) and `di3NormalizeText_` (27 calls across ten callers).
+
+
+
+## S5d — FifoReplayCore public fingerprint API (2026-12-06)
+
+**Verified source/test HEAD:** `1b6f6b5a9661e6d59aa9b4caebe661f6ca9a29e2`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3BuildFifoFingerprint(value)` as the public FifoReplayCore facade over `di3BuildFifoFingerprint_`. All 30 cross-module calls across four production callers now use the public API. The private implementation retains its availability guard and delegates to the canonical manual-operation payload hash; the test monkey-patch seam remains unchanged. Core Foundation tests verify argument/result forwarding, and existing direct private-helper tests remain intact.
+
+## S5e — ProductIdentity public text normalization API (2026-12-06)
+
+**Verified source/test HEAD:** `6af4a5a6bef21e34f786f8f17ce85f39bbccb3ed`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3NormalizeText(value)` as the public ProductIdentity facade over `di3NormalizeText_`. All 27 cross-module calls across ten production callers now use the public API. The private implementation retains nullish-to-empty conversion, String coercion, NFKC Unicode normalization when supported, trimming and whitespace-run collapse. Same-module ProductIdentity composition and private-helper test monkey-patches remain intact. Core Foundation tests verify delegation.
+
+Fresh AST totals: **605** cross-module private call edges, **162** helper targets, **38** caller modules and **179** file pairs. Cumulative reduction from the original 1,754 baseline: **1,149** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+Owner totals: SchemaRegistry **31 / 8 / 15**; SupplyDomain **69 / 20 / 7**; ProductIdentity **12 / 4 / 4**; FifoReplayCore **8 / 2 / 2**. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. Next highest targets include product public-code mapping (16) and period-open assertion (15).
