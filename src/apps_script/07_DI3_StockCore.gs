@@ -821,7 +821,7 @@ function di3PostManualStockMovement(command) {
       return di3ResumeManualStockOperation_(existingOperation, null);
     }
 
-    di3AssertPeriodOpen_(payload.effective_at, "Ручное складское движение");
+    di3AssertPeriodOpen(payload.effective_at, "Ручное складское движение");
     di3AssertNoBackdatedMovementBeforeReturnedOrder_(payload.product_id, payload.effective_at,
       payload.direction === "IN" ? "приход" : "расход");
     var startedAt = new Date();
