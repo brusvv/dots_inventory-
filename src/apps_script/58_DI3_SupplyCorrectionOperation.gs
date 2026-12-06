@@ -598,7 +598,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
 
   // Dry-run the exact candidate relation set and effective stock stream before
   // registering any operation or writing any sheet.
-  var replacementRows = di3BuildSupplyCorrectionReceiptRows_(operationId, payload);
+  var replacementRows = di3BuildSupplyCorrectionReceiptRows(operationId, payload);
   var currentLedger = di3ReadTableValues("StockLedger");
   var currentDetails = di3ReadTableValues("StockMovementDetails");
   var currentLots = di3ReadTableValues("StockLots");
@@ -643,7 +643,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
 }
 
 function di3EnsureSupplyCorrectionSourceRows_(operationId, payload) {
-  var expected = di3BuildSupplyCorrectionReceiptRows_(operationId, payload);
+  var expected = di3BuildSupplyCorrectionReceiptRows(operationId, payload);
   function ensure(tableName, lookupColumn, keys, rows, label) {
     var matches = keys.length ? di3ReadRowsByColumnValues(tableName, lookupColumn, keys) : [];
     var byKey = Object.create(null);

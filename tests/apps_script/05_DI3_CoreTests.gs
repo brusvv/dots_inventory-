@@ -1406,6 +1406,19 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("SupplyCorrectionExecutionCore public receipt-row builder delegates with the exact payload", function () {
+    var original = di3BuildSupplyCorrectionReceiptRows_;
+    var payload = { supply_id: "SUP-1", replacement_lines: [{ movement_id: "MOVE-1" }] };
+    var expected = { ledger: [["MOVE-1"]], details: [["MOVE-1"]], lots: [["LOT-1"]] };
+    var received = null;
+    try {
+      di3BuildSupplyCorrectionReceiptRows_ = function (operationId, value) { received = [operationId, value]; return expected; };
+      equal(di3BuildSupplyCorrectionReceiptRows("OP-CORR", payload), expected);
+      equal(received[0], "OP-CORR");
+      equal(received[1], payload);
+    } finally { di3BuildSupplyCorrectionReceiptRows_ = original; }
+  });
+
   test("SupplyDomain public supply-item row mapper delegates with all arguments", function () {
     var original = di3SupplyItemToRow_;
     var line = { product_id: "P-1", pack_variant_id: "PV-1", packs: 2 };

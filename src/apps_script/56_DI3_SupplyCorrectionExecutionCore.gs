@@ -101,6 +101,11 @@ function di3BuildSupplyCorrectionRelationPlan_(sourceLines, replacementLines, me
 }
 
 /** Convert immutable replacement receipt lines into append-only stock source rows. */
+/** Public cross-module facade for building append-only correction receipt rows. */
+function di3BuildSupplyCorrectionReceiptRows(operationId, payload) {
+  return di3BuildSupplyCorrectionReceiptRows_(operationId, payload);
+}
+
 function di3BuildSupplyCorrectionReceiptRows_(operationId, payload) {
   var operationKey = String(operationId || "");
   if (!operationKey || !payload || !Array.isArray(payload.replacement_lines) || !payload.replacement_lines.length) {
