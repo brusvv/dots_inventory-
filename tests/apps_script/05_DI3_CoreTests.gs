@@ -37,6 +37,18 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("BackupRestore public existing-workbook check delegates to read-only implementation", function () {
+    var original = di3WorkbookHasExistingContent_;
+    var calls = 0;
+    try {
+      di3WorkbookHasExistingContent_ = function () { calls++; return true; };
+      equal(di3WorkbookHasExistingContent(), true);
+      equal(calls, 1);
+    } finally {
+      di3WorkbookHasExistingContent_ = original;
+    }
+  });
+
   test("SupplyReceiving public recovery confirmation formatter delegates report and result", function () {
     var original = di3BuildRecoverPendingOperationsConfirmationText_;
     var report = { recoverable: [{ operation_type: "ORDER_CREATE", handler_available: true, retry_ready: true }] };

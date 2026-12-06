@@ -69,7 +69,7 @@ function setupDotsInventoryV3() {
     // Preserve a non-empty legacy/partially installed workbook before setup
     // applies any planned schema or workspace changes.
     var setupBackup = null;
-    if ((dryRun.planned_changes || []).length && typeof di3WorkbookHasExistingContent_ === "function" && di3WorkbookHasExistingContent_()) {
+    if ((dryRun.planned_changes || []).length && typeof di3WorkbookHasExistingContent === "function" && di3WorkbookHasExistingContent()) {
       setupBackup = di3CreateSpreadsheetBackupInternal("SETUP_SCHEMA_OR_WORKSPACE_MIGRATION");
     }
     var timeZone = di3EnsureSpreadsheetTimeZone_();

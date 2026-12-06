@@ -325,6 +325,11 @@ function di3ParseBackupManifestFromDescription_(description) {
   catch (error) { throw new Error("Манифест резервной копии повреждён: " + (error.message || String(error))); }
 }
 
+/** Public cross-module facade for the read-only existing-workbook content check. */
+function di3WorkbookHasExistingContent() {
+  return di3WorkbookHasExistingContent_();
+}
+
 function di3WorkbookHasExistingContent_() {
   return di3GetSpreadsheet().getSheets().some(function (sheet) {
     return Number(sheet.getLastRow()) > 0 || Number(sheet.getLastColumn()) > 0;
