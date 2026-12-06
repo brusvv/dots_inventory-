@@ -605,7 +605,7 @@ function di3ChangeOrderNonStockStatus_(order, nextStatus, effectiveAt) {
 function di3AdvanceOrderStatus(orderNumber, nextStatus, effectiveAt) {
   return di3WithLock(function () {
     di3EnsureCoreFoundationSchemas();
-    var order = di3FindOrderByNumber_(String(orderNumber || "").trim());
+    var order = di3FindOrderByNumber(String(orderNumber || "").trim());
     if (!order) throw new Error("Заказ не найден: " + orderNumber);
     nextStatus = String(nextStatus || "");
     if (String(order.status) === nextStatus) {
@@ -896,7 +896,7 @@ function di3RecoverPendingOrderOperations_() {
 
 function di3GetOrderFinancialSummary(orderNumber) {
   di3AssertNoPendingStockOperations();
-  var order = di3FindOrderByNumber_(orderNumber);
+  var order = di3FindOrderByNumber(orderNumber);
   if (!order) throw new Error("Заказ не найден: " + orderNumber);
   return {
     order_number: order.order_number,

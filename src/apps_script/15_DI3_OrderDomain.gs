@@ -264,6 +264,11 @@ function di3GetOrderById_(orderId) {
   return record;
 }
 
+/** Public cross-module facade for order lookup by displayed order number. */
+function di3FindOrderByNumber(orderNumber) {
+  return di3FindOrderByNumber_(orderNumber);
+}
+
 function di3FindOrderByNumber_(orderNumber) {
   var match = di3FindRowByColumnValue("V3_Orders", 1, String(orderNumber || ""));
   if (!match) return null;

@@ -544,7 +544,7 @@ function di3FindOrderRegisterRowById_(sheet, orderId) {
 
 function di3TransitionSelectedOrder_(status) {
   var selected = di3GetSelectedOrderRegisterRow_();
-  var order = di3FindOrderByNumber_(selected.order_number);
+  var order = di3FindOrderByNumber(selected.order_number);
   if (!order) throw new Error("Заказ больше не найден: " + selected.order_number);
   var answer = SpreadsheetApp.getUi().alert(
     "Подтверждение перехода заказа " + selected.order_number,

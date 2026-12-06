@@ -932,6 +932,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("OrderDomain public order-number lookup facade delegates the exact order number", function () {
+    var original = di3FindOrderByNumber_;
+    var input = "26A06001";
+    var expected = { order_id: "ORDER-1", order_number: input, row_number: 9 };
+    var received = null;
+    try {
+      di3FindOrderByNumber_ = function (orderNumber) { received = orderNumber; return expected; };
+      equal(di3FindOrderByNumber(input), expected);
+      equal(received, input);
+    } finally { di3FindOrderByNumber_ = original; }
+  });
+
   test("SupplyCorrectionFifoIntegration public superseded-lot filter delegates exact inputs", function () {
     var original = di3FilterSupplyCorrectionSupersededLotRows_;
     var rows = [["LOT-1", "P1", "MOVE-1"]];
