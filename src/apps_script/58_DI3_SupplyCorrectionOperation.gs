@@ -1204,7 +1204,7 @@ function di3ApplySupplyCorrectionOperation_(operationRecord, payload) {
       String(operationRecord.values[1]) !== "SUPPLY_CORRECTION:" + String(payload.supply_id) + ":" + String(payload.correction_id)) {
     throw new Error("Операция не соответствует SUPPLY_CORRECTION/SUPPLY или ключу идемпотентности.");
   }
-  di3AssertNoOtherPendingStockOperations_(String(operationRecord.values[1]));
+  di3AssertNoOtherPendingStockOperations(String(operationRecord.values[1]));
   var variantIndex = di3LoadPackVariantIndex_();
   payload.replacement_lines.forEach(function (line, index) {
     var variant = variantIndex.byId[String(line.pack_variant_id)];
@@ -1308,7 +1308,7 @@ function di3PreviewSupplyCorrection(supplyId, correctionSpec) {
         replacement_lines: (saved.replacement_lines || []).length
       };
     }
-    di3AssertNoOtherPendingStockOperations_(idempotencyKey);
+    di3AssertNoOtherPendingStockOperations(idempotencyKey);
     var sourceAudit = di3AuditSupplyCorrectionSource(id);
     if (sourceAudit.status !== "READY") throw new Error("Source audit blocked: " + String(sourceAudit.reason || "unknown"));
     var previewOperationId = "PREVIEW-" + di3MakeUuid();
@@ -1380,12 +1380,12 @@ function di3CorrectReceivedSupply(supplyId, correctionSpec) {
           allow_pending_fifo_tail: true,
           expected_tail_movements: savedPayload.replacement_lines || []
         });
-        di3AssertNoOtherPendingStockOperations_(idempotencyKey);
+        di3AssertNoOtherPendingStockOperations(idempotencyKey);
       }
       return di3ExecutePreparedOperation_(existing);
     }
     di3AssertSupplyCorrectionRuntimeReady_();
-    di3AssertNoOtherPendingStockOperations_(idempotencyKey);
+    di3AssertNoOtherPendingStockOperations(idempotencyKey);
     var sourceAudit = di3AuditSupplyCorrectionSource(id);
     if (sourceAudit.status !== "READY") throw new Error("Source audit blocked: " + String(sourceAudit.reason || "unknown"));
     var operationId = di3MakeUuid();
