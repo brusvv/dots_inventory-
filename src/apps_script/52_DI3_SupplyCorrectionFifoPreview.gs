@@ -119,7 +119,7 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
     returnRevaluations = di3BuildSupplyCorrectionReturnLotRevaluations_(
       options.return_lines, scopedLots, replayPassA.allocations, scopedLots
     );
-    var overlaidLots = di3ApplySupplyCorrectionReturnLotValuations_(
+    var overlaidLots = di3ApplySupplyCorrectionReturnLotValuations(
       scopedLots, returnRevaluations.records
     );
     // Pass B must use the derived return-lot cost for all subsequent FIFO
