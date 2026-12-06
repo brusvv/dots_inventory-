@@ -436,7 +436,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
     if (!product) throw new Error("Позиция " + (index + 1) + ": товар отсутствует в каталоге.");
     return {
       product_id: productId,
-      product_label_snapshot: di3GetProductOptionLabelWithMap_(product, productIndex.codes || {}),
+      product_label_snapshot: di3GetProductOptionLabelWithMap(product, productIndex.codes || {}),
       pack_variant_id: variantId,
       units_per_pack: Number(line.units_per_pack),
       packs: Number(line.packs),
