@@ -1,18 +1,18 @@
-# Актуальное состояние проекта — 06.12.2026 (S6cs, verification pending)
+# Актуальное состояние проекта — 06.12.2026 (S6cs verified)
 
 > Последний source/test HEAD: `04d4aba1a9ea0224f3ab7001d31430d0649c88a5`. Последний documentation update before this snapshot: `d45c76577bd8c674d568f167e706f432745cea03`.
 
 - S6cr остаётся последним подтверждённым CI checkpoint: source/test HEAD `4d5eb3195d9f451eccf448285e0dff659a49c2b8`; Quality Gates #2099, Package Build #2688 и Release Pipeline #2742 — PASS.
 - S6cs добавил публичный read-only facade `di3PreflightSettingsRepository()`, перевёл `di3DryRunInstallation()` на этот контракт и добавил Core Foundation delegation test.
-- Эти три source/test изменения находятся в `04d4aba1`. GitHub пока не сообщает workflow runs или combined checks для этого HEAD; поэтому syntax, AST reduction, unit tests и CI после S6cs **ожидают подтверждения**. Не считать их PASS.
+- Три source/test изменения находятся в `04d4aba1`. На точном HEAD прошли Apps Script Quality Gates #2102, Package Build #2692 и Release Pipeline #2746. Свежий AST подтвердил 46 private cross-module calls (на один меньше), 1,030 global names, 0 parse errors, 0 duplicate globals, 0 unresolved callbacks и 0 production SCC.
 - AST baseline непосредственно перед S6cs: 67 production modules, 1,029 unique global names, 1,935 cross-file call edges, 47 cross-module private-call edges / 38 targets / 20 callers / 36 file pairs; 0 parse errors, duplicate globals, unresolved callbacks, initializer cycles и production SCC.
-- S6cs ожидаемо убирает один private cross-module edge, но новое значение должно быть подтверждено свежим AST. Классификация всех 47 исходных edges: 12 setup/migration, 17 stateful writes/projections/triggers, 7 UI/form lifecycle, 11 read-only diagnostics/planning/operation read models.
+- S6cs подтвердил сокращение с 47 до **46** private cross-module edges (37 targets / 20 callers / 35 file pairs). Классификация исходных 47 edges: 12 setup/migration, 17 stateful writes/projections/triggers, 7 UI/form lifecycle, 11 read-only diagnostics/planning/operation read models. Candidate bundle: 67 modules, 1,448,257 bytes, SHA-256 `11b13cce4aac5ddb0f7c550b02ed92f3123e45706ac7075fbed0fa0a3d2e022d`.
 - Подробная классификация и безопасная очередность дальнейшего аудита: [M1 remaining private-call classification](../02_architecture/M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
 - 67 production modules; physical folder decomposition remains incomplete. No mass file moves have started.
 - Disposable Apps Script runtime acceptance remains open. Production RC8, live Google Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication were not touched.
 - `dev` and `main` were not changed. N-02 fault injection remains deferred.
 
-**Next step:** obtain fresh AST and all three CI results for `04d4aba1`. Only after that, continue with the read-only diagnostics/API candidates; keep setup/migration and operation-mutating helpers private until their lifecycle contracts are audited.
+**Next step:** audit the remaining read-only diagnostics contracts (`di3PreflightTimeZoneConfig_` and `di3ValidateSettingsRepository_`) and decide whether a shared public diagnostics API is preferable. Keep setup/migration and operation-mutating helpers private until their lifecycle contracts are audited.
 
 ---
 
