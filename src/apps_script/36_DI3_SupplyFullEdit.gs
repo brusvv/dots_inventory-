@@ -219,7 +219,7 @@ function di3EnableFullSupplyEditMode() {
     sheet.getRange("G4").setNumberFormat("dd.mm.yyyy hh:mm");
     sheet.getRange("G5:G7").setNumberFormat("dd.mm.yyyy");
     sheet.getRange("H5:H7").setNumberFormat("@");
-    di3ApplySupplyStageInputState_(sheet, supply, null);
+    di3ApplySupplyStageInputState(sheet, supply, null);
     sheet.getRange("B3").setNote("Номер поставки защищён. Для смены номера используй отдельное действие пересчёта по G2; прямое редактирование запрещено.");
     return { status: "READY", supply_id: supplyId, supply_number: supply.supply_number, document_status: status, baseline_fingerprint: snapshot.fingerprint, stock_impact_policy: status === DI3_SUPPLY_STATUS.RECEIVED ? "STOCK_IMPACTING_CHANGES_REQUIRE_SUPPLY_CORRECTION" : "NO_RECEIPT_POSTED" };
   });

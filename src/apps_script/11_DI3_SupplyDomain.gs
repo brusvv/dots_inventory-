@@ -448,6 +448,11 @@ function di3RefreshSupplyDatePanel_(supply, options) {
   };
 }
 
+/** Public presentation contract for applying supply-stage input availability and formatting. */
+function di3ApplySupplyStageInputState(sheet, supply, nextStage) {
+  return di3ApplySupplyStageInputState_(sheet, supply, nextStage);
+}
+
 function di3ApplySupplyStageInputState_(sheet, supply, nextStage) {
   var inputs = [
     { cell: "G5", field: "sent_at", label: "отправки" },

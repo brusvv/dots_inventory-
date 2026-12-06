@@ -304,6 +304,26 @@ function di3RunSupplyFullEditUnitTests() {
     equal(handler.indexOf("di3RefreshSupplyFullEditFinancialPreview") !== -1, true);
   });
 
+  test("supply-stage input-state facade delegates all arguments and result", function () {
+    var original = di3ApplySupplyStageInputState_;
+    var received = null;
+    var expected = { applied: true };
+    try {
+      di3ApplySupplyStageInputState_ = function (sheet, supply, nextStage) {
+        received = [sheet, supply, nextStage];
+        return expected;
+      };
+      var sheet = { name: "Supply form test double" };
+      var supply = { supply_number: "SUP-TEST" };
+      equal(di3ApplySupplyStageInputState(sheet, supply, null), expected);
+      equal(received[0], sheet);
+      equal(received[1], supply);
+      equal(received[2], null);
+    } finally {
+      di3ApplySupplyStageInputState_ = original;
+    }
+  });
+
   test("supply financial preview renderer facade delegates plan and preserves result", function () {
     var original = di3RenderSupplyFinancialPreview_;
     var received = null;
