@@ -1006,25 +1006,41 @@ Fresh AST totals: **536** cross-module private call edges, **156** helper target
 StockCore now owns **38** cross-module private calls / **10** helper targets / **11** caller modules. SchemaRegistry remains at 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. Next StockCore candidates: `di3EnsureStockCoreSchemas_` (9 calls) and `di3AssertNoOtherPendingStockOperations_` (8 calls); inspect side effects and safety semantics before exposing either.
 
 
+## S5k–S5m — StockCore, OperationState and Supply Correction API checkpoints (2026-12-06)
 
-## SchemaRegistry S3c — public single-key row-read API (2026-12-06)
+**Verified source/test HEAD:** `4edf2c9bf72ff66d5552a5a47285e3ef9bdf9cfc`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
 
-**Verified source/test HEAD:** `96ff626689a7d2e5613299a9067a98b19f43bbe7`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+### S5k — StockCore schema and pending-operation services
 
-Added `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` as the public SchemaRegistry facade over `di3ReadRowsByColumnValue_`. All 41 cross-module calls across seven production callers were migrated. The private implementation retains exact string matching, TextFinder full-cell matching, fallback behavior, sorted physical row numbers and contiguous full-row reads. Same-module composition remains private; existing monkey-patches remain available. C08, C04 and supply-cancel runtime probes now use the public API where they consume it.
+- [x] Add `di3EnsureStockCoreSchemas()` facade; migrate all 9 cross-module calls across five callers. Preserve its orchestration of core schemas, money minor-unit state, product public codes and incremental FIFO readiness; return the original created-schema result.
+- [x] Add `di3AssertNoOtherPendingStockOperations(currentIdempotencyKey)`; migrate all 8 cross-module calls across three callers. Preserve exclusion of the current idempotency key and the existing fail-closed error when another pending operation exists.
+- [x] Add Core Foundation delegation tests; retain private implementation seams.
 
-Fresh AST totals: **1,068** cross-module private call edges, **189** helper targets, **44** caller modules and **243** file pairs. Cumulative reduction from the original 1,754 baseline: **686** calls. Duplicate globals, parse errors, unresolved callback references and production SCCs remain zero; all 67 production modules remain present.
+### S5l — OperationState pending-operation guard
 
-SchemaRegistry now owns **205** cross-module private calls. RuntimeServices remains closed at zero. The remaining SchemaRegistry calls are led by `di3AppendTableRows_` (49); review append semantics, atomicity/locking assumptions, return contract and test seams before exposing a public facade.
+- [x] Add `di3AssertNoPendingStockOperations()` facade; migrate all 9 cross-module calls across four callers.
+- [x] Preserve fail-closed behavior and the existing actionable recovery error; add a test proving the facade propagates the underlying guard failure.
+- [x] Update the Money Migration callers and verify AST has zero cross-module private calls to this helper.
 
+### S5m — Supply Correction FIFO relation and return-lot APIs
 
+- [x] Add `di3ReadSupplyCorrectionEffectiveMovementMap(includeOperationId)` facade and migrate all 13 cross-module calls across three callers. Preserve relation-event loading, operation lookup, return-lot revaluation metadata and fingerprint composition.
+- [x] Add `di3ApplySupplyCorrectionReturnLotValuations(lotRows, revaluationRecords)` facade and migrate all 13 cross-module calls across three callers. Preserve copy-on-transform behavior, lot identity/quantity checks, valuation-state validation, immutable snapshot verification and overlay markers.
+- [x] Keep same-module composition and private implementation tests intact. Update FIFO replay availability checks and focused test fixtures to stub the public contract rather than a private symbol.
+- [x] Verify AST has zero cross-module private calls to all four helpers migrated in S5k–S5m.
 
-## S3c AST update — public single-key row-read service (2026-12-06)
+Fresh AST totals: **484** cross-module private call edges, **151** helper targets, **38** caller modules and **165** file pairs. Cumulative reduction from the original 1,754 baseline: **1,270** calls. Duplicate globals, parse errors, unresolved callback references and production SCCs remain zero; all 67 production modules remain present.
 
-**Verified source/test HEAD:** `96ff626689a7d2e5613299a9067a98b19f43bbe7`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SupplyDomain | 69 | 20 | 7 |
+| OperationExecutor | 56 | 12 | 13 |
+| OrderDomain | 35 | 11 | 5 |
+| IncrementalFifo | 32 | 13 | 9 |
+| SchemaRegistry | 31 | 8 | 15 |
+| SupplyCorrectionFifoIntegration | 30 | 7 | 4 |
+| OperationState | 21 | 3 | 12 |
+| StockCore | 21 | 8 | 9 |
+| RuntimeServices | 0 | 0 | 0 |
 
-Added `di3ReadRowsByColumnValue(sheetName, columnIndexZeroBased, value)` as the public SchemaRegistry facade over `di3ReadRowsByColumnValue_`. All 41 cross-module calls across seven production callers were migrated. The private implementation retains exact string matching, TextFinder full-cell matching, fallback behavior, sorted physical row numbers and contiguous full-row reads. Same-module composition remains private; existing monkey-patches remain available. C08, C04 and supply-cancel runtime probes now use the public API where they consume it.
-
-Fresh AST totals: **1,068** cross-module private call edges, **189** helper targets, **44** caller modules and **243** file pairs. Cumulative reduction from the original 1,754 baseline: **686** calls. Duplicate globals, parse errors, unresolved callback references and production SCCs remain zero; all 67 production modules remain present.
-
-SchemaRegistry now owns **205** cross-module private calls. RuntimeServices remains closed at zero. The remaining SchemaRegistry calls are led by `di3AppendTableRows_` (49); review append semantics, atomicity/locking assumptions, return contract and test seams before exposing a public facade.
+**Next bounded candidate:** `di3ReadVerifiedOperationPayload_` (11 calls across six callers, owned by OperationExecutor). Inspect payload-hash verification, operation ownership/identity checks and failure semantics before adding a facade.
