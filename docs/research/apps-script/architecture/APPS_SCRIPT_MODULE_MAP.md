@@ -432,3 +432,11 @@ Latest AST (HEAD `bea2c738e40c3c15ac185bfbaaa38a1ad9f5664a`): 733 cross-module p
 SupplyDomain now exposes public status-label and status-normalization APIs. Forty-nine cross-module calls across six production callers were migrated. The distinction between user-facing labels and stable stored values remains unchanged; internal composition and focused private-helper test seams remain intact.
 
 Latest AST (HEAD `a20ae4a3e650da964ff818144f733254bd084d5e`): 684 cross-module private calls / 165 targets / 39 caller modules / 188 pairs. SupplyDomain has 91 calls / 21 helpers / 7 callers; SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero; SchemaRegistry has 31. All three CI workflow families pass.
+
+
+
+## SupplyDomain currency API checkpoint — 2026-12-06
+
+SupplyDomain now exposes `di3ToCents(value, fieldName)` for cross-module currency conversion. Twenty-two calls across two callers were migrated. The adapter retains its default label and non-negative-only policy and delegates the underlying conversion to MoneyMathCore.
+
+Latest AST (HEAD `75bf3ba279fde057bd83f900c0e63b1b2c18f27b`): 662 cross-module private calls / 164 targets / 39 caller modules / 188 pairs. SupplyDomain has 69 calls / 20 helpers / 7 callers; SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero; SchemaRegistry has 31. All three CI workflow families pass.
