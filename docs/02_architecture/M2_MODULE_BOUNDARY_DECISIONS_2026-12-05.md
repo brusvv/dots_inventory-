@@ -592,3 +592,13 @@ AST after migration: 605 private cross-module call edges / 162 targets / 38 call
 StockCore owns lookup of the ProductPublicCodes projection. Cross-module consumers now use `di3GetProductPublicCodeMap()`, which delegates to the existing private helper. It preserves an empty map when the optional sheet is absent and maps product IDs to display codes when present. All 16 calls across eight production callers were migrated; Core Foundation tests and the Supply Catalog probe use the public facade, while private test seams remain intact.
 
 AST after migration: 589 private cross-module call edges / 161 targets / 38 callers / 179 pairs. StockCore has 76 calls / 14 helpers / 15 callers; SchemaRegistry 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero. Next candidate is the period-open guard.
+
+
+
+## S5g boundary decision — PeriodGuard closed-period assertion (2026-12-06)
+
+**Verified source/test HEAD:** `c45fd4056978889a97f6fdd5e5837da54e21652c`. All three CI workflow families PASS.
+
+PeriodGuard owns the closed-period invariant. Cross-module consumers now use `di3AssertPeriodOpen(effectiveAt, operationLabel)`, which delegates to the unchanged private guard. It preserves strict date conversion, the no-locked-period allow result, rejection at/before the latest locked-period end, operation-specific error text and returned period metadata. All 15 calls across five production callers were migrated; same-module composition and focused private-helper test seams remain intact.
+
+AST after migration: 574 private cross-module call edges / 160 targets / 38 callers / 174 pairs. PeriodGuard, SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. StockCore has 76, SupplyDomain 69, SchemaRegistry 31, ProductIdentity 12 and FifoReplayCore 8. Next candidate is product option-label formatting.
