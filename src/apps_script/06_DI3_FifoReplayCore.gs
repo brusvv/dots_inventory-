@@ -229,8 +229,8 @@ function di3BuildFifoFingerprint(value) {
 }
 
 function di3BuildFifoFingerprint_(value) {
-  if (typeof di3BuildManualOperationPayloadHash_ !== "function") {
-    throw new Error("FIFO fingerprint helper is unavailable; load StockCore before replay.");
+  if (typeof di3BuildManualOperationPayloadHash !== "function") {
+    throw new Error("FIFO fingerprint helper is unavailable; load OperationState before replay.");
   }
   return di3BuildManualOperationPayloadHash(value);
 }
