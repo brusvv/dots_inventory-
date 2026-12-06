@@ -71,6 +71,11 @@ function di3BuildOptionalNonnegativeNumberValidation_(maxValue) {
 }
 
 /** Apply a light alternating row pattern with an explicit readable body-text color. */
+/** Public cross-module facade for the shared light row-banding style. */
+function di3ApplyLightBandingWithDarkText(range) {
+  return di3ApplyLightBandingWithDarkText_(range);
+}
+
 function di3ApplyLightBandingWithDarkText_(range) {
   if (!range) throw new Error("Для оформления строк нужен диапазон.");
   range.applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY);
