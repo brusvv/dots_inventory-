@@ -16,7 +16,7 @@ function di3OrderRoundMoney_(value) {
 }
 
 function di3OrderToCents_(value, fieldName) {
-  return di3MoneyToMinorUnits_(value, fieldName || "Сумма", false);
+  return di3MoneyToMinorUnits(value, fieldName || "Сумма", false);
 }
 
 /** Normalize a percentage input from either native-percent or literal-percent cells. */
@@ -209,8 +209,8 @@ function di3UpgradeOrderSettlementSchema_() {
         updates = updates.concat(settlement);
         legacyRowsBackfilled++;
         if (status === DI3_ORDER_STATUS.COMPLETED && String(row[13]) === "COMPLETE" && row[12] !== "" && row[12] != null) {
-          var historicalRevenueMinor = di3MoneyToMinorUnits_(settlement[0], "Историческая выручка", false);
-          var historicalCostMinor = di3MoneyToMinorUnits_(Number(row[12]), "Историческая себестоимость", false);
+          var historicalRevenueMinor = di3MoneyToMinorUnits(settlement[0], "Историческая выручка", false);
+          var historicalCostMinor = di3MoneyToMinorUnits(Number(row[12]), "Историческая себестоимость", false);
           sheet.getRange(index + 2, 15).setValue(di3MoneyFromMinorUnits(historicalRevenueMinor - historicalCostMinor));
         }
       }
