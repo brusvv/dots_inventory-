@@ -136,7 +136,7 @@ function di3TmpSupplyEditCancelRuntimeProbe() {
   check("cancelled_supply_has_status_history", cancelledWithoutHistory.length === 0, cancelledWithoutHistory, []);
 
   if (report.form.edit_supply_id) {
-    var currentEdit = di3GetSupplyById_(report.form.edit_supply_id);
+    var currentEdit = di3GetSupplyById(report.form.edit_supply_id);
     check("form_edit_id_resolves_to_existing_draft", !!currentEdit && String(currentEdit.status) === DI3_SUPPLY_STATUS.CREATED,
       currentEdit ? { supply_number: currentEdit.supply_number, status: currentEdit.status } : null,
       "existing CREATED draft");
