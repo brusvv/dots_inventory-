@@ -2,6 +2,11 @@
 var DI3_MONEY_MINOR_UNIT_SCALE = 100;
 
 /** Convert a finite amount to integer minor units using a single rounding rule. */
+/** Public cross-module facade for converting decimal amounts to integer minor units. */
+function di3MoneyToMinorUnits(value, fieldName, allowNegative) {
+  return di3MoneyToMinorUnits_(value, fieldName, allowNegative);
+}
+
 function di3MoneyToMinorUnits_(value, fieldName, allowNegative) {
   var amount = Number(value);
   var label = String(fieldName || "Сумма");
