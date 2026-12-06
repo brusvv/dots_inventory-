@@ -2647,3 +2647,35 @@ This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
 
 **Next bounded audit candidate:** `di3PreflightFifoForProductScoped_` in IncrementalFifo, called by StockCore before manual stock operation execution. It performs multi-table reads, applies correction aliases and may run either a tail plan or a full product replay preflight. Audit its caller's lock boundary, the candidate-vs-persisted row contract, correction projection freshness, and the guarantee that all branches remain read-only before considering a facade. `di3BuildFifoTailPlanForProduct_` remains an internal helper, not a cross-module API candidate.
+
+
+## S6cr — reuse public manual movement command API (2026-12-06)
+
+**Source/test HEAD:** `4d5eb3195d9f451eccf448285e0dff659a49c2b8`. All three CI workflow families PASS on this exact source/test HEAD.
+
+- Migrated `di3SubmitWarehouseManagerForm()` in WarehouseManager from the private cross-module call `di3BuildManualMovementCommand_(command)` to the already-existing public facade `di3BuildManualMovementCommand(command)`.
+- No new API or validation logic was introduced. The public facade delegates to the same retained private implementation; normalized command shape, product lookup, validation errors and confirmation-before-posting order remain unchanged.
+- Updated the System Safety UX source-contract assertion to check the public API name. Existing Core Foundation delegation coverage for this facade remains in place.
+- This removes one cross-module private call without changing stock operation, lock, idempotency or FIFO behavior.
+
+### Latest verified AST and CI
+
+- Production modules: **67**; top-level symbols / unique global names: **1,029**.
+- Function call edges: **3,172**; cross-file call edges: **1,935**; cross-module private call edges: **47**.
+- Private helper targets / caller files / file pairs: **38 / 20 / 36**.
+- Original private cross-module baseline: **1,754**; reduction: **1,707 / 1,754 (97.32%)**.
+- Duplicate global names: **0**; unresolved callbacks: **0/90**; unresolved operation registry handlers: **0**; unresolved embedded RPC calls: **0**; parse errors: **0**.
+- Unresolved direct call names: **11** (AST candidates requiring manual classification).
+- Top-level initializer SCCs: **0**; production SCCs: **0**; production file-dependency edges: **358**.
+
+This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2099](https://github.com/brusvv/dots_inventory-/actions/runs/47654438677) — PASS.
+- [Package Build #2688](https://github.com/brusvv/dots_inventory-/actions/runs/47654438623) — PASS.
+- [Release Pipeline #2742](https://github.com/brusvv/dots_inventory-/actions/runs/47654438624) — PASS.
+- AST artifact: [15990155405](https://github.com/brusvv/dots_inventory-/actions/runs/47654438677/artifacts/15990155405); production candidate: [15989277899](https://github.com/brusvv/dots_inventory-/actions/runs/47654438677/artifacts/15989277899).
+- Candidate bundle SHA-256: `3c7073aca22188e7488fb9e9cf88222c67cec95380ee9fc7930b2764d0d7b3d5`; installation artifact size: **5,100,403 bytes**.
+
+No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
+
+**Next step:** classify the remaining private cross-module calls by side-effect and lock risk before choosing another facade. Keep setup/migration helpers and operation-internal read models out of mechanical API exposure until their write behavior and allowed call-time lifecycle are audited.
