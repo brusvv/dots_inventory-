@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `dc741720bd3d267449e0b6fcef0545775be579fe`  
+**Audited source/test HEAD:** `7445ec51a2d075897f5e935543c4c615d0c40af1`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -2384,4 +2384,17 @@ Added public `di3SetProductFormStateBaseline(sheet, productId)` as a delegating 
 - All three CI workflow families PASS: Quality Gates #2321, Package Build #3061 and Release Pipeline #3054. Fresh AST: 77 modules, 1,070 unique global names, 967 functions, 3,214 call edges, 1,952 cross-file edges, 24 cross-module private calls (18 targets, 11 caller files, 19 file pairs), 377 production dependency edges.
 - AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. 33 side-effectful top-level initializer records remain a load-order review concern.
 - Artifacts: AST [16006791912](https://github.com/brusvv/dots_inventory-/actions/runs/47695248577/artifacts/16006791912), candidate [16006886592](https://github.com/brusvv/dots_inventory-/actions/runs/47695248577/artifacts/16006886592), installation ZIP [16006283621](https://github.com/brusvv/dots_inventory-/actions/runs/47695248567/artifacts/16006283621), 5,119,455 bytes.
+- This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+## M3 — supply-stage input-state boundary verified (2026-12-06)
+
+**Exact source/test HEAD:** `7445ec51a2d075897f5e935543c4c615d0c40af1`.
+
+- Added public `di3ApplySupplyStageInputState(sheet, supply, nextStage)` as a delegating facade over the existing SupplyDomain presentation helper. `di3EnableFullSupplyEditMode()` now uses the public contract.
+- The implementation remains unchanged: it configures date/time validations, editable/blocked styling and cell notes for G5:G7/H5:H7. The caller continues to own its existing `di3WithLock()`; the facade acquires no lock.
+- Added a Supply Full Edit regression test for exact argument identity (sheet, supply, null nextStage) and unchanged result.
+- All three CI workflow families PASS: Quality Gates #2322, Package Build #3063 and Release Pipeline #3056. Fresh AST: 77 modules, 1,071 unique global names, 968 functions, 3,215 call edges, 1,952 cross-file edges, 23 cross-module private calls (17 targets, 10 caller files, 18 file pairs), 377 production dependency edges.
+- AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. 33 side-effectful top-level initializer records remain a load-order review concern.
+- Artifacts: AST [16007376149](https://github.com/brusvv/dots_inventory-/actions/runs/47695547839/artifacts/16007376149), candidate [16006787416](https://github.com/brusvv/dots_inventory-/actions/runs/47695547839/artifacts/16006787416), installation ZIP [16006921974](https://github.com/brusvv/dots_inventory-/actions/runs/47695547918/artifacts/16006921974), 5,119,969 bytes.
 - This is source/AST/CI evidence, not Apps Script runtime acceptance.

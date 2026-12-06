@@ -3354,3 +3354,9 @@ The former root module `13_DI3_SupplyFormEvents.gs` has moved byte-for-byte to `
 
 - Added public `di3RenderSupplyFinancialPreview(plan)`; the SupplyFullEdit caller now uses it instead of cross-module private `di3RenderSupplyFinancialPreview_()`. The existing renderer remains unchanged and only writes derived preview cells in the supply form. A focused regression test checks plan identity and result delegation.
 - Exact source/test HEAD `dc741720bd3d267449e0b6fcef0545775be579fe`: Quality Gates #2321, Package Build #3061 and Release Pipeline #3054 all PASS; fresh AST reports 24 cross-module private-call edges.
+
+
+## M3 current call-boundary notes — supply-stage input-state helper (2026-12-06)
+
+- Added public `di3ApplySupplyStageInputState(sheet, supply, nextStage)`; the SupplyFullEdit full-edit-mode caller now uses it instead of cross-module private `di3ApplySupplyStageInputState_()`. The existing helper remains unchanged and owns only form validation/notes/styling. The caller retains its existing outer `di3WithLock()`; the facade does not acquire another lock.
+- A focused Supply Full Edit regression test verifies exact argument identity and unchanged result. Exact source/test HEAD `7445ec51a2d075897f5e935543c4c615d0c40af1`: all three CI workflow families PASS; fresh AST reports 23 cross-module private-call edges.

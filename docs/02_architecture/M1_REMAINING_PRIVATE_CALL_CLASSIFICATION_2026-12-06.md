@@ -534,3 +534,14 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - Added a focused Supply Full Edit UX test for plan identity and unchanged result delegation. All three CI workflow families pass on the exact source/test HEAD.
 - Keep the receipt and pack-variant helpers private for their previously documented lock/operation ownership reasons.
 - This is source/AST/CI evidence only; no live form render or Apps Script runtime operation was exercised.
+
+
+## M3 current call-graph checkpoint — supply-stage input-state contract (2026-12-06)
+
+**Exact source/test HEAD:** `7445ec51a2d075897f5e935543c4c615d0c40af1` — Quality Gates #2322, Package Build #3063 and Release Pipeline #3056 all PASS.
+
+- Fresh AST: 77 production modules, 1,071 unique global names, 968 function declarations, 3,215 call edges, 1,952 cross-file call edges, **23** cross-module private-call edges, 17 distinct private targets, 10 caller files and 18 file pairs. Zero parse errors, duplicate globals, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs; 33 side-effectful top-level initializer records remain a load-order review concern.
+- Added public `di3ApplySupplyStageInputState(sheet, supply, nextStage)` as a delegating facade over `di3ApplySupplyStageInputState_()`; SupplyFullEdit now calls the public contract. It controls only G5:G7/H5:H7 validations, notes and styling. The full-edit caller retains its existing outer ScriptLock; facade adds no lock.
+- Added a focused Supply Full Edit regression test for exact argument identity and unchanged result.
+- The remaining private edges are predominantly setup/migration lifecycle, lock-owning write/recovery, FIFO replay dispatch and operation-specific supply/order workflows. Keep `di3GetOrCreatePackVariant_()` and `di3ReceiveSupply_()` private for their previously documented lock/operation ownership contracts.
+- This is source/AST/CI evidence only; no live form state or Apps Script lock was exercised.
