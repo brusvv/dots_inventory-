@@ -246,7 +246,7 @@ function di3BuildOrderPreviewPlan_(command) {
     var valuation = valuationByProductId[productId];
     if (quantities[productId] > valuation.total_quantity) throw new Error("Недостаточно товара для заказа: требуется " + quantities[productId] + ", в наличии " + valuation.total_quantity + ".");
   });
-  return di3BuildOrderFinancialPlan_({
+  return di3BuildOrderFinancialPlan({
     lines: lines,
     commission_paid_by_buyer: command.commission_paid_by_buyer === true,
     commission_rate: command.commission_rate,
@@ -718,7 +718,7 @@ function di3PreviewHistoricalSaleForm(command) {
     return { product_id: String(product.product_id), product_label: di3GetProductLabel(product),
       quantity: quantity, sale_unit_price: price };
   });
-  var plan = di3BuildOrderFinancialPlan_({
+  var plan = di3BuildOrderFinancialPlan({
     lines: lines,
     commission_paid_by_buyer: command.commission_paid_by_buyer,
     commission_rate: command.commission_rate,

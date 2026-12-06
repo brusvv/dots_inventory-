@@ -64,6 +64,11 @@ function di3CalculateOrderCommissionSplit_(goodsCents, discountCents, commission
 }
 
 /** Pure calculation. Rates are fractions: 0.05 = 5%. */
+/** Public cross-module facade for the pure order financial-plan calculation. */
+function di3BuildOrderFinancialPlan(input) {
+  return di3BuildOrderFinancialPlan_(input);
+}
+
 function di3BuildOrderFinancialPlan_(input) {
   input = input || {};
   var lines = Array.isArray(input.lines) ? input.lines : [];

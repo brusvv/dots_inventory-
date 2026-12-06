@@ -1406,6 +1406,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("OrderDomain public financial-plan facade delegates with the exact input", function () {
+    var original = di3BuildOrderFinancialPlan_;
+    var input = { lines: [{ product_id: "P-FACADE", quantity: 2, sale_unit_price: 12.5 }], commission_rate: 0.05, commission_paid_by_buyer: true };
+    var expected = { goods_amount: 25, commission_amount: 1.25, payable_total: 26.25 };
+    var received = null;
+    try {
+      di3BuildOrderFinancialPlan_ = function (value) { received = value; return expected; };
+      equal(di3BuildOrderFinancialPlan(input), expected);
+      equal(received, input);
+    } finally { di3BuildOrderFinancialPlan_ = original; }
+  });
+
   test("OperationExecutor public initiator accessor delegates to the legacy actor resolver", function () {
     var original = di3GetOperationInitiatorActor_;
     var expected = "initiator@example.test";
