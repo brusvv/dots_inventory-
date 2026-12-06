@@ -25,7 +25,7 @@ const files = [
   "src/apps_script/12_DI3_SupplyReceiving.gs",
   "src/apps_script/15_DI3_OrderDomain.gs",
   "src/apps_script/06_DI3_FifoReplayHooks.gs",
-  "src/apps_script/15_DI3_OrderWorkspaceHooks.gs",
+  "src/apps_script/application/orders/projections/DI3_OrderWorkspaceHooks.gs",
   "src/apps_script/16_DI3_OrderWorkflow.gs",
   "src/apps_script/application/orders/register/DI3_OrderRegisterDateTimeInput.gs",
   "src/apps_script/17_DI3_OrderWorkspace.gs",
