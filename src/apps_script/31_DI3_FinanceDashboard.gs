@@ -237,7 +237,7 @@ function di3GetFinanceDashboardData(filters) {
       : di3MoneyToMinorUnits(Number(order[orderCol.seller_revenue]), "Выручка продавца в заказе", false);
     var storedBuyerPaid = order[orderCol.buyer_paid_total] === "" || order[orderCol.buyer_paid_total] == null ? null
       : di3MoneyToMinorUnits(Number(order[orderCol.buyer_paid_total]), "Сумма оплаты покупателя в заказе", false);
-    var calculatedSplit = di3CalculateOrderCommissionSplit_(goodsMinor, discountMinor, commissionMinor, commissionPayer);
+    var calculatedSplit = di3CalculateOrderCommissionSplit(goodsMinor, discountMinor, commissionMinor, commissionPayer);
     var calculatedSellerRevenue = calculatedSplit.seller_revenue_cents;
     var calculatedBuyerPaid = calculatedSplit.buyer_paid_cents;
     if (storedSellerRevenue != null && storedSellerRevenue !== calculatedSellerRevenue) {
@@ -251,7 +251,7 @@ function di3GetFinanceDashboardData(filters) {
       var productId = String(item[itemCol.product_id] || "");
       if (!allProducts && productId !== selectedProductId) return;
       matchedLineCount++;
-      var lineSplit = di3CalculateOrderCommissionSplit_(
+      var lineSplit = di3CalculateOrderCommissionSplit(
         lineGoodsMinor[index], discountShares[index], commissionShares[index], commissionPayer
       );
       var revenueMinor = lineSplit.seller_revenue_cents;

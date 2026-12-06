@@ -932,6 +932,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("OrderDomain public commission split facade delegates exact monetary inputs and payer", function () {
+    var original = di3CalculateOrderCommissionSplit_;
+    var expected = { commission_payer: "SELLER", buyer_paid_cents: 9500, seller_revenue_cents: 9000 };
+    var received = null;
+    try {
+      di3CalculateOrderCommissionSplit_ = function (goods, discount, commission, payer) { received = [goods, discount, commission, payer]; return expected; };
+      equal(di3CalculateOrderCommissionSplit(10000, 1000, 500, "SELLER"), expected);
+      equal(received[0], 10000);
+      equal(received[1], 1000);
+      equal(received[2], 500);
+      equal(received[3], "SELLER");
+    } finally { di3CalculateOrderCommissionSplit_ = original; }
+  });
+
   test("SupplyCorrectionRelations public effective movement map facade delegates exact inputs", function () {
     var original = di3BuildSupplyCorrectionEffectiveMovementMap_;
     var relations = [{ event_id: "EVT-1" }];

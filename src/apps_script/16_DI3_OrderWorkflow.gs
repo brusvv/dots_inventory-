@@ -130,7 +130,7 @@ function di3WriteOrderStatus_(order, newStatus, effectiveAt, operationId, note) 
     var discountCents = di3OrderToCents_(Number(row[schema.indexOf("discount_amount")]) || 0);
     var commissionCents = di3OrderToCents_(Number(row[schema.indexOf("commission_amount")]) || 0);
     var payer = String(row[schema.indexOf("commission_payer")] || "BUYER");
-    var split = di3CalculateOrderCommissionSplit_(goodsCents, discountCents, commissionCents, payer);
+    var split = di3CalculateOrderCommissionSplit(goodsCents, discountCents, commissionCents, payer);
     row[sellerRevenueIndex] = di3MoneyFromMinorUnits(split.seller_revenue_cents);
     row[realizedFeeIndex] = di3MoneyFromMinorUnits(commissionCents);
     row[buyerPaidIndex] = di3MoneyFromMinorUnits(split.buyer_paid_cents);

@@ -39,6 +39,11 @@ function di3NormalizeOrderPercentInput_(value, numberFormat, fieldName) {
 }
 
 /** Shared integer-kopeck split for buyer-paid vs seller-paid platform commission. */
+/** Public cross-module facade for buyer-paid vs seller-paid commission allocation. */
+function di3CalculateOrderCommissionSplit(goodsCents, discountCents, commissionCents, payer) {
+  return di3CalculateOrderCommissionSplit_(goodsCents, discountCents, commissionCents, payer);
+}
+
 function di3CalculateOrderCommissionSplit_(goodsCents, discountCents, commissionCents, payer) {
   var goods = Number(goodsCents) || 0;
   var discount = Number(discountCents) || 0;
