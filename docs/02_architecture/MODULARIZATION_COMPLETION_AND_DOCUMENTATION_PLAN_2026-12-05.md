@@ -874,3 +874,29 @@ Fresh AST totals: **793** cross-module private call edges, **174** helper target
 | MoneyMathCore | 25 | 6 | — |
 
 Next step: inspect the remaining pure money/FIFO helpers (lot cost, allocation cost, cost allocation and rounding) and choose one narrow contract at a time.
+
+
+
+## S4c — MoneyMathCore cross-module boundary closure (2026-12-06)
+
+**Verified source/test HEAD:** `722fc7e80bcc19820ce531600a78016fdab6154b`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add public FIFO allocation-cost facade `di3MoneyGetAllocationCostMinor(allocationRow)` and migrate all six cross-module calls.
+- [x] Add public cumulative FIFO lot allocation facade `di3MoneyAllocateLotCostMinor(totalMinor, initialQuantity, consumedBefore, takeQuantity)` and migrate all four calls.
+- [x] Add public money rounding facade `di3MoneyRound(value)` and migrate all three calls.
+- [x] Add public remaining FIFO lot-cost facade `di3MoneyGetLotRemainingCostMinor(lotRow, remainingQuantity)` and migrate both calls.
+- [x] Add public proportional rounding facade `di3MoneyRoundRatioToInteger(totalMinor, numerator, denominator)` and migrate the remaining call.
+- [x] Preserve private implementations, same-module composition and direct private-helper behavior tests; add Core Foundation delegation tests.
+- [x] Verify AST has zero cross-module private calls to all five helpers and zero remaining cross-module private calls owned by MoneyMathCore.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **768** cross-module private call edges, **168** helper targets, **39** caller modules and **196** file pairs. Cumulative reduction from baseline: **986** calls (1,754 → 768). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SchemaRegistry | 31 | 8 | 15 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| MoneyMathCore | **0** | **0** | **0** |
+
+**Next bounded candidate:** SupplyRepository's `di3GetSupplyById_` (35 calls across seven callers). Inspect its null/missing-record and physical-row-number contract before adding a facade.
