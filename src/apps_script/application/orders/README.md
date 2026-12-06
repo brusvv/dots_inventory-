@@ -5,6 +5,7 @@ Application-level use cases и преобразования входных да�
 ## Подсистемы
 
 - [register/README.md](register/README.md) — преобразование сохранённых значений регистра заказов для миграции/построения формы.
+- [projections/README.md](projections/README.md) — registry and dispatch for order-workspace projection hooks.
 
 ## Границы
 
