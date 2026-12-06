@@ -421,6 +421,11 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
  * Detect edits that invalidate the financial preview in the full supply editor.
  * Supports single-cell edits and pasted multi-cell ranges.
  */
+/** Public cross-module facade for detecting edits that invalidate the full-edit financial preview. */
+function di3IsSupplyFullEditFinancialInputRange(row, column, numRows, numColumns) {
+  return di3IsSupplyFullEditFinancialInputRange_(row, column, numRows, numColumns);
+}
+
 function di3IsSupplyFullEditFinancialInputRange_(row, column, numRows, numColumns) {
   row = Number(row); column = Number(column);
   numRows = Math.max(1, Number(numRows) || 1);

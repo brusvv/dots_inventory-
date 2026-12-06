@@ -159,6 +159,35 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     equal(di3BuildSupplyFullEditRequestFingerprint_(persistedVariantPlan) === first, false);
   });
 
+  test("full-edit financial-input range facade delegates all range coordinates", function () {
+    var original = di3IsSupplyFullEditFinancialInputRange_;
+    var received = null;
+    try {
+      di3IsSupplyFullEditFinancialInputRange_ = function (row, column, rows, columns) {
+        received = [row, column, rows, columns];
+        return true;
+      };
+      equal(di3IsSupplyFullEditFinancialInputRange(12, 1, 2, 4), true);
+      equal(received.join(","), "12,1,2,4");
+    } finally {
+      di3IsSupplyFullEditFinancialInputRange_ = original;
+    }
+  });
+
+  test("full-edit financial-input range detects line and discount intersections only", function () {
+    var first = DI3_SUPPLY_FORM.firstLine;
+    var last = first + DI3_SUPPLY_FORM.lineCount - 1;
+    equal(di3IsSupplyFullEditFinancialInputRange(first, 1, 1, 1), true);
+    equal(di3IsSupplyFullEditFinancialInputRange(last, 4, 1, 1), true);
+    equal(di3IsSupplyFullEditFinancialInputRange(5, 2, 1, 1), true);
+    equal(di3IsSupplyFullEditFinancialInputRange(7, 2, 1, 1), true);
+    equal(di3IsSupplyFullEditFinancialInputRange(5, 1, 1, 1), false);
+    equal(di3IsSupplyFullEditFinancialInputRange(8, 2, 1, 1), false);
+    equal(di3IsSupplyFullEditFinancialInputRange(first - 1, 1, 1, 4), false);
+    equal(di3IsSupplyFullEditFinancialInputRange(first - 1, 4, 2, 2), true);
+    equal(di3IsSupplyFullEditFinancialInputRange(4, 1, 4, 2), true);
+  });
+
   test("number preview peeks without reserving a sequence", function () {
     includes(di3RecalculateSupplyNumberInFullEdit.toString(), "di3PeekSupplyNumberForDate");
     equal(di3PeekSupplyNumberForDate_.toString().indexOf("setProperty") === -1, true);

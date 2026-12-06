@@ -4,7 +4,7 @@ function di3SupplyFormOnEdit(e) {
   if (e.range.getSheet().getName() !== DI3_SUPPLY_FORM_SHEET) return;
   var sheet = e.range.getSheet();
   var fullEdit = String(sheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "") === "FULL_EDIT";
-  if (fullEdit && di3IsSupplyFullEditFinancialInputRange_(
+  if (fullEdit && di3IsSupplyFullEditFinancialInputRange(
       e.range.getRow(), e.range.getColumn(), e.range.getNumRows(), e.range.getNumColumns())) {
     return di3RefreshSupplyFullEditFinancialPreview_(sheet);
   }
