@@ -421,7 +421,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   }
 
   var variantIndex = di3LoadPackVariantIndex();
-  var productIndex = di3GetProductFormOptionIndexReadOnly_();
+  var productIndex = di3GetProductFormOptionIndexReadOnly();
   var normalizedInputLines = spec.lines.map(function (line, index) {
     var productId = String(line.product_id || "");
     var variantId = String(line.pack_variant_id || "");

@@ -411,6 +411,11 @@ function di3AuditSupplyCorrectionSource(supplyId) {
 
 
 /** Read-only product index for correction previews; unlike the form helper it never allocates public codes. */
+/** Public cross-module facade for the read-only correction product index. */
+function di3GetProductFormOptionIndexReadOnly() {
+  return di3GetProductFormOptionIndexReadOnly_();
+}
+
 function di3GetProductFormOptionIndexReadOnly_() {
   var allProducts = di3ListAllProductsForWarehouse();
   var products = allProducts.filter(function (product) {

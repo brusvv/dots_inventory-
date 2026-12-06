@@ -705,6 +705,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("Supply Correction public read-only product form index facade delegates and preserves the snapshot", function () {
+    var original = di3GetProductFormOptionIndexReadOnly_;
+    var expected = { products: [], byId: { "P-1": { product_id: "P-1", active: false } }, codes: {}, byLabel: {}, options: [] };
+    var calls = 0;
+    try {
+      di3GetProductFormOptionIndexReadOnly_ = function () { calls++; return expected; };
+      equal(di3GetProductFormOptionIndexReadOnly(), expected);
+      equal(calls, 1);
+    } finally {
+      di3GetProductFormOptionIndexReadOnly_ = original;
+    }
+  });
+
   test("Supply Correction public return-lot valuation facade delegates to the legacy overlay", function () {
     var original = di3ApplySupplyCorrectionReturnLotValuations_;
     var expected = [{ lot_id: "return-lot", total_cost_minor: 700 }];
