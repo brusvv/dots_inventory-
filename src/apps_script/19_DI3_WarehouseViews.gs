@@ -347,7 +347,7 @@ function di3RefreshStockJournalFilters() {
   var sheet = di3GetSpreadsheet().getSheetByName(DI3_STOCK_JOURNAL_SHEET);
   if (!sheet) throw new Error("Сначала создай журнал склада.");
   var products = di3ListAllProductsForWarehouse_();
-  var codes = di3GetProductPublicCodeMap_();
+  var codes = di3GetProductPublicCodeMap();
   var productOptions = ["Все"].concat(products.map(function (p) { return di3GetProductOptionLabelWithMap_(p, codes); }));
   var reasons = ["Все"];
   ["IN", "OUT"].forEach(function (direction) {
@@ -381,7 +381,7 @@ function di3BuildStockJournalRows_(options) {
   var lots = di3ReadTableValues("StockLots");
   var active = di3GetActiveRunAllocations_();
   var products = di3LoadProductsIndex_().byId;
-  var codes = di3GetProductPublicCodeMap_();
+  var codes = di3GetProductPublicCodeMap();
   var detailById = {};
   details.forEach(function (r) { detailById[String(r[0])] = r; });
   var lotByMovement = {};
