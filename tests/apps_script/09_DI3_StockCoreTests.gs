@@ -1465,6 +1465,35 @@ function di3RunStockCoreUnitTests() {
     }
   });
 
+  test("ProductPublicCodes allocator rejects duplicate display codes before append", function () {
+    var originals = {
+      withLock: di3WithLock,
+      load: di3LoadProductPublicCodeAllocationData,
+      append: di3AppendProductPublicCodeRows
+    };
+    var appendCalled = false;
+    try {
+      di3WithLock = function (callback) { return callback(); };
+      di3LoadProductPublicCodeAllocationData = function () {
+        return {
+          ready: true,
+          productRows: [["p-2"]],
+          codeRows: [["p-0", "PRD-0001"], ["p-1", "PRD-0001"]]
+        };
+      };
+      di3AppendProductPublicCodeRows = function () { appendCalled = true; };
+      var rejected = false;
+      try { di3EnsureProductPublicCodesWorkflow(); }
+      catch (error) { rejected = /повторяется display_code/.test(String(error)); }
+      equal(rejected, true);
+      equal(appendCalled, false);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3LoadProductPublicCodeAllocationData = originals.load;
+      di3AppendProductPublicCodeRows = originals.append;
+    }
+  });
+
   test("ProductPublicCodes allocation repository skips missing required sheets", function () {
     var originalGetSpreadsheet = di3GetSpreadsheet;
     var originalReadTableValues = di3ReadTableValues;
