@@ -17,7 +17,7 @@ function di3GetPendingStockOperations() {
 
 function di3GetPendingStockOperations_() {
   var stockOperationTypes = ["MANUAL_STOCK_MOVEMENT", "SUPPLY_RECEIVE", "SUPPLY_CORRECTION", "ORDER_DISPATCH", "ORDER_RETURN", "STOCK_ADJUSTMENT"];
-  var rows = di3ReadRowsByColumnValuesViaTextFinder_("Operations", 5, ["PREPARED", "RETRYABLE", "QUARANTINED"]);
+  var rows = di3ReadRowsByColumnValuesExact("Operations", 5, ["PREPARED", "RETRYABLE", "QUARANTINED"]);
   return rows.filter(function (match) {
     var row = match.values;
     return stockOperationTypes.indexOf(String(row[2])) !== -1;
