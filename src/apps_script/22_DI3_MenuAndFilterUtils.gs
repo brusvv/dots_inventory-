@@ -157,6 +157,11 @@ function di3SetFilterRangePreservingCriteria_(sheet, targetRange) {
 }
 
 /** Create several short top-level menus instead of one oversized command list. */
+/** Public cross-module facade for building the spreadsheet's top-level menus. */
+function di3BuildMenus() {
+  return di3BuildMenus_();
+}
+
 function di3BuildMenus_() {
   var ui = SpreadsheetApp.getUi();
   var menus = [];

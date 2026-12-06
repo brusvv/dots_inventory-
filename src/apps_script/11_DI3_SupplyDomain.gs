@@ -1511,7 +1511,7 @@ function di3InstallSupplyFormTrigger_() {
 
 
 function di3SupplyOnOpen() {
-  return di3BuildMenus_();
+  return di3BuildMenus();
 }
 
 function di3SetupCatalogAndSupply() {
