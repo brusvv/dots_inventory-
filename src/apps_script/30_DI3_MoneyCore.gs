@@ -49,7 +49,7 @@ function di3UpgradeStockLotsMoneySchema_(forceBackfill) {
     if (!row[0]) return;
     var status = String(row[10] || "UNKNOWN");
     var current = row[14];
-    var expected = status === "UNKNOWN" ? "" : (status === "FREE" ? 0 : di3MoneyGetLotTotalCostMinor_(row));
+    var expected = status === "UNKNOWN" ? "" : (status === "FREE" ? 0 : di3MoneyGetLotTotalCostMinor(row));
     if (status !== "KNOWN" && status !== "FREE" && status !== "UNKNOWN") {
       throw new Error("StockLots: неизвестный cost_status в строке " + (index + 2) + ".");
     }
