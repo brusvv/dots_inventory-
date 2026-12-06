@@ -112,7 +112,7 @@ function di3BuildSupplyFullEditSnapshot_(supplyId, options) {
     mode: "READ_ONLY",
     supply_id: id,
     supply_number: String(supply.supply_number || ""),
-    status: di3NormalizeSupplyStatus_(supply.status),
+    status: di3NormalizeSupplyStatus(supply.status),
     supply_row_number: Number(supply.row_number),
     supply_data: supplyData,
     items: itemData,
@@ -185,7 +185,7 @@ function di3EnableFullSupplyEditMode() {
     if (!supplyId) throw new Error("Сначала выбери поставку в B2 и дождись её загрузки.");
     var supply = di3GetSupplyById(supplyId);
     if (!supply) throw new Error("Поставка не найдена. Обнови список и загрузи её повторно.");
-    var status = di3NormalizeSupplyStatus_(supply.status);
+    var status = di3NormalizeSupplyStatus(supply.status);
     if (status === DI3_SUPPLY_STATUS.CANCELLED) {
       throw new Error("Отменённую поставку нельзя редактировать напрямую. Сначала требуется отдельная процедура восстановления.");
     }
@@ -215,7 +215,7 @@ function di3EnableFullSupplyEditMode() {
     sheet.getRange(DI3_SUPPLY_FORM.fullEditRecalculateNumber).setValue(false);
     sheet.getRange("L9").setValue("Причина корректировки");
     sheet.getRange("M9").clearContent().setNote("Обязательно укажи причину изменения поставки. Она попадёт в неизменяемый payload операции.");
-    sheet.getRange("M2").setValue("ПОЛНОЕ РЕДАКТИРОВАНИЕ · " + supply.supply_number + " · " + di3GetSupplyStatusLabel_(supply.status));
+    sheet.getRange("M2").setValue("ПОЛНОЕ РЕДАКТИРОВАНИЕ · " + supply.supply_number + " · " + di3GetSupplyStatusLabel(supply.status));
     sheet.getRange("G4").setNumberFormat("dd.mm.yyyy hh:mm");
     sheet.getRange("G5:G7").setNumberFormat("dd.mm.yyyy");
     sheet.getRange("H5:H7").setNumberFormat("@");
@@ -289,7 +289,7 @@ function di3ValidateSupplyFullEditDates_(input, nowMillis) {
 
 function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
   var input = di3ParseSupplyFullEditInput_(context.sheet);
-  var currentStatus = di3NormalizeSupplyStatus_(context.supply.status);
+  var currentStatus = di3NormalizeSupplyStatus(context.supply.status);
   if (currentStatus === DI3_SUPPLY_STATUS.RECEIVED && !input.received_at) {
     throw new Error("Для полученной поставки нельзя очистить G7 в полном редакторе. Возврат этапа получения требует отдельной складской корректировки.");
   }
@@ -676,8 +676,8 @@ function di3HydrateSupplyFullEditRow_(row, kind) {
 /** Build an explicit adjacent status-history path for a corrected stage chain. */
 function di3BuildSupplyFullEditStatusHistoryTransitions_(oldStatus, newStatus) {
   var order = [DI3_SUPPLY_STATUS.CREATED, DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, DI3_SUPPLY_STATUS.RECEIVED];
-  var from = order.indexOf(di3NormalizeSupplyStatus_(oldStatus));
-  var to = order.indexOf(di3NormalizeSupplyStatus_(newStatus));
+  var from = order.indexOf(di3NormalizeSupplyStatus(oldStatus));
+  var to = order.indexOf(di3NormalizeSupplyStatus(newStatus));
   if (from < 0 || to < 0 || from === to) return from === to ? [] : [[String(oldStatus || ""), String(newStatus || "")]];
   var result = [];
   var step = from < to ? 1 : -1;
@@ -753,16 +753,16 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
   var supply = di3GetSupplyById(String(payload.supply_id));
   if (!supply) throw new Error("Поставка для корректировки больше не найдена: " + payload.supply_id);
   var receipt = di3GetSupplyReceiptOperation_(payload.supply_id);
-  var storedStatus = di3NormalizeSupplyStatus_(supply.status);
+  var storedStatus = di3NormalizeSupplyStatus(supply.status);
   var incomingImpact = payload.impact || {};
-  var payloadOldStatus = di3NormalizeSupplyStatus_(payload.old_status);
-  var payloadNewStatus = di3NormalizeSupplyStatus_(payload.new_status);
+  var payloadOldStatus = di3NormalizeSupplyStatus(payload.old_status);
+  var payloadNewStatus = di3NormalizeSupplyStatus(payload.new_status);
   var targetParent = di3HydrateSupplyFullEditRow_(payload.supply_row, "SUPPLY");
   if (storedStatus !== payloadOldStatus && storedStatus !== payloadNewStatus) {
     throw new Error("Статус поставки изменился после подготовки корректировки. Операция не будет перезаписывать более новое состояние.");
   }
   if (DI3_SUPPLY_FULL_EDIT_ALLOWED_STATUSES.indexOf(payloadNewStatus) === -1 ||
-      di3NormalizeSupplyStatus_(targetParent[3]) !== payloadNewStatus) {
+      di3NormalizeSupplyStatus(targetParent[3]) !== payloadNewStatus) {
     throw new Error("В payload указано недопустимое или несогласованное целевое состояние поставки.");
   }
   if (storedStatus === DI3_SUPPLY_STATUS.CANCELLED) throw new Error("Отменённую поставку нельзя корректировать без отдельного восстановления.");
@@ -855,7 +855,7 @@ function di3DiagnoseFullSupplyEditMode() {
     mode: String(sheet.getRange(DI3_SUPPLY_FORM.fullEditMode).getValue() || "STANDARD"),
     supply_id: supplyId,
     supply_number: supply ? String(supply.supply_number) : "",
-    status: supply ? di3NormalizeSupplyStatus_(supply.status) : "UNLOADED",
+    status: supply ? di3NormalizeSupplyStatus(supply.status) : "UNLOADED",
     baseline_hash_present: !!String(sheet.getRange(DI3_SUPPLY_FORM.fullEditBaselineHash).getValue() || ""),
     baseline_matches: snapshot ? snapshot.fingerprint === String(sheet.getRange(DI3_SUPPLY_FORM.fullEditBaselineHash).getValue() || "") : false,
     revision_id_present: !!String(sheet.getRange(DI3_SUPPLY_FORM.fullEditRevisionId).getValue() || ""),
