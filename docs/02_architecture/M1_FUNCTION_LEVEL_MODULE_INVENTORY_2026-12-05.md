@@ -956,3 +956,15 @@ Added `di3GetProductPublicCodeMap()` as the public StockCore facade over `di3Get
 Fresh AST totals: **589** cross-module private call edges, **161** helper targets, **38** caller modules and **179** file pairs. Cumulative reduction from the original 1,754 baseline: **1,165** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 StockCore now owns **76** cross-module private calls / **14** helper targets / **15** caller modules. SchemaRegistry remains at 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. Next candidate: period-open guard `di3AssertPeriodOpen_` (15 calls across five callers); preserve its fail-closed date and closed-period semantics.
+
+
+
+## S5g — PeriodGuard public closed-period API (2026-12-06)
+
+**Verified source/test HEAD:** `c45fd4056978889a97f6fdd5e5837da54e21652c`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3AssertPeriodOpen(effectiveAt, operationLabel)` as the public PeriodGuard facade over `di3AssertPeriodOpen_`. All 15 cross-module calls across five production callers now use the public API. The private implementation retains strict date conversion, the no-locked-period allow result, the closed-through comparison (including rejection at the locked period end), the operation-specific error message and the returned period/locked-through metadata. Same-module PeriodGuard composition remains private. Core Foundation tests verify argument/result forwarding; the Supply Correction execution test's private-helper monkey-patch remains intact.
+
+Fresh AST totals: **574** cross-module private call edges, **160** helper targets, **38** caller modules and **174** file pairs. Cumulative reduction from the original 1,754 baseline: **1,180** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+PeriodGuard now has zero cross-module private calls. StockCore owns 76 calls / 14 helpers / 15 callers; SupplyDomain 69 / 20 / 7; SchemaRegistry 31 / 8 / 15; ProductIdentity 12 / 4 / 4; FifoReplayCore 8 / 2 / 2. SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig remain at zero. Next candidate: product option-label formatting `di3GetProductOptionLabelWithMap_` (14 calls across nine callers).
