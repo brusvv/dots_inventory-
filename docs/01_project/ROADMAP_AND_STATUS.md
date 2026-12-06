@@ -1,13 +1,15 @@
-# Актуальное состояние проекта — 06.12.2026 (M3 DateTimeCore responsibility split staged)
+# Актуальное состояние проекта — 06.12.2026 (M3 DateTimeCore responsibility split verified)
 
 - M3: смешанный `00_DI3_DateTimeCore.gs` разделён по ответственности: `di3SplitEffectiveDateTime()` → `infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs`; `di3SplitRegisterEffectiveInput()` → `application/orders/register/DI3_OrderRegisterDateTimeInput.gs`.
 - Публичные имена функций, формат результата, пустой ввод, legacy date-only midnight handling и диагностическая ошибка сохранены. Parser теперь вызывает timezone adapter через публичный facade, а не через private underscore implementation.
 - Добавлен regression test public-boundary delegation; обновлены три focused runners, source manifest и README для обоих функциональных каталогов.
 - Manifest содержит 69 production-модулей; source-root count — 49. Новый parser загружается перед OrderWorkspace, timezone adapter сохраняет прежнюю раннюю позицию DateTimeCore в manifest.
-- Структурные проверки и профильные тесты ещё не запускались в локальном checkout; staging PR/CI должны подтвердить manifest, parser behavior и package build до переноса в feature branch.
+- Структурные проверки пройдены: 69 production .gs файлов совпадают с 69 manifest entries; нет missing/untracked modules; basename уникальны; индекс содержит 69 последовательных строк. Adapter занимает прежний слот DateTimeCore, parser загружается до OrderWorkspace.
+- PR #25 CI на HEAD `62c333f` прошёл: Branch provenance PASS, source-and-regression-tests PASS, Package PASS, release-contract PASS. Catalog/Order UX — 23/23; System Safety UX — 44/44; Supply Correction — 145/145; Historical Supply — 12/12; Warehouse Dashboard — 12/12; Finance Schema — 4/4; остальные включённые suites также PASS.
+- GitHub Actions package job собрал candidate installation bundle с 69 production-модулями. Это source/CI evidence, не live Apps Script runtime acceptance.
 - `dev`, `main`, production Apps Script, live Sheets/Drive и deployment не затрагивались.
 
-**Next step:** завершить структурную проверку и профильные Node runners; затем открыть PR в feature branch и получить CI evidence.
+**Next step:** завершить PR #25 merge в feature branch; после этого продолжить аудит следующего безопасного кандидата на split/move.
 
 ---
 
