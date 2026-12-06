@@ -1039,7 +1039,7 @@ function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
   if (!fifoReplayAlreadyStarted) {
     var sourceAllocations = di3ReadRowsByColumnValues("StockAllocations", 3,
       sourceLines.map(function (line) { return String(line.lot_id); }));
-    var allocationAudit = di3BuildSupplyCorrectionAllocationAudit_(sourceLines, sourceAllocations);
+    var allocationAudit = di3BuildSupplyCorrectionAllocationAudit(sourceLines, sourceAllocations);
     if (allocationAudit.allocation_count !== Number(payload.source_fifo_allocation_count) ||
         allocationAudit.fingerprint !== String(payload.source_fifo_allocation_fingerprint)) {
       throw new Error("Исходная FIFO allocation projection изменилась после подготовки коррекции.");
@@ -1059,7 +1059,7 @@ function di3AssertSupplyCorrectionFifoSourceArchive_(fifoRunId, payload) {
   var archivedAllocations = (archive.allocation_rows || []).filter(function (row) {
     return !!sourceLotIds[String(row[3] || "")];
   }).map(function (row) { return { values: row }; });
-  var allocationAudit = di3BuildSupplyCorrectionAllocationAudit_(payload.source_lines, archivedAllocations);
+  var allocationAudit = di3BuildSupplyCorrectionAllocationAudit(payload.source_lines, archivedAllocations);
   if (allocationAudit.allocation_count !== Number(payload.source_fifo_allocation_count) ||
       allocationAudit.fingerprint !== String(payload.source_fifo_allocation_fingerprint)) {
     throw new Error("F-06 source allocation archive не совпадает с read-only аудитом исходной приёмки.");

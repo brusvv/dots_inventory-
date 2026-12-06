@@ -1406,6 +1406,20 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3GetOrderById_ = original; }
   });
 
+  test("SupplyCorrection public allocation-audit facade delegates with both evidence inputs", function () {
+    var original = di3BuildSupplyCorrectionAllocationAudit_;
+    var sourceLines = [{ lot_id: "LOT-1", remaining_quantity: 2 }];
+    var allocationMatches = [{ values: ["ALLOC-1"] }];
+    var expected = { allocation_count: 1, allocations: [["ALLOC-1"]], fingerprint: "hash" };
+    var received = null;
+    try {
+      di3BuildSupplyCorrectionAllocationAudit_ = function (lines, matches) { received = [lines, matches]; return expected; };
+      equal(di3BuildSupplyCorrectionAllocationAudit(sourceLines, allocationMatches), expected);
+      equal(received[0], sourceLines);
+      equal(received[1], allocationMatches);
+    } finally { di3BuildSupplyCorrectionAllocationAudit_ = original; }
+  });
+
   test("SupplyCorrectionExecutionCore public receipt-row builder delegates with the exact payload", function () {
     var original = di3BuildSupplyCorrectionReceiptRows_;
     var payload = { supply_id: "SUP-1", replacement_lines: [{ movement_id: "MOVE-1" }] };

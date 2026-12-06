@@ -263,6 +263,11 @@ function di3BuildSupplyCorrectionSourceMap_(receiptOperation, receiptPayload, le
  * StockAllocations is a current projection: its per-lot CONSUME total must
  * reconcile exactly to StockLots.remaining_quantity.
  */
+/** Public cross-module facade for validating and fingerprinting FIFO allocation evidence. */
+function di3BuildSupplyCorrectionAllocationAudit(sourceLines, allocationMatches) {
+  return di3BuildSupplyCorrectionAllocationAudit_(sourceLines, allocationMatches);
+}
+
 function di3BuildSupplyCorrectionAllocationAudit_(sourceLines, allocationMatches) {
   var lotsById = Object.create(null);
   var allocationIds = Object.create(null);
