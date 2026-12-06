@@ -559,7 +559,7 @@ function di3ReceiveSupply_(supply, effectiveAt) {
     }
   }
   var idempotencyKey = "SUPPLY_RECEIVE:" + supply.supply_id;
-  di3AssertNoOtherPendingStockOperations_(idempotencyKey);
+  di3AssertNoOtherPendingStockOperations(idempotencyKey);
   // An existing receipt operation owns its immutable date and payload. Resume it
   // before reading the form again so a recovery attempt never needs a new G7 value.
   var operation = di3GetSupplyReceiptOperation_(supply.supply_id);
