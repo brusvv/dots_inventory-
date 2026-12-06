@@ -75,6 +75,11 @@ function di3AssignLedgerSequencesToLines_(lines) {
 }
 
 /** Fail before a domain handler appends an event whose immutable sequence is absent or invalid. */
+/** Public cross-module facade for validating immutable ledger sequence values. */
+function di3RequireLedgerSequence(value, movementId) {
+  return di3RequireLedgerSequence_(value, movementId);
+}
+
 function di3RequireLedgerSequence_(value, movementId) {
   var sequence = Number(value);
   if (!Number.isSafeInteger(sequence) || sequence <= 0) {

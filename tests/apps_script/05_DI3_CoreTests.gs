@@ -932,6 +932,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3FindSupplyByNumber_ = original; }
   });
 
+  test("IncrementalFifo public ledger-sequence validator delegates exact value and movement ID", function () {
+    var original = di3RequireLedgerSequence_;
+    var expected = 42;
+    var received = null;
+    try {
+      di3RequireLedgerSequence_ = function (value, movementId) { received = [value, movementId]; return expected; };
+      equal(di3RequireLedgerSequence("42", "MOVE-42"), expected);
+      equal(received[0], "42");
+      equal(received[1], "MOVE-42");
+    } finally { di3RequireLedgerSequence_ = original; }
+  });
+
   test("WarehouseViews public post-commit refresh facade delegates with the exact source label", function () {
     var original = di3RefreshWarehouseViewsAfterCommit_;
     var expected = { refreshed: false, error: "VIEW_REFRESH_FAILED" };

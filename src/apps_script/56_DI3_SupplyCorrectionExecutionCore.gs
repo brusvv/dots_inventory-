@@ -133,7 +133,7 @@ function di3BuildSupplyCorrectionReceiptRows_(operationId, payload) {
     if (!Number.isFinite(effectiveAt.getTime()) || !Number.isFinite(recordedAt.getTime())) {
       throw new Error(label + ": некорректные effective_at/recorded_at.");
     }
-    var sequence = di3RequireLedgerSequence_(line.ledger_sequence, movementId);
+    var sequence = di3RequireLedgerSequence(line.ledger_sequence, movementId);
     ledger.push([
       movementId, operationKey, eventKey, String(line.product_id), "SUPPLY",
       String(payload.supply_id), quantity, effectiveAt, recordedAt, "", "", 
