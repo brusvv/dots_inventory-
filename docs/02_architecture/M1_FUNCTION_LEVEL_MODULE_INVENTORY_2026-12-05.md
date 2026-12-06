@@ -980,3 +980,15 @@ Added `di3GetProductOptionLabelWithMap(product, codeMap)` as the public StockCor
 Fresh AST totals: **560** cross-module private call edges, **159** helper targets, **38** caller modules and **174** file pairs. Cumulative reduction from the original 1,754 baseline: **1,194** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
 
 StockCore now owns **62** cross-module private calls / **13** helper targets / **15** caller modules. SchemaRegistry remains at 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. Next StockCore candidate: `di3ListAllProductsForWarehouse_` (13 calls).
+
+
+
+## S5i — StockCore public all-products listing API (2026-12-06)
+
+**Verified source/test HEAD:** `6165fc1a236668d6a65f7dbb2a438490c8aa1a64`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+Added `di3ListAllProductsForWarehouse()` as the public StockCore facade over `di3ListAllProductsForWarehouse_`. All 13 cross-module calls across six production callers now use the public API. The private implementation continues to include inactive products and sort by canonical product label using the Russian locale; the separate same-module active-products filter remains unchanged. Existing private-helper test monkey-patches remain effective, Core Foundation tests cover delegation, and the Supply Catalog runtime probe now checks and uses the public facade.
+
+Fresh AST totals: **547** cross-module private call edges, **158** helper targets, **38** caller modules and **172** file pairs. Cumulative reduction from the original 1,754 baseline: **1,207** calls. Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero; all 67 production modules remain present.
+
+StockCore now owns **49** cross-module private calls / **12** helper targets / **13** caller modules. SchemaRegistry remains at 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. Next StockCore candidate: `di3GetProductLabel_` (10 calls across seven callers).
