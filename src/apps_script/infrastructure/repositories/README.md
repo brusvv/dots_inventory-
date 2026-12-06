@@ -5,6 +5,7 @@
 ## Подсистемы
 
 - [supplies/README.md](supplies/README.md) — read adapter для поиска поставки по immutable supply ID.
+- [products/README.md](products/README.md) — product index, lookup и row projection; maintenance workflow вынесен в Application.
 
 ## Контракт
 
