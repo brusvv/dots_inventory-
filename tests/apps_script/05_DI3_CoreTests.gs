@@ -1334,6 +1334,18 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3BuildSupplyCorrectionEffectiveFifoSnapshot_ = original; }
   });
 
+  test("SupplyDomain public current form selector facade delegates with the exact sheet", function () {
+    var original = di3GetCurrentSupplyFormSelector_;
+    var sheet = { name: "Поставка v3" };
+    var expected = "SUP-2026-001";
+    var received = null;
+    try {
+      di3GetCurrentSupplyFormSelector_ = function (value) { received = value; return expected; };
+      equal(di3GetCurrentSupplyFormSelector(sheet), expected);
+      equal(received, sheet);
+    } finally { di3GetCurrentSupplyFormSelector_ = original; }
+  });
+
   test("SchemaVersioning public report facade delegates to the existing report builder", function () {
     var original = di3GetSchemaVersioningReport_;
     var expected = { status: "READY", current_version: 12, target_version: 12, issues: [], warnings: [], planned_changes: [] };

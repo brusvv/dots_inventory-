@@ -10,14 +10,14 @@ function di3SupplyFormOnEdit(e) {
   }
   if (e.range.getA1Notation() !== DI3_SUPPLY_FORM.selector) return;
   var attemptedNumber = String(e.value == null ? sheet.getRange(DI3_SUPPLY_FORM.selector).getValue() || "" : e.value).trim();
-  var previousNumber = typeof e.oldValue === "undefined" ? di3GetCurrentSupplyFormSelector_(sheet) : String(e.oldValue || "");
+  var previousNumber = typeof e.oldValue === "undefined" ? di3GetCurrentSupplyFormSelector(sheet) : String(e.oldValue || "");
   if (!attemptedNumber) {
     sheet.getRange(DI3_SUPPLY_FORM.selector).setValue(previousNumber);
     sheet.getRange(DI3_SUPPLY_FORM.pendingSelector + ":" + DI3_SUPPLY_FORM.previousSelector).clearContent();
     return { status: "IGNORED_EMPTY_SELECTOR" };
   }
   if (fullEdit) {
-    sheet.getRange(DI3_SUPPLY_FORM.selector).setValue(di3GetCurrentSupplyFormSelector_(sheet) || previousNumber);
+    sheet.getRange(DI3_SUPPLY_FORM.selector).setValue(di3GetCurrentSupplyFormSelector(sheet) || previousNumber);
     sheet.getRange(DI3_SUPPLY_FORM.pendingSelector + ":" + DI3_SUPPLY_FORM.previousSelector).clearContent();
     di3GetSpreadsheet().toast("Сначала сохрани или отмени полное редактирование. Переключение поставки заблокировано.", "Полное редактирование", 8);
     return { status: "BLOCKED_FULL_EDIT" };

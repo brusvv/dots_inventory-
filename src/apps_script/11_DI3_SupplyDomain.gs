@@ -1367,6 +1367,11 @@ function di3ShouldConfirmSupplyFormDiscard_(hasUnsavedChanges, options) {
   return hasUnsavedChanges === true && !(options && options.skipUnsavedConfirmation === true);
 }
 
+/** Public cross-module facade for resolving the current supply-form selector value. */
+function di3GetCurrentSupplyFormSelector(sheet) {
+  return di3GetCurrentSupplyFormSelector_(sheet);
+}
+
 function di3GetCurrentSupplyFormSelector_(sheet) {
   var supplyId = String(sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "").trim();
   var supply = supplyId ? di3GetSupplyById(supplyId) : null;
