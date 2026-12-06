@@ -5,6 +5,11 @@ function di3BuildManualOperationPayloadHash_(payload) {
   return bytes.map(function (b) { return (b < 0 ? b + 256 : b).toString(16).padStart(2, "0"); }).join("");
 }
 
+/** Public cross-module facade for the existing JSON/SHA-256 payload fingerprint. */
+function di3BuildManualOperationPayloadHash(payload) {
+  return di3BuildManualOperationPayloadHash_(payload);
+}
+
 function di3GetPendingStockOperations_() {
   var stockOperationTypes = ["MANUAL_STOCK_MOVEMENT", "SUPPLY_RECEIVE", "SUPPLY_CORRECTION", "ORDER_DISPATCH", "ORDER_RETURN", "STOCK_ADJUSTMENT"];
   var rows = di3ReadRowsByColumnValuesViaTextFinder_("Operations", 5, ["PREPARED", "RETRYABLE", "QUARANTINED"]);

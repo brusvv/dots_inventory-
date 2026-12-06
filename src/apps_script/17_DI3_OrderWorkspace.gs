@@ -286,7 +286,7 @@ function di3BuildOrderFormStatePayload_(fields) {
 
 function di3GetOrderFormStateHash_(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
-  return di3BuildManualOperationPayloadHash_(di3BuildOrderFormStatePayload_({
+  return di3BuildManualOperationPayloadHash(di3BuildOrderFormStatePayload_({
     settings: sheet.getRange("B3:B8").getValues(),
     lines: sheet.getRange(DI3_ORDER_FORM.firstLine, 1, DI3_ORDER_FORM.lineCount, 3).getValues()
   }));

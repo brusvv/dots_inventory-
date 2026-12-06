@@ -873,7 +873,7 @@ function di3PostManualStockMovement(command) {
 }
 
 function di3BuildManualStockRequestHash_(payload) {
-  return di3BuildManualOperationPayloadHash_(payload);
+  return di3BuildManualOperationPayloadHash(payload);
 }
 
 function di3ApplyManualStockOperation_(operationRecord, storedPayload) {

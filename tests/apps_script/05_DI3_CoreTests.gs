@@ -20,6 +20,23 @@ function di3RunCoreFoundationUnitTests() {
     if (!value) throw new Error(message || "Expected truthy value");
   }
 
+  test("OperationState public payload hash facade delegates without changing payload", function () {
+    var original = di3BuildManualOperationPayloadHash_;
+    var payload = { kind: "TEST_PAYLOAD", amount: 125 };
+    var calls = 0;
+    try {
+      di3BuildManualOperationPayloadHash_ = function (value) {
+        calls++;
+        equal(value, payload);
+        return "sha256-test";
+      };
+      equal(di3BuildManualOperationPayloadHash(payload), "sha256-test");
+      equal(calls, 1);
+    } finally {
+      di3BuildManualOperationPayloadHash_ = original;
+    }
+  });
+
   test("identity normalizes decimal comma and point", function () {
     equal(di3BuildIdentityKey_("X-Raypad", "Jade", "6,5"),
       di3BuildIdentityKey_("x-raypad", " Jade ", "6.5 мм"));

@@ -321,7 +321,7 @@ function di3BuildOrderRequestHash_(command) {
     historical_dispatched_at: command.historical_dispatched_at ? di3ToDate(command.historical_dispatched_at, "Историческая дата отправки").toISOString() : "",
     historical_completed_at: command.historical_completed_at ? di3ToDate(command.historical_completed_at, "Историческая дата завершения").toISOString() : ""
   };
-  return di3BuildManualOperationPayloadHash_(canonical);
+  return di3BuildManualOperationPayloadHash(canonical);
 }
 
 function di3FormatBusinessDate_(value) {

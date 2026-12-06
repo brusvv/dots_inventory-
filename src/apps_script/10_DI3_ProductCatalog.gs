@@ -390,7 +390,7 @@ function di3BuildProductFormStatePayload_(fields) {
 
 function di3GetProductFormStateHash_(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_PRODUCT_FORM_SHEET);
-  return di3BuildManualOperationPayloadHash_(di3BuildProductFormStatePayload_({
+  return di3BuildManualOperationPayloadHash(di3BuildProductFormStatePayload_({
     fields: sheet.getRange("B6:B15").getValues()
   }));
 }

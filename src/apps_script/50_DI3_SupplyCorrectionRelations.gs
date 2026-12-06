@@ -243,7 +243,7 @@ function di3BuildSupplyCorrectionEffectiveMovementMap_(relationRows, operationRo
     superseded_movement_ids: superseded,
     active_replacement_movement_ids: activeReplacements,
     removed_movement_ids: removed,
-    fingerprint: di3BuildManualOperationPayloadHash_({
+    fingerprint: di3BuildManualOperationPayloadHash({
       relations: normalized,
       superseded_movement_ids: superseded,
       active_replacement_movement_ids: activeReplacements

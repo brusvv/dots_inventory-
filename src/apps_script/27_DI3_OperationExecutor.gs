@@ -30,7 +30,7 @@ function di3BuildOperationPayloadHash_(operationType, payload) {
     source = Object.assign({}, payload);
     delete source.recorded_at;
   }
-  return di3BuildManualOperationPayloadHash_(source);
+  return di3BuildManualOperationPayloadHash(source);
 }
 
 var DI3_OPERATION_PAYLOAD_MAX_CHARS = 45000;

@@ -134,7 +134,7 @@ function di3BuildSupplyCorrectionCandidateFifoReplayPlan_(
     }
     replay = replayPassB;
   }
-  var fingerprint = di3BuildManualOperationPayloadHash_({
+  var fingerprint = di3BuildManualOperationPayloadHash({
     effective_relation_fingerprint: effectiveMap.fingerprint,
     return_lot_revaluation_fingerprint: returnRevaluations.fingerprint,
     operation_id: operationId,

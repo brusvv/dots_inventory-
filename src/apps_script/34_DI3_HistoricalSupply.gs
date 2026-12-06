@@ -233,7 +233,7 @@ function di3BuildHistoricalSupplySnapshotFingerprint_(snapshot) {
     return value instanceof Date && !isNaN(value.getTime()) ? value.toISOString() : "";
   }
   var plan = snapshot.plan || {};
-  return di3BuildManualOperationPayloadHash_({
+  return di3BuildManualOperationPayloadHash({
     order_date: dateValue(snapshot.order_date),
     expected_date: dateValue(snapshot.expected_date),
     sent_at: dateValue(snapshot.sent_at),
