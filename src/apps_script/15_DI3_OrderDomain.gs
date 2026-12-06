@@ -294,9 +294,9 @@ function di3GenerateOrderNumber_(createdAt) {
 function di3GetDeliveryMethodNames_() {
   if (!di3GetSpreadsheet().getSheetByName("V3_DeliveryMethods")) return [];
   return di3ReadTableValues("V3_DeliveryMethods").filter(function (row) {
-    return di3NormalizeText_(row[1]) && row[2] !== false && String(row[2]).toLowerCase() !== "false";
+    return di3NormalizeText(row[1]) && row[2] !== false && String(row[2]).toLowerCase() !== "false";
   }).sort(function (a, b) { return (Number(a[3]) || 0) - (Number(b[3]) || 0); })
-    .map(function (row) { return di3NormalizeText_(row[1]); });
+    .map(function (row) { return di3NormalizeText(row[1]); });
 }
 
 
@@ -376,7 +376,7 @@ function di3BuildOrderDraftPayload_(command) {
   }
   var requestToken = String(command.request_token || "").trim();
   if (!requestToken) throw new Error("Не найден токен формы. Обнови форму создания заказа.");
-  var deliveryMethod = di3NormalizeText_(command.delivery_method);
+  var deliveryMethod = di3NormalizeText(command.delivery_method);
   var availableMethods = di3GetDeliveryMethodNames_();
   if (deliveryMethod && availableMethods.length && availableMethods.indexOf(deliveryMethod) === -1) {
     throw new Error("Метод доставки отсутствует в справочнике «V3_DeliveryMethods».");
@@ -441,7 +441,7 @@ function di3BuildOrderDraftPayload_(command) {
     orderId, orderNumber, createdAt, DI3_ORDER_STATUS.NEW, plan.goods_amount,
     plan.commission_rate, plan.commission_amount, plan.discount_rate, plan.discount_amount,
     plan.payable_total, plan.estimated_fifo_cost_total, plan.estimated_fifo_cost_status,
-    "", "NOT_DISPATCHED", "", di3NormalizeText_(command.notes), deliveryMethod,
+    "", "NOT_DISPATCHED", "", di3NormalizeText(command.notes), deliveryMethod,
     "", "", "", "", "", now,
     "", 0, "", "QUOTED", "", plan.commission_payer, businessDate
   ];
