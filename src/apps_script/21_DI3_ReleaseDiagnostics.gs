@@ -123,7 +123,7 @@ function di3RunInstallationDiagnostics() {
   var configuredTimeZone = di3GetConfiguredTimeZone();
   var spreadsheetTimeZone = "";
   try { spreadsheetTimeZone = ss.getSpreadsheetTimeZone(); } catch (timeZoneError) {}
-  var scriptTimeZone = di3GetScriptTimeZone_();
+  var scriptTimeZone = di3GetScriptTimeZone();
   var timeZoneMatches = spreadsheetTimeZone === configuredTimeZone && (!scriptTimeZone || scriptTimeZone === configuredTimeZone);
   if (!timeZoneMatches) {
     warnings.push("Несогласованный часовой пояс: config=" + configuredTimeZone + ", project=" + (scriptTimeZone || "неизвестен") + ", spreadsheet=" + (spreadsheetTimeZone || "неизвестен") + ".");
