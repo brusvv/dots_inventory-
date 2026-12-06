@@ -550,7 +550,7 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
   });
   di3AssignLedgerSequencesToLines(replacementLines);
   var sourceLines = sourceAudit.source_map.source_lines;
-  var relationPlan = di3BuildSupplyCorrectionRelationPlan_(
+  var relationPlan = di3BuildSupplyCorrectionRelationPlan(
     sourceLines, replacementLines,
     { supply_id: supplyId, correction_id: correctionId, operation_id: operationId },
     di3MakeUuid_
