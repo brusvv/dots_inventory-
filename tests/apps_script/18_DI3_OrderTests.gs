@@ -333,7 +333,7 @@ function di3RunOrderDomainUnitTests() {
       millis: di3ToMillis_, items: di3GetOrderItems_,
       pending: typeof globalThis.di3AssertNoOtherPendingStockOperations_ === "function" ? globalThis.di3AssertNoOtherPendingStockOperations_ : null,
       getOperation: di3GetOrderOperationByKey_,
-      readPayload: typeof globalThis.di3ReadVerifiedOperationPayload_ === "function" ? globalThis.di3ReadVerifiedOperationPayload_ : null,
+      readPayload: typeof globalThis.di3ReadVerifiedOperationPayload === "function" ? globalThis.di3ReadVerifiedOperationPayload : null,
       complete: di3CompleteOrderDispatch_
     };
     var savedAt = "2026-01-02T10:00:00.000Z";
@@ -344,7 +344,7 @@ function di3RunOrderDomainUnitTests() {
       di3GetOrderItems_ = function () { return [{ order_item_id: "I1", product_id: "P1", quantity: 1 }]; };
       globalThis.di3AssertNoOtherPendingStockOperations_ = function () { return true; };
       di3GetOrderOperationByKey_ = function () { return { values: ["OP-1", "KEY", "ORDER_DISPATCH", "ORDER", "RETRY-ORDER", "PREPARED"] }; };
-      globalThis.di3ReadVerifiedOperationPayload_ = function () { return { dispatched_at: savedAt, historical_mode: false }; };
+      globalThis.di3ReadVerifiedOperationPayload = function () { return { dispatched_at: savedAt, historical_mode: false }; };
       di3CompleteOrderDispatch_ = function () { return { status: "COMMITTED" }; };
       throws(function () { di3DispatchOrder_(order, new Date("2026-01-02T10:01:00.000Z")); }, /другим временем/);
     } finally {
@@ -353,8 +353,8 @@ function di3RunOrderDomainUnitTests() {
       if (originals.pending) globalThis.di3AssertNoOtherPendingStockOperations_ = originals.pending;
       else delete globalThis.di3AssertNoOtherPendingStockOperations_;
       di3GetOrderOperationByKey_ = originals.getOperation;
-      if (originals.readPayload) globalThis.di3ReadVerifiedOperationPayload_ = originals.readPayload;
-      else delete globalThis.di3ReadVerifiedOperationPayload_;
+      if (originals.readPayload) globalThis.di3ReadVerifiedOperationPayload = originals.readPayload;
+      else delete globalThis.di3ReadVerifiedOperationPayload;
       di3CompleteOrderDispatch_ = originals.complete;
     }
   });
@@ -363,7 +363,7 @@ function di3RunOrderDomainUnitTests() {
     var originals = {
       millis: di3ToMillis_,
       getOperation: di3GetOrderOperationByKey_,
-      readPayload: typeof globalThis.di3ReadVerifiedOperationPayload_ === "function" ? globalThis.di3ReadVerifiedOperationPayload_ : null,
+      readPayload: typeof globalThis.di3ReadVerifiedOperationPayload === "function" ? globalThis.di3ReadVerifiedOperationPayload : null,
       pending: typeof globalThis.di3AssertNoOtherPendingStockOperations_ === "function" ? globalThis.di3AssertNoOtherPendingStockOperations_ : null,
       complete: di3CompleteOrderDispatch_
     };
@@ -382,7 +382,7 @@ function di3RunOrderDomainUnitTests() {
       di3GetOrderOperationByKey_ = function () {
         return { values: ["OP-HIST", "ORDER_DISPATCH:HIST-RECOVERY", "ORDER_DISPATCH", "ORDER", "HIST-RECOVERY", "PREPARED"] };
       };
-      globalThis.di3ReadVerifiedOperationPayload_ = function () {
+      globalThis.di3ReadVerifiedOperationPayload = function () {
         return { dispatched_at: savedAt, historical_mode: true };
       };
       di3CompleteOrderDispatch_ = function () { completed++; return { status: "COMMITTED" }; };
@@ -391,7 +391,7 @@ function di3RunOrderDomainUnitTests() {
       equal(result.status, "COMMITTED");
       equal(completed, 1);
 
-      globalThis.di3ReadVerifiedOperationPayload_ = function () {
+      globalThis.di3ReadVerifiedOperationPayload = function () {
         return { dispatched_at: savedAt, historical_mode: false };
       };
       throws(function () {
@@ -401,8 +401,8 @@ function di3RunOrderDomainUnitTests() {
     } finally {
       di3ToMillis_ = originals.millis;
       di3GetOrderOperationByKey_ = originals.getOperation;
-      if (originals.readPayload) globalThis.di3ReadVerifiedOperationPayload_ = originals.readPayload;
-      else delete globalThis.di3ReadVerifiedOperationPayload_;
+      if (originals.readPayload) globalThis.di3ReadVerifiedOperationPayload = originals.readPayload;
+      else delete globalThis.di3ReadVerifiedOperationPayload;
       if (originals.pending) globalThis.di3AssertNoOtherPendingStockOperations_ = originals.pending;
       else delete globalThis.di3AssertNoOtherPendingStockOperations_;
       di3CompleteOrderDispatch_ = originals.complete;
