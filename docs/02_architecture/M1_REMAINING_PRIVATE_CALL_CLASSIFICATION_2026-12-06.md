@@ -455,3 +455,14 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - AST artifact [16003693881](https://github.com/brusvv/dots_inventory-/actions/runs/47688976456/artifacts/16003693881); candidate bundle [16004043666](https://github.com/brusvv/dots_inventory-/actions/runs/47688976456/artifacts/16004043666); installation ZIP [16004476532](https://github.com/brusvv/dots_inventory-/actions/runs/47688976439/artifacts/16004476532), 5,116,003 bytes.
 
 This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+## M3 — supply preview boundary cleanup (2026-12-06)
+
+**Exact source/test HEAD:** `abfe3a2dce06a19f0e53784ce66871f253e125db` — Quality Gates #2310, Package Build #3042 and Release Pipeline #3035 all PASS.
+
+- Removed the Presentation caller's dependency on private `di3RefreshSupplyFullEditFinancialPreview_()` by adding public `di3RefreshSupplyFullEditFinancialPreview(sheet)` as a delegating facade in SupplyFullEdit and migrating `di3SupplyFormOnEdit(e)` to it.
+- The facade owns no new logic, lock, persistence or sheet writes; the existing private preview implementation remains unchanged. The caller still supplies the active form sheet.
+- Added a delegation regression test (same sheet object, unchanged result) and updated the Supply Full Edit source-contract assertion to require the public facade.
+- AST private cross-module call count decreased from 33 to 32; unique private targets 25 → 24, caller files 15 → 14, file pairs 25 → 24. No unresolved callbacks, operation handlers, HtmlService RPCs, parse errors, duplicate globals, initializer cycles or production SCCs.
+- This is source/AST/CI evidence, not Apps Script runtime acceptance. No live workbook, lock, Drive backup, deployment or FIFO operation was exercised.

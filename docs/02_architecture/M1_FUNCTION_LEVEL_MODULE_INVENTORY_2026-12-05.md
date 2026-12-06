@@ -3305,3 +3305,11 @@ At this checkpoint, GitHub compare reports feature vs `dev`: **1,798 commits ahe
 ## M3 physical-tree update — supply form event adapter (2026-12-06)
 
 The former root module `13_DI3_SupplyFormEvents.gs` has moved byte-for-byte to `presentation/supplies/DI3_SupplyFormEvents.gs`. It remains the spreadsheet edit-event adapter for the supply form: full-edit preview refresh, selector restoration, unsaved-change protection, user notifications and selected-draft loading. The source manifest slot is unchanged; both explicit supply/system-safety runners were updated. The existing cross-module call to `di3RefreshSupplyFullEditFinancialPreview_()` remains one of the 33 private-call edges and is a documented follow-up boundary candidate. All three CI workflow families PASS on exact source/test HEAD `1a0233dc35fd70e5cbca5e2770c0709be1bffd3f`; AST confirms no parse errors, duplicate globals, unresolved callbacks/handlers/RPCs or production SCCs. Runtime acceptance remains open.
+
+
+## M3 — SupplyFormEvents relocation and preview facade (2026-12-06)
+
+- `13_DI3_SupplyFormEvents.gs` moved byte-for-byte to `presentation/supplies/DI3_SupplyFormEvents.gs`; production count remains 77 and source-root count is now 39. The ordered manifest slot and public edit trigger name are preserved; the two explicit supply/system-safety runners load the new path.
+- The event adapter's former cross-module call to `di3RefreshSupplyFullEditFinancialPreview_()` now uses public `di3RefreshSupplyFullEditFinancialPreview(sheet)`, added as a delegating facade in SupplyFullEdit. The private implementation remains the behavior/test seam.
+- A focused Supply Workspace UX test verifies that the public facade passes the exact sheet reference and returns the implementation result unchanged. The Supply Full Edit structural test now asserts that the event handler uses the public facade.
+- Exact source/test HEAD `abfe3a2dce06a19f0e53784ce66871f253e125db`: all three CI workflow families PASS. Fresh AST reports 32 cross-module private calls, down from 33; 77 modules, 1,064 unique globals, 961 function declarations, no duplicate globals, parse errors, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs. Runtime acceptance remains open.
