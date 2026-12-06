@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Audited branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `3922cdafbb36f3e531c4410525988dfe16d28b8b` (base before the ProductDisplayCode extraction)  
+**Audited source/test HEAD:** `80722629fedee3da06e370ce404aefd0abd8ec0a` (ProductDisplayCode extraction; Package Build, Quality Gates and Release Contract PASS)  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -29,7 +29,7 @@
 | Production modules in `presentation/diagnostics/` | **2** | `src/apps_script/presentation/diagnostics/` |
 | Production modules directly in source-root | **46** | `src/apps_script/` |
 
-The 72 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=72` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
+The 73 production modules are the exact `modules[]` entries in [source-manifest.json](../../tools/build/source-manifest.json). The manifest sets `expectedModuleCount=73` and `orderStrategy=legacy-explicit`; its ordered path list controls bundle composition. All entries currently have generic role `application`. Do not treat that manifest role as an architectural layer classification.
 
 The EventDispatcher folder move was validated by PR #26 CI on source/test HEAD `de830c3b8645df361a1fb2531252e0bcfb39b634`: Branch provenance, source/regression tests, Package Build and Release Contract all passed. This is source/CI evidence, not live Apps Script trigger acceptance.
 
