@@ -55,7 +55,7 @@ function di3RunInstallationDiagnostics() {
   }
 
   try {
-    var settingsAudit = di3ValidateSettingsRepository_();
+    var settingsAudit = di3ValidateSettingsRepository();
     addCheck("Репозиторий настроек", settingsAudit.issues.length === 0,
       settingsAudit.issues.join("; ") || (settingsAudit.settings_count + " настроек; валюта " + settingsAudit.currency + "; часовой пояс " + settingsAudit.time_zone));
   } catch (settingsError) {
