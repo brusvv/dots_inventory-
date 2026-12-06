@@ -23,7 +23,7 @@ function di3EndFullSupplyEditMode(reload) {
     }
   }
   var supply = number ? di3FindSupplyByNumber_(number) : null;
-  di3RefreshSupplyDatePanel_(supply || null);
+  di3RefreshSupplyDatePanel(supply || null);
   return { status: "ENDED" };
 }
 

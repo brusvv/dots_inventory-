@@ -100,7 +100,7 @@ function di3RunSupplyReceivingUnitTests() {
   test("form stage action does not refresh the date panel a second time after a successful transition", function () {
     var source = di3ApplyNextSupplyStageFromForm.toString();
     equal(source.indexOf('["ALREADY_IN_STATUS", "ALREADY_RECEIVED"]') >= 0, true);
-    equal(source.indexOf("di3RefreshSupplyDatePanel_(updatedSupply);") > source.indexOf("ALREADY_IN_STATUS"), true);
+    equal(source.indexOf("di3RefreshSupplyDatePanel(updatedSupply);") > source.indexOf("ALREADY_IN_STATUS"), true);
   });
   test("receipt date parser accepts Russian date and time", function () {
     var date = di3ParseSupplyEffectiveDate_("20.11.2026 14:35", null);

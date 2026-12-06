@@ -121,7 +121,7 @@ function di3ApplyNextSupplyStageFromForm() {
   // Successful transitions refresh the date panel inside the domain/receipt
   // handler. Only idempotent fast paths need the caller to restore the panel.
   if (result && ["ALREADY_IN_STATUS", "ALREADY_RECEIVED"].indexOf(String(result.status)) !== -1) {
-    di3RefreshSupplyDatePanel_(updatedSupply);
+    di3RefreshSupplyDatePanel(updatedSupply);
   }
   if (config.requires_receipt_confirmation && result &&
       ["COMMITTED", "ALREADY_RECEIVED"].indexOf(String(result.status)) !== -1 &&
@@ -259,7 +259,7 @@ function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
     var updatedSupply = di3GetSupplyById(supply.supply_id);
     var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
     if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
-      di3RefreshSupplyDatePanel_(updatedSupply);
+      di3RefreshSupplyDatePanel(updatedSupply);
       formSheet.getRange("M2").setValue("Просмотр / этапы: " + supply.supply_number + " — " + di3GetSupplyStatusLabel(nextStatus));
     }
     return { status: "UPDATED", supply_number: supply.supply_number, old_status: oldStatus, new_status: nextStatus, effective_at: date };
@@ -533,7 +533,7 @@ function di3CompleteSupplyReceipt_(supply, operationId, operationRowNumber, payl
   di3RefreshSupplyRegister();
   var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
   if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
-    di3RefreshSupplyDatePanel_(di3GetSupplyById(supply.supply_id));
+    di3RefreshSupplyDatePanel(di3GetSupplyById(supply.supply_id));
     formSheet.getRange("M2").setValue("Просмотр / этапы: " + supply.supply_number + " — Получена");
   }
   return {

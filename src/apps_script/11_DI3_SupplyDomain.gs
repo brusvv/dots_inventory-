@@ -376,6 +376,11 @@ function di3ReadSupplyStageDateTime_(sheet, dateCell, label, optional) {
 }
 
 /** G4 is system time; G5:G7 are date-picker values and H5:H7 are mandatory HH:mm inputs. */
+/** Public cross-module facade for the supply date/time panel projection. */
+function di3RefreshSupplyDatePanel(supply, options) {
+  return di3RefreshSupplyDatePanel_(supply, options);
+}
+
 function di3RefreshSupplyDatePanel_(supply, options) {
   options = options || {};
   var sheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);

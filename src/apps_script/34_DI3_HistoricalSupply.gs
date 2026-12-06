@@ -33,7 +33,7 @@ function di3StartHistoricalSupplyEntry() {
   sheet.getRange("H5:H7").clearContent();
   sheet.getRange("M2").setValue("Внесение старой поставки");
   sheet.getRange("D8").setValue("Режим «Внести старую поставку»: заполни G2, при необходимости G3, а также даты G5:G7 и обязательное время HH:mm в H5:H7. После проверки и подтверждения будет создан документ и одна складская операция приёмки.");
-  di3RefreshSupplyDatePanel_(null);
+  di3RefreshSupplyDatePanel(null);
   di3RefreshSupplyFormValidations();
   // The refresh function respects the mode marker and therefore leaves all G5:G7 editable.
   sheet.getRange("M2").setValue("Внесение старой поставки");
@@ -133,7 +133,7 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
   di3RefreshSupplyRegister();
   var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
   if (formSheet && String(formSheet.getRange(DI3_SUPPLY_FORM.editSupplyId).getValue() || "") === String(supply.supply_id)) {
-    di3RefreshSupplyDatePanel_(updatedSupply);
+    di3RefreshSupplyDatePanel(updatedSupply);
     di3SetSupplyFormStateBaseline_(formSheet);
   }
   return { status: "PREPARED", supply_id: supply.supply_id };
@@ -268,7 +268,7 @@ function di3FinalizeHistoricalSupplyReceipt_(sheet, supplyId, sourceLabel, recei
   sheet.getRange(DI3_SUPPLY_FORM.historicalMode).clearContent();
   var finalSupply = di3GetSupplyById(supplyId);
   if (!finalSupply) throw new Error("Поставка исчезла после завершения приёмки. Проверь Operations и supply_id " + supplyId + ".");
-  di3RefreshSupplyDatePanel_(finalSupply);
+  di3RefreshSupplyDatePanel(finalSupply);
   sheet.getRange("M2").setValue("Просмотр / этапы: " + finalSupply.supply_number + " — " + di3GetSupplyStatusLabel(finalSupply.status));
   di3RefreshSupplyFormValidations();
   if (typeof di3RefreshWarehouseViewsAfterCommit_ === "function") di3RefreshWarehouseViewsAfterCommit_(sourceLabel + " " + finalSupply.supply_number);

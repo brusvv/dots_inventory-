@@ -663,6 +663,20 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyDomain public date-panel refresh facade delegates with the exact projection inputs", function () {
+    var original = di3RefreshSupplyDatePanel_;
+    var supply = { supply_id: "SUP-1", status: "AWAITING" };
+    var options = { preservePendingInput: true };
+    var expected = { refreshed: true, supply_number: "SUP-1" };
+    var received = null;
+    try {
+      di3RefreshSupplyDatePanel_ = function (record, opts) { received = [record, opts]; return expected; };
+      equal(di3RefreshSupplyDatePanel(supply, options), expected);
+      equal(received[0], supply);
+      equal(received[1], options);
+    } finally { di3RefreshSupplyDatePanel_ = original; }
+  });
+
   test("IncrementalFifo public rebuild facade delegates without changing caller-owned lock arguments", function () {
     var original = di3RebuildFifoAllocations_;
     var affected = ["PRODUCT-1", "PRODUCT-2"];
