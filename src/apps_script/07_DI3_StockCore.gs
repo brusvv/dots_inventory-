@@ -280,8 +280,8 @@ function di3BuildProductValuation_(productId, lotRows, allocationRows) {
   });
   var nextLot = lots.filter(function (lot) { return lot.remaining_quantity > 0; })[0] || null;
   var nextFifoCost = nextLot && nextLot.cost_status !== "UNKNOWN"
-    ? di3MoneyFromMinorUnits_(Number(nextLot.next_unit_cost_minor || 0)) : null;
-  var knownValue = di3MoneyFromMinorUnits_(knownValueMinor);
+    ? di3MoneyFromMinorUnits(Number(nextLot.next_unit_cost_minor || 0)) : null;
+  var knownValue = di3MoneyFromMinorUnits(knownValueMinor);
   var averageKnown = knownQuantity > 0 ? knownValue / knownQuantity : null;
   var status = totalQuantity === 0 ? "EMPTY" : (unknownQuantity > 0
     ? (knownQuantity > 0 ? "PARTIAL" : "UNVALUED") : "COMPLETE");
@@ -331,7 +331,7 @@ function di3GetMovementFifoCost(movementId) {
       knownCostMinor += Number(di3MoneyGetAllocationCostMinor_(row) || 0);
     }
   });
-  var knownCost = di3MoneyFromMinorUnits_(knownCostMinor);
+  var knownCost = di3MoneyFromMinorUnits(knownCostMinor);
   return {
     movement_id: String(movementId),
     quantity: quantity,
@@ -352,7 +352,7 @@ function di3GetMovementFinancialResult(movementId) {
   if (!detail) throw new Error("Не найдено описание складского движения " + movementId + ".");
   var row = detail.values;
   var movementType = String(row[2]);
-  var revenue = row[5] === "" || row[5] == null ? null : di3MoneyFromMinorUnits_(di3MoneyToMinorUnits_(row[5], "Выручка", false));
+  var revenue = row[5] === "" || row[5] == null ? null : di3MoneyFromMinorUnits(di3MoneyToMinorUnits_(row[5], "Выручка", false));
   var revenueMinor = revenue == null ? null : di3MoneyToMinorUnits_(revenue, "Выручка", false);
   var fifo = movementType === "OUT" ? di3GetMovementFifoCost(movementId) : null;
   var grossProfitMinor = revenueMinor != null && fifo && fifo.total_cost_minor != null
@@ -366,7 +366,7 @@ function di3GetMovementFinancialResult(movementId) {
     revenue_minor: revenueMinor,
     fifo_cost: fifo,
     gross_profit_minor: grossProfitMinor,
-    gross_profit: grossProfitMinor == null ? null : di3MoneyFromMinorUnits_(grossProfitMinor),
+    gross_profit: grossProfitMinor == null ? null : di3MoneyFromMinorUnits(grossProfitMinor),
     gross_profit_status: revenue == null ? "NO_REVENUE" : (fifo && fifo.total_cost != null ? "COMPLETE" : "INCOMPLETE_FIFO_COST")
   };
 }
@@ -398,7 +398,7 @@ function di3GetInventoryValuationSummary() {
     totals.unknown_quantity += valuation.unknown_quantity;
     totals.known_inventory_value_minor += Number(valuation.known_inventory_value_minor || 0);
   });
-  totals.known_inventory_value = di3MoneyFromMinorUnits_(totals.known_inventory_value_minor);
+  totals.known_inventory_value = di3MoneyFromMinorUnits(totals.known_inventory_value_minor);
   totals.inventory_value = totals.unknown_quantity === 0 ? totals.known_inventory_value : null;
   totals.average_known_unit_cost = totals.known_quantity > 0
     ? totals.known_inventory_value / totals.known_quantity : null;
@@ -546,7 +546,7 @@ function di3GetWarehouseDashboardData(targetGrossMargin) {
     totals.unknown_units += valuation.unknown_quantity;
     totals.known_inventory_value_minor += Number(valuation.known_inventory_value_minor || 0);
   });
-  totals.known_inventory_value = di3MoneyFromMinorUnits_(totals.known_inventory_value_minor);
+  totals.known_inventory_value = di3MoneyFromMinorUnits(totals.known_inventory_value_minor);
   totals.average_known_unit_cost = di3CalculateAverageKnownUnitCost_(totals.known_inventory_value, totals.known_units);
   if (totals.pending_products > 0) {
     totals.stock_units = null;
@@ -652,7 +652,7 @@ function di3GetProductFifoValuationHistory(productId, days) {
         ], remaining);
       }
     });
-    var knownValue = di3MoneyFromMinorUnits_(knownValueMinor);
+    var knownValue = di3MoneyFromMinorUnits(knownValueMinor);
     result.push({
       date: new Date(cutoff.getFullYear(), cutoff.getMonth(), cutoff.getDate()),
       total_quantity: totalQty,
@@ -861,7 +861,7 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
   ];
   if (existingMovement) ledgerRow._di3RowNumber = Number(existingMovement.row_number);
   var revenue = storedPayload.direction === "OUT" && storedPayload.reason_code === "OFFLINE_SALE"
-    ? di3MoneyFromMinorUnits_(di3MoneyToMinorUnits_(storedPayload.unit_sale_price, "Цена продажи", false) * Number(storedPayload.quantity)) : "";
+    ? di3MoneyFromMinorUnits(di3MoneyToMinorUnits_(storedPayload.unit_sale_price, "Цена продажи", false) * Number(storedPayload.quantity)) : "";
   var detailRow = detailsRecord ? detailsRecord.values : [
     movementId, displayCode, storedPayload.direction, storedPayload.reason_code,
     storedPayload.unit_sale_price, revenue,
@@ -897,7 +897,7 @@ function di3ApplyManualStockOperation_(operationRecord, storedPayload) {
     ? di3GetMovementFifoCostWithinOperation_(movementId)
     : { total_cost_minor: storedPayload.cost_status === "UNKNOWN" ? null :
         (storedPayload.cost_status === "FREE" ? 0 : di3MoneyToMinorUnits_(Number(storedPayload.unit_cost) * Number(storedPayload.quantity), "Полная себестоимость ручного прихода", false)),
-      total_cost: storedPayload.cost_status === "UNKNOWN" ? null : di3MoneyFromMinorUnits_(storedPayload.cost_status === "FREE" ? 0 :
+      total_cost: storedPayload.cost_status === "UNKNOWN" ? null : di3MoneyFromMinorUnits(storedPayload.cost_status === "FREE" ? 0 :
         di3MoneyToMinorUnits_(Number(storedPayload.unit_cost) * Number(storedPayload.quantity), "Полная себестоимость ручного прихода", false)),
       cost_status: storedPayload.cost_status || "NOT_APPLICABLE" };
   return {
