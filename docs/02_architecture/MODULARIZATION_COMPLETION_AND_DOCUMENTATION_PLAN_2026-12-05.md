@@ -3032,4 +3032,40 @@ This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 
 No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
 
-**Next bounded audit candidate:** `di3BuildFifoTailPlanForProduct_` in IncrementalFifo. It composes event projection with committed product state, remaining-quantity cache and active allocations. Treat it as stateful planning logic: audit cursor/state freshness, missing-cache fallback, replay-required conditions and ordering before considering a public facade.
+**Next bounded audit candidate:** `di3PreflightFifoForProductScoped_` in IncrementalFifo, called by StockCore before manual stock operation execution. It performs multi-table reads, applies correction aliases and may run either a tail plan or a full product replay preflight. Audit its caller's lock boundary, the candidate-vs-persisted row contract, correction projection freshness, and the guarantee that all branches remain read-only before considering a facade. `di3BuildFifoTailPlanForProduct_` remains an internal helper, not a cross-module API candidate.
+
+---
+
+## S6cp — read-only ledger sequence index API (2026-12-06)
+
+**Source/test HEAD:** `4b6ab727add105c718a6c818e0a69c5cb242f308`. Quality Gates, Package Build and Release Pipeline all PASS on this exact source/test HEAD.
+
+- Added `di3GetLedgerSequenceIndex()` as a public IncrementalFifo facade over the retained private `di3ReadLedgerSequenceIndex_()` implementation.
+- Migrated the SupplyCorrection runtime prerequisite audit in `58_DI3_SupplyCorrectionOperation.gs` to the public facade.
+- Preserved the returned shape: `max_sequence`, physical-row-aware `rows` entries (`row_number`, `movement_id`, `product_id`, `sequence`) and `movement_count`.
+- Preserved all fail-closed validation: missing schema column, partially populated rows, missing movement/product IDs, missing/non-positive/non-safe-integer sequence values, and duplicate sequence identities.
+- Existing internal FIFO allocation and tail-read paths still use the private helper; their lock and sequencing behavior is unchanged. The SupplyCorrection caller already runs inside the existing `di3WithLock()` boundary; the facade does not acquire a lock itself.
+- Added Core Foundation facade-delegation coverage. Existing sequence-index and FIFO-tail regression tests remain attached to the private implementation.
+
+The facade performs read-only Spreadsheet reads and does not write sequence values, advance the FIFO cursor, allocate a sequence block or change operation state.
+
+### Latest verified AST and CI
+
+- Production modules: **67**; top-level symbols / unique global names: **1,027**; function declarations: **924**.
+- Function call edges: **3,170**; cross-file call edges: **1,935**; cross-module private call edges: **49**.
+- Private helper targets / caller files / file pairs: **40 / 21 / 37**.
+- Original private cross-module baseline: **1,754**; reduction: **1,705 / 1,754 (97.21%)**.
+- Duplicate globals: **0**; unresolved callbacks: **0/90**; unresolved operation handlers: **0/7**; unresolved HTML RPCs: **0/2**; parse errors: **0**.
+- Top-level initializer cycles: **0**; production SCCs: **0**; application file-dependency edges: **358**.
+
+This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2094](https://github.com/brusvv/dots_inventory-/actions/runs/47653150006) — PASS.
+- [Package Build #2681](https://github.com/brusvv/dots_inventory-/actions/runs/47653150025) — PASS.
+- [Release Pipeline #2735](https://github.com/brusvv/dots_inventory-/actions/runs/47653150022) — PASS.
+- AST artifact: [15988779756](https://github.com/brusvv/dots_inventory-/actions/runs/47653150006/artifacts/15988779756); production candidate: [15989416075](https://github.com/brusvv/dots_inventory-/actions/runs/47653150006/artifacts/15989416075).
+- Candidate bundle SHA-256: `3e60e05612526f55ba6b9cf68fbce005ca316405273c376a6745d04ae385ef83`; installation artifact size: **5,098,035 bytes**.
+
+No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
+
+**Next bounded audit candidate:** `di3PreflightFifoForProductScoped_` in IncrementalFifo, called by StockCore before manual stock operation execution. It performs multi-table reads, applies correction aliases and may run either a tail plan or a full product replay preflight. Audit its caller's lock boundary, the candidate-vs-persisted row contract, correction projection freshness, and the guarantee that all branches remain read-only before considering a facade. `di3BuildFifoTailPlanForProduct_` remains an internal helper, not a cross-module API candidate.
