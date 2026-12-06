@@ -926,3 +926,31 @@ Fresh AST totals: **733** cross-module private call edges, **167** helper target
 | SchemaRegistry | 31 | 8 | 15 |
 
 **Next bounded candidate:** the SupplyDomain status mapping pair, `di3GetSupplyStatusLabel_` (17) and `di3NormalizeSupplyStatus_` (32). Preserve the distinction between user-facing labels and stable stored status values.
+
+
+
+## S5b — SupplyDomain status API migration (2026-12-06)
+
+**Verified source/test HEAD:** `a20ae4a3e650da964ff818144f733254bd084d5e`. Quality Gates, Package Build and Release Pipeline all PASS on this exact HEAD.
+
+- [x] Add `di3GetSupplyStatusLabel(status)` public facade.
+- [x] Add `di3NormalizeSupplyStatus(status)` public facade.
+- [x] Replace all 49 cross-module calls (17 label + 32 normalization) across six production callers.
+- [x] Preserve the distinction between user-facing display labels and stable stored status values.
+- [x] Keep same-module normalization-to-label composition private.
+- [x] Add Core Foundation delegation tests; preserve direct private behavior tests and private-helper monkey-patches.
+- [x] Verify AST has zero cross-module private calls to both status helpers.
+- [x] Verify all three CI workflow families PASS on the exact HEAD.
+
+Fresh AST totals: **684** cross-module private call edges, **165** helper targets, **39** caller modules and **188** file pairs. Cumulative reduction from baseline: **1,070** calls (1,754 → 684). Duplicate globals, parse errors, unresolved callbacks and production SCCs remain zero.
+
+| Owner | Calls | Helpers | Callers |
+|---|---:|---:|---:|
+| SupplyDomain | 91 | 21 | 7 |
+| SupplyRepository | 0 | 0 | 0 |
+| MoneyMathCore | 0 | 0 | 0 |
+| RuntimeServices | 0 | 0 | 0 |
+| AppConfig | 0 | 0 | 0 |
+| SchemaRegistry | 31 | 8 | 15 |
+
+**Next bounded candidate:** `di3ToCents_` (22 calls across two callers). Preserve its default label and non-negative-only policy.
