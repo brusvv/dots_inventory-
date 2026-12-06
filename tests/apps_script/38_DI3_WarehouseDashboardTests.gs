@@ -97,7 +97,7 @@ function di3RunWarehouseDashboardUnitTests() {
     var buildSource = di3BuildStockJournalRows_.toString();
     equal(buildSource.indexOf("options.allowPending !== true") >= 0, true);
     var refreshSource = di3RefreshStockJournal.toString();
-    equal(refreshSource.indexOf("di3GetPendingStockOperations_()") >= 0, true);
+    equal(refreshSource.indexOf("di3GetPendingStockOperations()") >= 0, true);
     equal(refreshSource.indexOf("di3BuildStockJournalPendingWarning_") >= 0, true);
     equal(refreshSource.indexOf("allowPending: true") >= 0, true);
   });

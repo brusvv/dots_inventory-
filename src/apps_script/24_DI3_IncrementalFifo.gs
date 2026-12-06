@@ -2011,7 +2011,7 @@ function di3EnsureIncrementalFifoReady_() {
       cursor: cursor, max_ledger_sequence: maxLedgerSequence, ledger_rows: sequenceIndex.movement_count };
   }
   if (sequenceIndex.movement_count && typeof di3GetPendingStockOperations_ === "function") {
-    var pending = di3GetPendingStockOperations_();
+    var pending = di3GetPendingStockOperations();
     if (pending.length) return { status: "PENDING_OPERATIONS", pending_operations: pending.length,
       message: "FIFO bootstrap отложен: сначала восстанови незавершённые складские операции." };
   }

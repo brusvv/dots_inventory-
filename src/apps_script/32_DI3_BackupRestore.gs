@@ -300,7 +300,7 @@ function di3GetBackupWorkbookMetadata_() {
     catch (ignore) { return null; }
   }
   var pendingCount = null;
-  try { pendingCount = typeof di3GetPendingStockOperations_ === "function" ? di3GetPendingStockOperations_().length : null; }
+  try { pendingCount = typeof di3GetPendingStockOperations_ === "function" ? di3GetPendingStockOperations().length : null; }
   catch (ignorePending) {}
   return {
     application_version: safeMeta("application_version"),

@@ -372,7 +372,7 @@ function di3RefreshStockJournalFilters() {
 
 function di3BuildStockJournalRows_(options) {
   options = options || {};
-  var pendingOperations = Array.isArray(options.pendingOperations) ? options.pendingOperations : di3GetPendingStockOperations_();
+  var pendingOperations = Array.isArray(options.pendingOperations) ? options.pendingOperations : di3GetPendingStockOperations();
   if (pendingOperations.length && options.allowPending !== true) {
     throw new Error("Есть незавершённые складские операции (" + pendingOperations.length + "). Сначала запусти восстановление складских операций.");
   }
@@ -466,7 +466,7 @@ function di3RefreshStockJournal() {
   var reasonFilter = String(sheet.getRange(DI3_STOCK_JOURNAL_FILTERS.reason).getValue() || "Все");
   var productFilter = String(sheet.getRange(DI3_STOCK_JOURNAL_FILTERS.product).getValue() || "Все");
   var search = String(sheet.getRange(DI3_STOCK_JOURNAL_FILTERS.search).getValue() || "").toLowerCase().trim();
-  var pendingOperations = di3GetPendingStockOperations_();
+  var pendingOperations = di3GetPendingStockOperations();
   var warning = di3BuildStockJournalPendingWarning_(pendingOperations);
   var warningRange = sheet.getRange("A5:N5");
   warningRange.clearContent();

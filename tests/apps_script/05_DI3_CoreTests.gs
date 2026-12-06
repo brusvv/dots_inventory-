@@ -718,6 +718,17 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3ReadSupplyStageDateTime_ = original; }
   });
 
+  test("OperationState public pending-operation reader delegates and preserves the returned projection", function () {
+    var original = di3GetPendingStockOperations_;
+    var expected = [{ operation_id: "OP-1", operation_type: "SUPPLY_RECEIVE", status: "PREPARED" }];
+    var calls = 0;
+    try {
+      di3GetPendingStockOperations_ = function () { calls++; return expected; };
+      equal(di3GetPendingStockOperations(), expected);
+      equal(calls, 1);
+    } finally { di3GetPendingStockOperations_ = original; }
+  });
+
   test("SupplyDomain public supply-number lookup facade delegates with the exact key", function () {
     var original = di3FindSupplyByNumber_;
     var expected = { supply_id: "SUP-1", supply_number: "2026-001", row_number: 9 };

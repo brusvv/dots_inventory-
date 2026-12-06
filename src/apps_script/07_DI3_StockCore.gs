@@ -507,7 +507,7 @@ function di3CalculateAverageKnownUnitCost_(knownInventoryValue, knownUnits) {
 }
 
 function di3GetWarehouseDashboardData(targetGrossMargin) {
-  var pendingOperations = di3GetPendingStockOperations_();
+  var pendingOperations = di3GetPendingStockOperations();
   var margin = targetGrossMargin == null ? di3GetTargetGrossMargin_() : Number(targetGrossMargin);
   var products = di3ListAllProductsForWarehouse_();
   // Public product codes are a reference lookup shared by every dashboard row.
@@ -778,7 +778,7 @@ function di3AssertNoOtherPendingStockOperations(currentIdempotencyKey) {
 }
 
 function di3AssertNoOtherPendingStockOperations_(currentIdempotencyKey) {
-  var pending = di3GetPendingStockOperations_().filter(function (operation) {
+  var pending = di3GetPendingStockOperations().filter(function (operation) {
     return String(operation.idempotency_key) !== String(currentIdempotencyKey);
   });
   if (pending.length) {

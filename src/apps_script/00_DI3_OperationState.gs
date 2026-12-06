@@ -10,6 +10,11 @@ function di3BuildManualOperationPayloadHash(payload) {
   return di3BuildManualOperationPayloadHash_(payload);
 }
 
+/** Public cross-module facade for the pending stock-operation journal projection. */
+function di3GetPendingStockOperations() {
+  return di3GetPendingStockOperations_();
+}
+
 function di3GetPendingStockOperations_() {
   var stockOperationTypes = ["MANUAL_STOCK_MOVEMENT", "SUPPLY_RECEIVE", "SUPPLY_CORRECTION", "ORDER_DISPATCH", "ORDER_RETURN", "STOCK_ADJUSTMENT"];
   var rows = di3ReadRowsByColumnValuesViaTextFinder_("Operations", 5, ["PREPARED", "RETRYABLE", "QUARANTINED"]);
