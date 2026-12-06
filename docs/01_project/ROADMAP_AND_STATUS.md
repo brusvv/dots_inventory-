@@ -419,3 +419,19 @@ The public `di3GetFormRequestToken`, `di3RotateFormRequestToken` and `di3AdoptLe
 Fresh AST: **894** private cross-module calls / **178** targets / **44** caller modules / **226** file pairs. Cumulative reduction from baseline: **860** calls (1,754 → 894). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
 
 SchemaRegistry is now at 31 calls / 8 helpers / 15 callers. RuntimeServices remains at zero. Next candidates: money conversion (41 calls) and configured timezone access (31 calls), with the latter aligned to centralized regional-time configuration.
+
+
+
+## S3l — AppConfig timezone boundary closure (2026-12-06)
+
+The public `di3GetConfiguredTimeZone()` and `di3GetScriptTimeZone()` accessors now own all cross-module timezone reads. Thirty-one configured-timezone calls across 16 callers and two script-timezone calls across two callers were migrated. Strict IANA validation, actionable configuration errors, best-effort Session lookup and the empty-string fallback remain unchanged. Core Foundation tests cover both facades. AppConfig now has zero cross-module private calls.
+
+## S4a — MoneyMathCore minor-unit conversion (2026-12-06)
+
+**Verified source/test HEAD:** `742defb12dd9b1cedbfd4836a94dbc62acf95501`. Quality Gates, Package Build and Release Pipeline all PASS.
+
+The public `di3MoneyFromMinorUnits(minorUnits)` facade now serves cross-module conversion from integer minor units to decimal amounts. All 41 calls across eight production callers were migrated. Safe-integer validation, error text and the configured minor-unit scale remain unchanged. The same-module `di3MoneyRound_` call remains private; Core Foundation tests cover delegation.
+
+Fresh AST: **820** private cross-module calls / **175** targets / **40** caller modules / **210** file pairs. Cumulative reduction from baseline: **934** calls (1,754 → 820). Zero duplicate globals, parse errors, unresolved callbacks or production SCCs; production module count remains 67.
+
+Owner totals: SchemaRegistry 31 calls / 8 helpers / 15 callers; RuntimeServices 0; AppConfig 0; MoneyMathCore 52 remaining calls. Next candidate: `di3MoneyToMinorUnits_` (27 calls), with its rounding and validation behavior reviewed separately.
