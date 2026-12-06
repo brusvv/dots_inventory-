@@ -8,6 +8,7 @@
 - [domain/README.md](domain/README.md) — бизнес-доменные модели и детерминированные правила предметной области.
 - [core/README.md](core/README.md) — чистые общие примитивы; README каждого подкаталога описывает конкретную подсистему.
 - [infrastructure/README.md](infrastructure/README.md) — repository adapters и инфраструктурные сервисы; каждый функциональный подкаталог имеет собственный README.
+- [application/orders/README.md](application/orders/README.md) — application-level order register input and workflows.
 - [application/README.md](application/README.md) — use cases и ручные maintenance-команды.
 - [github_updater/README.md](github_updater/README.md) — отдельная подсистема GitHub Updater: состав модулей, связи, порядок работы, установка и правила изменения.
 - QA-only Apps Script tests are stored in [tests/apps_script/](../../tests/apps_script/), outside the production source root; their entry points are loaded only by Node test runners.
@@ -42,9 +43,15 @@ README, тесты из tests/apps_script/, документация и вспо
 
 ## Текущая граница
 
-В отдельные папки вынесены GitHub Updater и Core primitives (dates, money). Следующие функциональные переносы должны повторять структуру и уровень документации соответствующих README, адаптируя содержание под свою подсистему.
+В отдельные папки вынесены GitHub Updater, Core primitives (dates, money, identity), Domain FIFO replay, Infrastructure repositories/time и Application catalog/orders. Следующие функциональные переносы должны повторять структуру и уровень документации соответствующих README, адаптируя содержание под свою подсистему.
 
 
 ## FIFO replay
 
 Детерминированное воспроизведение FIFO вынесено в [domain/fifo/replay/](domain/fifo/replay/). Перенос меняет только расположение исходника: порядок подключения по-прежнему задаёт source manifest, а Apps Script bundle остаётся плоским.
+
+
+## Date/time responsibilities
+
+- [infrastructure/time/](infrastructure/time/) содержит timezone adapter, зависящий от Apps Script Utilities и AppConfig.
+- [application/orders/register/](application/orders/register/) содержит parser сохранённого legacy значения регистра заказа. Он обращается к timezone adapter через публичный контракт.

@@ -111,3 +111,16 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Intended PR target (base): `dev`
 - PR: https://github.com/brusvv/dots_inventory-/pull/21
 - Notes: Merged into `dev` on 2026-12-05 as `0baab5d0dfb85b03922daf5af970197bba50c5b3`. The PR changed branch tooling, workflows and documentation only; no Apps Script production modules or inventory business logic were changed.
+
+
+### `feature/datetime-core-responsibility-split`
+
+- Created at (UTC): `2026-12-06T16:02:28Z`
+- Base ref: `feature/apps-script-modular-architecture`
+- Base commit: `7ae0fb4517b968396b070bd2df05cbe6e8525e12`
+- Purpose: Split DateTimeCore by responsibility and move the configured timezone adapter and order-register input parser into their functional folders
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `feature/apps-script-modular-architecture`
+- PR: https://github.com/brusvv/dots_inventory-/pull/25
+- Notes: Created from the exact feature-branch HEAD. The prepared task commits were fast-forwarded from a temporary staging ref with the same base; no additional unmerged branch dependency is required.

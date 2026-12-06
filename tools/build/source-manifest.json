@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 68,
+  "expectedModuleCount": 69,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -18,7 +18,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/00_DI3_DateTimeCore.gs",
+      "path": "src/apps_script/infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs",
       "role": "application"
     },
     {
@@ -123,6 +123,10 @@
     },
     {
       "path": "src/apps_script/16_DI3_OrderWorkflow.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/application/orders/register/DI3_OrderRegisterDateTimeInput.gs",
       "role": "application"
     },
     {
