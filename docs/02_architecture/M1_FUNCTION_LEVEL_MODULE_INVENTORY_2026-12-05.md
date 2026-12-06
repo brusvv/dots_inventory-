@@ -2661,3 +2661,57 @@ Fresh AST artifact from Quality Gates: `15985181505`.
 This is source and CI verification only. No Apps Script runtime, live Google Sheets, Drive backup/restore, migration, production FIFO rebuild or deployment was performed. Neither `dev` nor `main` was changed.
 
 **Next bounded audit candidate:** `di3GetLatestFifoAllocationRun_` (one remaining cross-module call from OrderWorkflow; owned by StockCore). Inspect latest-run selection, ordering and returned metadata shape before deciding whether to expose a facade. The two-call readiness/migration helpers remain higher-risk and are not selected without a separate behavior review.
+
+---
+
+## S6bz–S6ci — continuation of cross-module API boundary cleanup (2026-12-06)
+
+**Current source/test checkpoint:** `e01b1ee16bb2878dd03e07574feef1cbcbc047c1`. A stale test-only source-contract assertion was then corrected in `eed293bb7fe2693581475f951f4c0189b4f258f5`; the production source is unchanged by that test correction. All three CI workflows PASS on the exact branch HEAD `eed293b`.
+
+### Completed bounded migrations
+
+| Stage | Owner | Public facade | Migrated caller(s) | Preserved contract |
+|---|---|---|---|---|
+| S6bz | StockCore | `di3GetLatestFifoAllocationRun()` | OrderWorkflow | Latest COMMITTED run by numeric run_sequence; unchanged metadata object; private implementation retained as test seam |
+| S6ca | OrderDomain | `di3OrderRoundMoney(value)` | OrderWorkflow | Existing MoneyMath rounding; no arithmetic or settlement change |
+| S6cb | StockCore | `di3BuildManualMovementCommand(command)` | WarehouseManager | Read-only normalization/validation before confirmation; post path still rebuilds and validates under lock |
+| S6cc | ProductsRepository | `di3ProductToRow(product, productId, timestamp, stored)` | ProductCatalog | Existing 15-column projection, persisted identity/created_at/active and timestamp behavior |
+| S6cd | StockCore | `di3GetShortProductCode(productId)` | ProductCatalogEntrypoints | Existing code-map lookup and fallback formatting |
+| S6ce | SupplyDomain | `di3GetNextSupplyStageConfig(currentStatus)` | SupplyReceiving | Existing G5/G6/G7 lifecycle mapping and terminal null behavior |
+| S6cf | MenuAndFilterUtils | `di3BuildPositiveIntegerValidation(cellA1, maxValue)` | WarehouseManager | Existing validation formula and builder behavior; application remains with caller |
+| S6cg | SupplyCorrection | `di3GetProductFormOptionIndexReadOnly()` | SupplyCorrectionOperation | Active dropdown list, full byId index including inactive products, read-only code lookup |
+| S6ch | ProductsRepository | `di3LoadProductByIdentity(identityKey)` | ProductCatalogEntrypoints | Fresh validated index lookup by canonical identity_key; null when absent |
+| S6ci | SupplyDomain | `di3PeekSupplyNumberForDate(date)` | SupplyFullEdit | Non-consuming number preview; Script Properties writer remains separate in locked save path |
+
+Every migration retains the underscore-suffixed private implementation and adds Core Foundation delegation coverage. No business calculation, schema, persistence boundary, FIFO algorithm, operation writer or manifest ordering was changed.
+
+### S6ci regression follow-up
+
+The initial Quality Gates/Release Pipeline run on `e01b1ee` exposed one stale source-contract assertion in `39_DI3_SupplyWorkspaceUxTests.gs`: it expected the old private call spelling in SupplyFullEdit after the production caller had moved to the public facade. The test was updated in `eed293b` to assert the public call. Separate assertions still verify that the preview implementation does not call `setProperty` and that the reservation writer does. Package Build passed on the initial source commit; all three workflows passed on the corrected branch HEAD.
+
+### Latest verified AST and CI
+
+**Latest verified AST checkpoint (2026-12-06):** source/test HEAD `e01b1ee16bb2878dd03e07574feef1cbcbc047c1`; branch HEAD after test-only assertion fix `eed293bb7fe2693581475f951f4c0189b4f258f5`.
+
+- Production modules: **67**; top-level symbols / unique globals: **1,018**; functions: **915**.
+- Function call edges: **3,161**; cross-file call edges: **1,935**; cross-module private call edges: **59**.
+- Private helper targets / caller files / file pairs: **50 / 23 / 42**.
+- Original private cross-module baseline: **1,754**; reduction: **1,695 / 1,754 (96.64%)**.
+- Duplicate global names: **0**; unresolved callbacks: **0/90**; unresolved operation handlers: **0/7**; unresolved HTML RPCs: **0/2**; parse errors: **0**.
+- Top-level initializer cycles: **0**; production SCCs: **0**; application file-dependency edges: **359**.
+- Bundle: 67 modules, **1,445,664 bytes**, SHA-256 `58b3c5059773403d452950be07be29c6a488c4b273bf189e9a1989b30aafab1e`.
+
+This is source/AST/CI evidence only; it is not Google Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2085](https://github.com/brusvv/dots_inventory-/actions/runs/47644954393) — PASS.
+- [Package Build #2669](https://github.com/brusvv/dots_inventory-/actions/runs/47644954509) — PASS.
+- [Release Pipeline #2723](https://github.com/brusvv/dots_inventory-/actions/runs/47644954398) — PASS.
+- AST artifact: [15985901485](https://github.com/brusvv/dots_inventory-/actions/runs/47644954393/artifacts/15985901485); production candidate artifact: [15985408547](https://github.com/brusvv/dots_inventory-/actions/runs/47644954393/artifacts/15985408547).
+
+
+### Next work
+
+The remaining 59 cross-module private call edges are not an instruction to expose every helper mechanically. The largest remaining clusters include stateful/schema/FIFO/operation helpers (for example FIFO readiness, money/schema migration, pack-variant creation, trigger installation, supply receipt and replay hooks). These require a separate side-effect/lock/idempotency audit before any API migration. Continue with the M1/M2 boundary review and choose the next candidate only from a freshly inspected call-site set.
+
+No Apps Script runtime, live Google Sheets, Drive backup/restore, migration, production FIFO rebuild or deployment was performed. `dev` and `main` were not changed.
+

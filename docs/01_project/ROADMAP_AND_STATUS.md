@@ -1,14 +1,17 @@
-# Актуальное состояние проекта — 06.12.2026 (S6x)
+# Актуальное состояние проекта — 06.12.2026 (S6bz–S6ci)
 
-> Последнее подтверждённое source/test изменение: `a1083d7ea0a9ae6a13e9b835280106d7f0fc91de` в `feature/apps-script-modular-architecture`.
+> Последнее production source/test изменение: `e01b1ee16bb2878dd03e07574feef1cbcbc047c1`. Текущий branch HEAD: `eed293bb7fe2693581475f951f4c0189b4f258f5` (последний коммит исправляет только устаревшее source-contract ожидание теста Supply Workspace UX).
 
-- S6x завершён: публичный `di3PreflightFifoForProductsScoped(...)` заменил 5 межмодульных приватных вызовов.
-- Текущий AST: 226 межмодульных приватных call edges, 114 helper targets, 35 caller files, 112 file pairs; накопленное сокращение от исходных 1,754 — 1,528 (87.1%).
-- 67 production-модулей; 0 duplicate globals, parse errors, unresolved callbacks, unresolved operation handlers, unresolved HTML RPC calls, top-level initializer cycles и production SCC.
-- Quality Gates #2012, Package Build #2560 и Release Pipeline #2616 — PASS на одном source/test HEAD.
-- Следующий кандидат на аудит — `di3ReadTableColumnValues_`; до аудита его контракт не изменяется.
-- Физическая раскладка модулей по целевым каталогам остаётся незавершённой; массовый перенос не начинался.
-- Disposable Apps Script runtime acceptance остаётся открытой. Рабочая таблица, production Apps Script, `dev` и `main` не затрагивались.
+- S6bz–S6ci завершены: 10 bounded API-boundary migrations; детали и поведенческие контракты внесены в M1 inventory.
+- Последний AST на точном production source checkpoint: **59** межмодульных приватных вызовов, **50** helper targets, **23** caller files, **42** file pairs; сокращение от исходных 1,754 — **1,695 (96.64%)**.
+- 67 production-модулей; 1,018 глобальных символов, 915 функций; 0 duplicate globals, parse errors, unresolved callbacks, unresolved operation handlers, unresolved HTML RPC calls, top-level initializer cycles и production SCC.
+- Package bundle: 67 модулей, 1,445,664 байта; SHA-256 `58b3c5059773403d452950be07be29c6a488c4b273bf189e9a1989b30aafab1e`.
+- Quality Gates #2085, Package Build #2669 и Release Pipeline #2723 — PASS на branch HEAD `eed293b`.
+- Следующие кандидаты не выбраны автоматически: оставшиеся вызовы затрагивают schema/migrations, lock-boundary, FIFO readiness/replay, trigger installers, pack-variant creation and operation lifecycle; нужен отдельный audit.
+- Physical folder decomposition всё ещё не завершена: 55 production modules в source root, 11 в `github_updater/`, 1 в `core/dates/`; массового переноса не было.
+- Runtime Apps Script acceptance остаётся открытой. Рабочая таблица, production Apps Script, Drive, миграции и складские операции не затрагивались. `dev` и `main` не менялись.
+
+[Подробный журнал S6bz–S6ci и AST](../02_architecture/M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md).
 
 ---
 

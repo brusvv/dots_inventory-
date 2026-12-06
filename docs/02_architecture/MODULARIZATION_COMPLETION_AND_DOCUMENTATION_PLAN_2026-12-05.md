@@ -2832,3 +2832,43 @@ Fresh AST artifact from Quality Gates: `15985181505`.
 This is source and CI verification only. No Apps Script runtime, live Google Sheets, Drive backup/restore, migration, production FIFO rebuild or deployment was performed. Neither `dev` nor `main` was changed.
 
 **Next bounded audit candidate:** `di3GetLatestFifoAllocationRun_` (one remaining cross-module call from OrderWorkflow; owned by StockCore). Inspect latest-run selection, ordering and returned metadata shape before deciding whether to expose a facade. The two-call readiness/migration helpers remain higher-risk and are not selected without a separate behavior review.
+
+---
+
+## Execution checkpoint — 2026-12-06, S6bz–S6ci
+
+**Latest source/test HEAD:** `e01b1ee16bb2878dd03e07574feef1cbcbc047c1`  
+**Current feature branch HEAD:** `eed293bb7fe2693581475f951f4c0189b4f258f5` (test-only correction after the S6ci caller migration).
+
+The API-boundary cleanup advanced through ten bounded migrations, S6bz–S6ci. The complete list, contracts and current AST evidence are in the [M1 function inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md).
+
+**Latest verified AST checkpoint (2026-12-06):** source/test HEAD `e01b1ee16bb2878dd03e07574feef1cbcbc047c1`; branch HEAD after test-only assertion fix `eed293bb7fe2693581475f951f4c0189b4f258f5`.
+
+- Production modules: **67**; top-level symbols / unique globals: **1,018**; functions: **915**.
+- Function call edges: **3,161**; cross-file call edges: **1,935**; cross-module private call edges: **59**.
+- Private helper targets / caller files / file pairs: **50 / 23 / 42**.
+- Original private cross-module baseline: **1,754**; reduction: **1,695 / 1,754 (96.64%)**.
+- Duplicate global names: **0**; unresolved callbacks: **0/90**; unresolved operation handlers: **0/7**; unresolved HTML RPCs: **0/2**; parse errors: **0**.
+- Top-level initializer cycles: **0**; production SCCs: **0**; application file-dependency edges: **359**.
+- Bundle: 67 modules, **1,445,664 bytes**, SHA-256 `58b3c5059773403d452950be07be29c6a488c4b273bf189e9a1989b30aafab1e`.
+
+This is source/AST/CI evidence only; it is not Google Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2085](https://github.com/brusvv/dots_inventory-/actions/runs/47644954393) — PASS.
+- [Package Build #2669](https://github.com/brusvv/dots_inventory-/actions/runs/47644954509) — PASS.
+- [Release Pipeline #2723](https://github.com/brusvv/dots_inventory-/actions/runs/47644954398) — PASS.
+- AST artifact: [15985901485](https://github.com/brusvv/dots_inventory-/actions/runs/47644954393/artifacts/15985901485); production candidate artifact: [15985408547](https://github.com/brusvv/dots_inventory-/actions/runs/47644954393/artifacts/15985408547).
+
+
+### Phase status
+
+- **M1 — function ownership/inventory:** baseline inventory exists and is being incrementally reconciled with exact call-site/AST results; not considered fully closed until all owners, callers, effects and tests are reconciled.
+- **M2 — boundary contracts:** ongoing. The underscore/private cross-file call count is down to 59; high-risk mutable helpers remain for explicit audit.
+- **M3 — physical folder decomposition:** not started as a bulk move. Only the previously existing `github_updater/` and `core/dates/` subtrees exist; preserve the 67-file manifest order.
+- **M4 — QA/probe organization:** not started; QA remains 19 modules and runtime probes 13 files.
+- **M5 — static verification:** latest AST and all three CI workflow families pass on the current branch HEAD.
+- **M6/M7 — Apps Script runtime / RC9 acceptance:** not performed; separate disposable runtime environment remains required.
+- **M8 — dev integration:** not started; do not merge or alter `dev`/ `main` as part of this checkpoint.
+
+No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment or release publication was performed.
+

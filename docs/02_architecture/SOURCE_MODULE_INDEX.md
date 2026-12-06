@@ -1977,3 +1977,30 @@ Fresh AST artifact from Quality Gates: `15985181505`.
 This is source and CI verification only. No Apps Script runtime, live Google Sheets, Drive backup/restore, migration, production FIFO rebuild or deployment was performed. Neither `dev` nor `main` was changed.
 
 **Next bounded audit candidate:** `di3GetLatestFifoAllocationRun_` (one remaining cross-module call from OrderWorkflow; owned by StockCore). Inspect latest-run selection, ordering and returned metadata shape before deciding whether to expose a facade. The two-call readiness/migration helpers remain higher-risk and are not selected without a separate behavior review.
+
+---
+
+## Latest API-boundary checkpoint — S6bz–S6ci (2026-12-06)
+
+The current source/test branch checkpoint is `e01b1ee16bb2878dd03e07574feef1cbcbc047c1`; the branch HEAD is `eed293bb7fe2693581475f951f4c0189b4f258f5` after a test-only source-contract correction. The 67-module production inventory and the explicit manifest order are unchanged.
+
+**Latest verified AST checkpoint (2026-12-06):** source/test HEAD `e01b1ee16bb2878dd03e07574feef1cbcbc047c1`; branch HEAD after test-only assertion fix `eed293bb7fe2693581475f951f4c0189b4f258f5`.
+
+- Production modules: **67**; top-level symbols / unique globals: **1,018**; functions: **915**.
+- Function call edges: **3,161**; cross-file call edges: **1,935**; cross-module private call edges: **59**.
+- Private helper targets / caller files / file pairs: **50 / 23 / 42**.
+- Original private cross-module baseline: **1,754**; reduction: **1,695 / 1,754 (96.64%)**.
+- Duplicate global names: **0**; unresolved callbacks: **0/90**; unresolved operation handlers: **0/7**; unresolved HTML RPCs: **0/2**; parse errors: **0**.
+- Top-level initializer cycles: **0**; production SCCs: **0**; application file-dependency edges: **359**.
+- Bundle: 67 modules, **1,445,664 bytes**, SHA-256 `58b3c5059773403d452950be07be29c6a488c4b273bf189e9a1989b30aafab1e`.
+
+This is source/AST/CI evidence only; it is not Google Apps Script runtime acceptance.
+
+- [Apps Script Quality Gates #2085](https://github.com/brusvv/dots_inventory-/actions/runs/47644954393) — PASS.
+- [Package Build #2669](https://github.com/brusvv/dots_inventory-/actions/runs/47644954509) — PASS.
+- [Release Pipeline #2723](https://github.com/brusvv/dots_inventory-/actions/runs/47644954398) — PASS.
+- AST artifact: [15985901485](https://github.com/brusvv/dots_inventory-/actions/runs/47644954393/artifacts/15985901485); production candidate artifact: [15985408547](https://github.com/brusvv/dots_inventory-/actions/runs/47644954393/artifacts/15985408547).
+
+
+Migrations S6bz–S6ci are recorded in the [M1 function inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md). This checkpoint does not change the observed physical layout: 55 production files remain at the source root, 11 under `github_updater/`, and 1 under `core/dates/`. The target layered/domain tree is still proposed, and no mass file move has started.
+
