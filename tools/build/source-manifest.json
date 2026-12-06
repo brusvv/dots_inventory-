@@ -74,7 +74,7 @@
       "role": "application"
     },
     {
-      "path": "src/apps_script/06_DI3_FifoReplayCore.gs",
+      "path": "src/apps_script/domain/fifo/replay/06_DI3_FifoReplayCore.gs",
       "role": "application"
     },
     {
