@@ -264,3 +264,9 @@ Cross-module consumers now use `di3MoneyToMinorUnits(value, fieldName, allowNega
 ## MoneyMathCore boundary closure — 2026-12-06
 
 MoneyMathCore now exposes public cross-module facades for minor-unit conversion, decimal-to-minor-unit conversion, lot/allocation cost resolution, cumulative FIFO cost allocation, remaining lot cost, decimal rounding and proportional rounding. All currently inventoried cross-module private calls to MoneyMathCore have been eliminated. The private implementations and same-module composition remain intact; Core Foundation tests cover facade delegation, while existing direct private-helper behavior tests remain available. Latest verified source/test HEAD: `722fc7e80bcc19820ce531600a78016fdab6154b`; all three CI workflow families pass.
+
+
+
+## SupplyRepository public lookup API — 2026-12-06
+
+Cross-module consumers now use `di3GetSupplyById(supplyId)`. The facade delegates to the original private lookup and preserves `null` for missing IDs, schema-header record mapping and physical row-number metadata. Focused tests may continue to monkey-patch the private implementation. Latest verified source/test HEAD: `bea2c738e40c3c15ac185bfbaaa38a1ad9f5664a`; all three CI workflow families pass.
