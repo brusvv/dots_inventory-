@@ -100,6 +100,11 @@ function di3GetShortProductCodeWithMap_(productId, codeMap) {
   return token ? "PRD-" + token.substring(0, 8) : "PRD-UNKNOWN";
 }
 
+/** Public cross-module facade for resolving a product's short display code. */
+function di3GetShortProductCode(productId) {
+  return di3GetShortProductCode_(productId);
+}
+
 function di3GetShortProductCode_(productId) {
   return di3GetShortProductCodeWithMap_(productId, di3GetProductPublicCodeMap_());
 }

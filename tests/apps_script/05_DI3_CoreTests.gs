@@ -220,6 +220,18 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("StockCore public short product-code facade delegates the product ID and result", function () {
+    var original = di3GetShortProductCode_;
+    var received = null;
+    try {
+      di3GetShortProductCode_ = function (productId) { received = productId; return "PRD-0007"; };
+      equal(di3GetShortProductCode("PRODUCT-7"), "PRD-0007");
+      equal(received, "PRODUCT-7");
+    } finally {
+      di3GetShortProductCode_ = original;
+    }
+  });
+
   test("OrderDomain public monetary-rounding facade delegates value and result", function () {
     var original = di3OrderRoundMoney_;
     var seen = [];

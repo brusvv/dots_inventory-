@@ -35,7 +35,7 @@ function di3SaveNewProductForm() {
       "Товар уже существует",
       8
     );
-    return { created: false, existing: true, product_id: existing.product_id, display_code: di3GetShortProductCode_(existing.product_id), label: di3GetProductLabel(existing) };
+    return { created: false, existing: true, product_id: existing.product_id, display_code: di3GetShortProductCode(existing.product_id), label: di3GetProductLabel(existing) };
   }
   var result = di3CreateProduct(command);
   if (!result.created) {
