@@ -20,7 +20,7 @@ Physical layout:
 - 19 QA modules are under `tests/apps_script/`.
 - 13 `.gs` runtime probes/fixtures are under `runtime/probes/`.
 
-The current folder tree therefore does not yet implement the proposed layered/domain layout. Two production subdirectories exist: `github_updater/` and `core/dates/`; the remaining target folders are still proposed.
+The current folder tree therefore does not yet implement the proposed layered/domain layout. Three production subdirectories exist: `github_updater/`, `core/dates/` and `core/money/`; the remaining target folders are still proposed.
 
 ### Evidence and confidence
 
