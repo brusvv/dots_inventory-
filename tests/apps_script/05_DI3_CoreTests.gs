@@ -378,6 +378,19 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyDomain public supply-number preview facade delegates the exact date and result", function () {
+    var original = di3PeekSupplyNumberForDate_;
+    var date = new Date("2026-12-06T09:30:00.000Z");
+    var received = null;
+    try {
+      di3PeekSupplyNumberForDate_ = function (value) { received = value; return "26DE06001"; };
+      equal(di3PeekSupplyNumberForDate(date), "26DE06001");
+      equal(received, date);
+    } finally {
+      di3PeekSupplyNumberForDate_ = original;
+    }
+  });
+
   test("SupplyDomain public next-stage resolver facade delegates status and result", function () {
     var original = di3GetNextSupplyStageConfig_;
     var expected = { input_cell: "G7", date_field: "received_at", next_status: DI3_SUPPLY_STATUS.RECEIVED, label: "Получена", requires_receipt_confirmation: true };

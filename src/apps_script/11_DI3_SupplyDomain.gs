@@ -593,6 +593,11 @@ function di3GetSupplyNumberCandidate_(date) {
 }
 
 /** Preview the next available number without consuming its sequence. */
+/** Public cross-module facade for a read-only supply-number preview. */
+function di3PeekSupplyNumberForDate(date) {
+  return di3PeekSupplyNumberForDate_(date);
+}
+
 function di3PeekSupplyNumberForDate_(date) {
   return di3GetSupplyNumberCandidate_(date).number;
 }

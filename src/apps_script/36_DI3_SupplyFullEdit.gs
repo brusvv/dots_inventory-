@@ -509,7 +509,7 @@ function di3RecalculateSupplyNumberInFullEdit() {
     var context = di3GetSupplyFullEditContext_();
     var orderDate = di3ParseSupplyCalendarDate(context.sheet.getRange("G2").getValue(), "Дата заказа в магазине");
     if (!orderDate) throw new Error("Для пересчёта номера нужна дата заказа в G2.");
-    var nextNumber = di3PeekSupplyNumberForDate_(orderDate);
+    var nextNumber = di3PeekSupplyNumberForDate(orderDate);
     var collision = di3FindSupplyByNumber(nextNumber);
     if (collision && String(collision.supply_id) !== context.supply_id) {
       throw new Error("Не удалось пересчитать номер: " + nextNumber + " уже используется другой поставкой.");
