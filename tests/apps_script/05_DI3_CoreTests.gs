@@ -186,6 +186,26 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("StockCore public product option-label facade delegates product, map and result", function () {
+    var original = di3GetProductOptionLabelWithMap_;
+    var product = { product_id: "PRODUCT-1", brand: "Brand", model: "Model", diameter: "6,5" };
+    var codeMap = { "PRODUCT-1": "PRD-0001" };
+    var calls = 0;
+    try {
+      di3GetProductOptionLabelWithMap_ = function (value, map) {
+        calls++;
+        equal(value, product);
+        equal(map, codeMap);
+        return "PRD-0001 | Brand Model";
+      };
+      equal(di3GetProductOptionLabelWithMap(product, codeMap), "PRD-0001 | Brand Model");
+      equal(calls, 1);
+    } finally {
+      di3GetProductOptionLabelWithMap_ = original;
+    }
+  });
+
   test("PeriodGuard public period-open facade delegates date, label and result", function () {
     var original = di3AssertPeriodOpen_;
     var date = new Date("2026-01-02T00:00:00Z");
