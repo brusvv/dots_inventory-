@@ -8,6 +8,7 @@ Infrastructure реализует технические адаптеры и д�
 - [time/README.md](time/README.md) — Apps Script timezone-aware date/time adapters.
 - [crypto/README.md](crypto/README.md) — Apps Script Utilities SHA-256 service adapter.
 - [schema/README.md](schema/README.md) — static table and persistence-schema definitions.
+- [triggers/README.md](triggers/README.md) — managed installable edit-trigger lifecycle.
 - Другие подкаталоги создаются только вместе с реальными модулями и отдельным README.
 
 ## Правила
