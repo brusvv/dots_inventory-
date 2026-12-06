@@ -1,3 +1,24 @@
+# Актуальное состояние проекта — 06.12.2026 (S6cu verified)
+
+> Последний source/test HEAD: `881352632cbea1009bac0531cc236fd01a2fef8f`.
+
+- S6cs–S6ct: выделены три read-only диагностических фасада для Settings preflight, Settings validation и TimeZone preflight.
+- S6cu: Supply Correction payload builder переведён с приватного lock-bound allocator на существующий публичный `di3AssignLedgerSequencesToLines()`. ScriptLock и порядок sequence assignment сохранены.
+- На точном HEAD `8813526` прошли Apps Script Quality Gates #2109, Package Build #2709 и Release Pipeline #2763.
+- Свежий AST: **43** межмодульных приватных вызова, **34** цели, **18** файлов-вызывателей, **33** пары; 67 production-модулей, 1,032 уникальных глобальных имени, 929 функций, 1,935 cross-file call edges.
+- 0 parse errors, duplicate globals, unresolved callbacks, operation handlers, HtmlService RPCs, initializer cycles и production SCC.
+- Candidate bundle: 67 модулей, **1,448,500 bytes**, SHA-256 `75671ead581eaca17404e2747b779c3c983b278dc3d9193da94043d2d3d71aca`.
+- Снижение с 47 до **43** private cross-module calls за четыре проверенных boundary migrations.
+- Подробная классификация и риски: [M1 remaining private-call classification](../02_architecture/M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
+- Следующий кандидат для аудита — pure candidate FIFO replay planner в Supply Correction. До выделения API нужно проверить immutability входных snapshot, fingerprints и контракты correction operation.
+- Physical folder decomposition остаётся незавершённой; 67 production-модулей массово не перемещались.
+- Disposable Apps Script runtime acceptance остаётся открытой. Production RC8, live Sheets/Drive, migrations, FIFO rebuild, restore, deployment and release publication не затрагивались.
+- `dev` и `main` не менялись. N-02 fault injection остаётся deferred.
+
+**Next step:** аудит `di3BuildSupplyCorrectionCandidateFifoReplayPlan_` и его snapshot contract; не раскрывать archive readers и operation-scoped cost readers до отдельной проверки.
+
+---
+
 # Актуальное состояние проекта — 06.12.2026 (S6ct verified)
 
 > Последний source/test HEAD: `fcb6003258f0b271ff60cfb3fd6dec60824994de`.
