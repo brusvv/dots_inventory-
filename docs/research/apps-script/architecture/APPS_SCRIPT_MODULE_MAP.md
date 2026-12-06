@@ -464,3 +464,11 @@ Latest AST (HEAD `1200d1010af5dbcf318e75eeeb04da78b8d6da59`): 589 cross-module p
 PeriodGuard now exposes `di3AssertPeriodOpen(effectiveAt, operationLabel)` for cross-module operation checks. Fifteen calls across five callers were migrated. The guard preserves strict date conversion, closed-period rejection and period metadata; Core Foundation tests cover delegation and the Supply Correction execution test retains its private-helper seam.
 
 Latest AST (HEAD `c45fd4056978889a97f6fdd5e5837da54e21652c`): 574 cross-module private calls / 160 targets / 38 callers / 174 pairs. PeriodGuard, SupplyRepository, MoneyMathCore, RuntimeServices and AppConfig have zero cross-module private calls. StockCore has 76; SupplyDomain 69; SchemaRegistry 31; ProductIdentity 12; FifoReplayCore 8. All three CI workflow families pass.
+
+
+
+## StockCore product option-label API checkpoint — 2026-12-06
+
+StockCore now exposes `di3GetProductOptionLabelWithMap(product, codeMap)` for cross-module option formatting. Fourteen calls across nine callers were migrated. The public facade preserves short-code fallback and the combined code/product-label output; private helper seams remain available.
+
+Latest AST (HEAD `d66b298beb864cc213430d92f4896518cb650443`): 560 cross-module private calls / 159 targets / 38 callers / 174 pairs. StockCore has 62 calls / 13 helpers / 15 callers; SchemaRegistry 31; SupplyDomain 69; ProductIdentity 12; FifoReplayCore 8. SupplyRepository, MoneyMathCore, RuntimeServices, AppConfig and PeriodGuard remain at zero. All three CI workflow families pass.
