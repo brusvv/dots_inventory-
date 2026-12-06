@@ -235,7 +235,7 @@ function di3RefreshProductFormValidations() {
   // normal product form. Public codes must exist before building option labels.
   di3EnsureProductPublicCodes_();
   var products = di3ListAllProductsForWarehouse_();
-  var codeMap = di3GetProductPublicCodeMap_();
+  var codeMap = di3GetProductPublicCodeMap();
   var options = products.map(function (product) { return di3ProductUiOption_(product, codeMap); });
   var selector = sheet.getRange(DI3_PRODUCTS_UI_CELLS.selected);
   if (options.length) selector.setDataValidation(
@@ -289,7 +289,7 @@ function di3RefreshProductsSheet() {
   if (!sheet) throw new Error('Сначала запусти di3SetupProductsSheet().');
   di3EnsureProductPublicCodes_();
   var products = di3ListAllProductsForWarehouse_();
-  var codeMap = di3GetProductPublicCodeMap_();
+  var codeMap = di3GetProductPublicCodeMap();
   var margin = typeof di3GetTargetGrossMargin_ === "function" ? di3GetTargetGrossMargin_() : 0.30;
   var dashboard = null;
   var metricsError = "";
@@ -446,7 +446,7 @@ function di3LoadSelectedProductToForm(options) {
     }
   }
   var products = di3ListAllProductsForWarehouse_();
-  var codeMap = di3GetProductPublicCodeMap_();
+  var codeMap = di3GetProductPublicCodeMap();
   var matches = products.filter(function (p) { return di3ProductUiOption_(p, codeMap) === selected; });
   if (matches.length !== 1) throw new Error('Не удалось однозначно найти выбранный товар. Обнови каталог.');
   var p = matches[0];
@@ -492,7 +492,7 @@ function di3SaveProductForm() {
     };
     if (!di3NormalizeText(command.brand)) throw new Error('Заполни обязательное поле «Бренд».');
     var products = di3ListAllProductsForWarehouse_();
-    var codeMap = di3GetProductPublicCodeMap_();
+    var codeMap = di3GetProductPublicCodeMap();
     var properties = di3DocumentProperties();
     var trackedOption = String(properties.getProperty(DI3_PRODUCT_FORM_STATE_KEYS.selected) || "");
     var trackedProductId = String(properties.getProperty(DI3_PRODUCT_FORM_STATE_KEYS.selectedProductId) || "");
