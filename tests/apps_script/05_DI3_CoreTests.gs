@@ -563,6 +563,22 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("Menu utilities public row-banding facade delegates to the legacy formatter", function () {
+    var original = di3ApplyLightBandingWithDarkText_;
+    var expected = { status: "READY", font_color: "#202124" };
+    var calls = [];
+    try {
+      di3ApplyLightBandingWithDarkText_ = function (range) { calls.push(range); return expected; };
+      var range = { marker: "range" };
+      equal(di3ApplyLightBandingWithDarkText(range), expected);
+      equal(calls.length, 1);
+      equal(calls[0], range);
+    } finally {
+      di3ApplyLightBandingWithDarkText_ = original;
+    }
+  });
+
   test("SettingsRepository public base-currency facade delegates to the legacy validator", function () {
     var original = di3GetBaseCurrency_;
     var calls = 0;
