@@ -663,6 +663,20 @@ function di3RunCoreFoundationUnitTests() {
     }
   });
 
+  test("SupplyReceiving public effective date parser facade delegates with exact value and fallback", function () {
+    var original = di3ParseSupplyEffectiveDate_;
+    var value = "20.11.2026 14:35";
+    var fallback = new Date(2026, 10, 20, 14, 30, 0, 0);
+    var expected = new Date(2026, 10, 20, 14, 35, 0, 0);
+    var received = null;
+    try {
+      di3ParseSupplyEffectiveDate_ = function (input, defaultValue) { received = [input, defaultValue]; return expected; };
+      equal(di3ParseSupplyEffectiveDate(value, fallback), expected);
+      equal(received[0], value);
+      equal(received[1], fallback);
+    } finally { di3ParseSupplyEffectiveDate_ = original; }
+  });
+
   test("SupplyDomain public calendar-date parser facade delegates with the exact input", function () {
     var original = di3ParseSupplyCalendarDate_;
     var input = "31.12.2026";

@@ -266,9 +266,9 @@ function di3ValidateSupplyFullEditDates_(input, nowMillis) {
   var orderDate = input.order_date ? di3ParseSupplyCalendarDate(input.order_date, "Дата заказа в магазине") : null;
   var expectedDate = input.expected_date ? di3ParseSupplyCalendarDate(input.expected_date, "Ожидаемая дата прибытия") : null;
   di3ValidateSupplyPlanningDates_(orderDate, expectedDate);
-  var sentAt = input.sent_at ? di3ParseSupplyEffectiveDate_(input.sent_at, null) : null;
-  var awaitingAt = input.awaiting_at ? di3ParseSupplyEffectiveDate_(input.awaiting_at, null) : null;
-  var receivedAt = input.received_at ? di3ParseSupplyEffectiveDate_(input.received_at, null) : null;
+  var sentAt = input.sent_at ? di3ParseSupplyEffectiveDate(input.sent_at, null) : null;
+  var awaitingAt = input.awaiting_at ? di3ParseSupplyEffectiveDate(input.awaiting_at, null) : null;
+  var receivedAt = input.received_at ? di3ParseSupplyEffectiveDate(input.received_at, null) : null;
   var now = Number.isFinite(Number(nowMillis)) ? Number(nowMillis) : Date.now();
   var nowLimit = now + 5 * 60 * 1000;
   [sentAt, awaitingAt, receivedAt].forEach(function (date, index) {

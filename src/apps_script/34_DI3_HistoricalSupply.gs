@@ -48,9 +48,9 @@ function di3ValidateHistoricalSupplyDates_(input) {
   var expectedDate = di3ParseSupplyCalendarDate(input.expected_date, "Ожидаемая дата прибытия");
   di3ValidateSupplyPlanningDates_(orderDate, expectedDate);
 
-  var sentAt = di3ParseSupplyEffectiveDate_(input.sent_at, null);
-  var awaitingAt = di3ParseSupplyEffectiveDate_(input.awaiting_at, null);
-  var receivedAt = di3ParseSupplyEffectiveDate_(input.received_at, null);
+  var sentAt = di3ParseSupplyEffectiveDate(input.sent_at, null);
+  var awaitingAt = di3ParseSupplyEffectiveDate(input.awaiting_at, null);
+  var receivedAt = di3ParseSupplyEffectiveDate(input.received_at, null);
   var orderStart = new Date(orderDate.getFullYear(), orderDate.getMonth(), orderDate.getDate(), 0, 0, 0, 0);
   var nowLimit = Date.now() + 5 * 60 * 1000;
 

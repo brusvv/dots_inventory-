@@ -37,6 +37,11 @@ var DI3_SUPPLY_REGISTER_LEGACY_HEADERS = [
   "Дата следующего этапа (необязательно)"
 ];
 
+/** Public cross-module facade for effective date/time parsing. */
+function di3ParseSupplyEffectiveDate(value, fallback) {
+  return di3ParseSupplyEffectiveDate_(value, fallback);
+}
+
 function di3ParseSupplyEffectiveDate_(value, fallback) {
   if (value === "" || value == null) {
     if (fallback instanceof Date && !isNaN(fallback.getTime())) return new Date(fallback.getTime());

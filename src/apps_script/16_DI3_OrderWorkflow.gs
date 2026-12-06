@@ -453,7 +453,7 @@ function di3ApplyOrderReturnOperation_(operationRecord, payload) {
 function di3ReturnOrder_(order, effectiveAt) {
   if (String(order.status) === DI3_ORDER_STATUS.RETURNED) return { status: "ALREADY_RETURNED", order_number: order.order_number };
   if (String(order.status) !== DI3_ORDER_STATUS.RETURNING) throw new Error("Принять возврат можно только для заказа со статусом «Возвращается».");
-  var date = di3ParseSupplyEffectiveDate_(effectiveAt, new Date());
+  var date = di3ParseSupplyEffectiveDate(effectiveAt, new Date());
   if (date.getTime() > Date.now() + 5 * 60 * 1000) throw new Error("Дата возврата не может быть в будущем.");
   if (date.getTime() < di3ToMillis(order.returning_at)) throw new Error("Дата возврата не может быть раньше даты статуса «Возвращается».");
   var key = "ORDER_RETURN:" + order.order_id;
@@ -578,7 +578,7 @@ function di3ChangeOrderNonStockStatus_(order, nextStatus, effectiveAt) {
     "Возвращается": order.dispatched_at,
     "Отменен": order.created_at
   };
-  var date = di3ParseSupplyEffectiveDate_(effectiveAt, new Date());
+  var date = di3ParseSupplyEffectiveDate(effectiveAt, new Date());
   if (date.getTime() > Date.now() + 5 * 60 * 1000) throw new Error("Дата этапа заказа не может быть в будущем.");
   if (previousDates[nextStatus] && date.getTime() < di3ToMillis(previousDates[nextStatus])) {
     throw new Error("Дата этапа не может быть раньше предыдущего этапа заказа.");
