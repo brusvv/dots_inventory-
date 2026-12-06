@@ -184,6 +184,20 @@ function di3RunCoreFoundationUnitTests() {
 
 
 
+
+  test("StockCore public product-code map facade delegates result", function () {
+    var original = di3GetProductPublicCodeMap_;
+    var expected = { "PRODUCT-1": "PRD-0001" };
+    var calls = 0;
+    try {
+      di3GetProductPublicCodeMap_ = function () { calls++; return expected; };
+      equal(di3GetProductPublicCodeMap(), expected);
+      equal(calls, 1);
+    } finally {
+      di3GetProductPublicCodeMap_ = original;
+    }
+  });
+
   test("ProductIdentity public text normalization facade delegates value and result", function () {
     var original = di3NormalizeText_;
     var calls = 0;
