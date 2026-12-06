@@ -1,7 +1,7 @@
 # Apps Script source inventory — modular feature branch
 
 **Branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `13b55307bc041f6036b41197f304c87c9ff5a457`  
+**Audited source/test HEAD:** `e2eb14f8d6e82f55b88b411f7a6f621dc6f958b3`  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -2358,4 +2358,17 @@ Added public `di3SetProductFormStateBaseline(sheet, productId)` as a delegating 
 - All three CI workflow families PASS on this exact source/test HEAD: Quality Gates #2319, Package Build #3057 and Release Pipeline #3050. Fresh AST: 77 modules, 1,068 unique global names, 965 function declarations, 3,212 call edges, 1,952 cross-file edges, 26 cross-module private calls (20 targets, 12 caller files, 20 file pairs), 377 production dependency edges.
 - AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. 33 side-effectful top-level initializer records remain a load-order review concern.
 - Artifacts: AST [16006647259](https://github.com/brusvv/dots_inventory-/actions/runs/47694571914/artifacts/16006647259), candidate [16006507816](https://github.com/brusvv/dots_inventory-/actions/runs/47694571914/artifacts/16006507816), installation ZIP [16006696445](https://github.com/brusvv/dots_inventory-/actions/runs/47694571935/artifacts/16006696445), 5,118,266 bytes.
+- This is source/AST/CI evidence, not Apps Script runtime acceptance.
+
+
+## M3 — target gross-margin setting boundary verified (2026-12-06)
+
+**Exact source/test HEAD:** `e2eb14f8d6e82f55b88b411f7a6f621dc6f958b3`.
+
+- Added public `di3SetTargetGrossMargin(value)` as a delegating facade over the existing SettingsRepository setter. The WarehouseViews edit handler now uses this public API instead of calling `di3SetTargetGrossMargin_()` directly.
+- The original setter retains validation, settings persistence, dashboard/settings-sheet synchronization and its existing `di3WithLock()` behavior. The facade introduces no new lock or persistence step.
+- Added a Warehouse Dashboard regression test for exact argument forwarding and unchanged return value.
+- All three CI workflow families PASS: Quality Gates #2320, Package Build #3059 and Release Pipeline #3052. Fresh AST: 77 modules, 1,069 unique global names, 966 functions, 3,213 call edges, 1,952 cross-file edges, 25 cross-module private calls (19 targets, 11 caller files, 19 file pairs), 377 production dependency edges.
+- AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. 33 side-effectful top-level initializer records remain a load-order review concern.
+- Artifacts: AST [16006557317](https://github.com/brusvv/dots_inventory-/actions/runs/47694929726/artifacts/16006557317), candidate [16006608045](https://github.com/brusvv/dots_inventory-/actions/runs/47694929726/artifacts/16006608045), installation ZIP [16006397727](https://github.com/brusvv/dots_inventory-/actions/runs/47694929704/artifacts/16006397727), 5,118,947 bytes.
 - This is source/AST/CI evidence, not Apps Script runtime acceptance.

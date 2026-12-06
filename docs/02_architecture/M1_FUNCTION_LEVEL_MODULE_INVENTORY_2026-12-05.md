@@ -3341,3 +3341,10 @@ The former root module `13_DI3_SupplyFormEvents.gs` has moved byte-for-byte to `
 - `di3RefreshDependentCatalogViews_()` is now accessed cross-module through public `di3RefreshDependentCatalogViews()`. The facade preserves the existing view-refresh implementation and is covered by Catalog/Order UX regression tests. Exact source/test HEAD `13b55307bc041f6036b41197f304c87c9ff5a457`: all three CI workflow families PASS; fresh AST reports 26 remaining cross-module private-call edges.
 - Keep `di3GetOrCreatePackVariant_()` private: Product creation and product-form editing both own an outer `di3WithLock()`; the public `di3GetOrCreatePackVariant()` is itself lock-owning. The internal helper is explicitly intended for callers already holding the lock.
 - Keep `di3ReceiveSupply_()` private: the standard transition path owns the lock, while historical receipt calls it from the locked commit helper. It participates in operation idempotency, immutable receipt payload execution, stock ledger/lot writes, FIFO rebuild and recovery. A public wrapper would need a deliberately designed coordinator, not a simple facade.
+
+
+## M3 current call-boundary notes — target gross-margin setter (2026-12-06)
+
+- Added public `di3SetTargetGrossMargin(value)` as a delegating facade; the WarehouseViews edit handler no longer calls private `di3SetTargetGrossMargin_()` across modules. The existing setter retains validation, settings persistence, workspace/dashboard synchronization and its current lock behavior. A focused Warehouse Dashboard regression test verifies argument and result delegation.
+- Exact source/test HEAD `e2eb14f8d6e82f55b88b411f7a6f621dc6f958b3`: Quality Gates #2320, Package Build #3059 and Release Pipeline #3052 all PASS; fresh AST reports 25 cross-module private-call edges.
+- RuntimeServices implements nested lock depth through `DI3_SCRIPT_LOCK_DEPTH_`; the existing nested setter call to `di3SetSettingValue_()` reuses the already-owned ScriptLock synchronously. The new facade does not acquire a second lock.

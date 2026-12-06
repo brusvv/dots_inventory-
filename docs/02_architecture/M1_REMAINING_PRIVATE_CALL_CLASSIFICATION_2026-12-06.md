@@ -510,3 +510,16 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - `di3GetOrCreatePackVariant_()` remains private intentionally. Both cross-module callers (`di3CreateProduct()` and `di3SaveProductForm()`) already execute under `di3WithLock()`; the public `di3GetOrCreatePackVariant()` wrapper acquires its own lock. Switching those callers to the public wrapper risks nested locking and changes lock ownership.
 - `di3ReceiveSupply_()` remains private intentionally. The public status transition path owns `di3WithLock()`, and historical receipt execution calls the internal helper from `di3CommitHistoricalSupplyEntryLocked_()`, itself invoked under the mutation lock. Receipt execution also coordinates immutable operation payloads, idempotency, ledger/lot writes, FIFO rebuild and recovery. Do not expose it as a generic public method.
 - This classification is based on the exact source call sites and lock wrappers; it does not assert live Apps Script lock behavior. No runtime, spreadsheet or receipt operation was executed.
+
+
+## M3 current call-graph checkpoint — target margin setting boundary (2026-12-06)
+
+**Exact source/test HEAD:** `e2eb14f8d6e82f55b88b411f7a6f621dc6f958b3` — Quality Gates #2320, Package Build #3059 and Release Pipeline #3052 all PASS.
+
+- Fresh AST: 77 production modules, 1,069 unique global names, 966 function declarations, 3,213 call edges, 1,952 cross-file call edges, **25** cross-module private-call edges, 19 distinct private targets, 11 caller files and 19 file pairs. Zero parse errors, duplicate globals, unresolved callbacks/handlers/RPCs, initializer cycles or production SCCs; 33 side-effectful top-level initializer records remain a load-order review concern.
+- Added public `di3SetTargetGrossMargin(value)` as a delegating facade over `di3SetTargetGrossMargin_()`; `di3WarehouseViewsOnEdit(e)` now uses the public contract. The original implementation retains range validation, Settings write, workspace/dashboard synchronization and lock behavior. A regression test verifies exact value forwarding and unchanged result.
+- The facade itself acquires no lock. Existing `di3SetTargetGrossMargin_()` continues to use `di3WithLock()`; its nested `di3SetSettingValue_()` call is supported by RuntimeServices' `DI3_SCRIPT_LOCK_DEPTH_` re-entrant synchronous lock wrapper. No lock semantics were changed.
+- Earlier UI refresh boundary `di3RefreshDependentCatalogViews()` is also verified on the previous source/test HEAD; both successful product-save branches use it, and its result/refresh sequence are unchanged.
+- Keep `di3GetOrCreatePackVariant_()` private: both cross-module callers (`di3CreateProduct()`, `di3SaveProductForm()`) already own the ScriptLock; public `di3GetOrCreatePackVariant()` acquires it. Internal helper comment explicitly specifies callers that already own the lock.
+- Keep `di3ReceiveSupply_()` private: standard transition and historical receipt paths call it from lock-owning workflows; it participates in immutable operation payloads, idempotency, ledger/lot writes, FIFO rebuild and recovery. Do not expose it as a generic facade.
+- This is source/AST/CI evidence only; no live margin edit, lock contention, supply receipt or FIFO operation was exercised.
