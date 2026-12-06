@@ -258,7 +258,7 @@ function di3GetProductFormOptionIndex_(skipPublicCodeEnsure) {
   var products = allProducts.filter(function (product) {
     return product.active !== false && String(product.active).toLowerCase() !== "false";
   });
-  var codes = di3GetProductPublicCodeMap_();
+  var codes = di3GetProductPublicCodeMap();
   var byLabel = {};
   var byId = Object.create(null);
   allProducts.forEach(function (product) { byId[String(product.product_id)] = product; });
