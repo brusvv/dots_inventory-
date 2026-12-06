@@ -378,3 +378,17 @@ Do not create another generic read-only facade merely to reduce the private-call
 - Production module count remains 77; source-root count is now 45. No business behavior, data, runtime or deployment was changed.
 
 This move completes one bounded M3 folder slice. Next move should be selected from the current module inventory and reviewed for initializer/load-order and explicit-runner impact before any further relocation.
+
+
+---
+
+## M3 follow-up — FIFO projection hooks folder move awaiting CI (2026-12-06)
+
+**Source/test HEAD:** `49cf3a993c21094cb4eadd7e6d763ecefc380572`.
+
+- Moved `06_DI3_FifoReplayHooks.gs` to `application/fifo/projections/DI3_FifoReplayHooks.gs` as a rename-only change.
+- Preserved source implementation, registry, sorted dispatch, result shape and manifest position before IncrementalFifo.
+- Updated source manifest and four explicit runners: FIFO replay, order domain, supply workspace UX and system safety UX.
+- Production count remains 77; source-root count is 44.
+- GitHub compare recognizes the source as a pure rename (zero source additions/deletions).
+- Quality Gates #2269, Package Build #2974 and Release Pipeline #2978 were queued for this exact HEAD at the time of this note. Verification remains **awaiting CI**; do not treat the move as accepted until all three complete successfully.
