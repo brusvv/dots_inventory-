@@ -33,6 +33,107 @@ function di3RunSupplyReceivingUnitTests() {
       DI3_SUPPLY_STATUS.SENT, retryAt, "different-operation"), false);
   });
 
+  test("status history persistence rejects missing or reused history_id on retry", function () {
+    var originalRead = di3ReadRowsByColumnValue;
+    var originalAppend = di3AppendTableRows;
+    var originalUuid = di3MakeUuid;
+    var originalActor = di3GetActorEmail;
+    var rows = [];
+    var at = new Date("2026-11-20T10:00:00.000Z");
+    var event = ["", "SUPPLY", "S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING,
+      at, "actor@example.test", "", "Комментарий"];
+    try {
+      di3ReadRowsByColumnValue = function (table, column, value) {
+        return rows.map(function (row, index) { return { row_number: index + 2, values: row }; })
+          .filter(function (match) { return String(match.values[column]) === String(value); });
+      };
+      di3AppendTableRows = function () {};
+      di3MakeUuid = function () { return "NEW-HISTORY-ID"; };
+      di3GetActorEmail = function () { return "actor@example.test"; };
+      rows = [event];
+      throws(function () {
+        di3EnsureSupplyStatusHistory_("S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, at, "", "Комментарий");
+      }, /отсутствует постоянный history_id/);
+      rows = [
+        ["DUPLICATE-ID", "SUPPLY", "S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, at, "actor@example.test", "", "Комментарий"],
+        ["DUPLICATE-ID", "SUPPLY", "S2", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, at, "actor@example.test", "", "Комментарий"]
+      ];
+      throws(function () {
+        di3EnsureSupplyStatusHistory_("S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, at, "", "Комментарий");
+      }, /используется более чем одной записью/);
+    } finally {
+      di3ReadRowsByColumnValue = originalRead;
+      di3AppendTableRows = originalAppend;
+      di3MakeUuid = originalUuid;
+      di3GetActorEmail = originalActor;
+    }
+  });
+
+  test("status history append is reconciled after an uncertain acknowledgement", function () {
+    var originalRead = di3ReadRowsByColumnValue;
+    var originalAppend = di3AppendTableRows;
+    var originalUuid = di3MakeUuid;
+    var originalActor = di3GetActorEmail;
+    var rows = [];
+    var at = new Date("2026-11-20T10:00:00.000Z");
+    var appendCalls = 0;
+    try {
+      di3ReadRowsByColumnValue = function (table, column, value) {
+        return rows.map(function (row, index) { return { row_number: index + 2, values: row }; })
+          .filter(function (match) { return String(match.values[column]) === String(value); });
+      };
+      di3AppendTableRows = function (table, newRows) {
+        appendCalls++;
+        rows.push(newRows[0]);
+        throw new Error("write acknowledgement lost");
+      };
+      di3MakeUuid = function () { return "RECOVERABLE-HISTORY-ID"; };
+      di3GetActorEmail = function () { return "actor@example.test"; };
+      equal(di3EnsureSupplyStatusHistory_("S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, at, "", "Комментарий"), true);
+      equal(appendCalls, 1);
+      equal(rows.length, 1);
+      equal(rows[0][0], "RECOVERABLE-HISTORY-ID");
+    } finally {
+      di3ReadRowsByColumnValue = originalRead;
+      di3AppendTableRows = originalAppend;
+      di3MakeUuid = originalUuid;
+      di3GetActorEmail = originalActor;
+    }
+  });
+
+  test("status history append fails closed when read-back is absent or ambiguous", function () {
+    var originalRead = di3ReadRowsByColumnValue;
+    var originalAppend = di3AppendTableRows;
+    var originalUuid = di3MakeUuid;
+    var originalActor = di3GetActorEmail;
+    var rows = [];
+    var at = new Date("2026-11-20T10:00:00.000Z");
+    try {
+      di3ReadRowsByColumnValue = function (table, column, value) {
+        return rows.map(function (row, index) { return { row_number: index + 2, values: row }; })
+          .filter(function (match) { return String(match.values[column]) === String(value); });
+      };
+      di3AppendTableRows = function () { throw new Error("write failed before persistence"); };
+      di3MakeUuid = function () { return "NOT-WRITTEN"; };
+      di3GetActorEmail = function () { return "actor@example.test"; };
+      throws(function () {
+        di3EnsureSupplyStatusHistory_("S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, at, "", "Комментарий");
+      }, /write failed before persistence/);
+      di3AppendTableRows = function (table, newRows) {
+        rows.push(newRows[0]);
+        rows.push(newRows[0].slice());
+      };
+      throws(function () {
+        di3EnsureSupplyStatusHistory_("S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, at, "", "Комментарий");
+      }, /повторяется событие перехода/);
+    } finally {
+      di3ReadRowsByColumnValue = originalRead;
+      di3AppendTableRows = originalAppend;
+      di3MakeUuid = originalUuid;
+      di3GetActorEmail = originalActor;
+    }
+  });
+
   test("status history event identity and comment must match exactly", function () {
     var at = new Date("2026-11-20T10:00:00.000Z");
     var row = ["H1", "SUPPLY", "S1", "Ожидает получения", "Получена", at,
