@@ -554,3 +554,14 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Add deterministic partial-append, partial-update and partial-delete retry tests; verify no duplicate IDs or orphan rows remain.
 - [x] Run Quality Gates, Package Build and Release Pipeline on exact source/test HEAD `8cad90ae49886c1866dae131f03b421ec3583022`: all PASS.
 - [ ] Verify interrupted multi-row append/update/delete against a disposable Google Sheets workbook; source stubs are not service-level fault injection.
+
+
+## Ordinary supply draft — initial status-history recovery — 2026-12-07
+
+- [x] Replace the direct initial `DocumentStatusHistory` append with the shared verified history contract.
+- [x] Use stable supply `created_at` as the initial event's effective timestamp for retry identity.
+- [x] Verify existing initial event uniqueness, `history_id`, empty predecessor and empty `operation_id`.
+- [x] Fail closed for duplicate/malformed events and missing or invalid `created_at`.
+- [x] Add deterministic tests for append acknowledgement loss and subsequent retry, duplicates, malformed history identity and missing creation timestamp.
+- [x] Run Quality Gates, Package Build and Release Pipeline on exact source/test HEAD `3df6ea57f6c785c3e864a39909e6e1c71bee00fa`: all PASS.
+- [ ] Verify initial history append and retry behavior on a disposable Google Sheets workbook.

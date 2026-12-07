@@ -3354,3 +3354,22 @@ CI on exact source/test HEAD:
 - Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47851426927).
 
 The fault-injection tests use deterministic repository-action stubs and verify retry behavior against in-memory persisted state. They do not prove Google Sheets service-level partial-range semantics. Disposable-workbook runtime acceptance remains open. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+
+## Ordinary supply draft — initial status-history recovery — 07.12.2026
+
+**Exact source/test HEAD:** `3df6ea57f6c785c3e864a39909e6e1c71bee00fa`
+
+- Replaced the ordinary draft save's presence-only check and direct append to `DocumentStatusHistory` with the shared verified status-history persistence contract.
+- Initial `CREATED` history now uses the supply's stable `created_at` as its effective timestamp, so a later retry retains the same event identity.
+- Existing initial events are accepted only when exactly one `SUPPLY/CREATED` event exists, it has a unique non-empty `history_id`, and its predecessor and `operation_id` are empty as expected.
+- Duplicate initial events, malformed event identities and missing/invalid `created_at` fail closed.
+- Added deterministic regression coverage for append acknowledgement loss followed by retry, duplicate events, missing history IDs, malformed transitions and missing `created_at`.
+- Exposed the existing history-ID verifier through a cross-module facade rather than duplicating its implementation.
+
+CI on exact source/test HEAD:
+- Apps Script Quality Gates: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47864383825).
+- Package Build: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47864383823).
+- Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47864383702).
+
+The regression tests use deterministic stubs; they do not prove Google Sheets service-level write/read consistency. Disposable-workbook runtime acceptance remains open. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
