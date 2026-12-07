@@ -514,7 +514,7 @@ function di3RunCatalogAndSupplyUnitTests() {
         updateParent: function () { throw new Error("write acknowledgement lost"); },
         readParent: function () { throw new Error("read unavailable"); }
       });
-    } catch (error) { unreadable = /результат обновления черновика поставки неизвестен/.test(error.message); }
+    } catch (error) { unreadable = /результат обновления черновика поставки неизвестен/i.test(error.message); }
     equal(noWrite, true);
     equal(unreadable, true);
   });
@@ -528,7 +528,7 @@ function di3RunCatalogAndSupplyUnitTests() {
         updateParent: function () { throw new Error("write acknowledgement lost"); },
         readParent: function () { return [{ row_number: 2, values: ["S1", "SUP-1", "Другой поставщик", DI3_SUPPLY_STATUS.CREATED] }]; }
       });
-    } catch (error) { failed = /не удалось подтвердить обновление черновика поставки/.test(error.message); }
+    } catch (error) { failed = /не удалось подтвердить обновление черновика поставки/i.test(error.message); }
     equal(failed, true);
   });
 
