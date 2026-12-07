@@ -1114,7 +1114,8 @@ function di3RefreshSupplyFormValidations(options) {
   options = options || {};
   var sheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
   if (!sheet) throw new Error('Сначала запусти di3SetupSupplyForm().');
-  var productIndex = options.productIndex || di3GetProductFormOptionIndex_();
+  // Refreshing UI validation is not catalogue maintenance; keep the default lookup read-only.
+  var productIndex = options.productIndex || di3GetProductFormOptionIndex_(true);
   var productRange = sheet.getRange(DI3_SUPPLY_FORM.firstLine, 1, DI3_SUPPLY_FORM.lineCount, 1);
   if (productIndex.options.length) {
     productRange.setDataValidation(SpreadsheetApp.newDataValidation()
