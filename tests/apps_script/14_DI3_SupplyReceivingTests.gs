@@ -196,6 +196,15 @@ function di3RunSupplyReceivingUnitTests() {
     equal(DI3_SUPPLY_STATUS_TRANSITIONS[DI3_SUPPLY_STATUS.AWAITING], DI3_SUPPLY_STATUS.RECEIVED);
     equal(DI3_SUPPLY_STATUS_TRANSITIONS[DI3_SUPPLY_STATUS.RECEIVED], undefined);
   });
+
+  test("retry of an already-applied intermediate status preserves the original history transition", function () {
+    equal(di3GetPreviousSupplyStatus_(DI3_SUPPLY_STATUS.SENT), DI3_SUPPLY_STATUS.CREATED);
+    equal(di3GetPreviousSupplyStatus_(DI3_SUPPLY_STATUS.AWAITING), DI3_SUPPLY_STATUS.SENT);
+    var source = di3AdvanceSupplyStatus.toString();
+    includes(source, "var previousStatus = di3GetPreviousSupplyStatus_(nextStatus)");
+    includes(source, 'di3EnsureSupplyStatusHistory_(supply.supply_id, previousStatus, nextStatus, alreadyDate, "", "Изменение статуса поставки")');
+    throws(function () { di3GetPreviousSupplyStatus_(DI3_SUPPLY_STATUS.CREATED); }, /Не удалось однозначно определить предыдущий статус/);
+  });
   test("skipping a supply stage is rejected", function () {
     throws(function () { di3ValidateSupplyStatusTransition_(DI3_SUPPLY_STATUS.CREATED, DI3_SUPPLY_STATUS.AWAITING); }, /Недопустимый переход/);
   });
