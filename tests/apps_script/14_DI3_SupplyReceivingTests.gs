@@ -55,6 +55,16 @@ function di3RunSupplyReceivingUnitTests() {
     throws(function () { di3VerifySupplyStatusProjection_(wrongUpdated, "Получена", at, updated, 2, 3); }, /не подтверждён updated_at/);
   });
 
+  test("supply cancellation projection requires cancelled status and exact updated_at read-back", function () {
+    var cancelledAt = new Date("2026-11-20T10:01:00.000Z");
+    var values = ["Отменена", "other", cancelledAt];
+    equal(di3VerifySupplyCancelledProjection_(values, cancelledAt, 2), true);
+    var wrongStatus = values.slice(); wrongStatus[0] = "Ожидает получения";
+    throws(function () { di3VerifySupplyCancelledProjection_(wrongStatus, cancelledAt, 2); }, /не подтверждён статус отмены/);
+    var wrongUpdated = values.slice(); wrongUpdated[2] = new Date("2026-11-19T10:01:00.000Z");
+    throws(function () { di3VerifySupplyCancelledProjection_(wrongUpdated, cancelledAt, 2); }, /не подтверждён updated_at отмены/);
+  });
+
   test("receipt boundary revalidates unique product/pack pairs and integer pack counts", function () {
     equal(di3ValidateSupplyReceiptLineIdentities_([
       { supply_item_id: "I1", product_id: "P1", pack_variant_id: "V20", units_per_pack: 20, packs: 3 },
