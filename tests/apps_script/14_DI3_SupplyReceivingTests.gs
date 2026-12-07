@@ -198,6 +198,48 @@ function di3RunSupplyReceivingUnitTests() {
     }, /unexpected or missing identity/);
   });
 
+  test("cost history retry verifies complete business row, not source_key presence", function () {
+    var expected = [[
+      "NEW-ID", "P1", "V1", 25, 2.5, "RUB", "SUPPLY_RECEIPT", "SUPPLY_RECEIPT:S1:I1",
+      new Date("2026-11-20T10:00:00.000Z"), new Date("2026-11-20T11:00:00.000Z"), "Фактическая приёмка поставки 26NR201"
+    ]];
+    var existing = expected[0].slice();
+    existing[0] = "PERSISTED-ID";
+    var partial = di3IndexVerifiedSupplyCostHistoryRows_(expected, [], false);
+    equal(Object.keys(partial).length, 0);
+    equal(di3IndexVerifiedSupplyCostHistoryRows_(expected, [existing], false)[expected[0][7]][0], "PERSISTED-ID");
+    throws(function () { di3IndexVerifiedSupplyCostHistoryRows_(expected, [], true); }, /persisted receipt row is missing/);
+    var changed = existing.slice();
+    changed[4] = 9.99;
+    throws(function () { di3IndexVerifiedSupplyCostHistoryRows_(expected, [changed], false); }, /differs from immutable receipt payload/);
+    throws(function () { di3IndexVerifiedSupplyCostHistoryRows_(expected, [existing, existing.slice()], false); }, /duplicate source_key/);
+    var missingId = existing.slice();
+    missingId[0] = "";
+    throws(function () { di3IndexVerifiedSupplyCostHistoryRows_(expected, [missingId], false); }, /cost_history_id is missing/);
+  });
+
+  test("receipt pack variant projection verifies exactly one current variant and update timestamp", function () {
+    var latest = { P1: { pack_variant_id: "V2" } };
+    var variants = { byId: {
+      V1: { product_id: "P1", is_current: false, updated_at: new Date("2026-11-01T00:00:00.000Z") },
+      V2: { product_id: "P1", is_current: true, updated_at: new Date("2026-11-20T10:00:00.000Z") }
+    } };
+    var updated = { V2: true };
+    equal(di3VerifyCurrentPackVariantProjection_(latest, variants, updated, new Date("2026-11-20T10:00:00.000Z")), true);
+    variants.byId.V1.is_current = true;
+    throws(function () {
+      di3VerifyCurrentPackVariantProjection_(latest, variants, updated, new Date("2026-11-20T10:00:00.000Z"));
+    }, /не подтверждён current-флаг фасовки/);
+    variants.byId.V1.is_current = false;
+    variants.byId.V2.updated_at = new Date("2026-11-19T10:00:00.000Z");
+    throws(function () {
+      di3VerifyCurrentPackVariantProjection_(latest, variants, updated, new Date("2026-11-20T10:00:00.000Z"));
+    }, /не подтверждён updated_at фасовки/);
+    throws(function () {
+      di3VerifyCurrentPackVariantProjection_({ P1: { pack_variant_id: "MISSING" } }, variants, {}, new Date("2026-11-20T10:00:00.000Z"));
+    }, /целевой вариант фасовки не найден/);
+  });
+
   test("free supply line creates a FREE cost layer", function () {
     var supply = { supply_id: "S1", supply_number: "26NR201" };
     var items = [{ supply_item_id: "I1", product_id: "P1", pack_variant_id: "V1", received_units: 10,
