@@ -143,6 +143,38 @@ function di3RunSupplyReceivingUnitTests() {
     equal(di3SupplyStatusHistoryEventMatches_(row, "S1", "Ожидает получения", "Получена", at, "OP1", "different comment"), false);
   });
 
+  test("cancellation history retry reuses the original event and recovers its predecessor", function () {
+    var originalRead = di3ReadRowsByColumnValue;
+    var originalVerifyId = di3VerifySupplyStatusHistoryRecordId_;
+    var sentAt = new Date("2026-11-19T10:00:00.000Z");
+    var cancelledAt = new Date("2026-11-20T10:00:00.000Z");
+    var rows = [
+      ["H1", "SUPPLY", "S1", DI3_SUPPLY_STATUS.CREATED, DI3_SUPPLY_STATUS.SENT, sentAt, "actor@example.test", "", "Изменение статуса поставки"],
+      ["H2", "SUPPLY", "S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.CANCELLED, cancelledAt, "actor@example.test", "", "Причина пользователя"]
+    ];
+    try {
+      di3ReadRowsByColumnValue = function (table, column, value) {
+        return rows.map(function (row, index) { return { row_number: index + 2, values: row }; })
+          .filter(function (match) { return String(match.values[column]) === String(value); });
+      };
+      di3VerifySupplyStatusHistoryRecordId_ = function (match) { return String(match.values[0]); };
+      var existing = di3GetSupplyCancellationHistoryContext_("S1", cancelledAt, "", "Новый комментарий");
+      equal(existing.old_status, DI3_SUPPLY_STATUS.SENT);
+      equal(existing.comment, "Причина пользователя");
+      rows.pop();
+      var recovered = di3GetSupplyCancellationHistoryContext_("S1", cancelledAt, "", "");
+      equal(recovered.old_status, DI3_SUPPLY_STATUS.SENT);
+      equal(recovered.comment, "Восстановление истории отмены поставки");
+      rows.push(["H3", "SUPPLY", "S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.CANCELLED, cancelledAt, "actor@example.test", "", "Причина пользователя"]);
+      throws(function () { di3GetSupplyCancellationHistoryContext_("S1", cancelledAt, "", ""); }, /повторяется событие отмены/);
+      rows = [];
+      throws(function () { di3GetSupplyCancellationHistoryContext_("S1", cancelledAt, "", ""); }, /не удалось восстановить предыдущий статус/);
+    } finally {
+      di3ReadRowsByColumnValue = originalRead;
+      di3VerifySupplyStatusHistoryRecordId_ = originalVerifyId;
+    }
+  });
+
   test("supply status projection requires status, effective date and updated_at read-back", function () {
     var at = new Date("2026-11-20T10:00:00.000Z");
     var updated = new Date("2026-11-20T10:01:00.000Z");
