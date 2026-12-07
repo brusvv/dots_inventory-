@@ -3277,3 +3277,20 @@ CI on exact source/test HEAD `ff628e657bec6a9995a3182c8c46d5e86e782dfd`:
 - Release Pipeline #3134: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821336583).
 
 Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+
+## Supply Full Edit status-history persistence — 07.12.2026
+
+**Exact source/test HEAD:** `ea130fefad48b05401e40e37f84e07eeda9bbcbb`.
+
+- Supply Full Edit previously appended status-history rows directly after applying the parent and item projections. That bypassed the shared history writer's exact event identity, permanent `history_id` validation, duplicate detection and uncertain-append reconciliation.
+- The handler now routes every adjacent transition through `di3EnsureSupplyStatusHistory`, using the operation ID, immutable `edited_at` timestamp and stable correction comment. Actor attribution comes from the immutable Operations initiator, not the recovery executor.
+- Invalid `edited_at` in the immutable payload fails closed before history writes.
+- Added regression coverage for use of the shared verified history contract; updated the actor-attribution assertion to require the Operations initiator path.
+
+CI on exact source/test HEAD `ea130fefad48b05401e40e37f84e07eeda9bbcbb`:
+- Quality Gates #2374: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821845243).
+- Package Build #3149: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821845170).
+- Release Pipeline #3139: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821845215).
+
+Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
