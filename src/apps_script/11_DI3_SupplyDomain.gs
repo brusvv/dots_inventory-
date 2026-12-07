@@ -1026,6 +1026,26 @@ function di3EnsureInitialSupplyDraftStatusHistory_(supplyId, createdAt, operatio
   );
 }
 
+/**
+ * Complete the post-persistence UI finalization in a retryable order.
+ * Every action must be safe to repeat: durable rows/history have already been
+ * verified, and the form baseline is committed only after all UI projections.
+ */
+function di3FinalizeSupplyDraftSave_(operations) {
+  operations = operations || {};
+  ["updateEditContext", "renderFinancialPreview", "refreshDatePanel", "setFormBaseline"]
+    .forEach(function (name) {
+      if (typeof operations[name] !== "function") {
+        throw new Error("Не задан обязательный шаг завершения сохранения черновика: " + name + ".");
+      }
+    });
+  operations.updateEditContext();
+  operations.renderFinancialPreview();
+  operations.refreshDatePanel();
+  operations.setFormBaseline();
+  return true;
+}
+
 function di3SaveSupplyDraft(options) {
   options = options || {};
   var initialSheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
@@ -1177,14 +1197,22 @@ function di3SaveSupplyDraft(options) {
     // New drafts already persisted their edit identity before the parent append.
     // Existing drafts keep that identity; only a recalculated number needs a new
     // selector rule. Product/money validations are unchanged by saving a supply.
-    if (!isNewDraft) {
-      di3SetSupplyDraftEditContext_(sheet, supplyNumber, supplyId, {
-        skipSelectorValidation: !numberRecalculated
-      });
-    }
-    di3RenderSupplyFinancialPreview_(plan);
-    di3RefreshSupplyDatePanel_(supplyRecord, { preservePendingInput: true });
-    di3SetSupplyFormStateBaseline_(sheet);
+    // Re-running this coordinator is safe after any UI failure: it rebuilds each
+    // projection from the persisted document and commits baseline only at the end.
+    di3FinalizeSupplyDraftSave_({
+      updateEditContext: function () {
+        if (!isNewDraft) {
+          di3SetSupplyDraftEditContext_(sheet, supplyNumber, supplyId, {
+            skipSelectorValidation: !numberRecalculated
+          });
+        }
+      },
+      renderFinancialPreview: function () { di3RenderSupplyFinancialPreview_(plan); },
+      refreshDatePanel: function () {
+        di3RefreshSupplyDatePanel_(supplyRecord, { preservePendingInput: true });
+      },
+      setFormBaseline: function () { di3SetSupplyFormStateBaseline_(sheet); }
+    });
     return {
       status: isNewDraft ? "CREATED" : "UPDATED",
       supply_id: supplyId,

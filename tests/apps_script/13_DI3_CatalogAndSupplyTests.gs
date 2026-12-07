@@ -394,6 +394,48 @@ function di3RunCatalogAndSupplyUnitTests() {
     equal(foreign, true);
   });
 
+  test("draft save finalization retries each post-history UI step and advances baseline last", function () {
+    ["updateEditContext", "renderFinancialPreview", "refreshDatePanel", "setFormBaseline"].forEach(function (failedStep) {
+      var calls = [];
+      var failedOnce = false;
+      function action(name) {
+        return function () {
+          calls.push(name);
+          if (name === failedStep && !failedOnce) {
+            failedOnce = true;
+            throw new Error("injected " + name + " failure");
+          }
+        };
+      }
+      var operations = {
+        updateEditContext: action("updateEditContext"),
+        renderFinancialPreview: action("renderFinancialPreview"),
+        refreshDatePanel: action("refreshDatePanel"),
+        setFormBaseline: action("setFormBaseline")
+      };
+      var firstFailed = false;
+      try { di3FinalizeSupplyDraftSave_(operations); }
+      catch (error) { firstFailed = error.message === "injected " + failedStep + " failure"; }
+      equal(firstFailed, true, "first attempt must stop at " + failedStep);
+      equal(calls[calls.length - 1], failedStep);
+      equal(calls.filter(function (name) { return name === "setFormBaseline"; }).length, 0);
+      var beforeRetry = calls.length;
+      di3FinalizeSupplyDraftSave_(operations);
+      equal(calls.length > beforeRetry, true);
+      equal(calls[calls.length - 1], "setFormBaseline");
+      equal(calls.filter(function (name) { return name === "setFormBaseline"; }).length, 1);
+    });
+  });
+
+  test("draft save runs initial history before retryable UI finalization and baseline is the final step", function () {
+    var source = di3SaveSupplyDraft.toString();
+    var history = source.indexOf("di3EnsureInitialSupplyDraftStatusHistory_(supplyId, supplyRecord.created_at)");
+    var finalize = source.indexOf("di3FinalizeSupplyDraftSave_({");
+    var baseline = source.indexOf("setFormBaseline: function () { di3SetSupplyFormStateBaseline_(sheet); }");
+    equal(history >= 0 && history < finalize && finalize < baseline, true);
+    equal(source.indexOf("di3SetSupplyFormStateBaseline_(sheet)"), -1);
+  });
+
   test("draft save delegates item writes to a fresh-state reconciliation planner", function () {
     var source = di3SaveSupplyDraft.toString();
     includes(source, "di3BuildSupplyDraftItemReconciliationPlan_(\n      supplyId, plan.lines, oldItems");
