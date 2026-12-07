@@ -220,7 +220,9 @@ function di3RunSystemSafetyUxUnitTests() {
     includes(di3ReopenAccountingPeriod.toString(), "di3GetActorEmail()");
     includes(di3CreateSchemaMigrationRecord_.toString(), "di3GetActorEmail()");
     includes(di3BuildSupplyFullEditOperationPayload_.toString(), "edited_by: di3GetActorEmail()");
-    includes(di3ApplySupplyDocumentEditOperation_.toString(), "payload.edited_by");
+    includes(di3ApplySupplyDocumentEditOperation_.toString(), "di3EnsureSupplyStatusHistory");
+    equal(di3ApplySupplyDocumentEditOperation_.toString().indexOf("payload.edited_by"), -1,
+      "full-edit history actor must come from the immutable Operations initiator via the shared history writer");
   });
 
   test("operation attempt diagnostics preserve the executor actor across recovery and manual review", function () {
