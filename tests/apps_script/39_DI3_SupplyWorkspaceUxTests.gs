@@ -91,6 +91,18 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     includes(source, "setValue(supply.supply_number)");
   });
 
+  test("supply draft validates with a read-only catalogue snapshot before allocating codes or pack variants", function () {
+    var source = di3SaveSupplyDraft.toString();
+    var snapshot = source.indexOf("di3LoadSupplyFormLineSnapshot_(true)");
+    var resolve = source.indexOf("di3ResolveSupplyFormLines_(false, false, lineSnapshot)");
+    var validation = source.indexOf("di3BuildSupplyFinancialPlan_({");
+    var codeAllocation = source.indexOf("di3EnsureProductPublicCodes()");
+    var materialization = source.indexOf("di3ResolveSupplyFormLines_(true, false, lineSnapshot)");
+    equal(snapshot >= 0 && resolve > snapshot && validation > resolve &&
+      codeAllocation > validation && materialization > codeAllocation, true,
+      "catalogue code allocation and pack-variant creation must follow form validation");
+  });
+
   test("saving a draft and committing a stage reset the form baseline only after persistence", function () {
     var saveSource = di3SaveSupplyDraft.toString();
     var saveBaseline = saveSource.indexOf("di3SetSupplyFormStateBaseline_(sheet)");
