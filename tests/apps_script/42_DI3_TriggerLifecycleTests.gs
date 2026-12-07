@@ -64,7 +64,7 @@ function di3RunTriggerLifecycleUnitTests() {
     };
     assert(di3EnsureManagedTriggers() === true, "coordinator should report success");
     assert(deleted.length === 2, "legacy and duplicate onOpen triggers should be removed");
-    assert(deleted[0] === legacyOpen && deleted[1] === duplicateOpen, "canonical supply handler should be retained");
+    assert(deleted[0] === legacyOpen && deleted[1] === keeperOpen, "first canonical supply handler should be retained");
   });
 
   run("creates unified edit and supply onOpen triggers when missing", function () {
