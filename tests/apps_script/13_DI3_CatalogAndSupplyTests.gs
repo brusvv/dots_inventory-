@@ -436,7 +436,8 @@ function di3RunCatalogAndSupplyUnitTests() {
     var baseline = source.indexOf("setFormBaseline: function () { di3SetSupplyFormStateBaseline_(sheet); }");
     equal(history >= 0 && history < finalize && finalize < baseline, true);
     equal(source.indexOf("di3SetSupplyFormStateBaseline_(sheet)") > baseline, true);
-    equal(source.indexOf("di3SetSupplyFormStateBaseline_(sheet)", baseline + 1), -1);
+    var baselineCall = "di3SetSupplyFormStateBaseline_(sheet)";
+    equal(source.indexOf(baselineCall, source.indexOf(baselineCall) + baselineCall.length), -1);
   });
 
   test("draft save delegates item writes to a fresh-state reconciliation planner", function () {
