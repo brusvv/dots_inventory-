@@ -3294,3 +3294,21 @@ CI on exact source/test HEAD `ea130fefad48b05401e40e37f84e07eeda9bbcbb`:
 - Release Pipeline #3139: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821845215).
 
 Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+  
+## Supply Full Edit projection reconciliation — 07.12.2026
+
+**Working branch:** `feature/apps-script-modular-architecture`  
+**Parent source/test HEAD:** `00d95488052c6b055214a41f4d7251d58a2a22ae`
+
+### Audit finding
+The `SUPPLY_DOCUMENT_EDIT` handler preflights target and removal `supply_item_id` ownership, then writes the parent `V3_Supplies` row, updates/appends `V3_SupplyItems`, and deletes removed rows. It subsequently ensures status-history events and refreshes the register before returning to OperationExecutor. Unlike `SUPPLY_RECEIVE`, this path does not currently perform an exact post-write read-back of the parent and item projections.
+
+### Required follow-up
+- Add normalized expected-vs-actual verification for the complete `V3_Supplies` target row.
+- Re-read `V3_SupplyItems` by `supply_id` after update/append/delete and compare the complete set against immutable `payload.item_rows`; reject missing, extra, duplicate, foreign-owned or content-mismatched rows.
+- Make retries recompute the desired projection from immutable payload and current data, while refusing ambiguous duplicate identities.
+- Add fault-injection tests for acknowledgement loss/partial projection writes, retry completion, deletion row shifts, and no `COMMITTED` on mismatched read-back.
+- Preserve the existing prohibition on stock-changing edits for RECEIVED supplies and the shared `DocumentStatusHistory` writer.
+
+**Evidence class:** source inspection. No code change, Apps Script deployment, live spreadsheet write or runtime acceptance was performed in this audit checkpoint.

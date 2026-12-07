@@ -520,3 +520,13 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [ ] Add and runtime-accept a user-facing correction menu/dialog only after the source/runtime gates above.
 
 **Current gate (reconciled 2026-12-03):** Supply Correction source implementation and regression suites are integrated in `feature/apps-script-modular-architecture`. The exact code/test HEAD is `3f366cfdf9aa116fe514689a80d76ea8672484c1`; all three workflows pass on that exact code/test HEAD (Quality Gates 47022850897, Release Pipeline 47022850755, Package 47022850729). Supply Correction runner: 137/137; FIFO replay: 57/57; System Safety: 42/42. The audited documentation checkpoint before the current docs-only commit is `6e4e46a3ace1035acddec8e0ab6dd334be1074fd`, eight commits after the code/test HEAD; all eight commits are documentation-only. The latest module-boundary evidence is recorded in [the 2026-12-03 reconciliation audit](../06_history/audits/SUPPLY_CORRECTION_MODULE_BOUNDARY_RECONCILIATION_2026-12-03.md). Supply Correction application modules are 48, 50, 52, 54, 56, 58 and 59; test-only modules are 49, 51, 53, 55, 57 and 60. Module 61 is a read-only runtime probe under `runtime/probes/`, excluded from the production manifest and bundle. Disposable-workbook runtime acceptance remains NOT RUN: SC-01/SC-02/SC-03/SC-04 preview, failure/recovery, actual partial range writes, F-06 interruption/recovery, register rewrite interruption and order-return temporal cases remain open. The mutating API is not in the menu. No correction has been executed. Committed affected ORDER_RETURN remains blocked, repeated correction remains blocked pending chain hydration, C-06 same-PREPARED runtime remains open, and N-02 fault injection remains deferred.
+
+
+## Supply Full Edit projection read-back and recovery — 2026-12-07
+
+- [ ] Verify the complete `V3_Supplies` parent projection against immutable `SUPPLY_DOCUMENT_EDIT` payload after write.
+- [ ] Verify the complete `V3_SupplyItems` row set against immutable `payload.item_rows`, including absence of removed IDs and extra rows.
+- [ ] Reject missing/duplicate IDs, unexpected rows, wrong supply ownership and content mismatches.
+- [ ] Add failure/retry tests for partial writes, lost write acknowledgements, row deletion shifts and no COMMITTED status before projection verification.
+- [ ] Run focused Core Domain tests, all Quality Gates, Package Build and Release Pipeline on the exact candidate HEAD.
+- [ ] Keep live Apps Script / Sheets runtime acceptance as a separate gate.
