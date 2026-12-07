@@ -109,6 +109,15 @@ function di3RunSupplyFullEditUnitTests() {
     var transitions = di3BuildSupplyFullEditStatusHistoryTransitions_(DI3_SUPPLY_STATUS.AWAITING, DI3_SUPPLY_STATUS.CREATED);
     equal(JSON.stringify(transitions), JSON.stringify([[DI3_SUPPLY_STATUS.AWAITING, DI3_SUPPLY_STATUS.SENT], [DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.CREATED]]));
   });
+
+  test("full edit status history uses shared verified idempotent persistence", function () {
+    var source = di3ApplySupplyDocumentEditOperation_.toString();
+    includes(source, "di3EnsureSupplyStatusHistory(");
+    includes(source, "historyEffectiveAt");
+    includes(source, "historyComment");
+    equal(source.indexOf('di3AppendTableRows("DocumentStatusHistory"'), -1);
+    equal(source.indexOf('di3ReadRowsByColumnValue("DocumentStatusHistory", 7'), -1);
+  });
   test("full edit uses a revision-scoped idempotency key and validates baseline fingerprint", function () {
     var source = di3SaveFullSupplyEdit.toString();
     equal(source.indexOf("SUPPLY_DOCUMENT_EDIT:") !== -1, true);
