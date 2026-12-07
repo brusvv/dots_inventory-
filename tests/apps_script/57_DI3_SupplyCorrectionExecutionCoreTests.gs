@@ -553,6 +553,32 @@ function di3RunSupplyCorrectionExecutionCoreTests() {
     }
   });
 
+  test("cost history rejects rows with missing durable row identity", function () {
+    var originalRead = di3ReadRowsByColumnValues_;
+    var originalAppend = di3AppendTableRows_;
+    var payload = {
+      correction_id: "CORR-MISSING-ID", received_at: "2026-11-20T10:00:00Z",
+      created_at: "2026-11-21T10:00:00Z", currency: "RUB",
+      replacement_lines: [
+        { supply_item_id: "ITEM-A", product_id: "P1", pack_variant_id: "V1", cost_per_pack: 100, unit_cost: 5 }
+      ]
+    };
+    var writes = 0;
+    try {
+      di3ReadRowsByColumnValues_ = function () {
+        return [{ values: ["", "P1", "V1", 100, 5, "RUB", "SUPPLY_CORRECTION",
+          "SUPPLY_CORRECTION:CORR-MISSING-ID:ITEM-A", new Date(payload.received_at),
+          new Date(payload.created_at), "Исправление поставки undefined; correction CORR-MISSING-ID; "] }];
+      };
+      di3AppendTableRows_ = function () { writes++; };
+      throws(function () { di3EnsureSupplyCorrectionCostHistory_(payload); }, /отсутствует cost_history_id/);
+      equal(writes, 0);
+    } finally {
+      di3ReadRowsByColumnValues_ = originalRead;
+      di3AppendTableRows_ = originalAppend;
+    }
+  });
+
   test("cost history rejects duplicate source keys in immutable replacement payload", function () {
     var originalRead = di3ReadRowsByColumnValues_;
     var originalAppend = di3AppendTableRows_;
