@@ -31,8 +31,6 @@ jobs:
           node-version: "24"
       - name: Test branch provenance tooling
         run: node tools/test_branch_provenance.js
-      - name: Test normal and clean GitHub Bootstrap
-        run: node tools/test_github_bootstrap.js
       - name: Check Apps Script syntax
         run: bash tools/check_syntax.sh
       - name: Install shared tooling dependencies

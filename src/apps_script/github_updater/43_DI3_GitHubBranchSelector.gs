@@ -121,8 +121,9 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
   var updaterSource = sourceTexts[updaterManagerPath];
   var branchSelectorCapable = di3IsGitHubBranchSelectorCapable_(sourceTexts, updaterDirectory, updaterSource);
   if (branchSelectorCapable) {
-    ["00_DI3_GitHubStartup.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubSourceFingerprint.gs",
-      "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"].forEach(function (name) {
+    ["00_DI3_GitHubStartup.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubApiClient.gs",
+      "43_DI3_GitHubSourceFingerprint.gs", "44_DI3_GitHubInstallPreview.gs",
+      "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"].forEach(function (name) {
       if (!treeEntries.some(function (entry) { return entry && entry.type === "blob" && entry.path === updaterDirectory + name; })) {
         throw new Error("Ветка содержит branch-selector updater, но не содержит полный согласованный набор updater-модулей: " + name + ". Обновление заблокировано.");
       }
@@ -178,7 +179,8 @@ function di3BuildGitHubBranchManifestFromSources_(branch, commit, treeEntries, s
   var schemaMatch = schemaSource.match(/^\s*var\s+DI3_SCHEMA_VERSION\s*=\s*([0-9]+)\s*;/m);
   if (!timezoneMatch || !schemaMatch) throw new Error("Ветка не содержит достоверные DI3_APP_CONFIG.TIME_ZONE и DI3_SCHEMA_VERSION; установка заблокирована.");
   if (branchSelectorCapable) {
-    var updaterMatch = updaterSource.match(/var\s+DI3_GITHUB_UPDATER_VERSION\s*=\s*["']([^"']+)["']/);
+    var updaterVersionSource = sourceTexts[updaterDirectory + "43_DI3_GitHubApiClient.gs"] || updaterSource;
+    var updaterMatch = updaterVersionSource.match(/var\s+DI3_GITHUB_UPDATER_VERSION\s*=\s*["']([^"']+)["']/);
     if (!updaterMatch) {
       throw new Error("Ветка выбрана, но её GitHub updater имеет неизвестную версию. Preview и установка этой ветки заблокированы, чтобы не заменить текущий updater непроверенным кодом. Сначала установи согласованный актуальный набор модулей GitHub Updater.");
     }
@@ -274,7 +276,9 @@ function di3GetGitHubBranchMetadata_(branch) {
   var updaterDirectory = updaterManagerPath.slice(0, updaterManagerPath.lastIndexOf("/") + 1);
   var requiredPaths = ["src/apps_script/00_DI3_AppConfig.gs", "src/apps_script/33_DI3_SchemaVersioning.gs", updaterManagerPath];
   var updaterBranchSelectorPath = updaterDirectory + "43_DI3_GitHubBranchSelector.gs";
+  var updaterApiClientPath = updaterDirectory + "43_DI3_GitHubApiClient.gs";
   if (byPath[updaterBranchSelectorPath]) requiredPaths.push(updaterBranchSelectorPath);
+  if (byPath[updaterApiClientPath]) requiredPaths.push(updaterApiClientPath);
   requiredPaths.forEach(function (path) {
     if (!byPath[path]) throw new Error("Ветка не содержит обязательный файл " + path + ".");
   });
@@ -302,11 +306,13 @@ function di3GetGitHubBranchMetadata_(branch) {
   var branchSelectorCapable = di3IsGitHubBranchSelectorCapable_(sources, updaterDirectory, updaterSource);
   var updaterMatch = null;
   if (branchSelectorCapable) {
-    ["00_DI3_GitHubStartup.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubSourceFingerprint.gs",
-      "44_DI3_GitHubInstallPreview.gs", "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"].forEach(function (name) {
+    ["00_DI3_GitHubStartup.gs", "43_DI3_GitHubDeploymentManager.gs", "43_DI3_GitHubApiClient.gs",
+      "43_DI3_GitHubSourceFingerprint.gs", "44_DI3_GitHubInstallPreview.gs",
+      "45_DI3_GitHubConfirmedInstaller.gs", "46_DI3_GitHubCodeRollback.gs"].forEach(function (name) {
       if (!byPath[updaterDirectory + name]) throw new Error("Ветка содержит branch-selector updater, но не содержит полный согласованный набор updater-модулей: " + name + ".");
     });
-    updaterMatch = updaterSource.match(/var\s+DI3_GITHUB_UPDATER_VERSION\s*=\s*["']([^"']+)["']/);
+    var updaterVersionSource = sources[updaterApiClientPath] || updaterSource;
+    updaterMatch = updaterVersionSource.match(/var\s+DI3_GITHUB_UPDATER_VERSION\s*=\s*["']([^"']+)["']/);
   }
   var updaterVersion = updaterMatch ? String(updaterMatch[1] || "").trim() : "";
   var updaterCompatibility = di3ClassifyGitHubUpdaterCompatibility_(branchSelectorCapable, updaterVersion);

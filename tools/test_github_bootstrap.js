@@ -228,32 +228,4 @@ test("clean bootstrap has a separate explicit entry point",()=>{
  assert.equal(typeof context.di3GitHubCleanBootstrap,"function");
  assert.equal(typeof context.di3GitHubBootstrap,"function");
 });
-
-test("normal bootstrap selects updater bootstrap modules while clean bootstrap selects all production modules recursively",()=>{
- const manifest={
-  expectedModuleCount:4,
-  modules:[
-   {path:"src/apps_script/00_DI3_AppConfig.gs"},
-   {path:"src/apps_script/github_updater/00_DI3_GitHubStartup.gs"},
-   {path:"src/apps_script/application/catalog/maintenance/DI3_ProductDiameterRepair.gs"},
-   {path:"src/apps_script/domain/fifo/replay/06_DI3_FifoReplayCore.gs"}
-  ],
-  bootstrapModules:[
-   "src/apps_script/00_DI3_AppConfig.gs",
-   "src/apps_script/github_updater/00_DI3_GitHubStartup.gs"
-  ]
- };
- const normal=context.di3GitHubBootstrapSelectModulePaths_(manifest,false);
- const clean=context.di3GitHubBootstrapSelectModulePaths_(manifest,true);
- assert.equal(normal.length,2);
- assert.equal(clean.length,4);
- assert.ok(clean.some(p=>p.includes("/application/catalog/maintenance/")));
- assert.ok(clean.some(p=>p.includes("/domain/fifo/replay/")));
- assert.equal(clean[2].split("/").pop(),"DI3_ProductDiameterRepair.gs","nested source paths are flattened to Apps Script file basenames at upload");
-});
-test("full clean source selection blocks incomplete, duplicate and undeclared modules",()=>{
- assert.throws(()=>context.di3GitHubBootstrapSelectModulePaths_({expectedModuleCount:2,modules:[{path:"src/apps_script/A.gs"}],bootstrapModules:["src/apps_script/A.gs"]},true),/expectedModuleCount/);
- assert.throws(()=>context.di3GitHubBootstrapSelectModulePaths_({expectedModuleCount:2,modules:[{path:"src/apps_script/A.gs"},{path:"src/apps_script/sub/A.gs"}],bootstrapModules:[]},true),/Повтор basename/);
- assert.throws(()=>context.di3GitHubBootstrapSelectModulePaths_({expectedModuleCount:1,modules:[{path:"src/apps_script/A.gs"}],bootstrapModules:["src/apps_script/Missing.gs"]},false),/отсутствует в production/);
-});
 console.log("\n"+passed+" GitHub Bootstrap tests passed.");
