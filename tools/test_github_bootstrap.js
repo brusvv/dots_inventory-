@@ -199,4 +199,33 @@ test("verifies Git blob SHA-1 over exact UTF-8 bytes",()=>{
  assert.doesNotThrow(()=>context.di3GitHubBootstrapAssertBlob_(text,sha,"fixture.gs"));
  assert.throws(()=>context.di3GitHubBootstrapAssertBlob_(text,"0".repeat(40),"fixture.gs"),/Git blob SHA-1/);
 });
+
+test("clean bootstrap removes every old SERVER_JS file but preserves manifest, HTML and its own launcher",()=>{
+ const files=[
+  {name:"appsscript",type:"JSON",source:'{"timeZone":"Europe/Moscow"}'},
+  {name:"Code",type:"SERVER_JS",source:"old application"},
+  {name:"DI3_Bundle",type:"SERVER_JS",source:"old bundle"},
+  {name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"temporary launcher"},
+  {name:"Sidebar",type:"HTML",source:"<div>keep UI</div>"}
+ ];
+ const plan=context.di3GitHubBootstrapCleanBase_(files);
+ assert.equal(plan.removed,2);
+ assert.deepEqual(Array.from(plan.files.map(f=>f.name)),["appsscript","00_DI3_GitHubBootstrap","Sidebar"]);
+ assert.equal(plan.files[0].source,'{"timeZone":"Europe/Moscow"}');
+ assert.equal(plan.files[2].source,"<div>keep UI</div>");
+ assert.equal(files.length,5,"clean planning must not mutate the source snapshot");
+});
+test("clean bootstrap refuses to run without exactly one manifest and launcher",()=>{
+ assert.throws(()=>context.di3GitHubBootstrapCleanBase_([{name:"Code",type:"SERVER_JS",source:"old"}]),/ровно один appsscript.json/);
+ assert.throws(()=>context.di3GitHubBootstrapCleanBase_([{name:"appsscript",type:"JSON",source:"{}"}]),/ровно один временный файл/);
+ assert.throws(()=>context.di3GitHubBootstrapCleanBase_([
+  {name:"appsscript",type:"JSON",source:"{}"},
+  {name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"one"},
+  {name:"00_DI3_GitHubBootstrap",type:"SERVER_JS",source:"two"}
+ ]),/ровно один временный файл/);
+});
+test("clean bootstrap has a separate explicit entry point",()=>{
+ assert.equal(typeof context.di3GitHubCleanBootstrap,"function");
+ assert.equal(typeof context.di3GitHubBootstrap,"function");
+});
 console.log("\n"+passed+" GitHub Bootstrap tests passed.");

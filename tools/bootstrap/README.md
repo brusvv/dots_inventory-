@@ -11,7 +11,7 @@
 3. Убедись, что фактический appsscript.json доступен через Apps Script API и содержит scope https://www.googleapis.com/auth/script.projects. Остальные обязательные scopes Bootstrap проверит автоматически.
 4. Создай в Apps Script файл с точным именем 00_DI3_GitHubBootstrap.gs.
 5. Скопируй в него полный текст tools/bootstrap/00_DI3_GitHubBootstrap.gs из доверенной ветки.
-6. Открой целевую таблицу → **Расширения → Apps Script** и запусти di3GitHubBootstrap() из редактора связанного проекта. При первом запуске выдай Google-разрешения. Не запускай Bootstrap из триггера/API/web app/standalone-контекста: там недоступен SpreadsheetApp.getUi().
+6. Открой целевую таблицу → **Расширения → Apps Script** и запусти `di3GitHubBootstrap()` для обычной установки или `di3GitHubCleanBootstrap()` для чистой замены старых серверных скриптов из редактора связанного проекта. При первом запуске выдай Google-разрешения. Не запускай Bootstrap из триггера/API/web app/standalone-контекста: там недоступен SpreadsheetApp.getUi().
 7. В prompt введи GitHub PAT. Для публичного репозитория поле можно оставить пустым; для приватного нужен Contents: Read.
 
 Ввод токена выполняется стандартным Google prompt и не маскируется. Не вставляй токен в код или таблицу.
@@ -22,7 +22,7 @@
 
 Для чтения и обновления manifest уже должен быть доступен Apps Script API и существовать scope https://www.googleapis.com/auth/script.projects. Scopes script.projects и script.external_request, а также доступ к связанной таблице и интерактивному UI должны быть доступны до запуска: без них нельзя прочитать проект и показать объявление. Scope script.storage специально проверяется до обращения к Script Properties, поэтому его Bootstrap может добавить автоматически.
 
-## Что делает Bootstrap
+## Обычный и Clean Bootstrap\n\n- `di3GitHubBootstrap()` — обычный режим: обновляет/добавляет bootstrap-модули, сохраняет остальные исходники и отдельно спрашивает о замене конфликтующего меню.\n- `di3GitHubCleanBootstrap()` — чистый режим: после резервного копирования и явного подтверждения удаляет все старые файлы типа `SERVER_JS`, затем в том же итоговом пакете устанавливает bootstrap-модули из закреплённого commit. Это не два раздельных запуска: очистка и установка выполняются одной записью Apps Script API, чтобы не оставить проект пустым при сбое между шагами.\n- В обоих режимах сохраняются `appsscript.json` и файлы других типов (например HTML). Данные таблицы, Script Properties, триггеры и deployments не очищаются.\n\n## Что делает Bootstrap
 
 - Разрешает ветку в полный commit SHA и скачивает файлы только по этому commit.
 - Проверяет Git tree и Git blob SHA-1 каждого файла.

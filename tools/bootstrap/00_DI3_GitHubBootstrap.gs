@@ -1,25 +1,31 @@
 /**
  * Temporary one-file installer for the Dots Inventory GitHub Updater.
- * Add as 00_DI3_GitHubBootstrap.gs to an existing bound project and run di3GitHubBootstrap().
- * It preserves appsscript.json and all unrelated files; it removes itself only after verified install.
+ * Add as 00_DI3_GitHubBootstrap.gs to an existing bound project.
+ * Run di3GitHubBootstrap() for a normal install or di3GitHubCleanBootstrap() to replace all old SERVER_JS files.
+ * Both modes preserve appsscript.json and non-SERVER_JS files, back up the source, verify the final write, and remove this launcher.
  */
 var DI3_GITHUB_BOOTSTRAP_CONFIG = Object.freeze({
   REPOSITORY: "brusvv/dots_inventory-",
-  SOURCE_BRANCH: "feature/github-updater-menu-folder",
+  SOURCE_BRANCH: "feature/apps-script-modular-architecture",
   TOKEN_PROPERTY: "DI3_GITHUB_READ_TOKEN",
   TEMP_FILE_NAME: "00_DI3_GitHubBootstrap",
   BACKUP_PREFIX: "DotsInventory_GitHubBootstrap_Source_",
   MAX_BACKUP_BYTES: 10000000
 });
 
-function di3GitHubBootstrap() {
+function di3GitHubBootstrap() { return di3GitHubBootstrapRun_(false); }
+
+function di3GitHubCleanBootstrap() { return di3GitHubBootstrapRun_(true); }
+
+function di3GitHubBootstrapRun_(cleanMode) {
+  var entryPoint=cleanMode?"di3GitHubCleanBootstrap()":"di3GitHubBootstrap()";
   var ui=null,backupUrl="",manifestWriteStarted=false,writeStarted=false,installVerified=false;
   try{
     if(!SpreadsheetApp.getActiveSpreadsheet())throw new Error("Bootstrap должен запускаться из Apps Script-проекта, привязанного к целевой Google Sheets.");
     try{ui=SpreadsheetApp.getUi();}catch(uiError){
-      throw new Error("Для Bootstrap требуется интерактивный UI Google Sheets. Открой целевую таблицу → Расширения → Apps Script и запусти di3GitHubBootstrap() из редактора связанного проекта. Не запускай его из триггера, Apps Script API, веб-приложения или standalone-проекта. Исходники ещё не изменялись.");
+      throw new Error("Для Bootstrap требуется интерактивный UI Google Sheets. Открой целевую таблицу → Расширения → Apps Script и запусти "+entryPoint+" из редактора связанного проекта. Не запускай его из триггера, Apps Script API, веб-приложения или standalone-проекта. Исходники ещё не изменялись.");
     }
-    var prompt=ui.prompt("Dots Inventory · GitHub Bootstrap",
+    var prompt=ui.prompt(cleanMode?"Dots Inventory · Clean Bootstrap":"Dots Inventory · GitHub Bootstrap",
       "Вставь GitHub PAT. Для публичного репозитория поле можно оставить пустым; для приватного нужен Contents: Read. Вводимый токен виден в prompt. После успешной установки он сохраняется в Script Properties.",
       ui.ButtonSet.OK_CANCEL);
     if(prompt.getSelectedButton()!==ui.Button.OK)return {status:"CANCELLED"};
@@ -41,7 +47,7 @@ function di3GitHubBootstrap() {
         scopeRepair.added.map(function(x){return "• "+x;}).join("\n"),
         "",
         "Manifest сохранён и проверен через Apps Script API.",
-        "Теперь повторно запусти di3GitHubBootstrap() из редактора Apps Script.",
+        "Теперь повторно запусти "+entryPoint+" из редактора Apps Script.",
         "Google должен запросить новые разрешения — подтверди их, чтобы продолжить установку.",
         "",
         "Исходники GitHub Updater не устанавливались и не изменялись."
@@ -53,15 +59,16 @@ function di3GitHubBootstrap() {
     var props=PropertiesService.getScriptProperties();
     var token=supplied||String(props.getProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY)||"");
     var source=di3GitHubBootstrapResolve_(token);
-    var menuDecision=di3GitHubBootstrapAskMenuOverwrite_(ui,initial.files,source.modules);
+    var cleanPlan=cleanMode?di3GitHubBootstrapCleanBase_(initial.files):{files:initial.files,removed:0};
+    var menuDecision=cleanMode?{prompted:false,overwrite:true}:di3GitHubBootstrapAskMenuOverwrite_(ui,initial.files,source.modules);
     if(di3GitHubBootstrapMenuDecisionRequiresCancel_(menuDecision)){
       ui.alert("GitHub Bootstrap · установка отменена",
-        "Ты отказался от замены существующего меню. Bootstrap полностью остановлен: ни один исходник не записан, резервная копия не создавалась.\n\n"+
-        "Для пустой таблицы или новой версии рекомендуем ручную миграцию меню либо установку в новую таблицу, чтобы не смешивать несовместимые версии.",
+        "Ты отказался от замены существующего меню. Bootstrap полностью остановлен: ни один исходник не записан; резервная копия не создавалась.",
         ui.ButtonSet.OK);
       return {status:"CANCELLED_MENU_CONFLICT",write_performed:false,backup_created:false};
     }
-    var staged=di3GitHubBootstrapBuild_(initial.files,source.modules,{overwriteMenu:menuDecision.overwrite});
+    var staged=di3GitHubBootstrapBuild_(cleanPlan.files,source.modules,{overwriteMenu:cleanMode||menuDecision.overwrite});
+    staged.removed_old_scripts=cleanPlan.removed;
     var initialFp=di3GitHubBootstrapFingerprint_(initial.files);
     // Bootstrap is a temporary launcher, not part of the installed application.
     // Omit it from the only updateContent call instead of writing it and deleting it later.
@@ -72,12 +79,17 @@ function di3GitHubBootstrap() {
     var message=["Ветка: "+source.branch,"Commit: "+source.commit,
       "Файлов из bootstrapModules: "+source.modules.length,
       "Добавлено: "+staged.added+" · обновлено: "+staged.changed,
-      "Меню: "+(staged.menu_overwritten?"заменено по твоему согласию":staged.menu_preserved?"сохранено без изменений":"установлено"),
-      staged.menu_preserved?"Содержимое меню и доступность его команд останутся прежними; остальные модули будут установлены.":"",
-      "Удаление остальных файлов: нет","","Проверенная резервная копия: "+backup.url,
+      cleanMode?"РЕЖИМ CLEAN: будет удалено старых SERVER_JS файлов: "+cleanPlan.removed:"",
+      cleanMode?"Все старые серверные скрипты будут заменены bootstrap-модулями из выбранного commit.":"",
+      cleanMode?"appsscript.json и файлы других типов (например HTML) сохраняются.":"",
+      cleanMode?"Данные таблицы, Script Properties, триггеры и deployments не изменяются.":"",
+      cleanMode?"":("Меню: "+(staged.menu_overwritten?"заменено по твоему согласию":staged.menu_preserved?"сохранено без изменений":"установлено")),
+      !cleanMode&&staged.menu_preserved?"Содержимое меню и доступность его команд останутся прежними; остальные модули будут установлены.":"",
+      "Проверенная резервная копия: "+backup.url,
       "Будет выполнена одна запись итогового проекта без временного Bootstrap и одна read-back проверка.",
-      "appsscript.json, остальные файлы и данные таблицы сохраняются.","Продолжить?"].join("\n");
-    if(ui.alert("GitHub Bootstrap · подтверждение",message,ui.ButtonSet.YES_NO)!==ui.Button.YES)return {status:"CANCELLED",write_performed:false,backup:backup};
+      "Заменяются только исходники SERVER_JS; данные таблицы не затрагиваются.","Продолжить?"].filter(function(x){return x!=="";}).join("\n");
+    var confirmTitle=cleanMode?"CLEAN BOOTSTRAP · подтверждение очистки и установки":"GitHub Bootstrap · подтверждение";
+    if(ui.alert(confirmTitle,message,ui.ButtonSet.YES_NO)!==ui.Button.YES)return {status:"CANCELLED",write_performed:false,backup:backup};
     di3GitHubBootstrapAssertBranch_(token,source.branch,source.commit);
     var before=di3GitHubBootstrapRead_(scriptId,oauth);
     if(di3GitHubBootstrapFingerprint_(before.files)!==initialFp)throw new Error("Проект изменился после резервного копирования. Запись отменена.");
@@ -89,15 +101,15 @@ function di3GitHubBootstrap() {
     if(supplied)props.setProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY,supplied);
     props.setProperty("DI3_GITHUB_BOOTSTRAP_INSTALLED_COMMIT",source.commit);
     props.setProperty("DI3_GITHUB_BOOTSTRAP_INSTALLED_BRANCH",source.branch);
-    var successMessage="Updater установлен и проверен.\nCommit: "+source.commit+"\nМодулей: "+source.modules.length+"\nВременный Bootstrap не записывался в итоговый проект.\nРезервная копия: "+backup.url;
+    var successMessage=(cleanMode?"Clean Bootstrap завершён: старые серверные скрипты удалены, Bootstrap установлен и проверен.":"Updater Bootstrap установлен и проверен.")+"\nУдалено старых SERVER_JS: "+cleanPlan.removed+"\nCommit: "+source.commit+"\nМодулей: "+source.modules.length+"\nВременный Bootstrap не записывался в итоговый проект.\nРезервная копия: "+backup.url;
     successMessage+=staged.menu_preserved?"\n\nСуществующее меню оставлено без изменений. Доступность команд Updater в меню не менялась.":"\n\nОбнови таблицу и открой Dev → Обновление скриптов.";
-    ui.alert("GitHub Bootstrap · готово",successMessage,ui.ButtonSet.OK);
-    return {status:"BOOTSTRAPPED_AND_VERIFIED",write_performed:true,script_id:scriptId,commit:source.commit,module_count:source.modules.length,backup_url:backup.url,bootstrap_removed:true,bootstrap_written:false,token_saved:Boolean(supplied),menu_preserved:staged.menu_preserved};
+    ui.alert(cleanMode?"Clean Bootstrap · готово":"GitHub Bootstrap · готово",successMessage,ui.ButtonSet.OK);
+    return {status:cleanMode?"CLEAN_BOOTSTRAPPED_AND_VERIFIED":"BOOTSTRAPPED_AND_VERIFIED",clean_mode:cleanMode,removed_old_scripts:cleanPlan.removed,write_performed:true,script_id:scriptId,commit:source.commit,module_count:source.modules.length,backup_url:backup.url,bootstrap_removed:true,bootstrap_written:false,token_saved:Boolean(supplied),menu_preserved:staged.menu_preserved};
   }catch(error){
     var msg=error&&error.message?String(error.message):"Неизвестная ошибка Bootstrap.";
     if(backupUrl)msg+="\n\nРезервная копия: "+backupUrl;
     msg+=writeStarted?(installVerified?"\n\nUpdater прошёл первую проверку. Не повторяй установку до проверки текущего проекта.":"\n\nРезультат записи не подтверждён. Не повторяй установку до проверки текущего проекта."):manifestWriteStarted?"\n\nИзменение appsscript.json уже начиналось. Проверь manifest через Apps Script API перед повторным запуском; исходники Updater не устанавливались.":"\n\nЗапись исходников не начиналась.";
-    try{ui.alert("GitHub Bootstrap · остановлен",msg,ui.ButtonSet.OK);}catch(ignoreUi){}
+    try{ui.alert(cleanMode?"Clean Bootstrap · остановлен":"GitHub Bootstrap · остановлен",msg,ui.ButtonSet.OK);}catch(ignoreUi){}
     try{console.error(msg);}catch(ignoreLog){}
     return {status:writeStarted?"WRITE_RESULT_REQUIRES_CHECK":manifestWriteStarted?"SCOPE_REPAIR_RESULT_REQUIRES_CHECK":"BLOCKED",write_performed:writeStarted?"UNKNOWN_OR_PARTIAL":manifestWriteStarted?"MANIFEST_REPAIR_UNKNOWN_OR_PARTIAL":false,backup_url:backupUrl||null,error:msg};
   }
@@ -223,6 +235,22 @@ function di3GitHubBootstrapCheckProject_(files){
   if(s.indexOf("https://www.googleapis.com/auth/spreadsheets")<0&&s.indexOf("https://www.googleapis.com/auth/spreadsheets.currentonly")<0)throw new Error("Добавь OAuth scope https://www.googleapis.com/auth/spreadsheets.currentonly (или spreadsheets) для доступа к связанной таблице.");
   var seen={};files.forEach(function(f){var k=String(f.type)+":"+di3GitHubBootstrapName_(f.name).toLowerCase();if(seen[k])throw new Error("Дублирующийся файл проекта: "+f.name);seen[k]=true;});
 }
+function di3GitHubBootstrapCleanBase_(files){
+  if(!Array.isArray(files))throw new Error("Clean Bootstrap: Apps Script API не вернул массив файлов.");
+  var manifests=files.filter(function(f){return f&&f.type==="JSON"&&di3GitHubBootstrapName_(f.name)==="appsscript";});
+  if(manifests.length!==1)throw new Error("Clean Bootstrap требует ровно один appsscript.json; очистка отменена.");
+  var launchers=files.filter(function(f){return f&&f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name)===DI3_GITHUB_BOOTSTRAP_CONFIG.TEMP_FILE_NAME;});
+  if(launchers.length!==1)throw new Error("Clean Bootstrap требует ровно один временный файл 00_DI3_GitHubBootstrap.gs; очистка отменена.");
+  var kept=files.filter(function(f){
+    return !(f&&f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name)!==DI3_GITHUB_BOOTSTRAP_CONFIG.TEMP_FILE_NAME);
+  });
+  var removed=files.length-kept.length;
+  if(kept.some(function(f){return f&&f.type==="SERVER_JS"&&di3GitHubBootstrapName_(f.name)!==DI3_GITHUB_BOOTSTRAP_CONFIG.TEMP_FILE_NAME;})){
+    throw new Error("Clean Bootstrap не смог удалить все старые SERVER_JS файлы; запись отменена.");
+  }
+  return {files:kept,removed:removed};
+}
+
 function di3GitHubBootstrapAskMenuOverwrite_(ui,current,modules){
   var menuModule=null;
   for(var i=0;i<modules.length;i++){if(di3GitHubBootstrapName_(modules[i].name)==="22_DI3_MenuAndFilterUtils"){menuModule=modules[i];break;}}
