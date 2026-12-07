@@ -22,6 +22,27 @@
 - Package Build #3080: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850); installation artifact [16046398904](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850/artifacts/16046398904), **5,121,074 bytes**.
 - Release Pipeline #3073: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47790877623).
 
+## Top-level initializer review — completed and guarded
+
+All 33 AST-flagged production initializers were inspected at source level. Their call expressions are limited to:
+- `Object.freeze(...)`: immutable static configuration, status maps, schema definitions, headers and policy lists.
+- `Object.create(null)`: two intentionally mutable in-memory registries for FIFO replay and Order Workspace projection hooks.
+- `Object.keys(...)`: derives the core table-name list from the static schema object.
+
+No initializer calls `SpreadsheetApp`, `DriveApp`, `ScriptApp`, Properties services, migration/bootstrap functions, or arbitrary application functions. No initializer performs an external read/write. The two cross-file initializer references remain explicitly ordered in `tools/build/source-manifest.json`; AST reports zero initializer cycles.
+
+The analyzer now records each initializer's `initializerCalls` and a production regression test loads the exact manifest modules and rejects unreviewed top-level calls. Its allowlist is intentionally narrow: `Object.freeze`, `Object.create`, and `Object.keys`. This turns the manual finding into a future CI guard.
+
+The 33 records are therefore **reviewed safe static initialization**, not unresolved side-effect debt.
+
+## Regression guard and CI evidence — 07.12.2026
+
+- Source/test HEAD: `c7e562f3649b99ab03686b2f77a127c09e632a62`.
+- Quality Gates #2338: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47793882924).
+- Package Build #3087: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47793882898).
+- The first version of the new guard intentionally failed because it did not yet allow the pure `Object.keys(DI3_TABLE_SCHEMAS)` derivation. The allowlist was corrected; the final exact-HEAD Quality Gates and Package Build both pass.
+- Release Pipeline was not triggered by this tooling-only change (its path filters do not include `tools/research/**`); no production Apps Script module or release contract was modified.
+
 ## Top-level initializer review — interpretation of the 33 AST flags
 
 The AST analyzer's `hasInitializerSideEffects()` is intentionally conservative: it marks **any** `CallExpression` or `NewExpression` in a top-level initializer as side-effectful. Consequently, calls such as `Object.freeze(...)` are counted even when they only wrap static configuration/data. The count of 33 is therefore a syntactic review queue, not proof that 33 initializers perform external writes or mutate spreadsheet/Drive state.
