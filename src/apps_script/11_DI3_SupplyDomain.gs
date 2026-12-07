@@ -1474,9 +1474,14 @@ function di3LoadSelectedSupplyDraft(options) {
   if (!supply) throw new Error("Поставка с номером " + number + " не найдена.");
   var items = di3GetSupplyItems_(supply.supply_id);
   if (items.length > DI3_SUPPLY_FORM.lineCount) throw new Error("В поставке " + number + " больше товарных строк, чем поддерживает форма. Автоматическое усечение запрещено.");
+  // Resolve the complete display snapshot before changing the current form.
+  // Loading an existing document is a view operation: it must not allocate
+  // durable product codes, and catalogue failures must leave the form intact.
+  var productIndex = di3GetProductFormOptionIndex_(true);
+  var output = di3BuildSupplyLoadedLineRows_(items, productIndex);
   // The B2 onEdit handler may have restored the old selector while waiting
   // for a menu confirmation. Commit the requested selector only after the
-  // target document and its complete line set have been validated.
+  // target document, line set and catalogue display snapshot are validated.
   sheet.getRange(DI3_SUPPLY_FORM.selector).setValue(supply.supply_number);
   sheet.getRange(DI3_SUPPLY_FORM.number).setValue(supply.supply_number);
   sheet.getRange(DI3_SUPPLY_FORM.editSupplyId).setValue(String(supply.supply_id));
@@ -1493,8 +1498,6 @@ function di3LoadSelectedSupplyDraft(options) {
   sheet.getRange("G2:G3").setValues([[supply.supplier_order_date || ""], [supply.expected_received_date || ""]]);
   di3RefreshSupplyDatePanel_(supply);
   sheet.getRange(DI3_SUPPLY_FORM.firstLine, 1, DI3_SUPPLY_FORM.lineCount, 10).clearContent();
-  var productIndex = di3GetProductFormOptionIndex_();
-  var output = di3BuildSupplyLoadedLineRows_(items, productIndex);
   if (output.length) sheet.getRange(DI3_SUPPLY_FORM.firstLine, 1, output.length, 4).setValues(output);
   di3RenderSupplyFinancialPreview_({
     lines: items.map(function (item) {
