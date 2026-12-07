@@ -49,10 +49,10 @@ function di3InstallWarehouseViewsTrigger_() {
 
 
 /** Managed installable onOpen handlers; all workspace menus share one entry point. */
-var DI3_MANAGED_OPEN_TRIGGER_HANDLERS = Object.freeze([
+var DI3_MANAGED_OPEN_TRIGGER_HANDLERS = [
   "di3WarehouseManagerOnOpen",
   "di3SupplyOnOpen"
-]);
+];
 
 /**
  * Public lifecycle coordinator for workspace setup and post-restore repair.
