@@ -923,3 +923,21 @@ CI on exact source/test HEAD `ff628e657bec6a9995a3182c8c46d5e86e782dfd`:
 - Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821336583).
 
 This is source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+
+## Supply Full Edit status-history writer consolidation — 07.12.2026
+
+**Exact source/test HEAD:** `ea130fefad48b05401e40e37f84e07eeda9bbcbb`.
+
+- The full-edit operation handler previously implemented a separate status-history append path: it searched by operation ID, skipped transitions already present, and directly appended missing rows. This did not enforce the shared writer's exact timestamp/comment identity, permanent `history_id` uniqueness, duplicate-event rejection or uncertain-append reconciliation.
+- Replaced that path with one `di3EnsureSupplyStatusHistory` call per adjacent transition from `di3BuildSupplyFullEditStatusHistoryTransitions_`. Each event uses the immutable operation ID, the payload's `edited_at`, and the same correction comment.
+- The shared writer resolves actor identity from the immutable Operations initiator, so a recovery executor is not attributed as the editor.
+- A malformed `edited_at` is rejected before status-history persistence.
+- Regression tests assert that the handler delegates to the shared verified writer and no longer directly appends/queries history by operation ID. The system-safety actor assertion now reflects the centralized Operations-initiator contract.
+
+CI on exact source/test HEAD `ea130fefad48b05401e40e37f84e07eeda9bbcbb`:
+- Quality Gates: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821845243).
+- Package Build: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821845170).
+- Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821845215).
+
+Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
