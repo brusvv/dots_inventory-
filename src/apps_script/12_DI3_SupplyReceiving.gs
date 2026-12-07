@@ -176,39 +176,86 @@ function di3SupplyStatusHistoryEventMatches_(row, supplyId, oldStatus, newStatus
   return true;
 }
 
+function di3GetSupplyStatusHistoryEventMatches_(supplyId, oldStatus, newStatus, effectiveAt, operationId) {
+  return di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId).filter(function (match) {
+    return di3SupplyStatusHistoryEventMatches_(
+      match.values, supplyId, oldStatus, newStatus, effectiveAt, operationId
+    );
+  });
+}
+
+function di3VerifySupplyStatusHistoryRecordId_(match) {
+  var historyId = String(match && match.values && match.values[0] || "").trim();
+  if (!historyId) {
+    throw new Error("DocumentStatusHistory: у события поставки отсутствует постоянный history_id.");
+  }
+  var idMatches = di3ReadRowsByColumnValue("DocumentStatusHistory", 0, historyId);
+  if (idMatches.length !== 1 || idMatches[0].row_number !== match.row_number) {
+    throw new Error("DocumentStatusHistory: history_id события поставки пустой или используется более чем одной записью (" + historyId + ").");
+  }
+  return historyId;
+}
+
 /** Public cross-module facade for idempotent supply status-history persistence. */
 function di3EnsureSupplyStatusHistory(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment) {
   return di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment);
 }
 
 function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment) {
-  var matches = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId);
-  var eventMatches = matches.filter(function (match) {
-    return di3SupplyStatusHistoryEventMatches_(
-      match.values, supplyId, oldStatus, newStatus, effectiveAt, operationId
-    );
-  });
+  var eventMatches = di3GetSupplyStatusHistoryEventMatches_(supplyId, oldStatus, newStatus, effectiveAt, operationId);
   if (eventMatches.length > 1) {
     throw new Error("DocumentStatusHistory: повторяется событие перехода поставки " + supplyId + ".");
   }
   if (eventMatches.length === 1) {
+    di3VerifySupplyStatusHistoryRecordId_(eventMatches[0]);
     if (String(eventMatches[0].values[8] || "") !== String(comment || "")) {
       throw new Error("DocumentStatusHistory: содержимое существующего события не совпадает с ожидаемым переходом " + supplyId + ".");
     }
     return false;
   }
-  di3AppendTableRows("DocumentStatusHistory", [[
-    di3MakeUuid(), "SUPPLY", supplyId, oldStatus || "", newStatus,
-    effectiveAt, operationId ? di3GetOperationInitiatorActor(operationId) : di3GetActorEmail(), operationId || "", comment || ""
-  ]]);
-  var savedMatches = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId).filter(function (match) {
-    return di3SupplyStatusHistoryEventMatches_(
-      match.values, supplyId, oldStatus, newStatus, effectiveAt, operationId
-    );
-  });
-  if (savedMatches.length !== 1 || String(savedMatches[0].values[8] || "") !== String(comment || "")) {
-    throw new Error("DocumentStatusHistory: не подтверждена единственная запись события перехода поставки " + supplyId + ".");
+
+  var historyId = String(di3MakeUuid() || "").trim();
+  if (!historyId) throw new Error("DocumentStatusHistory: не удалось создать постоянный history_id для поставки " + supplyId + ".");
+  if (di3ReadRowsByColumnValue("DocumentStatusHistory", 0, historyId).length) {
+    throw new Error("DocumentStatusHistory: сгенерированный history_id уже используется (" + historyId + ").");
   }
+  var row = [
+    historyId, "SUPPLY", supplyId, oldStatus || "", newStatus,
+    effectiveAt, operationId ? di3GetOperationInitiatorActor(operationId) : di3GetActorEmail(), operationId || "", comment || ""
+  ];
+  var appendError = null;
+  try {
+    di3AppendTableRows("DocumentStatusHistory", [row]);
+  } catch (error) {
+    // The append may have reached Sheets even when its acknowledgement failed.
+    appendError = error;
+  }
+
+  var savedMatches;
+  try {
+    savedMatches = di3GetSupplyStatusHistoryEventMatches_(supplyId, oldStatus, newStatus, effectiveAt, operationId);
+  } catch (readError) {
+    if (appendError) {
+      throw new Error("DocumentStatusHistory: результат добавления события неизвестен, а повторное чтение недоступно. Запись не повторять до сверки. Ошибка добавления: " + String(appendError.message || appendError) + "; ошибка чтения: " + String(readError.message || readError));
+    }
+    throw readError;
+  }
+  if (savedMatches.length > 1) {
+    throw new Error("DocumentStatusHistory: после добавления обнаружены дубли событий перехода поставки " + supplyId + ".");
+  }
+  if (!savedMatches.length) {
+    if (appendError) throw appendError;
+    throw new Error("DocumentStatusHistory: после добавления не найдено событие перехода поставки " + supplyId + ".");
+  }
+
+  var savedHistoryId = di3VerifySupplyStatusHistoryRecordId_(savedMatches[0]);
+  if (savedHistoryId !== historyId) {
+    throw new Error("DocumentStatusHistory: после добавления найдено событие с другим history_id; результат записи требует ручной сверки для поставки " + supplyId + ".");
+  }
+  if (String(savedMatches[0].values[8] || "") !== String(comment || "")) {
+    throw new Error("DocumentStatusHistory: после добавления комментарий события не совпадает с ожидаемым для поставки " + supplyId + ".");
+  }
+  if (appendError) return true;
   return true;
 }
 
