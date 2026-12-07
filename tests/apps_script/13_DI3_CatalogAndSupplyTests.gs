@@ -489,8 +489,9 @@ function di3RunCatalogAndSupplyUnitTests() {
     var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
     var history = source.indexOf('di3ReadRowsByColumnValue("DocumentStatusHistory", 2');
     var baseline = source.indexOf("di3SetSupplyFormStateBaseline_(sheet)");
-    includes(source, "var targetItemRows = []");
-    includes(source, "targetItemRows.push(row)");
+    includes(source, "di3BuildSupplyDraftItemReconciliationPlan_(");
+    includes(source, "di3ApplySupplyDraftItemReconciliationPlan_(itemReconciliationPlan");
+    includes(source, "var targetItemRows = di3ApplySupplyDraftItemReconciliationPlan_");
     includes(source, 'di3ReadRowsByColumnValue("V3_Supplies", 0, supplyId)');
     includes(source, 'di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId)');
     equal(verify >= 0 && verify < history && verify < baseline, true);

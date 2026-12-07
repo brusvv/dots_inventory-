@@ -877,6 +877,9 @@ function di3BuildSupplyDraftItemReconciliationPlan_(supplyId, lines, existingIte
     if (String(item.supply_id || "") !== supplyId) {
       throw new Error("Обнаружена товарная строка другой поставки. Автоматическое обновление остановлено.");
     }
+    if (!Number.isInteger(Number(item.row_number)) || Number(item.row_number) < 2) {
+      throw new Error("Не удалось определить физическую строку для supply_item_id " + itemId + ".");
+    }
     if (oldItemIds[itemId]) throw new Error("В сохранённой поставке обнаружен повторяющийся supply_item_id: " + itemId);
     oldItemIds[itemId] = true;
     var key = di3SupplyLineIdentityKey_(item);
@@ -890,6 +893,7 @@ function di3BuildSupplyDraftItemReconciliationPlan_(supplyId, lines, existingIte
   var updates = [];
   var appends = [];
   var retainedItemIds = Object.create(null);
+  var targetItemIds = Object.create(null);
   var targetKeys = Object.create(null);
   lines.forEach(function (line, index) {
     var key = di3SupplyLineIdentityKey_(line);
@@ -899,6 +903,11 @@ function di3BuildSupplyDraftItemReconciliationPlan_(supplyId, lines, existingIte
     targetKeys[key] = true;
     var old = oldItemsByKey[key] || null;
     var row = di3SupplyItemToRow_(supplyId, line, index + 1, old);
+    var targetItemId = String(row[0] || "");
+    if (!targetItemId || targetItemIds[targetItemId]) {
+      throw new Error("Целевая поставка содержит повторяющийся или пустой supply_item_id.");
+    }
+    targetItemIds[targetItemId] = true;
     targetItemRows.push(row);
     if (old) {
       if (!Number.isInteger(Number(old.row_number)) || Number(old.row_number) < 2) {
