@@ -182,6 +182,9 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
   var existingByKey = Object.create(null);
   existing.forEach(function (match) {
     var row = match.values, key = String(row[7] || "");
+    if (!String(row[0] || "")) {
+      throw new Error("ProductCostHistory: отсутствует cost_history_id для source_key " + key + ".");
+    }
     if (existingByKey[key]) throw new Error("ProductCostHistory: повторяется source_key " + key + ".");
     existingByKey[key] = row;
   });
@@ -218,6 +221,9 @@ function di3EnsureSupplyCorrectionCostHistory_(payload) {
   var verifiedByKey = Object.create(null);
   verified.forEach(function (match) {
     var row = match.values, key = String(row[7] || "");
+    if (!String(row[0] || "")) {
+      throw new Error("ProductCostHistory: после записи отсутствует cost_history_id для source_key " + key + ".");
+    }
     if (verifiedByKey[key]) throw new Error("ProductCostHistory: повторяется source_key после записи " + key + ".");
     verifiedByKey[key] = row;
   });
