@@ -1,23 +1,17 @@
-# Текущий архитектурный checkpoint — 07.12.2026, source/test HEAD 6ee2a86
+# Текущий архитектурный checkpoint — 07.12.2026, source/test HEAD cb8e511
 
 > Этот checkpoint supersedes предыдущий текущий checkpoint ниже. Исторические записи и прежние показатели сохранены.
 
-- Ветка: `feature/apps-script-modular-architecture`; exact source/test HEAD: `6ee2a86e3463c6e84b45958f8098c1b5ec984266`.
+- Ветка: `feature/apps-script-modular-architecture`; exact source/test HEAD: `cb8e51145881527a81c8031cb41af49d35fedc7a`.
 - Production manifest: **77 модулей**, стратегия `legacy-explicit`.
-- Исправлен read-only контракт исторической поставки: preflight больше не вызывает `di3EnsureStockCoreSchemas()`; form snapshot использует `di3ResolveSupplyFormLines(false, true)`. Реальный commit worker по-прежнему выполняет schema ensure под lock после подтверждения.
-- Централизован lifecycle installable triggers: `di3EnsureManagedTriggers()` в `infrastructure/triggers/DI3_TriggerLifecycle.gs` обслуживает единый `onEdit` и канонический `onOpen`. Warehouse setup и BackupRestore используют координатор.
-- Supply Workspace: обычное сохранение сначала читает каталог без выделения публичных кодов, проверяет строки и финансовый план, затем выполняет выделение кодов и материализацию фасовок. Загрузка существующей поставки заранее строит read-only индекс и строки отображения до изменения формы. Обновление валидаций по умолчанию также использует read-only каталог; кодовые ID не выделяются как побочный эффект UI refresh.
-- Full Supply Edit: предварительный просмотр, обычное сохранение и retry fingerprint используют read-only catalogue snapshots; создание pack variants отложено до завершения всех проверок запроса (включая причину корректировки и коллизию номера).
-- Обычное сохранение черновика: выделение публичных кодов и создание pack variants отложены до проверки финансового плана и проверки/выделения номера поставки. Regression test фиксирует порядок операций.
-- Все три CI PASS на exact source/test HEAD: Quality Gates #2351 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47803046596)), Package Build #3110 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47803046511)), Release Pipeline #3100 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47803046699)).
-- AST показатели и initializer regression guard остаются из предыдущего проверенного tooling checkpoint `c7e562f3649b99ab03686b2f77a127c09e632a62`; новый source/test HEAD прошёл Quality Gates с обновлённым исходником и тестом.
-- Fresh AST: 77 modules, 1,073 unique global names, 969 function declarations, 3,215 function-call edges, 1,951 cross-file edges, **22 cross-module private calls** (16 targets, 9 caller files, 17 file pairs), 377 production dependency edges.
-- AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. The 33 AST-flagged production initializers were source-reviewed: calls are limited to Object.freeze, Object.create(null), and Object.keys over static schema data; no Apps Script service, migration, bootstrap or arbitrary application call occurs at module load. The two cross-file initializer dependencies are explicitly ordered in the manifest; 0 initializer cycles. A CI regression guard now inventories initializer calls and rejects unreviewed expressions.
-- Artifacts: AST [16045459551](https://github.com/brusvv/dots_inventory-/actions/runs/47790877651/artifacts/16045459551), candidate [16046702441](https://github.com/brusvv/dots_inventory-/actions/runs/47790877651/artifacts/16046702441), installation ZIP [16046398904](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850/artifacts/16046398904), 5,121,074 bytes.
-- Source/AST/CI evidence only. Initializer audit guard Quality Gates #2338 and Package Build #3087 pass on exact source/test HEAD `c7e562f3649b99ab03686b2f77a127c09e632a62`. Release Pipeline was not triggered because this tooling-only change is outside its path filters. Runtime acceptance remains separate: no live Sheets/Drive, Apps Script deployment, schema migration, FIFO rebuild, backup/restore execution, or N-02 fault injection.
+- Supply receipt recovery: существующие строки `StockLedger`, `StockMovementDetails` и `StockLots` теперь сверяются с неизменяемым payload целиком, а не только по наличию event/movement ID. После дозаписи выполняется полная read-back проверка; расхождения и дубли останавливают retry.
+- Добавлены unit regression tests на точное совпадение, частичное состояние, пропущенные строки, изменённые значения, повторные и неожиданные идентификаторы.
+- All three CI workflow families PASS on this exact source/test HEAD: Quality Gates #2353 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47804004351)), Package Build #3114 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47804004284)), Release Pipeline #3104 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47804004358)).
+- AST structural baseline remains the last fresh audited checkpoint `c7e562f3649b99ab03686b2f77a127c09e632a62`; current source/test changes passed Quality Gates on the exact HEAD above.
+- Source/AST/CI evidence only. No live Sheets/Drive, Apps Script deployment, schema migration, FIFO rebuild, backup/restore execution or N-02 fault injection.
 - `dev` and `main` remain untouched.
 
-**Next bounded step:** continue the side-effect/load-order review of the 33 top-level initializer records and caller-specific review of remaining private edges. Do not add generic facades or alter setup/migration, FIFO replay, receipt or Supply Correction internals without a lifecycle redesign.
+**Next bounded step:** audit `di3EnsureSupplyCostHistory_()` retry semantics and current pack-variant projection read-back. The stock event components are now payload-verified; cost-history rows currently use source-key presence as the idempotency check and deserve the same integrity review before any further refactoring.
 
 ---
 
