@@ -3247,3 +3247,16 @@ Runtime acceptance remains separate. No live workbook, Apps Script deployment, m
 - Quality Gates, Package Build and Release Pipeline all PASS on this exact source/test HEAD.
 
 Runtime acceptance remains separate. No live workbook, Apps Script deployment, migration, FIFO rebuild, backup/restore or runtime fault injection was performed. `dev` and `main` were not changed.
+
+
+## DocumentStatusHistory integrity hardening — 07.12.2026
+
+**Verified source/test HEAD:** `79223a8151807fb6bd0a93dabf232af343b99a53`.
+
+- Status-history rows now require a nonblank globally unique `history_id`; matching events with missing or reused IDs fail closed.
+- Append uses one generated ID as the durable expected identity. A lost acknowledgement is reconciled by rereading the exact transition and ID index; only the exact persisted event is accepted.
+- Missing or ambiguous read-back is not silently retried. The caller receives an explicit failure requiring reconciliation.
+- Regression coverage added for missing/reused IDs, uncertain append acknowledgement, missing read-back and duplicate events.
+- Quality Gates, Package Build and Release Pipeline all PASS on this exact source/test HEAD.
+
+Runtime acceptance remains separate. No live workbook, Apps Script deployment, migration, FIFO rebuild, backup/restore or runtime fault injection was performed. `dev` and `main` were not changed.
