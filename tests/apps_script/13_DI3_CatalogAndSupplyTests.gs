@@ -484,16 +484,82 @@ function di3RunCatalogAndSupplyUnitTests() {
     includes(source, "if (parentAppendResult.status === \"RECOVERED\")");
   });
 
+  test("initial draft history uses stable created_at and recovers after lost append acknowledgement", function () {
+    var at = new Date("2026-12-07T10:00:00.000Z");
+    var rows = [];
+    var ensureCalls = 0, verifyCalls = 0;
+    var ops = {
+      readHistory: function () { return rows.map(function (row, index) { return { row_number: index + 2, values: row }; }); },
+      verifyHistoryId: function (match) { verifyCalls++; if (!match.values[0]) throw new Error("missing history id"); },
+      ensureEvent: function (supplyId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+        ensureCalls++;
+        rows.push(["H-INITIAL", "SUPPLY", supplyId, oldStatus, newStatus, effectiveAt, "actor", operationId, comment]);
+        throw new Error("append acknowledgement lost");
+      }
+    };
+    var failed = false;
+    try { di3EnsureInitialSupplyDraftStatusHistory_("S1", at, ops); }
+    catch (error) { failed = /acknowledgement lost/.test(error.message); }
+    equal(failed, true);
+    equal(ensureCalls, 1);
+    equal(rows.length, 1);
+    equal(rows[0][5].getTime(), at.getTime());
+    equal(di3EnsureInitialSupplyDraftStatusHistory_("S1", new Date("2026-12-07T11:00:00.000Z"), ops), false);
+    equal(ensureCalls, 1);
+    equal(verifyCalls, 1);
+  });
+
+  test("initial draft history rejects duplicate or malformed CREATED events", function () {
+    var at = new Date("2026-12-07T10:00:00.000Z");
+    function row(id) { return [id, "SUPPLY", "S1", "", DI3_SUPPLY_STATUS.CREATED, at, "actor", "", "Создание черновика поставки"]; }
+    var duplicate = false, missingId = false, unexpectedTransition = false;
+    try {
+      di3EnsureInitialSupplyDraftStatusHistory_("S1", at, {
+        readHistory: function () { return [{ values: row("H1") }, { values: row("H2") }]; },
+        verifyHistoryId: function () {}, ensureEvent: function () { throw new Error("must not append"); }
+      });
+    } catch (error) { duplicate = /несколько начальных событий/.test(error.message); }
+    try {
+      di3EnsureInitialSupplyDraftStatusHistory_("S1", at, {
+        readHistory: function () { return [{ values: row("") }]; },
+        verifyHistoryId: function () { throw new Error("missing history id"); }, ensureEvent: function () {}
+      });
+    } catch (error) { missingId = /missing history id/.test(error.message); }
+    try {
+      di3EnsureInitialSupplyDraftStatusHistory_("S1", at, {
+        readHistory: function () { var r = row("H1"); r[3] = DI3_SUPPLY_STATUS.SENT; return [{ values: r }]; },
+        verifyHistoryId: function () {}, ensureEvent: function () {}
+      });
+    } catch (error) { unexpectedTransition = /неожиданный предыдущий статус/.test(error.message); }
+    equal(duplicate, true);
+    equal(missingId, true);
+    equal(unexpectedTransition, true);
+  });
+
+  test("initial draft history fails closed when created_at is missing", function () {
+    var called = false, failed = false;
+    try {
+      di3EnsureInitialSupplyDraftStatusHistory_("S1", "", {
+        readHistory: function () { return []; }, verifyHistoryId: function () {},
+        ensureEvent: function () { called = true; }
+      });
+    } catch (error) { failed = /корректная дата created_at/.test(error.message); }
+    equal(failed, true);
+    equal(called, false);
+  });
+
   test("ordinary draft save verifies exact parent and item projections before history and UI baseline", function () {
     var source = di3SaveSupplyDraft.toString();
     var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
-    var history = source.indexOf('di3ReadRowsByColumnValue("DocumentStatusHistory", 2');
+    var history = source.indexOf("di3EnsureInitialSupplyDraftStatusHistory_(supplyId, supplyRecord.created_at)");
     var baseline = source.indexOf("di3SetSupplyFormStateBaseline_(sheet)");
     includes(source, "di3BuildSupplyDraftItemReconciliationPlan_(");
     includes(source, "di3ApplySupplyDraftItemReconciliationPlan_(itemReconciliationPlan");
     includes(source, "var targetItemRows = di3ApplySupplyDraftItemReconciliationPlan_");
     includes(source, 'di3ReadRowsByColumnValue("V3_Supplies", 0, supplyId)');
     includes(source, 'di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId)');
+    equal(source.indexOf('di3AppendTableRows("DocumentStatusHistory"'), -1);
+
     equal(verify >= 0 && verify < history && verify < baseline, true);
   });
 

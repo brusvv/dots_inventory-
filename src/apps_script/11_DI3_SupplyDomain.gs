@@ -947,6 +947,44 @@ function di3ApplySupplyDraftItemReconciliationPlan_(plan, operations) {
   return plan.target_item_rows;
 }
 
+/**
+ * Ensure that an ordinary draft has exactly one initial CREATED history event.
+ * The supply's immutable created_at is used as the event time so retries share
+ * the same event identity even when a previous append acknowledgement was lost.
+ */
+function di3EnsureInitialSupplyDraftStatusHistory_(supplyId, createdAt, operations) {
+  operations = operations || {};
+  var readHistory = operations.readHistory || function () {
+    return di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId);
+  };
+  var verifyHistoryId = operations.verifyHistoryId || di3VerifySupplyStatusHistoryRecordId;
+  var ensureEvent = operations.ensureEvent || di3EnsureSupplyStatusHistory;
+  if (!supplyId) throw new Error("Не указан ID поставки для начального события истории.");
+  var createdEvents = readHistory().filter(function (match) {
+    var row = match && match.values || [];
+    return String(row[1] || "") === "SUPPLY" &&
+      String(row[4] || "") === DI3_SUPPLY_STATUS.CREATED;
+  });
+  if (createdEvents.length > 1) {
+    throw new Error("DocumentStatusHistory: для черновика поставки " + supplyId + " обнаружено несколько начальных событий CREATED.");
+  }
+  if (createdEvents.length === 1) {
+    var row = createdEvents[0].values || [];
+    verifyHistoryId(createdEvents[0]);
+    if (String(row[3] || "") !== "" || String(row[7] || "") !== "") {
+      throw new Error("DocumentStatusHistory: существующее начальное событие CREATED имеет неожиданный предыдущий статус или operation_id для поставки " + supplyId + ".");
+    }
+    return false;
+  }
+  if (!(createdAt instanceof Date) || isNaN(createdAt.getTime())) {
+    throw new Error("DocumentStatusHistory: у черновика поставки " + supplyId + " отсутствует корректная дата created_at; начальное событие не добавлено.");
+  }
+  return ensureEvent(
+    supplyId, "", DI3_SUPPLY_STATUS.CREATED, createdAt, "",
+    "Создание черновика поставки"
+  );
+}
+
 function di3SaveSupplyDraft(options) {
   options = options || {};
   var initialSheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
@@ -1084,16 +1122,8 @@ function di3SaveSupplyDraft(options) {
       supplyId, supplyRow, savedParentMatches, targetItemRows, savedItemMatches
     );
 
-    var statusExists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId).some(function (match) {
-      var row = match.values;
-      return String(row[1]) === "SUPPLY" && String(row[4]) === DI3_SUPPLY_STATUS.CREATED;
-    });
-    if (!statusExists && options.skipInitialStatusHistory !== true) {
-      var actor = di3GetActorEmail();
-      di3AppendTableRows("DocumentStatusHistory", [[
-        di3MakeUuid(), "SUPPLY", supplyId, "", DI3_SUPPLY_STATUS.CREATED,
-        now, actor, "", isNewDraft ? "Создание черновика поставки" : "Восстановление истории черновика"
-      ]]);
+    if (options.skipInitialStatusHistory !== true) {
+      di3EnsureInitialSupplyDraftStatusHistory_(supplyId, supplyRecord.created_at);
     }
 
     // New drafts already persisted their edit identity before the parent append.

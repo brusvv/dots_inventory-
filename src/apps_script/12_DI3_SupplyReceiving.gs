@@ -184,6 +184,11 @@ function di3GetSupplyStatusHistoryEventMatches_(supplyId, oldStatus, newStatus, 
   });
 }
 
+/** Public cross-module facade for validating a persisted status-history identity. */
+function di3VerifySupplyStatusHistoryRecordId(match) {
+  return di3VerifySupplyStatusHistoryRecordId_(match);
+}
+
 function di3VerifySupplyStatusHistoryRecordId_(match) {
   var historyId = String(match && match.values && match.values[0] || "").trim();
   if (!historyId) {
