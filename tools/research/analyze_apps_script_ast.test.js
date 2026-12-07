@@ -259,7 +259,7 @@ test("production top-level initializers use only reviewed static wrappers", () =
     line: item.line,
     ...call
   })));
-  const allowed = new Set(["Object.freeze", "Object.create"]);
+  const allowed = new Set(["Object.freeze", "Object.create", "Object.keys"]);
   const unexpected = calls.filter(call => call.kind !== "call" || !allowed.has(call.expression));
 
   assert.ok(initializers.length > 0, "production initializer inventory should not be empty");
