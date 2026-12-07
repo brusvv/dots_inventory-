@@ -91,6 +91,13 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     includes(source, "setValue(supply.supply_number)");
   });
 
+  test("refreshing supply-form validations does not allocate durable product codes", function () {
+    var source = di3RefreshSupplyFormValidations.toString();
+    includes(source, "di3GetProductFormOptionIndex_(true)");
+    equal(source.indexOf("di3EnsureProductPublicCodes"), -1,
+      "UI validation refresh must not perform catalogue code maintenance");
+  });
+
   test("loading a saved supply resolves its read-only catalogue snapshot before mutating the form", function () {
     var source = di3LoadSelectedSupplyDraft.toString();
     var items = source.indexOf("di3GetSupplyItems_(supply.supply_id)");
