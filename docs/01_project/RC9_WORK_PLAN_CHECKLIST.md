@@ -565,3 +565,14 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Add deterministic tests for append acknowledgement loss and subsequent retry, duplicates, malformed history identity and missing creation timestamp.
 - [x] Run Quality Gates, Package Build and Release Pipeline on exact source/test HEAD `3df6ea57f6c785c3e864a39909e6e1c71bee00fa`: all PASS.
 - [ ] Verify initial history append and retry behavior on a disposable Google Sheets workbook.
+
+
+## Ordinary supply draft — existing parent update recovery — 2026-12-07
+
+- [x] Read back the complete existing `V3_Supplies` parent row after every update attempt.
+- [x] Recover a lost update acknowledgement only when exactly one row matches the full expected projection.
+- [x] Fail closed for a definitely absent row, duplicate/mismatched row or unavailable read-back after an uncertain write.
+- [x] Keep history append and UI baseline after exact parent + item projection verification.
+- [x] Add deterministic tests for recovered update, definite non-write, unavailable read-back and content mismatch.
+- [x] Run Quality Gates, Package Build and Release Pipeline on exact source/test HEAD `9131ed96043455b38a86efb6a132a9e7b3ed4e94`: all PASS.
+- [ ] Verify parent update acknowledgement loss and retry on a disposable Google Sheets workbook.

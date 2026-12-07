@@ -3373,3 +3373,21 @@ CI on exact source/test HEAD:
 - Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47864383702).
 
 The regression tests use deterministic stubs; they do not prove Google Sheets service-level write/read consistency. Disposable-workbook runtime acceptance remains open. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+
+## Ordinary supply draft — existing parent update recovery — 07.12.2026
+
+**Exact source/test HEAD:** `9131ed96043455b38a86efb6a132a9e7b3ed4e94`
+
+- Existing draft parent updates now go through `di3UpdateSupplyDraftParentWithRecovery_`.
+- The helper reads back the complete parent row after every update attempt and compares every persisted column against the expected projection.
+- If the update call throws but the exact row is present, the save continues as a recovered write; the later complete parent + item projection check still runs before status history and UI baseline updates.
+- If the write definitely did not persist, the row is mismatched/duplicated, or read-back is unavailable after an uncertain write, the operation fails closed and does not advance history or the form baseline.
+- Added deterministic tests for lost acknowledgement with successful recovery, no persisted row, unavailable read-back and mismatched row contents.
+
+CI on exact source/test HEAD:
+- Apps Script Quality Gates: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47864906519).
+- Package Build: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47864906257).
+- Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47864906352).
+
+The tests use deterministic repository-action stubs and do not simulate Google Sheets service-level partial writes or network consistency. Disposable-workbook runtime acceptance remains open. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
