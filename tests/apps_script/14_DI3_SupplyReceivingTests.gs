@@ -166,6 +166,7 @@ function di3RunSupplyReceivingUnitTests() {
       equal(recovered.old_status, DI3_SUPPLY_STATUS.SENT);
       equal(recovered.comment, "Восстановление истории отмены поставки");
       rows.push(["H3", "SUPPLY", "S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.CANCELLED, cancelledAt, "actor@example.test", "", "Причина пользователя"]);
+      rows.push(["H4", "SUPPLY", "S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.CANCELLED, cancelledAt, "actor@example.test", "", "Причина пользователя"]);
       throws(function () { di3GetSupplyCancellationHistoryContext_("S1", cancelledAt, "", ""); }, /повторяется событие отмены/);
       rows = [];
       throws(function () { di3GetSupplyCancellationHistoryContext_("S1", cancelledAt, "", ""); }, /не удалось восстановить предыдущий статус/);
