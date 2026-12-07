@@ -398,6 +398,7 @@ function di3RunCatalogAndSupplyUnitTests() {
     ["updateEditContext", "renderFinancialPreview", "refreshDatePanel", "setFormBaseline"].forEach(function (failedStep) {
       var calls = [];
       var failedOnce = false;
+      var baselineCommits = 0;
       function action(name) {
         return function () {
           calls.push(name);
@@ -405,6 +406,7 @@ function di3RunCatalogAndSupplyUnitTests() {
             failedOnce = true;
             throw new Error("injected " + name + " failure");
           }
+          if (name === "setFormBaseline") baselineCommits++;
         };
       }
       var operations = {
@@ -418,12 +420,12 @@ function di3RunCatalogAndSupplyUnitTests() {
       catch (error) { firstFailed = error.message === "injected " + failedStep + " failure"; }
       equal(firstFailed, true, "first attempt must stop at " + failedStep);
       equal(calls[calls.length - 1], failedStep);
-      equal(calls.filter(function (name) { return name === "setFormBaseline"; }).length, 0);
+      equal(baselineCommits, 0);
       var beforeRetry = calls.length;
       di3FinalizeSupplyDraftSave_(operations);
       equal(calls.length > beforeRetry, true);
       equal(calls[calls.length - 1], "setFormBaseline");
-      equal(calls.filter(function (name) { return name === "setFormBaseline"; }).length, 1);
+      equal(baselineCommits, 1);
     });
   });
 
