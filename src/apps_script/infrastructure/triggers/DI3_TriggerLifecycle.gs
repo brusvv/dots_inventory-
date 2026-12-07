@@ -46,3 +46,44 @@ function di3InstallUnifiedEditTrigger_() {
 function di3InstallWarehouseViewsTrigger_() {
   return di3InstallUnifiedEditTrigger_();
 }
+
+
+/** Managed installable onOpen handlers; all workspace menus share one entry point. */
+var DI3_MANAGED_OPEN_TRIGGER_HANDLERS = Object.freeze([
+  "di3WarehouseManagerOnOpen",
+  "di3SupplyOnOpen"
+]);
+
+/**
+ * Public lifecycle coordinator for workspace setup and post-restore repair.
+ * Reconciles both managed installable triggers without touching unrelated triggers.
+ */
+function di3EnsureManagedTriggers() {
+  if (typeof ScriptApp === "undefined") return false;
+  di3InstallUnifiedEditTrigger_();
+  return di3EnsureSupplyOnOpenTrigger_();
+}
+
+function di3EnsureSupplyOnOpenTrigger_() {
+  if (typeof ScriptApp === "undefined") return false;
+  var triggers = ScriptApp.getProjectTriggers();
+  var keeper = null;
+  var stale = [];
+  triggers.forEach(function (trigger) {
+    var handler = trigger.getHandlerFunction();
+    if (handler === "di3SupplyOnOpen" && !keeper) {
+      keeper = trigger;
+      return;
+    }
+    if (DI3_MANAGED_OPEN_TRIGGER_HANDLERS.indexOf(handler) !== -1) stale.push(trigger);
+  });
+  // Keep the canonical supply menu handler and remove duplicates/legacy warehouse handlers.
+  stale.forEach(function (trigger) { ScriptApp.deleteTrigger(trigger); });
+  if (!keeper) {
+    ScriptApp.newTrigger("di3SupplyOnOpen")
+      .forSpreadsheet(di3GetSpreadsheet())
+      .onOpen()
+      .create();
+  }
+  return true;
+}
