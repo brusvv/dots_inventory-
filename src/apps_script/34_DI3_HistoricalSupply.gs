@@ -142,7 +142,6 @@ function di3SetSupplyHistoricalPreReceiptState_(supply, sentAt, awaitingAt) {
 /** Build a read-only confirmation snapshot while holding the lock only briefly. */
 function di3BuildHistoricalSupplyCommitPreflight_() {
   return di3WithLock(function () {
-    di3EnsureStockCoreSchemas();
     var sheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
     var mode = String(sheet.getRange(DI3_SUPPLY_FORM.historicalMode).getValue() || "");
     if (mode !== DI3_HISTORICAL_SUPPLY_MODE_VALUE) {
