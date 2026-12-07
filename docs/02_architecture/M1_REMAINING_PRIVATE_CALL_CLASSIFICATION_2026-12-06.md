@@ -1,4 +1,4 @@
-# Current follow-up — 07.12.2026, source/test HEAD c529a91
+# Current follow-up — 07.12.2026, source/test HEAD 5d7fe71
 
 > This checkpoint supersedes the earlier 23-edge snapshot below for current source state. The original classification remains as historical evidence.
 
@@ -39,6 +39,21 @@ CI on exact source/test HEAD `c529a91905e21f6885b12e7981632ec2cf442a24`:
 - Release Pipeline #3081: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47801533767).
 
 No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore execution or N-02 fault injection was performed.
+
+## Supply Workspace load and validation refresh — 07.12.2026
+
+**Exact source/test HEAD:** `5d7fe71e7fe976b66080c6cd5a4f2eed139319b4`.
+
+- `di3LoadSelectedSupplyDraft()` now reads the target supply and all its lines, builds a read-only product display index (`di3GetProductFormOptionIndex_(true)`) and prepares the complete output rows before changing the current form. A catalogue read/format failure therefore occurs before form replacement.
+- Loading an existing supply no longer allocates missing durable `ProductPublicCodes`. Existing products without a stored public code use the deterministic fallback display code; the same read-only index is passed to the selector-validation refresh.
+- `di3RefreshSupplyFormValidations()` now defaults to a read-only product index. Refreshing UI validation, including the historical-entry form setup and the validation-repair command, no longer doubles as product-code maintenance. Explicit product creation, stock-core setup and a validated draft save retain the existing code-allocation paths.
+- Regression tests cover read-only load ordering, the no-allocation contract for validation refresh, and the previous save-validation/materialization ordering.
+- Existing catalogue/supply test expectation was updated to assert the new read-only default. The first run exposed this stale structural assertion; it was corrected, then all three CI families passed on the exact final source/test HEAD.
+
+CI on exact source/test HEAD `5d7fe71e7fe976b66080c6cd5a4f2eed139319b4`:
+- Quality Gates #2342: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802287252).
+- Package Build #3098: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802287671).
+- Release Pipeline #3088: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802287224).
 
 ## Top-level initializer review — completed and guarded
 
