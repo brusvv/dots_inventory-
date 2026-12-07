@@ -166,12 +166,14 @@ function di3GetSupplyPreviousDate_(supply, nextStatus) {
   return null;
 }
 
-function di3SupplyStatusHistoryEventMatches_(row, supplyId, oldStatus, newStatus, effectiveAt, operationId) {
+function di3SupplyStatusHistoryEventMatches_(row, supplyId, oldStatus, newStatus, effectiveAt, operationId, comment) {
   if (!row || String(row[1]) !== "SUPPLY" || String(row[2]) !== String(supplyId)) return false;
   if (String(row[3] || "") !== String(oldStatus || "") || String(row[4]) !== String(newStatus)) return false;
   if (String(row[7] || "") !== String(operationId || "")) return false;
   if (!row[5] || !effectiveAt) return false;
-  return di3ToMillis(row[5]) === di3ToMillis(effectiveAt);
+  if (di3ToMillis(row[5]) !== di3ToMillis(effectiveAt)) return false;
+  if (arguments.length > 6 && String(row[8] || "") !== String(comment || "")) return false;
+  return true;
 }
 
 /** Public cross-module facade for idempotent supply status-history persistence. */
@@ -181,16 +183,32 @@ function di3EnsureSupplyStatusHistory(supplyId, oldStatus, newStatus, effectiveA
 
 function di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment) {
   var matches = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId);
-  var exists = matches.some(function (match) {
+  var eventMatches = matches.filter(function (match) {
     return di3SupplyStatusHistoryEventMatches_(
       match.values, supplyId, oldStatus, newStatus, effectiveAt, operationId
     );
   });
-  if (exists) return false;
+  if (eventMatches.length > 1) {
+    throw new Error("DocumentStatusHistory: повторяется событие перехода поставки " + supplyId + ".");
+  }
+  if (eventMatches.length === 1) {
+    if (String(eventMatches[0].values[8] || "") !== String(comment || "")) {
+      throw new Error("DocumentStatusHistory: содержимое существующего события не совпадает с ожидаемым переходом " + supplyId + ".");
+    }
+    return false;
+  }
   di3AppendTableRows("DocumentStatusHistory", [[
     di3MakeUuid(), "SUPPLY", supplyId, oldStatus || "", newStatus,
     effectiveAt, operationId ? di3GetOperationInitiatorActor(operationId) : di3GetActorEmail(), operationId || "", comment || ""
   ]]);
+  var savedMatches = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId).filter(function (match) {
+    return di3SupplyStatusHistoryEventMatches_(
+      match.values, supplyId, oldStatus, newStatus, effectiveAt, operationId
+    );
+  });
+  if (savedMatches.length !== 1 || String(savedMatches[0].values[8] || "") !== String(comment || "")) {
+    throw new Error("DocumentStatusHistory: не подтверждена единственная запись события перехода поставки " + supplyId + ".");
+  }
   return true;
 }
 
@@ -212,6 +230,19 @@ function di3ValidateSupplyStatusTransition_(currentStatus, nextStatus) {
   return true;
 }
 
+function di3VerifySupplyStatusProjection_(values, newStatus, effectiveAt, updatedAt, dateOffset, updatedOffset) {
+  if (!values || String(values[0] || "") !== String(newStatus || "")) {
+    throw new Error("V3_Supplies: не подтверждён статус поставки после записи.");
+  }
+  if (di3ToMillis(values[dateOffset]) !== di3ToMillis(effectiveAt)) {
+    throw new Error("V3_Supplies: не подтверждена дата этапа поставки после записи.");
+  }
+  if (di3ToMillis(values[updatedOffset]) !== di3ToMillis(updatedAt)) {
+    throw new Error("V3_Supplies: не подтверждён updated_at поставки после записи.");
+  }
+  return true;
+}
+
 function di3SetSupplyStatusCell_(supply, newStatus, effectiveAt) {
   var sheet = di3GetSheetOrThrow("V3_Supplies");
   var headers = DI3_TABLE_SCHEMAS.V3_Supplies;
@@ -221,12 +252,16 @@ function di3SetSupplyStatusCell_(supply, newStatus, effectiveAt) {
   var width = updatedColumn - firstColumn + 1;
   var range = sheet.getRange(supply.row_number, firstColumn, 1, width);
   var values = range.getValues()[0];
+  var updatedAt = new Date();
   values[0] = newStatus;
   values[dateColumn - firstColumn] = new Date(effectiveAt.getTime());
-  values[updatedColumn - firstColumn] = new Date();
+  values[updatedColumn - firstColumn] = updatedAt;
   // Status, stage timestamp and updated_at are one contiguous write. This
   // avoids leaving a partially advanced supply after a single-cell failure.
   range.setValues([values]);
+  var savedValues = range.getValues()[0];
+  di3VerifySupplyStatusProjection_(savedValues, newStatus, effectiveAt, updatedAt,
+    dateColumn - firstColumn, updatedColumn - firstColumn);
 }
 
 /** Public transition entry point. Only the next state in the supply state machine is accepted. */
