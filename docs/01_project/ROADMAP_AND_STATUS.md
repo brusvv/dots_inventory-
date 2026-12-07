@@ -3178,3 +3178,30 @@ This is source/AST/CI evidence only; it is not Apps Script runtime acceptance.
 No Apps Script runtime, live workbook, Drive operation, migration, FIFO rebuild, deployment, `dev` or `main` change was performed.
 
 **Next step:** classify the remaining private cross-module calls by side-effect and lock risk before choosing another facade. Keep setup/migration helpers and operation-internal read models out of mechanical API exposure until their write behavior and allowed call-time lifecycle are audited.
+
+---
+
+## M1/M3 checkpoint — 23-edge private-call disposition (2026-12-07)
+
+**Source/test HEAD:** `7445ec51a2d075897f5e935543c4c615d0c40af1`  
+**Documentation branch HEAD before this update:** `aabfa4e0a6e812c210a29091ae841a5f289f87ad`
+
+The exact AST classification is now complete for the 23 cross-module private-call edges:
+
+- 12 setup/schema/migration lifecycle edges — intentionally private.
+- 11 stateful write/projection/trigger/operation lifecycle edges — intentionally private except for one ownership correction.
+- 17 distinct private targets, 10 caller files and 18 caller/owner file pairs.
+- No parse errors, duplicate globals, unresolved callbacks/operation handlers/HtmlService RPCs, initializer cycles or production SCCs.
+- All three workflow families passed on the exact source/test HEAD: Quality Gates #2322, Package Build #3063 and Release Pipeline #3056.
+
+The detailed call-by-call review is recorded in [M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md](../02_architecture/M1_REMAINING_PRIVATE_CALL_CLASSIFICATION_2026-12-06.md).
+
+### Important follow-up from the Setup/Migration audit
+
+`di3EnsureStockCoreSchemas()` is not purely declarative: its implementation may initialize Money/FIFO state and run an incremental FIFO bootstrap. `di3BuildHistoricalSupplyCommitPreflight_()` currently calls it before validating historical mode and before showing the confirmation dialog, while the locked commit worker calls it again after confirmation. This creates a possible pre-confirmation schema/FIFO side effect. Keep this as an open P1 source-safety task: separate read-only readiness from explicit bootstrap and add a regression test before changing the flow.
+
+### Next bounded implementation
+
+Move warehouse-manager trigger reconciliation out of `WarehouseManager` and into `infrastructure/triggers/DI3_TriggerLifecycle.gs`. Use a narrow public trigger-lifecycle coordinator for Setup and BackupRestore, preserve the current idempotent onOpen behavior, retain compatibility only where required, and add focused TriggerLifecycle tests. Do not expose setup/migration, receipt, pack-variant, FIFO replay or Supply Correction internals merely to reduce the AST private-call count.
+
+Runtime acceptance remains open. No live workbook, Apps Script deployment, Drive backup/restore, migration, FIFO rebuild, `dev` or `main` change was performed. N-02 fault injection remains deferred.
