@@ -294,6 +294,18 @@ function di3RunCatalogAndSupplyUnitTests() {
     includes(source, 'di3SetSupplySelectorValidation_(sheet, "", selectableSupplies)');
     equal(source.indexOf("di3GetSupplyDraftSummary()"), -1);
   });
+  test("ordinary draft save verifies exact parent and item projections before history and UI baseline", function () {
+    var source = di3SaveSupplyDraft.toString();
+    var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
+    var history = source.indexOf('di3ReadRowsByColumnValue("DocumentStatusHistory", 2');
+    var baseline = source.indexOf("di3SetSupplyFormStateBaseline_(sheet)");
+    includes(source, "var targetItemRows = []");
+    includes(source, "targetItemRows.push(row)");
+    includes(source, 'di3ReadRowsByColumnValue("V3_Supplies", 0, supplyId)');
+    includes(source, 'di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId)');
+    equal(verify >= 0 && verify < history && verify < baseline, true);
+  });
+
   test("draft save does not rebuild unchanged product and numeric validations", function () {
     var source = di3SaveSupplyDraft.toString();
     equal(source.indexOf("di3RefreshSupplyFormValidations()"), -1);

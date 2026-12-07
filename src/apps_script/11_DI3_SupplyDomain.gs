@@ -916,10 +916,12 @@ function di3SaveSupplyDraft(options) {
     var retainedItemIds = Object.create(null);
     var updates = [];
     var appends = [];
+    var targetItemRows = [];
     plan.lines.forEach(function (line, index) {
       var key = di3SupplyLineIdentityKey_(line);
       var old = oldItemsByKey[key] || null;
       var row = di3SupplyItemToRow_(supplyId, line, index + 1, old);
+      targetItemRows.push(row);
       if (old) {
         updates.push({ row_number: old.row_number, values: row });
         retainedItemIds[String(old.supply_item_id)] = true;
@@ -938,6 +940,14 @@ function di3SaveSupplyDraft(options) {
     if (existing) {
       di3ApplyContiguousRowUpdates("V3_Supplies", [{ row_number: existing.row_number, values: supplyRow }]);
     }
+
+    // Do not publish a successful draft save or refresh the form baseline until
+    // both persisted document projections exactly match the rows built above.
+    var savedParentMatches = di3ReadRowsByColumnValue("V3_Supplies", 0, supplyId);
+    var savedItemMatches = di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId);
+    di3AssertSupplyFullEditProjection_(
+      supplyId, supplyRow, savedParentMatches, targetItemRows, savedItemMatches
+    );
 
     var statusExists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId).some(function (match) {
       var row = match.values;
