@@ -33,6 +33,28 @@ function di3RunSupplyReceivingUnitTests() {
       DI3_SUPPLY_STATUS.SENT, retryAt, "different-operation"), false);
   });
 
+  test("status history event identity and comment must match exactly", function () {
+    var at = new Date("2026-11-20T10:00:00.000Z");
+    var row = ["H1", "SUPPLY", "S1", "Ожидает получения", "Получена", at,
+      "actor@example.test", "OP1", "Фактическая приёмка; FIFO"];
+    equal(di3SupplyStatusHistoryEventMatches_(row, "S1", "Ожидает получения", "Получена", at, "OP1"), true);
+    equal(di3SupplyStatusHistoryEventMatches_(row, "S1", "Ожидает получения", "Получена", at, "OP1", "Фактическая приёмка; FIFO"), true);
+    equal(di3SupplyStatusHistoryEventMatches_(row, "S1", "Ожидает получения", "Получена", at, "OP1", "different comment"), false);
+  });
+
+  test("supply status projection requires status, effective date and updated_at read-back", function () {
+    var at = new Date("2026-11-20T10:00:00.000Z");
+    var updated = new Date("2026-11-20T10:01:00.000Z");
+    var values = ["Получена", "other", at, updated];
+    equal(di3VerifySupplyStatusProjection_(values, "Получена", at, updated, 2, 3), true);
+    var wrongStatus = values.slice(); wrongStatus[0] = "Ожидает получения";
+    throws(function () { di3VerifySupplyStatusProjection_(wrongStatus, "Получена", at, updated, 2, 3); }, /не подтверждён статус/);
+    var wrongDate = values.slice(); wrongDate[2] = new Date("2026-11-19T10:00:00.000Z");
+    throws(function () { di3VerifySupplyStatusProjection_(wrongDate, "Получена", at, updated, 2, 3); }, /не подтверждена дата этапа/);
+    var wrongUpdated = values.slice(); wrongUpdated[3] = new Date("2026-11-19T10:00:00.000Z");
+    throws(function () { di3VerifySupplyStatusProjection_(wrongUpdated, "Получена", at, updated, 2, 3); }, /не подтверждён updated_at/);
+  });
+
   test("receipt boundary revalidates unique product/pack pairs and integer pack counts", function () {
     equal(di3ValidateSupplyReceiptLineIdentities_([
       { supply_item_id: "I1", product_id: "P1", pack_variant_id: "V20", units_per_pack: 20, packs: 3 },
