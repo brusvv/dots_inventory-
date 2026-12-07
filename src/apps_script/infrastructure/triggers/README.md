@@ -4,15 +4,15 @@ Google Apps Script installable-trigger lifecycle adapter.
 
 ## Module
 
-- `DI3_TriggerLifecycle.gs` — owns the managed edit-trigger handler allowlist and idempotent installer for the single unified `onEdit` trigger.
-- Public cross-module facade: `di3InstallUnifiedEditTrigger()`.
-- `di3InstallWarehouseViewsTrigger_()` remains as a private compatibility alias; internal workspace callers use the public facade.
+- `DI3_TriggerLifecycle.gs` — owns the managed edit/open trigger allowlists and idempotent lifecycle reconciliation.
+- Public cross-module facades: `di3InstallUnifiedEditTrigger()` for edit-trigger-only callers and `di3EnsureManagedTriggers()` for workspace setup and post-restore repair.
+- `di3InstallWarehouseViewsTrigger_()` remains as a private compatibility alias for the edit-trigger-only lifecycle.
 
 ## Boundaries
 
 - Depends on Apps Script `ScriptApp` and the public RuntimeServices facade `di3GetSpreadsheet()`.
 - It only reconciles managed project triggers; it does not own individual workspace event behavior or handler implementations.
-- It preserves the rule: retain one `di3UnifiedOnEdit` trigger, remove legacy per-workspace managed triggers, and create the unified trigger only when absent.
+- It preserves exactly one `di3UnifiedOnEdit` trigger and exactly one canonical `di3SupplyOnOpen` trigger; duplicate and legacy workspace handlers are removed, unrelated triggers are preserved.
 - Do not install/remove triggers during module load. Setup callers own the explicit lifecycle invocation.
 - Physical folder placement does not define Apps Script load order; source manifest remains authoritative.
 
