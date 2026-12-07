@@ -833,21 +833,17 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
   var operationId = String(operationRecord.values[0]);
   var statusTransitions = di3BuildSupplyFullEditStatusHistoryTransitions_(payload.old_status, payload.new_status);
   if (statusTransitions.length) {
-    var existingHistory = di3ReadRowsByColumnValue("DocumentStatusHistory", 7, operationId).filter(function (match) {
-      return String(match.values[1]) === "SUPPLY" && String(match.values[2]) === String(payload.supply_id);
+    var historyEffectiveAt = new Date(payload.edited_at);
+    if (isNaN(historyEffectiveAt.getTime())) throw new Error("В payload SUPPLY_DOCUMENT_EDIT сохранена некорректная дата истории статусов.");
+    var historyComment = "Полная корректировка поставки: " + String(payload.reason || "");
+    // Share the same durable identity, unique history_id and uncertain-append
+    // reconciliation contract as ordinary status transitions and receipt.
+    statusTransitions.forEach(function (transition) {
+      di3EnsureSupplyStatusHistory(
+        String(payload.supply_id), transition[0], transition[1],
+        historyEffectiveAt, operationId, historyComment
+      );
     });
-    var missingHistoryRows = statusTransitions.filter(function (transition) {
-      return !existingHistory.some(function (match) {
-        return String(match.values[3]) === transition[0] && String(match.values[4]) === transition[1];
-      });
-    }).map(function (transition) {
-      return [
-        di3MakeUuid(), "SUPPLY", String(payload.supply_id), transition[0], transition[1],
-        new Date(payload.edited_at), String(payload.edited_by || ""), operationId,
-        "Полная корректировка поставки: " + String(payload.reason || "")
-      ];
-    });
-    if (missingHistoryRows.length) di3AppendTableRows("DocumentStatusHistory", missingHistoryRows);
   }
   di3RefreshSupplyRegister();
   return {
