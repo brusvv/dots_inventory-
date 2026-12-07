@@ -1,4 +1,4 @@
-/** Dots Inventory — installable edit-trigger lifecycle. */
+/** Dots Inventory — managed installable-trigger lifecycle. */
 var DI3_MANAGED_EDIT_TRIGGER_HANDLERS = Object.freeze([
   "di3UnifiedOnEdit",
   "di3WarehouseManagerOnEdit",
