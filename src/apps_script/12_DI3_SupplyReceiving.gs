@@ -488,44 +488,86 @@ function di3SetCurrentPackVariantsFromReceipt_(payload) {
   return updates.length;
 }
 
+/** Normalize persisted receipt component rows for exact retry verification. */
+function di3NormalizeSupplyReceiptComponentRow_(row) {
+  return (row || []).map(function (value) {
+    if (value instanceof Date) return { __date_iso: value.toISOString() };
+    return value == null ? "" : value;
+  });
+}
+
+/**
+ * Index receipt component rows by their immutable identity and reject collisions.
+ * Partial matches are allowed before append; requireAll is used for read-back.
+ */
+function di3IndexVerifiedSupplyReceiptRows_(expectedRows, actualRows, keyIndex, component, requireAll) {
+  var expectedByKey = Object.create(null);
+  (expectedRows || []).forEach(function (row) {
+    var key = String(row && row[keyIndex] || "");
+    if (!key || Object.prototype.hasOwnProperty.call(expectedByKey, key)) {
+      throw new Error(component + ": expected receipt rows contain a missing or duplicate identity.");
+    }
+    expectedByKey[key] = row;
+  });
+
+  var actualByKey = Object.create(null);
+  (actualRows || []).forEach(function (row) {
+    var key = String(row && row[keyIndex] || "");
+    if (!key || !Object.prototype.hasOwnProperty.call(expectedByKey, key)) {
+      throw new Error(component + ": persisted row has an unexpected or missing identity " + key + ".");
+    }
+    if (Object.prototype.hasOwnProperty.call(actualByKey, key)) {
+      throw new Error(component + ": duplicate persisted identity " + key + ".");
+    }
+    if (JSON.stringify(di3NormalizeSupplyReceiptComponentRow_(row)) !==
+        JSON.stringify(di3NormalizeSupplyReceiptComponentRow_(expectedByKey[key]))) {
+      throw new Error(component + ": persisted row does not match the immutable receipt payload for " + key + ".");
+    }
+    actualByKey[key] = row;
+  });
+
+  if (requireAll) {
+    Object.keys(expectedByKey).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(actualByKey, key)) {
+        throw new Error(component + ": persisted receipt row is missing for " + key + ".");
+      }
+    });
+  }
+  return actualByKey;
+}
+
 function di3CompleteSupplyReceipt_(supply, operationId, operationRowNumber, payload) {
   var rows = di3BuildSupplyReceiptRows_(operationId, payload);
   var productIds = payload.lines.map(function (line) { return line.product_id; });
   var eventKeys = rows.ledger.map(function (row) { return String(row[2]); });
   var movementIds = rows.ledger.map(function (row) { return String(row[0]); });
 
-  // Read only the candidate event keys to make a partial-retry idempotent.
+  // Read only this receipt's candidate identities. A matching key is not enough:
+  // every already-persisted row must still equal the immutable operation payload.
   var existingLedger = di3ReadRowsByColumnValues("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
   var existingDetails = di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; });
   var existingLots = di3ReadRowsByColumnValues("StockLots", 2, movementIds).map(function (match) { return match.values; });
-  var ledgerKeys = Object.create(null), detailIds = Object.create(null), lotMovementIds = Object.create(null);
-  existingLedger.forEach(function (row) { ledgerKeys[String(row[2])] = true; });
-  existingDetails.forEach(function (row) { detailIds[String(row[0])] = true; });
-  existingLots.forEach(function (row) { lotMovementIds[String(row[2])] = true; });
+  var ledgerRowsByKey = di3IndexVerifiedSupplyReceiptRows_(rows.ledger, existingLedger, 2, "StockLedger", false);
+  var detailRowsByKey = di3IndexVerifiedSupplyReceiptRows_(rows.details, existingDetails, 0, "StockMovementDetails", false);
+  var lotRowsByKey = di3IndexVerifiedSupplyReceiptRows_(rows.lots, existingLots, 2, "StockLots", false);
 
   // Preflight reads full histories/projections only for products in this receipt.
   di3PreflightFifoForProductsScoped(rows.ledger, rows.details, rows.lots, productIds);
 
-  var missingLedger = rows.ledger.filter(function (row) { return !ledgerKeys[String(row[2])]; });
-  var missingDetails = rows.details.filter(function (row) { return !detailIds[String(row[0])]; });
-  var missingLots = rows.lots.filter(function (row) { return !lotMovementIds[String(row[2])]; });
+  var missingLedger = rows.ledger.filter(function (row) { return !Object.prototype.hasOwnProperty.call(ledgerRowsByKey, String(row[2])); });
+  var missingDetails = rows.details.filter(function (row) { return !Object.prototype.hasOwnProperty.call(detailRowsByKey, String(row[0])); });
+  var missingLots = rows.lots.filter(function (row) { return !Object.prototype.hasOwnProperty.call(lotRowsByKey, String(row[2])); });
   di3AppendTableRows("StockLedger", missingLedger);
   di3AppendTableRows("StockMovementDetails", missingDetails);
   di3AppendTableRows("StockLots", missingLots);
 
-  // Verify only event components belonging to this receipt, not the full repositories.
+  // Read-back verifies the complete row contents, not merely the presence of IDs.
   var savedLedger = di3ReadRowsByColumnValues("StockLedger", 2, eventKeys).map(function (match) { return match.values; });
   var savedDetails = di3ReadRowsByColumnValues("StockMovementDetails", 0, movementIds).map(function (match) { return match.values; });
   var savedLots = di3ReadRowsByColumnValues("StockLots", 2, movementIds).map(function (match) { return match.values; });
-  var savedLedgerKeys = Object.create(null), savedDetailIds = Object.create(null), savedLotMovementIds = Object.create(null);
-  savedLedger.forEach(function (row) { savedLedgerKeys[String(row[2])] = true; });
-  savedDetails.forEach(function (row) { savedDetailIds[String(row[0])] = true; });
-  savedLots.forEach(function (row) { savedLotMovementIds[String(row[2])] = true; });
-  payload.lines.forEach(function (line) {
-    if (!savedLedgerKeys[line.event_key]) throw new Error("Не сохранено складское движение для позиции " + line.supply_item_id + ".");
-    if (!savedDetailIds[line.movement_id]) throw new Error("Не сохранены детали движения " + line.movement_id + ".");
-    if (!savedLotMovementIds[line.movement_id]) throw new Error("Не создан FIFO-слой для движения " + line.movement_id + ".");
-  });
+  di3IndexVerifiedSupplyReceiptRows_(rows.ledger, savedLedger, 2, "StockLedger", true);
+  di3IndexVerifiedSupplyReceiptRows_(rows.details, savedDetails, 0, "StockMovementDetails", true);
+  di3IndexVerifiedSupplyReceiptRows_(rows.lots, savedLots, 2, "StockLots", true);
 
   var fifo = di3RebuildFifoAllocations("SUPPLY_RECEIPT", productIds, { operation_id: String(operationId || "") });
   var costHistoryAdded = di3EnsureSupplyCostHistory_(supply, payload);
