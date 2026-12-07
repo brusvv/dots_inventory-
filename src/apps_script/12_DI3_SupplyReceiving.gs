@@ -430,30 +430,106 @@ function di3CreateSupplyReceiptOperation_(supply, effectiveAt) {
   };
 }
 
-function di3EnsureSupplyCostHistory_(supply, payload) {
-  var sourceKeys = payload.lines.map(function (line) {
-    return "SUPPLY_RECEIPT:" + payload.supply_id + ":" + line.supply_item_id;
-  });
-  var existingMatches = sourceKeys.length
-    ? di3ReadRowsByColumnValues("ProductCostHistory", 7, sourceKeys) : [];
-  var existingSourceKeys = Object.create(null);
-  existingMatches.forEach(function (match) {
-    existingSourceKeys[String(match.values[7] || "")] = true;
-  });
-  var rows = [];
-  payload.lines.forEach(function (line) {
+function di3BuildSupplyCostHistoryRows_(payload) {
+  var currency = di3GetBaseCurrency();
+  return payload.lines.map(function (line) {
     var sourceKey = "SUPPLY_RECEIPT:" + payload.supply_id + ":" + line.supply_item_id;
-    if (existingSourceKeys[sourceKey]) return;
-    rows.push([
+    return [
       di3MakeUuid(), line.product_id, line.pack_variant_id, line.cost_per_pack,
-      line.unit_cost, di3GetBaseCurrency(), "SUPPLY_RECEIPT", sourceKey,
+      line.unit_cost, currency, "SUPPLY_RECEIPT", sourceKey,
       new Date(payload.received_at), new Date(payload.recorded_at),
       "Фактическая приёмка поставки " + payload.supply_number
-    ]);
-    existingSourceKeys[sourceKey] = true;
+    ];
   });
-  if (rows.length) di3AppendTableRows("ProductCostHistory", rows);
-  return rows.length;
+}
+
+/** Compare immutable cost-history business fields while allowing its generated row ID. */
+function di3IndexVerifiedSupplyCostHistoryRows_(expectedRows, actualRows, requireAll) {
+  var expectedByKey = Object.create(null);
+  (expectedRows || []).forEach(function (row) {
+    var key = String(row && row[7] || "");
+    if (!key || Object.prototype.hasOwnProperty.call(expectedByKey, key)) {
+      throw new Error("ProductCostHistory: expected rows contain a missing or duplicate source_key.");
+    }
+    expectedByKey[key] = row;
+  });
+  var actualByKey = Object.create(null);
+  (actualRows || []).forEach(function (row) {
+    var key = String(row && row[7] || "");
+    if (!key || !Object.prototype.hasOwnProperty.call(expectedByKey, key)) {
+      throw new Error("ProductCostHistory: unexpected or missing source_key " + key + ".");
+    }
+    if (Object.prototype.hasOwnProperty.call(actualByKey, key)) {
+      throw new Error("ProductCostHistory: duplicate source_key " + key + ".");
+    }
+    if (!String(row[0] || "")) {
+      throw new Error("ProductCostHistory: cost_history_id is missing for " + key + ".");
+    }
+    var expected = expectedByKey[key].slice(1);
+    var actual = row.slice(1);
+    if (JSON.stringify(di3NormalizeSupplyReceiptComponentRow_(actual)) !==
+        JSON.stringify(di3NormalizeSupplyReceiptComponentRow_(expected))) {
+      throw new Error("ProductCostHistory: persisted row differs from immutable receipt payload for " + key + ".");
+    }
+    actualByKey[key] = row;
+  });
+  if (requireAll) {
+    Object.keys(expectedByKey).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(actualByKey, key)) {
+        throw new Error("ProductCostHistory: persisted receipt row is missing for " + key + ".");
+      }
+    });
+  }
+  return actualByKey;
+}
+
+function di3EnsureSupplyCostHistory_(supply, payload) {
+  var expectedRows = di3BuildSupplyCostHistoryRows_(payload);
+  var sourceKeys = expectedRows.map(function (row) { return row[7]; });
+  var existingMatches = sourceKeys.length
+    ? di3ReadRowsByColumnValues("ProductCostHistory", 7, sourceKeys) : [];
+  var existingRows = existingMatches.map(function (match) { return match.values; });
+  var existingByKey = di3IndexVerifiedSupplyCostHistoryRows_(expectedRows, existingRows, false);
+  var missingRows = expectedRows.filter(function (row) {
+    return !Object.prototype.hasOwnProperty.call(existingByKey, String(row[7]));
+  });
+  if (missingRows.length) di3AppendTableRows("ProductCostHistory", missingRows);
+  var savedMatches = sourceKeys.length
+    ? di3ReadRowsByColumnValues("ProductCostHistory", 7, sourceKeys) : [];
+  di3IndexVerifiedSupplyCostHistoryRows_(expectedRows,
+    savedMatches.map(function (match) { return match.values; }), true);
+  return missingRows.length;
+}
+
+/** Verify that every affected product has exactly the receipt-selected current variant. */
+function di3VerifyCurrentPackVariantProjection_(latestByProduct, variants, updatedVariantIds, effectiveAt) {
+  Object.keys(latestByProduct || {}).forEach(function (productId) {
+    var targetId = String(latestByProduct[productId].pack_variant_id);
+    var target = variants.byId[targetId];
+    if (!target || String(target.product_id) !== String(productId)) {
+      throw new Error("PackVariants: целевой вариант фасовки не найден для товара " + productId + ".");
+    }
+    var currentCount = 0;
+    Object.keys(variants.byId).forEach(function (variantId) {
+      var record = variants.byId[variantId];
+      if (String(record.product_id) !== String(productId)) return;
+      var current = record.is_current === true || String(record.is_current).toLowerCase() === "true";
+      var expectedCurrent = String(variantId) === targetId;
+      if (current) currentCount++;
+      if (current !== expectedCurrent) {
+        throw new Error("PackVariants: не подтверждён current-флаг фасовки " + variantId + " для товара " + productId + ".");
+      }
+      if (updatedVariantIds && updatedVariantIds[variantId]) {
+        if (di3ToMillis(record.updated_at) !== di3ToMillis(effectiveAt)) {
+          throw new Error("PackVariants: не подтверждён updated_at фасовки " + variantId + ".");
+        }
+      }
+    });
+    if (currentCount !== 1) {
+      throw new Error("PackVariants: для товара " + productId + " должно быть ровно одно текущее значение фасовки.");
+    }
+  });
+  return true;
 }
 
 function di3SetCurrentPackVariantsFromReceipt_(payload) {
@@ -461,30 +537,33 @@ function di3SetCurrentPackVariantsFromReceipt_(payload) {
   // If several pack variants of one product are received in one document, the last line is
   // displayed as the current/default variant. All received variants remain active and retained.
   payload.lines.forEach(function (line, index) {
-    latestByProduct[line.product_id] = { pack_variant_id: line.pack_variant_id, index: index };
+    latestByProduct[String(line.product_id)] = { pack_variant_id: String(line.pack_variant_id), index: index };
   });
   var variants = di3LoadPackVariantIndex();
-  var variantsByProduct = Object.create(null);
-  Object.keys(variants.byId).forEach(function (variantId) {
-    var record = variants.byId[variantId];
-    var productId = String(record.product_id);
-    if (!variantsByProduct[productId]) variantsByProduct[productId] = [];
-    variantsByProduct[productId].push(record);
-  });
   var updates = [];
+  var updatedVariantIds = Object.create(null);
   Object.keys(latestByProduct).forEach(function (productId) {
-    (variantsByProduct[String(productId)] || []).forEach(function (record) {
-      var variantId = String(record.pack_variant_id);
-      var shouldBeCurrent = variantId === String(latestByProduct[productId].pack_variant_id);
+    var targetId = String(latestByProduct[productId].pack_variant_id);
+    var target = variants.byId[targetId];
+    if (!target || String(target.product_id) !== String(productId)) {
+      throw new Error("PackVariants: целевой вариант фасовки не найден для товара " + productId + ".");
+    }
+    Object.keys(variants.byId).forEach(function (variantId) {
+      var record = variants.byId[variantId];
+      if (String(record.product_id) !== String(productId)) return;
+      var shouldBeCurrent = String(variantId) === targetId;
       var current = record.is_current === true || String(record.is_current).toLowerCase() === "true";
       if (shouldBeCurrent === current) return;
       var row = DI3_TABLE_SCHEMAS.PackVariants.map(function (header) { return record[header]; });
       row[4] = shouldBeCurrent;
       row[8] = new Date(payload.received_at);
       updates.push({ row_number: record.row_number, values: row });
+      updatedVariantIds[String(variantId)] = true;
     });
   });
-  di3ApplyContiguousRowUpdates("PackVariants", updates);
+  if (updates.length) di3ApplyContiguousRowUpdates("PackVariants", updates);
+  var savedVariants = di3LoadPackVariantIndex();
+  di3VerifyCurrentPackVariantProjection_(latestByProduct, savedVariants, updatedVariantIds, new Date(payload.received_at));
   return updates.length;
 }
 
