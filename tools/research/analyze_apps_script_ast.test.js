@@ -2,6 +2,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { analyzeSources } = require("./analyze_apps_script_ast");
 
 test("resolves cross-file direct calls and callback strings", () => {
@@ -238,3 +240,32 @@ test("initializer audit output is deterministic and reports parse errors for uns
   const malformed = analyzeSources([{ path: "broken.gs", content: "class Broken { static = ; }" }]);
   assert.equal(malformed.totals.parseErrors, 1);
 });
+
+
+test("production top-level initializers use only reviewed static wrappers", () => {
+  const root = path.resolve(__dirname, "../..");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "tools/build/source-manifest.json"), "utf8"));
+  const sources = manifest.modules
+    .filter(module => module.role === "application")
+    .map(module => ({
+      path: module.path,
+      content: fs.readFileSync(path.join(root, module.path), "utf8")
+    }));
+  const report = analyzeSources(sources);
+  const initializers = report.topLevelInitialization.initializers;
+  const calls = initializers.flatMap(item => item.initializerCalls.map(call => ({
+    variable: item.variable,
+    file: item.file,
+    line: item.line,
+    ...call
+  })));
+  const allowed = new Set(["Object.freeze", "Object.create"]);
+  const unexpected = calls.filter(call => call.kind !== "call" || !allowed.has(call.expression));
+
+  assert.ok(initializers.length > 0, "production initializer inventory should not be empty");
+  assert.ok(calls.length > 0, "production initializer calls should be inventoried");
+  assert.deepEqual(unexpected, [], "top-level initializers must not invoke runtime services or arbitrary functions");
+  assert.ok(initializers.filter(item => item.sideEffectful).every(item => item.initializerCalls.length > 0),
+    "every conservative side-effect flag should be explainable by an inventoried call");
+});
+
