@@ -91,32 +91,6 @@ function di3WarehouseManagerOnEdit(e) {
   }
 }
 
-function di3InstallWarehouseManagerTrigger_() {
-  if (typeof ScriptApp === "undefined") return false;
-  di3InstallUnifiedEditTrigger();
-
-  // Keep exactly one installable onOpen trigger for all top-level menus.
-  var triggers = ScriptApp.getProjectTriggers();
-  var openTriggers = triggers.filter(function (trigger) {
-    var handler = trigger.getHandlerFunction();
-    return handler === "di3WarehouseManagerOnOpen" || handler === "di3SupplyOnOpen";
-  });
-  var keeper = openTriggers.filter(function (trigger) {
-    return trigger.getHandlerFunction() === "di3SupplyOnOpen";
-  })[0] || null;
-  openTriggers.forEach(function (trigger) {
-    if (trigger === keeper) return;
-    ScriptApp.deleteTrigger(trigger);
-  });
-  if (!keeper) {
-    ScriptApp.newTrigger("di3SupplyOnOpen")
-      .forSpreadsheet(di3GetSpreadsheet())
-      .onOpen()
-      .create();
-  }
-  return true;
-}
-
 function di3WarehouseManagerOnOpen() {
   // Backward-compatible wrapper for projects that still have the old trigger.
   return di3SupplyOnOpen();
@@ -224,7 +198,7 @@ function di3SetupWarehouseManager() {
   di3CompactSheet(sheet, 13, 5);
   sheet.setHiddenGridlines(true);
   di3RefreshWarehouseManagerValidations();
-  di3InstallWarehouseManagerTrigger_();
+  di3EnsureManagedTriggers();
   return {
     status: "READY",
     sheet: DI3_WAREHOUSE_MANAGER_SHEET,
