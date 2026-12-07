@@ -704,6 +704,76 @@ function di3BuildSupplyFullEditStatusHistoryTransitions_(oldStatus, newStatus) {
   return result;
 }
 
+
+/**
+ * Verify the complete document projection against the immutable operation payload.
+ * Inputs are repository matches ({row_number, values}); this helper is pure so
+ * missing, duplicate, foreign-owned, extra and content-mismatched rows are testable.
+ */
+function di3AssertSupplyFullEditProjection_(
+  supplyId, expectedParentRow, actualParentMatches, expectedItemRows, actualItemMatches
+) {
+  var id = String(supplyId || "");
+  if (!id || !Array.isArray(expectedParentRow) || !Array.isArray(expectedItemRows)) {
+    throw new Error("Некорректные ожидаемые данные проекции SUPPLY_DOCUMENT_EDIT.");
+  }
+
+  function normalized(row) {
+    return (row || []).map(di3SupplyFullEditNormalizeValue_);
+  }
+  function sameRow(actual, expected) {
+    return JSON.stringify(normalized(actual)) === JSON.stringify(normalized(expected));
+  }
+
+  var parentMatches = actualParentMatches || [];
+  if (parentMatches.length !== 1) {
+    throw new Error("V3_Supplies: после записи ожидалась ровно одна строка поставки " + id + ".");
+  }
+  if (String(parentMatches[0].values[0] || "") !== id ||
+      !sameRow(parentMatches[0].values, expectedParentRow)) {
+    throw new Error("V3_Supplies: сохранённая строка не совпадает с immutable payload поставки " + id + ".");
+  }
+
+  var expectedById = Object.create(null);
+  (expectedItemRows || []).forEach(function (row) {
+    var itemId = String(row && row[0] || "");
+    if (!itemId || String(row[1] || "") !== id || Object.prototype.hasOwnProperty.call(expectedById, itemId)) {
+      throw new Error("Immutable payload SUPPLY_DOCUMENT_EDIT содержит пустой, повторный или чужой supply_item_id.");
+    }
+    expectedById[itemId] = row;
+  });
+
+  var actualById = Object.create(null);
+  (actualItemMatches || []).forEach(function (match) {
+    var row = match && match.values;
+    var itemId = String(row && row[0] || "");
+    if (!itemId || String(row[1] || "") !== id) {
+      throw new Error("V3_SupplyItems: обнаружена строка с пустой идентичностью или чужой поставкой.");
+    }
+    if (!Object.prototype.hasOwnProperty.call(expectedById, itemId)) {
+      throw new Error("V3_SupplyItems: обнаружена лишняя или не удалённая строка " + itemId + ".");
+    }
+    if (Object.prototype.hasOwnProperty.call(actualById, itemId)) {
+      throw new Error("V3_SupplyItems: обнаружен повторяющийся supply_item_id " + itemId + ".");
+    }
+    if (!sameRow(row, expectedById[itemId])) {
+      throw new Error("V3_SupplyItems: строка " + itemId + " не совпадает с immutable payload.");
+    }
+    actualById[itemId] = true;
+  });
+
+  Object.keys(expectedById).forEach(function (itemId) {
+    if (!Object.prototype.hasOwnProperty.call(actualById, itemId)) {
+      throw new Error("V3_SupplyItems: после записи отсутствует строка " + itemId + ".");
+    }
+  });
+  return {
+    status: "VERIFIED",
+    supply_id: id,
+    item_rows: Object.keys(expectedById).length
+  };
+}
+
 /** Idempotent document-only operation handler. Never writes StockLedger/FIFO. */
 /**
  * Build a complete item-row projection plan before the first document write.
@@ -829,6 +899,15 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
   if (itemPlan.item_appends.length) di3AppendTableRows("V3_SupplyItems", itemPlan.item_appends);
   itemPlan.remove_row_numbers.sort(function (a, b) { return b - a; })
     .forEach(function (rowNumber) { itemsSheet.deleteRow(rowNumber); });
+
+  // COMMITTED is permitted only after an exact read-back of both document
+  // projections. Re-query by immutable IDs, never by row numbers that may have
+  // shifted during deletion. A retry re-plans from the current persisted rows.
+  var savedParentMatches = di3ReadRowsByColumnValue("V3_Supplies", 0, String(payload.supply_id));
+  var savedItemMatches = di3ReadRowsByColumnValue("V3_SupplyItems", 1, String(payload.supply_id));
+  di3AssertSupplyFullEditProjection_(
+    String(payload.supply_id), targetParent, savedParentMatches, targetRows, savedItemMatches
+  );
 
   var operationId = String(operationRecord.values[0]);
   var statusTransitions = di3BuildSupplyFullEditStatusHistoryTransitions_(payload.old_status, payload.new_status);

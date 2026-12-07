@@ -401,6 +401,71 @@ function di3RunSupplyFullEditUnitTests() {
       di3BuildSupplyFullEditItemProjectionPlan_([], [""], [], "S1");
     }, /удаляемый supply_item_id/);
   });
+
+  test("full-edit projection verifier accepts an exact parent and complete item set", function () {
+    var parent = ["S1", "SUP-1", "supplier", "CREATED"];
+    var itemA = ["I1", "S1", "P1", 2];
+    var itemB = ["I2", "S1", "P2", 3];
+    var result = di3AssertSupplyFullEditProjection_("S1", parent,
+      [{ row_number: 2, values: parent }], [itemA, itemB], [
+        { row_number: 2, values: itemA }, { row_number: 3, values: itemB }
+      ]);
+    equal(result.status, "VERIFIED");
+    equal(result.item_rows, 2);
+  });
+
+  test("full-edit projection verifier rejects missing, duplicate, extra and mismatched item rows", function () {
+    var parent = ["S1", "SUP-1"];
+    var item = ["I1", "S1", "P1"];
+    var parentMatch = [{ row_number: 2, values: parent }];
+    throws(function () {
+      di3AssertSupplyFullEditProjection_("S1", parent, parentMatch, [item], []);
+    }, /отсутствует строка/);
+    throws(function () {
+      di3AssertSupplyFullEditProjection_("S1", parent, parentMatch, [item], [
+        { row_number: 2, values: item }, { row_number: 3, values: item }
+      ]);
+    }, /повторяющийся supply_item_id/);
+    throws(function () {
+      di3AssertSupplyFullEditProjection_("S1", parent, parentMatch, [item], [
+        { row_number: 2, values: item }, { row_number: 3, values: ["I2", "S1", "P2"] }
+      ]);
+    }, /лишняя или не удалённая строка/);
+    throws(function () {
+      di3AssertSupplyFullEditProjection_("S1", parent, parentMatch, [item], [
+        { row_number: 2, values: ["I1", "S1", "CHANGED"] }
+      ]);
+    }, /не совпадает с immutable payload/);
+  });
+
+  test("full-edit projection verifier rejects duplicate or mismatched parent rows", function () {
+    var parent = ["S1", "SUP-1"];
+    throws(function () {
+      di3AssertSupplyFullEditProjection_("S1", parent, [], [], []);
+    }, /ровно одна строка поставки/);
+    throws(function () {
+      di3AssertSupplyFullEditProjection_("S1", parent, [
+        { row_number: 2, values: parent }, { row_number: 3, values: parent }
+      ], [], []);
+    }, /ровно одна строка поставки/);
+    throws(function () {
+      di3AssertSupplyFullEditProjection_("S1", parent, [
+        { row_number: 2, values: ["S1", "WRONG"] }
+      ], [], []);
+    }, /не совпадает с immutable payload поставки/);
+  });
+
+  test("full-edit handler verifies both projections by immutable IDs before returning COMMITTED", function () {
+    var source = di3ApplySupplyDocumentEditOperation_.toString();
+    var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
+    var history = source.indexOf("di3EnsureSupplyStatusHistory(");
+    var committed = source.indexOf('status: "COMMITTED"');
+    includes(source, 'di3ReadRowsByColumnValue("V3_Supplies", 0');
+    includes(source, 'di3ReadRowsByColumnValue("V3_SupplyItems", 1');
+    equal(verify > source.indexOf("itemsSheet.deleteRow") && verify < history && verify < committed, true,
+      "projection read-back must precede history completion and COMMITTED");
+  });
+
   test("full edit handler returns the planned removal count and does not reference an undefined collection", function () {
     var source = di3ApplySupplyDocumentEditOperation_.toString();
     includes(source, "removed_item_rows: itemPlan.remove_row_numbers.length");
