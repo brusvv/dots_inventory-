@@ -117,10 +117,13 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     var resolve = source.indexOf("di3ResolveSupplyFormLines_(false, false, lineSnapshot)");
     var validation = source.indexOf("di3BuildSupplyFinancialPlan_({");
     var codeAllocation = source.indexOf("di3EnsureProductPublicCodes()");
+    var numberAllocation = source.indexOf("di3SupplyNumberForDate_(orderCreatedInStoreDate)");
+    var collisionGuard = source.indexOf("if (numberCollision && String(numberCollision.supply_id) !== supplyId)");
     var materialization = source.indexOf("di3ResolveSupplyFormLines_(true, false, lineSnapshot)");
     equal(snapshot >= 0 && resolve > snapshot && validation > resolve &&
-      codeAllocation > validation && materialization > codeAllocation, true,
-      "catalogue code allocation and pack-variant creation must follow form validation");
+      numberAllocation > validation && collisionGuard > numberAllocation &&
+      codeAllocation > collisionGuard && materialization > codeAllocation, true,
+      "catalogue writes must follow form, financial and supply-number validation");
   });
 
   test("saving a draft and committing a stage reset the form baseline only after persistence", function () {
