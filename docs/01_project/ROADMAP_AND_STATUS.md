@@ -3235,3 +3235,15 @@ Runtime acceptance remains open. No live workbook, Apps Script deployment, Drive
 - Quality Gates #2359, Package Build #3126 and Release Pipeline #3116 all PASS on this exact source/test HEAD.
 
 Runtime acceptance remains separate. No live workbook, Apps Script deployment, migration, FIFO rebuild, backup/restore or runtime fault injection was performed. `dev` and `main` were not changed.
+
+
+## Supply cancellation persistence hardening — 07.12.2026
+
+**Verified source/test HEAD:** `02c490625bbf8c2db6985f31c9fc1e588d92c125`.
+
+- Cancellation now reads back and verifies both `status=CANCELLED` and the exact `updated_at` timestamp after writing the projection.
+- Uncertain-write recovery no longer accepts a cancelled status with a mismatched timestamp.
+- Regression coverage added for status and timestamp mismatch; cancellation eligibility and stock/FIFO semantics are unchanged.
+- Quality Gates, Package Build and Release Pipeline all PASS on this exact source/test HEAD.
+
+Runtime acceptance remains separate. No live workbook, Apps Script deployment, migration, FIFO rebuild, backup/restore or runtime fault injection was performed. `dev` and `main` were not changed.
