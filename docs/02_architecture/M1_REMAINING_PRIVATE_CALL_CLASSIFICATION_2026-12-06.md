@@ -878,3 +878,22 @@ CI on exact source/test HEAD `02c490625bbf8c2db6985f31c9fc1e588d92c125`:
 - Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47808942334).
 
 Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+
+## DocumentStatusHistory permanent identity and uncertain-append recovery — 07.12.2026
+
+**Exact source/test HEAD:** `79223a8151807fb6bd0a93dabf232af343b99a53`.
+
+- Supply status-history idempotency remains scoped to the exact transition identity (document type/id, old/new status, effective timestamp and operation ID); a later transition to the same status remains a separate event.
+- Existing matching events are no longer accepted unless `history_id` is nonblank and globally unique in `DocumentStatusHistory`. A duplicate ID reused by another row is rejected.
+- New event IDs are generated once before append, checked for collision, and retained as the expected durable row identity.
+- After append, the implementation rereads the transition and the ID index, requiring exactly one event, the same generated `history_id`, a unique ID and the expected comment.
+- If append reports an error, the implementation reconciles by read-back. It accepts the operation only when the exact attempted event ID and payload are present; if read-back is unavailable, the result is explicitly classified as unknown and the code instructs manual reconciliation before retry. If no event was persisted, the original append error is propagated.
+- Added regression tests for missing IDs, reused IDs, successful recovery after lost append acknowledgement, absent read-back and duplicate events.
+
+CI on exact source/test HEAD `79223a8151807fb6bd0a93dabf232af343b99a53`:
+- Quality Gates: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47819635407).
+- Package Build: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47819635334).
+- Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47819635432).
+
+Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
