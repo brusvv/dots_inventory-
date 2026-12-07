@@ -196,6 +196,53 @@ function di3VerifySupplyStatusHistoryRecordId_(match) {
   return historyId;
 }
 
+/** Recover the original cancellation transition instead of appending a synthetic retry event. */
+function di3GetSupplyCancellationHistoryContext_(supplyId, cancelledAt, fallbackOldStatus, fallbackComment) {
+  var historyRows = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, supplyId).filter(function (match) {
+    return String(match.values[1] || "") === "SUPPLY";
+  });
+  var cancellationMatches = historyRows.filter(function (match) {
+    var row = match.values || [];
+    return String(row[4] || "") === DI3_SUPPLY_STATUS.CANCELLED &&
+      !String(row[7] || "") && row[5] &&
+      di3ToMillis(row[5]) === di3ToMillis(cancelledAt);
+  });
+  if (cancellationMatches.length > 1) {
+    throw new Error("DocumentStatusHistory: повторяется событие отмены поставки " + supplyId + ".");
+  }
+  if (cancellationMatches.length === 1) {
+    var existing = cancellationMatches[0];
+    di3VerifySupplyStatusHistoryRecordId_(existing);
+    var persistedOldStatus = String(existing.values[3] || "");
+    if (fallbackOldStatus && persistedOldStatus !== String(fallbackOldStatus)) {
+      throw new Error("DocumentStatusHistory: предыдущий статус существующего события отмены не совпадает с состоянием документа " + supplyId + ".");
+    }
+    return {
+      old_status: persistedOldStatus,
+      comment: String(existing.values[8] || "")
+    };
+  }
+
+  var oldStatus = String(fallbackOldStatus || "");
+  if (!oldStatus) {
+    var previousEvents = historyRows.filter(function (match) {
+      return [DI3_SUPPLY_STATUS.CREATED, DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING]
+        .indexOf(String(match.values[4] || "")) !== -1;
+    }).sort(function (a, b) { return Number(b.row_number) - Number(a.row_number); });
+    if (!previousEvents.length) {
+      throw new Error("DocumentStatusHistory: не удалось восстановить предыдущий статус отменённой поставки " + supplyId + "; требуется ручная сверка.");
+    }
+    oldStatus = String(previousEvents[0].values[4] || "");
+  }
+  if ([DI3_SUPPLY_STATUS.CREATED, DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING].indexOf(oldStatus) === -1) {
+    throw new Error("DocumentStatusHistory: недопустимый предыдущий статус для отмены поставки " + supplyId + ".");
+  }
+  return {
+    old_status: oldStatus,
+    comment: String(fallbackComment || "Восстановление истории отмены поставки")
+  };
+}
+
 /** Public cross-module facade for idempotent supply status-history persistence. */
 function di3EnsureSupplyStatusHistory(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment) {
   return di3EnsureSupplyStatusHistory_(supplyId, oldStatus, newStatus, effectiveAt, operationId, comment);
@@ -973,11 +1020,15 @@ function di3CancelSupplyByNumber_(supplyNumber, reason) {
       }
     }
 
-    // Preserve the pre-write status for a correct history transition even when
-    // the Sheets acknowledgement is lost and the persisted row is re-read.
-    var oldStatus = eligibility.already_cancelled ? "" : previousStatus;
-    di3EnsureSupplyStatusHistory_(supply.supply_id, oldStatus, DI3_SUPPLY_STATUS.CANCELLED,
-      cancelledAt, "", eligibility.already_cancelled ? "Восстановление истории отмены поставки" : (reason || "Отмена поставки пользователем"));
+    // Preserve the original transition identity across retries. If the cancellation
+    // event already exists, reuse its old status/comment; otherwise recover the
+    // predecessor from the last durable status-history event.
+    var historyContext = di3GetSupplyCancellationHistoryContext_(
+      supply.supply_id, cancelledAt, eligibility.already_cancelled ? "" : previousStatus,
+      reason || "Отмена поставки пользователем"
+    );
+    di3EnsureSupplyStatusHistory_(supply.supply_id, historyContext.old_status, DI3_SUPPLY_STATUS.CANCELLED,
+      cancelledAt, "", historyContext.comment);
     di3RefreshSupplyRegister();
 
     var formSheet = di3GetSpreadsheet().getSheetByName(DI3_SUPPLY_FORM_SHEET);
