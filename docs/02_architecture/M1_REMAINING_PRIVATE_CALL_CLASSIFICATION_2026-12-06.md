@@ -85,6 +85,20 @@ CI on exact source/test HEAD `2e9dc77ae0fa872a4737a9a010ddcd9055a9914a`:
 - Package Build #3106: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802864855).
 - Release Pipeline #3096: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802864293).
 
+## Standard draft save deferred catalogue writes — 07.12.2026
+
+**Exact source/test HEAD:** `6ee2a86e3463c6e84b45958f8098c1b5ec984266`.
+
+- `di3SaveSupplyDraft()` previously materialized missing product display codes and pack variants immediately after form/financial validation, but before allocating/checking the supply number.
+- Both catalogue writes now occur after the supply number has been selected and its collision check has passed. The flow is: read-only catalogue snapshot → line and financial validation → supply-number allocation/collision validation → public-code repair → pack-variant materialization → document persistence.
+- This avoids leaving catalogue rows behind when the requested supply number is invalid or collides with an existing document. The sequence allocator itself remains an explicit post-validation reservation; sequence gaps after later infrastructure failures remain possible and are preferable to creating catalogue entities before the request has passed its full validation.
+- Regression test asserts the order of line/financial validation, supply-number allocation and collision check, public-code allocation, and pack-variant materialization.
+
+CI on exact source/test HEAD `6ee2a86e3463c6e84b45958f8098c1b5ec984266`:
+- Quality Gates #2351: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47803046596).
+- Package Build #3110: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47803046511).
+- Release Pipeline #3100: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47803046699).
+
 ## Top-level initializer review — completed and guarded
 
 All 33 AST-flagged production initializers were inspected at source level. Their call expressions are limited to:
