@@ -576,3 +576,13 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Add deterministic tests for recovered update, definite non-write, unavailable read-back and content mismatch.
 - [x] Run Quality Gates, Package Build and Release Pipeline on exact source/test HEAD `9131ed96043455b38a86efb6a132a9e7b3ed4e94`: all PASS.
 - [ ] Verify parent update acknowledgement loss and retry on a disposable Google Sheets workbook.
+
+
+## Ordinary supply draft — post-persistence UI finalization — 2026-12-07
+
+- [x] Extract ordered finalization coordinator: edit-context update → financial preview render → date-panel refresh → baseline commit.
+- [x] Ensure a failure stops subsequent actions and leaves the form baseline uncommitted.
+- [x] Add deterministic fail-once/retry coverage for each of the four actions; verify baseline commits exactly once after a successful retry.
+- [x] Verify initial status history precedes UI finalization and the baseline callback is the final action.
+- [x] Run Apps Script Quality Gates, Package Build and Release Pipeline on exact source/test HEAD `7a79040b58c54162adf83bd1500c956617a255ef`: all PASS.
+- [ ] Verify each UI refresh interruption and retry on a disposable Google Sheets workbook; deterministic callback tests are not Apps Script service-level acceptance.

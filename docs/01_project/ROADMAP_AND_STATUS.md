@@ -3391,3 +3391,20 @@ CI on exact source/test HEAD:
 - Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47864906352).
 
 The tests use deterministic repository-action stubs and do not simulate Google Sheets service-level partial writes or network consistency. Disposable-workbook runtime acceptance remains open. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+
+## Ordinary supply draft — retry-safe UI finalization — 2026-12-07
+
+**Exact source/test HEAD:** `7a79040b58c54162adf83bd1500c956617a255ef`.
+
+- Extracted post-persistence UI finalization into `di3FinalizeSupplyDraftSave_`, with an explicit order: edit-context update → financial preview render → date-panel refresh → form baseline commit.
+- The coordinator validates that all four actions are provided and stops immediately on the first failure. Repeating the save re-runs the projections from the persisted supply; initial status history remains idempotent and is verified before UI finalization.
+- The baseline callback is last and is not committed when any preceding action fails.
+- Added deterministic retry tests injecting one failure at each of the four steps; each retry completes the remaining UI projection sequence and commits the baseline exactly once.
+
+CI on exact source/test HEAD:
+- Apps Script Quality Gates: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47872621646).
+- Package Build: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47872621837).
+- Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47872621900).
+
+These are source-level deterministic callback tests, not Google Sheets service-level UI/range-write acceptance. Disposable-workbook runtime acceptance remains open. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
