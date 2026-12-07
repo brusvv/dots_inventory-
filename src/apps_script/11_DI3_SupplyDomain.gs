@@ -821,16 +821,20 @@ function di3SaveSupplyDraft(options) {
     var expectedReceivedDate = di3ParseSupplyCalendarDate_(planningDateValues[1][0], "Ожидаемая дата прибытия");
     di3ValidateSupplyPlanningDates_(orderCreatedInStoreDate, expectedReceivedDate);
 
-    var lineSnapshot = di3LoadSupplyFormLineSnapshot_(false);
+    // Resolve against the current display-code map without allocating missing codes.
+    // A failed form/financial validation must not create durable catalogue IDs.
+    var lineSnapshot = di3LoadSupplyFormLineSnapshot_(true);
     var currentLines = di3ResolveSupplyFormLines_(false, false, lineSnapshot);
     if (!currentLines.length) throw new Error("Добавь хотя бы одну товарную позицию.");
-    // Validate every input and all money allocation before creating missing pack variants.
+    // Validate every input and all money allocation before any catalogue/variant writes.
     di3BuildSupplyFinancialPlan_({
       lines: currentLines,
       seller_discount_amount: sellerDiscount,
       partner_discount_amount: partnerDiscount,
       shipping_amount: shipping
     });
+    // Preserve the existing code-allocation repair, but defer it until the form is valid.
+    di3EnsureProductPublicCodes();
     currentLines = di3ResolveSupplyFormLines_(true, false, lineSnapshot);
     var plan = di3BuildSupplyFinancialPlan_({
       lines: currentLines,
