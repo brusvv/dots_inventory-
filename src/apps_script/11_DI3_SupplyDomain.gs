@@ -791,6 +791,74 @@ function di3SupplyLineIdentityKey_(line) {
   return String(line.product_id || "") + "\u001f" + String(line.pack_variant_id || "");
 }
 
+/**
+ * Compare the complete newly-created supply parent row after an ambiguous append.
+ * Dates are compared by epoch; all other values retain their native type.
+ */
+function di3AssertSupplyDraftParentProjection_(supplyId, expectedRow, matches) {
+  if (!Array.isArray(matches) || matches.length !== 1) {
+    throw new Error("Неоднозначная запись новой поставки " + supplyId +
+      ": ожидалась ровно одна родительская строка, найдено " +
+      (Array.isArray(matches) ? matches.length : "неизвестное число") + ".");
+  }
+  var actual = matches[0] && matches[0].values;
+  if (!Array.isArray(actual) || actual.length !== expectedRow.length) {
+    throw new Error("Сохранённая строка новой поставки " + supplyId + " имеет неверную структуру.");
+  }
+  for (var i = 0; i < expectedRow.length; i++) {
+    var expected = expectedRow[i];
+    var value = actual[i];
+    if (expected instanceof Date || value instanceof Date) {
+      var expectedTime = expected instanceof Date ? expected.getTime() : expected;
+      var actualTime = value instanceof Date ? value.getTime() : value;
+      if (expectedTime !== actualTime) {
+        throw new Error("Сохранённая строка новой поставки " + supplyId +
+          " не совпадает с ожидаемыми данными (колонка " + (i + 1) + ").");
+      }
+    } else {
+      var normalizedExpected = expected == null ? "" : expected;
+      var normalizedActual = value == null ? "" : value;
+      if (normalizedExpected !== normalizedActual) {
+        throw new Error("Сохранённая строка новой поставки " + supplyId +
+          " не совпадает с ожидаемыми данными (колонка " + (i + 1) + ").");
+      }
+    }
+  }
+  return { row_number: matches[0].row_number, supply_id: String(supplyId), status: "VERIFIED" };
+}
+
+/**
+ * Recover a new-parent append only when read-back proves the exact one-row write.
+ * An unavailable/ambiguous read-back preserves the edit context for reconciliation.
+ */
+function di3AppendNewSupplyDraftParentWithRecovery_(args) {
+  args = args || {};
+  if (typeof args.appendParent !== "function" ||
+      typeof args.readParent !== "function" ||
+      typeof args.clearContext !== "function") {
+    throw new Error("Не переданы все операции восстановления родительской строки новой поставки.");
+  }
+  try {
+    args.appendParent();
+    return { status: "APPENDED" };
+  } catch (writeError) {
+    var matches;
+    try {
+      matches = args.readParent();
+    } catch (readError) {
+      throw new Error("Подтверждение создания поставки потеряно, а повторное чтение недоступно. " +
+        "Контекст редактирования сохранён; проверь поставку по ID " + args.supplyId +
+        " перед повторной попыткой. Причина чтения: " + String(readError && readError.message || readError));
+    }
+    if (!Array.isArray(matches) || matches.length === 0) {
+      args.clearContext();
+      throw writeError;
+    }
+    di3AssertSupplyDraftParentProjection_(args.supplyId, args.expectedRow, matches);
+    return { status: "RECOVERED", parent_match: matches[0] };
+  }
+}
+
 function di3SaveSupplyDraft(options) {
   options = options || {};
   var initialSheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
@@ -890,17 +958,16 @@ function di3SaveSupplyDraft(options) {
     // this same document instead of appending a duplicate supply.
     if (isNewDraft) {
       di3SetSupplyDraftEditContext_(sheet, supplyNumber, supplyId);
-      try {
-        di3AppendTableRows("V3_Supplies", [supplyRow]);
-      } catch (parentWriteError) {
-        var persistedParent = di3GetSupplyById(supplyId);
-        if (!persistedParent) {
-          di3ClearStaleSupplyDraftEditContext_(sheet);
-          throw parentWriteError;
-        }
-        // Sheets may commit a write while the Apps Script acknowledgement is lost.
-        // Continue through the same reconciliation path as an ordinary edit.
-        existing = persistedParent;
+      var parentAppendResult = di3AppendNewSupplyDraftParentWithRecovery_({
+        supplyId: supplyId,
+        expectedRow: supplyRow,
+        appendParent: function () { di3AppendTableRows("V3_Supplies", [supplyRow]); },
+        readParent: function () { return di3ReadRowsByColumnValue("V3_Supplies", 0, supplyId); },
+        clearContext: function () { di3ClearStaleSupplyDraftEditContext_(sheet); }
+      });
+      if (parentAppendResult.status === "RECOVERED") {
+        // The helper has proved exactly one complete parent row by immutable ID.
+        existing = di3GetSupplyById(supplyId);
       }
     }
 

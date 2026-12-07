@@ -294,6 +294,88 @@ function di3RunCatalogAndSupplyUnitTests() {
     includes(source, 'di3SetSupplySelectorValidation_(sheet, "", selectableSupplies)');
     equal(source.indexOf("di3GetSupplyDraftSummary()"), -1);
   });
+  test("new draft parent append recovers only an exact single persisted row after lost acknowledgement", function () {
+    var expected = ["S-NEW", "26NR001", "Supplier", "CREATED", new Date(2026, 11, 7), "", "", "", 100];
+    var state = [];
+    var result = di3AppendNewSupplyDraftParentWithRecovery_({
+      supplyId: "S-NEW",
+      expectedRow: expected,
+      appendParent: function () {
+        state = [{ row_number: 2, values: expected.slice() }];
+        throw new Error("lost acknowledgement");
+      },
+      readParent: function () { return state; },
+      clearContext: function () { throw new Error("must preserve context after committed write"); }
+    });
+    equal(result.status, "RECOVERED");
+    equal(result.parent_match.row_number, 2);
+  });
+
+  test("new draft parent append clears stale edit context only when read-back proves no write", function () {
+    var cleared = 0;
+    var original = new Error("write rejected");
+    var thrown = false;
+    try {
+      di3AppendNewSupplyDraftParentWithRecovery_({
+        supplyId: "S-NONE", expectedRow: ["S-NONE"],
+        appendParent: function () { throw original; },
+        readParent: function () { return []; },
+        clearContext: function () { cleared++; }
+      });
+    } catch (error) { thrown = error === original; }
+    equal(thrown, true);
+    equal(cleared, 1);
+  });
+
+  test("new draft parent append fails closed on duplicate or mismatched read-back", function () {
+    var expected = ["S-DUP", "26NR001"];
+    var exact = { row_number: 2, values: expected.slice() };
+    var duplicateRejected = false, mismatchRejected = false, cleared = 0;
+    try {
+      di3AppendNewSupplyDraftParentWithRecovery_({
+        supplyId: "S-DUP", expectedRow: expected,
+        appendParent: function () { throw new Error("lost ack"); },
+        readParent: function () { return [exact, { row_number: 3, values: expected.slice() }]; },
+        clearContext: function () { cleared++; }
+      });
+    } catch (error) { duplicateRejected = /ровно одна/.test(error.message); }
+    try {
+      di3AppendNewSupplyDraftParentWithRecovery_({
+        supplyId: "S-DUP", expectedRow: expected,
+        appendParent: function () { throw new Error("lost ack"); },
+        readParent: function () { return [{ row_number: 2, values: ["S-DUP", "WRONG"] }]; },
+        clearContext: function () { cleared++; }
+      });
+    } catch (error) { mismatchRejected = /не совпадает/.test(error.message); }
+    equal(duplicateRejected, true);
+    equal(mismatchRejected, true);
+    equal(cleared, 0);
+  });
+
+  test("new draft parent append preserves edit context when reconciliation read-back fails", function () {
+    var cleared = 0, rejected = false;
+    try {
+      di3AppendNewSupplyDraftParentWithRecovery_({
+        supplyId: "S-UNKNOWN", expectedRow: ["S-UNKNOWN"],
+        appendParent: function () { throw new Error("lost ack"); },
+        readParent: function () { throw new Error("temporary read failure"); },
+        clearContext: function () { cleared++; }
+      });
+    } catch (error) { rejected = /Контекст редактирования сохранён/.test(error.message); }
+    equal(rejected, true);
+    equal(cleared, 0);
+  });
+
+  test("new draft save stores identity before parent append and verifies exact append recovery", function () {
+    var source = di3SaveSupplyDraft.toString();
+    var context = source.indexOf("di3SetSupplyDraftEditContext_(sheet, supplyNumber, supplyId)");
+    var append = source.indexOf("di3AppendNewSupplyDraftParentWithRecovery_");
+    var items = source.indexOf("var oldItems = existing ? di3GetSupplyItems_(supplyId) : []");
+    var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
+    equal(context >= 0 && context < append && append < items && append < verify, true);
+    includes(source, "if (parentAppendResult.status === \"RECOVERED\")");
+  });
+
   test("ordinary draft save verifies exact parent and item projections before history and UI baseline", function () {
     var source = di3SaveSupplyDraft.toString();
     var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
