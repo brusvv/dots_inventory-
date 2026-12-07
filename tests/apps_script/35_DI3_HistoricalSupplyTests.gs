@@ -108,6 +108,18 @@ function di3RunHistoricalSupplyUnitTests() {
       "Standard receipt pipeline must check for an existing receipt operation before creating one");
   });
 
+  test("historical confirmation preflight stays read-only and defers stock bootstrap until confirmed commit", function () {
+    var preflightSource = di3BuildHistoricalSupplyCommitPreflight_.toString();
+    equal(preflightSource.indexOf("di3EnsureStockCoreSchemas()"), -1,
+      "Confirmation preflight must not create schemas or bootstrap FIFO before the user confirms");
+
+    var commitSource = di3CommitHistoricalSupplyEntryLocked_.toString();
+    var ensureIndex = commitSource.indexOf("di3EnsureStockCoreSchemas()");
+    var saveIndex = commitSource.indexOf("di3SaveSupplyDraft(");
+    equal(ensureIndex >= 0 && (saveIndex < 0 || ensureIndex < saveIndex), true,
+      "The confirmed locked worker must retain stock schema/bootstrap preparation before supply writes");
+  });
+
   test("date panel clears stale stage validations before restoring saved values", function () {
     var source = di3RefreshSupplyDatePanel_.toString();
     var clearIndex = source.indexOf('sheet.getRange("G5:H7").clearDataValidations()');
