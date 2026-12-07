@@ -838,11 +838,11 @@ function di3RestoreBackupFolderBindingFromCurrentFile_() {
 }
 
 function di3RepairInstallableTriggersAfterRestore() {
-  if (typeof di3InstallWarehouseManagerTrigger_ !== "function") {
+  if (typeof di3EnsureManagedTriggers !== "function") {
     throw new Error("Не найден установщик триггеров. Проверь версию bound Apps Script проекта.");
   }
   var backupFolder = di3RestoreBackupFolderBindingFromCurrentFile_();
-  di3InstallWarehouseManagerTrigger_();
+  di3EnsureManagedTriggers();
   var diagnostics = typeof di3RunInstallationDiagnostics === "function"
     ? di3RunInstallationDiagnostics() : { status: "NOT_AVAILABLE", warnings: [] };
   var triggers = typeof ScriptApp !== "undefined" && ScriptApp.getProjectTriggers
