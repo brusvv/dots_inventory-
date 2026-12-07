@@ -93,6 +93,10 @@ function di3RunHistoricalSupplyUnitTests() {
   test("historical mode routes receipt through the standard idempotent SUPPLY_RECEIVE pipeline", function () {
     // The public entry point performs preflight/confirmation; the locked worker
     // performs the actual receipt, so assert against the worker rather than wrapper.
+    var snapshotSource = di3GetHistoricalSupplyFormSnapshot_.toString();
+    equal(snapshotSource.indexOf("di3ResolveSupplyFormLines(false, true)") !== -1, true,
+      "Historical snapshot must resolve catalog data without creating public codes or pack variants");
+
     var commitSource = di3CommitHistoricalSupplyEntryLocked_.toString();
     var receiveCall = "di3ReceiveSupply_(supply, snapshot.received_at)";
     equal(commitSource.indexOf(receiveCall) !== -1, true,
