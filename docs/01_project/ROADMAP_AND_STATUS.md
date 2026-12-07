@@ -3260,3 +3260,20 @@ Runtime acceptance remains separate. No live workbook, Apps Script deployment, m
 - Quality Gates, Package Build and Release Pipeline all PASS on this exact source/test HEAD.
 
 Runtime acceptance remains separate. No live workbook, Apps Script deployment, migration, FIFO rebuild, backup/restore or runtime fault injection was performed. `dev` and `main` were not changed.
+
+
+## Supply lifecycle status-history retry identity — 07.12.2026
+
+**Exact source/test HEAD:** `ff628e657bec6a9995a3182c8c46d5e86e782dfd`.
+
+- Intermediate status retries now resolve the unique predecessor from the supply state machine and reuse the original transition identity and comment. A status write followed by a failed history append is repaired as the original `CREATED → SENT` or `SENT → AWAITING` event, not as a synthetic event with an empty old status.
+- Cancellation retries now search for the exact cancellation event by supply and persisted cancellation timestamp. When it exists, the original old status and user comment are reused, preventing an extra synthetic history event on repeated cancellation.
+- If the cancellation projection exists but its history append did not, the predecessor is recovered from the latest durable status-history event. Ambiguous duplicate cancellation events and cases where the predecessor cannot be established fail closed.
+- Regression tests cover predecessor resolution, preservation of the original cancellation event/comment, missing-event recovery, duplicate detection and fail-closed behavior.
+
+CI on exact source/test HEAD `ff628e657bec6a9995a3182c8c46d5e86e782dfd`:
+- Quality Gates #2371: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821336669).
+- Package Build #3144: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821336682).
+- Release Pipeline #3134: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821336583).
+
+Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
