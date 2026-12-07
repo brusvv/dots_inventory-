@@ -524,9 +524,10 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 
 ## Supply Full Edit projection read-back and recovery — 2026-12-07
 
-- [ ] Verify the complete `V3_Supplies` parent projection against immutable `SUPPLY_DOCUMENT_EDIT` payload after write.
-- [ ] Verify the complete `V3_SupplyItems` row set against immutable `payload.item_rows`, including absence of removed IDs and extra rows.
-- [ ] Reject missing/duplicate IDs, unexpected rows, wrong supply ownership and content mismatches.
-- [ ] Add failure/retry tests for partial writes, lost write acknowledgements, row deletion shifts and no COMMITTED status before projection verification.
-- [ ] Run focused Core Domain tests, all Quality Gates, Package Build and Release Pipeline on the exact candidate HEAD.
-- [ ] Keep live Apps Script / Sheets runtime acceptance as a separate gate.
+- [x] Verify the complete `V3_Supplies` parent projection against immutable `SUPPLY_DOCUMENT_EDIT` payload after write.
+- [x] Verify the complete `V3_SupplyItems` row set against immutable `payload.item_rows`, including absence of removed IDs and extra rows.
+- [x] Reject missing/duplicate IDs, unexpected rows, wrong supply ownership and content mismatches.
+- [x] Add deterministic failure/retry tests for lost acknowledgements after parent write, item update, append and deletion; verify retry completion from partial state.
+- [x] Apply exact parent/item projection read-back to ordinary draft save before status-history and UI-baseline updates.
+- [x] Run focused Core Domain tests, all Quality Gates, Package Build and Release Pipeline on exact HEAD `124021d9f4044e57f163c0631d2391d10b57b581`: all PASS.
+- [ ] Run Apps Script / Sheets runtime acceptance on a disposable workbook; source stubs are not a substitute for service-level fault injection.

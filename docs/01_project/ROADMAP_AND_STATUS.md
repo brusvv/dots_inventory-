@@ -3299,16 +3299,20 @@ Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schem
 ## Supply Full Edit projection reconciliation — 07.12.2026
 
 **Working branch:** `feature/apps-script-modular-architecture`  
-**Parent source/test HEAD:** `00d95488052c6b055214a41f4d7251d58a2a22ae`
+**Audit parent source/test HEAD:** `00d95488052c6b055214a41f4d7251d58a2a22ae`  
+**Implemented source/test HEAD:** `124021d9f4044e57f163c0631d2391d10b57b581`
 
-### Audit finding
-The `SUPPLY_DOCUMENT_EDIT` handler preflights target and removal `supply_item_id` ownership, then writes the parent `V3_Supplies` row, updates/appends `V3_SupplyItems`, and deletes removed rows. It subsequently ensures status-history events and refreshes the register before returning to OperationExecutor. Unlike `SUPPLY_RECEIVE`, this path does not currently perform an exact post-write read-back of the parent and item projections.
+### Completed source work
+- Added normalized exact read-back of the complete `V3_Supplies` parent row and the complete `V3_SupplyItems` set before `SUPPLY_DOCUMENT_EDIT` can proceed to status history and return `COMMITTED`.
+- Verification rejects missing or duplicate parent rows, missing/duplicate/extra item IDs, foreign ownership and any row-content mismatch.
+- The write sequence is now coordinated through an injected-action helper. Each retry still rebuilds the item plan from current persisted rows by immutable IDs; deletion is performed in descending row order and read-back is performed by supply ID, not stale row numbers.
+- Added deterministic fault-injection coverage for a write that succeeds but loses its acknowledgement at the parent, item-update, append and deletion stages. Each case retries from the partially persisted state and verifies the exact target projection without duplicate item rows.
+- The same complete parent/item projection verification is now applied to ordinary `di3SaveSupplyDraft`. The form history and UI baseline are not advanced until the persisted rows match the target rows.
 
-### Required follow-up
-- Add normalized expected-vs-actual verification for the complete `V3_Supplies` target row.
-- Re-read `V3_SupplyItems` by `supply_id` after update/append/delete and compare the complete set against immutable `payload.item_rows`; reject missing, extra, duplicate, foreign-owned or content-mismatched rows.
-- Make retries recompute the desired projection from immutable payload and current data, while refusing ambiguous duplicate identities.
-- Add fault-injection tests for acknowledgement loss/partial projection writes, retry completion, deletion row shifts, and no `COMMITTED` on mismatched read-back.
-- Preserve the existing prohibition on stock-changing edits for RECEIVED supplies and the shared `DocumentStatusHistory` writer.
+### CI evidence on exact source/test HEAD
+- Quality Gates: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47836653968).
+- Package Build: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47836654002).
+- Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47836654041).
 
-**Evidence class:** source inspection. No code change, Apps Script deployment, live spreadsheet write or runtime acceptance was performed in this audit checkpoint.
+### Remaining boundary
+The fault-injection suite exercises the persistence sequence through deterministic repository-action stubs; it does not simulate the Google Sheets service itself, actual range-level partial writes, or network/runtime ambiguity inside Apps Script. Runtime acceptance on a disposable workbook remains a separate gate. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
