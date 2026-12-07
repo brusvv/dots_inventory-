@@ -3316,3 +3316,22 @@ Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schem
 
 ### Remaining boundary
 The fault-injection suite exercises the persistence sequence through deterministic repository-action stubs; it does not simulate the Google Sheets service itself, actual range-level partial writes, or network/runtime ambiguity inside Apps Script. Runtime acceptance on a disposable workbook remains a separate gate. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+
+## New supply creation — ambiguous parent append recovery — 07.12.2026
+
+**Exact source/test HEAD:** `8370c20ef2ecb312f2cedce5ec542e924d29b63b`
+
+- New draft creation still persists its edit identity (`supply_id` and supply number) before the first parent-row append, so a retry can resume the same document.
+- Replaced presence-only recovery after a lost parent-append acknowledgement with exact read-back by immutable `supply_id`.
+- Recovery now proceeds only when exactly one parent row exists and every persisted column matches the expected parent payload. Duplicate rows, malformed rows and any content mismatch fail closed.
+- If read-back proves that no parent row was written, the stale edit context is cleared and the original write error is returned, preserving the user's business inputs.
+- If read-back itself is unavailable, the context is preserved and the error explicitly requires reconciliation; the code does not risk creating a second document.
+- Added deterministic tests for committed append with lost acknowledgement, definite non-write, duplicate/mismatched rows and unavailable read-back, plus a structural test for identity-before-append ordering.
+
+CI on exact source/test HEAD:
+- Quality Gates: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47842111341).
+- Package Build: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47842110961).
+- Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47842111249).
+
+This is source/test evidence using deterministic repository stubs, not Google Sheets service-level fault injection. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.

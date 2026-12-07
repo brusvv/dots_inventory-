@@ -531,3 +531,14 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Apply exact parent/item projection read-back to ordinary draft save before status-history and UI-baseline updates.
 - [x] Run focused Core Domain tests, all Quality Gates, Package Build and Release Pipeline on exact HEAD `124021d9f4044e57f163c0631d2391d10b57b581`: all PASS.
 - [ ] Run Apps Script / Sheets runtime acceptance on a disposable workbook; source stubs are not a substitute for service-level fault injection.
+
+
+## New supply creation — parent append recovery — 2026-12-07
+
+- [x] Persist the new draft's edit identity before attempting the parent-row append.
+- [x] Recover a lost append acknowledgement only after exact read-back confirms one complete parent row by immutable `supply_id`.
+- [x] Clear stale context only when read-back proves no parent row was written.
+- [x] Preserve edit context and fail closed for duplicate/mismatched parent rows or unavailable reconciliation read-back.
+- [x] Add regression coverage for all four recovery outcomes and verify identity-before-append ordering.
+- [x] Run Quality Gates, Package Build and Release Pipeline on exact source/test HEAD `8370c20ef2ecb312f2cedce5ec542e924d29b63b`: all PASS.
+- [ ] Verify parent append and interrupted item-row writes on a disposable Google Sheets workbook.
