@@ -201,8 +201,8 @@ function di3RunSupplyReceivingUnitTests() {
     equal(di3GetPreviousSupplyStatus_(DI3_SUPPLY_STATUS.SENT), DI3_SUPPLY_STATUS.CREATED);
     equal(di3GetPreviousSupplyStatus_(DI3_SUPPLY_STATUS.AWAITING), DI3_SUPPLY_STATUS.SENT);
     var source = di3AdvanceSupplyStatus.toString();
-    includes(source, "var previousStatus = di3GetPreviousSupplyStatus_(nextStatus)");
-    includes(source, 'di3EnsureSupplyStatusHistory_(supply.supply_id, previousStatus, nextStatus, alreadyDate, "", "Изменение статуса поставки")');
+    equal(source.indexOf("var previousStatus = di3GetPreviousSupplyStatus_(nextStatus)") >= 0, true);
+    equal(source.indexOf('di3EnsureSupplyStatusHistory_(supply.supply_id, previousStatus, nextStatus, alreadyDate, "", "Изменение статуса поставки")') >= 0, true);
     throws(function () { di3GetPreviousSupplyStatus_(DI3_SUPPLY_STATUS.CREATED); }, /Не удалось однозначно определить предыдущий статус/);
   });
   test("skipping a supply stage is rejected", function () {
