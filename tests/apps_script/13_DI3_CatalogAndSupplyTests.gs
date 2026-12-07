@@ -557,6 +557,44 @@ function di3RunCatalogAndSupplyUnitTests() {
     equal(verifyCalls, 1);
   });
 
+  test("initial draft history integrates with verified append recovery and does not duplicate on retry", function () {
+    var originals = {
+      read: di3ReadRowsByColumnValue,
+      append: di3AppendTableRows,
+      uuid: di3MakeUuid,
+      actor: di3GetActorEmail
+    };
+    var rows = [], appendCalls = 0;
+    var at = new Date("2026-12-07T10:00:00.000Z");
+    try {
+      di3ReadRowsByColumnValue = function (table, column, value) {
+        if (table !== "DocumentStatusHistory") throw new Error("unexpected table " + table);
+        return rows.map(function (row, index) { return { row_number: index + 2, values: row }; })
+          .filter(function (match) { return String(match.values[column]) === String(value); });
+      };
+      di3AppendTableRows = function (table, newRows) {
+        if (table !== "DocumentStatusHistory") throw new Error("unexpected table " + table);
+        appendCalls++;
+        rows.push(newRows[0].slice());
+        throw new Error("append acknowledgement lost");
+      };
+      di3MakeUuid = function () { return "H-INITIAL-INTEGRATION"; };
+      di3GetActorEmail = function () { return "actor@example.test"; };
+      equal(di3EnsureInitialSupplyDraftStatusHistory_("S1", at), true);
+      equal(rows.length, 1);
+      equal(rows[0][5].getTime(), at.getTime());
+      equal(rows[0][4], DI3_SUPPLY_STATUS.CREATED);
+      equal(di3EnsureInitialSupplyDraftStatusHistory_("S1", new Date("2026-12-07T11:00:00.000Z")), false);
+      equal(appendCalls, 1);
+      equal(rows.length, 1);
+    } finally {
+      di3ReadRowsByColumnValue = originals.read;
+      di3AppendTableRows = originals.append;
+      di3MakeUuid = originals.uuid;
+      di3GetActorEmail = originals.actor;
+    }
+  });
+
   test("initial draft history rejects duplicate or malformed CREATED events", function () {
     var at = new Date("2026-12-07T10:00:00.000Z");
     function row(id) { return [id, "SUPPLY", "S1", "", DI3_SUPPLY_STATUS.CREATED, at, "actor", "", "Создание черновика поставки"]; }
