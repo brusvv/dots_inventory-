@@ -168,6 +168,36 @@ function di3RunSupplyReceivingUnitTests() {
       packs: 1, units_per_pack: 10, unit_cost: "", final_pack_cost: 0 }];
     throws(function () { di3BuildSupplyReceiptPayload_(supply, items, new Date("2026-11-20T10:00:00Z"), new Date()); }, /себестоимость не рассчитана/);
   });
+  test("receipt partial retries verify exact immutable ledger, detail and lot rows", function () {
+    var expected = [
+      ["M1", "OP1", "EV1", "P1", "SUPPLY", "S1", 10, new Date("2026-11-20T10:00:00.000Z"), "", "", "", "receipt", 7]
+    ];
+    var matching = [
+      ["M1", "OP1", "EV1", "P1", "SUPPLY", "S1", 10, new Date("2026-11-20T10:00:00.000Z"), "", "", "", "receipt", 7]
+    ];
+    var partial = di3IndexVerifiedSupplyReceiptRows_(expected, [], 2, "StockLedger", false);
+    equal(Object.keys(partial).length, 0);
+    var indexed = di3IndexVerifiedSupplyReceiptRows_(expected, matching, 2, "StockLedger", false);
+    equal(Object.prototype.hasOwnProperty.call(indexed, "EV1"), true);
+    equal(di3IndexVerifiedSupplyReceiptRows_(expected, matching, 2, "StockLedger", true).EV1.length, expected[0].length);
+    throws(function () {
+      di3IndexVerifiedSupplyReceiptRows_(expected, [], 2, "StockLedger", true);
+    }, /persisted receipt row is missing/);
+    var changed = matching[0].slice();
+    changed[6] = 11;
+    throws(function () {
+      di3IndexVerifiedSupplyReceiptRows_(expected, [changed], 2, "StockLedger", false);
+    }, /does not match the immutable receipt payload/);
+    throws(function () {
+      di3IndexVerifiedSupplyReceiptRows_(expected, [matching[0], matching[0].slice()], 2, "StockLedger", false);
+    }, /duplicate persisted identity/);
+    var unexpected = matching[0].slice();
+    unexpected[2] = "OTHER";
+    throws(function () {
+      di3IndexVerifiedSupplyReceiptRows_(expected, [unexpected], 2, "StockLedger", false);
+    }, /unexpected or missing identity/);
+  });
+
   test("free supply line creates a FREE cost layer", function () {
     var supply = { supply_id: "S1", supply_number: "26NR201" };
     var items = [{ supply_item_id: "I1", product_id: "P1", pack_variant_id: "V1", received_units: 10,
