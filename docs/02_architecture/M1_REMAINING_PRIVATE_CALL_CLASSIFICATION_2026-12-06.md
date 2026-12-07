@@ -826,3 +826,20 @@ CI on exact source/test HEAD `6c58c97ac73abb57c4df35b52185a7e72ccb5806`:
 - Release Pipeline #3108: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805038020).
 
 Source/AST/CI evidence only. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime fault injection was performed.
+
+
+## Supply Correction cost-history row identity — 07.12.2026
+
+**Exact source/test HEAD:** `83c62c0ad73a3cec2cae99ecb339ccd8460d70dc`.
+
+- Reviewed `di3EnsureSupplyCorrectionCostHistory_()` separately from the ordinary receipt path. The correction path already compares all persisted business fields to its immutable replacement payload, rejects duplicate source keys, verifies all expected rows after append, and supports partial-append retry by writing only missing source keys. No duplicate receipt-specific implementation was introduced.
+- One remaining integrity gap: both the pre-append and post-append checks accepted a matching source key and matching business fields even when `cost_history_id` was blank. The function now rejects rows without a durable row identity before treating them as already persisted, and also rejects missing IDs in the read-back.
+- Added a regression test proving a matching source key with a blank `cost_history_id` fails before any append.
+- The Supply Correction pack-variant reconciliation already reloads PackVariants after writes and verifies every affected current flag against the latest received supply. Its contract intentionally concerns current-state correctness; no extra timestamp constraint was added there.
+
+CI on exact source/test HEAD `83c62c0ad73a3cec2cae99ecb339ccd8460d70dc`:
+- Quality Gates #2357: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805316162).
+- Package Build #3122: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805316257).
+- Release Pipeline #3112: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805316213).
+
+No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime fault injection was performed.
