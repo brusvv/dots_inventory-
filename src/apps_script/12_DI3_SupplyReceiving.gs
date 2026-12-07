@@ -833,6 +833,16 @@ function di3SendSelectedSupply() { return di3TransitionSelectedSupply_(DI3_SUPPL
 function di3MarkSelectedSupplyAwaiting() { return di3TransitionSelectedSupply_(DI3_SUPPLY_STATUS.AWAITING); }
 function di3ReceiveSelectedSupply() { return di3TransitionSelectedSupply_(DI3_SUPPLY_STATUS.RECEIVED); }
 
+function di3VerifySupplyCancelledProjection_(values, cancelledAt, updatedOffset) {
+  if (!values || String(values[0] || "") !== String(DI3_SUPPLY_STATUS.CANCELLED)) {
+    throw new Error("V3_Supplies: не подтверждён статус отмены поставки после записи.");
+  }
+  if (di3ToMillis(values[updatedOffset]) !== di3ToMillis(cancelledAt)) {
+    throw new Error("V3_Supplies: не подтверждён updated_at отмены поставки после записи.");
+  }
+  return true;
+}
+
 /** Write cancellation status and updated_at together without adding a schema column. */
 function di3SetSupplyCancelledCell_(supply, cancelledAt) {
   var sheet = di3GetSheetOrThrow("V3_Supplies");
@@ -840,11 +850,13 @@ function di3SetSupplyCancelledCell_(supply, cancelledAt) {
   var firstColumn = headers.indexOf("status") + 1;
   var updatedColumn = headers.indexOf("updated_at") + 1;
   if (firstColumn < 1 || updatedColumn < firstColumn) throw new Error("Схема V3_Supplies не содержит полей status/updated_at.");
-  var range = sheet.getRange(supply.row_number, firstColumn, 1, updatedColumn - firstColumn + 1);
+  var updatedOffset = updatedColumn - firstColumn;
+  var range = sheet.getRange(supply.row_number, firstColumn, 1, updatedOffset + 1);
   var values = range.getValues()[0];
   values[0] = DI3_SUPPLY_STATUS.CANCELLED;
-  values[updatedColumn - firstColumn] = new Date(cancelledAt.getTime());
+  values[updatedOffset] = new Date(cancelledAt.getTime());
   range.setValues([values]);
+  di3VerifySupplyCancelledProjection_(range.getValues()[0], cancelledAt, updatedOffset);
   return new Date(cancelledAt.getTime());
 }
 
@@ -892,9 +904,9 @@ function di3CancelSupplyByNumber_(supplyNumber, reason) {
         // A Sheets write can succeed while the acknowledgement is lost. Read the
         // persisted document before deciding whether this is a real failure.
         var afterWrite = di3GetSupplyById(supply.supply_id);
-        if (!afterWrite || String(afterWrite.status) !== DI3_SUPPLY_STATUS.CANCELLED) throw writeError;
+        if (!afterWrite || String(afterWrite.status) !== DI3_SUPPLY_STATUS.CANCELLED ||
+            di3ToMillis(afterWrite.updated_at) !== di3ToMillis(cancelledAt)) throw writeError;
         supply = afterWrite;
-        cancelledAt = afterWrite.updated_at instanceof Date ? new Date(afterWrite.updated_at.getTime()) : cancelledAt;
         recoveredWriteAck = true;
       }
     }
