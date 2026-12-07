@@ -833,9 +833,6 @@ function di3SaveSupplyDraft(options) {
       partner_discount_amount: partnerDiscount,
       shipping_amount: shipping
     });
-    // Preserve the existing code-allocation repair, but defer it until the form is valid.
-    di3EnsureProductPublicCodes();
-    currentLines = di3ResolveSupplyFormLines_(true, false, lineSnapshot);
     var plan = di3BuildSupplyFinancialPlan_({
       lines: currentLines,
       seller_discount_amount: sellerDiscount,
@@ -864,6 +861,17 @@ function di3SaveSupplyDraft(options) {
         numberRecalculated = supplyNumber !== previousSupplyNumber;
       }
     }
+    // The request and target number are now fully validated. Only now repair
+    // missing durable display codes and materialize pack variants.
+    di3EnsureProductPublicCodes();
+    currentLines = di3ResolveSupplyFormLines_(true, false, lineSnapshot);
+    plan = di3BuildSupplyFinancialPlan_({
+      lines: currentLines,
+      seller_discount_amount: sellerDiscount,
+      partner_discount_amount: partnerDiscount,
+      shipping_amount: shipping
+    });
+
     var supplyRecord = {
       supply_id: supplyId, supply_number: supplyNumber, supplier: supplier,
       status: DI3_SUPPLY_STATUS.CREATED, created_at: existing ? existing.created_at : now,
