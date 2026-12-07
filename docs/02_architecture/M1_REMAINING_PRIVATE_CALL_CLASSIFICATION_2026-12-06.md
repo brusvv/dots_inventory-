@@ -897,3 +897,29 @@ CI on exact source/test HEAD `79223a8151807fb6bd0a93dabf232af343b99a53`:
 - Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47819635432).
 
 Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+
+## Supply lifecycle retry identity and cancellation-history reconciliation — 07.12.2026
+
+**Exact source/test HEAD:** `ff628e657bec6a9995a3182c8c46d5e86e782dfd`.
+
+### Findings and changes
+
+1. **Intermediate status projection could outlive its history append.** `di3AdvanceSupplyStatus` writes the status/date projection before appending `DocumentStatusHistory`. Its already-in-status retry path previously wrote a recovery event with an empty `old_status` and a different comment. It now resolves the unique predecessor from `DI3_SUPPLY_STATUS_TRANSITIONS` and retries the original transition identity/comment.
+2. **Repeated cancellation could append a synthetic event.** When a cancellation had already been persisted, the retry path previously used an empty old status and a generic recovery comment. That did not match the original cancellation event, so it could append an additional history row. The new `di3GetSupplyCancellationHistoryContext_` reuses the exact persisted cancellation event (including original old status and comment) when present.
+3. **Cancellation history append interrupted after projection.** If the cancellation event is absent, the helper recovers the prior state from the latest durable non-cancelled status-history event. It rejects duplicate cancellation events and fails closed if no reliable predecessor can be established. Existing matching events still pass the permanent `history_id` uniqueness check.
+
+### Regression coverage
+
+- Unique predecessor resolution for SENT and AWAITING.
+- Intermediate retry uses the original old/new status and comment.
+- Existing cancellation history retains its original comment and predecessor.
+- Missing cancellation event recovers the predecessor from the last durable status event.
+- Duplicate cancellation events and unavailable predecessor fail closed.
+
+CI on exact source/test HEAD `ff628e657bec6a9995a3182c8c46d5e86e782dfd`:
+- Quality Gates: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821336669).
+- Package Build: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821336682).
+- Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47821336583).
+
+This is source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
