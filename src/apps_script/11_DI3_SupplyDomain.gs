@@ -771,7 +771,7 @@ function di3ResolveSupplyDraftEditTarget_(sheet) {
     var referenced = di3FindSupplyByNumber_(referenceNumber);
     if (!referenced) {
       if (selectorNumber) throw new Error("Выбранный черновик " + selectorNumber + " больше не найден. Обнови список поставок.");
-      if (formNumber) throw new Error("В поле номера указан неизвестный документ. Для новой поставки используй команду «Новая поставка».");
+      if (formNumber) throw new Error("В поле номера указан неизвестный документ. Для черновика поставки используй команду «Новая поставка».");
     } else {
       if (di3NormalizeSupplyStatus_(referenced.status) !== DI3_SUPPLY_STATUS.CREATED) {
         throw new Error("Эту поставку нельзя редактировать: её статус — «" + di3GetSupplyStatusLabel_(referenced.status) + "».");
@@ -797,13 +797,13 @@ function di3SupplyLineIdentityKey_(line) {
  */
 function di3AssertSupplyDraftParentProjection_(supplyId, expectedRow, matches) {
   if (!Array.isArray(matches) || matches.length !== 1) {
-    throw new Error("Неоднозначная запись новой поставки " + supplyId +
+    throw new Error("Неоднозначная запись черновика поставки " + supplyId +
       ": ожидалась ровно одна родительская строка, найдено " +
       (Array.isArray(matches) ? matches.length : "неизвестное число") + ".");
   }
   var actual = matches[0] && matches[0].values;
   if (!Array.isArray(actual) || actual.length !== expectedRow.length) {
-    throw new Error("Сохранённая строка новой поставки " + supplyId + " имеет неверную структуру.");
+    throw new Error("Сохранённая строка черновика поставки " + supplyId + " имеет неверную структуру.");
   }
   for (var i = 0; i < expectedRow.length; i++) {
     var expected = expectedRow[i];
@@ -812,19 +812,60 @@ function di3AssertSupplyDraftParentProjection_(supplyId, expectedRow, matches) {
       var expectedTime = expected instanceof Date ? expected.getTime() : expected;
       var actualTime = value instanceof Date ? value.getTime() : value;
       if (expectedTime !== actualTime) {
-        throw new Error("Сохранённая строка новой поставки " + supplyId +
+        throw new Error("Сохранённая строка черновика поставки " + supplyId +
           " не совпадает с ожидаемыми данными (колонка " + (i + 1) + ").");
       }
     } else {
       var normalizedExpected = expected == null ? "" : expected;
       var normalizedActual = value == null ? "" : value;
       if (normalizedExpected !== normalizedActual) {
-        throw new Error("Сохранённая строка новой поставки " + supplyId +
+        throw new Error("Сохранённая строка черновика поставки " + supplyId +
           " не совпадает с ожидаемыми данными (колонка " + (i + 1) + ").");
       }
     }
   }
   return { row_number: matches[0].row_number, supply_id: String(supplyId), status: "VERIFIED" };
+}
+
+/**
+ * Persist an existing draft parent row and reconcile uncertain write outcomes
+ * against the complete expected row before allowing the save to continue.
+ */
+function di3UpdateSupplyDraftParentWithRecovery_(args) {
+  args = args || {};
+  if (!args.supplyId || !Array.isArray(args.expectedRow) ||
+      typeof args.updateParent !== "function" || typeof args.readParent !== "function") {
+    throw new Error("Не переданы все операции восстановления родительской строки черновика.");
+  }
+  var writeError = null;
+  try {
+    args.updateParent();
+  } catch (error) {
+    writeError = error;
+  }
+  var matches;
+  try {
+    matches = args.readParent();
+  } catch (readError) {
+    if (writeError) {
+      throw new Error("Результат обновления черновика поставки неизвестен, а повторное чтение недоступно. " +
+        "Проверь поставку по ID " + args.supplyId + " перед повторной попыткой. Причина записи: " +
+        String(writeError.message || writeError) + "; причина чтения: " +
+        String(readError.message || readError));
+    }
+    throw readError;
+  }
+  try {
+    di3AssertSupplyDraftParentProjection_(args.supplyId, args.expectedRow, matches);
+  } catch (verifyError) {
+    if (writeError) {
+      throw new Error("Не удалось подтвердить обновление черновика поставки " + args.supplyId +
+        ". Запись завершилась неоднозначно; требуется сверка перед повторной попыткой. " +
+        String(verifyError.message || verifyError));
+    }
+    throw verifyError;
+  }
+  return { status: writeError ? "RECOVERED" : "VERIFIED" };
 }
 
 /**
@@ -836,7 +877,7 @@ function di3AppendNewSupplyDraftParentWithRecovery_(args) {
   if (typeof args.appendParent !== "function" ||
       typeof args.readParent !== "function" ||
       typeof args.clearContext !== "function") {
-    throw new Error("Не переданы все операции восстановления родительской строки новой поставки.");
+    throw new Error("Не переданы все операции восстановления родительской строки черновика поставки.");
   }
   try {
     args.appendParent();
@@ -1111,7 +1152,14 @@ function di3SaveSupplyDraft(options) {
     });
 
     if (existing) {
-      di3ApplyContiguousRowUpdates("V3_Supplies", [{ row_number: existing.row_number, values: supplyRow }]);
+      di3UpdateSupplyDraftParentWithRecovery_({
+        supplyId: supplyId,
+        expectedRow: supplyRow,
+        updateParent: function () {
+          di3ApplyContiguousRowUpdates("V3_Supplies", [{ row_number: existing.row_number, values: supplyRow }]);
+        },
+        readParent: function () { return di3ReadRowsByColumnValue("V3_Supplies", 0, supplyId); }
+      });
     }
 
     // Do not publish a successful draft save or refresh the form baseline until
@@ -1449,7 +1497,7 @@ function di3SetupSupplyForm() {
   }
   di3EnsureSupplyDatePanelLayout_(sheet);
   sheet.getRange("A2").setValue("Выбрать поставку");
-  sheet.getRange("B2").setNote("Выбери номер поставки. Если форма не изменена, документ загрузится автоматически. Если есть несохранённые изменения, выбор будет временно отменён: запусти «Поставки → Выбор и просмотр → Загрузить выбранную поставку» и подтверди замену. Для новой поставки используй «Новая поставка», для уже полученной, но ещё не оприходованной поставки — «Внести старую поставку». Фактические даты и время обычной поставки применяются по очереди: дата G5:G7, время H5:H7.");
+  sheet.getRange("B2").setNote("Выбери номер поставки. Если форма не изменена, документ загрузится автоматически. Если есть несохранённые изменения, выбор будет временно отменён: запусти «Поставки → Выбор и просмотр → Загрузить выбранную поставку» и подтверди замену. Для черновика поставки используй «Новая поставка», для уже полученной, но ещё не оприходованной поставки — «Внести старую поставку». Фактические даты и время обычной поставки применяются по очереди: дата G5:G7, время H5:H7.");
   sheet.getRange("B3").setNote("Номер документа. Для новой или старой поставки формируется системой по дате заказа в G2.");
   sheet.getRange("L2").setValue("Режим:").setBackground("#EEF2F7").setFontWeight("bold");
   sheet.getRange("L9").setValue("Причина корректировки").setBackground("#EEF2F7").setFontWeight("bold");

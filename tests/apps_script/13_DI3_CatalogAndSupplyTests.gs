@@ -398,6 +398,8 @@ function di3RunCatalogAndSupplyUnitTests() {
     var source = di3SaveSupplyDraft.toString();
     includes(source, "di3BuildSupplyDraftItemReconciliationPlan_(\n      supplyId, plan.lines, oldItems");
     includes(source, "di3ApplySupplyDraftItemReconciliationPlan_(itemReconciliationPlan");
+    includes(source, "di3UpdateSupplyDraftParentWithRecovery_({");
+
     includes(source, "di3GetSupplyItems_(supplyId)");
     equal(source.indexOf("oldItemsByKey"), -1);
   });
@@ -482,6 +484,52 @@ function di3RunCatalogAndSupplyUnitTests() {
     var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
     equal(context >= 0 && context < append && append < items && append < verify, true);
     includes(source, "if (parentAppendResult.status === \"RECOVERED\")");
+  });
+
+  test("existing draft parent update recovers after lost acknowledgement when exact row persisted", function () {
+    var expected = ["S1", "SUP-1", "Поставщик", DI3_SUPPLY_STATUS.CREATED];
+    var persisted = null, calls = 0;
+    var result = di3UpdateSupplyDraftParentWithRecovery_({
+      supplyId: "S1", expectedRow: expected,
+      updateParent: function () { calls++; persisted = expected.slice(); throw new Error("parent update acknowledgement lost"); },
+      readParent: function () { return persisted ? [{ row_number: 2, values: persisted.slice() }] : []; }
+    });
+    equal(result.status, "RECOVERED");
+    equal(calls, 1);
+  });
+
+  test("existing draft parent update fails closed when row was not persisted or read-back is unavailable", function () {
+    var expected = ["S1", "SUP-1", "Поставщик", DI3_SUPPLY_STATUS.CREATED];
+    var noWrite = false, unreadable = false;
+    try {
+      di3UpdateSupplyDraftParentWithRecovery_({
+        supplyId: "S1", expectedRow: expected,
+        updateParent: function () { throw new Error("write failed before persistence"); },
+        readParent: function () { return []; }
+      });
+    } catch (error) { noWrite = /ожидалась ровно одна родительская строка/.test(error.message); }
+    try {
+      di3UpdateSupplyDraftParentWithRecovery_({
+        supplyId: "S1", expectedRow: expected,
+        updateParent: function () { throw new Error("write acknowledgement lost"); },
+        readParent: function () { throw new Error("read unavailable"); }
+      });
+    } catch (error) { unreadable = /результат обновления черновика поставки неизвестен/.test(error.message); }
+    equal(noWrite, true);
+    equal(unreadable, true);
+  });
+
+  test("existing draft parent update rejects a persisted row with mismatched contents", function () {
+    var expected = ["S1", "SUP-1", "Поставщик", DI3_SUPPLY_STATUS.CREATED];
+    var failed = false;
+    try {
+      di3UpdateSupplyDraftParentWithRecovery_({
+        supplyId: "S1", expectedRow: expected,
+        updateParent: function () { throw new Error("write acknowledgement lost"); },
+        readParent: function () { return [{ row_number: 2, values: ["S1", "SUP-1", "Другой поставщик", DI3_SUPPLY_STATUS.CREATED] }]; }
+      });
+    } catch (error) { failed = /не удалось подтвердить обновление черновика поставки/.test(error.message); }
+    equal(failed, true);
   });
 
   test("initial draft history uses stable created_at and recovers after lost append acknowledgement", function () {
