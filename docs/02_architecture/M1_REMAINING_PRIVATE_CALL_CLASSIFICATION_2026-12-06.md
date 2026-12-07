@@ -860,3 +860,21 @@ CI on exact source/test HEAD `a6f0276b9275110174471b94cfffaeb1ee4f4ddf`:
 - Release Pipeline #3116: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805552116).
 
 Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+
+## Supply cancellation projection read-back — 07.12.2026
+
+**Exact source/test HEAD:** `02c490625bbf8c2db6985f31c9fc1e588d92c125`.
+
+- The cancellation path previously wrote `status=CANCELLED` and `updated_at` together but did not verify both values after the write. Its uncertain-acknowledgement recovery accepted a persisted `CANCELLED` status even if `updated_at` did not match the cancellation timestamp.
+- Added `di3VerifySupplyCancelledProjection_()` and immediate read-back verification after the contiguous status/`updated_at` write.
+- Uncertain-acknowledgement recovery now accepts the persisted cancellation only when both the status and exact `updated_at` timestamp match the attempted write. It no longer silently substitutes a different persisted timestamp.
+- Added regression coverage for incorrect cancellation status and timestamp. The test fixture uses the canonical `DI3_SUPPLY_STATUS.CANCELLED` stored value.
+- This does not change cancellation eligibility, the prohibition on cancelling received supplies, stock movement/FIFO behavior, or cancellation-history semantics.
+
+CI on exact source/test HEAD `02c490625bbf8c2db6985f31c9fc1e588d92c125`:
+- Quality Gates: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47808942259).
+- Package Build: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47808942185).
+- Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47808942334).
+
+Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
