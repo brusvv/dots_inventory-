@@ -55,6 +55,21 @@ CI on exact source/test HEAD `5d7fe71e7fe976b66080c6cd5a4f2eed139319b4`:
 - Package Build #3098: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802287671).
 - Release Pipeline #3088: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802287224).
 
+## Full Supply Edit read/write boundary — 07.12.2026
+
+**Exact source/test HEAD:** `977cea80cb361d4a49ca6474f1d618d53642dadd`.
+
+- `di3BuildSupplyFullEditPlan_()` now resolves catalogue lines with `readOnlyCatalog=true` for both validation and pack-variant materialization. Variant creation remains an explicit post-validation action when the plan is being committed; catalogue public-code allocation is not part of this flow.
+- `di3SaveFullSupplyEdit()` uses a read-only form/catalogue snapshot for both the initial save and immutable-operation retry fingerprint comparison.
+- `di3PreviewFullSupplyEdit()` calls the plan builder without a supplied snapshot; the plan builder now creates its default snapshot through the read-only resolver. Preview no longer allocates durable public product codes.
+- This closes a separate hidden-write path that was not covered by the earlier standard draft-save and historical-supply preview fixes.
+- Regression tests now assert read-only catalogue resolution in the plan builder, save path and retry path, while preserving the shared operation-local snapshot and post-validation variant materialization contract.
+
+CI on exact source/test HEAD `977cea80cb361d4a49ca6474f1d618d53642dadd`:
+- Quality Gates #2346: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802614996).
+- Package Build #3100: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802615204).
+- Release Pipeline #3090: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802615027).
+
 ## Top-level initializer review — completed and guarded
 
 All 33 AST-flagged production initializers were inspected at source level. Their call expressions are limited to:
