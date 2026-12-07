@@ -1,3 +1,35 @@
+# Current follow-up — 07.12.2026, source/test HEAD 586bfea
+
+> This checkpoint supersedes the earlier 23-edge snapshot below for current source state. The original classification remains as historical evidence.
+
+## Verified changes since the 23-edge snapshot
+
+- **Historical supply preflight is read-only:** removed the redundant `di3EnsureStockCoreSchemas()` call from `di3BuildHistoricalSupplyCommitPreflight_()`. The confirmed, locked commit worker still ensures stock schemas before writes.
+- **Historical supply form snapshot is read-only:** `di3GetHistoricalSupplyFormSnapshot_()` now calls `di3ResolveSupplyFormLines(false, true)`, so snapshot construction does not materialize pack variants or ensure product public codes.
+- **Trigger lifecycle ownership is centralized:** `di3TriggerLifecycle.gs` now owns managed `onEdit` and `onOpen` reconciliation. The public `di3EnsureManagedTriggers()` coordinator keeps exactly one `di3UnifiedOnEdit` and one canonical `di3SupplyOnOpen`, removes legacy/duplicate managed handlers, preserves unrelated triggers, and returns `false` when `ScriptApp` is unavailable.
+- `di3SetupWarehouseManager()` and `di3RepairInstallableTriggersAfterRestore()` now call the lifecycle coordinator. The old private cross-module edge from BackupRestore to `di3InstallWarehouseManagerTrigger_()` is gone; no compatibility alias was needed.
+- Trigger regression tests cover duplicate/legacy cleanup, creation of missing triggers, preservation of a valid trigger pair, unrelated triggers, and missing `ScriptApp`.
+
+## Fresh AST and CI evidence
+
+- Branch: `feature/apps-script-modular-architecture`.
+- Exact source/test HEAD: `586bfeabe80232f7a7cda2e05f707ff499c3194b`.
+- Production manifest: **77 modules**; **1,073** unique global names; **969** function declarations; **3,215** function-call edges; **1,951** cross-file call edges; **377** production dependency edges.
+- Cross-module private calls: **22 edges**, **16 targets**, **9 caller files**, **17 file pairs** (down from 23 edges).
+- AST blockers: **0** parse errors, duplicate globals, unresolved callbacks (90 inspected), unresolved operation handlers (7), unresolved HtmlService RPCs (2), top-level initializer cycles, and production SCCs.
+- Side-effectful top-level initializers: **33** (unchanged after avoiding an extra top-level `Object.freeze` initializer for the new open-handler list).
+- Quality Gates #2335: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47790877651); AST artifact [16045459551](https://github.com/brusvv/dots_inventory-/actions/runs/47790877651/artifacts/16045459551).
+- Package Build #3080: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850); installation artifact [16046398904](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850/artifacts/16046398904), **5,121,074 bytes**.
+- Release Pipeline #3073: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47790877623).
+
+## Current disposition
+
+The remaining 22 private edges are still intentional setup/schema/migration, pack-variant, order snapshot, FIFO replay, historical receipt and Supply Correction lifecycle calls. Do not expose them just to reduce the AST count. The next work should remain caller-specific and contract-driven.
+
+Source/AST/CI evidence only. Apps Script runtime acceptance remains separate. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore execution, or N-02 fault injection was performed. `dev` and `main` were not changed.
+
+---
+
 # M1 — Classification of remaining cross-module private calls
 
 **Baseline:** source/test HEAD `4d5eb3195d9f451eccf448285e0dff659a49c2b8`  
