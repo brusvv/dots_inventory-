@@ -57,7 +57,7 @@ function di3RunSupplyReceivingUnitTests() {
 
   test("supply cancellation projection requires cancelled status and exact updated_at read-back", function () {
     var cancelledAt = new Date("2026-11-20T10:01:00.000Z");
-    var values = ["Отменена", "other", cancelledAt];
+    var values = [DI3_SUPPLY_STATUS.CANCELLED, "other", cancelledAt];
     equal(di3VerifySupplyCancelledProjection_(values, cancelledAt, 2), true);
     var wrongStatus = values.slice(); wrongStatus[0] = "Ожидает получения";
     throws(function () { di3VerifySupplyCancelledProjection_(wrongStatus, cancelledAt, 2); }, /не подтверждён статус отмены/);
