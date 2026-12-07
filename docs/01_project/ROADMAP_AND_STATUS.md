@@ -1,19 +1,18 @@
-# Текущий архитектурный checkpoint — 07.12.2026, source/test HEAD 6c58c97
+# Текущий архитектурный checkpoint — 07.12.2026, source/test HEAD 83c62c0
 
 > Этот checkpoint supersedes предыдущий текущий checkpoint ниже. Исторические записи и прежние показатели сохранены.
 
-- Ветка: `feature/apps-script-modular-architecture`; exact source/test HEAD: `6c58c97ac73abb57c4df35b52185a7e72ccb5806`.
+- Ветка: `feature/apps-script-modular-architecture`; exact source/test HEAD: `83c62c0ad73a3cec2cae99ecb339ccd8460d70dc`.
 - Production manifest: **77 модулей**, стратегия `legacy-explicit`.
-- Supply receipt recovery: строки `StockLedger`, `StockMovementDetails` и `StockLots` сверяются с неизменяемым payload полностью до и после дозаписи.
-- ProductCostHistory: retry больше не считает один `source_key` достаточным подтверждением. Все бизнес-поля строки сверяются с payload; повторные/неожиданные ключи и несовпадающие значения блокируют операцию. После дозаписи выполняется полная read-back проверка.
-- PackVariants receipt projection: после обновления индекс перечитывается; проверяется принадлежность целевой фасовки товару, ровно один `is_current` на затронутый товар и `updated_at` для изменённых строк.
-- Regression tests охватывают конфликтующие cost-history строки, дубликаты/пропуски, повреждённый current-флаг, отсутствующий target и неправильную дату обновления.
-- All three CI workflow families PASS on this exact source/test HEAD: Quality Gates #2355 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47805038026)), Package Build #3118 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47805038253)), Release Pipeline #3108 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47805038020)).
+- Supply receipt: immutable row verification для StockLedger, StockMovementDetails, StockLots и ProductCostHistory; PackVariants current projection перечитывается и проверяется после записи.
+- Supply Correction: подтверждено, что его cost-history механизм уже сравнивает все бизнес-поля с immutable replacement payload, проверяет partial append/read-back и повторные source keys. Добавлена проверка обязательного `cost_history_id` до принятия существующей строки и после записи.
+- Supply Correction PackVariants: reconciliation уже перечитывает индекс и проверяет current-флаги для всех затронутых товаров; отдельная проверка timestamp не добавлялась, поскольку его контракт — восстановление актуального current-state.
+- All three CI workflow families PASS on this exact source/test HEAD: Quality Gates #2357 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47805316162)), Package Build #3122 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47805316257)), Release Pipeline #3112 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47805316213)).
 - AST structural baseline remains the last fresh audited checkpoint `c7e562f3649b99ab03686b2f77a127c09e632a62`; current source/test changes passed Quality Gates on the exact HEAD above.
 - Source/AST/CI evidence only. No live Sheets/Drive, Apps Script deployment, schema migration, FIFO rebuild, backup/restore execution or runtime fault injection.
 - `dev` and `main` remain untouched.
 
-**Next bounded step:** inspect supply receipt's final status/history/register projections for exact retry verification and failure ordering. Then review Supply Correction's cost-history reconciliation against the same immutable-row contract; keep the two workflows separate unless their domain semantics prove identical.
+**Next bounded step:** inspect supply receipt's final supply-status projection and status-history append for exact read-back and duplicate/conflict handling; then update the architecture inventory. Keep runtime acceptance separate.
 
 ---
 
