@@ -1,3 +1,22 @@
+# Текущий архитектурный checkpoint — 07.12.2026, source/test HEAD 586bfea
+
+> Этот checkpoint supersedes предыдущий текущий checkpoint ниже. Исторические записи и прежние показатели сохранены.
+
+- Ветка: `feature/apps-script-modular-architecture`; exact source/test HEAD: `586bfeabe80232f7a7cda2e05f707ff499c3194b`.
+- Production manifest: **77 модулей**, стратегия `legacy-explicit`.
+- Исправлен read-only контракт исторической поставки: preflight больше не вызывает `di3EnsureStockCoreSchemas()`; form snapshot использует `di3ResolveSupplyFormLines(false, true)`. Реальный commit worker по-прежнему выполняет schema ensure под lock после подтверждения.
+- Централизован lifecycle installable triggers: `di3EnsureManagedTriggers()` в `infrastructure/triggers/DI3_TriggerLifecycle.gs` обслуживает единый `onEdit` и канонический `onOpen`. Warehouse setup и BackupRestore используют координатор. Добавлены focused unit tests.
+- Все три CI PASS на exact source/test HEAD: Quality Gates #2335 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47790877651)), Package Build #3080 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850)), Release Pipeline #3073 ([run](https://github.com/brusvv/dots_inventory-/actions/runs/47790877623)).
+- Fresh AST: 77 modules, 1,073 unique global names, 969 function declarations, 3,215 function-call edges, 1,951 cross-file edges, **22 cross-module private calls** (16 targets, 9 caller files, 17 file pairs), 377 production dependency edges.
+- AST blockers: 0 duplicate globals, 0 parse errors, 0 unresolved callbacks (90 inspected), 0 unresolved operation handlers (7), 0 unresolved HtmlService RPCs (2), 0 initializer cycles and 0 production SCCs. 33 side-effectful top-level initializer records remain a separate load-order review concern.
+- Artifacts: AST [16045459551](https://github.com/brusvv/dots_inventory-/actions/runs/47790877651/artifacts/16045459551), candidate [16046702441](https://github.com/brusvv/dots_inventory-/actions/runs/47790877651/artifacts/16046702441), installation ZIP [16046398904](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850/artifacts/16046398904), 5,121,074 bytes.
+- Source/AST/CI evidence only. Runtime acceptance remains separate: no live Sheets/Drive, Apps Script deployment, schema migration, FIFO rebuild, backup/restore execution, or N-02 fault injection.
+- `dev` and `main` remain untouched.
+
+**Next bounded step:** continue the side-effect/load-order review of the 33 top-level initializer records and caller-specific review of remaining private edges. Do not add generic facades or alter setup/migration, FIFO replay, receipt or Supply Correction internals without a lifecycle redesign.
+
+---
+
 # Текущий архитектурный checkpoint — 06.12.2026, source/test HEAD 7445ec5
 
 > Этот checkpoint supersedes более ранние исторические module-count, path и AST показатели ниже. Подробный roadmap и исторические записи сохранены далее.
