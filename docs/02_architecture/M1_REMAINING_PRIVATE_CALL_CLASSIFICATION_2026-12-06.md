@@ -808,3 +808,21 @@ CI on exact source/test HEAD `cb8e51145881527a81c8031cb41af49d35fedc7a`:
 - Release Pipeline #3104: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47804004358).
 
 Source/AST/CI evidence only. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or N-02 fault injection was performed.
+
+
+## Supply cost-history and current pack-variant projection integrity — 07.12.2026
+
+**Exact source/test HEAD:** `6c58c97ac73abb57c4df35b52185a7e72ccb5806`.
+
+- `di3EnsureSupplyCostHistory_()` previously treated the presence of a `source_key` as proof that a receipt cost-history row had been persisted correctly. It now constructs the expected receipt rows from the immutable operation payload, validates all existing matching rows against every business field (product, variant, pack/unit cost, currency, source type/key, effective/recorded timestamps and note), and rejects duplicate or unexpected keys and missing row IDs.
+- The generated `cost_history_id` is intentionally excluded from retry equality because it is allocated at append time and is not part of the immutable receipt payload. Existing persisted IDs are retained. Missing rows are appended; a second read-back requires every expected source key and validates all business fields again.
+- `di3SetCurrentPackVariantsFromReceipt_()` now verifies the target variant belongs to the expected product, writes only changed rows, reloads the PackVariants index and confirms exactly one current variant per affected product. For rows changed in this attempt, the persisted `updated_at` must also equal the receipt effective timestamp. A silently dropped/partial write therefore fails closed and remains retryable.
+- Added pure regression tests for changed cost values, duplicate/missing source keys, missing cost-history IDs, incorrect current flags, missing target variants and incorrect projection timestamps.
+- No changes to the immutable receipt payload, FIFO algorithm, cost formulas, or lock ownership.
+
+CI on exact source/test HEAD `6c58c97ac73abb57c4df35b52185a7e72ccb5806`:
+- Quality Gates #2355: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805038026).
+- Package Build #3118: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805038253).
+- Release Pipeline #3108: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805038020).
+
+Source/AST/CI evidence only. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime fault injection was performed.
