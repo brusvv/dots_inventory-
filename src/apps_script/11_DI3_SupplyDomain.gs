@@ -859,6 +859,85 @@ function di3AppendNewSupplyDraftParentWithRecovery_(args) {
   }
 }
 
+/**
+ * Build a retry-safe item projection from the rows currently persisted for a draft.
+ * Existing immutable item IDs are retained by product + pack-variant identity.
+ */
+function di3BuildSupplyDraftItemReconciliationPlan_(supplyId, lines, existingItems) {
+  supplyId = String(supplyId || "");
+  if (!supplyId) throw new Error("Не указан ID поставки для согласования товарных строк.");
+  if (!Array.isArray(lines) || !Array.isArray(existingItems)) {
+    throw new Error("Некорректные данные для согласования товарных строк поставки.");
+  }
+  var oldItemsByKey = Object.create(null);
+  var oldItemIds = Object.create(null);
+  existingItems.forEach(function (item) {
+    var itemId = String(item && item.supply_item_id || "");
+    if (!itemId) throw new Error("В сохранённой поставке найдена товарная строка без supply_item_id.");
+    if (String(item.supply_id || "") !== supplyId) {
+      throw new Error("Обнаружена товарная строка другой поставки. Автоматическое обновление остановлено.");
+    }
+    if (oldItemIds[itemId]) throw new Error("В сохранённой поставке обнаружен повторяющийся supply_item_id: " + itemId);
+    oldItemIds[itemId] = true;
+    var key = di3SupplyLineIdentityKey_(item);
+    if (!item.product_id || !item.pack_variant_id || oldItemsByKey[key]) {
+      throw new Error("В сохранённом черновике найдены повторяющиеся или неполные товарные строки. Автоматическое обновление остановлено.");
+    }
+    oldItemsByKey[key] = item;
+  });
+
+  var targetItemRows = [];
+  var updates = [];
+  var appends = [];
+  var retainedItemIds = Object.create(null);
+  var targetKeys = Object.create(null);
+  lines.forEach(function (line, index) {
+    var key = di3SupplyLineIdentityKey_(line);
+    if (!line.product_id || !line.pack_variant_id || targetKeys[key]) {
+      throw new Error("В целевой поставке найдены повторяющиеся или неполные товарные строки.");
+    }
+    targetKeys[key] = true;
+    var old = oldItemsByKey[key] || null;
+    var row = di3SupplyItemToRow_(supplyId, line, index + 1, old);
+    targetItemRows.push(row);
+    if (old) {
+      if (!Number.isInteger(Number(old.row_number)) || Number(old.row_number) < 2) {
+        throw new Error("Не удалось определить физическую строку для supply_item_id " + old.supply_item_id + ".");
+      }
+      updates.push({ row_number: old.row_number, values: row });
+      retainedItemIds[String(old.supply_item_id)] = true;
+    } else {
+      appends.push(row);
+    }
+  });
+  var removals = existingItems.filter(function (item) {
+    return !retainedItemIds[String(item.supply_item_id)];
+  }).slice().sort(function (a, b) { return Number(b.row_number) - Number(a.row_number); });
+  return {
+    target_item_rows: targetItemRows,
+    updates: updates,
+    appends: appends,
+    removals: removals
+  };
+}
+
+/**
+ * Apply one reconciliation plan. If a write fails, the caller must retry by
+ * rebuilding the plan from a fresh read of persisted rows, never by replaying it.
+ */
+function di3ApplySupplyDraftItemReconciliationPlan_(plan, operations) {
+  if (!plan || !operations ||
+      typeof operations.updateRows !== "function" ||
+      typeof operations.appendRows !== "function" ||
+      typeof operations.deleteRow !== "function") {
+    throw new Error("Не переданы операции согласования товарных строк поставки.");
+  }
+  if (plan.updates.length) operations.updateRows(plan.updates);
+  if (plan.appends.length) operations.appendRows(plan.appends);
+  plan.removals.forEach(function (item) { operations.deleteRow(item.row_number); });
+  return plan.target_item_rows;
+}
+
 function di3SaveSupplyDraft(options) {
   options = options || {};
   var initialSheet = di3GetSheetOrThrow(DI3_SUPPLY_FORM_SHEET);
@@ -971,38 +1050,18 @@ function di3SaveSupplyDraft(options) {
       }
     }
 
-    // Reconcile line identity by product + pack variant, not by visual row index.
-    // Reordering rows in the form must not attach an old supply_item_id to another item.
+    // Always rebuild the item plan from current persisted rows. After a partial
+    // write, the next save therefore reuses already-appended IDs and only applies
+    // the still-missing updates/appends/deletions.
     var oldItems = existing ? di3GetSupplyItems_(supplyId) : [];
-    var oldItemsByKey = Object.create(null);
-    oldItems.forEach(function (item) {
-      var key = di3SupplyLineIdentityKey_(item);
-      if (oldItemsByKey[key]) throw new Error("В сохранённом черновике найдены повторяющиеся товарные строки. Автоматическое обновление остановлено.");
-      oldItemsByKey[key] = item;
+    var itemReconciliationPlan = di3BuildSupplyDraftItemReconciliationPlan_(
+      supplyId, plan.lines, oldItems
+    );
+    var targetItemRows = di3ApplySupplyDraftItemReconciliationPlan_(itemReconciliationPlan, {
+      updateRows: function (updates) { di3ApplyContiguousRowUpdates("V3_SupplyItems", updates); },
+      appendRows: function (rows) { di3AppendTableRows("V3_SupplyItems", rows); },
+      deleteRow: function (rowNumber) { di3GetSheetOrThrow("V3_SupplyItems").deleteRow(rowNumber); }
     });
-    var retainedItemIds = Object.create(null);
-    var updates = [];
-    var appends = [];
-    var targetItemRows = [];
-    plan.lines.forEach(function (line, index) {
-      var key = di3SupplyLineIdentityKey_(line);
-      var old = oldItemsByKey[key] || null;
-      var row = di3SupplyItemToRow_(supplyId, line, index + 1, old);
-      targetItemRows.push(row);
-      if (old) {
-        updates.push({ row_number: old.row_number, values: row });
-        retainedItemIds[String(old.supply_item_id)] = true;
-      } else {
-        appends.push(row);
-      }
-    });
-    if (updates.length) di3ApplyContiguousRowUpdates("V3_SupplyItems", updates);
-    if (appends.length) di3AppendTableRows("V3_SupplyItems", appends);
-    var removedItems = oldItems.filter(function (item) { return !retainedItemIds[String(item.supply_item_id)]; });
-    if (removedItems.length) {
-      removedItems.sort(function (a, b) { return b.row_number - a.row_number; })
-        .forEach(function (item) { di3GetSheetOrThrow("V3_SupplyItems").deleteRow(item.row_number); });
-    }
 
     if (existing) {
       di3ApplyContiguousRowUpdates("V3_Supplies", [{ row_number: existing.row_number, values: supplyRow }]);

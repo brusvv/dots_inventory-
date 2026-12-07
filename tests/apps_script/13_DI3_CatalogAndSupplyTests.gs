@@ -294,6 +294,114 @@ function di3RunCatalogAndSupplyUnitTests() {
     includes(source, 'di3SetSupplySelectorValidation_(sheet, "", selectableSupplies)');
     equal(source.indexOf("di3GetSupplyDraftSummary()"), -1);
   });
+  test("draft item append partial failure retries from persisted rows without duplicate item IDs", function () {
+    var state = [];
+    var lines = [
+      { product_id: "P1", pack_variant_id: "V1", product_label_snapshot: "One", units_per_pack: 1, packs: 1, purchase_price_per_pack: 10 },
+      { product_id: "P2", pack_variant_id: "V2", product_label_snapshot: "Two", units_per_pack: 2, packs: 1, purchase_price_per_pack: 20 }
+    ];
+    var first = di3BuildSupplyDraftItemReconciliationPlan_("S1", lines, state);
+    var firstRow = first.appends[0];
+    var appendFailed = false;
+    try {
+      di3ApplySupplyDraftItemReconciliationPlan_(first, {
+        updateRows: function () {},
+        appendRows: function (rows) { state.push({ supply_item_id: rows[0][0], supply_id: rows[0][1], product_id: rows[0][3], pack_variant_id: rows[0][5], row_number: 2 }); throw new Error("partial append"); },
+        deleteRow: function () {}
+      });
+    } catch (error) { appendFailed = /partial append/.test(error.message); }
+    equal(appendFailed, true);
+    var persisted = state.map(function (item) { return Object.assign({}, item); });
+    var retry = di3BuildSupplyDraftItemReconciliationPlan_("S1", lines, persisted);
+    equal(retry.appends.length, 1);
+    equal(retry.updates.length, 1);
+    equal(retry.updates[0].values[0], firstRow[0]);
+    di3ApplySupplyDraftItemReconciliationPlan_(retry, {
+      updateRows: function (updates) { updates.forEach(function (u) { var row = state.find(function (x) { return x.supply_item_id === u.values[0]; }); row.line_no = u.values[2]; }); },
+      appendRows: function (rows) { rows.forEach(function (r) { state.push({ supply_item_id: r[0], supply_id: r[1], product_id: r[3], pack_variant_id: r[5], row_number: state.length + 2 }); }); },
+      deleteRow: function () {}
+    });
+    equal(state.length, 2);
+    equal(new Set(state.map(function (x) { return x.supply_item_id; })).size, 2);
+    equal(state.every(function (x) { return x.supply_id === "S1"; }), true);
+  });
+
+  test("draft item updates retry all target rows after partial update acknowledgement loss", function () {
+    var existing = [
+      { supply_item_id: "I1", supply_id: "S1", product_id: "P1", pack_variant_id: "V1", row_number: 2, created_at: new Date(2026, 0, 1) },
+      { supply_item_id: "I2", supply_id: "S1", product_id: "P2", pack_variant_id: "V2", row_number: 3, created_at: new Date(2026, 0, 1) }
+    ];
+    var state = existing.map(function (x) { return Object.assign({}, x); });
+    var lines = [
+      { product_id: "P1", pack_variant_id: "V1", product_label_snapshot: "One", units_per_pack: 1, packs: 2, purchase_price_per_pack: 15 },
+      { product_id: "P2", pack_variant_id: "V2", product_label_snapshot: "Two", units_per_pack: 2, packs: 2, purchase_price_per_pack: 25 }
+    ];
+    var first = di3BuildSupplyDraftItemReconciliationPlan_("S1", lines, state);
+    var failed = false;
+    try {
+      di3ApplySupplyDraftItemReconciliationPlan_(first, {
+        updateRows: function (updates) { state[0].packs = updates[0].values[7]; throw new Error("lost update ack"); },
+        appendRows: function () {}, deleteRow: function () {}
+      });
+    } catch (error) { failed = /lost update ack/.test(error.message); }
+    equal(failed, true);
+    var retry = di3BuildSupplyDraftItemReconciliationPlan_("S1", lines, state);
+    equal(retry.updates.length, 2);
+    equal(retry.appends.length, 0);
+    di3ApplySupplyDraftItemReconciliationPlan_(retry, {
+      updateRows: function (updates) { updates.forEach(function (u) { var row = state.find(function (x) { return x.supply_item_id === u.values[0]; }); row.packs = u.values[7]; }); },
+      appendRows: function () {}, deleteRow: function () {}
+    });
+    equal(state.map(function (x) { return x.packs; }), [2, 2]);
+    equal(state.map(function (x) { return x.supply_item_id; }), ["I1", "I2"]);
+  });
+
+  test("draft item deletion retries remaining rows after descending partial deletion", function () {
+    var state = [
+      { supply_item_id: "KEEP", supply_id: "S1", product_id: "P1", pack_variant_id: "V1", row_number: 2 },
+      { supply_item_id: "DEL1", supply_id: "S1", product_id: "P2", pack_variant_id: "V2", row_number: 3 },
+      { supply_item_id: "DEL2", supply_id: "S1", product_id: "P3", pack_variant_id: "V3", row_number: 4 }
+    ];
+    var target = [{ product_id: "P1", pack_variant_id: "V1", product_label_snapshot: "One", units_per_pack: 1, packs: 1, purchase_price_per_pack: 10 }];
+    var first = di3BuildSupplyDraftItemReconciliationPlan_("S1", target, state);
+    equal(first.removals.map(function (x) { return x.supply_item_id; }), ["DEL2", "DEL1"]);
+    var deleted = 0, failed = false;
+    try {
+      di3ApplySupplyDraftItemReconciliationPlan_(first, {
+        updateRows: function () {}, appendRows: function () {},
+        deleteRow: function (rowNumber) { state = state.filter(function (x) { return x.row_number !== rowNumber; }); deleted++; if (deleted === 1) throw new Error("delete ack lost"); }
+      });
+    } catch (error) { failed = /delete ack lost/.test(error.message); }
+    equal(failed, true);
+    state.forEach(function (item, index) { item.row_number = index + 2; });
+    var retry = di3BuildSupplyDraftItemReconciliationPlan_("S1", target, state);
+    equal(retry.removals.map(function (x) { return x.supply_item_id; }), ["DEL1"]);
+    di3ApplySupplyDraftItemReconciliationPlan_(retry, {
+      updateRows: function () {}, appendRows: function () {},
+      deleteRow: function (rowNumber) { state = state.filter(function (x) { return x.row_number !== rowNumber; }); }
+    });
+    equal(state.map(function (x) { return x.supply_item_id; }), ["KEEP"]);
+  });
+
+  test("draft item reconciliation rejects duplicate IDs, duplicate identities and foreign supply rows", function () {
+    var base = { supply_item_id: "I1", supply_id: "S1", product_id: "P1", pack_variant_id: "V1", row_number: 2 };
+    var duplicateId = false, duplicateIdentity = false, foreign = false;
+    try { di3BuildSupplyDraftItemReconciliationPlan_("S1", [], [base, Object.assign({}, base, { product_id: "P2", pack_variant_id: "V2", row_number: 3 })]); } catch (e) { duplicateId = /повторяющийся supply_item_id/.test(e.message); }
+    try { di3BuildSupplyDraftItemReconciliationPlan_("S1", [], [base, Object.assign({}, base, { supply_item_id: "I2", row_number: 3 })]); } catch (e) { duplicateIdentity = /повторяющиеся/.test(e.message); }
+    try { di3BuildSupplyDraftItemReconciliationPlan_("S1", [], [Object.assign({}, base, { supply_id: "S2" })]); } catch (e) { foreign = /другой поставки/.test(e.message); }
+    equal(duplicateId, true);
+    equal(duplicateIdentity, true);
+    equal(foreign, true);
+  });
+
+  test("draft save delegates item writes to a fresh-state reconciliation planner", function () {
+    var source = di3SaveSupplyDraft.toString();
+    includes(source, "di3BuildSupplyDraftItemReconciliationPlan_(\n      supplyId, plan.lines, oldItems");
+    includes(source, "di3ApplySupplyDraftItemReconciliationPlan_(itemReconciliationPlan");
+    includes(source, "di3GetSupplyItems_(supplyId)");
+    equal(source.indexOf("oldItemsByKey"), -1);
+  });
+
   test("new draft parent append recovers only an exact single persisted row after lost acknowledgement", function () {
     var expected = ["S-NEW", "26NR001", "Supplier", "CREATED", new Date(2026, 11, 7), "", "", "", 100];
     var state = [];
