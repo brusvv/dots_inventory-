@@ -1,4 +1,4 @@
-# Current follow-up — 07.12.2026, source/test HEAD 586bfea
+# Current follow-up — 07.12.2026, source/test HEAD c529a91
 
 > This checkpoint supersedes the earlier 23-edge snapshot below for current source state. The original classification remains as historical evidence.
 
@@ -21,6 +21,24 @@
 - Quality Gates #2335: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47790877651); AST artifact [16045459551](https://github.com/brusvv/dots_inventory-/actions/runs/47790877651/artifacts/16045459551).
 - Package Build #3080: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850); installation artifact [16046398904](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850/artifacts/16046398904), **5,121,074 bytes**.
 - Release Pipeline #3073: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47790877623).
+
+## Supply Workspace read/write boundary — 07.12.2026
+
+**Source/test HEAD:** `c529a91905e21f6885b12e7981632ec2cf442a24`.
+
+- The ordinary draft-save path previously loaded its product index with `di3LoadSupplyFormLineSnapshot_(false)`. That path called `di3EnsureProductPublicCodes()`, which can append missing durable `ProductPublicCodes` rows through the serialized allocator, before the supply rows and financial plan had been validated.
+- The save path now loads the current product/code map read-only (`true`), resolves and validates every form line, and builds the financial plan before invoking the existing public-code allocator. Pack-variant materialization remains after validation and after the deferred code-allocation repair.
+- This preserves the allocator's repair behavior while preventing an invalid draft from allocating durable product display IDs before its form/financial validation has passed. The operation-local product snapshot remains usable for materialization because pack-variant resolution consumes product IDs and the variant index, not the public-code map.
+- Added a Supply Workspace regression test that checks the ordering: read-only snapshot → line resolution → financial validation → public-code allocation → pack-variant materialization.
+- The historical-supply snapshot and form preview continue to use read-only catalogue resolution. Preview writes only the calculated preview cells in the user-facing form; it does not create pack variants or supply business records.
+- `di3SaveSupplyDraft()` still calls `di3EnsureCoreFoundationSchemas()` before reading the form/catalogue. That helper can create missing base tables and normalize owned-sheet structure. This is retained as an explicit save-path schema prerequisite; it is not represented as a read-only operation and was not changed in this slice.
+
+CI on exact source/test HEAD `c529a91905e21f6885b12e7981632ec2cf442a24`:
+- Quality Gates #2340: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47801533739).
+- Package Build #3091: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47801533859).
+- Release Pipeline #3081: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47801533767).
+
+No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore execution or N-02 fault injection was performed.
 
 ## Top-level initializer review — completed and guarded
 
