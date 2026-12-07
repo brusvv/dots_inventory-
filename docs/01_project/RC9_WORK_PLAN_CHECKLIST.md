@@ -542,3 +542,15 @@ Add one entry per executed test. Include date/time, target copy, source commit, 
 - [x] Add regression coverage for all four recovery outcomes and verify identity-before-append ordering.
 - [x] Run Quality Gates, Package Build and Release Pipeline on exact source/test HEAD `8370c20ef2ecb312f2cedce5ec542e924d29b63b`: all PASS.
 - [ ] Verify parent append and interrupted item-row writes on a disposable Google Sheets workbook.
+
+
+## Ordinary supply draft — item-row retry and reconciliation — 2026-12-07
+
+- [x] Extract a deterministic item reconciliation planner based on freshly read persisted rows.
+- [x] Preserve existing `supply_item_id` by product + pack-variant identity after interrupted appends.
+- [x] Rebuild updates from current row locations after partial update failures.
+- [x] Recalculate and retry descending deletions after partial deletion failures.
+- [x] Reject duplicate/empty IDs, duplicate identities, foreign-supply rows and invalid row references.
+- [x] Add deterministic partial-append, partial-update and partial-delete retry tests; verify no duplicate IDs or orphan rows remain.
+- [x] Run Quality Gates, Package Build and Release Pipeline on exact source/test HEAD `8cad90ae49886c1866dae131f03b421ec3583022`: all PASS.
+- [ ] Verify interrupted multi-row append/update/delete against a disposable Google Sheets workbook; source stubs are not service-level fault injection.

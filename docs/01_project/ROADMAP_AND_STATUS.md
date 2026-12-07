@@ -3335,3 +3335,22 @@ CI on exact source/test HEAD:
 - Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47842111249).
 
 This is source/test evidence using deterministic repository stubs, not Google Sheets service-level fault injection. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+
+## Ordinary supply draft — retry-safe item reconciliation — 07.12.2026
+
+**Exact source/test HEAD:** `8cad90ae49886c1866dae131f03b421ec3583022`
+
+- Extracted item reconciliation into a planner that is rebuilt from the current persisted `V3_SupplyItems` rows on every save attempt.
+- Existing `supply_item_id` values are retained by immutable product + pack-variant identity; already-appended rows are recognized on retry and are not appended again.
+- Partial update retries reapply the complete desired projection using the current row locations; partial deletion retries recalculate remaining removals from a fresh read and delete in descending row order.
+- Added fail-closed checks for empty/duplicate item IDs, duplicate product/pack identities, foreign-supply rows and invalid physical row references.
+- Added deterministic tests for partial append, partial update and partial deletion, including retry completion and absence of duplicate/orphan item rows.
+- Corrected the ordinary-save projection test to assert the extracted reconciliation planner rather than its previous inline implementation.
+
+CI on exact source/test HEAD:
+- Quality Gates: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47851427111).
+- Package Build: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47851426946).
+- Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47851426927).
+
+The fault-injection tests use deterministic repository-action stubs and verify retry behavior against in-memory persisted state. They do not prove Google Sheets service-level partial-range semantics. Disposable-workbook runtime acceptance remains open. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
