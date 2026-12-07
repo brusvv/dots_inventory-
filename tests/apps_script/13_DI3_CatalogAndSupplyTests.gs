@@ -289,7 +289,7 @@ function di3RunCatalogAndSupplyUnitTests() {
 
   test("supply validation refresh reuses the supplied product index and one supply summary", function () {
     var source = di3RefreshSupplyFormValidations.toString();
-    includes(source, "options.productIndex || di3GetProductFormOptionIndex_()");
+    includes(source, "options.productIndex || di3GetProductFormOptionIndex_(true)");
     includes(source, "options.supplySummary");
     includes(source, 'di3SetSupplySelectorValidation_(sheet, "", selectableSupplies)');
     equal(source.indexOf("di3GetSupplyDraftSummary()"), -1);
