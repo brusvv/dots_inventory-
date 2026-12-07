@@ -929,11 +929,17 @@ function analyzeSources(inputs, runnerInputs = []) {
       file: file.path,
       line: lineOf(file.sourceFile, node),
       nodeType: ts.SyntaxKind[node.kind] || "Unknown",
-      sideEffectful: hasInitializerSideEffects(scanRoot)
+      sideEffectful: hasInitializerSideEffects(scanRoot),
+      initializerCalls: []
     };
     topLevelInitializers.push(item);
     const visitInitializer = current => {
       if (ts.isFunctionDeclaration(current) || ts.isFunctionExpression(current) || ts.isArrowFunction(current) || ts.isMethodDeclaration(current)) return;
+      if (ts.isCallExpression(current)) {
+        item.initializerCalls.push({ kind: "call", expression: current.expression.getText(file.sourceFile) });
+      } else if (ts.isNewExpression(current)) {
+        item.initializerCalls.push({ kind: "new", expression: current.expression.getText(file.sourceFile) });
+      }
       if (ts.isIdentifier(current) && !isDeclarationNameIdentifier(current) && globalSymbols.has(current.text)) {
         const target = globalSymbols.get(current.text).find(entry => entry.file !== file.path);
         if (target) {
