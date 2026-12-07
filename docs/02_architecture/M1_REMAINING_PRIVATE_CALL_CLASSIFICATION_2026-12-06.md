@@ -555,3 +555,92 @@ This is source/AST/CI evidence, not Apps Script runtime acceptance.
 - `di3RunFifoReplayProjectionHooks_()` remains private. The FIFO engine invokes it only after allocation/lot/product-state projections have been written and before the replay run is marked COMMITTED. It dispatches registered hooks in sorted-key order. Calling it outside this replay commit window could publish derived views for an incomplete or uncommitted replay.
 - These are intentional lifecycle boundaries, not candidates for cosmetic public facades. If they ever need to be invoked elsewhere, introduce an explicit setup/replay coordinator that owns the state checks and commit ordering.
 - No FIFO bootstrap, rebuild, replay or projection hook was executed during this audit.
+
+
+---
+
+## M1 — exact disposition of the 23 remaining private cross-module calls (2026-12-07)
+
+**Source/test HEAD reviewed:** `7445ec51a2d075897f5e935543c4c615d0c40af1`  
+**AST evidence:** Quality Gates #2322, artifact [16007376149](https://github.com/brusvv/dots_inventory-/actions/runs/47695547839/artifacts/16007376149)  
+**Working branch:** `feature/apps-script-modular-architecture`
+
+The exact AST contains **23 cross-module private-call edges**: 12 setup/schema/migration lifecycle edges and 11 stateful write/projection/trigger/operation lifecycle edges. There are 17 distinct private targets, 10 caller files and 18 caller/owner file pairs.
+
+| Risk class | Edges | Decision |
+|---|---:|---|
+| Setup, schema and migration lifecycle | 12 | Keep private; call only from explicit setup/migration or stock-bootstrap coordinators |
+| Stateful writes, projections, triggers and operation lifecycle | 11 | Keep private unless ownership is moved to the correct lifecycle module or a higher-level coordinator is designed |
+| **Total** | **23** | No blanket facade conversion |
+
+### 1. Setup, schema and migration lifecycle — 12 edges
+
+The 12 edges are:
+
+- `Setup → OrderDomain`: `di3UpgradeOrderSettlementSchema_`.
+- `Setup → SchemaRegistry`: `di3UpgradeStockLotsSchema_`, `di3UpgradeSupplyPlanningDatesSchema_`.
+- `Setup → MoneyCore`: `di3UpgradeStockLotsMoneySchema_`, `di3UpgradeStockAllocationsMoneySchema_`, `di3EnsureMoneyMinorUnitsState_`.
+- `Setup → SettingsRepository`: `di3EnsureSettingsRepository_`.
+- `Setup → SchemaVersioning`: `di3EnsureSchemaVersioning_`.
+- `Setup → IncrementalFifo`: `di3EnsureIncrementalFifoReady_`.
+- `StockCore → MoneyCore`: `di3EnsureMoneyMinorUnitsState_`.
+- `StockCore → IncrementalFifo`: `di3EnsureIncrementalFifoReady_`.
+- `MoneyMigration → MoneyCore`: `di3UpgradeStockLotsMoneySchema_` with forced backfill.
+
+**Disposition: keep all of these private.**
+
+The explicit setup path acquires `ScriptLock`, runs `di3DryRunInstallation()` before workbook mutations, creates a backup before planned changes to a non-empty workbook, then applies timezone/schema/workspace changes and performs the FIFO readiness/bootstrap step. `di3RunCoreSchemaMigrations_(true)` is an explicit, ordered coordinator; its migration helpers are not general-purpose domain APIs.
+
+The money migration is a separate user-confirmed workflow. It runs its preflight under lock, verifies there are no pending stock operations, creates a backup, marks the migration PREPARED, validates minor-unit values and performs the required full FIFO rebuild. The forced `di3UpgradeStockLotsMoneySchema_(true)` call belongs to this workflow and must not be exposed as an ordinary helper.
+
+Two similarly named helpers have materially different effects:
+
+- `di3EnsureMoneyMinorUnitsState_()` is a readiness-marker operation, not the full money migration. It reads ledger/lot/allocation state and may write `money_fifo_schema_version` or `money_fifo_migration_status` in `_AppMeta`.
+- `di3EnsureIncrementalFifoReady_()` is not a read-only readiness probe. If the FIFO version/cursor is absent or inconsistent, it can run `di3RebuildFifoAllocations_("FIFO_INCREMENTAL_BOOTSTRAP", null)`, then write the FIFO state version, ledger-sequence cursor and product-state projections.
+
+Neither helper should receive a generic public facade. If another caller needs readiness information, introduce a read-only assertion separately from an explicitly authorized bootstrap coordinator.
+
+**Additional lifecycle concern found during caller review:** `di3EnsureStockCoreSchemas_()` calls both helpers and is itself reached from ordinary product, stock and supply workflows. In particular, `di3BuildHistoricalSupplyCommitPreflight_()` currently calls public `di3EnsureStockCoreSchemas()` before it checks the historical-mode flag and before the user sees the confirmation dialog. That path can create missing core sheets, write money/FIFO readiness markers and potentially trigger a full FIFO bootstrap before confirmation. The locked commit worker calls `di3EnsureStockCoreSchemas()` again after confirmation, so the preflight call is redundant from the observed call sequence.
+
+This is not one of the 23 AST private-call edges, but it is a real lifecycle boundary that needs a separate fix: use a read-only readiness check during preflight and keep mutating schema/FIFO ensure work in the post-confirmation locked worker. Add a regression test proving that a cancelled or invalid historical-supply command cannot trigger schema creation or FIFO bootstrap. **No code was changed as part of this audit.**
+
+### 2. Stateful writes, projections, triggers and operation lifecycle — 11 edges
+
+| Caller → owner | Private target | Calls | Disposition |
+|---|---|---:|---|
+| StockCore → PackVariants | `di3GetOrCreatePackVariant_` | 1 | Keep private; caller already owns the outer lock |
+| ProductCatalog → PackVariants | `di3GetOrCreatePackVariant_` | 1 | Keep private; caller already owns the outer lock |
+| SupplyDomain → PackVariants | `di3GetOrCreatePackVariants_` | 1 | Keep private; materialization occurs inside locked draft save |
+| OrderWorkspace → OrderWorkflow | `di3RefreshAllOrderFifoSnapshots_` | 1 | Keep private; writes immutable cost snapshots and mutable order projections |
+| IncrementalFifo → FifoReplayHooks | `di3RunFifoReplayProjectionHooks_` | 2 | Keep private; dispatch is inside the FIFO replay commit window |
+| BackupRestore → WarehouseManager | `di3InstallWarehouseManagerTrigger_` | 1 | Move ownership to Infrastructure/TriggerLifecycle |
+| HistoricalSupply → SupplyReceiving | `di3ReceiveSupply_` | 2 | Keep private; receipt execution is lock- and operation-bound |
+| SupplyCorrectionOperation → SupplyCorrectionExecutionCore | `di3EnsureSupplyCorrectionCostHistory_` | 1 | Keep private; idempotent post-replay write/read-back |
+| SupplyCorrectionOperation → SupplyCorrectionPackVariantProjection | `di3ReconcileCurrentPackVariantsForProducts_` | 1 | Keep private; post-replay projection write/read-back |
+
+Caller and lifecycle checks:
+
+- The single-pack helper writes `PackVariants`. Its cross-module product-create and product-edit callers already own `di3WithLock()`; the public `di3GetOrCreatePackVariant()` wrapper acquires its own lock, so replacing the private call with that wrapper would change lock ownership and risk nested locking.
+- The batch helper is reached from `di3SaveSupplyDraft()`, which owns the lock. The preview path calls the resolver with `createVariants=false`, so preview does not materialize pack variants.
+- `di3RefreshAllOrderFifoSnapshots_()` writes immutable `OrderCostSnapshots` and mutable `V3_OrderItems`/`V3_Orders` projections. The audited refresh paths run under setup/recovery/order-workflow locks; `di3SaveOrderForm()` explicitly disables the FIFO snapshot refresh on its post-create UI refresh.
+- FIFO replay hooks execute after allocation/lot/product-state projection writes and before the replay run is marked COMMITTED. Dispatching them outside this window could publish derived views for an incomplete replay.
+- Historical receipt calls are inside `di3CommitHistoricalSupplyEntryLocked_()`, reached through `di3WithLock()`. `di3ReceiveSupply_()` owns the stable receipt idempotency key, immutable payload resume path, stock ledger/lot writes, FIFO replay and recovery. Do not expose it as a generic method.
+- Supply Correction runs through `di3ExecutePreparedOperation_()`, which acquires `ScriptLock`, re-resolves the durable operation and invokes the registered handler. Within `di3ApplySupplyCorrectionOperation_()`, cost history is appended using stable source keys and verified by read-back after FIFO replay; current pack-variant flags are then recomputed and verified before the handler returns. The executor marks the operation COMMITTED only after the handler completes. These helpers are part of the correction transaction/retry protocol, not independent APIs.
+
+### 3. Next bounded source change
+
+The only straightforward ownership correction in this group is `di3InstallWarehouseManagerTrigger_()`: it is trigger lifecycle logic currently owned by WarehouseManager, while BackupRestore calls it across layers. Move the implementation into `infrastructure/triggers/DI3_TriggerLifecycle.gs`, expose a narrow public lifecycle coordinator (for example `di3EnsureWarehouseManagerTriggers()`), migrate the two callers and retain a deprecated compatibility alias only if required. Add tests for duplicate legacy onOpen removal, exactly one `di3SupplyOnOpen` trigger, creation when missing and the no-`ScriptApp` path.
+
+Do not create generic public facades for the remaining setup/migration, FIFO replay, pack-variant, receipt or Supply Correction internals. Their private boundaries encode real lifecycle and lock contracts.
+
+### Verification and limits
+
+On exact source/test HEAD `7445ec51a2d075897f5e935543c4c615d0c40af1`:
+
+- 77 production modules; 1,071 unique global names; 968 function declarations.
+- 23 cross-module private-call edges; 17 targets; 10 caller files; 18 file pairs.
+- 0 parse errors, duplicate globals, unresolved callbacks, unresolved operation handlers, unresolved HtmlService RPCs, initializer cycles or production SCCs.
+- 33 side-effectful top-level initializer records remain a separate load-order review concern.
+- Quality Gates #2322, Package Build #3063 and Release Pipeline #3056 all PASS.
+
+This remains source/AST/CI evidence only. No Apps Script runtime, live workbook, Drive operation, migration, FIFO bootstrap/rebuild, restore, deployment, `dev` or `main` change was performed. N-02 fault injection remains deferred.
