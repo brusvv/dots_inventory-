@@ -410,6 +410,16 @@ function di3RunSupplyFullEditUnitTests() {
     equal(source.indexOf("di3BuildSupplyFullEditItemProjectionPlan_") < source.indexOf("di3ApplyContiguousRowUpdates(\"V3_Supplies\""), true);
   });
 
+  test("full-edit pack variants are materialized only after all request validations", function () {
+    var source = di3BuildSupplyFullEditPlan_.toString();
+    var materialize = source.indexOf("di3ResolveSupplyFormLines(true, true, lineSnapshot)");
+    var reason = source.indexOf("if (!reason) throw new Error");
+    var numberCollision = source.indexOf('уже используется другой поставкой');
+    var rows = source.indexOf("var itemRows = plan.lines.map");
+    equal(reason >= 0 && numberCollision > reason && materialize > numberCollision && rows > materialize, true,
+      "pack variants must be created only after reason and number-collision validation");
+  });
+
   test("full-edit preview, save and retry compare against a read-only catalogue", function () {
     var planSource = di3BuildSupplyFullEditPlan_.toString();
     var saveSource = di3SaveFullSupplyEdit.toString();
