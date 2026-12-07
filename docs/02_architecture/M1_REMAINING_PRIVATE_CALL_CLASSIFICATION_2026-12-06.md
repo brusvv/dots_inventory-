@@ -70,6 +70,21 @@ CI on exact source/test HEAD `977cea80cb361d4a49ca6474f1d618d53642dadd`:
 - Package Build #3100: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802615204).
 - Release Pipeline #3090: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802615027).
 
+## Full Supply Edit deferred pack-variant materialization — 07.12.2026
+
+**Exact source/test HEAD:** `2e9dc77ae0fa872a4737a9a010ddcd9055a9914a`.
+
+- The full-edit plan builder previously created missing pack variants immediately after the financial plan, before validating the correction reason and checking a proposed supply-number collision.
+- Pack-variant materialization is now deferred until after form/date validation, duplicate-line checks, financial planning, received-supply stock-impact policy, mandatory correction reason, and proposed-number collision checks all pass.
+- Existing item identity reconciliation and row projection are built after the final pack IDs are available. The operation payload and handler contracts remain unchanged.
+- Added a regression test asserting that the materialization call follows the reason and number-collision guards and precedes item-row construction.
+- This closes the last identified preflight side effect in the full-edit plan builder; only the required catalogue mutation remains, after request validation has succeeded.
+
+CI on exact source/test HEAD `2e9dc77ae0fa872a4737a9a010ddcd9055a9914a`:
+- Quality Gates #2349: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802864453).
+- Package Build #3106: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802864855).
+- Release Pipeline #3096: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47802864293).
+
 ## Top-level initializer review — completed and guarded
 
 All 33 AST-flagged production initializers were inspected at source level. Their call expressions are limited to:
