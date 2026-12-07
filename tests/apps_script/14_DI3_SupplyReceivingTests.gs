@@ -125,7 +125,7 @@ function di3RunSupplyReceivingUnitTests() {
       };
       throws(function () {
         di3EnsureSupplyStatusHistory_("S1", DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, at, "", "Комментарий");
-      }, /повторяется событие перехода/);
+      }, /обнаружены дубли событий перехода/);
     } finally {
       di3ReadRowsByColumnValue = originalRead;
       di3AppendTableRows = originalAppend;
