@@ -789,3 +789,22 @@ On exact source/test HEAD `7445ec51a2d075897f5e935543c4c615d0c40af1`:
 - Quality Gates #2322, Package Build #3063 and Release Pipeline #3056 all PASS.
 
 This remains source/AST/CI evidence only. No Apps Script runtime, live workbook, Drive operation, migration, FIFO bootstrap/rebuild, restore, deployment, `dev` or `main` change was performed. N-02 fault injection remains deferred.
+
+
+## Supply receipt partial-retry integrity — 07.12.2026
+
+**Exact source/test HEAD:** `cb8e51145881527a81c8031cb41af49d35fedc7a`.
+
+- Reviewed the historical-supply commit path and the standard `SUPPLY_RECEIVE` operation lifecycle. The historical flow continues to persist the supply document and stage history, then enters the same immutable-payload receipt operation under the caller-owned ScriptLock. A `PREPARED`/`RETRYABLE` operation resumes from its hash-verified payload and original receipt timestamp; it does not reconstruct the receipt from the current form.
+- Found a gap in `di3CompleteSupplyReceipt_()`: partial-retry detection treated the presence of a matching ledger event key, movement ID or lot movement ID as proof that the component was correct. It did not compare the persisted row contents to the immutable payload.
+- Added `di3IndexVerifiedSupplyReceiptRows_()`. Before appending missing components, it now rejects unexpected identities, duplicate identities and any existing row whose full contents differ from the expected receipt row. Date values are normalized to ISO strings for comparison.
+- After appending missing ledger/detail/lot rows, the read-back now requires every expected row and verifies its complete contents again. Missing components remain recoverable; conflicting or altered components fail closed instead of being silently accepted.
+- Added regression coverage for empty partial state, exact matches, missing read-back rows, changed quantities, duplicate identities and unexpected event keys.
+- This change does not alter receipt payload construction, ledger sequence allocation, operation registration, FIFO preflight/rebuild, cost-history semantics or the supply status state machine.
+
+CI on exact source/test HEAD `cb8e51145881527a81c8031cb41af49d35fedc7a`:
+- Quality Gates #2353: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47804004351).
+- Package Build #3114: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47804004284).
+- Release Pipeline #3104: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47804004358).
+
+Source/AST/CI evidence only. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or N-02 fault injection was performed.
