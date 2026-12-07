@@ -277,6 +277,18 @@ function di3ValidateSupplyStatusTransition_(currentStatus, nextStatus) {
   return true;
 }
 
+/** Resolve the unique predecessor for an already-persisted intermediate status. */
+function di3GetPreviousSupplyStatus_(nextStatus) {
+  nextStatus = di3NormalizeSupplyStatus(nextStatus);
+  var predecessors = Object.keys(DI3_SUPPLY_STATUS_TRANSITIONS).filter(function (status) {
+    return di3NormalizeSupplyStatus(DI3_SUPPLY_STATUS_TRANSITIONS[status]) === nextStatus;
+  });
+  if (predecessors.length !== 1) {
+    throw new Error("Не удалось однозначно определить предыдущий статус поставки для восстановления истории: " + nextStatus + ".");
+  }
+  return di3NormalizeSupplyStatus(predecessors[0]);
+}
+
 function di3VerifySupplyStatusProjection_(values, newStatus, effectiveAt, updatedAt, dateOffset, updatedOffset) {
   if (!values || String(values[0] || "") !== String(newStatus || "")) {
     throw new Error("V3_Supplies: не подтверждён статус поставки после записи.");
@@ -323,10 +335,13 @@ function di3AdvanceSupplyStatus(supplyNumber, nextStatus, effectiveAt) {
     if (currentStatus === nextStatus) {
       var alreadyDateField = di3GetSupplyStatusDateField_(nextStatus);
       var alreadyDate = supply[alreadyDateField] || di3ParseSupplyEffectiveDate_(effectiveAt, null);
+      var previousStatus = di3GetPreviousSupplyStatus_(nextStatus);
       // Re-apply the complete status projection so a retry can repair a
       // previously interrupted status/date/updated_at write as one operation.
+      // Reuse the original transition identity so a missing history append is
+      // repaired as CREATED→SENT or SENT→AWAITING, not as a synthetic blank-old-status event.
       di3SetSupplyStatusCell_(supply, nextStatus, di3ToDate(alreadyDate, "Дата этапа поставки"));
-      di3EnsureSupplyStatusHistory_(supply.supply_id, "", nextStatus, alreadyDate, "", "Восстановление истории статуса");
+      di3EnsureSupplyStatusHistory_(supply.supply_id, previousStatus, nextStatus, alreadyDate, "", "Изменение статуса поставки");
       di3RefreshSupplyRegister();
       return { status: "ALREADY_IN_STATUS", supply_number: supply.supply_number, new_status: nextStatus, effective_at: alreadyDate };
     }
