@@ -3223,3 +3223,15 @@ The detailed call-by-call review is recorded in [M1_REMAINING_PRIVATE_CALL_CLASS
 Move warehouse-manager trigger reconciliation out of `WarehouseManager` and into `infrastructure/triggers/DI3_TriggerLifecycle.gs`. Use a narrow public trigger-lifecycle coordinator for Setup and BackupRestore, preserve the current idempotent onOpen behavior, retain compatibility only where required, and add focused TriggerLifecycle tests. Do not expose setup/migration, receipt, pack-variant, FIFO replay or Supply Correction internals merely to reduce the AST private-call count.
 
 Runtime acceptance remains open. No live workbook, Apps Script deployment, Drive backup/restore, migration, FIFO rebuild, `dev` or `main` change was performed. N-02 fault injection remains deferred.
+
+
+## Supply status persistence hardening — 07.12.2026
+
+**Verified source/test HEAD:** `a6f0276b9275110174471b94cfffaeb1ee4f4ddf`.
+
+- Supply status projection now verifies the persisted status, stage date and `updated_at` immediately after the write.
+- Supply status-history persistence rejects duplicate event identities and mismatched comments; a newly appended event is accepted only after read-back confirms exactly one matching event with the expected comment.
+- Regression coverage added for projection read-back and history identity/comment checks.
+- Quality Gates #2359, Package Build #3126 and Release Pipeline #3116 all PASS on this exact source/test HEAD.
+
+Runtime acceptance remains separate. No live workbook, Apps Script deployment, migration, FIFO rebuild, backup/restore or runtime fault injection was performed. `dev` and `main` were not changed.
