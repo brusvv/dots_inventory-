@@ -455,6 +455,83 @@ function di3RunSupplyFullEditUnitTests() {
     }, /не совпадает с immutable payload поставки/);
   });
 
+  test("full-edit projection write sequence recovers partial writes and lost acknowledgements on retry", function () {
+    var initialParent = ["S-FAULT", "OLD"];
+    var targetParent = ["S-FAULT", "NEW"];
+    var initialItems = [
+      ["I-KEEP", "S-FAULT", "old"],
+      ["I-REMOVE", "S-FAULT", "remove"]
+    ];
+    var targetItems = [
+      ["I-KEEP", "S-FAULT", "updated"],
+      ["I-ADD", "S-FAULT", "added"]
+    ];
+    var failures = ["parent", "update", "append", "delete"];
+    failures.forEach(function (failurePoint) {
+      var state = {
+        parent: initialParent.slice(),
+        items: initialItems.map(function (row) { return row.slice(); }),
+        injected: false
+      };
+      function matches(ids) {
+        return state.items.map(function (row, index) {
+          return { row_number: index + 2, values: row.slice() };
+        }).filter(function (match) { return ids.indexOf(String(match.values[0])) !== -1; });
+      }
+      function runAttempt() {
+        var ids = targetItems.map(function (row) { return row[0]; }).concat(["I-REMOVE"]);
+        var plan = di3BuildSupplyFullEditItemProjectionPlan_(targetItems, ["I-REMOVE"], matches(ids), "S-FAULT");
+        return di3PersistAndVerifySupplyFullEditProjection_({
+          supplyId: "S-FAULT",
+          expectedParentRow: targetParent,
+          expectedItemRows: targetItems,
+          writeParent: function () {
+            state.parent = targetParent.slice();
+            if (failurePoint === "parent" && !state.injected) { state.injected = true; throw new Error("lost parent acknowledgement"); }
+          },
+          updateItems: function () {
+            plan.item_updates.forEach(function (update) {
+              var index = state.items.findIndex(function (row) { return row[0] === update.values[0]; });
+              state.items[index] = update.values.slice();
+            });
+            if (failurePoint === "update" && !state.injected) { state.injected = true; throw new Error("lost update acknowledgement"); }
+          },
+          appendItems: function () {
+            plan.item_appends.forEach(function (row) { state.items.push(row.slice()); });
+            if (failurePoint === "append" && !state.injected) { state.injected = true; throw new Error("lost append acknowledgement"); }
+          },
+          deleteItems: function () {
+            plan.remove_row_numbers.slice().sort(function (a, b) { return b - a; }).forEach(function (rowNumber) {
+              state.items.splice(rowNumber - 2, 1);
+            });
+            if (failurePoint === "delete" && !state.injected) { state.injected = true; throw new Error("lost delete acknowledgement"); }
+          },
+          readParent: function () { return [{ row_number: 2, values: state.parent.slice() }]; },
+          readItems: function () { return matches(["I-KEEP", "I-ADD", "I-REMOVE"]); }
+        });
+      }
+      throws(runAttempt, /lost .* acknowledgement/);
+      var retry = runAttempt();
+      equal(retry.status, "VERIFIED", failurePoint + " retry");
+      equal(state.items.length, 2, failurePoint + " item count");
+      equal(JSON.stringify(state.items.slice().sort()), JSON.stringify(targetItems.slice().sort()), failurePoint + " exact item set");
+      equal(JSON.stringify(state.parent), JSON.stringify(targetParent), failurePoint + " parent");
+    });
+  });
+
+  test("full-edit handler delegates ordered writes and read-back before history and COMMITTED", function () {
+    var source = di3ApplySupplyDocumentEditOperation_.toString();
+    var persist = source.indexOf("di3PersistAndVerifySupplyFullEditProjection_");
+    var history = source.indexOf("di3EnsureSupplyStatusHistory(");
+    var committed = source.indexOf('status: "COMMITTED"');
+    includes(source, 'di3ReadRowsByColumnValue("V3_Supplies", 0');
+    includes(source, 'di3ReadRowsByColumnValue("V3_SupplyItems", 1');
+    equal(persist >= 0 && persist < history && persist < committed, true);
+    var helperSource = di3PersistAndVerifySupplyFullEditProjection_.toString();
+    equal(helperSource.indexOf("args.writeParent()") < helperSource.indexOf("args.updateItems()"), true);
+    equal(helperSource.indexOf("args.deleteItems()") < helperSource.indexOf("args.readParent()"), true);
+  });
+
   test("full-edit handler verifies both projections by immutable IDs before returning COMMITTED", function () {
     var source = di3ApplySupplyDocumentEditOperation_.toString();
     var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");

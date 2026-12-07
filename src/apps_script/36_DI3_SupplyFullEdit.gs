@@ -774,6 +774,31 @@ function di3AssertSupplyFullEditProjection_(
   };
 }
 
+/**
+ * Execute the document projection writes through injected repository actions.
+ * Keeping the write sequence explicit makes partial-write recovery testable:
+ * every retry rebuilds the plan from persisted rows before calling this helper.
+ */
+function di3PersistAndVerifySupplyFullEditProjection_(args) {
+  args = args || {};
+  if (typeof args.writeParent !== "function" ||
+      typeof args.updateItems !== "function" ||
+      typeof args.appendItems !== "function" ||
+      typeof args.deleteItems !== "function" ||
+      typeof args.readParent !== "function" ||
+      typeof args.readItems !== "function") {
+    throw new Error("Не переданы все операции хранения проекции SUPPLY_DOCUMENT_EDIT.");
+  }
+  args.writeParent();
+  args.updateItems();
+  args.appendItems();
+  args.deleteItems();
+  return di3AssertSupplyFullEditProjection_(
+    args.supplyId, args.expectedParentRow,
+    args.readParent(), args.expectedItemRows, args.readItems()
+  );
+}
+
 /** Idempotent document-only operation handler. Never writes StockLedger/FIFO. */
 /**
  * Build a complete item-row projection plan before the first document write.
@@ -893,21 +918,32 @@ function di3ApplySupplyDocumentEditOperation_(operationRecord, payload) {
     // The document row may move only through controlled sheet maintenance. Find it again by ID.
     payload.supply_row_number = Number(supply.row_number);
   }
-  di3ApplyContiguousRowUpdates("V3_Supplies", [{ row_number: supply.row_number, values: targetParent }]);
-
-  if (itemPlan.item_updates.length) di3ApplyContiguousRowUpdates("V3_SupplyItems", itemPlan.item_updates);
-  if (itemPlan.item_appends.length) di3AppendTableRows("V3_SupplyItems", itemPlan.item_appends);
-  itemPlan.remove_row_numbers.sort(function (a, b) { return b - a; })
-    .forEach(function (rowNumber) { itemsSheet.deleteRow(rowNumber); });
-
-  // COMMITTED is permitted only after an exact read-back of both document
-  // projections. Re-query by immutable IDs, never by row numbers that may have
-  // shifted during deletion. A retry re-plans from the current persisted rows.
-  var savedParentMatches = di3ReadRowsByColumnValue("V3_Supplies", 0, String(payload.supply_id));
-  var savedItemMatches = di3ReadRowsByColumnValue("V3_SupplyItems", 1, String(payload.supply_id));
-  di3AssertSupplyFullEditProjection_(
-    String(payload.supply_id), targetParent, savedParentMatches, targetRows, savedItemMatches
-  );
+  // COMMITTED is permitted only after the ordered writes and exact read-back.
+  // The item plan is rebuilt from current persisted rows on every operation retry.
+  di3PersistAndVerifySupplyFullEditProjection_({
+    supplyId: String(payload.supply_id),
+    expectedParentRow: targetParent,
+    expectedItemRows: targetRows,
+    writeParent: function () {
+      di3ApplyContiguousRowUpdates("V3_Supplies", [{ row_number: supply.row_number, values: targetParent }]);
+    },
+    updateItems: function () {
+      if (itemPlan.item_updates.length) di3ApplyContiguousRowUpdates("V3_SupplyItems", itemPlan.item_updates);
+    },
+    appendItems: function () {
+      if (itemPlan.item_appends.length) di3AppendTableRows("V3_SupplyItems", itemPlan.item_appends);
+    },
+    deleteItems: function () {
+      itemPlan.remove_row_numbers.slice().sort(function (a, b) { return b - a; })
+        .forEach(function (rowNumber) { itemsSheet.deleteRow(rowNumber); });
+    },
+    readParent: function () {
+      return di3ReadRowsByColumnValue("V3_Supplies", 0, String(payload.supply_id));
+    },
+    readItems: function () {
+      return di3ReadRowsByColumnValue("V3_SupplyItems", 1, String(payload.supply_id));
+    }
+  });
 
   var operationId = String(operationRecord.values[0]);
   var statusTransitions = di3BuildSupplyFullEditStatusHistoryTransitions_(payload.old_status, payload.new_status);
