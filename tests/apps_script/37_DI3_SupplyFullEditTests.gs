@@ -534,13 +534,14 @@ function di3RunSupplyFullEditUnitTests() {
 
   test("full-edit handler verifies both projections by immutable IDs before returning COMMITTED", function () {
     var source = di3ApplySupplyDocumentEditOperation_.toString();
-    var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
+    var persist = source.indexOf("di3PersistAndVerifySupplyFullEditProjection_");
     var history = source.indexOf("di3EnsureSupplyStatusHistory(");
     var committed = source.indexOf('status: "COMMITTED"');
     includes(source, 'di3ReadRowsByColumnValue("V3_Supplies", 0');
     includes(source, 'di3ReadRowsByColumnValue("V3_SupplyItems", 1');
-    equal(verify > source.indexOf("itemsSheet.deleteRow") && verify < history && verify < committed, true,
-      "projection read-back must precede history completion and COMMITTED");
+    equal(persist >= 0 && persist < history && persist < committed, true,
+      "verified projection persistence must precede history completion and COMMITTED");
+    includes(di3PersistAndVerifySupplyFullEditProjection_.toString(), "di3AssertSupplyFullEditProjection_(");
   });
 
   test("full edit handler returns the planned removal count and does not reference an undefined collection", function () {
