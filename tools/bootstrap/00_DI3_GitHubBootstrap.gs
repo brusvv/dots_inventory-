@@ -58,7 +58,7 @@ function di3GitHubBootstrapRun_(cleanMode) {
     di3GitHubBootstrapCheckProject_(initial.files);
     var props=PropertiesService.getScriptProperties();
     var token=supplied||String(props.getProperty(DI3_GITHUB_BOOTSTRAP_CONFIG.TOKEN_PROPERTY)||"");
-    var source=di3GitHubBootstrapResolve_(token);
+    var source=di3GitHubBootstrapResolve_(token,cleanMode);
     var cleanPlan=cleanMode?di3GitHubBootstrapCleanBase_(initial.files):{files:initial.files,removed:0};
     var menuDecision=cleanMode?{prompted:false,overwrite:true}:di3GitHubBootstrapAskMenuOverwrite_(ui,initial.files,source.modules);
     if(di3GitHubBootstrapMenuDecisionRequiresCancel_(menuDecision)){
@@ -77,10 +77,10 @@ function di3GitHubBootstrapRun_(cleanMode) {
     var backup=di3GitHubBootstrapBackup_(scriptId,initial.files,source);
     backupUrl=backup.url;
     var message=["Ветка: "+source.branch,"Commit: "+source.commit,
-      "Файлов из bootstrapModules: "+source.modules.length,
+      (cleanMode?"Полных production-модулей приложения: ":"Файлов bootstrapModules: ")+source.modules.length,
       "Добавлено: "+staged.added+" · обновлено: "+staged.changed,
       cleanMode?"РЕЖИМ CLEAN: будет удалено старых SERVER_JS файлов: "+cleanPlan.removed:"",
-      cleanMode?"Все старые серверные скрипты будут заменены bootstrap-модулями из выбранного commit.":"",
+      cleanMode?"Все старые серверные скрипты будут заменены полным набором production-модулей приложения из выбранного commit.":"",
       cleanMode?"appsscript.json и файлы других типов (например HTML) сохраняются.":"",
       cleanMode?"Данные таблицы, Script Properties, триггеры и deployments не изменяются.":"",
       cleanMode?"":("Меню: "+(staged.menu_overwritten?"заменено по твоему согласию":staged.menu_preserved?"сохранено без изменений":"установлено")),
@@ -115,7 +115,7 @@ function di3GitHubBootstrapRun_(cleanMode) {
   }
 }
 
-function di3GitHubBootstrapResolve_(token){
+function di3GitHubBootstrapResolve_(token,includeAllModules){
   var c=DI3_GITHUB_BOOTSTRAP_CONFIG,branchPath=c.SOURCE_BRANCH.split("/").map(encodeURIComponent).join("/");
   var ref=di3GitHubBootstrapJson_("https://api.github.com/repos/"+c.REPOSITORY+"/git/ref/heads/"+branchPath,token);
   var commit=String(ref&&ref.object&&ref.object.sha||"");
@@ -142,11 +142,12 @@ function di3GitHubBootstrapResolve_(token){
     "src/apps_script/github_updater/47_DI3_GitHubTokenSettings.gs",
     "src/apps_script/github_updater/48_DI3_GitHubDiagnostics.gs"];
   required.forEach(function(p){if(manifest.bootstrapModules.indexOf(p)<0)throw new Error("В bootstrapModules отсутствует "+p);});
-  var names={},modulePaths=manifest.bootstrapModules.map(function(p){
+  var selectedPaths=di3GitHubBootstrapSelectModulePaths_(manifest,Boolean(includeAllModules));
+  var names={},modulePaths=selectedPaths.map(function(p){
     p=String(p||"").replace(/\\/g,"/");
     if(p.indexOf("src/apps_script/")!==0||!p.endsWith(".gs")||p.split("/").some(function(x){return !x||x==="."||x==="..";}))throw new Error("Недопустимый путь bootstrap module: "+p);
     var name=p.substring(p.lastIndexOf("/")+1),key=name.toLowerCase();
-    if(names[key])throw new Error("Повтор basename в bootstrapModules: "+name);names[key]=true;
+    if(names[key])throw new Error("Повтор basename среди "+(includeAllModules?"production modules":"bootstrapModules")+": "+name);names[key]=true;
     var entry=byPath[p];if(!entry||entry.type!=="blob"||entry.mode!=="100644")throw new Error("Нет обычного Git blob для "+p);
     return {name:name,path:p,sha:entry.sha,url:"https://raw.githubusercontent.com/"+c.REPOSITORY+"/"+commit+"/"+p.split("/").map(encodeURIComponent).join("/")};
   });
@@ -159,6 +160,27 @@ function di3GitHubBootstrapResolve_(token){
   });
   return {branch:c.SOURCE_BRANCH,commit:commit,modules:modules};
 }
+function di3GitHubBootstrapSelectModulePaths_(manifest,includeAllModules){
+  if(!manifest||!Array.isArray(manifest.modules)||!Array.isArray(manifest.bootstrapModules))throw new Error("Source manifest не содержит modules[] и bootstrapModules[].");
+  var production=manifest.modules.map(function(m){return String(m&&m.path||"");});
+  if(production.some(function(p){return !p;}))throw new Error("Production manifest содержит модуль без path.");
+  if(Number(manifest.expectedModuleCount)!==production.length)throw new Error("expectedModuleCount не совпадает с modules[].");
+  var selected=includeAllModules?production:manifest.bootstrapModules.map(function(p){return String(p||"");});
+  if(!selected.length)throw new Error("Список модулей для установки пуст.");
+  var seenPaths={},seenNames={};
+  selected.forEach(function(p){
+    if(p.indexOf("src/apps_script/")!==0||!p.endsWith(".gs")||p.split("/").some(function(x){return !x||x==="."||x==="..";}))throw new Error("Недопустимый путь source module: "+p);
+    if(seenPaths[p])throw new Error("Повтор пути source module: "+p);
+    seenPaths[p]=true;
+    var name=p.substring(p.lastIndexOf("/")+1),key=name.toLowerCase();
+    if(seenNames[key])throw new Error("Повтор basename среди "+(includeAllModules?"production modules":"bootstrapModules")+": "+name);
+    seenNames[key]=true;
+  });
+  var declared={};production.forEach(function(p){declared[p]=true;});
+  selected.forEach(function(p){if(!declared[p])throw new Error("Выбранный модуль отсутствует в production modules[]: "+p);});
+  return selected;
+}
+
 function di3GitHubBootstrapAssertBranch_(token,branch,commit){
   var p=branch.split("/").map(encodeURIComponent).join("/");
   var r=di3GitHubBootstrapJson_("https://api.github.com/repos/"+DI3_GITHUB_BOOTSTRAP_CONFIG.REPOSITORY+"/git/ref/heads/"+p,token);
