@@ -320,15 +320,6 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
     partner_discount_amount: input.partner_discount_amount,
     shipping_amount: input.shipping_amount
   });
-  if (createVariants) {
-    rawLines = di3ResolveSupplyFormLines(true, true, lineSnapshot);
-    plan = di3BuildSupplyFinancialPlan({
-      lines: rawLines,
-      seller_discount_amount: input.seller_discount_amount,
-      partner_discount_amount: input.partner_discount_amount,
-      shipping_amount: input.shipping_amount
-    });
-  }
   var oldItems = di3GetSupplyItems(context.supply_id);
   var oldByKey = Object.create(null);
   oldItems.forEach(function (item) {
@@ -336,15 +327,6 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
     if (oldByKey[key]) throw new Error("В сохранённой поставке дублируются товарные строки. Корректировка остановлена.");
     oldByKey[key] = item;
   });
-  var retainedIds = Object.create(null);
-  var itemRows = plan.lines.map(function (line, index) {
-    var old = oldByKey[di3SupplyLineIdentityKey(line)] || null;
-    var row = di3SupplyItemToRow(context.supply_id, line, index + 1, old);
-    retainedIds[String(row[0])] = true;
-    return row;
-  });
-  var removedIds = oldItems.filter(function (item) { return !retainedIds[String(item.supply_item_id)]; })
-    .map(function (item) { return String(item.supply_item_id); });
   var oldComparableLines = oldItems.map(function (item) {
     return [String(item.product_id), String(item.pack_variant_id), Number(item.units_per_pack), Number(item.packs), di3ToCents(item.purchase_price_per_pack, "Закупочная цена")];
   }).sort(function (a, b) { return JSON.stringify(a).localeCompare(JSON.stringify(b)); });
@@ -377,6 +359,26 @@ function di3BuildSupplyFullEditPlan_(context, createVariants, lineSnapshot) {
     var collision = di3FindSupplyByNumber(targetNumber);
     if (collision && String(collision.supply_id) !== context.supply_id) throw new Error("Номер " + targetNumber + " уже используется другой поставкой.");
   }
+  // All form, financial, stock-policy, audit-reason and number checks have passed.
+  // Only now create missing pack variants; invalid edits must not leave catalogue rows.
+  if (createVariants) {
+    rawLines = di3ResolveSupplyFormLines(true, true, lineSnapshot);
+    plan = di3BuildSupplyFinancialPlan({
+      lines: rawLines,
+      seller_discount_amount: input.seller_discount_amount,
+      partner_discount_amount: input.partner_discount_amount,
+      shipping_amount: input.shipping_amount
+    });
+  }
+  var retainedIds = Object.create(null);
+  var itemRows = plan.lines.map(function (line, index) {
+    var old = oldByKey[di3SupplyLineIdentityKey(line)] || null;
+    var row = di3SupplyItemToRow(context.supply_id, line, index + 1, old);
+    retainedIds[String(row[0])] = true;
+    return row;
+  });
+  var removedIds = oldItems.filter(function (item) { return !retainedIds[String(item.supply_item_id)]; })
+    .map(function (item) { return String(item.supply_item_id); });
   var headers = DI3_TABLE_SCHEMAS.V3_Supplies;
   var parentRow = headers.map(function (header) { return context.supply[header]; });
   var assign = function (key, value) { parentRow[headers.indexOf(key)] = value; };
