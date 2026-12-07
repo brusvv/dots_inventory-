@@ -22,6 +22,21 @@
 - Package Build #3080: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850); installation artifact [16046398904](https://github.com/brusvv/dots_inventory-/actions/runs/47790877850/artifacts/16046398904), **5,121,074 bytes**.
 - Release Pipeline #3073: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47790877623).
 
+## Top-level initializer review — interpretation of the 33 AST flags
+
+The AST analyzer's `hasInitializerSideEffects()` is intentionally conservative: it marks **any** `CallExpression` or `NewExpression` in a top-level initializer as side-effectful. Consequently, calls such as `Object.freeze(...)` are counted even when they only wrap static configuration/data. The count of 33 is therefore a syntactic review queue, not proof that 33 initializers perform external writes or mutate spreadsheet/Drive state.
+
+The fresh AST identifies only two cross-module top-level initializer dependency groups:
+
+| Consumer initializer | Referenced symbol | Dependency |
+|---|---|---|
+| `DI3_SETTINGS_DEFAULT_TIME_ZONE` in SettingsRepository | `DI3_APP_CONFIG` | `29_DI3_SettingsRepository.gs` → `00_DI3_AppConfig.gs` |
+| `DI3_SUPPLY_FULL_EDIT_ALLOWED_STATUSES` in SupplyFullEdit (4 references) | `DI3_SUPPLY_STATUS` | `36_DI3_SupplyFullEdit.gs` → `11_DI3_SupplyDomain.gs` |
+
+Both ordering constraints are already declared in `tools/build/source-manifest.json` under `initializerDependencies`. The AST reports **0 initializer cycles**. No additional cross-file initializer dependency was found in this snapshot.
+
+**Disposition:** retain the 33 records as a review queue, but do not mechanically move or rewrite static constants based only on the analyzer flag. Review actual initializer expressions for external service access, mutation, dynamic lookup, and dependencies; prioritize any non-static calls if found.
+
 ## Current disposition
 
 The remaining 22 private edges are still intentional setup/schema/migration, pack-variant, order snapshot, FIFO replay, historical receipt and Supply Correction lifecycle calls. Do not expose them just to reduce the AST count. The next work should remain caller-specific and contract-driven.
