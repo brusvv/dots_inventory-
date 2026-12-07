@@ -410,12 +410,24 @@ function di3RunSupplyFullEditUnitTests() {
     equal(source.indexOf("di3BuildSupplyFullEditItemProjectionPlan_") < source.indexOf("di3ApplyContiguousRowUpdates(\"V3_Supplies\""), true);
   });
 
+  test("full-edit preview, save and retry compare against a read-only catalogue", function () {
+    var planSource = di3BuildSupplyFullEditPlan_.toString();
+    var saveSource = di3SaveFullSupplyEdit.toString();
+    var previewSource = di3PreviewFullSupplyEdit.toString();
+    includes(planSource, "di3ResolveSupplyFormLines(false, true, lineSnapshot)");
+    includes(saveSource, "di3LoadSupplyFormLineSnapshot(true)");
+    equal(saveSource.indexOf("di3LoadSupplyFormLineSnapshot(false)"), -1);
+    includes(previewSource, "di3BuildSupplyFullEditPlan_(context, false)");
+  });
+
   test("full edit validation and materialization share one form/catalogue snapshot", function () {
     var planSource = di3BuildSupplyFullEditPlan_.toString();
     var saveSource = di3SaveFullSupplyEdit.toString();
-    equal(planSource.indexOf("di3ResolveSupplyFormLines(false, false, lineSnapshot)") !== -1, true);
-    equal(planSource.indexOf("di3ResolveSupplyFormLines(true, false, lineSnapshot)") !== -1, true);
-    equal(saveSource.indexOf("var lineSnapshot = di3LoadSupplyFormLineSnapshot(false)") !== -1, true);
+    equal(planSource.indexOf("di3ResolveSupplyFormLines(false, true, lineSnapshot)") !== -1, true);
+    equal(planSource.indexOf("di3ResolveSupplyFormLines(true, true, lineSnapshot)") !== -1, true);
+    equal(saveSource.indexOf("var lineSnapshot = di3LoadSupplyFormLineSnapshot(true)") !== -1, true);
+    equal(saveSource.indexOf("var requestLineSnapshot = di3LoadSupplyFormLineSnapshot(true)") !== -1, true);
+    equal(saveSource.indexOf("di3LoadSupplyFormLineSnapshot(false)") === -1, true);
     equal(saveSource.indexOf("di3BuildSupplyFullEditPlan_(context, false, lineSnapshot)") !== -1, true);
     equal(saveSource.indexOf("di3BuildSupplyFullEditPlan_(context, true, lineSnapshot)") !== -1, true);
   });
