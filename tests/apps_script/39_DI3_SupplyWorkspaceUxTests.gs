@@ -91,6 +91,19 @@ function di3RunSupplyWorkspaceUxUnitTests() {
     includes(source, "setValue(supply.supply_number)");
   });
 
+  test("loading a saved supply resolves its read-only catalogue snapshot before mutating the form", function () {
+    var source = di3LoadSelectedSupplyDraft.toString();
+    var items = source.indexOf("di3GetSupplyItems_(supply.supply_id)");
+    var productIndex = source.indexOf("di3GetProductFormOptionIndex_(true)");
+    var output = source.indexOf("di3BuildSupplyLoadedLineRows_(items, productIndex)");
+    var firstWrite = source.indexOf("sheet.getRange(DI3_SUPPLY_FORM.selector).setValue(supply.supply_number)");
+    equal(items >= 0 && productIndex > items && output > productIndex && firstWrite > output, true,
+      "complete catalogue display data must be resolved before replacing the current form");
+    equal(source.indexOf("di3GetProductFormOptionIndex_()"), -1,
+      "loading an existing supply must not allocate missing durable product codes");
+    includes(source, "di3RefreshSupplyFormValidations({ productIndex: productIndex })");
+  });
+
   test("supply draft validates with a read-only catalogue snapshot before allocating codes or pack variants", function () {
     var source = di3SaveSupplyDraft.toString();
     var snapshot = source.indexOf("di3LoadSupplyFormLineSnapshot_(true)");
