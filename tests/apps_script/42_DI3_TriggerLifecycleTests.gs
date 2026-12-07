@@ -92,6 +92,19 @@ function di3RunTriggerLifecycleUnitTests() {
     assert(created.every(function (item) { return item.spreadsheet === spreadsheet && item.saved; }), "both triggers should bind to spreadsheet and persist");
   });
 
+  run("leaves an already valid managed trigger pair unchanged", function () {
+    var edit = { handler: "di3UnifiedOnEdit", getHandlerFunction: function () { return this.handler; } };
+    var open = { handler: "di3SupplyOnOpen", getHandlerFunction: function () { return this.handler; } };
+    var deleted = [];
+    ScriptApp = {
+      getProjectTriggers: function () { return [edit, open]; },
+      deleteTrigger: function (trigger) { deleted.push(trigger); },
+      newTrigger: function () { throw new Error("valid managed triggers must not be recreated"); }
+    };
+    assert(di3EnsureManagedTriggers() === true, "coordinator should report success");
+    assert(deleted.length === 0, "valid edit and open triggers should remain untouched");
+  });
+
   run("coordinator is a safe no-op without Apps Script trigger service", function () {
     ScriptApp = undefined;
     assert(di3EnsureManagedTriggers() === false, "missing ScriptApp should return false");
