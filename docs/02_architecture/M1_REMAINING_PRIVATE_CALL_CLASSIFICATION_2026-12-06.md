@@ -843,3 +843,20 @@ CI on exact source/test HEAD `83c62c0ad73a3cec2cae99ecb339ccd8460d70dc`:
 - Release Pipeline #3112: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805316213).
 
 No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime fault injection was performed.
+
+
+## Supply status projection and status-history read-back — 07.12.2026
+
+**Exact source/test HEAD:** `a6f0276b9275110174471b94cfffaeb1ee4f4ddf`.
+
+- `di3SetSupplyStatusCell_()` now reads the status, stage date and `updated_at` cells back after writing them and verifies all three against the intended projection. A dropped or altered write therefore fails closed instead of being treated as a successful status transition.
+- `di3EnsureSupplyStatusHistory_()` now checks all matching event identities: duplicate matching events are rejected; an existing event must have the expected comment; after append, the history is read back and must contain exactly one matching event with the expected comment.
+- `di3SupplyStatusHistoryEventMatches_()` supports optional comment comparison without changing callers that intentionally match only the event identity.
+- Added regression tests for event identity/comment matching and for status/date/`updated_at` read-back validation.
+
+CI on exact source/test HEAD `a6f0276b9275110174471b94cfffaeb1ee4f4ddf`:
+- Quality Gates #2359: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805552096).
+- Package Build #3126: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805552028).
+- Release Pipeline #3116: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47805552116).
+
+Source/test/CI evidence only. No live spreadsheet, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
