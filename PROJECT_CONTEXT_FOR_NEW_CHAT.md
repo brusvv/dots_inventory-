@@ -1,5 +1,7 @@
 # PROJECT CONTEXT FOR NEW CHAT — Dots Inventory v4 / RC9
 
+> **31.12.2026:** this handoff is a historical snapshot of 2 December (old working branch and statuses). The current branch is `feature/apps-script-modular-architecture`; current statuses and the release gate are only in [the RC9 checklist](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md). D-07 is closed and N-02 deferred by owner decision.
+
 **Updated:** 2 December 2026  
 **Repository:** https://github.com/brusvv/dots_inventory-  
 **Working branch:** `feature/github-updater-menu-folder`  
