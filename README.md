@@ -2,8 +2,8 @@
 
 **Integration branch:** `dev` · **Stable branch:** `main`  
 **Handoff:** [PROJECT_CONTEXT_FOR_NEW_CHAT.md](PROJECT_CONTEXT_FOR_NEW_CHAT.md)  
-**Current roadmap/status:** [docs/01_project/ROADMAP_AND_STATUS.md](docs/01_project/ROADMAP_AND_STATUS.md)  
-**Executable acceptance checklist:** [docs/01_project/RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)  
+**Roadmap and history:** [docs/01_project/ROADMAP_AND_STATUS.md](docs/01_project/ROADMAP_AND_STATUS.md)\
+**Current RC9 requirements, statuses and release gate:** [docs/01_project/RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md)\
 **Menu reference:** [docs/07_user_guide/MENU_REFERENCE.md](docs/07_user_guide/MENU_REFERENCE.md)  
 **Backup retention acceptance:** [docs/01_project/BACKUP_RETENTION_RUNTIME_ACCEPTANCE.md](docs/01_project/BACKUP_RETENTION_RUNTIME_ACCEPTANCE.md)
 
@@ -61,7 +61,7 @@ Existing branches are not assigned guessed origin data; unrecoverable history mu
 
 The updater supports read-only startup, branch selection pinned to an immutable commit, Git tree/source integrity preflight, read-only Preview, separately confirmed installation, verified Drive source backup and source rollback.
 
-The source audit dated 2026-11-29 is complete, but D-03–D-07 live Apps Script / Drive runtime acceptance remains **OPEN** (UPD-04, P0 release gate). Source/Node CI does not prove live Apps Script or Drive behavior. Outstanding updater items are UPD-01 through UPD-07; N11 lock-contention acceptance is partial. Details and evidence are in [ROADMAP_AND_STATUS.md](docs/01_project/ROADMAP_AND_STATUS.md) and [RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md).
+The source audit dated 2026-11-29 is complete. By owner decision of 31.12.2026 the updater runtime acceptance item (D-07) is closed; this is a decision, not new runtime evidence, and earlier records keep their caveats. Current statuses, including the non-gating UPD items, are only in [RC9_WORK_PLAN_CHECKLIST.md](docs/01_project/RC9_WORK_PLAN_CHECKLIST.md).
 
 Preview is for a disposable restored test project/workbook and separate Script ID. Do not install Preview into production. Installation does not itself run schema migration, setup, FIFO rebuild, stock/order operations or update deployments.
 
