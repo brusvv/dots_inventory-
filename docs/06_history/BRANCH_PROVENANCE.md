@@ -191,7 +191,7 @@ Branches that existed before this register was adopted are not assigned guessed 
 
 ### `docs/rc9-requirements-reconciliation`
 
-- Created at (UTC): 2026-12-31T09:43:48Z
+- Created at (UTC): `2026-12-31T09:43:48Z`
 - Base ref: `feature/apps-script-modular-architecture`
 - Base commit: `1d17455d6a8517e9b056d49ea9956cb5d9e85151`
 - Purpose: RC9 WP-2: requirements reconciliation and documentation
