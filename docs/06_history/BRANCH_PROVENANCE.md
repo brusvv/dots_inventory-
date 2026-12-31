@@ -176,3 +176,26 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Intended PR target (base): `feature/apps-script-modular-architecture`
 - PR: https://github.com/brusvv/dots_inventory-/pull/29
 - Notes: AppConfig path and DI3_APP_CONFIG object remain stable. Bootstrap adds the uniquely named provider while preserving installed AppConfig files; no live Apps Script project or spreadsheet was changed.
+
+### `test/rc9-finance-dashboard`
+
+- Created at (UTC): 2026-12-30T22:39:04Z
+- Base ref: `feature/apps-script-modular-architecture`
+- Base commit: `1d17455d6a8517e9b056d49ea9956cb5d9e85151`
+- Purpose: RC9 WP-1: data-driven Finance Dashboard tests
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `feature/apps-script-modular-architecture`
+- Notes: Recorded during WP-2 from the local reflog of the creating clone. Not pushed at record time.
+
+
+### `docs/rc9-requirements-reconciliation`
+
+- Created at (UTC): 2026-12-31T09:43:48Z
+- Base ref: `feature/apps-script-modular-architecture`
+- Base commit: `1d17455d6a8517e9b056d49ea9956cb5d9e85151`
+- Purpose: RC9 WP-2: requirements reconciliation and documentation
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `feature/apps-script-modular-architecture`
+- Notes: Documentation only. Created from the local reflog of the creating clone.
