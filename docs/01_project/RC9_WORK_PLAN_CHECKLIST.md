@@ -206,7 +206,7 @@ A-07 (P1) — блокер RC9: воспроизведено удаление е
 | WP-6 Backup/retention | NOT RUN | A-07 исправлен; поведенческие тесты защиты последней FULL-копии и R-7 пройдены | — |
 | WP-7 Runtime Acceptance | NOT RUN | Evidence по R-0…R-7, R-9 | WP-3, WP-4 |
 | WP-8 Performance | NOT RUN | Таблица замеров R-8 | R-0 |
-| WP-9 Final gate | NOT RUN | Все пункты раздела 10 отмечены | все |
+| WP-9 Final gate | NOT RUN | Все пункты раздела 11 отмечены | все |
 
 WP-1: база `1d17455d`, ветка `test/rc9-finance-dashboard`, commit `ea447f55f81c8d0ce4a89d46e4dbababe41b77f3`. Изменены 3 файла, production-код не менялся. 31.12 32/32 повторно прошли локально (self-review тем же исполнителем). Ветка на GitHub отсутствует, CI не запускался.
 
