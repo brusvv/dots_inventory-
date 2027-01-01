@@ -2459,3 +2459,10 @@ function di3UpdateFifoRunStatus_(rowNumber, status, committedAt, errorText, allo
     throw error;
   }
 }
+
+/** Public cross-module facade for preparing incremental FIFO state.
+ * Callers retain ScriptLock ownership; this facade does not acquire a nested lock.
+ */
+function di3EnsureIncrementalFifoReady() {
+  return di3EnsureIncrementalFifoReady_();
+}
