@@ -62,10 +62,10 @@ function di3GetOrCreatePackVariant(productId, unitsPerPack, source) {
   });
 }
 
-/** Caller-held ScriptLock contract. */
+
 function di3GetOrCreatePackVariantUnderLock(productId, unitsPerPack, source) {
   if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
-    throw new Error("PackVariants requires an active ScriptLock.");
+    throw new Error("PackVariants requires ScriptLock.");
   }
   var product = di3LoadProductById(productId);
   if (!product) throw new Error('Не найден товар с product_id ' + productId + '.');
@@ -153,7 +153,7 @@ function di3ValidateSupplyPackLinesAgainstRepository_(lines) {
 }
 
 
-/** Batch variant resolver for a caller-held ScriptLock. */
+
 function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, variantIndex) {
   if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
     throw new Error("PackVariants requires an active ScriptLock.");
