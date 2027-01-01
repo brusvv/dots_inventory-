@@ -1,3 +1,23 @@
+> **Актуальное дополнение от 02.01.2027 — приоритетнее более ранних статусов ниже.**
+>
+> | Направление | Актуальный статус | Граница |
+> |---|---|---|
+> | M2-A | **COMPLETE** | 78 production files; 0 parse errors; 0 duplicate globals; 0 top-level initializer cycles. |
+> | M2-B | **SOURCE DISPOSITION COMPLETE; PR #65 CI PENDING** | 5 shared private-call edges заменены публичными facades; 10 узких orchestration exceptions документированы с владельцами, lock/idempotency контрактами. |
+> | M2-C | **COMPLETE — source wiring + CI** | 20 QA modules ↔ 14 Node runners ↔ workflows reconciled; PR #61 PASS. |
+> | M2-D | **COMPLETE — analyzer precision** | 52 findings classified 43/3/2/1/3; 0 unresolved direct-call names; PR #62 PASS. |
+> | M2-E | **PENDING** | Final combined audit после PR #63 и PR #65. |
+> | M3 | **BLOCKED** | Bounded source decomposition только после M2-E. |
+> | Order status-history SCC | **SOURCE FIX + CI PASS in PR #63; OPEN** | Exact PR #63 AST reports 0 production SCCs. Combined validation also passes with the M2-D analyzer. |
+> | UPD-01 | **RISK CONFIRMED; SOURCE FIX + 5 TESTS + CI PASS in PR #64; OPEN** | Retention verifies envelope, Script ID, payload SHA-256, file count and per-file hashes before pruning. |
+> | A-07 / WP-6 | **DEPRIORITIZED by owner; OPEN** | Source, tests and CI PASS on PR #59; R-7 disposable GAS/Drive runtime remains NOT RUN. |
+> | N-02 | **DEFERRED — owner decision required** | Не PASS; fault injection без отдельной авторизации не выполнять. |
+> | D-07 | **CLOSED by owner decision** | Не открывать без новых доказательств. |
+>
+> PR #58–#65 остаются OPEN и не merged. Все CI PASS привязаны к exact-head run IDs; это не разрешение на merge.
+>
+> ---
+>
 > **Актуальное дополнение от 01.01.2027 — имеет приоритет над более старыми статусами ниже.** Проверенный HEAD документационной RC9-ветки: 4bb16d34abbbf38808aaa089d66a2fcfc7fb6371. PR #32 интегрировал WP-1; старые записи о том, что WP-1 ветка отсутствует и CI не запускался, являются историческими.
 
 ## Текущий статус и последовательность исполнения
