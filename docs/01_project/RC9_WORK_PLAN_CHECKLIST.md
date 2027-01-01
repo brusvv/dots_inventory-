@@ -1,3 +1,24 @@
+> **Актуальное дополнение от 02.01.2027 — приоритетнее более ранних статусов ниже.** Проверенный integration base: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`.
+>
+> | Направление | Актуальный статус | Граница |
+> |---|---|---|
+> | M1 | **COMPLETE for planning** | Инвентаризация и классификация выполнены; архитектурные долги проверяются отдельно. |
+> | M2-A | **COMPLETE, metrics refreshed** | 78 production files; 0 parse errors; 0 duplicate globals; 0 initializer cycles. Exact-head M2-D audit выявил 1 dependency SCC, устранённый source fix в PR #63; combined audit pending. |
+> | M2-B | **PARTIAL** | Ownership inventory и lock/migration source review готовы; semantic disposition требует финального M2 review. |
+> | M2-C | **COMPLETE — source wiring + CI** | 20 QA modules ↔ 14 Node runners ↔ workflows reconciled; PR #61 Quality Gates и Branch Provenance PASS. |
+> | M2-D | **COMPLETE — scoped analyzer precision** | 0 unresolved direct-call names; 0 conservative side-effectful initializer false positives; 48 dynamic dispatch sites classified 43/3/2; PR #62 CI PASS. |
+> | M2-E | **PENDING** | Combined exact-head audit PR #62 analyzer + PR #63 ownership fix. |
+> | M3 | **BLOCKED** | Bounded source decomposition только после M2-E. |
+> | Order status-history SCC | **SOURCE FIX + CI PASS in PR #63; PR OPEN** | Domain owns idempotent history persistence; Workflow calls public Domain facade; exact PR #63 AST reports 0 production SCCs. Combined audit pending. |
+> | UPD-01 | **RISK CONFIRMED; SOURCE FIX + 5 TESTS + CI PASS in PR #64; PR OPEN** | Retention now reopens and verifies envelope, Script ID, payload SHA-256, file count and per-file hashes before pruning. Not integrated until merge/post-merge CI. |
+> | A-07 / WP-6 | **DEPRIORITIZED by owner; OPEN** | Source, tests and CI PASS on PR #59; R-7 disposable GAS/Drive runtime remains NOT RUN. |
+> | N-02 | **DEFERRED — owner decision required** | Не PASS; fault injection без отдельной авторизации не выполнять. |
+> | D-07 | **CLOSED by owner decision** | Не открывать без новых доказательств. |
+>
+> PR #58–#64 остаются OPEN и не merged. Все перечисленные CI PASS статусы относятся к точным head SHA соответствующих PR; это не разрешение на merge.
+>
+> ---
+>
 > **Актуальное дополнение от 01.01.2027 — имеет приоритет над более старыми статусами ниже.** Проверенный HEAD документационной RC9-ветки: 4bb16d34abbbf38808aaa089d66a2fcfc7fb6371. PR #32 интегрировал WP-1; старые записи о том, что WP-1 ветка отсутствует и CI не запускался, являются историческими.
 
 ## Текущий статус и последовательность исполнения
