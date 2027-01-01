@@ -418,3 +418,19 @@ The repeat AST audit is recorded in docs/02_architecture/RC9_M2A_REPEAT_AST_AUDI
 - 14 runner scripts and 20 explicit source-file lists; no dynamic directory scans and no runner parse errors.
 
 **Status:** M2-A COMPLETE. This is inventory evidence only; it does not close M2. Next is M2-B ownership map, then M2-C runner/workflow reconciliation, M2-D analyzer precision and M2-E final audit. Remaining private calls require semantic ownership dispositions; do not mechanically rename every underscore function.
+
+
+## 15. M2-B ownership map (01.01.2027)
+
+The initial 78-file production module ownership map is published at docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md.
+
+- [x] 78 production files assigned a proposed primary layer/domain owner.
+- [x] Layer responsibility and allowed dependency direction documented.
+- [x] All 15 private cross-module call edges assigned an initial owner/disposition.
+- [ ] Semantic review against source behavior and module contracts.
+- [ ] Confirm ScriptLock and operation/idempotency owner for each state-changing service.
+- [ ] Resolve setup/migration facade policy and Order Workspace → Order Workflow boundary.
+- [ ] Map dynamic dispatch targets/callback ownership.
+- [ ] Approve final ownership map and residual exceptions.
+
+**M2-B: PARTIAL.** The inventory and proposal are complete; semantic confirmation is not. Do not start broad module moves based solely on proposed ownership.
