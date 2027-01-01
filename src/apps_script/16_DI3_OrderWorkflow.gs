@@ -294,23 +294,36 @@ function di3EnsureOrderStatusHistoryForCurrentState_(order, newStatus) {
   var operationKey = newStatus === DI3_ORDER_STATUS.IN_TRANSIT ? "ORDER_DISPATCH:" + order.order_id :
     (newStatus === DI3_ORDER_STATUS.RETURNED ? "ORDER_RETURN:" + order.order_id : "");
   if (operationKey) {
-    var operation = di3GetOrderOperationByKey_(operationKey);
-    if (operation) {
-      var operationStatus = String(operation.values[5] || "");
-      if (operationStatus === "PREPARED") {
-        throw new Error("DocumentStatusHistory: сначала необходимо продолжить подготовленную операцию " + operationKey + ".");
-      }
-      if (operationStatus !== "COMMITTED") {
-        throw new Error("DocumentStatusHistory: операция " + operationKey + " не находится в подтверждённом состоянии.");
-      }
-      var payload = di3ReadVerifiedOperationPayload(operation);
-      var payloadDate = newStatus === DI3_ORDER_STATUS.IN_TRANSIT ? payload.dispatched_at : payload.returned_at;
-      if (String(payload.order_id || "") !== String(order.order_id) ||
-          !payloadDate || di3ToMillis(payloadDate) !== di3ToMillis(effectiveAt)) {
-        throw new Error("DocumentStatusHistory: immutable payload операции " + operationKey + " не совпадает с сохранённым статусом заказа.");
-      }
-      operationId = String(operation.values[0] || "");
+    var expectedType = newStatus === DI3_ORDER_STATUS.IN_TRANSIT ? "ORDER_DISPATCH" : "ORDER_RETURN";
+    var operationMatches = di3ReadRowsByColumnValues("Operations", 1, [operationKey]) || [];
+    if (operationMatches.length !== 1) {
+      throw new Error("DocumentStatusHistory: для перехода " + order.order_id + " → " + newStatus +
+        " требуется ровно одна операция " + operationKey + "; найдено: " + operationMatches.length + ".");
     }
+    var operation = operationMatches[0];
+    var operationValues = operation.values || operation;
+    if (String(operationValues[1] || "") !== operationKey ||
+        String(operationValues[2] || "") !== expectedType ||
+        String(operationValues[3] || "") !== "ORDER" ||
+        String(operationValues[4] || "") !== String(order.order_id) ||
+        !String(operationValues[0] || "")) {
+      throw new Error("DocumentStatusHistory: запись Operations не совпадает с ожидаемым типом и документом для " + operationKey + ".");
+    }
+    var operationStatus = String(operationValues[5] || "");
+    if (operationStatus !== "COMMITTED") {
+      throw new Error("DocumentStatusHistory: операция " + operationKey + " не находится в подтверждённом состоянии (текущий статус: " + operationStatus + ").");
+    }
+    var verifiedOperation = operation.values ? operation : {
+      row_number: operation.row_number,
+      values: operationValues
+    };
+    var payload = di3ReadVerifiedOperationPayload(verifiedOperation);
+    var payloadDate = newStatus === DI3_ORDER_STATUS.IN_TRANSIT ? payload.dispatched_at : payload.returned_at;
+    if (String(payload.order_id || "") !== String(order.order_id) ||
+        !payloadDate || di3ToMillis(payloadDate) !== di3ToMillis(effectiveAt)) {
+      throw new Error("DocumentStatusHistory: immutable payload операции " + operationKey + " не совпадает с сохранённым статусом заказа.");
+    }
+    operationId = String(operationValues[0] || "");
   }
   return di3EnsureOrderStatusHistory_(
     order.order_id, oldStatus, newStatus, effectiveAt, operationId, comments[newStatus]
