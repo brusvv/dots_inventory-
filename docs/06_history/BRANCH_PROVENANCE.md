@@ -334,3 +334,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at be155c47ca97aaf5465b64bd18f1f621126f4b17
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `docs/rc9-m1-final-report-20270101`
+
+- Created at (UTC): `2027-01-01T12:30:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `c9739546e2eb942e07ee3bb545097b536bc4ca41`
+- Purpose: Publish M1 final architecture audit and M2 boundary-cleanup entry decision
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at c9739546e2eb942e07ee3bb545097b536bc4ca41
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
