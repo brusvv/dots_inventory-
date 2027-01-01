@@ -69,7 +69,7 @@ Verified cause:
 
 This is a real production dependency cycle, not an analyzer false positive. It is not part of the analyzer code change in PR #62.
 
-**Remediation PR:** [#63 — resolve status-history ownership cycle](https://github.com/brusvv/dots_inventory-/pull/63). It moves idempotent order status-history persistence to OrderDomain and changes Workflow to call the public Domain facade. PR #63 is open; its CI and exact-head AST result must pass before this finding can be closed.
+**Remediation PR:** [#63 — resolve status-history ownership cycle](https://github.com/brusvv/dots_inventory-/pull/63). It moves idempotent order status-history persistence to OrderDomain and changes Workflow to call the public Domain facade. PR #63 remains open, but its exact-head Quality Gates and Branch Provenance both PASS; its AST artifact reports 0 production SCCs. The combined exact-head audit after integrating PR #62 and PR #63 is still required for M2-E.
 
 ## 5. CI evidence
 
@@ -77,12 +77,14 @@ At exact head `bf9512cdd2ce1049cdde5a97ea3cf5b92a24eea7`:
 - Apps Script Quality Gates run `53211983143`: completed SUCCESS. Analyzer tests, AST build/artifact, bundle build and all remaining regression steps passed.
 - Branch Provenance run `53211983188`: completed SUCCESS.
 
+PR #63 source-remediation evidence: head `6fab71499465babc178c0eafa5d2653ac0a78917`; Quality Gates run `53212130093` PASS; Branch Provenance run `53212130142` PASS; AST artifact `18430477638` reports 0 production SCCs.
+
 This evidence is tooling/Node/CI evidence only. It is not GAS Runtime Acceptance or disposable-sheet User Acceptance.
 
 ## 6. Next M2 steps
 
 - M2-D analyzer precision: **COMPLETE** for this scoped work.
-- M2-E final architecture audit: **PENDING** until the OrderDomain/OrderWorkflow SCC is resolved and re-audited.
+- M2-E final architecture audit: **PENDING** until the analyzer changes and the PR #63 ownership fix are verified together on one exact integration head.
 - M3 bounded module decomposition: **BLOCKED** until M2-E is complete.
 - WP-3 live concurrency probe and all GAS runtime scenarios remain separate and NOT RUN unless separately authorized.
 
