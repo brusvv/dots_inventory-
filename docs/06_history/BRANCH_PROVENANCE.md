@@ -439,3 +439,16 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: fix/order-status-history-recovery-20270101-stack at 74f5386cd40a01e9e06cb7253e0df82acc7db22b
 - Current PR base HEAD synchronized into this branch: 7bd8655e74f514a146bb02005c8b8d3441ddb011
 - Intended PR target (base): `fix/order-status-history-recovery-20270101-stack`
+
+
+### `test/a07-retention-invariants-20270101`
+
+- Created at (UTC): `2027-01-01T20:34:17Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Strengthen A-07 backup retention behavioral tests for selective pruning and read-only Dry Run while preserving the last FULL-verified backup
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+- PR: https://github.com/brusvv/dots_inventory-/pull/58
+- Notes: Test-only change. No production source, Google Drive, Apps Script runtime, spreadsheet or backup was modified.
