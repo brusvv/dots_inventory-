@@ -875,14 +875,8 @@ function di3ReceiveSupply_(supply, effectiveAt) {
   return di3ResumeSupplyReceiptOperation_(created.operation_record, null);
 }
 
-function di3ReceiveSupply(supplyNumber, effectiveAt) {
-  return di3WithLock(function () {
-    di3EnsureStockCoreSchemas();
-    var supply = di3FindSupplyByNumber(String(supplyNumber || "").trim());
-    if (!supply) throw new Error("Поставка не найдена: " + supplyNumber);
-    return di3ReceiveSupply_(supply, effectiveAt);
-  });
-}
+function di3ReceiveSupplyUnderLock(s,e){if(!(DI3_SCRIPT_LOCK_DEPTH_>0))throw Error("lock required");return di3ReceiveSupply_(s,e);}
+function di3ReceiveSupply(n,e){return di3WithLock(function(){di3EnsureStockCoreSchemas();var s=di3FindSupplyByNumber(String(n||"").trim());if(!s)throw Error("Поставка не найдена: "+n);return di3ReceiveSupplyUnderLock(s,e);});}
 
 function di3RecoverPendingSupplyReceipts_() {
   return di3RecoverPreparedOperations(["SUPPLY_RECEIVE"]);
