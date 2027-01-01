@@ -521,6 +521,176 @@ function di3RunOrderDomainUnitTests() {
     }
   });
 
+  function withOrderHistoryStore(callback) {
+    var originals = {
+      read: di3ReadRowsByColumnValue,
+      append: di3AppendTableRows,
+      makeUuid: di3MakeUuid,
+      toMillis: di3ToMillis,
+      actor: di3GetActorEmail
+    };
+    var rows = [];
+    var uuidSequence = 0;
+    var appendBehavior = "PERSIST";
+    di3ReadRowsByColumnValue = function (tableName, columnIndex, value) {
+      if (tableName !== "DocumentStatusHistory") throw new Error("Unexpected table read: " + tableName);
+      return rows.map(function (row, index) {
+        return { values: row, row_number: index + 2 };
+      }).filter(function (match) {
+        return String(match.values[columnIndex] || "") === String(value || "");
+      });
+    };
+    di3AppendTableRows = function (tableName, batch) {
+      if (tableName !== "DocumentStatusHistory") throw new Error("Unexpected table append: " + tableName);
+      if (appendBehavior === "THROW_BEFORE") throw new Error("append failed before persistence");
+      batch.forEach(function (row) { rows.push(row.slice()); });
+      if (appendBehavior === "THROW_AFTER") throw new Error("append acknowledgement lost");
+    };
+    di3MakeUuid = function () { uuidSequence++; return "ORDER-HISTORY-" + uuidSequence; };
+    di3ToMillis = function (value) { return new Date(value).getTime(); };
+    di3GetActorEmail = function () { return "order-history-test@example.com"; };
+    try {
+      callback({
+        rows: rows,
+        setAppendBehavior: function (value) { appendBehavior = value; }
+      });
+    } finally {
+      di3ReadRowsByColumnValue = originals.read;
+      di3AppendTableRows = originals.append;
+      di3MakeUuid = originals.makeUuid;
+      di3ToMillis = originals.toMillis;
+      di3GetActorEmail = originals.actor;
+    }
+  }
+
+  test("order status history verifies the complete identity of an existing event", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.rows.push(["H-1", "ORDER", "ORDER-1", "Новый", "В пути", at, "actor", "OP-1", "Склад списан по FIFO при отправке заказа"]);
+      equal(di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "OP-1",
+        "Склад списан по FIFO при отправке заказа"), false);
+      equal(store.rows.length, 1);
+    });
+  });
+
+  test("order status history fails closed when the same target status has a mismatched event identity", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.rows.push(["H-1", "ORDER", "ORDER-1", "", "В пути", at, "actor", "", "legacy"]);
+      throws(function () {
+        di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "OP-1",
+          "Склад списан по FIFO при отправке заказа");
+      }, /не совпадает с ожидаемым переходом/);
+      equal(store.rows.length, 1);
+    });
+  });
+
+  test("order status history recovers a lost append acknowledgement by exact read-back", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.setAppendBehavior("THROW_AFTER");
+      equal(di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "",
+        "Склад списан по FIFO при отправке заказа"), true);
+      equal(store.rows.length, 1);
+      equal(di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "",
+        "Склад списан по FIFO при отправке заказа"), false);
+      equal(store.rows.length, 1);
+    });
+  });
+
+  test("order status history rejects a duplicated history_id during read-back", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.rows.push(["H-DUP", "ORDER", "ORDER-1", "Новый", "В пути", at, "actor", "", "comment"]);
+      store.rows.push(["H-DUP", "SUPPLY", "SUPPLY-1", "", "Создана", at, "actor", "", "comment"]);
+      throws(function () {
+        di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "", "comment");
+      }, /history_id/);
+      equal(store.rows.length, 2);
+    });
+  });
+
+  test("order status history propagates an append failure when no event was persisted", function () {
+    withOrderHistoryStore(function (store) {
+      store.setAppendBehavior("THROW_BEFORE");
+      throws(function () {
+        di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути",
+          new Date("2026-01-02T10:00:00.000Z"), "", "comment");
+      }, /append failed before persistence/);
+      equal(store.rows.length, 0);
+    });
+  });
+
+  test("order status recovery rebuilds dispatch identity from the committed immutable payload", function () {
+    var originalGetOperation = di3GetOrderOperationByKey_;
+    var originalReadPayload = di3ReadVerifiedOperationPayload;
+    var originalEnsure = di3EnsureOrderStatusHistory_;
+    var captured = null;
+    var at = new Date("2026-01-02T10:00:00.000Z");
+    try {
+      di3GetOrderOperationByKey_ = function (key) {
+        equal(key, "ORDER_DISPATCH:ORDER-1");
+        return { values: ["OP-1", "", "ORDER_DISPATCH", "ORDER", "ORDER-1", "COMMITTED"] };
+      };
+      di3ReadVerifiedOperationPayload = function () {
+        return { order_id: "ORDER-1", dispatched_at: at.toISOString() };
+      };
+      di3EnsureOrderStatusHistory_ = function (orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+        captured = [orderId, oldStatus, newStatus, effectiveAt, operationId, comment];
+        return true;
+      };
+      di3EnsureOrderStatusHistoryForCurrentState_({
+        order_id: "ORDER-1", status: DI3_ORDER_STATUS.IN_TRANSIT, dispatched_at: at
+      }, DI3_ORDER_STATUS.IN_TRANSIT);
+      equal(captured[0], "ORDER-1");
+      equal(captured[1], DI3_ORDER_STATUS.NEW);
+      equal(captured[2], DI3_ORDER_STATUS.IN_TRANSIT);
+      equal(captured[4], "OP-1");
+      equal(captured[5], "Склад списан по FIFO при отправке заказа");
+    } finally {
+      di3GetOrderOperationByKey_ = originalGetOperation;
+      di3ReadVerifiedOperationPayload = originalReadPayload;
+      di3EnsureOrderStatusHistory_ = originalEnsure;
+    }
+  });
+
+  test("order status recovery derives non-stock predecessor without inventing an operation id", function () {
+    var originalEnsure = di3EnsureOrderStatusHistory_;
+    var captured = null;
+    var at = new Date("2026-01-02T10:00:00.000Z");
+    try {
+      di3EnsureOrderStatusHistory_ = function (orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+        captured = [orderId, oldStatus, newStatus, effectiveAt, operationId, comment];
+        return true;
+      };
+      di3EnsureOrderStatusHistoryForCurrentState_({
+        order_id: "ORDER-2", status: DI3_ORDER_STATUS.RETURNING, returning_at: at
+      }, DI3_ORDER_STATUS.RETURNING);
+      equal(captured[1], DI3_ORDER_STATUS.IN_TRANSIT);
+      equal(captured[2], DI3_ORDER_STATUS.RETURNING);
+      equal(captured[4], "");
+      equal(captured[5], "Изменение статуса заказа");
+    } finally {
+      di3EnsureOrderStatusHistory_ = originalEnsure;
+    }
+  });
+
+  test("order status history accepts a known prior recovery comment only with exact transition identity", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.rows.push(["H-LEGACY", "ORDER", "ORDER-1", "Новый", "В пути", at, "actor", "OP-1", "Восстановление истории отправки заказа"]);
+      equal(di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "OP-1",
+        "Склад списан по FIFO при отправке заказа"), false);
+      equal(store.rows.length, 1);
+    });
+  });
+
+  test("same-status retry for a new order does not invent a predecessor event", function () {
+    equal(di3EnsureOrderStatusHistoryForCurrentState_({
+      order_id: "ORDER-NEW", status: DI3_ORDER_STATUS.NEW
+    }, DI3_ORDER_STATUS.NEW), false);
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Order-domain tests failed: " + JSON.stringify(failures));
   return report;
