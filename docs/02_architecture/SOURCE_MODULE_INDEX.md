@@ -1,7 +1,8 @@
 # Apps Script source inventory — modular feature branch
 
 **Branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `7445ec51a2d075897f5e935543c4c615d0c40af1`  
+**Historical full index audit HEAD:** `7445ec51a2d075897f5e935543c4c615d0c40af1`  
+**Current tree/manifest reconciliation:** [M1 current-head reconciliation, 2027-01-01](M1_CURRENT_HEAD_SOURCE_TREE_RECONCILIATION_2027-01-01.md) — 77 production / 20 QA / 13 runtime probes; function-level audit remains open.  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
@@ -132,7 +133,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 76 | `src/apps_script/58_DI3_SupplyCorrectionOperation.gs` | Supply correction operation execution |
 | 77 | `src/apps_script/59_DI3_SupplyCorrectionPackVariantProjection.gs` | Supply correction pack-variant projection |
 
-## 3. QA modules (19)
+## 3. QA modules (20)
 
 - `05_DI3_CoreTests.gs`
 - `09_DI3_StockCoreTests.gs`
@@ -146,6 +147,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 - `40_DI3_CatalogOrderUxTests.gs`
 - `41_DI3_SystemSafetyUxTests.gs`
 - `42_DI3_FinanceSchemaTests.gs`
+- `43_DI3_FinanceDashboardDataTests.gs`
 - `42_DI3_TriggerLifecycleTests.gs`
 - `49_DI3_SupplyCorrectionTests.gs`
 - `51_DI3_SupplyCorrectionRelationTests.gs`

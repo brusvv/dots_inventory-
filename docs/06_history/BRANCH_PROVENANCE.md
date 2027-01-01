@@ -210,3 +210,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: none
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
 - Notes: Reconstructed on the exact RC9 documentation branch HEAD to avoid cross-branch merge conflicts. Production Apps Script modules and spreadsheet data are unchanged.
+
+### `fix/rc9-a07-retention-20270101`
+
+- Created at (UTC): `2027-01-01T11:30:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `a85bd86414e358c858517e3ea18dfe14dab5f853`
+- Purpose: Fix RC9 A-07 so retention preserves the newest fully verified spreadsheet backup in addition to the newest keep_last backups; add deterministic regression tests
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+- Notes: Source-only change and Node regression tests. No Drive, spreadsheet, restore, deletion, migration or deployment operation was executed.

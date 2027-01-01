@@ -551,6 +551,46 @@ function di3ListSpreadsheetBackups_(limit) {
  * The JSON sidecar is trashed only when its ID is explicitly recorded in the
  * verified backup manifest and its name matches the backup's expected sidecar.
  */
+/**
+ * Keep the newest retention window and, independently, the newest FULL-verified
+ * backup. SAMPLED/MIXED copies are valid spreadsheet backups but are not a
+ * substitute for the last backup whose every used cell was fully hashed.
+ *
+ * The extra FULL copy may make the retained set one item larger than keepLast.
+ */
+function di3SelectBackupRetentionSet_(eligible, keepLast) {
+  var limit = Math.max(1, Math.min(100, Math.floor(Number(keepLast) || 10)));
+  var retained = eligible.slice(0, limit);
+  var fullBackup = null;
+  for (var i = 0; i < eligible.length; i++) {
+    var manifest = eligible[i].manifest || {};
+    var verification = manifest.verification || {};
+    var level = String(manifest.verification_level || verification.verification_level || "");
+    if (level === "FULL") {
+      fullBackup = eligible[i];
+      break;
+    }
+  }
+  var fullAlreadyRetained = fullBackup && retained.some(function (item) {
+    return String(item.file.getId()) === String(fullBackup.file.getId());
+  });
+  if (fullBackup && !fullAlreadyRetained) retained.push(fullBackup);
+  var retainedIds = {};
+  retained.forEach(function (item) { retainedIds[String(item.file.getId())] = true; });
+  return {
+    retained: retained,
+    candidates: eligible.filter(function (item) {
+      return !retainedIds[String(item.file.getId())];
+    }),
+    protected_full_backup: fullBackup
+  };
+}
+
+/**
+ * Prune verified backups while preserving the newest FULL verification point.
+ * The ordinary retention window is keep_last; one older FULL backup may be
+ * retained in addition so sampled verification cannot displace the last FULL.
+ */
 function di3PruneSpreadsheetBackups_(scope, options) {
   options = options || {};
   var dryRun = options.dry_run === true;
@@ -593,9 +633,11 @@ function di3PruneSpreadsheetBackups_(scope, options) {
     return b.created_at_utc.localeCompare(a.created_at_utc) ||
       String(b.file.getId()).localeCompare(String(a.file.getId()));
   });
+  var retentionSet = di3SelectBackupRetentionSet_(eligible, keepLast);
+  var retained = retentionSet.retained;
+  var candidates = retentionSet.candidates;
   var errors = [];
   var trashed = 0;
-  var candidates = eligible.slice(keepLast);
   if (dryRun) {
     return {
       status: "DRY_RUN",
@@ -604,7 +646,8 @@ function di3PruneSpreadsheetBackups_(scope, options) {
       keep_last: keepLast,
       scanned: eligible.length + protectedCount,
       eligible: eligible.length,
-      kept: Math.min(keepLast, eligible.length),
+      kept: retained.length,
+      protected_full_backup_id: retentionSet.protected_full_backup ? retentionSet.protected_full_backup.file.getId() : null,
       candidate_count: candidates.length,
       candidates: candidates.map(function (item) {
         return { file_id: item.file.getId(), file_name: item.file.getName(), created_at_utc: item.created_at_utc };
@@ -650,7 +693,8 @@ function di3PruneSpreadsheetBackups_(scope, options) {
     keep_last: keepLast,
     scanned: eligible.length + protectedCount,
     eligible: eligible.length,
-    kept: Math.min(keepLast, eligible.length),
+    kept: retained.length,
+    protected_full_backup_id: retentionSet.protected_full_backup ? retentionSet.protected_full_backup.file.getId() : null,
     trashed: trashed,
     protected: protectedCount,
     errors: errors
