@@ -426,5 +426,5 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Base commit: `855bc9061f9239fdb1bbe7b607f8fa116afe6e03`
 - Purpose: Harden Order status-history identity, append acknowledgement recovery, and reconstruction from immutable operation payloads; add focused regression coverage for M2-B
 - Responsible owner: brusvv (repository owner)
-- Depends on: `test/packvariants-regression-contract-20270101@855bc9061f9239fdb1bbe7b607f8fa116afe6e03`
+- Depends on: test/packvariants-regression-contract-20270101 at 855bc9061f9239fdb1bbe7b607f8fa116afe6e03
 - Intended PR target (base): `test/packvariants-regression-contract-20270101`
