@@ -429,7 +429,6 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: test/packvariants-regression-contract-20270101 at 855bc9061f9239fdb1bbe7b607f8fa116afe6e03
 - Intended PR target (base): `test/packvariants-regression-contract-20270101`
 
-
 ### `fix/periodguard-reopen-recovery-20270101`
 
 - Created at (UTC): `2027-01-01T17:52:08Z`
