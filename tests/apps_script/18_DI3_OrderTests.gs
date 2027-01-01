@@ -736,6 +736,58 @@ function di3RunOrderDomainUnitTests() {
     equal(di3IsOrderOperationPending_(null), false);
   });
 
+  test("order status recovery rejects a dispatch operation with mismatched document metadata", function () {
+    var originalReadRows = di3ReadRowsByColumnValues;
+    try {
+      di3ReadRowsByColumnValues = function () {
+        return [{ row_number: 7, values: ["OP-1", "ORDER_DISPATCH:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "COMMITTED", "hash"] }];
+      };
+      throws(function () {
+        di3EnsureOrderStatusHistoryForCurrentState_({
+          order_id: "ORDER-1", status: DI3_ORDER_STATUS.IN_TRANSIT,
+          dispatched_at: new Date("2026-01-02T10:00:00.000Z")
+        }, DI3_ORDER_STATUS.IN_TRANSIT);
+      }, /не совпадает с ожидаемым типом и документом/);
+    } finally {
+      di3ReadRowsByColumnValues = originalReadRows;
+    }
+  });
+
+  test("order return history recovery requires the unique committed return payload", function () {
+    var originalReadRows = di3ReadRowsByColumnValues;
+    var originalReadPayload = typeof globalThis.di3ReadVerifiedOperationPayload === "function" ? globalThis.di3ReadVerifiedOperationPayload : null;
+    var originalEnsure = di3EnsureOrderStatusHistory_;
+    var captured = null;
+    var at = new Date("2026-01-02T10:00:00.000Z");
+    try {
+      di3ReadRowsByColumnValues = function (table, column, keys) {
+        equal(table, "Operations");
+        equal(column, 1);
+        equal(keys[0], "ORDER_RETURN:ORDER-RETURN-1");
+        return [{ row_number: 9, values: ["OP-RETURN-1", "ORDER_RETURN:ORDER-RETURN-1", "ORDER_RETURN", "ORDER", "ORDER-RETURN-1", "COMMITTED", "hash"] }];
+      };
+      globalThis.di3ReadVerifiedOperationPayload = function () {
+        return { order_id: "ORDER-RETURN-1", returned_at: at.toISOString() };
+      };
+      di3EnsureOrderStatusHistory_ = function (orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+        captured = [orderId, oldStatus, newStatus, effectiveAt, operationId, comment];
+        return true;
+      };
+      di3EnsureOrderStatusHistoryForCurrentState_({
+        order_id: "ORDER-RETURN-1", status: DI3_ORDER_STATUS.RETURNED, returned_at: at
+      }, DI3_ORDER_STATUS.RETURNED);
+      equal(captured[1], DI3_ORDER_STATUS.RETURNING);
+      equal(captured[2], DI3_ORDER_STATUS.RETURNED);
+      equal(captured[4], "OP-RETURN-1");
+      equal(captured[5], "Товар физически вернулся; восстановлены исходные FIFO-слои");
+    } finally {
+      di3ReadRowsByColumnValues = originalReadRows;
+      if (originalReadPayload) globalThis.di3ReadVerifiedOperationPayload = originalReadPayload;
+      else delete globalThis.di3ReadVerifiedOperationPayload;
+      di3EnsureOrderStatusHistory_ = originalEnsure;
+    }
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Order-domain tests failed: " + JSON.stringify(failures));
   return report;
