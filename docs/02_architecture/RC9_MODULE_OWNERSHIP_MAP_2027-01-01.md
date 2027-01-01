@@ -156,3 +156,39 @@ No blanket API promotion is approved by this map. All 15 edges need a final disp
 ## 7. Safety
 
 This is a documentation-only ownership proposal based on read-only AST evidence and source naming/path conventions. No production source modules were moved or changed. No deployment, migration, restore, FIFO rebuild, production spreadsheet mutation or GAS runtime test was performed.
+
+
+## 8. Source-level semantic review — confirmed and unresolved (01.01.2027)
+
+Reviewed against integration HEAD \`d65e1df44d284a1507fc86166f73af00b0c845c6\`. This is a read-only source review.
+
+### Confirmed ownership / behavior
+
+1. **Setup owns orchestration, not individual migration semantics.** \`di3RunCoreSchemaMigrations_\` runs only when \`allowPlannedSchemaMigrations === true\`. The setup path creates a verified backup before the schema/workspace migration sequence, then runs ordered schema migrations, ensures foundation schemas, schema versioning, money readiness, settings and FIFO readiness. Do not move migration implementation into Setup.
+2. **SchemaRegistry owns the stock-lot and supply-planning schema migrations.** These helpers inspect existing headers/body values and perform additive compatibility changes. They are schema operations, not general Setup utilities.
+3. **MoneyCore owns money-state readiness and money schema primitives.** \`di3EnsureMoneyMinorUnitsState_\` reads version/status and validates migration readiness; money schema helpers add minor-unit columns with collision/body-value guards.
+4. **MoneyMigration is a separate high-impact application workflow.** It checks pending operations, creates a mandatory workbook backup, calls the money schema helper with forceBackfill, marks migration PREPARED and proceeds with historical allocation backfill. The shared helper must not be changed in a way that alters this order or its recovery behavior.
+5. **StockCore's ensure path is a composition boundary.** It ensures foundation schemas, money state, public product codes and incremental FIFO readiness. These are bootstrap dependencies, not evidence that StockCore owns money or FIFO schema implementation.
+6. **Order Workspace → Order Workflow private call is a real presentation/application boundary leak.** The workspace refresh currently invokes \`di3RefreshAllOrderFifoSnapshots_\` directly. Order Workflow already registers that operation as a stable FIFO replay projection hook. Prefer routing workspace refresh through an application/projection facade or a narrowly scoped public service, but preserve refresh ordering and avoid duplicate snapshot refreshes.
+7. **Supply Correction's two private calls are same-operation collaborators.** The correction operation calls cost-history reconciliation only after durable FIFO allocation commit and then reconciles current PackVariants before refreshing supply views. These calls may remain private if the operation module is documented as the sole orchestrator and the helpers remain internal to the correction subsystem. Preserve stable source keys and retry-safe behavior.
+
+### M2-B disposition table
+
+| Finding | Source-level conclusion | M2-B status |
+|---|---|---|
+| Setup → schema migrations | Setup orchestrator; schema owners remain SchemaRegistry / domain migration owner | Confirmed ownership; public facade policy pending |
+| Setup → MoneyCore helpers | MoneyCore owns implementation; Setup owns sequencing | Confirmed ownership; migration facade policy pending |
+| Setup → Settings / FIFO readiness | Settings and FIFO own their own ensure behavior; Setup composes | Confirmed ownership; expose stable readiness contracts or document approved orchestration exception |
+| StockCore → Money/FIFO readiness | Bootstrap composition, not implementation ownership | Confirmed semantic dependency; API boundary remains private |
+| OrderWorkspace → OrderWorkflow FIFO snapshots | Presentation reaches into application private helper | Confirmed boundary defect; remediation design required |
+| MoneyMigration → MoneyCore schema helper | Shared migration primitive called from a distinct migration workflow | Confirmed ownership; preserve forceBackfill and backup ordering |
+| SupplyCorrectionOperation → correction helpers | Same bounded correction operation and retry-safe commit sequence | Acceptable private collaboration candidate; document exception and tests |
+
+### Remaining proof gaps
+
+- Lock acquisition/ownership for every state-changing entrypoint has not yet been exhaustively traced through all callers. Do not infer lock ownership solely from the function name or file.
+- Operation ID/idempotency/recovery ownership is confirmed for the main Supply Correction operation only at the high-level orchestration boundary; complete handler/registry mapping remains for M2-C/M2-E.
+- Dynamic dispatch and trigger callback ownership remain to be mapped.
+- All public entrypoints still require an explicit contract inventory; non-underscore naming alone is not sufficient.
+
+**M2-B remains PARTIAL.** The source-level review confirms several domain ownership assignments and identifies one clear presentation-to-application boundary defect. No code change is included in this review.
