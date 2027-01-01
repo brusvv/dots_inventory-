@@ -39,6 +39,75 @@ vm.runInContext(backupSource, context, { filename: "32_DI3_BackupRestore.gs", ti
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log("PASS " + name); }
 
+function makeSourceBackupRetentionFile(id, createdAt, options = {}) {
+  const project = {
+    script_id: "script-123",
+    content: { files: [
+      { name: "Code", type: "SERVER_JS", source: "function app() { return 1; }\\n" },
+      { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
+    ] }
+  };
+  const envelope = JSON.parse(vm.runInContext(
+    "di3BuildAppsScriptSourceBackupEnvelope_(" + JSON.stringify(project) + ", 'sheet-123', " + JSON.stringify(createdAt) + ")",
+    context
+  ));
+  if (options.corruptPayload) envelope.payload.files[0].source += "// tampered";
+  const metadata = {
+    status: "VERIFIED",
+    purpose: "INSTALL_SUCCESS",
+    script_id: "script-123",
+    file_count: envelope.payload.file_count,
+    payload_sha256: envelope.payload_sha256,
+    created_at_utc: createdAt,
+    install_verified_at_utc: new Date(Date.parse(createdAt) + 60000).toISOString()
+  };
+  Object.assign(metadata, options.metadata || {});
+  const description = options.description !== undefined
+    ? options.description
+    : "DI3_APPS_SCRIPT_SOURCE_BACKUP_V1:" + JSON.stringify(metadata);
+  return {
+    getId: () => id,
+    getName: () => "DotsInventory_AppsScript_Source_" + id + ".json",
+    getDescription: () => description,
+    getBlob: () => {
+      if (options.readError) throw new Error("simulated source backup read failure");
+      return { getDataAsString: () => JSON.stringify(envelope) };
+    },
+    setTrashed: value => { if (value) options.trashed.push(id); }
+  };
+}
+
+function withSourceBackupRetentionHarness(files, keepLast, callback) {
+  const originals = {
+    config: context.di3GetGitHubDeploymentConfig,
+    folder: context.di3GetBackupFolder,
+    hadScriptApp: Object.prototype.hasOwnProperty.call(context, "ScriptApp"),
+    scriptApp: context.ScriptApp
+  };
+  const trashed = [];
+  files.forEach(file => { file.options.trashed = trashed; });
+  let index = 0;
+  context.di3GetGitHubDeploymentConfig = () => ({
+    source_backup_prefix: "DotsInventory_AppsScript_Source_",
+    source_backup_retention: { enabled: true, keep_last: keepLast }
+  });
+  context.di3GetBackupFolder = () => ({
+    getFiles: () => ({
+      hasNext: () => index < files.length,
+      next: () => files[index++]
+    })
+  });
+  context.ScriptApp = { getScriptId: () => "script-123" };
+  try {
+    callback(trashed);
+  } finally {
+    context.di3GetGitHubDeploymentConfig = originals.config;
+    context.di3GetBackupFolder = originals.folder;
+    if (originals.hadScriptApp) context.ScriptApp = originals.scriptApp;
+    else delete context.ScriptApp;
+  }
+}
+
 test("shared GitHub API client exposes transport, hash, version and safe-path facades", () => {
   for (const name of [
     "di3GetGitHubDeploymentConfig",
@@ -691,6 +760,80 @@ test("source backup rejects duplicate names across file types", () => {
   assert.throws(() => vm.runInContext(
     "di3BuildAppsScriptSourceBackupEnvelope_(" + JSON.stringify(project) + ", '', '2026-11-26T00:00:00.000Z')",
     context), /дублирующееся имя файла между типами/);
+});
+
+test("source backup retention protects a corrupted newest backup and preserves ten valid snapshots", () => {
+  const files = [];
+  for (let i = 0; i < 10; i++) {
+    const created = new Date(Date.UTC(2026, 0, i + 1)).toISOString();
+    files.push(makeSourceBackupRetentionFile("valid-" + i, created, { trashed: [] }));
+  }
+  files.push(makeSourceBackupRetentionFile("corrupt-newest", "2026-03-01T00:00:00.000Z", {
+    corruptPayload: true,
+    trashed: []
+  }));
+  withSourceBackupRetentionHarness(files, 10, trashed => {
+    const result = vm.runInContext("di3PruneSuccessfulInstallSourceBackups()", context);
+    assert.equal(result.status, "COMPLETED_WITH_ERRORS");
+    assert.equal(result.eligible, 10);
+    assert.equal(result.kept, 10);
+    assert.equal(result.protected, 1);
+    assert.equal(result.trashed, 0);
+    assert.equal(result.errors.length, 1);
+    assert.deepEqual(trashed, []);
+  });
+});
+
+test("source backup retention protects metadata whose payload digest does not match the stored envelope", () => {
+  const files = [
+    makeSourceBackupRetentionFile("valid-old", "2026-01-01T00:00:00.000Z", { trashed: [] }),
+    makeSourceBackupRetentionFile("metadata-mismatch", "2026-02-01T00:00:00.000Z", {
+      metadata: { payload_sha256: "0".repeat(64) },
+      trashed: []
+    })
+  ];
+  withSourceBackupRetentionHarness(files, 1, trashed => {
+    const result = vm.runInContext("di3PruneSuccessfulInstallSourceBackups()", context);
+    assert.equal(result.status, "COMPLETED_WITH_ERRORS");
+    assert.equal(result.eligible, 1);
+    assert.equal(result.protected, 1);
+    assert.equal(result.trashed, 0);
+    assert.deepEqual(trashed, []);
+  });
+});
+
+test("source backup retention still prunes the oldest backup after both envelopes verify", () => {
+  const files = [
+    makeSourceBackupRetentionFile("valid-old", "2026-01-01T00:00:00.000Z", { trashed: [] }),
+    makeSourceBackupRetentionFile("valid-new", "2026-02-01T00:00:00.000Z", { trashed: [] })
+  ];
+  withSourceBackupRetentionHarness(files, 1, trashed => {
+    const result = vm.runInContext("di3PruneSuccessfulInstallSourceBackups()", context);
+    assert.equal(result.status, "COMPLETED");
+    assert.equal(result.eligible, 2);
+    assert.equal(result.kept, 1);
+    assert.equal(result.protected, 0);
+    assert.equal(result.trashed, 1);
+    assert.deepEqual(trashed, ["valid-old"]);
+  });
+});
+
+test("source backup retention protects backups whose Drive content cannot be reopened", () => {
+  const files = [
+    makeSourceBackupRetentionFile("valid", "2026-01-01T00:00:00.000Z", { trashed: [] }),
+    makeSourceBackupRetentionFile("unreadable", "2026-02-01T00:00:00.000Z", {
+      readError: true,
+      trashed: []
+    })
+  ];
+  withSourceBackupRetentionHarness(files, 1, trashed => {
+    const result = vm.runInContext("di3PruneSuccessfulInstallSourceBackups()", context);
+    assert.equal(result.status, "COMPLETED_WITH_ERRORS");
+    assert.equal(result.eligible, 1);
+    assert.equal(result.protected, 1);
+    assert.equal(result.trashed, 0);
+    assert.deepEqual(trashed, []);
+  });
 });
 
 test("install preview rejects existing cross-type duplicate project names", () => {
