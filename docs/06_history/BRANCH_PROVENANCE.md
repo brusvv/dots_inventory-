@@ -229,6 +229,6 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Base commit: `7bec944224d4a0d90951d73d37d9667901bdcb04`
 - Purpose: Integrate A-12b Finance Dashboard commission-by-payer metrics and regression tests on the current RC9 integration head
 - Responsible owner: brusvv (repository owner)
-- Depends on: WP-1 and A-07 already integrated in the base
+- Depends on: docs/rc9-requirements-reconciliation at 7bec944224d4a0d90951d73d37d9667901bdcb04
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
 - Notes: Reconstructed from the reviewed A-12b patch onto the current RC9 head to avoid divergent branch history. No Apps Script deployment or production spreadsheet mutation.
