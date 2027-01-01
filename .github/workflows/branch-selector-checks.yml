@@ -8,7 +8,9 @@ on:
       - "feature/**"
       - "release/**"
       - "hotfix/**"
+      - "fix/**"
     paths:
+      - "src/apps_script/github_updater/**"
       - "src/apps_script/00_DI3_AppConfig.gs"
       - "src/apps_script/00_DI3_GitHubStartup.gs"
       - "src/apps_script/22_DI3_MenuAndFilterUtils.gs"
@@ -25,7 +27,9 @@ on:
     branches:
       - dev
       - main
+      - "docs/**"
     paths:
+      - "src/apps_script/github_updater/**"
       - "src/apps_script/00_DI3_AppConfig.gs"
       - "src/apps_script/00_DI3_GitHubStartup.gs"
       - "src/apps_script/22_DI3_MenuAndFilterUtils.gs"
