@@ -4,7 +4,7 @@
 **Repository:** `brusvv/dots_inventory-`  
 **Combined validation branch:** `fix/m2-integrated-validation-20270102`  
 **Exact combined head:** `586c7676fee3ecea4d371e41bec6b4f0eac91018`  
-**Verdict:** M2 SOURCE/CI ACCEPTANCE PASS; integration and merge remain pending.
+**Verdict:** M2 SOURCE/CI ACCEPTANCE PASS AND INTEGRATED into `docs/rc9-requirements-reconciliation` at `b2f20833013e891ed2548339e606119d1b3c583b`.
 
 ## 1. Combined exact-head evidence
 
@@ -60,8 +60,8 @@ The OrderDomain ↔ OrderWorkflow SCC found in the initial M2-D audit is absent 
 
 ## 4. Integration boundary
 
-PRs #61–#65 remain OPEN and unmerged. This report proves the combined source state on the validation branch; it does not claim that the active integration base contains these changes.
+PRs #61–#65 are merged. PRs #58–#60 are also merged as part of the same requested integration batch. The combined exact-head audit is now integrated into the active RC9 branch.
 
-M3 module decomposition remains BLOCKED until the M2 PR chain is integrated in the approved order and post-merge checks pass. No merge, deployment, GAS runtime, production spreadsheet, Drive mutation, migration, restore, FIFO rebuild or production data operation was performed.
+M3 module decomposition is now UNBLOCKED BY M2, subject to separate bounded-slice planning and exact manifest/load-order/runner verification. Post-merge Apps Script Quality Gates run `53218439932`, Package run `53218439844` and Branch Provenance run `53218439828` all PASS. No deployment, GAS runtime, production spreadsheet mutation, live Drive mutation, migration, restore, FIFO rebuild or production data operation was performed.
 
 A-07 remains owner-deprioritized and open; its R-7 disposable GAS/Drive runtime acceptance is separate from M2 and is not required to claim this M2 source/CI verdict.
