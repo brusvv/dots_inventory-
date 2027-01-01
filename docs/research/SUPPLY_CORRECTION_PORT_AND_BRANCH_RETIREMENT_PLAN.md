@@ -425,3 +425,71 @@ Recommended next engineering sequence:
 9. Merge into `dev` only after these gates. Do not merge to `main`, publish Preview/Stable, deploy or touch production as part of this port.
 
 No repository code, refs, PR state, Apps Script project, workbook, schema, stock data or FIFO data was modified in this audit update.
+
+
+## 12. Final branch-retirement reconciliation — 2027-01-01
+
+This section records the follow-up audit of the remaining historical branch material. It supersedes the earlier open archival questions in §§7.4–7.5, but does not supersede the source/runtime acceptance gates for the active port.
+
+### 12.1 Exact refs observed
+
+| Ref | Exact HEAD observed |
+|---|---|
+| `dev` after documentation archive | `837c9d22ebfa1848945155647874d0706db0d589` |
+| `feature/supply-correction-dev-port` | `dc75ff12a5c3235f524116211be69291b116b92d` |
+| `feature/supply-correction-fifo-replay` | `96a73ac0b479a7d543f9387283521bf82641ba16` |
+| `feature/order-product-lifecycle-compare-preview` | `2ec273046d34da99820e8c33be69d2931708b52b` |
+| `test/d09-runtime-acceptance` | `6159f88cb920b849a358c56fce7958442e63cd5f` |
+
+### 12.2 Legacy material — all 25 files dispositioned
+
+The 25 files under the old branch's `legacy/` tree are no longer unique to that branch. Their current-`dev` dispositions are:
+
+- Branch Selector/D-09 material: moved into `docs/04_platform/github_updater/` and `tools/test_github_branch_tree_preflight.js`. The source-backup retention and updater-startup documents plus the tree-preflight test are exact-blob copies. The acceptance, N11 and performance documents were updated for the current `feature/github-preview-releases` implementation and current test procedure. The old archive README is superseded by the current platform documentation and audit history.
+- D-08 browser-only bootstrap: all four files are preserved as exact-blob copies under `retired/github-browser-bootstrap/`. They are historical only and are not an active installation path.
+- PR #1 order/catalog notes: all four files are preserved as exact-blob copies under `retired/notes/pr-01-useful-changes/`.
+- Historical supply batch import: source and test are preserved as exact-blob copies under `staging/historical-supply-batch-import/`. The staging README describes the read-only/fail-closed boundary; this is not wired into the active menu.
+- Warehouse dashboard diagnostics: five chart probes are preserved under `retired/tests/warehouse-dashboard/`; the two runtime diagnostics are preserved under `runtime/probes/active/`. All seven source files are exact-blob copies.
+
+The current `dev` `legacy/README.md` defines the new archive taxonomy. No old legacy script was copied into the active Apps Script deployment source.
+
+### 12.3 Supply audit reports archived
+
+The three previously unclassified supply audit documents were copied verbatim from the FIFO branch into `dev/docs/06_history/audits/supply/`:
+
+- `SUPPLY_SCRIPTS_AUDIT_AND_OPTIMIZATION_PLAN.md`
+- `SUPPLY_SCRIPTS_AUDIT_REPORT.md`
+- `SUPPLY_SUBSYSTEM_AUDIT_AND_OPTIMIZATION_PLAN.md`
+
+The archive index records the source branch HEAD `96a73ac0b479a7d543f9387283521bf82641ba16` and explicitly labels the reports as historical static audits. The documents retain their original baseline SHAs and CI references; none of those historical results should be treated as current runtime acceptance. The archive was committed to `dev` in documentation-only commits, ending at `837c9d22ebfa1848945155647874d0706db0d589`.
+
+### 12.4 D-09 runtime evidence
+
+The D-09/N11 procedures are preserved in the current platform documentation under `docs/04_platform/github_updater/`; the historical acceptance summary is under `docs/06_history/audits/D09_GITHUB_BRANCH_SELECTOR_ACCEPTANCE.md`. The old `test/d09-runtime-acceptance` branch is not the only copy of this evidence.
+
+Keep the evidence distinctions intact:
+- source/unit/CI checks: PASS for the documented historical commits;
+- the lifecycle probe cancellation: a limited runtime PASS for that probe scenario;
+- full installer cancellation, complete branch-movement acceptance and N11 Apps Script runtime contention: NOT RUN.
+  
+Deleting the D-09 branch must not be described as completing D-09 runtime acceptance.
+
+### 12.5 PR and workflow references
+
+- PR #11, whose head is `feature/supply-correction-fifo-replay`, is closed unmerged.
+- PR #17 remains OPEN / DRAFT, base `dev`, head `feature/supply-correction-dev-port`.
+- No open PR currently has `feature/supply-correction-fifo-replay`, `test/d09-runtime-acceptance` or `feature/order-product-lifecycle-compare-preview` as its head branch.
+- The current `dev` Quality Gates, Package Installation and Release Pipeline workflow files do not contain branch filters for those three historical refs.
+- The default-branch workflow files still contain historical branch-filter entries for `feature/order-product-lifecycle-compare-preview`. These stale filters do not block branch deletion, but can be removed in a separate default-branch workflow cleanup if desired.
+
+### 12.6 Retirement recommendation
+
+From the perspective of preserving repository source and documentation, the following historical refs can now be deleted by the owner:
+
+1. `test/d09-runtime-acceptance` — its procedures and evidence are retained in current `dev` documentation.
+2. `feature/order-product-lifecycle-compare-preview` — PR #15 and the synchronization PR #16 are merged; the selected Supply Correction implementation and its tests were ported into the active port line.
+3. `feature/supply-correction-fifo-replay` — the old correction engine is superseded; its unique shared supply changes are preserved in `feature/supply-correction-dev-port`; its 25 legacy files have current-`dev` dispositions; and its three audit reports are archived in `dev`.
+
+This is a branch-provenance/retention conclusion only. It does **not** make PR #17 merge-ready or satisfy its exact-head CI/runtime gates. Keep `feature/supply-correction-dev-port` and keep `feature/github-preview-releases` (the latter is an intentional Preview-release test branch).
+
+No branch was deleted, no PR was merged, and no Apps Script project, workbook, schema, stock, supply or FIFO data was changed in this reconciliation.
