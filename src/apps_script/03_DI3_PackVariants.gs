@@ -62,7 +62,17 @@ function di3GetOrCreatePackVariant(productId, unitsPerPack, source) {
   });
 }
 
-/** Internal version for an application service that already owns the script lock. */
+/**
+ * Cross-module contract for callers that already own ScriptLock.
+ * This function never acquires or releases the lock; callers must enter through
+ * di3WithLock/di3WithLock_ and keep the lock for the complete operation.
+ */
+function di3GetOrCreatePackVariantUnderLock(productId, unitsPerPack, source) {
+  di3AssertPackVariantsLockHeld_();
+  return di3GetOrCreatePackVariant_(productId, unitsPerPack, source);
+}
+
+/** Internal implementation for a caller-held ScriptLock. */
 function di3GetOrCreatePackVariant_(productId, unitsPerPack, source) {
   var product = di3LoadProductById(productId);
   if (!product) throw new Error('Не найден товар с product_id ' + productId + '.');
