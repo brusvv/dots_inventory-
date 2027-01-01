@@ -3516,3 +3516,8 @@ Key results: 78 production files; 1,096 unique global names; zero duplicate glob
 The initial production ownership map is documented in docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md. All 78 production files have a proposed layer/domain owner; all 15 AST-reported private cross-module call edges have an initial owner/disposition.
 
 **M2-B is PARTIAL**, not closed: ScriptLock/operation ownership, setup/migration API policy, dynamic dispatch ownership and semantic source review remain. No module moves are authorized by this proposal. M2-C runner/workflow reconciliation follows once the ownership review is complete.
+
+
+### M2-B semantic review update
+
+A read-only source review is recorded in docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md. Setup/schema/money ownership and the StockCore bootstrap composition have been confirmed. Supply Correction's private calls are same-operation collaborators with ordering/idempotency requirements. One concrete boundary defect remains: Order Workspace calls a private Order Workflow FIFO snapshot helper. M2-B remains PARTIAL pending complete lock/idempotency/callback ownership mapping and final disposition of this boundary.
