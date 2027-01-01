@@ -3544,3 +3544,28 @@ Read-only review identified a possible in-memory consistency defect: the batch r
 
 
 Caller trace refinement: canonical di3SaveSupplyDraft does not reuse the snapshot after a failed materialization call; the invocation aborts and a later retry creates a fresh snapshot. The batch mutation issue remains a P2 robustness/API-contract gap, not a demonstrated production retry defect.
+
+
+# Current integrated checkpoint — 2027-01-02
+
+**Integration branch:** `docs/rc9-requirements-reconciliation`  
+**Exact HEAD:** `b2f20833013e891ed2548339e606119d1b3c583b`
+
+- PR #58–#65 are merged into the RC9 integration branch.
+- M2-A through M2-E are complete and integrated. The combined AST reports zero production SCCs, unresolved direct calls, duplicate globals, parse errors and top-level initializer cycles. Ten narrow cross-module private calls remain as explicitly documented orchestration exceptions.
+- UPD-01 is source/test/CI remediated and integrated. Runtime acceptance for the installer/Drive lifecycle remains separate.
+- A-07 remains owner-deprioritized and open until R-7 evidence is collected in the disposable GAS/Drive environment.
+- M3 is no longer blocked by M2. It may proceed only as bounded, reviewed source-move slices with manifest, bootstrap, load-order, runner and package checks.
+- WP-5 behavioral-test audit is the next source-only work package. WP-3 concurrency and WP-4 fault probes remain not run and require separate authorization.
+- R-0 through R-9 runtime scenarios remain unaccepted until evidence is collected in the disposable environment. The merged R-7 document is a procedure, not execution evidence.
+- N-02 remains deferred pending owner decision; D-07 remains closed.
+
+Post-merge checks on the exact integration HEAD:
+- Apps Script Quality Gates: run `53218439932` PASS.
+- Installation Package: run `53218439844` PASS.
+- Branch Provenance: run `53218439828` PASS.
+
+No deployment, production spreadsheet mutation, live Drive mutation, migration, restore or FIFO rebuild was performed.
+
+---
+
