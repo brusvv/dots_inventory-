@@ -374,3 +374,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at f2c7378f39ba0b2950a7abb048463380dbb273c3
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `refactor/rc9-order-workspace-hook-contract-20270101`
+
+- Created at (UTC): `2027-01-01T16:30:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `0554528e3cf07eb4cb427944e353a7eea241e985`
+- Purpose: Promote Order Workspace projection hook registration to a stable API and exercise the public dispatcher in regression tests without changing hook order or failure semantics
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at 0554528e3cf07eb4cb427944e353a7eea241e985
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`

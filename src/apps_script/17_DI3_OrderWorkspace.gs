@@ -773,8 +773,8 @@ function di3SaveHistoricalSaleForm() {
 }
 
 /** Register the order register projection after the workflow module has committed its operation. */
-if (typeof di3RegisterOrderWorkspaceProjectionHook_ === "function") {
-  di3RegisterOrderWorkspaceProjectionHook_("ORDER_REGISTER", function (context) {
+if (typeof di3RegisterOrderWorkspaceProjectionHook === "function") {
+  di3RegisterOrderWorkspaceProjectionHook("ORDER_REGISTER", function (context) {
     context = context || {};
     return di3RefreshOrderRegister(null, context.options || { refreshFifoSnapshots: false });
   });

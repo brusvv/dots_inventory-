@@ -1,7 +1,7 @@
 /** Dots Inventory — order workspace projection hooks used by order workflows without a reverse UI dependency. */
 var DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_ = Object.create(null);
 
-function di3RegisterOrderWorkspaceProjectionHook_(key, callback) {
+function di3RegisterOrderWorkspaceProjectionHook(key, callback) {
   key = String(key || "").trim();
   if (!key) throw new Error("Order workspace projection hook requires a stable key.");
   if (typeof callback !== "function") throw new Error("Order workspace projection hook must be a function.");
