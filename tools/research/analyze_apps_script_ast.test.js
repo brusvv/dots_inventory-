@@ -20,6 +20,83 @@ test("resolves cross-file direct calls and callback strings", () => {
   assert.equal(report.totals.parseErrors, 0);
 });
 
+test("resolves standard built-in global calls without reporting missing project functions", () => {
+  const report = analyzeSources([
+    {
+      path: "builtins.gs",
+      content: [
+        "function useBuiltins() {",
+        "  String(1); Number('1'); Boolean(0); Error('x');",
+        "  isNaN(1); encodeURIComponent('x');",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls, []);
+});
+
+test("does not treat a locally shadowed standard global as a built-in", () => {
+  const report = analyzeSources([
+    {
+      path: "shadowed-builtin.gs",
+      content: [
+        "function shadowBuiltin() {",
+        "  const String = 1;",
+        "  String();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls.map(item => item.name), ["String"]);
+});
+
+test("resolves locally bound callbacks and function-valued locals but keeps unknown calls unresolved", () => {
+  const report = analyzeSources([
+    {
+      path: "local-callables.gs",
+      content: [
+        "function invoke(callback, predicate) {",
+        "  const build = () => {};",
+        "  const makeId = function () {};",
+        "  const ensureEvent = () => {};",
+        "  callback(); predicate(); build(); makeId(); ensureEvent();",
+        "  function nested(handler, operations, registry, operationType) {",
+        "    const readHistory = operations.readHistory || function () {};",
+        "    const verifyHistoryId = operations.verifyHistoryId || ensureEvent;",
+        "    const dynamicHandler = registry[operationType];",
+        "    handler(); readHistory(); verifyHistoryId(); dynamicHandler();",
+        "  }",
+        "  nested(callback, {}, {}, 'CREATE');",
+        "  const notCallable = 1;",
+        "  notCallable(); missingLocal();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(
+    report.unresolvedDirectCalls.map(item => item.name).sort(),
+    ["missingLocal", "notCallable"]
+  );
+});
+
+test("does not resolve a block-local callable outside its lexical block", () => {
+  const report = analyzeSources([
+    {
+      path: "block-scope.gs",
+      content: [
+        "function invoke() {",
+        "  if (true) {",
+        "    const onlyInside = () => {};",
+        "    onlyInside();",
+        "  }",
+        "  onlyInside();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls.map(item => item.name), ["onlyInside"]);
+});
+
 test("reports cross-module calls to underscore-private functions but excludes same-file and public calls", () => {
   const report = analyzeSources([
     { path: "storage.gs", content: "function readRows_() {} function publicRead() {} function localCaller() { readRows_(); }" },
@@ -64,6 +141,90 @@ test("tracks global binding writes, object member mutations and dynamic dispatch
   assert.ok(report.dynamicDispatch.some(item => item.kind === "computed-call"));
   assert.ok(report.dynamicDispatch.some(item => item.kind === "function-apply"));
   assert.equal(report.totals.globalBindingWrites, 1);
+});
+
+test("classifies known own-property, array-push and projection-hook dispatch patterns", () => {
+  const report = analyzeSources([
+    {
+      path: "dispatch.gs",
+      content: [
+        "var DI3_FIFO_REPLAY_PROJECTION_HOOKS_ = {};",
+        "var DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_ = {};",
+        "function dispatch(values, key) {",
+        "  Object.prototype.hasOwnProperty.call(values, key);",
+        "  values.push.apply(values, []);",
+        "  DI3_FIFO_REPLAY_PROJECTION_HOOKS_[key]();",
+        "  DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_[key]();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(
+    report.dynamicDispatch.map(item => item.classification).sort(),
+    ["array-push", "own-property-check", "projection-hook-registry", "projection-hook-registry"]
+  );
+});
+
+test("does not resolve a locally shadowed project global as a global call", () => {
+  const report = analyzeSources([
+    {
+      path: "shadowed-project-global.gs",
+      content: [
+        "function di3SharedTarget() {}",
+        "function invokeNonCallableShadow() {",
+        "  const di3SharedTarget = 1;",
+        "  di3SharedTarget();",
+        "}",
+        "function invokeCallableShadow() {",
+        "  const di3SharedTarget = () => {};",
+        "  di3SharedTarget();",
+        "}",
+        "function invokeOutsideBlockShadow() {",
+        "  if (true) { const di3SharedTarget = 1; }",
+        "  di3SharedTarget();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls.map(item => item.name), ["di3SharedTarget"]);
+});
+
+test("classifies operation handler registry and dependency-injected callback invocations", () => {
+  const report = analyzeSources([
+    {
+      path: "operation-and-callbacks.gs",
+      content: [
+        "var DI3_OPERATION_HANDLER_REGISTRY_ = {};",
+        "function di3GetOperationHandlerRegistry_() { return DI3_OPERATION_HANDLER_REGISTRY_; }",
+        "function di3ExecutePreparedOperationLocked_(operationType) {",
+        "  var registry = di3GetOperationHandlerRegistry_();",
+        "  var handler = registry[operationType];",
+        "  handler();",
+        "}",
+        "function di3VerifySupplyStatusHistoryRecordId() {}",
+        "function di3EnsureSupplyStatusHistory() {}",
+        "function di3EnsureInitialSupplyDraftStatusHistory_(operations) {",
+        "  var readHistory = operations.readHistory || function () { return []; };",
+        "  var verifyHistoryId = operations.verifyHistoryId || di3VerifySupplyStatusHistoryRecordId;",
+        "  var ensureEvent = operations.ensureEvent || di3EnsureSupplyStatusHistory;",
+        "  readHistory(); verifyHistoryId(); ensureEvent();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls, []);
+  assert.deepEqual(
+    report.dynamicDispatch
+      .filter(item => item.kind === "local-callable-alias")
+      .map(item => item.classification)
+      .sort(),
+    [
+      "dependency-injected-callback",
+      "dependency-injected-callback",
+      "dependency-injected-callback",
+      "operation-handler-registry"
+    ]
+  );
 });
 
 test("records explicit and wildcard Apps Script test runner loading", () => {
@@ -267,5 +428,7 @@ test("production top-level initializers use only reviewed static wrappers", () =
   assert.deepEqual(unexpected, [], "top-level initializers must not invoke runtime services or arbitrary functions");
   assert.ok(initializers.filter(item => item.sideEffectful).every(item => item.initializerCalls.length > 0),
     "every conservative side-effect flag should be explainable by an inventoried call");
+  assert.equal(report.totals.topLevelSideEffectfulInitializers, 0,
+    "reviewed Object static wrappers must not be reported as side-effectful production initializers");
 });
 

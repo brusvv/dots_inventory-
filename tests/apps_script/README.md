@@ -1,6 +1,6 @@
 # Apps Script QA test modules
 
-This directory contains the 19 Apps Script-compatible test modules used by the repository's Node VM regression runners.
+This directory contains 20 Apps Script-compatible test modules used by the repository's Node VM regression runners (reconciled against the exact repository tree on 2027-01-02).
 
 ## Rules
 

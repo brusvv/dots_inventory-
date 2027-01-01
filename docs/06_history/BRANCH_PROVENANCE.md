@@ -441,12 +441,84 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Intended PR target (base): `fix/order-status-history-recovery-20270101-stack`
 
 
+### `docs/m2c-runner-reconciliation-20270102`
+
+- Created at (UTC): `2027-01-01T22:42:40Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: RC9 M2-C QA module, Node runner, recursive loader and CI workflow reconciliation; correct QA module inventory count
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `fix/m2d-analyzer-precision-20270102`
+
+- Created at (UTC): `2027-01-01T22:46:29Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Improve RC9 M2-D AST analyzer precision and regression fixtures
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
 ### `fix/order-status-history-ownership-cycle-20270102`
 
 - Created at (UTC): `2027-01-01T22:51:05Z`
 - Base ref: `docs/rc9-requirements-reconciliation`
 - Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
-- Purpose: Remove the OrderDomain ↔ OrderWorkflow dependency cycle by moving idempotent order status-history persistence to OrderDomain and retaining Workflow orchestration through the public domain facade
+- Purpose: Resolve OrderDomain ↔ OrderWorkflow dependency cycle by restoring status-history persistence ownership to OrderDomain
 - Responsible owner: brusvv (repository owner)
 - Depends on: none
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `fix/upd01-retention-integrity-gate-20270102`
+
+- Created at (UTC): `2027-01-01T22:55:08Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Verify source backup envelope, Script ID, payload SHA-256, file count and per-file hashes before updater retention pruning
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `refactor/m2b-private-boundaries-20270102`
+
+- Created at (UTC): `2027-01-01T23:11:35Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Close M2-B shared readiness and utility private-boundary findings and document accepted orchestration exceptions
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `test/a07-retention-invariants-20270101`
+
+- Created at (UTC): `2027-01-01T20:34:17Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Strengthen A-07 backup retention behavioral tests for selective pruning and read-only Dry Run while preserving the last FULL-verified backup
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+- PR: https://github.com/brusvv/dots_inventory-/pull/58
+- Notes: Test-only change. No production source, Google Drive, Apps Script runtime, spreadsheet or backup was modified.
+
+### `fix/a07-skip-trashed-backups-20270102`
+
+- Created at (UTC): `2027-01-01T21:29:53Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Harden A-07 retention by excluding already-trashed files, binding confirmed deletion to the exact fresh candidate set under ScriptLock, and testing sidecar, multiple-FULL and confirmation-decision boundaries
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+- Notes: Separate follow-up to PR #58; includes F-01 trashed-file handling, F-02 stale-preview protection, F-03 sidecar safety, F-04 multiple-FULL selection, and F-05 confirmation-decision regression coverage (18 top-level retention scenarios, executed by Apps Script Quality Gates). No merge, deployment, GAS runtime, Drive, spreadsheet, backup or production data operation performed.
+
+### `docs/a07-r7-runtime-acceptance-20270102`
+
+- Created at (UTC): `2027-01-01T22:07:45Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Document the disposable GAS/Drive runtime acceptance procedure and evidence requirements for A-07 R-7 without accessing production resources
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
