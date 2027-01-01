@@ -143,6 +143,28 @@ test("tracks global binding writes, object member mutations and dynamic dispatch
   assert.equal(report.totals.globalBindingWrites, 1);
 });
 
+test("classifies known own-property, array-push and projection-hook dispatch patterns", () => {
+  const report = analyzeSources([
+    {
+      path: "dispatch.gs",
+      content: [
+        "var DI3_FIFO_REPLAY_PROJECTION_HOOKS_ = {};",
+        "var DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_ = {};",
+        "function dispatch(values, key) {",
+        "  Object.prototype.hasOwnProperty.call(values, key);",
+        "  values.push.apply(values, []);",
+        "  DI3_FIFO_REPLAY_PROJECTION_HOOKS_[key]();",
+        "  DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_[key]();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(
+    report.dynamicDispatch.map(item => item.classification).sort(),
+    ["array-push", "own-property-check", "projection-hook-registry", "projection-hook-registry"]
+  );
+});
+
 test("records explicit and wildcard Apps Script test runner loading", () => {
   const report = analyzeSources(
     [{ path: "a.gs", content: "function a() {}" }],
