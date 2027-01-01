@@ -15,6 +15,8 @@
 > | D-07 | **CLOSED by owner decision** | Do not reopen absent new evidence. |
 > | WP-3 / WP-4 | **NOT RUN** | C-06 live concurrency and C-04/C-05 fault probes remain separately authorized runtime work. |
 >
+> | WP-5 | **PARTIAL — first behavioral slice implemented in PR candidate** | Five new Node VM tests exercise recovery confirmation/lock ordering, period reopen cancellation and order/supply form no-write cancellation. Structural assertions remain for other UX/confirmation paths; continue behavioral expansion in focused slices. |
+>
 > **Merged PRs:** #58 `fcad597`, #59 `aa8a236`, #60 `2269b13`, #61 `2d2ecfe`, #62 `ca2740a`, #63 `e5c60a4`, #64 `cc28715`, #65 `b2f2083`.
 >
 > **Post-merge exact-HEAD CI at `b2f20833013e891ed2548339e606119d1b3c583b`:**
