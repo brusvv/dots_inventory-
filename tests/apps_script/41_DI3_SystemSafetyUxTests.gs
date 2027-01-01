@@ -1136,9 +1136,11 @@ function di3RunSystemSafetyUxUnitTests() {
       };
       di3GetActorEmail = function () { return "actor"; };
       di3AppendTableRows = function () { appendCalls++; };
-      throws(function () {
-        di3ReopenAccountingPeriod("2026-10", "Причина");
-      }, /не содержит корректную дату повторного открытия/);
+      var caught = null;
+      try { di3ReopenAccountingPeriod("2026-10", "Причина"); }
+      catch (error) { caught = error; }
+      equal(!!caught, true);
+      includes(caught.message, "не содержит корректную дату повторного открытия");
       equal(appendCalls, 0);
     } finally {
       di3WithLock = originals.withLock;
