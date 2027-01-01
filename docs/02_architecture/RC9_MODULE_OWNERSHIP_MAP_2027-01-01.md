@@ -397,7 +397,7 @@ Menu/trigger callback reconciliation:
 
 ### 11.4. M2-B disposition
 
-**M2-B semantic ownership review: COMPLETE and integrated.** Exact-head Apps Script Quality Gates and Branch Provenance passed on PR #65 before merge; combined M2 audit confirms 10 accepted private edges, zero unresolved calls and zero production SCCs.
+**M2-B semantic ownership review: COMPLETE and INTEGRATED.** PR #65 merged into target HEAD `b2f20833013e891ed2548339e606119d1b3c583b`. Post-merge Apps Script Quality Gates run `53218439932`, Package run `53218439844` and Branch Provenance run `53218439828` all PASS. Combined M2 audit confirms 10 accepted private edges, zero unresolved calls and zero production SCCs.
 
 ## Order status-history ownership correction (2027-01-02)
 
