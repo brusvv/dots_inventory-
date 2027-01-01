@@ -324,3 +324,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at e6d6e11f23ffb3a20fd5b11faf086f324ae8c013
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `docs/rc9-hook-lifecycle-tests-20270101`
+
+- Created at (UTC): `2027-01-01T17:10:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `be155c47ca97aaf5465b64bd18f1f621126f4b17`
+- Purpose: Add focused regression coverage for FIFO and Order Workspace projection hook registration, deterministic ordering, context delivery and fail-fast exception semantics
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at be155c47ca97aaf5465b64bd18f1f621126f4b17
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
