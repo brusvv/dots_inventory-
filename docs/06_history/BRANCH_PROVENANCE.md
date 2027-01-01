@@ -364,3 +364,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at b353ec648b01ff64b80edd5ebe841d19cfa0cdc0
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `refactor/rc9-fifo-hook-contract-20270101`
+
+- Created at (UTC): `2027-01-01T14:10:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `f2c7378f39ba0b2950a7abb048463380dbb273c3`
+- Purpose: Promote FIFO replay projection hook registration and dispatch to stable cross-module APIs and update the replay caller/tests without changing ordering or fail-fast semantics
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at f2c7378f39ba0b2950a7abb048463380dbb273c3
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
