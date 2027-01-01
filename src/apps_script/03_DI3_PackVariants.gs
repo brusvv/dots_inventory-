@@ -58,12 +58,15 @@ function di3BuildPackVariantRow_(productId, unitsPerPack, timestamp, source) {
 /** Return an active variant or register a new pack configuration. */
 function di3GetOrCreatePackVariant(productId, unitsPerPack, source) {
   return di3WithLock(function () {
-    return di3GetOrCreatePackVariant_(productId, unitsPerPack, source);
+    return di3GetOrCreatePackVariantUnderLock(productId, unitsPerPack, source);
   });
 }
 
-/** Internal version for an application service that already owns the script lock. */
-function di3GetOrCreatePackVariant_(productId, unitsPerPack, source) {
+
+function di3GetOrCreatePackVariantUnderLock(productId, unitsPerPack, source) {
+  if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
+    throw new Error("PackVariants requires ScriptLock.");
+  }
   var product = di3LoadProductById(productId);
   if (!product) throw new Error('Не найден товар с product_id ' + productId + '.');
   if (product.active === false || String(product.active).toLowerCase() === "false") {
@@ -150,8 +153,11 @@ function di3ValidateSupplyPackLinesAgainstRepository_(lines) {
 }
 
 
-/** Batch variant resolver used by supply form materialization. */
-function di3GetOrCreatePackVariants_(requests, source, productsById, variantIndex) {
+
+function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, variantIndex) {
+  if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
+    throw new Error("PackVariants requires an active ScriptLock.");
+  }
   if (!Array.isArray(requests)) throw new Error("Для пакетного создания фасовок передай массив позиций.");
   var productMap = productsById || di3LoadProductsIndex().byId;
   var variants = variantIndex || di3LoadPackVariantIndex_();

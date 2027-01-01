@@ -1,5 +1,7 @@
 /** Unit tests for product/supply domain calculations. No SpreadsheetApp required. */
 function di3RunCatalogAndSupplyUnitTests() {
+  var initialLockDepth = DI3_SCRIPT_LOCK_DEPTH_;
+  DI3_SCRIPT_LOCK_DEPTH_ = 1;
   var passed = 0;
   var failures = [];
   function test(name, fn) {
@@ -41,7 +43,7 @@ function di3RunCatalogAndSupplyUnitTests() {
         P2: { product_id: "P2", active: true }
       };
       var variants = { byProductAndUnits: Object.create(null), byId: Object.create(null) };
-      var result = di3GetOrCreatePackVariants_([
+      var result = di3GetOrCreatePackVariantsUnderLock([
         { product_id: "P1", units_per_pack: 20 },
         { product_id: "P2", units_per_pack: 40 },
         { product_id: "P1", units_per_pack: 20 }
@@ -60,7 +62,7 @@ function di3RunCatalogAndSupplyUnitTests() {
   });
   test("PackVariants public single-item facade owns lock and delegates exact arguments", function () {
     var originalWithLock = di3WithLock_;
-    var originalResolver = di3GetOrCreatePackVariant_;
+    var originalResolver = di3GetOrCreatePackVariantUnderLock;
     var lockCalls = 0;
     var received = null;
     var expected = { created: false, pack_variant_id: "PV-1", product_id: "P1", units_per_pack: 20 };
@@ -69,7 +71,7 @@ function di3RunCatalogAndSupplyUnitTests() {
         lockCalls++;
         return callback();
       };
-      di3GetOrCreatePackVariant_ = function (productId, unitsPerPack, source) {
+      di3GetOrCreatePackVariantUnderLock = function (productId, unitsPerPack, source) {
         received = [productId, unitsPerPack, source];
         return expected;
       };
@@ -78,7 +80,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       equal(received, ["P1", 20, "TEST"]);
     } finally {
       di3WithLock_ = originalWithLock;
-      di3GetOrCreatePackVariant_ = originalResolver;
+      di3GetOrCreatePackVariantUnderLock = originalResolver;
     }
   });
 
@@ -93,7 +95,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       di3AppendTableRows_ = function (sheetName, rows) { writes.push({ sheet: sheetName, rows: rows }); };
       var products = { P1: { product_id: "P1", active: true } };
       var variants = { byProductAndUnits: Object.create(null), byId: Object.create(null) };
-      var result = di3GetOrCreatePackVariants_([{ product_id: "P1", units_per_pack: 12 }], "TEST_BATCH", products, variants);
+      var result = di3GetOrCreatePackVariantsUnderLock([{ product_id: "P1", units_per_pack: 12 }], "TEST_BATCH", products, variants);
       equal(result.length, 1);
       equal(result[0].created, true);
       equal(writes.length, 1);
@@ -118,9 +120,9 @@ function di3RunCatalogAndSupplyUnitTests() {
       pack_variant_id: "V2", product_id: "P2", units_per_pack: 40, active: false
     };
     var inactiveProductRejected = false, inactiveVariantRejected = false;
-    try { di3GetOrCreatePackVariants_([{ product_id: "P1", units_per_pack: 20 }], "SUPPLY_DRAFT", products, variants); }
+    try { di3GetOrCreatePackVariantsUnderLock([{ product_id: "P1", units_per_pack: 20 }], "SUPPLY_DRAFT", products, variants); }
     catch (error) { inactiveProductRejected = /товар отключён/.test(error.message); }
-    try { di3GetOrCreatePackVariants_([{ product_id: "P2", units_per_pack: 40 }], "SUPPLY_DRAFT", products, variants); }
+    try { di3GetOrCreatePackVariantsUnderLock([{ product_id: "P2", units_per_pack: 40 }], "SUPPLY_DRAFT", products, variants); }
     catch (error) { inactiveVariantRejected = /вариант упаковки 40 шт. отключён/.test(error.message); }
     equal(inactiveProductRejected, true);
     equal(inactiveVariantRejected, true);
@@ -757,7 +759,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       getOptions: di3GetProductFormOptionIndex_,
       loadVariants: di3LoadPackVariantIndex_,
       label: di3GetProductLabel_,
-      createVariants: di3GetOrCreatePackVariants_
+      createVariants: di3GetOrCreatePackVariantsUnderLock
     };
     var sheetReads = 0, productReads = 0, variantReads = 0, createCalls = 0;
     var values = Array.from({ length: DI3_SUPPLY_FORM.lineCount }, function () { return ["", "", "", ""]; });
@@ -777,7 +779,7 @@ function di3RunCatalogAndSupplyUnitTests() {
         return { byProductAndUnits: Object.create(null), byId: Object.create(null) };
       };
       di3GetProductLabel_ = function () { return "Product 1"; };
-      di3GetOrCreatePackVariants_ = function (lines) {
+      di3GetOrCreatePackVariantsUnderLock = function (lines) {
         createCalls++;
         return lines.map(function () { return { pack_variant_id: "V10" }; });
       };
@@ -797,7 +799,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       di3GetProductFormOptionIndex_ = originals.getOptions;
       di3LoadPackVariantIndex_ = originals.loadVariants;
       di3GetProductLabel_ = originals.label;
-      di3GetOrCreatePackVariants_ = originals.createVariants;
+      di3GetOrCreatePackVariantsUnderLock = originals.createVariants;
     }
   });
 
@@ -812,6 +814,7 @@ function di3RunCatalogAndSupplyUnitTests() {
     includes(lookup, "DI3_TABLE_SCHEMAS.V3_Supplies");
   });
 
+  DI3_SCRIPT_LOCK_DEPTH_ = initialLockDepth;
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Catalog and supply tests failed: " + JSON.stringify(failures));
   return report;
