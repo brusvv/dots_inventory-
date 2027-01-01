@@ -2,10 +2,10 @@
 
 **Audit date:** 2027-01-02  
 **Repository:** `brusvv/dots_inventory-`  
-**Exact analyzed head:** `bf9512cdd2ce1049cdde5a97ea3cf5b92a24eea7`  
-**Workflow:** Apps Script Quality Gates run `53211983143` — PASS  
-**Branch provenance:** run `53211983188` — PASS  
-**AST artifact:** `18431160259`  
+**Exact analyzed head:** `a49e963b9ccb4bd1573193b3d7f27c0cda2f3393`  
+**Workflow:** Apps Script Quality Gates run `53213823000` — PASS  
+**Branch provenance:** run `53213822982` — PASS  
+**AST artifact:** `18431146460`  
 **Scope:** analyzer/tooling precision and regression fixtures; production-source findings are recorded separately.
 
 ## 1. M2-D disposition
@@ -31,7 +31,7 @@ New fixtures cover:
 - non-callable local variables remaining unresolved;
 - lexical block scope;
 - local shadowing of a standard global;
-- known own-property checks, array-push dispatch and FIFO/Order projection-hook registry dispatch;
+- known own-property checks, array-push dispatch, FIFO/Order projection-hook registries, the operation-handler registry and dependency-injected callbacks;
 - reviewed pure static initializer wrappers and nested side-effect detection.
 
 ## 3. Exact-head AST results
@@ -45,14 +45,16 @@ New fixtures cover:
 | Unresolved direct-call names | 0 |
 | Top-level initializers conservatively classified as side-effectful | 0 |
 | Top-level initializer cycles | 0 |
-| Dynamic-dispatch sites | 48 |
+| Dynamic-dispatch sites | 52 |
 | Cross-module private call edges | 15 |
 | Production file dependency SCCs | **1** |
 
 Dynamic-dispatch classifications:
 - 43 own-property checks;
 - 3 array-push method dispatches;
-- 2 projection-hook registry dispatches.
+- 2 projection-hook registry dispatches;
+- 1 operation-handler registry dispatch;
+- 3 dependency-injected callback invocations.
 
 The prior M2-A repeat audit was based on commit `6fa83900f0313af35fa48f5cfe64749465ce18bd` and reported zero production SCCs. The newer exact-head audit identifies one cycle introduced after that snapshot; the historical M2-A report is not rewritten.
 
