@@ -211,3 +211,10 @@ M2-B remains PARTIAL until semantic review confirms module responsibilities, pub
 The ownership map now includes source-level evidence. Setup owns orchestration while SchemaRegistry and MoneyCore retain migration implementation ownership; MoneyMigration is a separate backup-gated workflow. StockCore composes readiness services. Supply Correction private calls can remain internal to the bounded correction operation if ordering and retry safety remain covered.
 
 A confirmed boundary defect is Order Workspace → private Order Workflow FIFO snapshot helper. Design a public application/projection facade before changing code. Preserve the existing snapshot refresh order and avoid duplicate refreshes. M2-B remains PARTIAL pending exhaustive lock/idempotency ownership and dynamic-dispatch/callback mapping.
+
+
+### M2-B lock and migration review
+
+The ownership map now records the source-level lock and migration review on integration HEAD 714d76bf667b33789874870b60abd4fdb92dd990. The outermost di3WithLock_ acquires ScriptLock and nested synchronous services reuse execution-local lock depth. FIFO rebuild is a caller-held-lock facade. Setup orchestrates migration sequence; SchemaRegistry/MoneyCore own implementations; MoneyMigration remains a separately confirmed, backup-gated workflow.
+
+Do not change lock boundaries or migration facades until full mutating call graphs and operation/idempotency handlers are mapped. Next audit: callback/dynamic-dispatch mapping and complete mutation boundary inventory; then M2-C runner/workflow reconciliation.
