@@ -3466,3 +3466,37 @@ CI on exact source/test HEAD:
 - Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47872621900).
 
 These are source-level deterministic callback tests, not Google Sheets service-level UI/range-write acceptance. Disposable-workbook runtime acceptance remains open. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+## RC9 architecture status update — 01.01.2027
+
+**Supersedes earlier M1/M2 status statements in historical sections below.** Integration HEAD at update time: \`25c1aecbbbb42041a2e32c1a9333d440fa97ca0a\`.
+
+### Architecture progress
+
+- M1 final architecture audit is published and merged by PR #48.
+- PackVariants contract tests and lock-boundary refactor are merged by PRs #49 and #50.
+- FIFO projection hook public contract is merged by PR #51.
+- Order Workspace projection hook public contract is merged by PR #52.
+- Historical Supply now uses an explicit caller-held receipt facade over the canonical SupplyReceiving pipeline; PR #53 merged at \`f70f90f72cd0a11ca3652d63260ab5ac880ef2f9\`.
+- PR #53 final-head CI: Source and Regression Tests PASS; Branch Provenance PASS.
+
+These merges close the targeted boundary packages only. They do not prove all private cross-module calls have been eliminated and do not constitute GAS runtime acceptance.
+
+### Next work order
+
+1. Re-run AST architecture inventory on the exact current integration HEAD: manifest, duplicate globals, parse errors, SCCs, cross-module private calls, dynamic dispatch and mutable globals.
+2. Build the production module ownership map: layer/domain, public entrypoints, allowed dependencies, lock and idempotency owner.
+3. Reconcile all 20 Apps Script QA files and 14 runner scripts with invoked suite entrypoints and exact CI jobs.
+4. Refine analyzer precision for built-ins, lexical locals and dispatch classification without broad allowlists.
+5. Publish the M2 final report with remaining debt and evidence.
+6. Only then propose M3 module decomposition as a separate scoped plan.
+
+### Verification order
+
+Repository/branch integrity → static AST checks → API/lock/idempotency boundary checks → full QA runner execution → runner/workflow mapping → production bundle budget and package checks → exact-head CI → disposable GAS Runtime Acceptance → disposable-sheet User Acceptance → release gate.
+
+### Runtime and release status
+
+R-0 through R-9 remain NOT RUN. WP-3 concurrency probes remain NOT RUN and require explicit owner authorization. A-07 remains OPEN pending retention fix and R-7 evidence; N-02 remains DEFERRED pending explicit owner decision; UPD-01 remains NOT VERIFIED; BM-05 remains proposed deferred pending owner confirmation. RC9 is not release-ready.
+
+Production RC8 and the working spreadsheet remain out of scope. No deployment, migration, FIFO rebuild, restore or production data mutation is authorized by this roadmap update.
