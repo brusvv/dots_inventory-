@@ -737,7 +737,8 @@ function di3PruneSpreadsheetBackupsFromMenu() {
     ui.alert("Очистка резервных копий",
       "Удалять нечего. Проверенных копий: " + preview.eligible +
       "; будет сохранено: " + preview.kept +
-      "; защищено неизвестных/чужих файлов: " + preview.protected + ".",
+      "; защищено неизвестных/чужих файлов: " + preview.protected +
+      "; уже в корзине пропущено: " + (preview.trashed_skipped || 0) + ".",
       ui.ButtonSet.OK);
     return preview;
   }
@@ -749,7 +750,8 @@ function di3PruneSpreadsheetBackupsFromMenu() {
     "Проверенных копий этой таблицы: " + preview.eligible + "\n" +
     "Останется последних: " + preview.kept + "\n" +
     "Кандидатов в корзину: " + preview.candidate_count + "\n" +
-    "Неизвестных/чужих файлов защищено: " + preview.protected + "\n\n" +
+    "Неизвестных/чужих файлов защищено: " + preview.protected + "\n" +
+    "Уже в корзине, пропущено: " + (preview.trashed_skipped || 0) + "\n\n" +
     "Будут отправлены в корзину только старые VERIFIED-копии и их sidecar, " +
     "если связь sidecar подтверждена манифестом.\n\n" + sample +
     "\n\nПродолжить? Это действие переместит файлы в корзину Google Drive.";
