@@ -163,7 +163,7 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
   var variants = variantIndex || di3LoadPackVariantIndex_();
   var rowsToAppend = [];
   var results = [];
-  var stagedByProductAndUnits = Object.create(null);
+  var stagedByProductAndUnits = Object.create(variants.byProductAndUnits);
 
   requests.forEach(function (request, index) {
     var productId = String(request && request.product_id || "");
@@ -174,7 +174,7 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
       throw new Error("Позиция " + (index + 1) + ": товар отключён и не может использоваться в новой поставке.");
     }
     var key = di3BuildPackVariantKey_(productId, units);
-    var existing = variants.byProductAndUnits[key] || stagedByProductAndUnits[key];
+    var existing = stagedByProductAndUnits[key];
     if (existing) {
       if (existing.active === false || String(existing.active).toLowerCase() === "false") {
         throw new Error("Позиция " + (index + 1) + ": вариант упаковки " + units + " шт. отключён.");
@@ -209,7 +209,7 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
     Object.keys(stagedByProductAndUnits).forEach(function (key) {
       var record = stagedByProductAndUnits[key];
       variants.byProductAndUnits[key] = record;
-      variants.byId[String(record.pack_variant_id)] = record;
+      variants.byId[record.pack_variant_id] = record;
     });
   }
   return results;
