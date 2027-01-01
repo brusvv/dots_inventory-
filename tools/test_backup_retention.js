@@ -171,9 +171,61 @@ assert.throws(() => withPruneEnvironment([validForFailClosed, uninspectable], ()
 assert.equal(validForFailClosed.file.isTrashed(), false,
   "retention must not delete any file when trash state cannot be inspected");
 
+// A changed candidate set after confirmation must abort without any trash writes.
+const staleInventory = Array.from({ length: 11 }, (_, index) =>
+  makeRetentionFile("stale-" + index, "SAMPLED",
+    new Date(Date.UTC(2027, 0, 4, 0, 30 - index)).toISOString()));
+const stalePreview = withPruneEnvironment(staleInventory, () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  }, { dry_run: true }));
+assert.equal(stalePreview.status, "DRY_RUN");
+assert.equal(stalePreview.candidate_count, 1);
+staleInventory.push(makeRetentionFile(
+  "stale-newer-arrival", "SAMPLED", "2027-01-05T00:00:00.000Z"));
+const staleResult = withPruneEnvironment(staleInventory, () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  }, { expected_preview: stalePreview }));
+assert.equal(staleResult.status, "STALE_PREVIEW");
+assert.equal(staleResult.write_performed, false);
+assert.equal(staleResult.trashed, 0);
+assert.ok(staleInventory.every((item) => !item.file.isTrashed()),
+  "a stale confirmation must not trash any backup");
+
+// An unchanged preview authorizes only the exact candidate set it displayed.
+const confirmedInventory = Array.from({ length: 11 }, (_, index) =>
+  makeRetentionFile("confirmed-" + index, "SAMPLED",
+    new Date(Date.UTC(2027, 0, 6, 0, 30 - index)).toISOString()));
+const confirmedPreview = withPruneEnvironment(confirmedInventory, () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  }, { dry_run: true }));
+const confirmedResult = withPruneEnvironment(confirmedInventory, () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  }, { expected_preview: confirmedPreview }));
+assert.equal(confirmedResult.status, "COMPLETED");
+assert.equal(confirmedResult.trashed, 1);
+assert.deepEqual(
+  confirmedInventory.filter((item) => item.file.isTrashed()).map((item) => item.file.getId()),
+  confirmedPreview.candidates.map((item) => item.file_id),
+  "execution must trash exactly the candidate IDs shown in the confirmed preview"
+);
+
+const menuSource = context.di3PruneSpreadsheetBackupsFromMenu.toString();
+assert.ok(menuSource.includes("di3WithLock_"),
+  "confirmed retention execution must run inside ScriptLock");
+assert.ok(menuSource.includes("expected_preview"),
+  "menu must pass the displayed preview as an execution precondition");
+
 console.log(JSON.stringify({
   passed: true,
-  cases: 8,
+  cases: 10,
   regression_retained: ids(regression.retained),
   regression_candidates: ids(regression.candidates)
 }, null, 2));
