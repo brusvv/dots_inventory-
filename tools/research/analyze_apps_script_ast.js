@@ -495,9 +495,16 @@ function analyzeSources(inputs, runnerInputs = []) {
             });
           }
           if (["call", "apply", "bind"].includes(expression.name.text)) {
+            const targetExpression = expression.expression.getText(file.sourceFile);
+            const classification = expression.name.text === "call" && targetExpression === "Object.prototype.hasOwnProperty"
+              ? "own-property-check"
+              : targetExpression.endsWith(".push")
+                ? "array-push"
+                : "generic-function-method";
             dynamicDispatch.push({
               kind: "function-" + expression.name.text,
-              targetExpression: expression.expression.getText(file.sourceFile),
+              classification,
+              targetExpression,
               file: file.path,
               line: lineOf(file.sourceFile, node),
               owner: currentOwner,
@@ -505,17 +512,28 @@ function analyzeSources(inputs, runnerInputs = []) {
             });
           }
         } else if (ts.isElementAccessExpression(expression)) {
+          const receiver = rootIdentifier(expression.expression);
           dynamicDispatch.push({
             kind: "computed-call",
+            classification: ["DI3_FIFO_REPLAY_PROJECTION_HOOKS_", "DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_"].includes(receiver)
+              ? "projection-hook-registry"
+              : "computed-call",
             file: file.path,
             line: lineOf(file.sourceFile, node),
             owner: currentOwner,
-            receiver: rootIdentifier(expression.expression),
+            receiver,
             property: expression.argumentExpression && ts.isStringLiteral(expression.argumentExpression) ? expression.argumentExpression.text : "<computed>",
             sourceKind: sourceKindForFile(file.path)
           });
         } else if (ts.isIdentifier(expression) && ["eval", "Function"].includes(expression.text)) {
-          dynamicDispatch.push({ kind: expression.text, file: file.path, line: lineOf(file.sourceFile, node), owner: currentOwner, sourceKind: sourceKindForFile(file.path) });
+          dynamicDispatch.push({
+            kind: expression.text,
+            classification: "dynamic-code-evaluation",
+            file: file.path,
+            line: lineOf(file.sourceFile, node),
+            owner: currentOwner,
+            sourceKind: sourceKindForFile(file.path)
+          });
         }
       }
 
