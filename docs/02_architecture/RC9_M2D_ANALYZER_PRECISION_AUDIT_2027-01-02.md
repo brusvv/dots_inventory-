@@ -75,9 +75,10 @@ This is a real production dependency cycle, not an analyzer false positive. It i
 
 ## 5. CI evidence
 
-At exact head `bf9512cdd2ce1049cdde5a97ea3cf5b92a24eea7`:
-- Apps Script Quality Gates run `53211983143`: completed SUCCESS. Analyzer tests, AST build/artifact, bundle build and all remaining regression steps passed.
-- Branch Provenance run `53211983188`: completed SUCCESS.
+At exact head `a49e963b9ccb4bd1573193b3d7f27c0cda2f3393`:
+- Apps Script Quality Gates run `53213823000`: completed SUCCESS. Analyzer tests, AST build/artifact, bundle build and all remaining regression steps passed.
+- Branch Provenance run `53213822982`: completed SUCCESS.
+- AST artifact `18431146460`: 52 dynamic-dispatch sites, including the operation handler registry and three dependency-injected callbacks.
 
 PR #63 source-remediation evidence: head `6fab71499465babc178c0eafa5d2653ac0a78917`; Quality Gates run `53212130093` PASS; Branch Provenance run `53212130142` PASS; AST artifact `18430477638` reports 0 production SCCs.
 
