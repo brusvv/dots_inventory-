@@ -88,3 +88,5 @@ jobs:
         run: node tools/run_finance_schema_tests.js
       - name: Finance Dashboard data-driven tests
         run: node tools/run_finance_dashboard_tests.js
+      - name: Backup retention invariant tests
+        run: node tools/test_backup_retention.js
