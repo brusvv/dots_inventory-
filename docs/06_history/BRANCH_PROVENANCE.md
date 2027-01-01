@@ -221,3 +221,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: none
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
 - Notes: Source-only change and Node regression tests. No Drive, spreadsheet, restore, deletion, migration or deployment operation was executed.
+
+### `docs/m1-ast-current-head-20270101`
+
+- Created at (UTC): `2027-01-01T12:30:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `7bec944224d4a0d90951d73d37d9667901bdcb04`
+- Purpose: Record exact-HEAD AST dependency evidence and remaining M1 work
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at 7bec944224d4a0d90951d73d37d9667901bdcb04
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
