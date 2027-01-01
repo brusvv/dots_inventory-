@@ -393,9 +393,45 @@ assert.equal(yesConfirmation.calls.lock, true, "YES must execute under ScriptLoc
 assert.equal(yesConfirmation.calls.expectedPreview, yesConfirmation.preview,
   "YES must bind execution to the exact preview shown to the user");
 
+const excessSampled = Array.from({ length: 11 }, (_, index) =>
+  makeRetentionFile("excess-sampled-" + index, "SAMPLED",
+    new Date(Date.UTC(2027, 0, 1, 0, 20 - index)).toISOString()));
+const protectedOldFull = makeRetentionFile("protected-old-full", "FULL", "2026-11-01T00:00:00.000Z");
+const excessInventory = excessSampled.concat(protectedOldFull);
+const excessResult = withPruneEnvironment(excessInventory, () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  }));
+assert.equal(excessResult.status, "COMPLETED");
+assert.equal(excessResult.eligible, 12);
+assert.equal(excessResult.kept, 11, "keep newest 10 sampled backups plus the older FULL backup");
+assert.equal(excessResult.trashed, 1, "only the sampled backup outside both retention protections may be trashed");
+assert.equal(protectedOldFull.file.isTrashed(), false, "the only FULL backup must survive pruning");
+assert.equal(excessSampled[10].file.isTrashed(), true, "the oldest sampled backup outside the window must be pruned");
+assert.ok(excessSampled.slice(0, 10).every((item) => !item.file.isTrashed()),
+  "all members of the newest keep_last window must remain");
+
+const dryRunInventory = Array.from({ length: 11 }, (_, index) =>
+  makeRetentionFile("dry-sampled-" + index, "SAMPLED",
+    new Date(Date.UTC(2027, 0, 2, 0, 20 - index)).toISOString()));
+const dryRunFull = makeRetentionFile("dry-old-full", "FULL", "2026-10-01T00:00:00.000Z");
+const dryRunItems = dryRunInventory.concat(dryRunFull);
+const dryRunResult = withPruneEnvironment(dryRunItems, () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  }, { dry_run: true }));
+assert.equal(dryRunResult.status, "DRY_RUN");
+assert.equal(dryRunResult.kept, 11);
+assert.equal(dryRunResult.candidate_count, 1);
+assert.deepEqual(Array.from(dryRunResult.candidates, (item) => item.file_id), ["dry-sampled-10"]);
+assert.equal(dryRunResult.protected_full_backup_id, "dry-old-full");
+assert.ok(dryRunItems.every((item) => !item.file.isTrashed()), "dry run must not trash any backup");
+
 console.log(JSON.stringify({
   passed: true,
-  cases: 18,
+  cases: 20,
   regression_retained: ids(regression.retained),
   regression_candidates: ids(regression.candidates)
 }, null, 2));
