@@ -232,3 +232,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: docs/rc9-requirements-reconciliation at 7bec944224d4a0d90951d73d37d9667901bdcb04
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
 - Notes: Reconstructed from the reviewed A-12b patch onto the current RC9 head to avoid divergent branch history. No Apps Script deployment or production spreadsheet mutation.
+
+### `docs/m1-ast-current-head-rc9-20270101`
+
+- Created at (UTC): `2027-01-01T12:40:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `e53dbe108f5db1b8a95c5ce24a79eb20aabdabbd`
+- Purpose: Record exact-HEAD AST dependency evidence and remaining M1 work on the updated RC9 integration head
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at e53dbe108f5db1b8a95c5ce24a79eb20aabdabbd
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
