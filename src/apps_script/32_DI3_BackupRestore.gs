@@ -609,8 +609,24 @@ function di3PruneSpreadsheetBackups_(scope, options) {
   var iterator = folder.getFiles();
   var eligible = [];
   var protectedCount = 0;
+  var trashedSkipped = 0;
   while (iterator.hasNext()) {
     var file = iterator.next();
+    var fileIsTrashed;
+    try {
+      if (!file || typeof file.isTrashed !== "function") {
+        throw new Error("Метод File.isTrashed недоступен.");
+      }
+      fileIsTrashed = file.isTrashed();
+    } catch (trashStateError) {
+      throw new Error("Не удалось проверить состояние backup " +
+        (file && typeof file.getId === "function" ? file.getId() : "unknown") +
+        "; очистка остановлена: " + (trashStateError.message || String(trashStateError)));
+    }
+    if (fileIsTrashed) {
+      trashedSkipped++;
+      continue;
+    }
     if (String(file.getName()).indexOf(config.file_prefix) !== 0 ||
         String(file.getMimeType()) !== "application/vnd.google-apps.spreadsheet") continue;
     var manifest = null;
@@ -644,8 +660,9 @@ function di3PruneSpreadsheetBackups_(scope, options) {
       enabled: true,
       dry_run: true,
       keep_last: keepLast,
-      scanned: eligible.length + protectedCount,
+      scanned: eligible.length + protectedCount + trashedSkipped,
       eligible: eligible.length,
+      trashed_skipped: trashedSkipped,
       kept: retained.length,
       protected_full_backup_id: retentionSet.protected_full_backup ? retentionSet.protected_full_backup.file.getId() : null,
       candidate_count: candidates.length,
@@ -691,8 +708,9 @@ function di3PruneSpreadsheetBackups_(scope, options) {
     status: errors.length ? "COMPLETED_WITH_WARNINGS" : "COMPLETED",
     enabled: true,
     keep_last: keepLast,
-    scanned: eligible.length + protectedCount,
+    scanned: eligible.length + protectedCount + trashedSkipped,
     eligible: eligible.length,
+    trashed_skipped: trashedSkipped,
     kept: retained.length,
     protected_full_backup_id: retentionSet.protected_full_backup ? retentionSet.protected_full_backup.file.getId() : null,
     trashed: trashed,
