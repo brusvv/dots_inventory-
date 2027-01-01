@@ -411,7 +411,7 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Created at (UTC): `2027-01-01T16:55:00Z`
 - Base ref: `docs/rc9-requirements-reconciliation`
 - Base commit: `83b3eabb2f782a78ecc1328b5350f42936eacfaa`
-- Purpose: M2-B PackVariants regression coverage and P2 batch snapshot atomicity hardening
+- Purpose: M2-B PackVariants regression coverage and P2 snapshot hardening
 - Responsible owner: brusvv (repository owner)
 - Depends on: none
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
