@@ -86,3 +86,10 @@ function di3UpgradeStockAllocationsMoneySchema_() {
 }
 
 /** Validate and explicitly rebuild the active FIFO projection using exact integer minor units. */
+
+/** Public cross-module facade for ensuring minor-unit money state.
+ * Callers retain ScriptLock ownership; this facade does not acquire a nested lock.
+ */
+function di3EnsureMoneyMinorUnitsState() {
+  return di3EnsureMoneyMinorUnitsState_();
+}
