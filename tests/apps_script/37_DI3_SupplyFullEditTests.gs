@@ -402,6 +402,20 @@ function di3RunSupplyFullEditUnitTests() {
     }, /удаляемый supply_item_id/);
   });
 
+  test("Supply projection normalizer preserves canonical date and primitive semantics", function () {
+    equal(di3NormalizeSupplyProjectionValue(new Date("2026-07-04T10:20:30.000Z")), "2026-07-04T10:20:30.000Z");
+    equal(di3NormalizeSupplyProjectionValue(new Date(NaN)), "");
+    equal(di3NormalizeSupplyProjectionValue(null), "");
+    equal(di3NormalizeSupplyProjectionValue(undefined), "");
+    equal(di3NormalizeSupplyProjectionValue(12.5), 12.5);
+    equal(di3NormalizeSupplyProjectionValue(NaN), "NaN");
+    equal(di3NormalizeSupplyProjectionValue(Infinity), "Infinity");
+    equal(di3NormalizeSupplyProjectionValue(-Infinity), "-Infinity");
+    equal(di3NormalizeSupplyProjectionValue(false), false);
+    equal(di3NormalizeSupplyProjectionValue("value"), "value");
+    equal(di3NormalizeSupplyProjectionValue({ value: 1 }), "[object Object]");
+  });
+
   test("full-edit projection verifier accepts an exact parent and complete item set", function () {
     var parent = ["S1", "SUP-1", "supplier", "CREATED"];
     var itemA = ["I1", "S1", "P1", 2];
