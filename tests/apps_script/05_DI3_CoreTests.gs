@@ -1541,7 +1541,7 @@ function di3RunCoreFoundationUnitTests() {
       DI3_FIFO_REPLAY_PROJECTION_HOOKS_ = Object.create(null);
       di3RegisterFifoReplayProjectionHook("Z_LAST", function (value) { calls.push(["Z_LAST", value]); });
       di3RegisterFifoReplayProjectionHook("A_FIRST", function (value) { calls.push(["A_FIRST", value]); });
-      var result = di3RunFifoReplayProjectionHooks_(context);
+      var result = di3RunFifoReplayProjectionHooks(context);
       equal(calls.length, 2);
       equal(calls[0][0], "A_FIRST");
       equal(calls[1][0], "Z_LAST");
@@ -1572,7 +1572,7 @@ function di3RunCoreFoundationUnitTests() {
       di3RegisterFifoReplayProjectionHook("A_FAIL", function () { throw callbackError; });
       di3RegisterFifoReplayProjectionHook("Z_LATER", function () { laterHookCalled = true; });
       var caught = null;
-      try { di3RunFifoReplayProjectionHooks_({ run_id: "RUN-FAIL" }); }
+      try { di3RunFifoReplayProjectionHooks({ run_id: "RUN-FAIL" }); }
       catch (error) { caught = error; }
       equal(caught, callbackError);
       equal(laterHookCalled, false, "dispatch must stop at the first failing hook");
