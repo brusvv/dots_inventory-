@@ -130,7 +130,7 @@ function di3CreateProduct(command) {
     di3EnsureProductPublicCodes_();
     var variant = null;
     if (normalizedUnitsPerPack !== "" && normalizedUnitsPerPack != null) {
-      variant = di3GetOrCreatePackVariant_(productId, normalizedUnitsPerPack, "MANUAL_CATALOG");
+      variant = di3GetOrCreatePackVariantUnderLock(productId, normalizedUnitsPerPack, "MANUAL_CATALOG");
     }
     return {
       created: true,
