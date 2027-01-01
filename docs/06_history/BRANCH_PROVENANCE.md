@@ -242,3 +242,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at e53dbe108f5db1b8a95c5ce24a79eb20aabdabbd
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `docs/m1-supply-scc-function-map-20270101`
+
+- Created at (UTC): `2027-01-01T13:20:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `5c470ecca4600e32d05c792066c03ff92a794286`
+- Purpose: Map the Supply four-file strongly connected component at function level and define safe cycle-breaking review sequence
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at 5c470ecca4600e32d05c792066c03ff92a794286
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
