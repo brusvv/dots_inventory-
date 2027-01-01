@@ -417,3 +417,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
 - PR: https://github.com/brusvv/dots_inventory-/pull/55
 - Notes: Add lock precondition, batch ordering/no-op, caller snapshot validation-failure retry, post-append publication, single-item create/reuse/inactive rejection, and append acknowledgement-loss tests. Production change stages new batch index entries locally and publishes them only after the single append succeeds. No FIFO algorithm, operation lock lifecycle, supply lifecycle, or migration semantics changed. No GAS runtime or spreadsheet operation performed.
+
+
+### `fix/order-status-history-recovery-20270101-stack`
+
+- Created at (UTC): `2027-01-01T17:47:50Z`
+- Base ref: `test/packvariants-regression-contract-20270101`
+- Base commit: `855bc9061f9239fdb1bbe7b607f8fa116afe6e03`
+- Purpose: Harden Order status-history identity, append acknowledgement recovery, and reconstruction from immutable operation payloads; add focused regression coverage for M2-B
+- Responsible owner: brusvv (repository owner)
+- Depends on: `test/packvariants-regression-contract-20270101` at `855bc9061f9239fdb1bbe7b607f8fa116afe6e03`; the unmerged parent supplies the owner-approved 2,000,000-byte candidate bundle budget required by the production-only build
+- Intended PR target (base): `test/packvariants-regression-contract-20270101`
