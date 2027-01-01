@@ -1,7 +1,7 @@
 /** Dots Inventory — decoupled post-FIFO projection hooks. Hooks run after FIFO projections are written and before the replay run is committed. */
 var DI3_FIFO_REPLAY_PROJECTION_HOOKS_ = Object.create(null);
 
-function di3RegisterFifoReplayProjectionHook_(key, callback) {
+function di3RegisterFifoReplayProjectionHook(key, callback) {
   key = String(key || "").trim();
   if (!key) throw new Error("FIFO projection hook requires a stable key.");
   if (typeof callback !== "function") throw new Error("FIFO projection hook must be a function.");
