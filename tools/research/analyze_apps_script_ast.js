@@ -5,6 +5,15 @@ const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
 
+const STANDARD_GLOBAL_CALL_NAMES = new Set([
+  "Boolean",
+  "Error",
+  "Number",
+  "String",
+  "encodeURIComponent",
+  "isNaN"
+]);
+
 function lineOf(sourceFile, node) {
   return sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
 }
@@ -249,20 +258,103 @@ function analyzeSources(inputs, runnerInputs = []) {
     return names;
   }
 
+  function isFunctionLikeNode(node) {
+    return ts.isFunctionDeclaration(node) ||
+      ts.isFunctionExpression(node) ||
+      ts.isArrowFunction(node) ||
+      ts.isMethodDeclaration(node);
+  }
+
+  function isPotentialCallableInitializer(node) {
+    if (!node) return false;
+    if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) return true;
+    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) return true;
+    if (ts.isIdentifier(node)) {
+      return globalNames.has(node.text) || STANDARD_GLOBAL_CALL_NAMES.has(node.text);
+    }
+    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node)) {
+      return isPotentialCallableInitializer(node.expression);
+    }
+    if (ts.isBinaryExpression(node) && [
+      ts.SyntaxKind.BarBarToken,
+      ts.SyntaxKind.QuestionQuestionToken,
+      ts.SyntaxKind.AmpersandAmpersandToken
+    ].includes(node.operatorToken.kind)) {
+      return isPotentialCallableInitializer(node.left) || isPotentialCallableInitializer(node.right);
+    }
+    if (ts.isConditionalExpression(node)) {
+      return isPotentialCallableInitializer(node.whenTrue) || isPotentialCallableInitializer(node.whenFalse);
+    }
+    return false;
+  }
+
+  function hasFunctionScopedVarCallable(functionNode, name) {
+    let found = false;
+    const scan = child => {
+      if (found) return;
+      if (child !== functionNode.body && isFunctionLikeNode(child)) return;
+      if (
+        ts.isVariableDeclaration(child) &&
+        ts.isIdentifier(child.name) &&
+        child.name.text === name &&
+        isPotentialCallableInitializer(child.initializer) &&
+        ts.isVariableDeclarationList(child.parent) &&
+        (child.parent.flags & ts.NodeFlags.Var)
+      ) {
+        found = true;
+        return;
+      }
+      ts.forEachChild(child, scan);
+    };
+    if (functionNode.body) scan(functionNode.body);
+    return found;
+  }
+
+  function isLocalCallableBinding(callNode, name) {
+    let current = callNode.parent;
+    while (current) {
+      if (ts.isBlock(current)) {
+        for (const statement of current.statements) {
+          if (ts.isFunctionDeclaration(statement) && statement.name && statement.name.text === name) return true;
+          if (!ts.isVariableStatement(statement)) continue;
+          for (const declaration of statement.declarationList.declarations) {
+            if (
+              ts.isIdentifier(declaration.name) &&
+              declaration.name.text === name &&
+              isPotentialCallableInitializer(declaration.initializer)
+            ) return true;
+          }
+        }
+      }
+      if (ts.isCatchClause(current) && current.variableDeclaration) {
+        const catchNames = collectBindingNames(current.variableDeclaration.name);
+        if (catchNames.has(name)) return true;
+      }
+      if (isFunctionLikeNode(current)) {
+        if (current.name && ts.isIdentifier(current.name) && current.name.text === name) return true;
+        for (const parameter of current.parameters || []) {
+          if (collectBindingNames(parameter.name).has(name)) return true;
+        }
+        if (hasFunctionScopedVarCallable(current, name)) return true;
+      }
+      current = current.parent;
+    }
+    return false;
+  }
+
   function isShadowedByLocal(node, name) {
     let current = node.parent;
     while (current) {
-      if (
-        ts.isFunctionDeclaration(current) ||
-        ts.isFunctionExpression(current) ||
-        ts.isArrowFunction(current) ||
-        ts.isMethodDeclaration(current)
-      ) {
+      if (isFunctionLikeNode(current)) {
         if (getFunctionLocalNames(current).has(name)) return true;
       }
       current = current.parent;
     }
     return false;
+  }
+
+  function isKnownStandardGlobalCall(node, name) {
+    return STANDARD_GLOBAL_CALL_NAMES.has(name) && !isShadowedByLocal(node, name);
   }
 
   function assignmentTargets(node, output = []) {
@@ -403,9 +495,16 @@ function analyzeSources(inputs, runnerInputs = []) {
             });
           }
           if (["call", "apply", "bind"].includes(expression.name.text)) {
+            const targetExpression = expression.expression.getText(file.sourceFile);
+            const classification = expression.name.text === "call" && targetExpression === "Object.prototype.hasOwnProperty"
+              ? "own-property-check"
+              : targetExpression.endsWith(".push")
+                ? "array-push"
+                : "generic-function-method";
             dynamicDispatch.push({
               kind: "function-" + expression.name.text,
-              targetExpression: expression.expression.getText(file.sourceFile),
+              classification,
+              targetExpression,
               file: file.path,
               line: lineOf(file.sourceFile, node),
               owner: currentOwner,
@@ -413,17 +512,28 @@ function analyzeSources(inputs, runnerInputs = []) {
             });
           }
         } else if (ts.isElementAccessExpression(expression)) {
+          const receiver = rootIdentifier(expression.expression);
           dynamicDispatch.push({
             kind: "computed-call",
+            classification: ["DI3_FIFO_REPLAY_PROJECTION_HOOKS_", "DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_"].includes(receiver)
+              ? "projection-hook-registry"
+              : "computed-call",
             file: file.path,
             line: lineOf(file.sourceFile, node),
             owner: currentOwner,
-            receiver: rootIdentifier(expression.expression),
+            receiver,
             property: expression.argumentExpression && ts.isStringLiteral(expression.argumentExpression) ? expression.argumentExpression.text : "<computed>",
             sourceKind: sourceKindForFile(file.path)
           });
         } else if (ts.isIdentifier(expression) && ["eval", "Function"].includes(expression.text)) {
-          dynamicDispatch.push({ kind: expression.text, file: file.path, line: lineOf(file.sourceFile, node), owner: currentOwner, sourceKind: sourceKindForFile(file.path) });
+          dynamicDispatch.push({
+            kind: expression.text,
+            classification: "dynamic-code-evaluation",
+            file: file.path,
+            line: lineOf(file.sourceFile, node),
+            owner: currentOwner,
+            sourceKind: sourceKindForFile(file.path)
+          });
         }
       }
 
@@ -456,12 +566,6 @@ function analyzeSources(inputs, runnerInputs = []) {
   for (const fn of functionNodes) {
     const fnId = fn.file + "::" + fn.name + "@" + fn.line;
     functionInventory.push({ id: fnId, name: fn.name, file: fn.file, line: fn.line });
-    const localFunctionNames = new Set();
-    const collectLocalFunctions = (node) => {
-      if (node !== fn.node && ts.isFunctionDeclaration(node) && node.name) localFunctionNames.add(node.name.text);
-      ts.forEachChild(node, collectLocalFunctions);
-    };
-    if (fn.node.body) collectLocalFunctions(fn.node.body);
     const visit = (node) => {
       if (node !== fn.node && (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node))) {
         // Nested functions are traversed independently only when they are assigned a stable local name.
@@ -476,7 +580,7 @@ function analyzeSources(inputs, runnerInputs = []) {
               const line = lineOf(fn.sourceFile, child);
               if (globalNames.has(target)) {
                 callEdges.push({ from: nestedId, to: target, file: fn.file, line, crossFile: globalSymbols.get(target).some(x => x.file !== fn.file) });
-              } else if (!localFunctionNames.has(target)) addUnresolved(target, fn.file, line);
+              } else if (!isKnownStandardGlobalCall(child, target) && !isLocalCallableBinding(child, target)) addUnresolved(target, fn.file, line);
             }
             ts.forEachChild(child, nestedVisit);
           };
@@ -490,7 +594,7 @@ function analyzeSources(inputs, runnerInputs = []) {
           const target = node.expression.text;
           if (globalNames.has(target)) {
             callEdges.push({ from: fnId, to: target, file: fn.file, line, crossFile: globalSymbols.get(target).some(x => x.file !== fn.file) });
-          } else if (!localFunctionNames.has(target)) addUnresolved(target, fn.file, line);
+          } else if (!isKnownStandardGlobalCall(node, target) && !isLocalCallableBinding(node, target)) addUnresolved(target, fn.file, line);
         }
 
         const expr = node.expression;
@@ -898,6 +1002,14 @@ function analyzeSources(inputs, runnerInputs = []) {
     return false;
   }
 
+  function isReviewedPureInitializerCall(node) {
+    if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return false;
+    const receiver = node.expression.expression;
+    return ts.isIdentifier(receiver) &&
+      receiver.text === "Object" &&
+      ["create", "freeze", "keys"].includes(node.expression.name.text);
+  }
+
   function hasInitializerSideEffects(root) {
     let found = false;
     const visit = node => {
@@ -908,7 +1020,8 @@ function analyzeSources(inputs, runnerInputs = []) {
         ts.isClassDeclaration(node) || ts.isClassExpression(node)
       ) return;
       if (
-        ts.isCallExpression(node) || ts.isNewExpression(node) ||
+        (ts.isCallExpression(node) && !isReviewedPureInitializerCall(node)) ||
+        ts.isNewExpression(node) ||
         (ts.isBinaryExpression(node) && ts.isAssignmentOperator(node.operatorToken.kind)) ||
         (ts.isPrefixUnaryExpression(node) && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken, ts.SyntaxKind.DeleteKeyword].includes(node.operator)) ||
         (ts.isPostfixUnaryExpression(node) && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(node.operator))
@@ -916,6 +1029,7 @@ function analyzeSources(inputs, runnerInputs = []) {
         found = true;
         return;
       }
+      // Continue through reviewed wrappers: nested calls/assignments must still be inspected.
       ts.forEachChild(node, visit);
     };
     visit(root);
