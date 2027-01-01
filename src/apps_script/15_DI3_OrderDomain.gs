@@ -582,14 +582,9 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
   });
   di3AppendTableRows("V3_OrderItems", missingItems);
 
-  var statusExists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, payload.order_id).some(function (match) {
-    var row = match.values;
-    return String(row[1]) === "ORDER" && String(row[4]) === DI3_ORDER_STATUS.NEW;
-  });
-  if (!statusExists) di3AppendTableRows("DocumentStatusHistory", [[
-    di3MakeUuid(), "ORDER", payload.order_id, "", DI3_ORDER_STATUS.NEW,
-    new Date(payload.created_at), di3GetOperationInitiatorActor(operationId), operationId, "Создание заказа"
-  ]]);
+  di3EnsureOrderStatusHistory(
+    payload.order_id, "", DI3_ORDER_STATUS.NEW, new Date(payload.created_at), operationId, "Создание заказа"
+  );
   var savedOrder = di3GetOrderById_(payload.order_id);
   var savedItems = di3ReadRowsByColumnValue("V3_OrderItems", 1, payload.order_id).map(function (match) { return match.values; });
   if (!savedOrder || savedItems.length !== payload.item_rows.length) {
