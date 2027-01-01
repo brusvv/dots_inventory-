@@ -277,7 +277,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       di3AppendTableRows_ = function () { writes++; };
       var rejected = false;
       try { di3GetOrCreatePackVariantUnderLock("P1", 20, "TEST_INACTIVE"); }
-      catch (error) { rejected = /Вариант упаковки 20 шт\\. отключён/.test(error.message); }
+      catch (error) { rejected = /Вариант упаковки 20 шт\. отключён/.test(error.message); }
       equal(rejected, true);
       equal(writes, 0);
     } finally {
