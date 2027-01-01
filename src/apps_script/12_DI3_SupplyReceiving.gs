@@ -875,12 +875,19 @@ function di3ReceiveSupply_(supply, effectiveAt) {
   return di3ResumeSupplyReceiptOperation_(created.operation_record, null);
 }
 
+function di3ReceiveSupplyUnderLock(supply, effectiveAt) {
+  if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
+    throw new Error("Supply receipt requires ScriptLock.");
+  }
+  return di3ReceiveSupply_(supply, effectiveAt);
+}
+
 function di3ReceiveSupply(supplyNumber, effectiveAt) {
   return di3WithLock(function () {
     di3EnsureStockCoreSchemas();
     var supply = di3FindSupplyByNumber(String(supplyNumber || "").trim());
     if (!supply) throw new Error("Поставка не найдена: " + supplyNumber);
-    return di3ReceiveSupply_(supply, effectiveAt);
+    return di3ReceiveSupplyUnderLock(supply, effectiveAt);
   });
 }
 
