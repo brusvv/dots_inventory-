@@ -329,3 +329,16 @@ Treat as a source-level P1/P2 candidate pending caller-path and retry-semantics 
 Preferred remediation, if confirmed by caller trace: stage new records in local copies/deltas, validate the entire batch first, append once, and only then publish new records into caller-provided indexes. Preserve generated IDs, result ordering, single-write batching and retry behavior. Do not mutate snapshots before durable append succeeds.
 
 No production source change is included in this audit.
+
+
+### 12.1. Canonical caller trace and severity refinement
+
+The canonical production caller is \`di3SaveSupplyDraft\` in \`11_DI3_SupplyDomain.gs\`. It:
+1. creates one operation-local line snapshot;
+2. resolves read-only lines and validates the financial plan;
+3. calls the materializing resolver with the same snapshot;
+4. does not catch the materialization error and continue using that snapshot. An exception aborts the current Apps Script invocation; a subsequent user retry creates a new snapshot.
+
+Therefore the phantom in-memory record is **not currently demonstrated to survive a canonical production retry**. The risk remains relevant to the helper's public/internal contract and any future caller that catches and reuses the supplied snapshot, but should not be labeled a confirmed production incident or P1 without further evidence.
+
+Current disposition: **P2 robustness / API-contract test gap**, with canonical caller path presently fail-stop. Keep regression coverage for atomic snapshot mutation, but do not prioritize a production source change ahead of stronger evidence.
