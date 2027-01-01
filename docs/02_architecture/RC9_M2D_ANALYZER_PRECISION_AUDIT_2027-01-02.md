@@ -87,7 +87,7 @@ This evidence is tooling/Node/CI evidence only. It is not GAS Runtime Acceptance
 ## 6. Next M2 steps
 
 - M2-D analyzer precision: **COMPLETE** for this scoped work.
-- M2-E final architecture audit: **PENDING** until the analyzer changes and the PR #63 ownership fix are verified together on one exact integration head.
+- M2-E final architecture audit: **COMPLETE on combined validation head `586c7676fee3ecea4d371e41bec6b4f0eac91018`**. Integration/merge of PR #61–#65 remains pending.
 - M3 bounded module decomposition: **BLOCKED** until M2-E is complete.
 - WP-3 live concurrency probe and all GAS runtime scenarios remain separate and NOT RUN unless separately authorized.
 
