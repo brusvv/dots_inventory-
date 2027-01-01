@@ -1186,7 +1186,7 @@ function di3SaveSupplyDraft(options) {
     // both persisted document projections exactly match the rows built above.
     var savedParentMatches = di3ReadRowsByColumnValue("V3_Supplies", 0, supplyId);
     var savedItemMatches = di3ReadRowsByColumnValue("V3_SupplyItems", 1, supplyId);
-    di3AssertSupplyFullEditProjection_(
+    di3AssertSupplyDocumentProjection(
       supplyId, supplyRow, savedParentMatches, targetItemRows, savedItemMatches
     );
 
