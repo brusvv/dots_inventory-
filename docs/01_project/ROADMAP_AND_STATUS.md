@@ -3531,3 +3531,8 @@ The read-only source review confirms the execution-local ScriptLock nesting mode
 ### M2-B PackVariants review update
 
 PackVariants already has distinct self-locking single-item and caller-held-lock single/batch contracts. StockCore/ProductCatalog use the single under-lock helper inside locked transactions; SupplyDomain uses the batch helper with operation-local snapshots and one append. Preserve this distinction; no source refactor is justified without focused tests. M1's 48 dispatch findings are 43 own-property checks, 3 array pushes and 2 hook registry dispatches - not 48 function calls.
+
+
+### PackVariants test status
+
+Existing tests cover core batch behavior, duplicate reuse, snapshot reuse and inactive entities. Lock-precondition rejection, full result ordering, no-write paths, exact snapshot mutation boundaries, single-item helper behavior and append-acknowledgement recovery need focused tests. No source defect has been established. New branch creation is held until PR #54 is merged or closed.
