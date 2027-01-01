@@ -511,7 +511,7 @@ function di3RunOrderDomainUnitTests() {
     var calls = 0;
     try {
       di3RefreshAllOrderFifoSnapshots_ = function () { calls++; return { orders: 1, items: 2, snapshots: 3 }; };
-      var result = di3RefreshOrderWorkspaceFifoSnapshots();
+      var result = di3RefreshOrderFifoSnapshots();
       equal(calls, 1);
       equal(result.orders, 1);
       equal(result.items, 2);
