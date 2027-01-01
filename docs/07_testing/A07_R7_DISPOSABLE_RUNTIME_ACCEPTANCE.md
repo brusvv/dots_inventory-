@@ -97,3 +97,7 @@ This procedure does not itself close A-07. Until the evidence is reviewed, keep:
 - A-07: OPEN / P1 release blocker.
 
 No merge or deployment is authorized by this test procedure.
+
+## Integration note — 2027-01-02
+
+This document is a test procedure only. It does not execute R-7, authorize runtime writes, or change any Drive file. Run the destructive/restore/retention steps only in the disposable Dots beta 4 environment after the owner separately authorizes the specific runtime actions. A-07 remains open until the runtime evidence is reviewed.
