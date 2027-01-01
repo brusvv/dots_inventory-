@@ -376,16 +376,16 @@ function analyzeSources(inputs, runnerInputs = []) {
     return "dynamic-local-callable-alias";
   }
 
-  function recordDynamicCallableAlias(callNode, name, alias, owner) {
+  function recordDynamicCallableAlias(callNode, name, alias, owner, filePath, sourceFile) {
     dynamicDispatch.push({
       kind: "local-callable-alias",
       classification: classifyDynamicCallableAlias(owner, name),
       bindingName: name,
-      targetExpression: alias.initializer.getText(file.sourceFile),
-      file: file.path,
-      line: lineOf(file.sourceFile, callNode),
+      targetExpression: alias.initializer.getText(sourceFile),
+      file: filePath,
+      line: lineOf(sourceFile, callNode),
       owner,
-      sourceKind: sourceKindForFile(file.path)
+      sourceKind: sourceKindForFile(filePath)
     });
   }
 
@@ -725,7 +725,7 @@ function analyzeSources(inputs, runnerInputs = []) {
               const target = child.expression.text;
               const line = lineOf(fn.sourceFile, child);
               const alias = getDynamicCallableAlias(child, target);
-              if (alias) recordDynamicCallableAlias(child, target, alias, nestedName);
+              if (alias) recordDynamicCallableAlias(child, target, alias, nestedName, fn.file, fn.sourceFile);
               else if (isLocalCallableBinding(child, target)) {
                 // Local function declarations, parameters and function-valued bindings shadow globals.
               } else if (isLocalBindingInLexicalScope(child, target)) {
@@ -747,7 +747,7 @@ function analyzeSources(inputs, runnerInputs = []) {
         if (ts.isIdentifier(node.expression)) {
           const target = node.expression.text;
           const alias = getDynamicCallableAlias(node, target);
-          if (alias) recordDynamicCallableAlias(node, target, alias, fn.name);
+          if (alias) recordDynamicCallableAlias(node, target, alias, fn.name, fn.file, fn.sourceFile);
           else if (isLocalCallableBinding(node, target)) {
             // Local function declarations, parameters and function-valued bindings shadow globals.
           } else if (isLocalBindingInLexicalScope(node, target)) {
