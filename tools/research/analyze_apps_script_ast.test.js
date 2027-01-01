@@ -178,6 +178,10 @@ test("does not resolve a locally shadowed project global as a global call", () =
         "function invokeCallableShadow() {",
         "  const di3SharedTarget = () => {};",
         "  di3SharedTarget();",
+        "}",
+        "function invokeOutsideBlockShadow() {",
+        "  if (true) { const di3SharedTarget = 1; }",
+        "  di3SharedTarget();",
         "}"
       ].join("\n")
     }
