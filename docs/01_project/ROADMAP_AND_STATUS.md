@@ -3536,3 +3536,8 @@ PackVariants already has distinct self-locking single-item and caller-held-lock 
 ### PackVariants test status
 
 Existing tests cover core batch behavior, duplicate reuse, snapshot reuse and inactive entities. Lock-precondition rejection, full result ordering, no-write paths, exact snapshot mutation boundaries, single-item helper behavior and append-acknowledgement recovery need focused tests. No source defect has been established. New branch creation is held until PR #54 is merged or closed.
+
+
+### PackVariants batch atomicity finding
+
+Read-only review identified a possible in-memory consistency defect: the batch resolver mutates caller snapshots before the durable append at the end of the loop. A later validation error can leave phantom variant records in memory despite no append. Status: NEEDS REGRESSION / CALLER TRACE, not a confirmed production incident. Source remediation is held until caller reuse behavior is established.
