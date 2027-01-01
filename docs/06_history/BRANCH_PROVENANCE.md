@@ -450,4 +450,4 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
-- Notes: Separate follow-up to PR #58; includes F-01 trashed-file handling, F-02 stale-preview protection, and F-03 sidecar safety regression coverage. No merge, deployment, GAS runtime, Drive, spreadsheet, backup or production data operation performed.
+- Notes: Separate follow-up to PR #58; includes F-01 trashed-file handling, F-02 stale-preview protection, and F-03 sidecar safety regression coverage (15 retention scenarios). No merge, deployment, GAS runtime, Drive, spreadsheet, backup or production data operation performed.
