@@ -132,7 +132,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 | 76 | `src/apps_script/58_DI3_SupplyCorrectionOperation.gs` | Supply correction operation execution |
 | 77 | `src/apps_script/59_DI3_SupplyCorrectionPackVariantProjection.gs` | Supply correction pack-variant projection |
 
-## 3. QA modules (19)
+## 3. QA modules (20)
 
 - `05_DI3_CoreTests.gs`
 - `09_DI3_StockCoreTests.gs`
@@ -146,6 +146,7 @@ The layered/domain folders shown in [APPS_SCRIPT_MODULE_MAP.md](../research/apps
 - `40_DI3_CatalogOrderUxTests.gs`
 - `41_DI3_SystemSafetyUxTests.gs`
 - `42_DI3_FinanceSchemaTests.gs`
+- `43_DI3_FinanceDashboardDataTests.gs`
 - `42_DI3_TriggerLifecycleTests.gs`
 - `49_DI3_SupplyCorrectionTests.gs`
 - `51_DI3_SupplyCorrectionRelationTests.gs`
