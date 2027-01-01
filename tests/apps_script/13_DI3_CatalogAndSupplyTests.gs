@@ -58,6 +58,56 @@ function di3RunCatalogAndSupplyUnitTests() {
       di3AppendTableRows_ = originalAppend;
     }
   });
+  test("PackVariants public single-item facade owns lock and delegates exact arguments", function () {
+    var originalWithLock = di3WithLock_;
+    var originalResolver = di3GetOrCreatePackVariant_;
+    var lockCalls = 0;
+    var received = null;
+    var expected = { created: false, pack_variant_id: "PV-1", product_id: "P1", units_per_pack: 20 };
+    try {
+      di3WithLock_ = function (callback) {
+        lockCalls++;
+        return callback();
+      };
+      di3GetOrCreatePackVariant_ = function (productId, unitsPerPack, source) {
+        received = [productId, unitsPerPack, source];
+        return expected;
+      };
+      equal(di3GetOrCreatePackVariant("P1", 20, "TEST"), expected);
+      equal(lockCalls, 1, "public facade must enter the lock boundary exactly once");
+      equal(received, ["P1", 20, "TEST"]);
+    } finally {
+      di3WithLock_ = originalWithLock;
+      di3GetOrCreatePackVariant_ = originalResolver;
+    }
+  });
+
+  test("batch pack variant resolver honors supplied operation snapshots without reloading repositories", function () {
+    var originalLoadProducts = di3LoadProductsIndex;
+    var originalLoadVariants = di3LoadPackVariantIndex_;
+    var originalAppend = di3AppendTableRows_;
+    var writes = [];
+    try {
+      di3LoadProductsIndex = function () { throw new Error("unexpected product snapshot reload"); };
+      di3LoadPackVariantIndex_ = function () { throw new Error("unexpected variant snapshot reload"); };
+      di3AppendTableRows_ = function (sheetName, rows) { writes.push({ sheet: sheetName, rows: rows }); };
+      var products = { P1: { product_id: "P1", active: true } };
+      var variants = { byProductAndUnits: Object.create(null), byId: Object.create(null) };
+      var result = di3GetOrCreatePackVariants_([{ product_id: "P1", units_per_pack: 12 }], "TEST_BATCH", products, variants);
+      equal(result.length, 1);
+      equal(result[0].created, true);
+      equal(writes.length, 1);
+      equal(writes[0].sheet, "PackVariants");
+      equal(writes[0].rows.length, 1);
+      equal(writes[0].rows[0][6], "TEST_BATCH");
+      equal(variants.byProductAndUnits[di3BuildPackVariantKey_("P1", 12)].pack_variant_id, result[0].pack_variant_id);
+    } finally {
+      di3LoadProductsIndex = originalLoadProducts;
+      di3LoadPackVariantIndex_ = originalLoadVariants;
+      di3AppendTableRows_ = originalAppend;
+    }
+  });
+
   test("batch pack variant resolver rejects inactive products and variants", function () {
     var products = {
       P1: { product_id: "P1", active: false },
