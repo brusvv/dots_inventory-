@@ -210,3 +210,15 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: none
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
 - Notes: Reconstructed on the exact RC9 documentation branch HEAD to avoid cross-branch merge conflicts. Production Apps Script modules and spreadsheet data are unchanged.
+
+
+### `fix/a12b-dashboard-commission-payer`
+
+- Created at (UTC): `2027-01-01T07:25:55Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `4bb16d34abbbf38808aaa089d66a2fcfc7fb6371`
+- Purpose: Correct Finance Dashboard commission presentation by splitting commission amounts paid by buyer and seller; add regression coverage without changing settlement calculations.
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+- Notes: Source/test-only change. No live Apps Script project, spreadsheet data, deployment or production RC8 was changed.
