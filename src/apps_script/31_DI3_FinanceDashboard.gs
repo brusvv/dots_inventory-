@@ -89,7 +89,7 @@ function di3FinanceColumnMap_(tableName, columnNames) {
 
 function di3FinanceCreateBucket_(key) {
   return {
-    month: key, order_ids: Object.create(null), buyer_paid_minor: 0, commission_minor: 0, discount_minor: 0,
+    month: key, order_ids: Object.create(null), buyer_paid_minor: 0, commission_minor: 0, commission_buyer_paid_minor: 0, commission_seller_paid_minor: 0, discount_minor: 0,
     seller_revenue_minor: 0, known_cogs_minor: 0, unknown_cost_lines: 0,
     purchase_minor: 0, purchase_units: 0
   };
@@ -197,7 +197,7 @@ function di3GetFinanceDashboardData(filters) {
     : [];
   var latestSnapshots = di3FinanceResolveLatestOrderCosts_(snapshotMatches.map(function (match) { return match.values; }));
   var sales = {
-    buyer_paid_minor: 0, commission_minor: 0, discount_minor: 0, seller_revenue_minor: 0,
+    buyer_paid_minor: 0, commission_minor: 0, commission_buyer_paid_minor: 0, commission_seller_paid_minor: 0, discount_minor: 0, seller_revenue_minor: 0,
     known_cogs_minor: 0, unknown_cost_lines: 0, order_ids: Object.create(null), item_count: 0
   };
 
@@ -261,11 +261,15 @@ function di3GetFinanceDashboardData(filters) {
       bucket.order_ids[orderId] = true;
       bucket.buyer_paid_minor += buyerPaidMinor;
       bucket.commission_minor += commissionShares[index];
+      if (commissionPayer === "BUYER") bucket.commission_buyer_paid_minor += commissionShares[index];
+      else bucket.commission_seller_paid_minor += commissionShares[index];
       bucket.discount_minor += discountShares[index];
       bucket.seller_revenue_minor += revenueMinor;
       sales.order_ids[orderId] = true;
       sales.buyer_paid_minor += buyerPaidMinor;
       sales.commission_minor += commissionShares[index];
+      if (commissionPayer === "BUYER") sales.commission_buyer_paid_minor += commissionShares[index];
+      else sales.commission_seller_paid_minor += commissionShares[index];
       sales.discount_minor += discountShares[index];
       sales.seller_revenue_minor += revenueMinor;
       sales.item_count++;
@@ -359,6 +363,8 @@ function di3GetFinanceDashboardData(filters) {
       order_count: Object.keys(bucket.order_ids).length,
       buyer_paid_minor: bucket.buyer_paid_minor,
       commission_minor: bucket.commission_minor,
+      commission_buyer_paid_minor: bucket.commission_buyer_paid_minor,
+      commission_seller_paid_minor: bucket.commission_seller_paid_minor,
       discount_minor: bucket.discount_minor,
       seller_revenue_minor: bucket.seller_revenue_minor,
       known_cogs_minor: bucket.known_cogs_minor,
@@ -381,6 +387,8 @@ function di3GetFinanceDashboardData(filters) {
     metrics: {
       buyer_paid_minor: sales.buyer_paid_minor,
       commission_minor: sales.commission_minor,
+      commission_buyer_paid_minor: sales.commission_buyer_paid_minor,
+      commission_seller_paid_minor: sales.commission_seller_paid_minor,
       discount_minor: sales.discount_minor,
       seller_revenue_minor: sales.seller_revenue_minor,
       known_cogs_minor: sales.known_cogs_minor,
@@ -529,7 +537,7 @@ function di3RefreshFinanceDashboard() {
   sheet.getRange("I6").setNumberFormat("#,##0.00 ₽");
   sheet.getRange("M6").setNumberFormat("0.0%");
   sheet.getRange("A8").setValue("Покупатели: " + di3MoneyFromMinorUnits(metrics.buyer_paid_minor).toFixed(2) + " ₽");
-  sheet.getRange("D8").setValue("Комиссия: " + di3MoneyFromMinorUnits(metrics.commission_minor).toFixed(2) + " ₽ · не доход продавца");
+  sheet.getRange("D8").setValue("Комиссия: " + di3MoneyFromMinorUnits(metrics.commission_minor).toFixed(2) + " ₽ · покупатель: " + di3MoneyFromMinorUnits(metrics.commission_buyer_paid_minor).toFixed(2) + " ₽ · продавец: " + di3MoneyFromMinorUnits(metrics.commission_seller_paid_minor).toFixed(2) + " ₽");
   sheet.getRange("G8").setValue("Скидка: " + di3MoneyFromMinorUnits(metrics.discount_minor).toFixed(2) + " ₽");
   sheet.getRange("J8").setValue("Закупки: " + di3MoneyFromMinorUnits(metrics.purchases_minor).toFixed(2) + " ₽ · " + metrics.purchase_units + " шт.");
   sheet.getRange("M8").setValue("Средний срок доставки: " + (metrics.average_delivery_days == null ? "—" : metrics.average_delivery_days.toFixed(1) + " дн."));
@@ -621,7 +629,7 @@ function di3RefreshFinanceDashboard() {
   }
   if (data.warnings.length) sheet.getRange("A4").setValue("Предупреждения: " + data.warnings.slice(0, 3).join(" · "))
     .setBackground("#FEF3C7").setFontColor("#92400E");
-  else sheet.getRange("A4").setValue("Продажи учитываются после статуса «Завершен». Комиссия площадки оплачивается покупателем и не входит в прибыль продавца.")
+  else sheet.getRange("A4").setValue("Продажи учитываются после статуса «Завершен». Комиссия площадки показана отдельно по плательщику; комиссия за счёт продавца уменьшает его выручку.")
     .setBackground("#EAF0F7").setFontColor("#40516A");
   var requiredRows = chartRow + 20;
   di3CompactSheet(sheet, Math.max(10, requiredRows), 17);

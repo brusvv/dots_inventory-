@@ -221,3 +221,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: none
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
 - Notes: Source-only change and Node regression tests. No Drive, spreadsheet, restore, deletion, migration or deployment operation was executed.
+
+### `fix/a12b-dashboard-commission-payer-rc9`
+
+- Created at (UTC): `2027-01-01T12:15:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `7bec944224d4a0d90951d73d37d9667901bdcb04`
+- Purpose: Integrate A-12b Finance Dashboard commission-by-payer metrics and regression tests on the current RC9 integration head
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at 7bec944224d4a0d90951d73d37d9667901bdcb04
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+- Notes: Reconstructed from the reviewed A-12b patch onto the current RC9 head to avoid divergent branch history. No Apps Script deployment or production spreadsheet mutation.
