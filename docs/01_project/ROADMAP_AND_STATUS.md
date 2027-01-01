@@ -3509,3 +3509,10 @@ The repeat AST inventory is documented in docs/02_architecture/RC9_M2A_REPEAT_AS
 Key results: 78 production files; 1,096 unique global names; zero duplicate globals and parse errors; 379 file dependency edges; zero production SCCs and initializer cycles; 15 cross-module private call edges targeting 12 helpers; 48 dynamic-dispatch sites; 14 runner scripts and 20 explicit source-file lists.
 
 **M2-A is COMPLETE.** M2-B ownership map is next. M2-C runner/workflow reconciliation, M2-D analyzer precision and M2-E final audit remain pending. The 15 private edges need semantic disposition; they are not automatically defects. This audit does not establish GAS runtime or disposable-sheet acceptance.
+
+
+## M2-B ownership map — proposal published (01.01.2027)
+
+The initial production ownership map is documented in docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md. All 78 production files have a proposed layer/domain owner; all 15 AST-reported private cross-module call edges have an initial owner/disposition.
+
+**M2-B is PARTIAL**, not closed: ScriptLock/operation ownership, setup/migration API policy, dynamic dispatch ownership and semantic source review remain. No module moves are authorized by this proposal. M2-C runner/workflow reconciliation follows once the ownership review is complete.
