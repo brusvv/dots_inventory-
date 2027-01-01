@@ -262,3 +262,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at dc40d7fe32bfc34882b58f00436747c02e97607e
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `docs/m1-projection-runner-inventory-20270101`
+
+- Created at (UTC): `2027-01-01T14:00:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `2d018f196f9c2b1814e37fd3893e31396c9ca869`
+- Purpose: Inventory the production source manifest, explicit and recursive Node runners, and CI/package impact for the Supply Projection Contract extraction
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at 2d018f196f9c2b1814e37fd3893e31396c9ca869
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
