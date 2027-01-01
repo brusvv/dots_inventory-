@@ -160,7 +160,16 @@ function di3ValidateSupplyPackLinesAgainstRepository_(lines) {
 }
 
 
-/** Batch variant resolver used by supply form materialization. */
+/**
+ * Cross-module batch contract for a caller-held ScriptLock.
+ * Uses caller-owned snapshots and performs at most one PackVariants append.
+ */
+function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, variantIndex) {
+  di3AssertPackVariantsLockHeld_();
+  return di3GetOrCreatePackVariants_(requests, source, productsById, variantIndex);
+}
+
+/** Batch variant resolver implementation used by supply form materialization. */
 function di3GetOrCreatePackVariants_(requests, source, productsById, variantIndex) {
   if (!Array.isArray(requests)) throw new Error("Для пакетного создания фасовок передай массив позиций.");
   var productMap = productsById || di3LoadProductsIndex().byId;
