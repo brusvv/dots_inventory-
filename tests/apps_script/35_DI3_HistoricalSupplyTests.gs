@@ -98,7 +98,7 @@ function di3RunHistoricalSupplyUnitTests() {
       "Historical snapshot must resolve catalog data without creating public codes or pack variants");
 
     var commitSource = di3CommitHistoricalSupplyEntryLocked_.toString();
-    var receiveCall = "di3ReceiveSupply_(supply, snapshot.received_at)";
+    var receiveCall = "di3ReceiveSupplyUnderLock(supply, snapshot.received_at)";
     equal(commitSource.indexOf(receiveCall) !== -1, true,
       "Historical commit must use the standard receipt function with the confirmed receipt timestamp");
     equal(commitSource.indexOf(receiveCall), commitSource.lastIndexOf(receiveCall),
@@ -110,6 +110,22 @@ function di3RunHistoricalSupplyUnitTests() {
       "Standard receipt pipeline must derive its idempotency key from supply_id");
     equal(receiveSource.indexOf("di3GetSupplyReceiptOperation_(supply.supply_id)") !== -1, true,
       "Standard receipt pipeline must check for an existing receipt operation before creating one");
+  });
+
+  test("locked supply receipt contract rejects calls without ScriptLock", function () {
+    var originalDepth = DI3_SCRIPT_LOCK_DEPTH_;
+    var originalReceive = di3ReceiveSupply_;
+    try {
+      DI3_SCRIPT_LOCK_DEPTH_ = 0;
+      throws(function () { di3ReceiveSupplyUnderLock({ supply_id: "S1" }, new Date()); }, /requires ScriptLock/);
+      DI3_SCRIPT_LOCK_DEPTH_ = 1;
+      var expected = { status: "COMMITTED", operation_id: "OP1" };
+      di3ReceiveSupply_ = function () { return expected; };
+      equal(di3ReceiveSupplyUnderLock({ supply_id: "S1" }, new Date()), expected);
+    } finally {
+      di3ReceiveSupply_ = originalReceive;
+      DI3_SCRIPT_LOCK_DEPTH_ = originalDepth;
+    }
   });
 
   test("historical confirmation preflight stays read-only and defers stock bootstrap until confirmed commit", function () {
