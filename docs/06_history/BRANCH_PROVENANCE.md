@@ -303,3 +303,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at 23a2ddbbf887f65049b09aa8f74cc1b145c13bb9
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `docs/rc9-m1-ownership-and-ci-map-20270101`
+
+- Created at (UTC): `2027-01-01T16:05:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `f362467de527c017757dc09beec4f9409d84fdfe`
+- Purpose: Document the path-derived 78-module ownership map, QA-to-runner mapping and CI workflow invocation evidence for RC9 M1
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at f362467de527c017757dc09beec4f9409d84fdfe
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
