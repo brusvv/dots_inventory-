@@ -165,6 +165,68 @@ test("classifies known own-property, array-push and projection-hook dispatch pat
   );
 });
 
+test("does not resolve a locally shadowed project global as a global call", () => {
+  const report = analyzeSources([
+    {
+      path: "shadowed-project-global.gs",
+      content: [
+        "function di3SharedTarget() {}",
+        "function invokeNonCallableShadow() {",
+        "  const di3SharedTarget = 1;",
+        "  di3SharedTarget();",
+        "}",
+        "function invokeCallableShadow() {",
+        "  const di3SharedTarget = () => {};",
+        "  di3SharedTarget();",
+        "}",
+        "function invokeOutsideBlockShadow() {",
+        "  if (true) { const di3SharedTarget = 1; }",
+        "  di3SharedTarget();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls.map(item => item.name), ["di3SharedTarget"]);
+});
+
+test("classifies operation handler registry and dependency-injected callback invocations", () => {
+  const report = analyzeSources([
+    {
+      path: "operation-and-callbacks.gs",
+      content: [
+        "var DI3_OPERATION_HANDLER_REGISTRY_ = {};",
+        "function di3GetOperationHandlerRegistry_() { return DI3_OPERATION_HANDLER_REGISTRY_; }",
+        "function di3ExecutePreparedOperationLocked_(operationType) {",
+        "  var registry = di3GetOperationHandlerRegistry_();",
+        "  var handler = registry[operationType];",
+        "  handler();",
+        "}",
+        "function di3VerifySupplyStatusHistoryRecordId() {}",
+        "function di3EnsureSupplyStatusHistory() {}",
+        "function di3EnsureInitialSupplyDraftStatusHistory_(operations) {",
+        "  var readHistory = operations.readHistory || function () { return []; };",
+        "  var verifyHistoryId = operations.verifyHistoryId || di3VerifySupplyStatusHistoryRecordId;",
+        "  var ensureEvent = operations.ensureEvent || di3EnsureSupplyStatusHistory;",
+        "  readHistory(); verifyHistoryId(); ensureEvent();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls, []);
+  assert.deepEqual(
+    report.dynamicDispatch
+      .filter(item => item.kind === "local-callable-alias")
+      .map(item => item.classification)
+      .sort(),
+    [
+      "dependency-injected-callback",
+      "dependency-injected-callback",
+      "dependency-injected-callback",
+      "operation-handler-registry"
+    ]
+  );
+});
+
 test("records explicit and wildcard Apps Script test runner loading", () => {
   const report = analyzeSources(
     [{ path: "a.gs", content: "function a() {}" }],
