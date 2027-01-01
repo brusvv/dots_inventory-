@@ -437,4 +437,5 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Purpose: Make PeriodGuard reopen retries idempotent after a lost PeriodLocks append acknowledgement and add fault-injection regression coverage
 - Responsible owner: brusvv (repository owner)
 - Depends on: fix/order-status-history-recovery-20270101-stack at 74f5386cd40a01e9e06cb7253e0df82acc7db22b
+- Current PR base HEAD after PR #56 updates: 7bd8655e74f514a146bb02005c8b8d3441ddb011
 - Intended PR target (base): `fix/order-status-history-recovery-20270101-stack`
