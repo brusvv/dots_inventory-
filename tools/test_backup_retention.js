@@ -47,6 +47,92 @@ mixedManifest.manifest.verification = { verification_level: "FULL" };
 const fallback = select(newestSampled.concat(mixedManifest));
 assert.ok(ids(fallback.retained).includes("mixed"), "support nested verification_level in compatible manifests");
 
+
+function makeRetentionFile(id, level, createdAt, overrides) {
+  const manifest = Object.assign({
+    format_version: 2,
+    backup_kind: "DI3_SPREADSHEET_FULL_COPY",
+    verification_status: "VERIFIED",
+    backup_file_id: id,
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1",
+    created_at_utc: createdAt,
+    verification_level: level
+  }, overrides || {});
+  let trashed = false;
+  return {
+    file: {
+      getId: () => id,
+      getName: () => "DI3_BACKUP_" + id,
+      getMimeType: () => "application/vnd.google-apps.spreadsheet",
+      getDescription: () => JSON.stringify(manifest),
+      setTrashed: (value) => { if (value !== true) throw new Error("expected trash=true"); trashed = true; },
+      isTrashed: () => trashed
+    },
+    manifest
+  };
+}
+
+function withPruneEnvironment(items, callback, keepLast = 10) {
+  const originalConfig = context.di3GetBackupConfig_;
+  const originalFolder = context.di3GetBackupFolder_;
+  const originalParser = context.di3ParseBackupManifestFromDescription_;
+  const folder = {
+    getId: () => "folder-1",
+    getFiles: () => {
+      let index = 0;
+      return { hasNext: () => index < items.length, next: () => items[index++].file };
+    }
+  };
+  try {
+    context.di3GetBackupConfig_ = () => ({
+      file_prefix: "DI3_BACKUP_",
+      retention: { enabled: true, keep_last: keepLast }
+    });
+    context.di3GetBackupFolder_ = () => folder;
+    context.di3ParseBackupManifestFromDescription_ = (description) => JSON.parse(description);
+    return callback();
+  } finally {
+    context.di3GetBackupConfig_ = originalConfig;
+    context.di3GetBackupFolder_ = originalFolder;
+    context.di3ParseBackupManifestFromDescription_ = originalParser;
+  }
+}
+
+const endToEndSampled = Array.from({ length: 10 }, (_, index) =>
+  makeRetentionFile("sampled-" + index, "SAMPLED",
+    new Date(Date.UTC(2027, 0, 1, 0, 10 - index)).toISOString()));
+const endToEndFull = makeRetentionFile("last-full", "FULL", "2026-12-01T00:00:00.000Z");
+const endToEnd = endToEndSampled.concat(endToEndFull);
+const pruneResult = withPruneEnvironment(endToEnd, () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  }));
+assert.equal(pruneResult.status, "COMPLETED");
+assert.equal(pruneResult.eligible, 11);
+assert.equal(pruneResult.kept, 11);
+assert.equal(pruneResult.trashed, 0, "pruning must not trash the only FULL backup or any member of the keep_last window");
+assert.equal(pruneResult.protected_full_backup_id, "last-full");
+assert.equal(endToEndFull.file.isTrashed(), false, "the only FULL backup must remain outside the newest sampled window");
+
+const protectedFiles = [
+  makeRetentionFile("valid-sampled", "SAMPLED", "2027-01-01T00:00:00.000Z"),
+  makeRetentionFile("manual", "FULL", "2026-12-31T00:00:00.000Z", { backup_kind: "MANUAL" }),
+  makeRetentionFile("wrong-source", "FULL", "2026-12-30T00:00:00.000Z", { source_spreadsheet_id: "other-source" }),
+  makeRetentionFile("pending", "FULL", "2026-12-29T00:00:00.000Z", { verification_status: "PENDING" })
+];
+const protectedResult = withPruneEnvironment(protectedFiles, () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  }), 1);
+assert.equal(protectedResult.eligible, 1);
+assert.equal(protectedResult.protected, 3);
+assert.equal(protectedResult.trashed, 0);
+assert.ok(protectedFiles.slice(1).every((item) => !item.file.isTrashed()),
+  "manual, foreign and pending backups must remain untouched");
+
 console.log(JSON.stringify({
   passed: true,
   cases: 4,
