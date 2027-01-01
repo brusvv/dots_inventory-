@@ -692,6 +692,14 @@ function di3RunOrderDomainUnitTests() {
     }, DI3_ORDER_STATUS.NEW), false);
   });
 
+  test("same-status order recovery resumes PREPARED and RETRYABLE stock operations", function () {
+    equal(di3IsOrderOperationPending_({ values: ["OP-1", "", "", "", "", "PREPARED"] }), true);
+    equal(di3IsOrderOperationPending_({ values: ["OP-2", "", "", "", "", "RETRYABLE"] }), true);
+    equal(di3IsOrderOperationPending_({ values: ["OP-3", "", "", "", "", "COMMITTED"] }), false);
+    equal(di3IsOrderOperationPending_({ values: ["OP-4", "", "", "", "", "QUARANTINED"] }), false);
+    equal(di3IsOrderOperationPending_(null), false);
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Order-domain tests failed: " + JSON.stringify(failures));
   return report;
