@@ -628,9 +628,11 @@ function di3PruneSpreadsheetBackups_(scope, options) {
     return b.created_at_utc.localeCompare(a.created_at_utc) ||
       String(b.file.getId()).localeCompare(String(a.file.getId()));
   });
+  var retentionSet = di3SelectBackupRetentionSet_(eligible, keepLast);
+  var retained = retentionSet.retained;
+  var candidates = retentionSet.candidates;
   var errors = [];
   var trashed = 0;
-  var candidates = eligible.slice(keepLast);
   if (dryRun) {
     return {
       status: "DRY_RUN",
@@ -639,7 +641,8 @@ function di3PruneSpreadsheetBackups_(scope, options) {
       keep_last: keepLast,
       scanned: eligible.length + protectedCount,
       eligible: eligible.length,
-      kept: Math.min(keepLast, eligible.length),
+      kept: retained.length,
+      protected_full_backup_id: retentionSet.protected_full_backup ? retentionSet.protected_full_backup.file.getId() : null,
       candidate_count: candidates.length,
       candidates: candidates.map(function (item) {
         return { file_id: item.file.getId(), file_name: item.file.getName(), created_at_utc: item.created_at_utc };
@@ -685,7 +688,8 @@ function di3PruneSpreadsheetBackups_(scope, options) {
     keep_last: keepLast,
     scanned: eligible.length + protectedCount,
     eligible: eligible.length,
-    kept: Math.min(keepLast, eligible.length),
+    kept: retained.length,
+    protected_full_backup_id: retentionSet.protected_full_backup ? retentionSet.protected_full_backup.file.getId() : null,
     trashed: trashed,
     protected: protectedCount,
     errors: errors
