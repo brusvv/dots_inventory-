@@ -135,7 +135,7 @@ function di3CloseAccountingPeriod(periodKey, note) {
 function di3ReopenAccountingPeriod(periodKey, reason) {
   return di3WithLock(function () {
     di3EnsureCoreFoundationSchemas();
-    var why = di3NormalizeText_(reason);
+    var why = di3NormalizeText(reason);
     if (!why) throw new Error("Укажи причину повторного открытия периода.");
     var latestEvent = di3GetLatestPeriodEvent_(String(periodKey));
     if (latestEvent && latestEvent.status === "REOPENED") {

@@ -345,32 +345,59 @@ Current disposition: **P2 robustness / API-contract test gap**, with canonical c
 
 ## 11. M2-B semantic ownership disposition — current source review (2027-01-02)
 
-This section supersedes older M2-B PARTIAL dispositions where they conflict. The source review is based on the combined M2 validation branch and PR #65 boundary changes.
+This section supersedes the older PARTIAL dispositions in sections 8–9 where they conflict. The source review is based on the exact production call inventory from the combined M2 validation branch and the M2-B boundary changes proposed in PR #65.
 
 ### 11.1. Cross-module private call disposition
 
-The pre-PR #65 inventory contained 15 cross-module private call edges. PR #65 removes five by routing shared readiness and utility calls through public facades:
-- Setup → IncrementalFifo and StockCore → IncrementalFifo call `di3EnsureIncrementalFifoReady`.
-- Setup → MoneyCore and StockCore → MoneyCore call `di3EnsureMoneyMinorUnitsState`.
-- PeriodGuard calls the public `di3NormalizeText` facade.
+The pre-PR #65 exact-head inventory contained 15 cross-module private call edges. PR #65 removes five by routing shared readiness and utility calls through public facades:
+- Setup → IncrementalFifo and StockCore → IncrementalFifo now call `di3EnsureIncrementalFifoReady`.
+- Setup → MoneyCore and StockCore → MoneyCore now call `di3EnsureMoneyMinorUnitsState`.
+- PeriodGuard now calls the existing public `di3NormalizeText` facade.
 
-The remaining ten are accepted narrow orchestration exceptions: Setup's ordered schema/bootstrap orchestration; explicit backup-gated MoneyMigration; and same-transaction SupplyCorrection collaborators. Implementation ownership remains in the owning modules.
+The remaining ten are accepted narrow orchestration exceptions:
+
+| Owner/caller | Private implementation | Disposition and contract |
+|---|---|---|
+| Setup → SchemaRegistry | `di3UpgradeStockLotsSchema_` | Accepted: ordered Setup schema-migration orchestration; SchemaRegistry retains implementation ownership. |
+| Setup → SchemaRegistry | `di3UpgradeSupplyPlanningDatesSchema_` | Accepted: same migration-orchestrator exception; additive header/body validation remains in SchemaRegistry. |
+| Setup → OrderDomain | `di3UpgradeOrderSettlementSchema_` | Accepted: Setup sequences the domain-owned migration; OrderDomain retains schema semantics. |
+| Setup → MoneyCore | `di3UpgradeStockAllocationsMoneySchema_` | Accepted: Setup migration orchestration; MoneyCore owns conversion and validation. |
+| Setup → MoneyCore | `di3UpgradeStockLotsMoneySchema_` | Accepted: Setup migration orchestration; forced historical backfill remains exclusive to the explicit MoneyMigration workflow. |
+| Setup → SchemaVersioning | `di3EnsureSchemaVersioning_` | Accepted: Setup passes verified backup context to the versioning journal; no independent lock acquisition. |
+| Setup → SettingsRepository | `di3EnsureSettingsRepository_` | Accepted: idempotent default seeding and repository validation inside Setup's outer lock. |
+| MoneyMigration → MoneyCore | `di3UpgradeStockLotsMoneySchema_` | Accepted: explicit user-confirmed, backup-gated migration; MoneyMigration owns the outer lock and sequencing. |
+| SupplyCorrectionOperation → ExecutionCore | `di3EnsureSupplyCorrectionCostHistory_` | Accepted: same-operation collaborator called only after durable FIFO commit; stable source keys preserve retry safety. |
+| SupplyCorrectionOperation → PackVariantProjection | `di3ReconcileCurrentPackVariantsForProducts_` | Accepted: same-operation post-commit projection reconciliation before supply views refresh. |
+
+No remaining exception transfers implementation ownership to the caller. The owning module retains the implementation; the caller is a designated orchestrator for the bounded workflow. Any new caller must reopen this disposition rather than treating these private helpers as general APIs.
 
 ### 11.2. Lock and idempotency ownership
 
-- Setup owns its outer ScriptLock and schema migration ordering.
-- Public StockCore mutation entrypoints own ScriptLock; readiness facades do not nest locks.
-- PeriodGuard reopen owns its lock and immutable/idempotent REOPENED event.
-- MoneyMigration owns explicit confirmation, preflight, backup gate, migration lifecycle and FIFO rebuild sequencing.
-- OperationExecutor owns SupplyCorrection lock, immutable payload checks, attempt journal, retry and recovery.
+| Workflow | Lock owner | Idempotency / recovery owner | Verified source contract |
+|---|---|---|---|
+| Setup and core schema migration | `setupDotsInventoryV3` owns the outer `di3WithLock` | Each schema owner owns its migration checks; Setup owns ordering and verified-backup gate | Migration/readiness helpers do not acquire nested locks. |
+| StockCore product, movement and recovery entrypoints | Each public mutating StockCore entrypoint owns `di3WithLock` | OperationExecutor owns operation identity/retry for manual movement; StockCore owns product identity and movement semantics | Readiness chain runs inside caller-held lock. New FIFO/Money facades do not acquire locks. |
+| PeriodGuard reopen | `di3ReopenAccountingPeriod` owns `di3WithLock` | PeriodGuard owns immutable event identity and same-reason idempotency | Existing REOPENED event is verified before append; public text normalization is pure. |
+| MoneyMigration | `di3RunMoneyMinorUnitsMigration` owns `di3WithLock` | MoneyMigration owns PREPARED/READY/MIGRATION_FAILED lifecycle; MoneyCore owns schema conversion | User confirmation, preflight, pending-operation check, verified backup, forced backfill, FIFO rebuild and diagnostics remain ordered. |
+| SupplyCorrection | OperationExecutor owns lock, immutable payload verification, attempt journal and retry/recovery | SupplyCorrection owns the bounded business transaction; ExecutionCore/PackVariantProjection are collaborators | Cost history is appended only after committed FIFO replay; stable source keys and relation fingerprint are rechecked on recovery. |
 
 ### 11.3. Dynamic dispatch and callback ownership
 
-The combined analyzer classifies 52 findings: 43 own-property checks, 3 array-push calls, 2 projection-hook registry calls, 1 operation-handler registry call and 3 dependency-injected callbacks. All 88 menu references across 32 modules and both trigger references resolve. No unresolved direct-call names remain.
+Exact combined M2-D analysis classifies 52 syntactic dynamic-dispatch findings:
+- 43 own-property checks — structural existence checks, not runtime handler dispatch;
+- 3 array-push method calls — collection operations, not runtime handler dispatch;
+- 2 projection-hook registry calls — FIFO replay and Order Workspace projection hooks;
+- 1 operation-handler registry call — `di3ExecutePreparedOperationLocked_` selects the operation handler after validating operation type, idempotency, retry eligibility and immutable payload, and after writing the attempt journal;
+- 3 dependency-injected callbacks — `readHistory`, `verifyHistoryId` and `ensureEvent` in the supply status-history helper. These are narrow injected seams with production defaults, not an unrestricted plugin registry.
+
+Menu/trigger callback reconciliation:
+- 88 menu handler references resolve to 88 declared handlers across 32 source modules; 0 unresolved.
+- 2 trigger handler references resolve: `di3SupplyOnOpen` in SupplyDomain and `di3UnifiedOnEdit` in EventDispatcher; 0 unresolved.
+- The prior OrderWorkspace → OrderWorkflow private refresh call and RecoveryCoordinator → OperationExecutor private call are absent from the current exact-head private-call inventory; the public projection/executor facades are used.
 
 ### 11.4. M2-B disposition
 
-**M2-B: COMPLETE** on source + exact-head CI evidence. The ten remaining private edges are explicit bounded orchestration exceptions with owners and contracts.
+**M2-B semantic ownership review: COMPLETE and integrated.** Exact-head Apps Script Quality Gates and Branch Provenance passed on PR #65 before merge; combined M2 audit confirms 10 accepted private edges, zero unresolved calls and zero production SCCs.
 
 ## Order status-history ownership correction (2027-01-02)
 
