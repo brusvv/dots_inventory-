@@ -1361,7 +1361,7 @@ function di3ResolveSupplyFormLines_(createVariants, readOnlyCatalog, lineSnapsho
   if (createVariants && lines.length) {
     // The caller may pass a single operation-local snapshot through validation
     // and materialization, avoiding duplicate form/catalogue repository reads.
-    var resolved = di3GetOrCreatePackVariants_(lines, "SUPPLY_DRAFT", products.byId, variants);
+    var resolved = di3GetOrCreatePackVariantsUnderLock(lines, "SUPPLY_DRAFT", products.byId, variants);
     lines.forEach(function (line, index) {
       line.pack_variant_id = resolved[index].pack_variant_id;
     });
