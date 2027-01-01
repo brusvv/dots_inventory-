@@ -251,6 +251,7 @@ function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt
 
 /** Repair a status-history event using the persisted order state and immutable operation payload. */
 function di3EnsureOrderStatusHistoryForCurrentState_(order, newStatus) {
+  if (String(newStatus) === DI3_ORDER_STATUS.NEW) return false;
   var predecessors = [];
   Object.keys(DI3_ORDER_ALLOWED_TRANSITIONS).forEach(function (status) {
     if ((DI3_ORDER_ALLOWED_TRANSITIONS[status] || []).indexOf(newStatus) !== -1) predecessors.push(status);
