@@ -404,3 +404,16 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at 714d76bf667b33789874870b60abd4fdb92dd990
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+
+### `test/packvariants-regression-contract-20270101`
+
+- Created at (UTC): `2027-01-01T16:55:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `83b3eabb2f782a78ecc1328b5350f42936eacfaa`
+- Purpose: M2-B PackVariants regression coverage and P2 snapshot hardening
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+- PR: https://github.com/brusvv/dots_inventory-/pull/55
+- Notes: Add lock precondition, batch ordering/no-op, caller snapshot validation-failure retry, post-append publication, single-item create/reuse/inactive rejection, and append acknowledgement-loss tests. Production change stages new batch index entries locally and publishes them only after the single append succeeds. No FIFO algorithm, operation lock lifecycle, supply lifecycle, or migration semantics changed. No GAS runtime or spreadsheet operation performed.
