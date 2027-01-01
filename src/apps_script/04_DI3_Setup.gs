@@ -77,7 +77,7 @@ function setupDotsInventoryV3() {
     var created = di3EnsureCoreFoundationSchemas(true);
     var schemaVersioning = typeof di3EnsureSchemaVersioning_ === "function"
       ? di3EnsureSchemaVersioning_(setupBackup) : { status: "NOT_AVAILABLE" };
-    var moneyState = typeof di3EnsureMoneyMinorUnitsState_ === "function" ? di3EnsureMoneyMinorUnitsState_() : { status: "NOT_AVAILABLE" };
+    var moneyState = typeof di3EnsureMoneyMinorUnitsState === "function" ? di3EnsureMoneyMinorUnitsState() : { status: "NOT_AVAILABLE" };
     var appVersion = di3RecordApplicationVersion_();
     var settingsRepository = di3EnsureSettingsRepository_();
     var settingsWorkspace = di3SetupSettingsWorkspace();
@@ -93,8 +93,8 @@ function setupDotsInventoryV3() {
     var deliveryMethods = orderWorkspace.delivery_methods;
     var financeDashboard = typeof di3SetupFinanceDashboard === "function"
       ? di3SetupFinanceDashboard() : { status: "NOT_AVAILABLE" };
-    var fifoBootstrap = typeof di3EnsureIncrementalFifoReady_ === "function"
-      ? di3EnsureIncrementalFifoReady_() : { status: "NOT_AVAILABLE" };
+    var fifoBootstrap = typeof di3EnsureIncrementalFifoReady === "function"
+      ? di3EnsureIncrementalFifoReady() : { status: "NOT_AVAILABLE" };
     var workbookLayout = di3FinalizeWorkbookLayout_();
     var setupStatus = (fifoBootstrap && fifoBootstrap.status === "PENDING_OPERATIONS") ||
       (moneyState && moneyState.status && moneyState.status !== "READY") ? "READY_WITH_WARNINGS" : "READY";
