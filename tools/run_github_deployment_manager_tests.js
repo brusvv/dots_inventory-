@@ -52,6 +52,10 @@ function makeSourceBackupRetentionFile(id, createdAt, options = {}) {
     context
   ));
   if (options.corruptPayload) envelope.payload.files[0].source += "// tampered";
+  if (options.corruptFileHash) {
+    envelope.payload.files[0].source += "// file hash mismatch";
+    envelope.payload_sha256 = vm.runInContext("di3GetGitHubSha256Hex(" + JSON.stringify(JSON.stringify(envelope.payload)) + ")", context);
+  }
   const metadata = {
     status: "VERIFIED",
     purpose: "INSTALL_SUCCESS",
@@ -73,7 +77,8 @@ function makeSourceBackupRetentionFile(id, createdAt, options = {}) {
       if (options.readError) throw new Error("simulated source backup read failure");
       return { getDataAsString: () => JSON.stringify(envelope) };
     },
-    setTrashed: value => { if (value) options.trashed.push(id); }
+    setTrashed: value => { if (value) options.trashed.push(id); },
+    options
   };
 }
 
@@ -780,6 +785,24 @@ test("source backup retention protects a corrupted newest backup and preserves t
     assert.equal(result.protected, 1);
     assert.equal(result.trashed, 0);
     assert.equal(result.errors.length, 1);
+    assert.deepEqual(trashed, []);
+  });
+});
+
+test("source backup retention protects a per-file hash mismatch even when the payload digest matches", () => {
+  const files = [
+    makeSourceBackupRetentionFile("valid-old", "2026-01-01T00:00:00.000Z", { trashed: [] }),
+    makeSourceBackupRetentionFile("per-file-mismatch", "2026-02-01T00:00:00.000Z", {
+      corruptFileHash: true,
+      trashed: []
+    })
+  ];
+  withSourceBackupRetentionHarness(files, 1, trashed => {
+    const result = vm.runInContext("di3PruneSuccessfulInstallSourceBackups()", context);
+    assert.equal(result.status, "COMPLETED_WITH_ERRORS");
+    assert.equal(result.eligible, 1);
+    assert.equal(result.protected, 1);
+    assert.equal(result.trashed, 0);
     assert.deepEqual(trashed, []);
   });
 });
