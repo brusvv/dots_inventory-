@@ -48,8 +48,8 @@ The public-entrypoint column lists representative non-underscore top-level funct
 | 11_DI3_SupplyDomain.gs | Domain / supply | Supply lifecycle rules, status normalization and financial plan | di3GetSupplyStatusLabel, di3NormalizeSupplyStatus, di3BuildSupplyFinancialPlan | No lock ownership; pure rules/snapshots |
 | 12_DI3_SupplyReceiving.gs | Application / supply receiving | Canonical supply receipt, status transition, history and idempotent application | di3AdvanceSupplyStatus, di3ReceiveSupply, di3ReceiveSupplyUnderLock | Canonical SUPPLY_RECEIVE application service owns operation/idempotency and lock contract |
 | 14_DI3_SupplyFormLifecycle.gs | Presentation / supply form lifecycle | Full-edit UI mode lifecycle | di3EndFullSupplyEditMode, di3CancelFullSupplyEditMode | No transaction ownership |
-| 15_DI3_OrderDomain.gs | Domain / orders and finance | Order calculations, commission and financial plans | di3CalculateOrderCommissionSplit, di3BuildOrderFinancialPlan, di3GetOrderById | No lock ownership; calculation and domain access |
-| 16_DI3_OrderWorkflow.gs | Application / order workflow | Order creation and status transitions | di3CreateHistoricalSale, di3AdvanceOrderStatus, di3GetOrderFinancialSummary | Canonical order mutation service owns lock and operation semantics |
+| 15_DI3_OrderDomain.gs | Domain / orders and finance | Order persistence, idempotent order status-history persistence, calculations, commission and financial plans | di3CalculateOrderCommissionSplit, di3BuildOrderFinancialPlan, di3GetOrderById, di3EnsureOrderStatusHistory | Caller-owned ScriptLock; history persistence is idempotent and verified; no nested lock acquisition |
+| 16_DI3_OrderWorkflow.gs | Application / order workflow | Order status transitions, dispatch/return workflows and recovery; delegates status-history persistence to OrderDomain | di3CreateHistoricalSale, di3AdvanceOrderStatus, di3GetOrderFinancialSummary | Canonical order mutation service owns lock and operation semantics; calls the OrderDomain history facade |
 | 17_DI3_OrderWorkspace.gs | Presentation / order workspace | Order form and workspace UI | di3SetupOrderForm, di3PreviewOrderForm, di3SaveOrderForm | Delegates order workflow |
 | 19_DI3_WarehouseViews.gs | Presentation / warehouse views | Warehouse dashboard, stock journal and filters | di3SetupWarehouseDashboard, di3RefreshWarehouseDashboard, di3SetupStockJournalSheet | Read/projection only; no business transaction ownership |
 | 22_DI3_MenuAndFilterUtils.gs | Presentation / shared UI utilities | Menus, validation and sheet filter presentation helpers | di3BuildMenus, di3SetFilterRangePreservingCriteria | None |
@@ -342,3 +342,40 @@ The canonical production caller is \`di3SaveSupplyDraft\` in \`11_DI3_SupplyDoma
 Therefore the phantom in-memory record is **not currently demonstrated to survive a canonical production retry**. The risk remains relevant to the helper's public/internal contract and any future caller that catches and reuses the supplied snapshot, but should not be labeled a confirmed production incident or P1 without further evidence.
 
 Current disposition: **P2 robustness / API-contract test gap**, with canonical caller path presently fail-stop. Keep regression coverage for atomic snapshot mutation, but do not prioritize a production source change ahead of stronger evidence.
+
+## 11. M2-B semantic ownership disposition — current source review (2027-01-02)
+
+This section supersedes older M2-B PARTIAL dispositions where they conflict. The source review is based on the combined M2 validation branch and PR #65 boundary changes.
+
+### 11.1. Cross-module private call disposition
+
+The pre-PR #65 inventory contained 15 cross-module private call edges. PR #65 removes five by routing shared readiness and utility calls through public facades:
+- Setup → IncrementalFifo and StockCore → IncrementalFifo call `di3EnsureIncrementalFifoReady`.
+- Setup → MoneyCore and StockCore → MoneyCore call `di3EnsureMoneyMinorUnitsState`.
+- PeriodGuard calls the public `di3NormalizeText` facade.
+
+The remaining ten are accepted narrow orchestration exceptions: Setup's ordered schema/bootstrap orchestration; explicit backup-gated MoneyMigration; and same-transaction SupplyCorrection collaborators. Implementation ownership remains in the owning modules.
+
+### 11.2. Lock and idempotency ownership
+
+- Setup owns its outer ScriptLock and schema migration ordering.
+- Public StockCore mutation entrypoints own ScriptLock; readiness facades do not nest locks.
+- PeriodGuard reopen owns its lock and immutable/idempotent REOPENED event.
+- MoneyMigration owns explicit confirmation, preflight, backup gate, migration lifecycle and FIFO rebuild sequencing.
+- OperationExecutor owns SupplyCorrection lock, immutable payload checks, attempt journal, retry and recovery.
+
+### 11.3. Dynamic dispatch and callback ownership
+
+The combined analyzer classifies 52 findings: 43 own-property checks, 3 array-push calls, 2 projection-hook registry calls, 1 operation-handler registry call and 3 dependency-injected callbacks. All 88 menu references across 32 modules and both trigger references resolve. No unresolved direct-call names remain.
+
+### 11.4. M2-B disposition
+
+**M2-B: COMPLETE** on source + exact-head CI evidence. The ten remaining private edges are explicit bounded orchestration exceptions with owners and contracts.
+
+## Order status-history ownership correction (2027-01-02)
+
+The idempotent status-history persistence contract (`di3EnsureOrderStatusHistory` and its private implementation/identity helpers) is owned by `15_DI3_OrderDomain.gs`. The module already owns order creation persistence and the order status-history event identity contract.
+
+`16_DI3_OrderWorkflow.gs` owns status-transition orchestration and recovery, but calls the public OrderDomain history facade. It must not own a second copy of the persistence helper or create a reverse dependency from OrderDomain back into OrderWorkflow.
+
+The caller retains ScriptLock ownership. The history helper does not acquire a nested lock. Existing append acknowledgement recovery, exact event identity, unique `history_id` checks, operation payload verification and retry semantics must remain unchanged.

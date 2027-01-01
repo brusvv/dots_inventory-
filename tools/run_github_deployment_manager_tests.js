@@ -134,7 +134,7 @@ test("spreadsheet backup retention trashes only verified backups for the current
   function makeFile(id, name, description, mime) {
     return {
       getId: () => id, getName: () => name, getMimeType: () => mime || "application/vnd.google-apps.spreadsheet",
-      getDescription: () => description, setTrashed: value => { if (value) trashed.push(id); }
+      getDescription: () => description, isTrashed: () => false, setTrashed: value => { if (value) trashed.push(id); }
     };
   }
   const currentFiles = [];
