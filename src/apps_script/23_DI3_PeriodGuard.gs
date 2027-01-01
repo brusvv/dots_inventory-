@@ -137,6 +137,19 @@ function di3ReopenAccountingPeriod(periodKey, reason) {
     di3EnsureCoreFoundationSchemas();
     var why = di3NormalizeText(reason);
     if (!why) throw new Error("Укажи причину повторного открытия периода.");
+    var latestEvent = di3GetLatestPeriodEvent_(String(periodKey));
+    if (latestEvent && latestEvent.status === "REOPENED") {
+      if (String(latestEvent.reopen_reason || "") !== why) {
+        throw new Error("Период уже открыт с другой причиной повторного открытия. Новое событие не добавлено; проверь последнюю запись PeriodLocks.");
+      }
+      return {
+        status: "ALREADY_REOPENED",
+        period_key: latestEvent.period_key,
+        reason: latestEvent.reopen_reason,
+        reopened_by: latestEvent.reopened_by,
+        reopened_at: latestEvent.reopened_at
+      };
+    }
     var latest = di3GetLatestLockedPeriod_();
     if (!latest || latest.period_key !== String(periodKey)) {
       throw new Error("Можно открыть только последний закрытый период.");
