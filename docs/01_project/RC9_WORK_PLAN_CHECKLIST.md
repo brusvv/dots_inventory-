@@ -470,3 +470,10 @@ Clarification: the M1 count of 48 analyzer findings comprises 43 own-property ch
 Existing tests already cover one-write batch creation, duplicate request ID reuse, public facade delegation, operation snapshot reuse, inactive product/variant rejection and supply-line identity validation. Additional focused coverage is still required for: zero-lock rejection on both under-lock entrypoints; full batch result ordering; no-write paths; exact snapshot mutation boundaries; single-item create/reuse/reject behavior; and append acknowledgement-loss recovery with a stateful fake repository.
 
 Source remains unchanged. Do not open a new branch until PR #54 is merged or closed. PR #54 is currently mergeable with all head checks passing, but its ancestry diverges from integration and must be reviewed before any merge.
+
+
+### New PackVariants finding - batch snapshot atomicity
+
+A source-level risk was identified in di3GetOrCreatePackVariantsUnderLock: newly generated variants are inserted into the caller-provided in-memory indexes during request iteration, but the durable batch append occurs only after the full loop. If a later request fails validation, the function throws without appending while earlier generated records remain in the supplied snapshot. A retry reusing that snapshot could observe a phantom variant ID.
+
+Status: NEEDS REGRESSION / CALLER TRACE. Not yet classified as a production incident. Before source remediation, add a test for valid-first/invalid-later, assert no append and unchanged snapshots, then retry with the same snapshot. Trace all callers for snapshot reuse after exceptions. Preferred fix if confirmed: stage deltas locally, validate all requests, append once, then publish index mutations.
