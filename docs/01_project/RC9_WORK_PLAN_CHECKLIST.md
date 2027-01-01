@@ -7,8 +7,8 @@
 > | M2-B | **PARTIAL** | Ownership inventory и lock/migration source review готовы; semantic disposition оставшихся контрактов требует финального M2 review. |
 > | M2-C | **COMPLETE — source wiring + CI** | 20 QA modules ↔ 14 Node runners ↔ CI workflows reconciled; PR #61 Quality Gates и Branch Provenance PASS. |
 > | M2-D | **COMPLETE — scoped analyzer precision** | 0 unresolved direct-call names; 0 conservative side-effectful initializer false positives; 52 dynamic dispatch sites classified 43/3/2/1/3. PR #62 CI PASS. |
-> | M2-E | **PENDING** | Final audit after combined exact-head verification of PR #62 analyzer and PR #63 ownership fix. |
-> | M3 | **BLOCKED** | Bounded source decomposition только после M2-E. |
+> | M2-E | **COMPLETE — combined exact-head audit PASS** | Combined head `586c7676fee3ecea4d371e41bec6b4f0eac91018`: 0 SCC, 0 unresolved calls, 0 duplicates, 0 parse errors; 10 accepted private edges. |
+> | M3 | **BLOCKED — integration pending** | M2 audit complete on validation branch; M3 starts only after approved integration of PR #61–#65 and post-merge checks. |
 > | Order status-history SCC | **REMEDIATION SOURCE + CI PASS in PR #63; PR OPEN** | PR #63 переносит persistence owner в Domain; exact-head AST artifact показывает 0 production SCC. Нужен combined audit с PR #62. |
 > | A-07 / WP-6 | **DEPRIORITIZED by owner; OPEN** | Source, tests and CI PASS on PR #59; R-7 disposable GAS/Drive runtime remains NOT RUN. Не блокирует текущую последовательность инженерных задач, но не считается закрытым. |
 > | UPD-01 | **NOT VERIFIED** | Нужен отдельный targeted read-only audit. |
