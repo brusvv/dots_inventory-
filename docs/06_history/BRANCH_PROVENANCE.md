@@ -402,5 +402,5 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Base commit: `714d76bf667b33789874870b60abd4fdb92dd990`
 - Purpose: Replace Order Workspace's cross-module call to a private Order Workflow FIFO snapshot helper with a stable application facade and add regression coverage without changing refresh behavior
 - Responsible owner: brusvv (repository owner)
-- Depends on: docs/rc9-requirements-reconciliation at `714d76bf667b33789874870b60abd4fdb92dd990`
+- Depends on: docs/rc9-requirements-reconciliation at 714d76bf667b33789874870b60abd4fdb92dd990
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
