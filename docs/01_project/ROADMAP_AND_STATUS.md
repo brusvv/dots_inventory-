@@ -1,3 +1,62 @@
+# Актуальный порядок работ RC9 — 01.01.2027
+
+> Этот блок является актуальным навигационным checkpoint и supersedes устаревшие статусы в исторических записях ниже. Исполнительные статусы и release gate ведутся в [RC9_WORK_PLAN_CHECKLIST.md](RC9_WORK_PLAN_CHECKLIST.md). Исторические checkpoints не переписываются задним числом.
+
+## Текущее состояние репозитория
+
+- Repository: `brusvv/dots_inventory-`.
+- Документационная интеграционная ветка: `docs/rc9-requirements-reconciliation`.
+- Проверенный HEAD после WP-1 merge: `4bb16d34abbbf38808aaa089d66a2fcfc7fb6371`.
+- PR #32 — WP-1 Finance Dashboard coverage — **MERGED** в документационную RC9-ветку. PR #31 закрыт без merge как superseded.
+- CI на исходном PR #32 HEAD `d487c2570cdc458075e124a5f710506a2d5ac4a1`: Branch Provenance, source-and-regression-tests и release-contract — **PASS**.
+- WP-1 теперь интегрирован в ветку и CI; это не означает завершение Dashboard runtime acceptance или пользовательской приёмки.
+- `dev` / `main`, production RC8 и рабочая Google Sheet не затрагивались.
+
+## Главный порядок работ
+
+| Порядок | Этап | Содержание | Выходной критерий |
+|---:|---|---|---|
+| 0 | Baseline & governance | Зафиксировать HEAD, PR chain, статусы, запреты и owner decisions | Единая база и отсутствие устаревших активных утверждений |
+| 1 | WP-6 / A-07 | Исправить retention, защитить последнюю пригодную FULL-копию, добавить поведенческие тесты | A-07 закрыт тестами; затем R-7 |
+| 2 | M1 architecture audit | Пересчитать фактические production/QA/probe файлы, manifest, AST, функции, динамические вызовы, глобальные обращения, тестовую трассировку | Полная доказательная инвентаризация текущего HEAD |
+| 3 | M2 boundary design | Утвердить ответственность, слои, публичные фасады, lock/write ownership и зависимости для смешанных модулей | Reviewable contracts до любых массовых moves |
+| 4 | M3 bounded source migration | Переносить/делить по одному доменному срезу; синхронно менять manifest, bootstrap, loaders, runners и docs | Каждый slice проходит focused tests и exact manifest checks |
+| 5 | M4 QA/probe organization | Организовать QA-модули и probes, проверить рекурсивную загрузку и отсутствие дублей | Все тесты загружаются ровно один раз; probes вне production bundle |
+| 6 | M5 technical acceptance | Manifest, deterministic build, AST, callbacks, globals, initializer order, dependency direction, bootstrap, full regression, CI | Все checks PASS на одном exact candidate SHA |
+| 7 | R-0 disposable baseline | Отдельный Apps Script project и disposable workbook; установка, preflight, triggers, read-only checks | Runtime baseline доказан без затрагивания production |
+| 8 | Core business runtime | Supply lifecycle → receipt → FIFO → order/shipment → return; SUP-01, F-01/F-02, FIFO history | Инварианты движений, лотов, стоимости и статусов подтверждены |
+| 9 | Recovery & concurrency | C-04/C-05/C-06, F-06/F-19, retry/recovery, lock contention | Однократность операций, отсутствие дублей и согласованный recovery |
+| 10 | Finance & UX | BUYER/SELLER, discounts, periods, Dashboard, A-12a/b, C-15/C-16, R-6/R-9 | Числовая сверка и пользовательская приёмка |
+| 11 | Backup/schema/performance | A-07, BM-01/04/06, SCH-01, R-7; затем R-8 | Restore-as-new, retention и schema/recovery доказаны |
+| 12 | Final release gate | N-02 owner decision, UPD-01 audit, all evidence, exact release CI, PR chain and approvals | Только после закрытия всех обязательных gate — отдельное решение о Preview/Stable |
+
+### Параллельность и ограничения
+
+- WP-6/A-07 можно выполнять независимо от M1/M2, но он остаётся P1 release blocker.
+- M1 и M2 предшествуют любому широкому перемещению или разделению production-файлов.
+- M3 выполняется небольшими проверяемыми slices; нельзя совмещать mechanical moves с изменением FIFO, финансовых, schema или operation semantics.
+- M5 обязателен после последнего source/manifest move и до runtime acceptance.
+- Runtime acceptance проводится только в disposable Apps Script project/workbook после отдельного разрешения на соответствующие write scenarios.
+- N-02 остаётся DEFERRED и не считается PASS; его нельзя запускать без отдельного разрешения владельца.
+- D-07 остаётся CLOSED по решению владельца; не открывать повторно без новых доказательств.
+- SUPPLY_CORRECTION остаётся вне принятой пользовательской функции RC9.
+- Никаких merge в `dev`/`main`, deployment, Preview/Stable, Clean Start, migration, restore или production mutations без отдельного разрешения.
+
+## Модульная архитектура — актуальная постановка
+
+Модульная архитектура **не считается завершённой**. Прежний аудит 05–07.12.2026 зафиксировал значительный source-level decomposition, но неполную layered folder architecture и незавершённое распределение ответственности. Исторические числа 67/68/77 модулей нельзя выдавать за текущий подсчёт на HEAD 4bb16d3.
+
+Обязательные работы:
+- M1: свежая инвентаризация каждого production-файла, QA-модуля и runtime probe; сверка с source manifest и фактическим деревом.
+- M2: ревью смешанных границ SchemaRegistry, RuntimeServices, Supplies, FIFO/Stock, Orders/Returns, Finance/Money, Operations/Recovery, Schema/Backup и Presentation/Entrypoints.
+- M3: физическое распределение по слоям и декомпозиция только там, где есть устойчивый контракт; обновление manifest/load order/bootstrap/runners.
+- M4: QA и runtime probes — отдельные деревья, не включать их в production bundle.
+- M5: доказать детерминированность bundle, отсутствие дублирующих globals и unresolved callbacks, корректный initializer order, отсутствие необъяснённых dependency cycles и layer violations.
+
+Архитектурная цель — не максимальное количество файлов и не нулевой SCC как самоцель. Цель — ясная ответственность, контролируемые публичные контракты и сохранение поведения.
+
+---
+
 > **31.12.2026. Roadmap хранит историю.** Действующие статусы, блокеры и release gate RC9 находятся только в [RC9_WORK_PLAN_CHECKLIST.md](RC9_WORK_PLAN_CHECKLIST.md). Записи ниже, включая «Текущий checkpoint» и открытый D-07/UPD-04, отражают состояние на свои даты.
 
 # Текущий архитектурный checkpoint — 07.12.2026, source/test HEAD 83c62c0
