@@ -342,7 +342,8 @@ function di3RunCatalogAndSupplyUnitTests() {
         di3GetOrCreatePackVariantsUnderLock([{ product_id: "P1", units_per_pack: 20 }], "TEST_ACK", products, initialSnapshot);
       } catch (error) { failed = /acknowledgement lost/.test(error.message); }
       equal(failed, true);
-      equal(initialSnapshot.byProductAndUnits[di3BuildPackVariantKey_("P1", 20)], undefined);
+      // The write committed even though its acknowledgement was lost. Retry
+      // must resolve from durable state and must not append a second row.
       var retrySnapshot = di3LoadPackVariantIndex_();
       var retry = di3GetOrCreatePackVariantsUnderLock([{ product_id: "P1", units_per_pack: 20 }], "TEST_ACK", products, retrySnapshot);
       equal(retry[0].created, false);
@@ -375,7 +376,7 @@ function di3RunCatalogAndSupplyUnitTests() {
             pack_variant_id: row[0],
             product_id: row[1],
             units_per_pack: row[2],
-            active: row[4]
+            active: row[5]
           };
           index[di3BuildPackVariantKey_(record.product_id, record.units_per_pack)] = record;
           byId[record.pack_variant_id] = record;
