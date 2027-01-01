@@ -928,8 +928,8 @@ function di3GetOrderFinancialSummary(orderNumber) {
  * The FIFO engine emits a projection event without importing the order layer.
  * Order snapshots are refreshed through this stable post-replay hook.
  */
-if (typeof di3RegisterFifoReplayProjectionHook_ === "function") {
-  di3RegisterFifoReplayProjectionHook_("ORDER_FIFO_SNAPSHOTS", function (context) {
+if (typeof di3RegisterFifoReplayProjectionHook === "function") {
+  di3RegisterFifoReplayProjectionHook("ORDER_FIFO_SNAPSHOTS", function (context) {
     context = context || {};
     return di3RefreshAllOrderFifoSnapshots_(
       context.reason,
