@@ -1,22 +1,22 @@
-> **Актуальное дополнение от 02.01.2027 — приоритетнее более ранних статусов ниже.** Проверенная документационная база: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`; отдельные CI доказательства ниже привязаны к exact PR head `2ec3492908f4cd73f53bcf97405cc76bb65642a9`.
+> **Актуальный статус на 02.01.2027 — этот блок имеет приоритет над историческими snapshot-таблицами ниже.**
 >
-> | Направление | Актуальный статус | Граница |
+> | Направление | Статус | Evidence / граница |
 > |---|---|---|
-> | M1 | **COMPLETE for planning** | Инвентаризация, AST и классификация выполнены; это не означает отсутствие архитектурного долга. |
-> | M2-A | **COMPLETE** | Повторный AST inventory: 78 production files, 0 parse errors, 0 duplicate globals, 0 production SCCs и 0 initializer cycles. |
-> | M2-B | **PARTIAL** | Ownership inventory и lock/migration source review готовы; semantic disposition оставшихся контрактов ещё требует итоговой фиксации. |
-> | M2-C | **COMPLETE — source wiring + CI** | 20 QA modules ↔ 14 Node runners ↔ CI workflows reconciled; exact CI evidence на PR #59 head. См. `RC9_M2C_QA_RUNNER_RECONCILIATION_2027-01-02.md`. |
-> | M2-D | **PENDING** | Analyzer precision: lexical bindings, built-ins, initializer purity and dispatch classification. |
-> | M2-E | **PENDING** | Final M2 audit and dispositions. |
-> | M3 | **BLOCKED** | Начинать bounded source decomposition только после M2-E. |
-> | A-07 / WP-6 | **DEPRIORITIZED by owner; OPEN** | Source, tests and CI are PASS on PR #59; R-7 disposable GAS/Drive runtime remains NOT RUN. Не блокирует текущую последовательность инженерных задач, но не считается закрытым. |
-> | UPD-01 | **NOT VERIFIED** | Нужен отдельный targeted read-only audit. |
-> | N-02 | **DEFERRED — owner decision required** | Не PASS; fault injection без отдельной авторизации не выполнять. |
-> | D-07 | **CLOSED by owner decision** | Не открывать без новых доказательств. |
+> | M2-A | COMPLETE | 78 production files; 0 parse errors, duplicate globals и initializer cycles на комбинированном exact head. |
+> | M2-B | COMPLETE — PR #65 source + CI PASS | 5 shared private edges закрыты facade-функциями; 10 узких orchestration exceptions задокументированы. |
+> | M2-C | COMPLETE — PR #61 source/docs + CI PASS | 20 QA modules, 14 Node runners, recursive loaders и CI workflows reconciled. |
+> | M2-D | COMPLETE — PR #62 source/tests + CI PASS | 52 dynamic dispatch findings классифицированы; 0 unresolved direct-call names. |
+> | M2-E | COMPLETE — combined exact-head audit PASS | Validation head `586c7676fee3ecea4d371e41bec6b4f0eac91018`; Quality Gates #53214941945 и Release Pipeline #53214941692 PASS; 0 production SCCs. |
+> | M3 | BLOCKED — integration pending | Начать ограниченные source moves после merge PR #61–65 и post-merge CI. |
+> | UPD-01 | SOURCE FIX + 5 TESTS + CI PASS in PR #64; OPEN | Integrity verification перед retention pruning внедрена; требует интеграции и post-merge CI. |
+> | A-07 / WP-6 | DEPRIORITIZED by owner; OPEN | F-01–F-05 source/tests/CI PASS; R-7 disposable GAS/Drive runtime NOT RUN. |
+> | N-02 | DEFERRED — owner decision | Не запускать без отдельной авторизации. |
+> | D-07 | CLOSED by owner decision | Не открывать без новых доказательств. |
 >
-> PR #58, #59 и #60 остаются OPEN и не merged. PR #60 — documentation-only. Никакой новый merge/deployment не подразумевается этим обновлением.
+> PR #61–65 объединяются в эту ветку по согласованному порядку. PR #58–60 не входят в этот merge batch и остаются открытыми отдельно. Runtime acceptance, deployment и production mutation не являются частью интеграции PR #61–65.
 >
-> **CI evidence для M2-C:** PR #59 exact head `2ec3492908f4cd73f53bcf97405cc76bb65642a9`: Apps Script Quality Gates run `53204673891` PASS; Release Pipeline Checks push run `53204663345` PASS; Branch Provenance run `53204673912` PASS. Quality Gates выполнил 13 Apps Script Node runners и backup-retention suite; Release Pipeline выполнил GitHub Deployment Manager harness (110 tests) и связанные updater suites. Суммарно 788 quality-gate cases (включая 18 retention scenarios) и 132 updater/release tests в release-pipeline run прошли; повторные suite runs не суммируются как уникальные тесты.
+> **M2 final audit:** `docs/02_architecture/RC9_M2_FINAL_ARCHITECTURE_AUDIT_2027-01-02.md`.
+> **UPD-01 audit:** `docs/02_architecture/UPD01_SOURCE_BACKUP_RETENTION_INTEGRITY_AUDIT_2027-01-02.md`.
 >
 > ---
 >
