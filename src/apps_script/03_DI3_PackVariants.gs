@@ -164,7 +164,6 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
   var rowsToAppend = [];
   var results = [];
   var stagedByProductAndUnits = Object.create(null);
-  var stagedRecords = [];
 
   requests.forEach(function (request, index) {
     var productId = String(request && request.product_id || "");
@@ -195,7 +194,6 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
     DI3_TABLE_SCHEMAS.PackVariants.forEach(function (header, column) { record[header] = row[column]; });
     record.row_number = null;
     stagedByProductAndUnits[key] = record;
-    stagedRecords.push({ key: key, record: record });
     rowsToAppend.push(row);
     results.push({
       created: true,
@@ -208,9 +206,10 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
   if (rowsToAppend.length) {
     // Publish snapshot changes only after the single durable append succeeds.
     di3AppendTableRows("PackVariants", rowsToAppend);
-    stagedRecords.forEach(function (staged) {
-      variants.byProductAndUnits[staged.key] = staged.record;
-      variants.byId[String(staged.record.pack_variant_id)] = staged.record;
+    Object.keys(stagedByProductAndUnits).forEach(function (key) {
+      var record = stagedByProductAndUnits[key];
+      variants.byProductAndUnits[key] = record;
+      variants.byId[String(record.pack_variant_id)] = record;
     });
   }
   return results;
