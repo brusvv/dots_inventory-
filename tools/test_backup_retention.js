@@ -157,9 +157,23 @@ assert.equal(trashedFullResult.protected_full_backup_id, "live-older-full",
 assert.equal(trashedNewerFull.file.isTrashed(), true, "pre-existing trashed FULL remains trashed");
 assert.equal(liveOlderFull.file.isTrashed(), false, "live FULL must survive retention");
 
+// Missing trash-state inspection must fail closed before any backup can be deleted.
+const uninspectable = makeRetentionFile(
+  "uninspectable", "SAMPLED", "2026-11-15T00:00:00.000Z");
+delete uninspectable.file.isTrashed;
+const validForFailClosed = makeRetentionFile(
+  "valid-for-fail-closed", "SAMPLED", "2027-01-03T00:00:00.000Z");
+assert.throws(() => withPruneEnvironment([validForFailClosed, uninspectable], () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  })), /File.isTrashed недоступен/);
+assert.equal(validForFailClosed.file.isTrashed(), false,
+  "retention must not delete any file when trash state cannot be inspected");
+
 console.log(JSON.stringify({
   passed: true,
-  cases: 5,
+  cases: 6,
   regression_retained: ids(regression.retained),
   regression_candidates: ids(regression.candidates)
 }, null, 2));
