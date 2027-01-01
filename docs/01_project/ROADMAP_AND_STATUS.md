@@ -3521,3 +3521,8 @@ The initial production ownership map is documented in docs/02_architecture/RC9_M
 ### M2-B semantic review update
 
 A read-only source review is recorded in docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md. Setup/schema/money ownership and the StockCore bootstrap composition have been confirmed. Supply Correction's private calls are same-operation collaborators with ordering/idempotency requirements. One concrete boundary defect remains: Order Workspace calls a private Order Workflow FIFO snapshot helper. M2-B remains PARTIAL pending complete lock/idempotency/callback ownership mapping and final disposition of this boundary.
+
+
+### M2-B lock/migration review update
+
+The read-only source review confirms the execution-local ScriptLock nesting model and major Setup/MoneyMigration ownership boundaries. Setup orchestrates; SchemaRegistry and MoneyCore retain migration implementation ownership; MoneyMigration remains separately confirmed, backup-gated and destructive; Schema Versioning owns its journal; FIFO rebuild requires caller-held ScriptLock. Full mutation call-graph, operation/idempotency and callback mapping remain open. M2-B is still PARTIAL.
