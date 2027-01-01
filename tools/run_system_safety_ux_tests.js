@@ -11,6 +11,7 @@ const files = [
   "src/apps_script/infrastructure/time/DI3_ConfiguredTimeZoneProvider.gs",
   "src/apps_script/infrastructure/schema/DI3_TableSchemaDefinitions.gs",
   "src/apps_script/00_DI3_RuntimeServices.gs",
+  "src/apps_script/core/identity/01_DI3_ProductIdentity.gs",
   "src/apps_script/00_DI3_SchemaRegistry.gs",
   "src/apps_script/00_DI3_OperationState.gs",
   "src/apps_script/application/diagnostics/DI3_TimeZonePreflight.gs",
