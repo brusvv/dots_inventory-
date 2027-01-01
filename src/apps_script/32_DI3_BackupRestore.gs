@@ -551,6 +551,41 @@ function di3ListSpreadsheetBackups_(limit) {
  * The JSON sidecar is trashed only when its ID is explicitly recorded in the
  * verified backup manifest and its name matches the backup's expected sidecar.
  */
+/**
+ * Keep the newest retention window and, independently, the newest FULL-verified
+ * backup. SAMPLED/MIXED copies are valid spreadsheet backups but are not a
+ * substitute for the last backup whose every used cell was fully hashed.
+ *
+ * The extra FULL copy may make the retained set one item larger than keepLast.
+ */
+function di3SelectBackupRetentionSet_(eligible, keepLast) {
+  var limit = Math.max(1, Math.min(100, Math.floor(Number(keepLast) || 10)));
+  var retained = eligible.slice(0, limit);
+  var fullBackup = null;
+  for (var i = 0; i < eligible.length; i++) {
+    var manifest = eligible[i].manifest || {};
+    var verification = manifest.verification || {};
+    var level = String(manifest.verification_level || verification.verification_level || "");
+    if (level === "FULL") {
+      fullBackup = eligible[i];
+      break;
+    }
+  }
+  var fullAlreadyRetained = fullBackup && retained.some(function (item) {
+    return String(item.file.getId()) === String(fullBackup.file.getId());
+  });
+  if (fullBackup && !fullAlreadyRetained) retained.push(fullBackup);
+  var retainedIds = {};
+  retained.forEach(function (item) { retainedIds[String(item.file.getId())] = true; });
+  return {
+    retained: retained,
+    candidates: eligible.filter(function (item) {
+      return !retainedIds[String(item.file.getId())];
+    }),
+    protected_full_backup: fullBackup
+  };
+}
+
 function di3PruneSpreadsheetBackups_(scope, options) {
   options = options || {};
   var dryRun = options.dry_run === true;
