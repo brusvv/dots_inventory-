@@ -181,3 +181,19 @@ Release blockers remain unchanged: A-07 OPEN; N-02 DEFERRED pending owner decisi
 ### Guardrails
 
 No production RC8 changes, working-sheet mutations, deployment, migration, FIFO rebuild, restore or release action. Before any new implementation branch, verify the prior PR is merged/closed and re-read the target branch HEAD. PR #30 and #17 remain outside this work sequence.
+
+
+## M2-A result and next execution order (01.01.2027)
+
+M2-A is COMPLETE. Exact evidence and call-edge inventory: docs/02_architecture/RC9_M2A_REPEAT_AST_AUDIT_2027-01-01.md. Audit artifact was produced by Quality Gates run 53148792172 against source commit 6fa83900f0313af35fa48f5cfe64749465ce18bd.
+
+Structural result: 78 production files; 1,096 unique global names; no duplicate globals or parse errors; 379 file dependency edges; zero production SCCs and initializer cycles; 15 cross-module private call edges targeting 12 helpers; 48 dynamic-dispatch sites; 14 runners and 20 explicit source-file lists.
+
+Next order:
+1. M2-B — create module ownership map for all production files, with layer/domain, public API, allowed dependency, lock owner and operation/idempotency owner.
+2. M2-C — reconcile QA files, suite entrypoints, 14 runner scripts and CI jobs; prove invocation and record test counts.
+3. M2-D — refine analyzer built-in/lexical resolution and dynamic-dispatch classification with regression fixtures.
+4. M2-E — final M2 review and dispositions for every remaining private edge and analyzer finding.
+5. Only after M2-E, propose a bounded M3 module-decomposition scope.
+
+Do not mechanically remove every private suffix. Preserve migration order, ScriptLock ownership, canonical operation/idempotency and recovery semantics. Runtime and release gates remain separate and unchanged.
