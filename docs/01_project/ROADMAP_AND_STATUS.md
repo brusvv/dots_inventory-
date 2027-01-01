@@ -3500,3 +3500,12 @@ Repository/branch integrity → static AST checks → API/lock/idempotency bound
 R-0 through R-9 remain NOT RUN. WP-3 concurrency probes remain NOT RUN and require explicit owner authorization. A-07 remains OPEN pending retention fix and R-7 evidence; N-02 remains DEFERRED pending explicit owner decision; UPD-01 remains NOT VERIFIED; BM-05 remains proposed deferred pending owner confirmation. RC9 is not release-ready.
 
 Production RC8 and the working spreadsheet remain out of scope. No deployment, migration, FIFO rebuild, restore or production data mutation is authorized by this roadmap update.
+
+
+## M2-A repeat AST inventory — completed (01.01.2027)
+
+The repeat AST inventory is documented in docs/02_architecture/RC9_M2A_REPEAT_AST_AUDIT_2027-01-01.md. Source evidence came from Quality Gates artifact apps-script-ast-audit, run 53148792172, for exact source commit 6fa83900f0313af35fa48f5cfe64749465ce18bd.
+
+Key results: 78 production files; 1,096 unique global names; zero duplicate globals and parse errors; 379 file dependency edges; zero production SCCs and initializer cycles; 15 cross-module private call edges targeting 12 helpers; 48 dynamic-dispatch sites; 14 runner scripts and 20 explicit source-file lists.
+
+**M2-A is COMPLETE.** M2-B ownership map is next. M2-C runner/workflow reconciliation, M2-D analyzer precision and M2-E final audit remain pending. The 15 private edges need semantic disposition; they are not automatically defects. This audit does not establish GAS runtime or disposable-sheet acceptance.
