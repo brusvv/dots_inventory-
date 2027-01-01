@@ -199,3 +199,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: none
 - Intended PR target (base): `feature/apps-script-modular-architecture`
 - Notes: Documentation only. Created from the local reflog of the creating clone.
+
+### `fix/wp1-finance-dashboard-tests-rc9`
+
+- Created at (UTC): `2027-01-01T10:00:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `f23224ec856bc19c66d0137fb01742afb31f8d84`
+- Purpose: Integrate restored WP-1 Finance Dashboard tests into the RC9 requirements reconciliation branch
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+- Notes: Reconstructed on the exact RC9 documentation branch HEAD to avoid cross-branch merge conflicts. Production Apps Script modules and spreadsheet data are unchanged.
