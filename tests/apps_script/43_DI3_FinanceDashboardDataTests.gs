@@ -70,10 +70,10 @@ function di3RunFinanceDashboardDataTests() {
   }
 
   var variants = [
-    { name: "BUYER without discount", payer: "BUYER", discount: 0, paid: 330, revenue: 300, expected: { buyer_paid_minor: 33000, commission_minor: 3000, discount_minor: 0, seller_revenue_minor: 30000, known_cogs_minor: 10500, profit_minor: 19500, margin: 0.65 } },
-    { name: "SELLER without discount", payer: "SELLER", discount: 0, paid: 300, revenue: 270, expected: { buyer_paid_minor: 30000, commission_minor: 3000, discount_minor: 0, seller_revenue_minor: 27000, known_cogs_minor: 10500, profit_minor: 16500 } },
-    { name: "BUYER with 10% seller discount", payer: "BUYER", discount: 30, paid: 300, revenue: 270, expected: { buyer_paid_minor: 30000, commission_minor: 3000, discount_minor: 3000, seller_revenue_minor: 27000, known_cogs_minor: 10500, profit_minor: 16500 } },
-    { name: "SELLER with 10% seller discount", payer: "SELLER", discount: 30, paid: 270, revenue: 240, expected: { buyer_paid_minor: 27000, commission_minor: 3000, discount_minor: 3000, seller_revenue_minor: 24000, known_cogs_minor: 10500, profit_minor: 13500 } }
+    { name: "BUYER without discount", payer: "BUYER", discount: 0, paid: 330, revenue: 300, expected: { buyer_paid_minor: 33000, commission_minor: 3000, commission_buyer_paid_minor: 3000, commission_seller_paid_minor: 0, discount_minor: 0, seller_revenue_minor: 30000, known_cogs_minor: 10500, profit_minor: 19500, margin: 0.65 } },
+    { name: "SELLER without discount", payer: "SELLER", discount: 0, paid: 300, revenue: 270, expected: { buyer_paid_minor: 30000, commission_minor: 3000, commission_buyer_paid_minor: 0, commission_seller_paid_minor: 3000, discount_minor: 0, seller_revenue_minor: 27000, known_cogs_minor: 10500, profit_minor: 16500 } },
+    { name: "BUYER with 10% seller discount", payer: "BUYER", discount: 30, paid: 300, revenue: 270, expected: { buyer_paid_minor: 30000, commission_minor: 3000, commission_buyer_paid_minor: 3000, commission_seller_paid_minor: 0, discount_minor: 3000, seller_revenue_minor: 27000, known_cogs_minor: 10500, profit_minor: 16500 } },
+    { name: "SELLER with 10% seller discount", payer: "SELLER", discount: 30, paid: 270, revenue: 240, expected: { buyer_paid_minor: 27000, commission_minor: 3000, commission_buyer_paid_minor: 0, commission_seller_paid_minor: 3000, discount_minor: 3000, seller_revenue_minor: 24000, known_cogs_minor: 10500, profit_minor: 13500 } }
   ];
 
   variants.forEach(function (variant) {
@@ -82,7 +82,7 @@ function di3RunFinanceDashboardDataTests() {
       var data = report();
       fields(data.metrics, variant.expected);
       fields(data.metrics, { order_count: 1, item_count: 1, unknown_cost_lines: 0 });
-      fields(data.monthly[0], { month: "2026-03", order_count: 1, profit_minor: variant.expected.profit_minor, seller_revenue_minor: variant.expected.seller_revenue_minor }, "monthly");
+      fields(data.monthly[0], { month: "2026-03", order_count: 1, commission_buyer_paid_minor: variant.payer === "BUYER" ? 3000 : 0, commission_seller_paid_minor: variant.payer === "SELLER" ? 3000 : 0, profit_minor: variant.expected.profit_minor, seller_revenue_minor: variant.expected.seller_revenue_minor }, "monthly");
       equal(data.warnings.length, 0, "warnings " + JSON.stringify(data.warnings));
     });
 
@@ -107,7 +107,7 @@ function di3RunFinanceDashboardDataTests() {
       V3_OrderItems: [item("I1", "O1"), item("I2", "O2")],
       OrderCostSnapshots: [snapshot("I1", 10500), snapshot("I2", 10500)]
     });
-    fields(report().metrics, { order_count: 2, buyer_paid_minor: 63000, commission_minor: 6000, seller_revenue_minor: 57000, known_cogs_minor: 21000, profit_minor: 36000 });
+    fields(report().metrics, { order_count: 2, buyer_paid_minor: 63000, commission_minor: 6000, commission_buyer_paid_minor: 3000, commission_seller_paid_minor: 3000, seller_revenue_minor: 57000, known_cogs_minor: 21000, profit_minor: 36000 });
   });
 
   ["NEW", "IN_TRANSIT", "RETURNING", "RETURNED", "CANCELLED"].forEach(function (status) {
@@ -150,8 +150,8 @@ function di3RunFinanceDashboardDataTests() {
       V3_OrderItems: [item("I1", "O1"), item("I2", "O1", { line_no: 2, product_id: "P2", quantity: 5, sale_unit_price: 20, line_revenue: 100 })],
       OrderCostSnapshots: [snapshot("I1", 10500), snapshot("I2", 4000)]
     });
-    fields(report().metrics, { item_count: 2, seller_revenue_minor: 36000, commission_minor: 4000, profit_minor: 21500 });
-    fields(report({ product_id: "P2" }).metrics, { order_count: 1, item_count: 1, buyer_paid_minor: 10000, commission_minor: 1000, seller_revenue_minor: 9000, known_cogs_minor: 4000, profit_minor: 5000 });
+    fields(report().metrics, { item_count: 2, seller_revenue_minor: 36000, commission_minor: 4000, commission_buyer_paid_minor: 0, commission_seller_paid_minor: 4000, profit_minor: 21500 });
+    fields(report({ product_id: "P2" }).metrics, { order_count: 1, item_count: 1, buyer_paid_minor: 10000, commission_minor: 1000, commission_buyer_paid_minor: 0, commission_seller_paid_minor: 1000, seller_revenue_minor: 9000, known_cogs_minor: 4000, profit_minor: 5000 });
     fields(report({ product_id: "P3" }).metrics, { order_count: 0, item_count: 0, seller_revenue_minor: 0 });
   });
 
