@@ -150,12 +150,24 @@ function di3WriteOrderStatus_(order, newStatus, effectiveAt, operationId, note) 
   return di3GetOrderById(order.order_id);
 }
 
+function di3OrderStatusHistoryCommentMatches_(newStatus, actualComment, expectedComment) {
+  actualComment = String(actualComment || "");
+  if (actualComment === String(expectedComment || "")) return true;
+  // Accept only comments emitted by the previous recovery implementation;
+  // all other identity fields must still match exactly.
+  var legacyComments = {};
+  legacyComments[DI3_ORDER_STATUS.IN_TRANSIT] = ["Восстановление истории отправки заказа"];
+  legacyComments[DI3_ORDER_STATUS.RETURNED] = ["Восстановление истории возврата заказа"];
+  legacyComments[DI3_ORDER_STATUS.COMPLETED] = ["Историческое завершение продажи"];
+  return (legacyComments[newStatus] || []).indexOf(actualComment) !== -1;
+}
+
 function di3OrderStatusHistoryEventMatches_(row, orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
   if (!row || String(row[1]) !== "ORDER" || String(row[2]) !== String(orderId)) return false;
   if (String(row[3] || "") !== String(oldStatus || "") || String(row[4]) !== String(newStatus)) return false;
   if (String(row[7] || "") !== String(operationId || "")) return false;
   if (!row[5] || !effectiveAt || di3ToMillis(row[5]) !== di3ToMillis(effectiveAt)) return false;
-  return String(row[8] || "") === String(comment || "");
+  return di3OrderStatusHistoryCommentMatches_(newStatus, row[8], comment);
 }
 
 function di3GetOrderStatusHistoryEventMatches_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
