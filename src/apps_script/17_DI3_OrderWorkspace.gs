@@ -430,7 +430,7 @@ function di3RefreshOrderRegister(preservedDateTimesOverride, options) {
   options = options || {};
   var sheet = di3GetSpreadsheet().getSheetByName(DI3_ORDER_REGISTER_SHEET);
   if (!sheet) return { refreshed: false, reason: "SHEET_MISSING" };
-  if (options.refreshFifoSnapshots !== false) di3RefreshAllOrderFifoSnapshots_();
+  if (options.refreshFifoSnapshots !== false) di3RefreshOrderFifoSnapshots();
   var oldRows = sheet.getLastRow() >= 4 ? sheet.getRange(4, 1, sheet.getLastRow() - 3, 19).getValues() : [];
   var dateTimesById = preservedDateTimesOverride || {};
   oldRows.forEach(function (row) {

@@ -886,6 +886,10 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
   return { orders: orderUpdates.length, items: itemUpdates.length, snapshots: snapshotsToAppend.length };
 }
 
+function di3RefreshOrderFifoSnapshots() {
+  return di3RefreshAllOrderFifoSnapshots_();
+}
+
 function di3RecoverPendingOrderOperations_() {
   var result = di3RecoverPreparedOperations(["ORDER_CREATE", "ORDER_DISPATCH", "ORDER_RETURN"]);
   if (result && Number(result.recovered || 0) > 0 && typeof di3RefreshOrderRegister === "function") {
@@ -924,10 +928,7 @@ function di3GetOrderFinancialSummary(orderNumber) {
   };
 }
 
-/**
- * The FIFO engine emits a projection event without importing the order layer.
- * Order snapshots are refreshed through this stable post-replay hook.
- */
+// Register order snapshots as a post-replay projection hook.
 if (typeof di3RegisterFifoReplayProjectionHook === "function") {
   di3RegisterFifoReplayProjectionHook("ORDER_FIFO_SNAPSHOTS", function (context) {
     context = context || {};

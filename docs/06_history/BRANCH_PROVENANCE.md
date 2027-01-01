@@ -394,3 +394,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at ca0d7cc7ec261432ccb230e4e742613ae5857dc7
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `fix/order-workspace-fifo-projection-boundary-20270101`
+
+- Created at (UTC): `2027-01-01T18:00:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `714d76bf667b33789874870b60abd4fdb92dd990`
+- Purpose: Replace Order Workspace's cross-module call to a private Order Workflow FIFO snapshot helper with a stable application facade and add regression coverage without changing refresh behavior
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at 714d76bf667b33789874870b60abd4fdb92dd990
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
