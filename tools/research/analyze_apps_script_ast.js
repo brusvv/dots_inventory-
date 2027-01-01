@@ -389,6 +389,53 @@ function analyzeSources(inputs, runnerInputs = []) {
     });
   }
 
+  function getDynamicCallableAlias(callNode, name) {
+    let current = callNode.parent;
+    while (current) {
+      if (ts.isBlock(current)) {
+        for (const statement of current.statements) {
+          if (!ts.isVariableStatement(statement)) continue;
+          for (const declaration of statement.declarationList.declarations) {
+            if (
+              ts.isIdentifier(declaration.name) &&
+              declaration.name.text === name &&
+              declaration.initializer &&
+              isPotentialCallableInitializer(declaration.initializer) &&
+              !ts.isArrowFunction(declaration.initializer) &&
+              !ts.isFunctionExpression(declaration.initializer)
+            ) {
+              return { initializer: declaration.initializer };
+            }
+          }
+        }
+      }
+      current = current.parent;
+    }
+    return null;
+  }
+
+  function classifyDynamicCallableAlias(owner, name) {
+    if (owner === "di3ExecutePreparedOperationLocked_" && name === "handler") return "operation-handler-registry";
+    if (
+      owner === "di3EnsureInitialSupplyDraftStatusHistory_" &&
+      ["readHistory", "verifyHistoryId", "ensureEvent"].includes(name)
+    ) return "dependency-injected-callback";
+    return "dynamic-local-callable-alias";
+  }
+
+  function recordDynamicCallableAlias(callNode, name, alias, owner) {
+    dynamicDispatch.push({
+      kind: "local-callable-alias",
+      classification: classifyDynamicCallableAlias(owner, name),
+      bindingName: name,
+      targetExpression: alias.initializer.getText(file.sourceFile),
+      file: file.path,
+      line: lineOf(file.sourceFile, callNode),
+      owner,
+      sourceKind: sourceKindForFile(file.path)
+    });
+  }
+
   function isShadowedByLocal(node, name) {
     let current = node.parent;
     while (current) {
@@ -625,12 +672,16 @@ function analyzeSources(inputs, runnerInputs = []) {
             if (ts.isCallExpression(child) && ts.isIdentifier(child.expression)) {
               const target = child.expression.text;
               const line = lineOf(fn.sourceFile, child);
-              if (globalNames.has(target)) {
+              const alias = getDynamicCallableAlias(child, target);
+              if (alias) recordDynamicCallableAlias(child, target, alias, nestedName);
+              else if (isLocalCallableBinding(child, target)) {
+                // Local function declarations, parameters and function-valued bindings shadow globals.
+              } else if (isShadowedByLocal(child, target)) {
+                addUnresolved(target, fn.file, line);
+              } else if (globalNames.has(target)) {
                 callEdges.push({ from: nestedId, to: target, file: fn.file, line, crossFile: globalSymbols.get(target).some(x => x.file !== fn.file) });
-              } else {
-                const alias = getDynamicCallableAlias(child, target);
-                if (alias) recordDynamicCallableAlias(child, target, alias, nestedName);
-                else if (!isKnownStandardGlobalCall(child, target) && !isLocalCallableBinding(child, target)) addUnresolved(target, fn.file, line);
+              } else if (!isKnownStandardGlobalCall(child, target)) {
+                addUnresolved(target, fn.file, line);
               }
             }
             ts.forEachChild(child, nestedVisit);
@@ -643,12 +694,16 @@ function analyzeSources(inputs, runnerInputs = []) {
         const line = lineOf(fn.sourceFile, node);
         if (ts.isIdentifier(node.expression)) {
           const target = node.expression.text;
-          if (globalNames.has(target)) {
+          const alias = getDynamicCallableAlias(node, target);
+          if (alias) recordDynamicCallableAlias(node, target, alias, fn.name);
+          else if (isLocalCallableBinding(node, target)) {
+            // Local function declarations, parameters and function-valued bindings shadow globals.
+          } else if (isShadowedByLocal(node, target)) {
+            addUnresolved(target, fn.file, line);
+          } else if (globalNames.has(target)) {
             callEdges.push({ from: fnId, to: target, file: fn.file, line, crossFile: globalSymbols.get(target).some(x => x.file !== fn.file) });
-          } else {
-            const alias = getDynamicCallableAlias(node, target);
-            if (alias) recordDynamicCallableAlias(node, target, alias, fn.name);
-            else if (!isKnownStandardGlobalCall(node, target) && !isLocalCallableBinding(node, target)) addUnresolved(target, fn.file, line);
+          } else if (!isKnownStandardGlobalCall(node, target)) {
+            addUnresolved(target, fn.file, line);
           }
         }
 
