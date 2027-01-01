@@ -313,3 +313,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at f362467de527c017757dc09beec4f9409d84fdfe
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+
+### `docs/rc9-m1-callsite-classification-20270101`
+
+- Created at (UTC): `2027-01-01T16:45:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `e6d6e11f23ffb3a20fd5b11faf086f324ae8c013`
+- Purpose: Classify 22 cross-module private call edges, 48 dispatch sites, global writes and initializer findings using the exact CI AST artifact
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at e6d6e11f23ffb3a20fd5b11faf086f324ae8c013
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
