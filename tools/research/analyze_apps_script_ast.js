@@ -334,6 +334,10 @@ function analyzeSources(inputs, runnerInputs = []) {
     return false;
   }
 
+  function isKnownStandardGlobalCall(node, name) {
+    return STANDARD_GLOBAL_CALL_NAMES.has(name) && !isShadowedByLocal(node, name);
+  }
+
   function assignmentTargets(node, output = []) {
     if (!node) return output;
     if (ts.isIdentifier(node)) output.push({ name: node.text, member: false });
@@ -539,7 +543,7 @@ function analyzeSources(inputs, runnerInputs = []) {
               const line = lineOf(fn.sourceFile, child);
               if (globalNames.has(target)) {
                 callEdges.push({ from: nestedId, to: target, file: fn.file, line, crossFile: globalSymbols.get(target).some(x => x.file !== fn.file) });
-              } else if (!STANDARD_GLOBAL_CALL_NAMES.has(target) && !isLocalCallableBinding(child, target)) addUnresolved(target, fn.file, line);
+              } else if (!isKnownStandardGlobalCall(child, target) && !isLocalCallableBinding(child, target)) addUnresolved(target, fn.file, line);
             }
             ts.forEachChild(child, nestedVisit);
           };
@@ -553,7 +557,7 @@ function analyzeSources(inputs, runnerInputs = []) {
           const target = node.expression.text;
           if (globalNames.has(target)) {
             callEdges.push({ from: fnId, to: target, file: fn.file, line, crossFile: globalSymbols.get(target).some(x => x.file !== fn.file) });
-          } else if (!STANDARD_GLOBAL_CALL_NAMES.has(target) && !isLocalCallableBinding(node, target)) addUnresolved(target, fn.file, line);
+          } else if (!isKnownStandardGlobalCall(node, target) && !isLocalCallableBinding(node, target)) addUnresolved(target, fn.file, line);
         }
 
         const expr = node.expression;
