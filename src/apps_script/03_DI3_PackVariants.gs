@@ -195,7 +195,7 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
     DI3_TABLE_SCHEMAS.PackVariants.forEach(function (header, column) { record[header] = row[column]; });
     record.row_number = null;
     stagedByProductAndUnits[key] = record;
-    stagedRecords.push({ key: key, id: String(record.pack_variant_id), record: record });
+    stagedRecords.push({ key: key, record: record });
     rowsToAppend.push(row);
     results.push({
       created: true,
@@ -210,7 +210,7 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
     di3AppendTableRows("PackVariants", rowsToAppend);
     stagedRecords.forEach(function (staged) {
       variants.byProductAndUnits[staged.key] = staged.record;
-      variants.byId[staged.id] = staged.record;
+      variants.byId[String(staged.record.pack_variant_id)] = staged.record;
     });
   }
   return results;
