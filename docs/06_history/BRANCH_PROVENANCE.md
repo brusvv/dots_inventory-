@@ -439,3 +439,54 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: fix/order-status-history-recovery-20270101-stack at 74f5386cd40a01e9e06cb7253e0df82acc7db22b
 - Current PR base HEAD synchronized into this branch: 7bd8655e74f514a146bb02005c8b8d3441ddb011
 - Intended PR target (base): `fix/order-status-history-recovery-20270101-stack`
+
+
+### `docs/m2c-runner-reconciliation-20270102`
+
+- Created at (UTC): `2027-01-01T22:42:40Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: RC9 M2-C QA module, Node runner, recursive loader and CI workflow reconciliation; correct QA module inventory count
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `fix/m2d-analyzer-precision-20270102`
+
+- Created at (UTC): `2027-01-01T22:46:29Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Improve RC9 M2-D AST analyzer precision and regression fixtures
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `fix/order-status-history-ownership-cycle-20270102`
+
+- Created at (UTC): `2027-01-01T22:51:05Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Resolve OrderDomain ↔ OrderWorkflow dependency cycle by restoring status-history persistence ownership to OrderDomain
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `fix/upd01-retention-integrity-gate-20270102`
+
+- Created at (UTC): `2027-01-01T22:55:08Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Verify source backup envelope, Script ID, payload SHA-256, file count and per-file hashes before updater retention pruning
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `refactor/m2b-private-boundaries-20270102`
+
+- Created at (UTC): `2027-01-01T23:11:35Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Close M2-B shared readiness and utility private-boundary findings and document accepted orchestration exceptions
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
