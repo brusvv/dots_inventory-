@@ -405,3 +405,16 @@ M2 boundary PRs #49–#53 не доказывают, что все private cross
 ### 13.6. Guardrails and branch hygiene
 
 Before opening a new implementation branch, verify the previous task PR is merged or closed and verify the target branch HEAD. PR #53 is merged; no follow-up branch is opened by this checklist update. PR #30 and #17 remain outside this work sequence per owner instruction.
+
+
+## 14. M2-A repeat AST audit result (01.01.2027)
+
+The repeat AST audit is recorded in docs/02_architecture/RC9_M2A_REPEAT_AST_AUDIT_2027-01-01.md. It was generated from the apps-script-ast-audit artifact in Quality Gates run 53148792172, auditing exact source commit 6fa83900f0313af35fa48f5cfe64749465ce18bd.
+
+- 78 production .gs files; 1,096 unique global names; 0 duplicate globals; 0 parse errors.
+- 379 file dependency edges; 0 production SCCs; 0 top-level initializer cycles.
+- 15 cross-module private call edges across 12 helper targets, 5 caller files and 12 file pairs.
+- 48 dynamic-dispatch sites; 4 global binding writes; 2 global registry member mutations.
+- 14 runner scripts and 20 explicit source-file lists; no dynamic directory scans and no runner parse errors.
+
+**Status:** M2-A COMPLETE. This is inventory evidence only; it does not close M2. Next is M2-B ownership map, then M2-C runner/workflow reconciliation, M2-D analyzer precision and M2-E final audit. Remaining private calls require semantic ownership dispositions; do not mechanically rename every underscore function.
