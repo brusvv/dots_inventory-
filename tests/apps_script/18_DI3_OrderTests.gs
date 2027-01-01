@@ -491,7 +491,7 @@ function di3RunOrderDomainUnitTests() {
     var received = null;
     try {
       hooks.ORDER_FIFO_SNAPSHOTS = function (context) { received = context; };
-      var result = di3RunFifoReplayProjectionHooks_({
+      var result = di3RunFifoReplayProjectionHooks({
         reason: "TEST_REPLAY",
         run_id: "FIFO-TEST-1",
         product_ids: ["P-1", "P-2"]

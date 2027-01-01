@@ -1539,9 +1539,9 @@ function di3RunCoreFoundationUnitTests() {
     var context = { reason: "TEST_REPLAY", run_id: "RUN-1", product_ids: ["P-1"] };
     try {
       DI3_FIFO_REPLAY_PROJECTION_HOOKS_ = Object.create(null);
-      di3RegisterFifoReplayProjectionHook_("Z_LAST", function (value) { calls.push(["Z_LAST", value]); });
-      di3RegisterFifoReplayProjectionHook_("A_FIRST", function (value) { calls.push(["A_FIRST", value]); });
-      var result = di3RunFifoReplayProjectionHooks_(context);
+      di3RegisterFifoReplayProjectionHook("Z_LAST", function (value) { calls.push(["Z_LAST", value]); });
+      di3RegisterFifoReplayProjectionHook("A_FIRST", function (value) { calls.push(["A_FIRST", value]); });
+      var result = di3RunFifoReplayProjectionHooks(context);
       equal(calls.length, 2);
       equal(calls[0][0], "A_FIRST");
       equal(calls[1][0], "Z_LAST");
@@ -1562,17 +1562,17 @@ function di3RunCoreFoundationUnitTests() {
       DI3_FIFO_REPLAY_PROJECTION_HOOKS_ = Object.create(null);
       var emptyKeyRejected = false;
       var invalidCallbackRejected = false;
-      try { di3RegisterFifoReplayProjectionHook_("  ", function () {}); }
+      try { di3RegisterFifoReplayProjectionHook("  ", function () {}); }
       catch (error) { emptyKeyRejected = /stable key/.test(String(error)); }
-      try { di3RegisterFifoReplayProjectionHook_("INVALID", null); }
+      try { di3RegisterFifoReplayProjectionHook("INVALID", null); }
       catch (error) { invalidCallbackRejected = /must be a function/.test(String(error)); }
       truthy(emptyKeyRejected);
       truthy(invalidCallbackRejected);
 
-      di3RegisterFifoReplayProjectionHook_("A_FAIL", function () { throw callbackError; });
-      di3RegisterFifoReplayProjectionHook_("Z_LATER", function () { laterHookCalled = true; });
+      di3RegisterFifoReplayProjectionHook("A_FAIL", function () { throw callbackError; });
+      di3RegisterFifoReplayProjectionHook("Z_LATER", function () { laterHookCalled = true; });
       var caught = null;
-      try { di3RunFifoReplayProjectionHooks_({ run_id: "RUN-FAIL" }); }
+      try { di3RunFifoReplayProjectionHooks({ run_id: "RUN-FAIL" }); }
       catch (error) { caught = error; }
       equal(caught, callbackError);
       equal(laterHookCalled, false, "dispatch must stop at the first failing hook");
