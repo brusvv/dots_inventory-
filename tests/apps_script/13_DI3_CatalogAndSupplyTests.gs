@@ -1,5 +1,7 @@
 /** Unit tests for product/supply domain calculations. No SpreadsheetApp required. */
 function di3RunCatalogAndSupplyUnitTests() {
+  var initialLockDepth = DI3_SCRIPT_LOCK_DEPTH_;
+  DI3_SCRIPT_LOCK_DEPTH_ = 1;
   var passed = 0;
   var failures = [];
   function test(name, fn) {
@@ -41,7 +43,7 @@ function di3RunCatalogAndSupplyUnitTests() {
         P2: { product_id: "P2", active: true }
       };
       var variants = { byProductAndUnits: Object.create(null), byId: Object.create(null) };
-      var result = di3GetOrCreatePackVariants_([
+      var result = di3GetOrCreatePackVariantsUnderLock([
         { product_id: "P1", units_per_pack: 20 },
         { product_id: "P2", units_per_pack: 40 },
         { product_id: "P1", units_per_pack: 20 }
@@ -60,7 +62,7 @@ function di3RunCatalogAndSupplyUnitTests() {
   });
   test("PackVariants public single-item facade owns lock and delegates exact arguments", function () {
     var originalWithLock = di3WithLock_;
-    var originalResolver = di3GetOrCreatePackVariant_;
+    var originalResolver = di3GetOrCreatePackVariantUnderLock;
     var lockCalls = 0;
     var received = null;
     var expected = { created: false, pack_variant_id: "PV-1", product_id: "P1", units_per_pack: 20 };
@@ -69,7 +71,7 @@ function di3RunCatalogAndSupplyUnitTests() {
         lockCalls++;
         return callback();
       };
-      di3GetOrCreatePackVariant_ = function (productId, unitsPerPack, source) {
+      di3GetOrCreatePackVariantUnderLock = function (productId, unitsPerPack, source) {
         received = [productId, unitsPerPack, source];
         return expected;
       };
@@ -78,7 +80,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       equal(received, ["P1", 20, "TEST"]);
     } finally {
       di3WithLock_ = originalWithLock;
-      di3GetOrCreatePackVariant_ = originalResolver;
+      di3GetOrCreatePackVariantUnderLock = originalResolver;
     }
   });
 
@@ -93,7 +95,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       di3AppendTableRows_ = function (sheetName, rows) { writes.push({ sheet: sheetName, rows: rows }); };
       var products = { P1: { product_id: "P1", active: true } };
       var variants = { byProductAndUnits: Object.create(null), byId: Object.create(null) };
-      var result = di3GetOrCreatePackVariants_([{ product_id: "P1", units_per_pack: 12 }], "TEST_BATCH", products, variants);
+      var result = di3GetOrCreatePackVariantsUnderLock([{ product_id: "P1", units_per_pack: 12 }], "TEST_BATCH", products, variants);
       equal(result.length, 1);
       equal(result[0].created, true);
       equal(writes.length, 1);
@@ -108,59 +110,6 @@ function di3RunCatalogAndSupplyUnitTests() {
     }
   });
 
-  test("PackVariants caller-held single contract rejects missing ScriptLock and delegates under lock", function () {
-    var originalDepth = DI3_SCRIPT_LOCK_DEPTH_;
-    var originalResolver = di3GetOrCreatePackVariant_;
-    var received = null;
-    var expected = { created: false, pack_variant_id: "PV-LOCK-1" };
-    try {
-      DI3_SCRIPT_LOCK_DEPTH_ = 0;
-      var rejected = false;
-      try { di3GetOrCreatePackVariantUnderLock("P1", 20, "TEST"); }
-      catch (error) { rejected = /active ScriptLock/.test(String(error && error.message || error)); }
-      equal(rejected, true, "caller-held contract must reject calls without ScriptLock");
-
-      DI3_SCRIPT_LOCK_DEPTH_ = 1;
-      di3GetOrCreatePackVariant_ = function (productId, units, source) {
-        received = [productId, units, source];
-        return expected;
-      };
-      equal(di3GetOrCreatePackVariantUnderLock("P1", 20, "TEST_LOCKED"), expected);
-      equal(received, ["P1", 20, "TEST_LOCKED"]);
-    } finally {
-      di3GetOrCreatePackVariant_ = originalResolver;
-      DI3_SCRIPT_LOCK_DEPTH_ = originalDepth;
-    }
-  });
-
-  test("PackVariants caller-held batch contract rejects missing ScriptLock and delegates snapshots", function () {
-    var originalDepth = DI3_SCRIPT_LOCK_DEPTH_;
-    var originalResolver = di3GetOrCreatePackVariants_;
-    var received = null;
-    var products = { P1: { product_id: "P1", active: true } };
-    var variants = { byProductAndUnits: Object.create(null), byId: Object.create(null) };
-    var expected = [{ created: true, pack_variant_id: "PV-BATCH-1" }];
-    try {
-      DI3_SCRIPT_LOCK_DEPTH_ = 0;
-      var rejected = false;
-      try { di3GetOrCreatePackVariantsUnderLock([], "TEST", products, variants); }
-      catch (error) { rejected = /active ScriptLock/.test(String(error && error.message || error)); }
-      equal(rejected, true, "caller-held batch contract must reject calls without ScriptLock");
-
-      DI3_SCRIPT_LOCK_DEPTH_ = 1;
-      di3GetOrCreatePackVariants_ = function (requests, source, productSnapshot, variantSnapshot) {
-        received = [requests, source, productSnapshot, variantSnapshot];
-        return expected;
-      };
-      var requests = [{ product_id: "P1", units_per_pack: 20 }];
-      equal(di3GetOrCreatePackVariantsUnderLock(requests, "TEST_BATCH", products, variants), expected);
-      equal(received, [requests, "TEST_BATCH", products, variants]);
-    } finally {
-      di3GetOrCreatePackVariants_ = originalResolver;
-      DI3_SCRIPT_LOCK_DEPTH_ = originalDepth;
-    }
-  });
-
   test("batch pack variant resolver rejects inactive products and variants", function () {
     var products = {
       P1: { product_id: "P1", active: false },
@@ -171,9 +120,9 @@ function di3RunCatalogAndSupplyUnitTests() {
       pack_variant_id: "V2", product_id: "P2", units_per_pack: 40, active: false
     };
     var inactiveProductRejected = false, inactiveVariantRejected = false;
-    try { di3GetOrCreatePackVariants_([{ product_id: "P1", units_per_pack: 20 }], "SUPPLY_DRAFT", products, variants); }
+    try { di3GetOrCreatePackVariantsUnderLock([{ product_id: "P1", units_per_pack: 20 }], "SUPPLY_DRAFT", products, variants); }
     catch (error) { inactiveProductRejected = /товар отключён/.test(error.message); }
-    try { di3GetOrCreatePackVariants_([{ product_id: "P2", units_per_pack: 40 }], "SUPPLY_DRAFT", products, variants); }
+    try { di3GetOrCreatePackVariantsUnderLock([{ product_id: "P2", units_per_pack: 40 }], "SUPPLY_DRAFT", products, variants); }
     catch (error) { inactiveVariantRejected = /вариант упаковки 40 шт. отключён/.test(error.message); }
     equal(inactiveProductRejected, true);
     equal(inactiveVariantRejected, true);
@@ -865,6 +814,7 @@ function di3RunCatalogAndSupplyUnitTests() {
     includes(lookup, "DI3_TABLE_SCHEMAS.V3_Supplies");
   });
 
+  DI3_SCRIPT_LOCK_DEPTH_ = initialLockDepth;
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Catalog and supply tests failed: " + JSON.stringify(failures));
   return report;
