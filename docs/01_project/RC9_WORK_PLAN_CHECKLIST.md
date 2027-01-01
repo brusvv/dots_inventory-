@@ -333,3 +333,75 @@ WP-1 historical note (31.12.2026): локально 32/32 теста; тогда
 | 01.01.2027 | Установлен единый порядок RC9 и архитектурный gate M1–M5 | Обновлены ROADMAP и этот checklist |
 
 Для каждой новой проверки записывать дату, копию, commit, ID теста, вход, ожидаемый и фактический результат, ссылку на evidence, оператора. Секреты и полные ID не публиковать.
+
+## 13. Актуальное дополнение — архитектурный M2 и порядок проверок (01.01.2027)
+
+**Актуальный integration HEAD:** \`f70f90f72cd0a11ca3652d63260ab5ac880ef2f9\`
+
+### 13.1. Закрытые архитектурные пакеты
+
+| Пакет | PR / merge | Результат | Остаточные проверки |
+|---|---|---|---|
+| M1 final architecture audit | #48 | MERGED | Analyzer precision остаётся отдельным техническим долгом |
+| PackVariants contract tests | #49 | MERGED | Node/CI PASS; GAS runtime не проверен |
+| PackVariants lock contract | #50 | MERGED | Node/CI PASS; batch snapshots и single append сохранены на уровне тестов |
+| FIFO projection hook contract | #51 | MERGED | Node/CI PASS; порядок, context и fail-fast проверены на уровне тестов |
+| Order Workspace hook contract | #52 | MERGED | Node/CI PASS; runtime projection sequence не проверен в GAS |
+| Historical Supply receipt lock contract | #53 | MERGED | Node/CI PASS; canonical receipt pipeline и idempotency preserved |
+
+PR #53 final head: \`5a23f686227db41f5d60d115dd2da52b1f4a9518\`; Source and Regression Tests PASS; Branch Provenance PASS. Merge commit: \`f70f90f72cd0a11ca3652d63260ab5ac880ef2f9\`.
+
+### 13.2. Архитектурный план после M2
+
+| Порядок | Задача | Статус / критерий |
+|---|---|---|
+| M2-A | Повторный AST audit после PR #48–#53 | NEXT: пересчитать private cross-module calls, globals, dynamic dispatch, SCC и manifest |
+| M2-B | Module ownership map | NEXT: каждый production module имеет layer/domain owner, public entrypoints и допустимые зависимости |
+| M2-C | Analyzer precision | PENDING: разрешать built-ins и lexical locals, классифицировать dispatch; не вводить широкие allowlists |
+| M2-D | QA-to-runner-to-workflow reconciliation | PENDING: все 20 QA files и 14 runner scripts сопоставлены с реально вызываемыми entrypoints и CI jobs |
+| M2-E | Final M2 report | PENDING: findings, dispositions, residual debt и evidence на exact HEAD |
+| M3 | Module decomposition | BLOCKED до завершения M2 и отдельного утверждения scope |
+
+M2 boundary PRs #49–#53 не доказывают, что все private cross-module calls устранены. Они закрывают только перечисленные API boundaries. Не начинать массовые перемещения файлов до повторного AST аудита.
+
+### 13.3. Обязательная последовательность инженерных проверок
+
+1. **Repository integrity:** точный branch HEAD, clean compare, PR state, no stale open PR for the same task.
+2. **Static checks:** parse errors, duplicate globals, manifest/file count, file dependency SCC, initializer SCC.
+3. **Boundary checks:** cross-module private call inventory; public facade existence; lock ownership; operation/idempotency ownership; no caller bypasses canonical service.
+4. **Regression suites:** все 20 QA files, каждый suite entrypoint, test counts и failure output; не считать только факт загрузки файла достаточным.
+5. **Runner/workflow mapping:** 14 runner scripts mapped to exact CI jobs; отдельно учитывать два Node harnesses вне QA Apps Script files.
+6. **Build/package:** production bundle byte budget (1,500,000 bytes), manifest and package installation checks.
+7. **Exact-head CI:** Branch Provenance, Apps Script Quality Gates, Package/Release checks where triggered; записывать SHA каждого run.
+8. **GAS Runtime Acceptance:** только отдельный disposable Apps Script project и disposable spreadsheet, после явного разрешения владельца.
+9. **User Acceptance:** сценарии в disposable sheet; сравнение регистров, FIFO layers, orders, financial dashboard и UI.
+10. **Release gate:** только после всех обязательных runtime/user evidence, решений владельца и approval.
+
+### 13.4. Runtime acceptance matrix — актуальные статусы
+
+| Проверка | Статус | Условие запуска / доказательство |
+|---|---|---|
+| R-0 install/preflight/reinstall/triggers | NOT RUN | Disposable GAS project; no production deployment |
+| R-1 ScriptLock contention | NOT RUN | WP-3 explicit authorization required |
+| R-2 concurrent receive/ship/cancel | NOT RUN | WP-3 explicit authorization required |
+| R-3 fault injection/recovery | NOT RUN | Disposable environment, operation IDs and read-back |
+| R-4 supply lifecycle | NOT RUN | Create/edit/send/receive/cancel and movement invariants |
+| R-5 FIFO/returns/history | NOT RUN | Layer and cost reconciliation |
+| R-6 commission/discount/dashboard | NOT RUN | BUYER default, SELLER explicit exception; totals reconciled |
+| R-7 backup/restore/retention | NOT RUN | A-07 fix + restore-as-new and retention evidence |
+| R-8 performance | NOT RUN | 500/1000/2000 movement measurements |
+| R-9 UI/permissions | NOT RUN | Dialog, tabs, charts, denied-action no-mutation checks |
+
+### 13.5. Release blockers — unchanged
+
+- **A-07:** OPEN until last-FULL protection is fixed and behaviorally tested, plus R-7 evidence.
+- **N-02:** DEFERRED; requires explicit owner disposition and risk acceptance; remains release-gate blocker until then.
+- **UPD-01:** NOT VERIFIED; targeted read-only audit required.
+- **BM-05:** PROPOSED DEFERRED pending owner confirmation; R-7 remains required.
+- **GAS Runtime Acceptance / User Acceptance:** NOT RUN.
+- **WP-3:** NOT RUN; do not start without explicit authorization.
+- **Release:** NOT READY. No merge/deployment approval is implied by architecture PR merges.
+
+### 13.6. Guardrails and branch hygiene
+
+Before opening a new implementation branch, verify the previous task PR is merged or closed and verify the target branch HEAD. PR #53 is merged; no follow-up branch is opened by this checklist update. PR #30 and #17 remain outside this work sequence per owner instruction.
