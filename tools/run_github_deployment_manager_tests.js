@@ -47,10 +47,10 @@ function makeSourceBackupRetentionFile(id, createdAt, options = {}) {
       { name: "appsscript", type: "JSON", source: '{"timeZone":"Europe/Moscow"}' }
     ] }
   };
-  const envelope = JSON.parse(vm.runInContext(
+  const envelope = JSON.parse(JSON.stringify(vm.runInContext(
     "di3BuildAppsScriptSourceBackupEnvelope_(" + JSON.stringify(project) + ", 'sheet-123', " + JSON.stringify(createdAt) + ")",
     context
-  ));
+  )));
   if (options.corruptPayload) envelope.payload.files[0].source += "// tampered";
   if (options.corruptFileHash) {
     envelope.payload.files[0].source += "// file hash mismatch";
