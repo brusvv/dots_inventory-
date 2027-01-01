@@ -1,3 +1,24 @@
+> **Актуальное дополнение от 02.01.2027 — приоритетнее более ранних статусов ниже.** Проверенный integration base: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`; M2-D analyzer evidence привязано к exact head `bf9512cdd2ce1049cdde5a97ea3cf5b92a24eea7`.
+>
+> | Направление | Актуальный статус | Граница |
+> |---|---|---|
+> | M1 | **COMPLETE for planning** | Инвентаризация и классификация выполнены; это не означает отсутствия архитектурного долга. |
+> | M2-A | **COMPLETE, metrics refreshed** | 78 production files; 0 parse errors; 0 duplicate globals; 0 top-level initializer cycles. Новый exact-head audit выявил 1 production dependency SCC, который ранее не входил в snapshot. |
+> | M2-B | **PARTIAL** | Ownership inventory и lock/migration source review готовы; semantic disposition оставшихся контрактов требует финального M2 review. |
+> | M2-C | **COMPLETE — source wiring + CI** | 20 QA modules ↔ 14 Node runners ↔ CI workflows reconciled; PR #61 Quality Gates и Branch Provenance PASS. |
+> | M2-D | **COMPLETE — scoped analyzer precision** | 0 unresolved direct-call names; 0 conservative side-effectful initializer false positives; 48 dynamic dispatch sites classified 43/3/2. PR #62 CI PASS. |
+> | M2-E | **PENDING** | Final audit после устранения OrderDomain ↔ OrderWorkflow dependency cycle. |
+> | M3 | **BLOCKED** | Bounded source decomposition только после M2-E. |
+> | Order status-history SCC | **OPEN / remediation in PR #63** | PR #56 создал обратную зависимость: OrderDomain вызывает facade из Workflow, а Workflow уже зависит от Domain. PR #63 переносит persistence owner в Domain. |
+> | A-07 / WP-6 | **DEPRIORITIZED by owner; OPEN** | Source, tests and CI PASS on PR #59; R-7 disposable GAS/Drive runtime remains NOT RUN. Не блокирует текущую последовательность инженерных задач, но не считается закрытым. |
+> | UPD-01 | **NOT VERIFIED** | Нужен отдельный targeted read-only audit. |
+> | N-02 | **DEFERRED — owner decision required** | Не PASS; fault injection без отдельной авторизации не выполнять. |
+> | D-07 | **CLOSED by owner decision** | Не открывать без новых доказательств. |
+>
+> PR #58–#63 остаются OPEN и не merged. PR #61/#62/#63 имеют свои точные CI-доказательства; это не разрешение на merge.
+>
+> ---
+>
 > **Актуальное дополнение от 01.01.2027 — имеет приоритет над более старыми статусами ниже.** Проверенный HEAD документационной RC9-ветки: 4bb16d34abbbf38808aaa089d66a2fcfc7fb6371. PR #32 интегрировал WP-1; старые записи о том, что WP-1 ветка отсутствует и CI не запускался, являются историческими.
 
 ## Текущий статус и последовательность исполнения
