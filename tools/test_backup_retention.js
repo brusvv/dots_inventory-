@@ -297,9 +297,105 @@ const missingSidecarRun = runSidecarPrune(null, true);
 assert.equal(missingSidecarRun.result.status, "COMPLETED_WITH_WARNINGS");
 assert.match(missingSidecarRun.result.errors.join(" "), /sidecar lookup failed/);
 
+// With multiple FULL backups, protect the newest FULL and allow older FULL copies to age out.
+const multipleFullInventory = Array.from({ length: 10 }, (_, index) =>
+  makeRetentionFile("multi-sampled-" + index, "SAMPLED",
+    new Date(Date.UTC(2027, 0, 8, 0, 30 - index)).toISOString()));
+const newestFull = makeRetentionFile(
+  "multi-full-newest", "FULL", "2026-12-20T00:00:00.000Z");
+const olderFull = makeRetentionFile(
+  "multi-full-older", "FULL", "2026-12-10T00:00:00.000Z");
+multipleFullInventory.push(newestFull, olderFull);
+const multipleFullResult = withPruneEnvironment(multipleFullInventory, () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  }));
+assert.equal(multipleFullResult.status, "COMPLETED");
+assert.equal(multipleFullResult.protected_full_backup_id, "multi-full-newest");
+assert.equal(newestFull.file.isTrashed(), false, "newest FULL must be preserved");
+assert.equal(olderFull.file.isTrashed(), true, "older FULL outside keep_last may be pruned");
+assert.equal(multipleFullResult.trashed, 1);
+
+// Exercise the real menu confirmation control flow with isolated UI and lock stubs.
+function runMenuConfirmation(answer) {
+  const original = {
+    spreadsheetApp: context.SpreadsheetApp,
+    getSpreadsheet: context.di3GetSpreadsheet,
+    getFolder: context.di3GetBackupFolder_,
+    prune: context.di3PruneSpreadsheetBackups_,
+    withLock: context.di3WithLock_
+  };
+  const calls = { alerts: 0, lock: false, writes: 0, expectedPreview: null };
+  const preview = {
+    status: "DRY_RUN",
+    enabled: true,
+    dry_run: true,
+    keep_last: 1,
+    scanned: 2,
+    eligible: 2,
+    trashed_skipped: 0,
+    kept: 1,
+    protected_full_backup_id: null,
+    candidate_count: 1,
+    candidates: [{ file_id: "menu-old", file_name: "DI3_BACKUP_menu-old", created_at_utc: "2026-01-01T00:00:00.000Z" }],
+    trashed: 0,
+    protected: 0,
+    errors: []
+  };
+  const ui = {
+    ButtonSet: { OK: "OK", YES_NO: "YES_NO" },
+    Button: { YES: "YES", NO: "NO", CLOSE: "CLOSE" },
+    alert: () => {
+      calls.alerts++;
+      return answer;
+    }
+  };
+  try {
+    context.SpreadsheetApp = { getUi: () => ui };
+    context.di3GetSpreadsheet = () => ({ getId: () => "source-1" });
+    context.di3GetBackupFolder_ = () => ({ getId: () => "folder-1" });
+    context.di3PruneSpreadsheetBackups_ = (scope, options) => {
+      if (options && options.dry_run === true) return preview;
+      calls.writes++;
+      calls.expectedPreview = options && options.expected_preview;
+      return { status: "COMPLETED", kept: 1, trashed: 1, protected: 0, errors: [] };
+    };
+    context.di3WithLock_ = (callback) => {
+      calls.lock = true;
+      return callback();
+    };
+    const result = context.di3PruneSpreadsheetBackupsFromMenu();
+    return { result, calls, preview };
+  } finally {
+    context.SpreadsheetApp = original.spreadsheetApp;
+    context.di3GetSpreadsheet = original.getSpreadsheet;
+    context.di3GetBackupFolder_ = original.getFolder;
+    context.di3PruneSpreadsheetBackups_ = original.prune;
+    context.di3WithLock_ = original.withLock;
+  }
+}
+const noConfirmation = runMenuConfirmation("NO");
+assert.equal(noConfirmation.result.status, "CANCELLED");
+assert.equal(noConfirmation.result.write_performed, false);
+assert.equal(noConfirmation.calls.writes, 0);
+assert.equal(noConfirmation.calls.lock, false, "NO must not enter the mutation lock");
+
+const dismissedConfirmation = runMenuConfirmation("CLOSE");
+assert.equal(dismissedConfirmation.result.status, "CANCELLED");
+assert.equal(dismissedConfirmation.calls.writes, 0);
+assert.equal(dismissedConfirmation.calls.lock, false, "dismissal must not enter the mutation lock");
+
+const yesConfirmation = runMenuConfirmation("YES");
+assert.equal(yesConfirmation.result.status, "COMPLETED");
+assert.equal(yesConfirmation.calls.writes, 1);
+assert.equal(yesConfirmation.calls.lock, true, "YES must execute under ScriptLock");
+assert.equal(yesConfirmation.calls.expectedPreview, yesConfirmation.preview,
+  "YES must bind execution to the exact preview shown to the user");
+
 console.log(JSON.stringify({
   passed: true,
-  cases: 15,
+  cases: 18,
   regression_retained: ids(regression.retained),
   regression_candidates: ids(regression.candidates)
 }, null, 2));
