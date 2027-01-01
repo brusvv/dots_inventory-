@@ -1244,10 +1244,10 @@ function di3RunSystemSafetyUxUnitTests() {
       };
       di3EnsureStockCoreSchemas = function () { events.push("ensure_schemas"); };
       di3RecoverPreparedOperations = function (types) {
-        var type = String(types[0]);
+        var type = types.join(",");
         calls.push(type);
         events.push("recover:" + type);
-        return { recovered: type === "ORDER_CREATE" ? 1 : 0, results: [] };
+        return { recovered: types.indexOf("ORDER_CREATE") >= 0 ? 1 : 0, results: [] };
       };
       di3GetSpreadsheet = function () {
         events.push("get_spreadsheet");
