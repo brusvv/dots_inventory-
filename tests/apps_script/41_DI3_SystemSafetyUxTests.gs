@@ -955,7 +955,7 @@ function di3RunSystemSafetyUxUnitTests() {
     var originals = {
       withLock: di3WithLock,
       ensureSchemas: di3EnsureCoreFoundationSchemas,
-      normalizeText: di3NormalizeText,
+      normalizeText: globalThis.di3NormalizeText_,
       latestEvent: di3GetLatestPeriodEvent_,
       latestLocked: di3GetLatestLockedPeriod_,
       actor: di3GetActorEmail,
@@ -971,7 +971,7 @@ function di3RunSystemSafetyUxUnitTests() {
     try {
       di3WithLock = function (callback) { return callback(); };
       di3EnsureCoreFoundationSchemas = function () {};
-      di3NormalizeText = function (value) { return String(value || "").trim(); };
+      globalThis.di3NormalizeText_ = function (value) { return String(value || "").trim(); };
       di3GetLatestPeriodEvent_ = function (key) {
         var matches = events.filter(function (event) { return event.period_key === String(key); });
         return matches.length ? matches[matches.length - 1] : null;
@@ -1008,7 +1008,7 @@ function di3RunSystemSafetyUxUnitTests() {
     } finally {
       di3WithLock = originals.withLock;
       di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
-      di3NormalizeText = originals.normalizeText;
+      globalThis.di3NormalizeText_ = originals.normalizeText;
       di3GetLatestPeriodEvent_ = originals.latestEvent;
       di3GetLatestLockedPeriod_ = originals.latestLocked;
       di3GetActorEmail = originals.actor;
@@ -1020,7 +1020,7 @@ function di3RunSystemSafetyUxUnitTests() {
     var originals = {
       withLock: di3WithLock,
       ensureSchemas: di3EnsureCoreFoundationSchemas,
-      normalizeText: di3NormalizeText,
+      normalizeText: globalThis.di3NormalizeText_,
       latestEvent: di3GetLatestPeriodEvent_,
       actor: di3GetActorEmail,
       append: di3AppendTableRows
@@ -1029,7 +1029,7 @@ function di3RunSystemSafetyUxUnitTests() {
     try {
       di3WithLock = function (callback) { return callback(); };
       di3EnsureCoreFoundationSchemas = function () {};
-      di3NormalizeText = function (value) { return String(value || "").trim(); };
+      globalThis.di3NormalizeText_ = function (value) { return String(value || "").trim(); };
       di3GetLatestPeriodEvent_ = function () {
         return { period_key: "2026-10", status: "REOPENED", reopen_reason: "Старая причина", reopened_by: "actor" };
       };
@@ -1044,7 +1044,7 @@ function di3RunSystemSafetyUxUnitTests() {
     } finally {
       di3WithLock = originals.withLock;
       di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
-      di3NormalizeText = originals.normalizeText;
+      globalThis.di3NormalizeText_ = originals.normalizeText;
       di3GetLatestPeriodEvent_ = originals.latestEvent;
       di3GetActorEmail = originals.actor;
       di3AppendTableRows = originals.append;
