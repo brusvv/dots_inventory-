@@ -165,6 +165,26 @@ test("classifies known own-property, array-push and projection-hook dispatch pat
   );
 });
 
+test("does not resolve a locally shadowed project global as a global call", () => {
+  const report = analyzeSources([
+    {
+      path: "shadowed-project-global.gs",
+      content: [
+        "function di3SharedTarget() {}",
+        "function invokeNonCallableShadow() {",
+        "  const di3SharedTarget = 1;",
+        "  di3SharedTarget();",
+        "}",
+        "function invokeCallableShadow() {",
+        "  const di3SharedTarget = () => {};",
+        "  di3SharedTarget();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls.map(item => item.name), ["di3SharedTarget"]);
+});
+
 test("classifies operation handler registry and dependency-injected callback invocations", () => {
   const report = analyzeSources([
     {
