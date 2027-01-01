@@ -587,6 +587,33 @@ function di3SelectBackupRetentionSet_(eligible, keepLast) {
 }
 
 /**
+ * Compare a previously confirmed retention preview with a fresh selection.
+ * Candidate identity and all selection-driving summary fields must match.
+ */
+function di3BackupRetentionPreviewsMatch_(expected, actual) {
+  if (!expected || !actual || expected.status !== "DRY_RUN" || actual.status !== "DRY_RUN") return false;
+  var fields = [
+    "keep_last", "scanned", "eligible", "kept", "protected",
+    "trashed_skipped", "candidate_count", "protected_full_backup_id"
+  ];
+  for (var i = 0; i < fields.length; i++) {
+    if (expected[fields[i]] !== actual[fields[i]]) return false;
+  }
+  var expectedCandidates = expected.candidates || [];
+  var actualCandidates = actual.candidates || [];
+  if (expectedCandidates.length !== actualCandidates.length) return false;
+  for (var j = 0; j < expectedCandidates.length; j++) {
+    var left = expectedCandidates[j];
+    var right = actualCandidates[j];
+    if (!left || !right ||
+        String(left.file_id) !== String(right.file_id) ||
+        String(left.file_name) !== String(right.file_name) ||
+        String(left.created_at_utc) !== String(right.created_at_utc)) return false;
+  }
+  return true;
+}
+
+/**
  * Prune verified backups while preserving the newest FULL verification point.
  * The ordinary retention window is keep_last; one older FULL backup may be
  * retained in addition so sampled verification cannot displace the last FULL.
@@ -654,26 +681,38 @@ function di3PruneSpreadsheetBackups_(scope, options) {
   var candidates = retentionSet.candidates;
   var errors = [];
   var trashed = 0;
-  if (dryRun) {
+  var currentPreview = {
+    status: "DRY_RUN",
+    enabled: true,
+    dry_run: true,
+    keep_last: keepLast,
+    scanned: eligible.length + protectedCount + trashedSkipped,
+    eligible: eligible.length,
+    trashed_skipped: trashedSkipped,
+    kept: retained.length,
+    protected_full_backup_id: retentionSet.protected_full_backup ? retentionSet.protected_full_backup.file.getId() : null,
+    candidate_count: candidates.length,
+    candidates: candidates.map(function (item) {
+      return { file_id: item.file.getId(), file_name: item.file.getName(), created_at_utc: item.created_at_utc };
+    }),
+    trashed: 0,
+    protected: protectedCount,
+    errors: []
+  };
+  if (options.expected_preview &&
+      !di3BackupRetentionPreviewsMatch_(options.expected_preview, currentPreview)) {
     return {
-      status: "DRY_RUN",
+      status: "STALE_PREVIEW",
       enabled: true,
-      dry_run: true,
-      keep_last: keepLast,
-      scanned: eligible.length + protectedCount + trashedSkipped,
-      eligible: eligible.length,
-      trashed_skipped: trashedSkipped,
+      write_performed: false,
       kept: retained.length,
-      protected_full_backup_id: retentionSet.protected_full_backup ? retentionSet.protected_full_backup.file.getId() : null,
-      candidate_count: candidates.length,
-      candidates: candidates.map(function (item) {
-        return { file_id: item.file.getId(), file_name: item.file.getName(), created_at_utc: item.created_at_utc };
-      }),
       trashed: 0,
       protected: protectedCount,
-      errors: []
+      errors: [],
+      preview: currentPreview
     };
   }
+  if (dryRun) return currentPreview;
   candidates.forEach(function (item) {
     try {
       item.file.setTrashed(true);
@@ -759,7 +798,18 @@ function di3PruneSpreadsheetBackupsFromMenu() {
   if (answer !== ui.Button.YES) {
     return { status: "CANCELLED", write_performed: false, preview: preview };
   }
-  var result = di3PruneSpreadsheetBackups_(scope);
+  // Re-scan and compare the exact confirmed candidate set while holding
+  // ScriptLock; the same scan's file objects are then used for deletion.
+  var result = di3WithLock_(function () {
+    return di3PruneSpreadsheetBackups_(scope, { expected_preview: preview });
+  });
+  if (result.status === "STALE_PREVIEW") {
+    ui.alert("Очистка отменена",
+      "Состав резервных копий изменился после предварительного просмотра. " +
+      "Ничего не отправлено в корзину. Запусти очистку повторно, чтобы получить актуальный список.",
+      ui.ButtonSet.OK);
+    return result;
+  }
   var summary = "Результат: " + result.status + "\n" +
     "Оставлено: " + result.kept + "\n" +
     "Отправлено в корзину: " + result.trashed + "\n" +
