@@ -211,9 +211,9 @@ const confirmedResult = withPruneEnvironment(confirmedInventory, () =>
   }, { expected_preview: confirmedPreview }));
 assert.equal(confirmedResult.status, "COMPLETED");
 assert.equal(confirmedResult.trashed, 1);
-assert.deepEqual(
-  confirmedInventory.filter((item) => item.file.isTrashed()).map((item) => item.file.getId()),
-  confirmedPreview.candidates.map((item) => item.file_id),
+assert.equal(
+  confirmedInventory.filter((item) => item.file.isTrashed()).map((item) => item.file.getId()).join("|"),
+  confirmedPreview.candidates.map((item) => item.file_id).join("|"),
   "execution must trash exactly the candidate IDs shown in the confirmed preview"
 );
 
