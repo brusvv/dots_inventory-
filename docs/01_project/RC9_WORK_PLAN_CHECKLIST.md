@@ -1,20 +1,22 @@
-> **Актуальное дополнение от 02.01.2027 — приоритетнее более ранних статусов ниже.**
+> **Актуальный статус на 02.01.2027 — этот блок имеет приоритет над историческими snapshot-таблицами ниже.**
 >
-> | Направление | Актуальный статус | Граница |
+> | Направление | Статус | Evidence / граница |
 > |---|---|---|
-> | M2-A | **COMPLETE** | 78 production files; 0 parse errors; 0 duplicate globals; 0 top-level initializer cycles. |
-> | M2-B | **COMPLETE — PR #65 source + CI PASS** | 5 shared private-call edges заменены публичными facades; 10 узких orchestration exceptions документированы с владельцами, lock/idempotency контрактами. |
-> | M2-C | **COMPLETE — source wiring + CI** | 20 QA modules ↔ 14 Node runners ↔ workflows reconciled; PR #61 PASS. |
-> | M2-D | **COMPLETE — analyzer precision** | 52 findings classified 43/3/2/1/3; 0 unresolved direct-call names; PR #62 PASS. |
-> | M2-E | **COMPLETE — combined exact-head audit PASS** | Combined validation head `586c7676fee3ecea4d371e41bec6b4f0eac91018`: 0 SCC, 0 unresolved calls, 0 parse errors, 0 duplicates; 10 documented accepted private edges. |
-> | M3 | **BLOCKED — integration pending** | M2 audit complete on validation branch; M3 starts only after approved integration of PR #61–#65 and post-merge checks. |
-> | Order status-history SCC | **SOURCE FIX + CI PASS in PR #63; OPEN** | Exact PR #63 AST reports 0 production SCCs. Combined validation also passes with the M2-D analyzer. |
-> | UPD-01 | **RISK CONFIRMED; SOURCE FIX + 5 TESTS + CI PASS in PR #64; OPEN** | Retention verifies envelope, Script ID, payload SHA-256, file count and per-file hashes before pruning. |
-> | A-07 / WP-6 | **DEPRIORITIZED by owner; OPEN** | Source, tests and CI PASS on PR #59; R-7 disposable GAS/Drive runtime remains NOT RUN. |
-> | N-02 | **DEFERRED — owner decision required** | Не PASS; fault injection без отдельной авторизации не выполнять. |
-> | D-07 | **CLOSED by owner decision** | Не открывать без новых доказательств. |
+> | M2-A | COMPLETE | 78 production files; 0 parse errors, duplicate globals и initializer cycles на комбинированном exact head. |
+> | M2-B | COMPLETE — PR #65 source + CI PASS | 5 shared private edges закрыты facade-функциями; 10 узких orchestration exceptions задокументированы. |
+> | M2-C | COMPLETE — PR #61 source/docs + CI PASS | 20 QA modules, 14 Node runners, recursive loaders и CI workflows reconciled. |
+> | M2-D | COMPLETE — PR #62 source/tests + CI PASS | 52 dynamic dispatch findings классифицированы; 0 unresolved direct-call names. |
+> | M2-E | COMPLETE — combined exact-head audit PASS | Validation head `586c7676fee3ecea4d371e41bec6b4f0eac91018`; Quality Gates #53214941945 и Release Pipeline #53214941692 PASS; 0 production SCCs. |
+> | M3 | BLOCKED — integration pending | Начать ограниченные source moves после merge PR #61–65 и post-merge CI. |
+> | UPD-01 | SOURCE FIX + 5 TESTS + CI PASS in PR #64; OPEN | Integrity verification перед retention pruning внедрена; требует интеграции и post-merge CI. |
+> | A-07 / WP-6 | DEPRIORITIZED by owner; OPEN | F-01–F-05 source/tests/CI PASS; R-7 disposable GAS/Drive runtime NOT RUN. |
+> | N-02 | DEFERRED — owner decision | Не запускать без отдельной авторизации. |
+> | D-07 | CLOSED by owner decision | Не открывать без новых доказательств. |
 >
-> PR #58–#65 остаются OPEN и не merged. Все CI PASS привязаны к exact-head run IDs; это не разрешение на merge.
+> PR #61–65 объединяются в эту ветку по согласованному порядку. PR #58–60 не входят в этот merge batch и остаются открытыми отдельно. Runtime acceptance, deployment и production mutation не являются частью интеграции PR #61–65.
+>
+> **M2 final audit:** `docs/02_architecture/RC9_M2_FINAL_ARCHITECTURE_AUDIT_2027-01-02.md`.
+> **UPD-01 audit:** `docs/02_architecture/UPD01_SOURCE_BACKUP_RETENTION_INTEGRITY_AUDIT_2027-01-02.md`.
 >
 > ---
 >
