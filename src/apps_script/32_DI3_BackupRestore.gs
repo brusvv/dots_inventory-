@@ -586,6 +586,11 @@ function di3SelectBackupRetentionSet_(eligible, keepLast) {
   };
 }
 
+/**
+ * Prune verified backups while preserving the newest FULL verification point.
+ * The ordinary retention window is keep_last; one older FULL backup may be
+ * retained in addition so sampled verification cannot displace the last FULL.
+ */
 function di3PruneSpreadsheetBackups_(scope, options) {
   options = options || {};
   var dryRun = options.dry_run === true;
