@@ -63,8 +63,8 @@ The Branch Selector workflow was expanded to run on `fix/**` task branches and t
 
 ## 5. Disposition
 
-**UPD-01: SOURCE REMEDIATION + NODE TESTS + CI PASS in open PR #64.**
+**UPD-01: SOURCE REMEDIATION + NODE TESTS + CI PASS — INTEGRATED via PR #64.**
 
-The finding is confirmed and the fix is verified in CI. The PR is not merged. Do not describe UPD-01 as integrated/closed until the change is merged into the active integration base and the post-merge checks pass.
+The finding was confirmed and the fix is now integrated. Exact target HEAD `b2f20833013e891ed2548339e606119d1b3c583b` passed Apps Script Quality Gates run `53218439932`, Package run `53218439844` and Branch Provenance run `53218439828`. This closes the source-level UPD-01 finding. It does not replace Runtime Acceptance for installer/rollback/Drive workflows; no live Drive file was touched.
 
 This audit does not replace Runtime Acceptance for the installer, rollback or backup/restore workflows. No live Drive files were opened, modified or trashed; no Apps Script project or spreadsheet was changed.
