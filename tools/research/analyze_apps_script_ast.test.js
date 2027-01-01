@@ -20,6 +20,66 @@ test("resolves cross-file direct calls and callback strings", () => {
   assert.equal(report.totals.parseErrors, 0);
 });
 
+test("resolves standard built-in global calls without reporting missing project functions", () => {
+  const report = analyzeSources([
+    {
+      path: "builtins.gs",
+      content: [
+        "function useBuiltins() {",
+        "  String(1); Number('1'); Boolean(0); Error('x');",
+        "  isNaN(1); encodeURIComponent('x');",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls, []);
+});
+
+test("resolves locally bound callbacks and function-valued locals but keeps unknown calls unresolved", () => {
+  const report = analyzeSources([
+    {
+      path: "local-callables.gs",
+      content: [
+        "function invoke(callback, predicate) {",
+        "  const build = () => {};",
+        "  const makeId = function () {};",
+        "  function ensureEvent() {}",
+        "  callback(); predicate(); build(); makeId(); ensureEvent();",
+        "  function nested(handler) {",
+        "    const readHistory = () => {};",
+        "    handler(); readHistory();",
+        "  }",
+        "  nested(callback);",
+        "  const notCallable = 1;",
+        "  notCallable(); missingLocal();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(
+    report.unresolvedDirectCalls.map(item => item.name).sort(),
+    ["missingLocal", "notCallable"]
+  );
+});
+
+test("does not resolve a block-local callable outside its lexical block", () => {
+  const report = analyzeSources([
+    {
+      path: "block-scope.gs",
+      content: [
+        "function invoke() {",
+        "  if (true) {",
+        "    const onlyInside = () => {};",
+        "    onlyInside();",
+        "  }",
+        "  onlyInside();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls.map(item => item.name), ["onlyInside"]);
+});
+
 test("reports cross-module calls to underscore-private functions but excludes same-file and public calls", () => {
   const report = analyzeSources([
     { path: "storage.gs", content: "function readRows_() {} function publicRead() {} function localCaller() { readRows_(); }" },
@@ -267,5 +327,7 @@ test("production top-level initializers use only reviewed static wrappers", () =
   assert.deepEqual(unexpected, [], "top-level initializers must not invoke runtime services or arbitrary functions");
   assert.ok(initializers.filter(item => item.sideEffectful).every(item => item.initializerCalls.length > 0),
     "every conservative side-effect flag should be explainable by an inventoried call");
+  assert.equal(report.totals.topLevelSideEffectfulInitializers, 0,
+    "reviewed Object static wrappers must not be reported as side-effectful production initializers");
 });
 
