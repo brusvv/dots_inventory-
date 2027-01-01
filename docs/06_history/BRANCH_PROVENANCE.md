@@ -344,3 +344,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at c9739546e2eb942e07ee3bb545097b536bc4ca41
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `test/rc9-packvariants-contract-20270101`
+
+- Created at (UTC): `2027-01-01T13:05:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `1ca2cc9f754c1a23e139bf24b340a09aea4d3d2b`
+- Purpose: Add focused PackVariants single-item lock-facade and batch snapshot/write contract regression tests
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at 1ca2cc9f754c1a23e139bf24b340a09aea4d3d2b
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
