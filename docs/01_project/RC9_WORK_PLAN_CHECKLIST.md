@@ -477,3 +477,6 @@ Source remains unchanged. Do not open a new branch until PR #54 is merged or clo
 A source-level risk was identified in di3GetOrCreatePackVariantsUnderLock: newly generated variants are inserted into the caller-provided in-memory indexes during request iteration, but the durable batch append occurs only after the full loop. If a later request fails validation, the function throws without appending while earlier generated records remain in the supplied snapshot. A retry reusing that snapshot could observe a phantom variant ID.
 
 Status: NEEDS REGRESSION / CALLER TRACE. Not yet classified as a production incident. Before source remediation, add a test for valid-first/invalid-later, assert no append and unchanged snapshots, then retry with the same snapshot. Trace all callers for snapshot reuse after exceptions. Preferred fix if confirmed: stage deltas locally, validate all requests, append once, then publish index mutations.
+
+
+Caller trace refinement: the canonical caller is di3SaveSupplyDraft. It does not catch and continue after materialization failure; the Apps Script invocation aborts, and a later user retry creates a fresh snapshot. Phantom snapshot state is therefore not demonstrated to survive a canonical production retry. Keep this as a P2 robustness/API-contract test gap, not a confirmed production incident or P1.
