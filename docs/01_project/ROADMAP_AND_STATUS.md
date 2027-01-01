@@ -3541,3 +3541,6 @@ Existing tests cover core batch behavior, duplicate reuse, snapshot reuse and in
 ### PackVariants batch atomicity finding
 
 Read-only review identified a possible in-memory consistency defect: the batch resolver mutates caller snapshots before the durable append at the end of the loop. A later validation error can leave phantom variant records in memory despite no append. Status: NEEDS REGRESSION / CALLER TRACE, not a confirmed production incident. Source remediation is held until caller reuse behavior is established.
+
+
+Caller trace refinement: canonical di3SaveSupplyDraft does not reuse the snapshot after a failed materialization call; the invocation aborts and a later retry creates a fresh snapshot. The batch mutation issue remains a P2 robustness/API-contract gap, not a demonstrated production retry defect.
