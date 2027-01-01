@@ -675,6 +675,22 @@ function di3RunOrderDomainUnitTests() {
     }
   });
 
+  test("order status history accepts a known prior recovery comment only with exact transition identity", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.rows.push(["H-LEGACY", "ORDER", "ORDER-1", "Новый", "В пути", at, "actor", "OP-1", "Восстановление истории отправки заказа"]);
+      equal(di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "OP-1",
+        "Склад списан по FIFO при отправке заказа"), false);
+      equal(store.rows.length, 1);
+    });
+  });
+
+  test("same-status retry for a new order does not invent a predecessor event", function () {
+    equal(di3EnsureOrderStatusHistoryForCurrentState_({
+      order_id: "ORDER-NEW", status: DI3_ORDER_STATUS.NEW
+    }, DI3_ORDER_STATUS.NEW), false);
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Order-domain tests failed: " + JSON.stringify(failures));
   return report;
