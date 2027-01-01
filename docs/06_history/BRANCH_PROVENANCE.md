@@ -272,3 +272,24 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at 2d018f196f9c2b1814e37fd3893e31396c9ca869
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `refactor/supply-projection-contract-20270101`
+
+- Created at (UTC): `2027-01-01T14:30:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `6d8a712fe727d79c419fe57398d3a5532d34c2e3`
+- Purpose: Extract the pure Supply document projection normalization and assertion contract, update consumers, manifest and explicit test runners, and preserve existing behavior
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+
+### `fix/rc9-backup-retention-a07-20270101`
+
+- Created at (UTC): `2027-01-01T14:24:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `6d8a712fe727d79c419fe57398d3a5532d34c2e3`
+- Purpose: Strengthen A-07 backup retention regression coverage at the pruning boundary, including the last FULL copy and protected/invalid backup metadata
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
