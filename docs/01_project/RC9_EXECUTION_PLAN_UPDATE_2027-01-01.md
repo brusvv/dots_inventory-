@@ -218,3 +218,8 @@ A confirmed boundary defect is Order Workspace → private Order Workflow FIFO s
 The ownership map now records the source-level lock and migration review on integration HEAD 714d76bf667b33789874870b60abd4fdb92dd990. The outermost di3WithLock_ acquires ScriptLock and nested synchronous services reuse execution-local lock depth. FIFO rebuild is a caller-held-lock facade. Setup orchestrates migration sequence; SchemaRegistry/MoneyCore own implementations; MoneyMigration remains a separately confirmed, backup-gated workflow.
 
 Do not change lock boundaries or migration facades until full mutating call graphs and operation/idempotency handlers are mapped. Next audit: callback/dynamic-dispatch mapping and complete mutation boundary inventory; then M2-C runner/workflow reconciliation.
+
+
+### PackVariants review
+
+The existing single/batch split is intentional and should be preserved: StockCore and ProductCatalog call a caller-held-lock single-item helper; SupplyDomain uses a caller-held-lock batch helper with operation-local snapshots and one append. Next step is focused tests and complete caller/retry audit, not a mechanical facade rewrite. Clarified M1 dynamic-dispatch count: only two hook-registry invocation sites; the other 46 findings are property checks/array pushes.
