@@ -9,93 +9,51 @@
 
 This is a first-pass ownership map derived from the production manifest paths. It is not a claim that every file already has a formally declared owner or stable public API. Legacy/root modules remain a separate group until each is assigned to a domain and responsibility.
 
-### Core — 0 modules
+### Core — 4 modules
 
-
-
-### Domain — 0 modules
-
-
-
-### Application — 0 modules
-
-
-
-### Infrastructure — 0 modules
-
-
-
-### Presentation — 0 modules
-
-
-
-### GitHub updater — 0 modules
-
-
-
-### Legacy/root modules — 78 modules
-
-- `src/apps_script/00_DI3_AppConfig.gs`
-- `src/apps_script/infrastructure/time/DI3_ConfiguredTimeZoneProvider.gs`
 - `src/apps_script/core/dates/00_DI3_DateCore.gs`
-- `src/apps_script/infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs`
-- `src/apps_script/github_updater/00_DI3_GitHubStartup.gs`
-- `src/apps_script/00_DI3_RuntimeServices.gs`
-- `src/apps_script/infrastructure/crypto/DI3_Sha256Service.gs`
-- `src/apps_script/infrastructure/schema/DI3_TableSchemaDefinitions.gs`
-- `src/apps_script/00_DI3_SchemaRegistry.gs`
-- `src/apps_script/application/diagnostics/DI3_TimeZonePreflight.gs`
-- `src/apps_script/presentation/diagnostics/DI3_TimeZoneDiagnosticView.gs`
-- `src/apps_script/00_DI3_OperationState.gs`
 - `src/apps_script/core/identity/01_DI3_ProductIdentity.gs`
 - `src/apps_script/core/identity/DI3_ProductDisplayCode.gs`
-- `src/apps_script/infrastructure/repositories/products/02_DI3_ProductsRepository.gs`
-- `src/apps_script/application/catalog/maintenance/DI3_ProductDiameterRepair.gs`
-- `src/apps_script/infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs`
-- `src/apps_script/03_DI3_PackVariants.gs`
-- `src/apps_script/04_DI3_Setup.gs`
+- `src/apps_script/core/money/30_DI3_MoneyMathCore.gs`
+
+### Domain — 3 modules
+
 - `src/apps_script/domain/fifo/replay/06_DI3_FifoReplayCore.gs`
-- `src/apps_script/application/fifo/projections/DI3_FifoReplayHooks.gs`
-- `src/apps_script/infrastructure/repositories/products/DI3_ProductPublicCodesRepository.gs`
-- `src/apps_script/application/catalog/maintenance/DI3_ProductPublicCodeAllocator.gs`
 - `src/apps_script/domain/valuation/DI3_ProductFifoValuation.gs`
 - `src/apps_script/domain/stock/DI3_ManualMovementPolicy.gs`
-- `src/apps_script/07_DI3_StockCore.gs`
-- `src/apps_script/08_DI3_WarehouseManager.gs`
-- `src/apps_script/10_DI3_ProductCatalog.gs`
-- `src/apps_script/10_DI3_ProductCatalogEntrypoints.gs`
-- `src/apps_script/09_DI3_SupplyDocumentProjectionContract.gs`
-- `src/apps_script/11_DI3_SupplyDomain.gs`
-- `src/apps_script/12_DI3_SupplyReceiving.gs`
-- `src/apps_script/presentation/supplies/DI3_SupplyFormEvents.gs`
-- `src/apps_script/14_DI3_SupplyFormLifecycle.gs`
-- `src/apps_script/15_DI3_OrderDomain.gs`
+
+### Application — 8 modules
+
+- `src/apps_script/application/diagnostics/DI3_TimeZonePreflight.gs`
+- `src/apps_script/application/catalog/maintenance/DI3_ProductDiameterRepair.gs`
+- `src/apps_script/application/fifo/projections/DI3_FifoReplayHooks.gs`
+- `src/apps_script/application/catalog/maintenance/DI3_ProductPublicCodeAllocator.gs`
 - `src/apps_script/application/orders/projections/DI3_OrderWorkspaceHooks.gs`
-- `src/apps_script/16_DI3_OrderWorkflow.gs`
 - `src/apps_script/application/orders/register/DI3_OrderRegisterDateTimeInput.gs`
-- `src/apps_script/17_DI3_OrderWorkspace.gs`
-- `src/apps_script/19_DI3_WarehouseViews.gs`
-- `src/apps_script/presentation/fifo/DI3_FifoHistoryWorkspace.gs`
 - `src/apps_script/application/diagnostics/DI3_InstallationDiagnosticsReport.gs`
-- `src/apps_script/presentation/diagnostics/DI3_InstallationDiagnosticsView.gs`
-- `src/apps_script/22_DI3_MenuAndFilterUtils.gs`
-- `src/apps_script/23_DI3_PeriodGuard.gs`
-- `src/apps_script/24_DI3_IncrementalFifo.gs`
-- `src/apps_script/24_DI3_FifoRebuildWorkspace.gs`
-- `src/apps_script/infrastructure/triggers/DI3_TriggerLifecycle.gs`
 - `src/apps_script/application/events/26_DI3_EventDispatcher.gs`
-- `src/apps_script/27_DI3_OperationExecutor.gs`
-- `src/apps_script/27_DI3_OperationRecoveryCoordinator.gs`
-- `src/apps_script/28_DI3_InstallationPreflight.gs`
-- `src/apps_script/29_DI3_SettingsRepository.gs`
-- `src/apps_script/core/money/30_DI3_MoneyMathCore.gs`
-- `src/apps_script/30_DI3_MoneyCore.gs`
-- `src/apps_script/30_DI3_MoneyMigration.gs`
-- `src/apps_script/31_DI3_FinanceDashboard.gs`
-- `src/apps_script/32_DI3_BackupRestore.gs`
-- `src/apps_script/33_DI3_SchemaVersioning.gs`
-- `src/apps_script/34_DI3_HistoricalSupply.gs`
-- `src/apps_script/36_DI3_SupplyFullEdit.gs`
+
+### Infrastructure — 8 modules
+
+- `src/apps_script/infrastructure/time/DI3_ConfiguredTimeZoneProvider.gs`
+- `src/apps_script/infrastructure/time/DI3_ConfiguredDateTimeAdapter.gs`
+- `src/apps_script/infrastructure/crypto/DI3_Sha256Service.gs`
+- `src/apps_script/infrastructure/schema/DI3_TableSchemaDefinitions.gs`
+- `src/apps_script/infrastructure/repositories/products/02_DI3_ProductsRepository.gs`
+- `src/apps_script/infrastructure/repositories/supplies/02_DI3_SupplyRepository.gs`
+- `src/apps_script/infrastructure/repositories/products/DI3_ProductPublicCodesRepository.gs`
+- `src/apps_script/infrastructure/triggers/DI3_TriggerLifecycle.gs`
+
+### Presentation — 4 modules
+
+- `src/apps_script/presentation/diagnostics/DI3_TimeZoneDiagnosticView.gs`
+- `src/apps_script/presentation/supplies/DI3_SupplyFormEvents.gs`
+- `src/apps_script/presentation/fifo/DI3_FifoHistoryWorkspace.gs`
+- `src/apps_script/presentation/diagnostics/DI3_InstallationDiagnosticsView.gs`
+
+### GitHub updater — 11 modules
+
+- `src/apps_script/github_updater/00_DI3_GitHubStartup.gs`
 - `src/apps_script/github_updater/43_DI3_GitHubApiClient.gs`
 - `src/apps_script/github_updater/43_DI3_GitHubDeploymentManager.gs`
 - `src/apps_script/github_updater/43_DI3_GitHubBranchSelector.gs`
@@ -106,6 +64,42 @@ This is a first-pass ownership map derived from the production manifest paths. I
 - `src/apps_script/github_updater/46_DI3_GitHubCodeRollback.gs`
 - `src/apps_script/github_updater/47_DI3_GitHubTokenSettings.gs`
 - `src/apps_script/github_updater/48_DI3_GitHubDiagnostics.gs`
+
+### Legacy/root modules — 40 modules
+
+- `src/apps_script/00_DI3_AppConfig.gs`
+- `src/apps_script/00_DI3_RuntimeServices.gs`
+- `src/apps_script/00_DI3_SchemaRegistry.gs`
+- `src/apps_script/00_DI3_OperationState.gs`
+- `src/apps_script/03_DI3_PackVariants.gs`
+- `src/apps_script/04_DI3_Setup.gs`
+- `src/apps_script/07_DI3_StockCore.gs`
+- `src/apps_script/08_DI3_WarehouseManager.gs`
+- `src/apps_script/10_DI3_ProductCatalog.gs`
+- `src/apps_script/10_DI3_ProductCatalogEntrypoints.gs`
+- `src/apps_script/09_DI3_SupplyDocumentProjectionContract.gs`
+- `src/apps_script/11_DI3_SupplyDomain.gs`
+- `src/apps_script/12_DI3_SupplyReceiving.gs`
+- `src/apps_script/14_DI3_SupplyFormLifecycle.gs`
+- `src/apps_script/15_DI3_OrderDomain.gs`
+- `src/apps_script/16_DI3_OrderWorkflow.gs`
+- `src/apps_script/17_DI3_OrderWorkspace.gs`
+- `src/apps_script/19_DI3_WarehouseViews.gs`
+- `src/apps_script/22_DI3_MenuAndFilterUtils.gs`
+- `src/apps_script/23_DI3_PeriodGuard.gs`
+- `src/apps_script/24_DI3_IncrementalFifo.gs`
+- `src/apps_script/24_DI3_FifoRebuildWorkspace.gs`
+- `src/apps_script/27_DI3_OperationExecutor.gs`
+- `src/apps_script/27_DI3_OperationRecoveryCoordinator.gs`
+- `src/apps_script/28_DI3_InstallationPreflight.gs`
+- `src/apps_script/29_DI3_SettingsRepository.gs`
+- `src/apps_script/30_DI3_MoneyCore.gs`
+- `src/apps_script/30_DI3_MoneyMigration.gs`
+- `src/apps_script/31_DI3_FinanceDashboard.gs`
+- `src/apps_script/32_DI3_BackupRestore.gs`
+- `src/apps_script/33_DI3_SchemaVersioning.gs`
+- `src/apps_script/34_DI3_HistoricalSupply.gs`
+- `src/apps_script/36_DI3_SupplyFullEdit.gs`
 - `src/apps_script/48_DI3_SupplyCorrection.gs`
 - `src/apps_script/50_DI3_SupplyCorrectionRelations.gs`
 - `src/apps_script/52_DI3_SupplyCorrectionFifoPreview.gs`
