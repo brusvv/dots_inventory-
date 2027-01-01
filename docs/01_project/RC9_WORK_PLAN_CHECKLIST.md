@@ -463,3 +463,10 @@ M2-B remains PARTIAL. Complete mutating call-graph coverage, operation/idempoten
 Read-only review confirms the existing PackVariants split is intentional: public self-locking single-item facade plus caller-held-lock single/batch implementations. StockCore and ProductCatalog call the single-item under-lock helper inside their own locked transactions; SupplyDomain uses the batch helper with operation-local snapshots and one append write. Do not mechanically replace batch calls with repeated single-item calls. No source change is justified yet; focused tests for lock preconditions, snapshot reuse, stable ordering, one batch append and retry behavior remain pending.
 
 Clarification: the M1 count of 48 analyzer findings comprises 43 own-property checks, 3 array pushes and 2 projection-hook registry dispatches. It is not 48 dynamic invocation sites.
+
+
+### PackVariants regression coverage gap review
+
+Existing tests already cover one-write batch creation, duplicate request ID reuse, public facade delegation, operation snapshot reuse, inactive product/variant rejection and supply-line identity validation. Additional focused coverage is still required for: zero-lock rejection on both under-lock entrypoints; full batch result ordering; no-write paths; exact snapshot mutation boundaries; single-item create/reuse/reject behavior; and append acknowledgement-loss recovery with a stateful fake repository.
+
+Source remains unchanged. Do not open a new branch until PR #54 is merged or closed. PR #54 is currently mergeable with all head checks passing, but its ancestry diverges from integration and must be reviewed before any merge.
