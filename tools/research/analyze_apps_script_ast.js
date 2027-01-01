@@ -389,53 +389,6 @@ function analyzeSources(inputs, runnerInputs = []) {
     });
   }
 
-  function getDynamicCallableAlias(callNode, name) {
-    let current = callNode.parent;
-    while (current) {
-      if (ts.isBlock(current)) {
-        for (const statement of current.statements) {
-          if (!ts.isVariableStatement(statement)) continue;
-          for (const declaration of statement.declarationList.declarations) {
-            if (
-              ts.isIdentifier(declaration.name) &&
-              declaration.name.text === name &&
-              declaration.initializer &&
-              isPotentialCallableInitializer(declaration.initializer) &&
-              !ts.isArrowFunction(declaration.initializer) &&
-              !ts.isFunctionExpression(declaration.initializer)
-            ) {
-              return { initializer: declaration.initializer };
-            }
-          }
-        }
-      }
-      current = current.parent;
-    }
-    return null;
-  }
-
-  function classifyDynamicCallableAlias(owner, name) {
-    if (owner === "di3ExecutePreparedOperationLocked_" && name === "handler") return "operation-handler-registry";
-    if (
-      owner === "di3EnsureInitialSupplyDraftStatusHistory_" &&
-      ["readHistory", "verifyHistoryId", "ensureEvent"].includes(name)
-    ) return "dependency-injected-callback";
-    return "dynamic-local-callable-alias";
-  }
-
-  function recordDynamicCallableAlias(callNode, name, alias, owner) {
-    dynamicDispatch.push({
-      kind: "local-callable-alias",
-      classification: classifyDynamicCallableAlias(owner, name),
-      bindingName: name,
-      targetExpression: alias.initializer.getText(file.sourceFile),
-      file: file.path,
-      line: lineOf(file.sourceFile, callNode),
-      owner,
-      sourceKind: sourceKindForFile(file.path)
-    });
-  }
-
   function hasFunctionScopedVarBinding(functionNode, name) {
     let found = false;
     const scan = child => {
