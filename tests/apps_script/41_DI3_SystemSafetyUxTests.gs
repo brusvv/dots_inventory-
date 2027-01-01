@@ -951,6 +951,207 @@ function di3RunSystemSafetyUxUnitTests() {
     }
   });
 
+  test("PeriodGuard reopen retry recognizes a persisted event after lost append acknowledgement", function () {
+    var originals = {
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      normalizeText: globalThis.di3NormalizeText_,
+      latestEvent: di3GetLatestPeriodEvent_,
+      latestLocked: di3GetLatestLockedPeriod_,
+      actor: di3GetActorEmail,
+      append: di3AppendTableRows
+    };
+    var events = [{
+      period_key: "2026-10", period_start: new Date("2026-10-01T00:00:00Z"),
+      period_end: new Date("2026-10-31T23:59:59Z"), status: "LOCKED",
+      locked_at: new Date("2026-11-01T00:00:00Z"), locked_by: "actor",
+      reopened_at: "", reopened_by: "", reopen_reason: "", note: "close note"
+    }];
+    var appendCalls = 0;
+    try {
+      di3WithLock = function (callback) { return callback(); };
+      di3EnsureCoreFoundationSchemas = function () {};
+      globalThis.di3NormalizeText_ = function (value) { return String(value || "").trim(); };
+      di3GetLatestPeriodEvent_ = function (key) {
+        var matches = events.filter(function (event) { return event.period_key === String(key); });
+        return matches.length ? matches[matches.length - 1] : null;
+      };
+      di3GetLatestLockedPeriod_ = function () {
+        var matches = events.filter(function (event) { return event.status === "LOCKED"; });
+        return matches.length ? matches[matches.length - 1] : null;
+      };
+      di3GetActorEmail = function () { return "actor"; };
+      di3AppendTableRows = function (table, batch) {
+        if (table !== "PeriodLocks") throw new Error("Unexpected table " + table);
+        appendCalls++;
+        var row = batch[0];
+        events.push({
+          period_key: row[0], period_start: row[1], period_end: row[2], status: row[3],
+          locked_at: row[4], locked_by: row[5], reopened_at: row[6],
+          reopened_by: row[7], reopen_reason: row[8], note: row[9]
+        });
+        throw new Error("PeriodLocks append acknowledgement lost");
+      };
+
+      var firstError = null;
+      try { di3ReopenAccountingPeriod("2026-10", "Исправление сверки"); }
+      catch (error) { firstError = error; }
+      equal(!!firstError, true);
+      includes(firstError.message, "acknowledgement lost");
+      equal(appendCalls, 1);
+
+      var retry = di3ReopenAccountingPeriod("2026-10", "Исправление сверки");
+      equal(retry.status, "ALREADY_REOPENED");
+      equal(retry.reason, "Исправление сверки");
+      equal(retry.reopened_by, "actor");
+      equal(appendCalls, 1);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      globalThis.di3NormalizeText_ = originals.normalizeText;
+      di3GetLatestPeriodEvent_ = originals.latestEvent;
+      di3GetLatestLockedPeriod_ = originals.latestLocked;
+      di3GetActorEmail = originals.actor;
+      di3AppendTableRows = originals.append;
+    }
+  });
+
+  test("PeriodGuard refuses to disguise a different reopen reason as an idempotent retry", function () {
+    var originals = {
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      normalizeText: globalThis.di3NormalizeText_,
+      latestEvent: di3GetLatestPeriodEvent_,
+      actor: di3GetActorEmail,
+      append: di3AppendTableRows
+    };
+    var appendCalls = 0;
+    try {
+      di3WithLock = function (callback) { return callback(); };
+      di3EnsureCoreFoundationSchemas = function () {};
+      globalThis.di3NormalizeText_ = function (value) { return String(value || "").trim(); };
+      di3GetLatestPeriodEvent_ = function () {
+        return { period_key: "2026-10", status: "REOPENED", reopen_reason: "Старая причина", reopened_by: "actor" };
+      };
+      di3GetActorEmail = function () { return "actor"; };
+      di3AppendTableRows = function () { appendCalls++; };
+      var error = null;
+      try { di3ReopenAccountingPeriod("2026-10", "Другая причина"); }
+      catch (caught) { error = caught; }
+      equal(!!error, true);
+      includes(error.message, "другой причиной");
+      equal(appendCalls, 0);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      globalThis.di3NormalizeText_ = originals.normalizeText;
+      di3GetLatestPeriodEvent_ = originals.latestEvent;
+      di3GetActorEmail = originals.actor;
+      di3AppendTableRows = originals.append;
+    }
+  });
+
+  test("PeriodGuard reopen retry succeeds when the first append failed before persistence", function () {
+    var originals = {
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      normalizeText: globalThis.di3NormalizeText_,
+      latestEvent: di3GetLatestPeriodEvent_,
+      latestLocked: di3GetLatestLockedPeriod_,
+      actor: di3GetActorEmail,
+      append: di3AppendTableRows
+    };
+    var events = [{
+      period_key: "2026-10", period_start: new Date("2026-10-01T00:00:00Z"),
+      period_end: new Date("2026-10-31T23:59:59Z"), status: "LOCKED",
+      locked_at: new Date("2026-11-01T00:00:00Z"), locked_by: "actor",
+      reopened_at: "", reopened_by: "", reopen_reason: "", note: "close note"
+    }];
+    var appendCalls = 0;
+    try {
+      di3WithLock = function (callback) { return callback(); };
+      di3EnsureCoreFoundationSchemas = function () {};
+      globalThis.di3NormalizeText_ = function (value) { return String(value || "").trim(); };
+      di3GetLatestPeriodEvent_ = function (key) {
+        var matches = events.filter(function (event) { return event.period_key === String(key); });
+        return matches.length ? matches[matches.length - 1] : null;
+      };
+      di3GetLatestLockedPeriod_ = function () {
+        var matches = events.filter(function (event) { return event.status === "LOCKED"; });
+        return matches.length ? matches[matches.length - 1] : null;
+      };
+      di3GetActorEmail = function () { return "actor"; };
+      di3AppendTableRows = function (table, batch) {
+        if (table !== "PeriodLocks") throw new Error("Unexpected table " + table);
+        appendCalls++;
+        if (appendCalls === 1) throw new Error("append failed before persistence");
+        var row = batch[0];
+        events.push({
+          period_key: row[0], period_start: row[1], period_end: row[2], status: row[3],
+          locked_at: row[4], locked_by: row[5], reopened_at: row[6],
+          reopened_by: row[7], reopen_reason: row[8], note: row[9]
+        });
+      };
+
+      var firstError = null;
+      try { di3ReopenAccountingPeriod("2026-10", "Исправление сверки"); }
+      catch (error) { firstError = error; }
+      equal(!!firstError, true);
+      includes(firstError.message, "append failed before persistence");
+      equal(appendCalls, 1);
+
+      var retry = di3ReopenAccountingPeriod("2026-10", "Исправление сверки");
+      equal(retry.status, "REOPENED");
+      equal(appendCalls, 2);
+      var confirmed = di3ReopenAccountingPeriod("2026-10", "Исправление сверки");
+      equal(confirmed.status, "ALREADY_REOPENED");
+      equal(appendCalls, 2);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      globalThis.di3NormalizeText_ = originals.normalizeText;
+      di3GetLatestPeriodEvent_ = originals.latestEvent;
+      di3GetLatestLockedPeriod_ = originals.latestLocked;
+      di3GetActorEmail = originals.actor;
+      di3AppendTableRows = originals.append;
+    }
+  });
+
+  test("PeriodGuard does not confirm a malformed REOPENED event without a timestamp", function () {
+    var originals = {
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      normalizeText: globalThis.di3NormalizeText_,
+      latestEvent: di3GetLatestPeriodEvent_,
+      actor: di3GetActorEmail,
+      append: di3AppendTableRows
+    };
+    var appendCalls = 0;
+    try {
+      di3WithLock = function (callback) { return callback(); };
+      di3EnsureCoreFoundationSchemas = function () {};
+      globalThis.di3NormalizeText_ = function (value) { return String(value || "").trim(); };
+      di3GetLatestPeriodEvent_ = function () {
+        return { period_key: "2026-10", status: "REOPENED", reopened_at: "", reopen_reason: "Причина" };
+      };
+      di3GetActorEmail = function () { return "actor"; };
+      di3AppendTableRows = function () { appendCalls++; };
+      var caught = null;
+      try { di3ReopenAccountingPeriod("2026-10", "Причина"); }
+      catch (error) { caught = error; }
+      equal(!!caught, true);
+      includes(caught.message, "не содержит корректную дату повторного открытия");
+      equal(appendCalls, 0);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      globalThis.di3NormalizeText_ = originals.normalizeText;
+      di3GetLatestPeriodEvent_ = originals.latestEvent;
+      di3GetActorEmail = originals.actor;
+      di3AppendTableRows = originals.append;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("System Safety UX tests failed: " + JSON.stringify(failed));
   return report;
