@@ -428,3 +428,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: test/packvariants-regression-contract-20270101 at 855bc9061f9239fdb1bbe7b607f8fa116afe6e03
 - Intended PR target (base): `test/packvariants-regression-contract-20270101`
+
+
+### `fix/periodguard-reopen-recovery-20270101`
+
+- Created at (UTC): `2027-01-01T17:52:08Z`
+- Base ref: `fix/order-status-history-recovery-20270101-stack`
+- Base commit: `74f5386cd40a01e9e06cb7253e0df82acc7db22b`
+- Purpose: Make PeriodGuard reopen retries idempotent after a lost PeriodLocks append acknowledgement and add fault-injection regression coverage
+- Responsible owner: brusvv (repository owner)
+- Depends on: fix/order-status-history-recovery-20270101-stack at 74f5386cd40a01e9e06cb7253e0df82acc7db22b
+- Intended PR target (base): `fix/order-status-history-recovery-20270101-stack`
