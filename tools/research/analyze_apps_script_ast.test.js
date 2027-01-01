@@ -35,6 +35,21 @@ test("resolves standard built-in global calls without reporting missing project 
   assert.deepEqual(report.unresolvedDirectCalls, []);
 });
 
+test("does not treat a locally shadowed standard global as a built-in", () => {
+  const report = analyzeSources([
+    {
+      path: "shadowed-builtin.gs",
+      content: [
+        "function shadowBuiltin() {",
+        "  const String = 1;",
+        "  String();",
+        "}"
+      ].join("\n")
+    }
+  ]);
+  assert.deepEqual(report.unresolvedDirectCalls.map(item => item.name), ["String"]);
+});
+
 test("resolves locally bound callbacks and function-valued locals but keeps unknown calls unresolved", () => {
   const report = analyzeSources([
     {
