@@ -1,3 +1,73 @@
+> **Актуальное дополнение от 01.01.2027 — имеет приоритет над более старыми статусами ниже.** Проверенный HEAD документационной RC9-ветки: 4bb16d34abbbf38808aaa089d66a2fcfc7fb6371. PR #32 интегрировал WP-1; старые записи о том, что WP-1 ветка отсутствует и CI не запускался, являются историческими.
+
+## Текущий статус и последовательность исполнения
+
+### Подтверждённые обновления
+
+| Пункт | Актуальный статус | Доказательство / граница |
+|---|---|---|
+| WP-1 Finance Dashboard tests | **INTEGRATED; CI PASS; runtime NOT RUN** | PR #32 merged; merge commit 4bb16d34abbbf38808aaa089d66a2fcfc7fb6371. CI на PR head d487c2570cdc458075e124a5f710506a2d5ac4a1: Branch Provenance PASS, source-and-regression-tests PASS, release-contract PASS. |
+| WP1-CI | **PASS** | QA test count и installation package expectation синхронизированы 19 → 20 в PR #32. |
+| WP-2 Requirements reconciliation | **PARTIAL / owner review** | PR #30 и документы перенесены; это не является принятием всех решений владельцем. |
+| WP-3 C-06 runbook/probe | **NOT RUN** | Не начинать без отдельной авторизации на runtime write/concurrency tests. |
+| M1–M5 Modular architecture | **OPEN / NOT ACCEPTED** | Предыдущий архитектурный аудит — историческая база; нужен свежий аудит на текущем HEAD до source moves. |
+| A-07 / WP-6 | **FAIL / P1 release blocker** | Воспроизведён риск удаления единственной FULL-копии; исправление и поведенческие тесты ещё обязательны. |
+| N-02 | **DEFERRED — owner decision required** | Не PASS; fault injection не выполнять без отдельного разрешения. |
+| D-07 | **CLOSED by owner decision** | Не открывать без новых доказательств. |
+| UPD-01 | **NOT VERIFIED** | Нужен ограниченный read-only audit; не смешивать с D-07. |
+
+WP-1 CI PASS подтверждает Node/CI уровень на PR head, но не подтверждает GAS Runtime Acceptance, визуальную проверку Dashboard или User Acceptance в disposable workbook. Production source не менялся в WP-1.
+
+### Обязательный порядок работ
+
+| № | Work package | Приоритет | Входные зависимости | Критерий выхода |
+|---:|---|---|---|---|
+| 0 | Baseline / governance | P0 | Текущая RC9 docs branch | HEAD, статусы, owner decisions и evidence согласованы |
+| 1 | WP-6 — A-07 retention fix | P1 blocker | Текущая backup/retention реализация | Последняя пригодная FULL-копия защищена; regression tests доказывают retention invariants |
+| 2 | M1 — fresh module inventory | P1 | Зафиксированный HEAD | Production/QA/probe counts, manifest paths/order, функции, globals, dynamic calls, callbacks и test traceability инвентаризированы |
+| 3 | M2 — boundary design | P1 | M1 | Для смешанных модулей утверждены responsibility, layer, public API, lock/write ownership и dependency direction |
+| 4 | M3 — bounded source migration | P1 | M2 slice approval | Каждый slice перемещён/разделён с manifest/bootstrap/runner updates; focused tests PASS |
+| 5 | M4 — QA/probe organization | P1 | План M3 и recursive loaders | Все QA-модули загружаются ровно один раз; probes исключены из production bundle |
+| 6 | M5 — full technical acceptance | P0 | M3/M4 завершены | Manifest audit, deterministic build, AST, callbacks/globals, initializer order, dependency/layer checks, bootstrap, regression suites и CI PASS на exact SHA |
+| 7 | R-0 — disposable runtime baseline | P0 | M5 PASS и отдельное разрешение | Отдельный Script ID/workbook, установка, preflight, triggers и read-only baseline без неожиданных мутаций |
+| 8 | Core business runtime: R-4/R-5 | P0 | R-0 | Supply → receipt → FIFO → order/shipment → return; SUP-01, F-01/F-02 и FIFO evidence согласованы |
+| 9 | Recovery/concurrency: R-1/R-2/R-3 | P0 | R-0; WP-3/WP-4 probes reviewed | C-04/C-05/C-06, F-06/F-19: нет дублей, операции однократны или явно восстанавливаемы |
+| 10 | Finance/Dashboard/UX: R-6/R-9 | P0/P1 | Core business runtime; WP-1 CI | BUYER/SELLER, скидки, периоды, комиссия, регистры и Dashboard сверены; визуальная/User Acceptance завершена |
+| 11 | Backup/schema/performance: R-7/R-8 | P0/P2 | A-07 fix; R-0; отдельные разрешения | Restore-as-new, retention, schema versioning/recovery и performance evidence PASS |
+| 12 | Final release gate | P0 | Все обязательные этапы | N-02 owner disposition, UPD-01 disposition, exact release CI, PR chain, backup/deployment plan и явные Preview/Stable approvals |
+
+### Правила порядка и параллельной работы
+
+1. WP-6/A-07 можно выполнять параллельно с M1/M2, но он остаётся самостоятельным P1 blocker и должен быть закрыт до RC9.
+2. Не перемещать production-файлы до свежего M1 и согласования границ M2.
+3. M3 выполнять малыми slices. Не объединять mechanical moves с изменениями финансовых формул, FIFO semantics, schema migrations или operation state machine.
+4. После последнего изменения source/manifest выполнить M5 на одном exact candidate SHA. Старые CI runs не заменяют проверки нового SHA.
+5. Только после M5 переходить к disposable GAS runtime acceptance. Сначала R-0/read-only; каждый write/fault/concurrency сценарий требует отдельного разрешения.
+6. R-4/R-5 проверяют бизнес-цепочку; R-1/R-2/R-3 — concurrency/recovery. Их результаты не заменяются unit tests.
+7. N-02 не запускать без отдельного разрешения владельца. DEFERRED не означает PASS и не снимает gate без явного решения о принятии риска.
+8. Не выполнять Clean Start, production migration, restore, FIFO rebuild, deployment, Preview/Stable или merge в dev/main без отдельного разрешения.
+9. D-07 остаётся CLOSED. SUPPLY_CORRECTION остаётся вне принятой пользовательской функции RC9. BM-05 — только PROPOSED DEFERRED до подтверждения владельца.
+
+### Модульная архитектура — критерии приёмки
+
+Модульная архитектура не считается завершённой только из-за существования отдельных .gs файлов или успешной сборки bundle.
+
+- [ ] M1: актуальный inventory каждого production module, QA module и runtime probe на текущем HEAD.
+- [ ] M1: сверка manifest ↔ фактическое дерево, без пропусков и лишних production-файлов.
+- [ ] M1: ownership функций, публичных entrypoints/callbacks, dynamic dispatch, global-object calls и тестовой трассировки.
+- [ ] M2: границы и контракты SchemaRegistry, RuntimeServices, Supplies, FIFO/Stock, Orders/Returns, Finance/Money, Operations/Recovery, Schema/Backup, Presentation/Entrypoints.
+- [ ] M2: private helper cross-module calls классифицированы; lock ownership и side effects документированы.
+- [ ] M3: физическое распределение по слоям и декомпозиция mixed-responsibility modules выполнены по slices.
+- [ ] M3: manifest order, bootstrap closure, test runners, package staging и documentation paths обновлены.
+- [ ] M4: QA/probes организованы отдельно; каждый тест загружается ровно один раз; runtime probes не попадают в production bundle.
+- [ ] M5: два одинаковых build дают byte-identical bundle/source map.
+- [ ] M5: AST — ноль parse errors, duplicate globals и unresolved callbacks; initializer order и dependency/layer violations проверены и dispositioned.
+- [ ] M5: все relevant suites и CI workflows PASS на exact candidate SHA.
+- [ ] M6: disposable GAS runtime acceptance отдельно завершена; это не следует из M5.
+
+**Важно:** прежние количественные показатели модульного аудита (67/68/77 и старые source-root counts) являются историческими snapshots. Не переносить их в актуальную строку статуса без нового tree/manifest audit.
+
+---
 # Dots Inventory v4 — требования, статусы и release gate RC9
 
 Дата сверки: 31.12.2026. Проверенная база исходников: `feature/apps-script-modular-architecture` @ `1d17455d6a8517e9b056d49ea9956cb5d9e85151`.
@@ -194,11 +264,11 @@ A-07 (P1) — блокер RC9: воспроизведено удаление е
 | F-17 | DEFERRED | Управление способами доставки |
 | HIST | NOT RUN | Импорт исторических поставок: отдельный поток, нужны недостающие данные владельца (раздел 8 снимка); количества и цены не додумывать |
 
-## 8. Рабочие пакеты
+## 8. Рабочие пакеты (исторический snapshot на 31.12.2026; актуальные статусы см. в дополнении в начале документа)
 
-| Пакет | Статус | Критерий завершения | Зависит от |
+| Пакет | Статус на дату snapshot | Критерий завершения | Зависит от |
 |---|---|---|---|
-| WP-1 Dashboard tests | PARTIAL, не принят | 32 локальных теста прошли; WP1-CI FAIL, ветка отсутствует на GitHub, CI не запускался. Исправить package count и получить CI | — |
+| WP-1 Dashboard tests | PARTIAL на 31.12; **сейчас INTEGRATED / CI PASS** | PR #32 merged; CI PASS на PR head; GAS runtime/User Acceptance остаются открыты | — |
 | WP-2 Требования | PARTIAL, ждёт review | Владелец принял этот документ | — |
 | WP-3 C-06 runbook и probe | NOT RUN | Однозначные окна запуска и PASS для R-1, R-2 | — |
 | WP-4 Fault probes C-04/05 | NOT RUN | Probes соответствуют текущим API, review мутаций | WP-3 |
@@ -208,7 +278,7 @@ A-07 (P1) — блокер RC9: воспроизведено удаление е
 | WP-8 Performance | NOT RUN | Таблица замеров R-8 | R-0 |
 | WP-9 Final gate | NOT RUN | Все пункты раздела 11 отмечены | все |
 
-WP-1: база `1d17455d`, ветка `test/rc9-finance-dashboard`, commit `ea447f55f81c8d0ce4a89d46e4dbababe41b77f3`. Изменены 3 файла, production-код не менялся. 31.12 32/32 повторно прошли локально (self-review тем же исполнителем). Ветка на GitHub отсутствует, CI не запускался.
+WP-1 historical note (31.12.2026): локально 32/32 теста; тогда ветка отсутствовала и CI не запускался. Superseded 01.01.2027: WP-1 integrated by PR #32, merge commit 4bb16d34abbbf38808aaa089d66a2fcfc7fb6371; CI PASS on PR head d487c2570cdc458075e124a5f710506a2d5ac4a1. GAS runtime/User Acceptance not run.
 
 ## 9. Решения и действия владельца
 
@@ -259,5 +329,7 @@ WP-1: база `1d17455d`, ветка `test/rc9-finance-dashboard`, commit `ea44
 | 31.12.2026 | BUYER стандарт, SELLER исключение; база комиссии до скидки | Решение владельца |
 | 31.12.2026 | D-07 закрыт; N-02 отложен | Решение владельца |
 | 31.12.2026 | A-07 воспроизведён в Node; WP1-CI обнаружен | Локальный прогон на `1d17455d` и `ea447f55` |
+| 01.01.2027 | WP-1 интегрирован PR #32; три CI check family PASS на PR head; merge commit `4bb16d34` | GitHub PR #32 и check-runs для `d487c257` |
+| 01.01.2027 | Установлен единый порядок RC9 и архитектурный gate M1–M5 | Обновлены ROADMAP и этот checklist |
 
 Для каждой новой проверки записывать дату, копию, commit, ID теста, вход, ожидаемый и фактический результат, ссылку на evidence, оператора. Секреты и полные ID не публиковать.
