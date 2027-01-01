@@ -876,9 +876,7 @@ function di3ReceiveSupply_(supply, effectiveAt) {
 }
 
 function di3ReceiveSupplyUnderLock(supply, effectiveAt) {
-  if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
-    throw new Error("Supply receipt requires ScriptLock.");
-  }
+  if (!(DI3_SCRIPT_LOCK_DEPTH_ > 0)) throw new Error("ScriptLock required for supply receipt.");
   return di3ReceiveSupply_(supply, effectiveAt);
 }
 
