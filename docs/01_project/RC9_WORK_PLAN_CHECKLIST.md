@@ -434,3 +434,14 @@ The initial 78-file production module ownership map is published at docs/02_arch
 - [ ] Approve final ownership map and residual exceptions.
 
 **M2-B: PARTIAL.** The inventory and proposal are complete; semantic confirmation is not. Do not start broad module moves based solely on proposed ownership.
+
+
+### M2-B source-level review addendum
+
+Read-only review on integration HEAD d65e1df44d284a1507fc86166f73af00b0c845c6 is recorded in docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md.
+
+Confirmed: Setup is an orchestration owner; SchemaRegistry owns schema migration implementations; MoneyCore owns money readiness/schema primitives; MoneyMigration is a separate backup-gated migration workflow; StockCore composes readiness services; Supply Correction private calls are same-operation collaborators subject to retry/order invariants.
+
+A concrete boundary defect is confirmed: Order Workspace directly calls the private Order Workflow helper di3RefreshAllOrderFifoSnapshots_. Remediation design is required, preserving projection ordering and preventing duplicate refreshes.
+
+M2-B remains PARTIAL. Lock ownership and operation/idempotency/recovery ownership have not been exhaustively traced for every state-changing entrypoint; dynamic dispatch/callback ownership is not yet complete.
