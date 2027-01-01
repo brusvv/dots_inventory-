@@ -192,3 +192,50 @@ Reviewed against integration HEAD \`d65e1df44d284a1507fc86166f73af00b0c845c6\`. 
 - All public entrypoints still require an explicit contract inventory; non-underscore naming alone is not sufficient.
 
 **M2-B remains PARTIAL.** The source-level review confirms several domain ownership assignments and identifies one clear presentation-to-application boundary defect. No code change is included in this review.
+
+
+## 9. M2-B lock and migration source review (01.01.2027)
+
+Reviewed on integration HEAD \`714d76bf667b33789874870b60abd4fdb92dd990\`.
+
+### 9.1. ScriptLock lifecycle
+
+\`di3WithLock_\` in \`00_DI3_RuntimeServices.gs\` maintains execution-local \`DI3_SCRIPT_LOCK_DEPTH_\`. The outermost call acquires ScriptLock with a 20-second \`tryLock\`, flushes SpreadsheetApp before release, and nested synchronous calls reuse the already-held lock rather than reacquiring the non-reentrant service lock.
+
+Confirmed examples:
+- Setup \`setupDotsInventoryV3\` owns the outer lock; its schema/setup collaborators run inside the same critical section.
+- Money migration \`di3RunMoneyMinorUnitsMigration\` owns the outer lock; \`di3RebuildFifoAllocations\` is explicitly a caller-held-lock facade and does not acquire another lock.
+- Stock mutation \`di3PostManualStockMovement\` owns the outer lock; it registers and resumes the prepared operation within that critical section.
+- Operation executor \`di3ExecutePreparedOperation\` owns a lock boundary and reloads operation/idempotency identities under lock.
+- Recovery coordinator owns an outer lock and invokes type-scoped recovery/executor services that reuse the execution-local lock depth.
+
+This nesting mechanism is synchronous and execution-local. It must not be assumed to propagate across asynchronous callbacks, triggers, separate Apps Script executions or deferred work. Any new facade must state whether it requires a caller-held lock or acquires its own.
+
+### 9.2. Migration ownership and safety
+
+- \`di3RunCoreSchemaMigrations_\` in Setup is an ordered dispatcher, not the implementation owner of each migration.
+- StockLots predecessor and Supply Planning date schema changes live in SchemaRegistry. Their code validates expected header prefixes and refuses to overwrite conflicting headers or body data.
+- Money schema additions/backfill live in MoneyCore. The \`forceBackfill\` path is called by the separately confirmed MoneyMigration workflow; do not make it an ordinary Setup side effect.
+- MoneyMigration acquires the lock, runs preflight, creates a mandatory workbook backup, ensures foundation schemas, upgrades the money schema with forced backfill, checks pending operations, marks PREPARED, verifies historical lot values, runs FIFO rebuild and diagnostics, then marks READY. On failure it marks MIGRATION_FAILED and rethrows. Preserve this sequence.
+- Schema Versioning has its own migration journal and backup-aware ensure path; its journal status transitions must not be conflated with Setup's orchestration result.
+- SettingsRepository's ensure function seeds only missing defaults, rejects duplicate keys, synchronizes the configured timezone mirror and validates the repository. It is not a schema migration.
+- Incremental FIFO readiness may trigger a rebuild when its version/cursor is absent or invalid; it first blocks when pending stock operations exist. Setup calls it while holding the outer lock.
+
+### 9.3. Confirmed and unresolved boundary decisions
+
+| Boundary | Finding | Disposition |
+|---|---|---|
+| Setup → SchemaRegistry private migrations | Ordered orchestration crosses module-private functions | Keep migration implementation in owning modules; M2-E decide whether to expose one explicit schema-migration facade or document a narrow orchestrator exception |
+| Setup → MoneyCore private helpers | Setup coordinates money readiness; MoneyCore owns implementation | Expose a stable read/ensure facade only if caller contract is clear; do not expose forced backfill as routine setup |
+| Setup → SchemaVersioning private ensure | Setup passes verified backup context to versioning journal | Consider a named public initialization facade; preserve backup context and journal behavior |
+| Setup → SettingsRepository private ensure | Idempotent repository seeding/validation, not schema migration | Public setup facade is reasonable; no lock change required |
+| Setup → IncrementalFIFO private ensure | Bootstrap may rebuild projection; requires caller-held lock and no pending operations | Public facade must explicitly require caller-held lock; no nested lock acquisition |
+| MoneyMigration → MoneyCore private schema helper | Shared low-level schema/backfill primitive | Keep private if only canonical migration workflow calls it; document as approved internal dependency |
+| StockCore → FIFO/Money readiness | Bootstrap/readiness composition | Stable facade or explicit internal dependency; do not transfer domain ownership to StockCore |
+| RecoveryCoordinator → OperationExecutor | Nested lock-aware recovery service calls | Existing lock-depth contract is intentional; preserve it and add direct regression coverage if refactored |
+
+### 9.4. M2-B status
+
+Confirmed the core ScriptLock nesting model and the major Setup/MoneyMigration ownership boundaries. This does not yet prove every mutating entrypoint's complete call graph or every handler's operation/idempotency contract. Dynamic dispatch, trigger callback mapping and complete lock coverage remain open.
+
+**M2-B remains PARTIAL.** No source code was changed by this audit.
