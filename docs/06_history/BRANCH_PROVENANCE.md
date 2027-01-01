@@ -490,3 +490,35 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: none
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `test/a07-retention-invariants-20270101`
+
+- Created at (UTC): `2027-01-01T20:34:17Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Strengthen A-07 backup retention behavioral tests for selective pruning and read-only Dry Run while preserving the last FULL-verified backup
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+- PR: https://github.com/brusvv/dots_inventory-/pull/58
+- Notes: Test-only change. No production source, Google Drive, Apps Script runtime, spreadsheet or backup was modified.
+
+### `fix/a07-skip-trashed-backups-20270102`
+
+- Created at (UTC): `2027-01-01T21:29:53Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Harden A-07 retention by excluding already-trashed files, binding confirmed deletion to the exact fresh candidate set under ScriptLock, and testing sidecar, multiple-FULL and confirmation-decision boundaries
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+- Notes: Separate follow-up to PR #58; includes F-01 trashed-file handling, F-02 stale-preview protection, F-03 sidecar safety, F-04 multiple-FULL selection, and F-05 confirmation-decision regression coverage (18 top-level retention scenarios, executed by Apps Script Quality Gates). No merge, deployment, GAS runtime, Drive, spreadsheet, backup or production data operation performed.
+
+### `docs/a07-r7-runtime-acceptance-20270102`
+
+- Created at (UTC): `2027-01-01T22:07:45Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Document the disposable GAS/Drive runtime acceptance procedure and evidence requirements for A-07 R-7 without accessing production resources
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
