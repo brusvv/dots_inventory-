@@ -173,7 +173,7 @@ assert.equal(validForFailClosed.file.isTrashed(), false,
 
 console.log(JSON.stringify({
   passed: true,
-  cases: 6,
+  cases: 8,
   regression_retained: ids(regression.retained),
   regression_candidates: ids(regression.candidates)
 }, null, 2));
