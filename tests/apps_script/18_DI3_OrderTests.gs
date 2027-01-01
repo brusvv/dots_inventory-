@@ -623,7 +623,7 @@ function di3RunOrderDomainUnitTests() {
 
   test("order status recovery rebuilds dispatch identity from the committed immutable payload", function () {
     var originalGetOperation = di3GetOrderOperationByKey_;
-    var originalReadPayload = di3ReadVerifiedOperationPayload;
+    var originalReadPayload = typeof globalThis.di3ReadVerifiedOperationPayload === "function" ? globalThis.di3ReadVerifiedOperationPayload : null;
     var originalEnsure = di3EnsureOrderStatusHistory_;
     var captured = null;
     var at = new Date("2026-01-02T10:00:00.000Z");
@@ -632,7 +632,7 @@ function di3RunOrderDomainUnitTests() {
         equal(key, "ORDER_DISPATCH:ORDER-1");
         return { values: ["OP-1", "", "ORDER_DISPATCH", "ORDER", "ORDER-1", "COMMITTED"] };
       };
-      di3ReadVerifiedOperationPayload = function () {
+      globalThis.di3ReadVerifiedOperationPayload = function () {
         return { order_id: "ORDER-1", dispatched_at: at.toISOString() };
       };
       di3EnsureOrderStatusHistory_ = function (orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
@@ -649,7 +649,8 @@ function di3RunOrderDomainUnitTests() {
       equal(captured[5], "Склад списан по FIFO при отправке заказа");
     } finally {
       di3GetOrderOperationByKey_ = originalGetOperation;
-      di3ReadVerifiedOperationPayload = originalReadPayload;
+      if (originalReadPayload) globalThis.di3ReadVerifiedOperationPayload = originalReadPayload;
+      else delete globalThis.di3ReadVerifiedOperationPayload;
       di3EnsureOrderStatusHistory_ = originalEnsure;
     }
   });
