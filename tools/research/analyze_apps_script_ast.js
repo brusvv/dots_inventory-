@@ -342,6 +342,105 @@ function analyzeSources(inputs, runnerInputs = []) {
     return false;
   }
 
+  function getDynamicCallableAlias(callNode, name) {
+    let current = callNode.parent;
+    while (current) {
+      if (ts.isBlock(current)) {
+        for (const statement of current.statements) {
+          if (!ts.isVariableStatement(statement)) continue;
+          for (const declaration of statement.declarationList.declarations) {
+            if (
+              ts.isIdentifier(declaration.name) &&
+              declaration.name.text === name &&
+              declaration.initializer &&
+              isPotentialCallableInitializer(declaration.initializer) &&
+              !ts.isArrowFunction(declaration.initializer) &&
+              !ts.isFunctionExpression(declaration.initializer)
+            ) {
+              return { initializer: declaration.initializer };
+            }
+          }
+        }
+      }
+      current = current.parent;
+    }
+    return null;
+  }
+
+  function classifyDynamicCallableAlias(owner, name) {
+    if (owner === "di3ExecutePreparedOperationLocked_" && name === "handler") return "operation-handler-registry";
+    if (
+      owner === "di3EnsureInitialSupplyDraftStatusHistory_" &&
+      ["readHistory", "verifyHistoryId", "ensureEvent"].includes(name)
+    ) return "dependency-injected-callback";
+    return "dynamic-local-callable-alias";
+  }
+
+  function recordDynamicCallableAlias(callNode, name, alias, owner, filePath, sourceFile) {
+    dynamicDispatch.push({
+      kind: "local-callable-alias",
+      classification: classifyDynamicCallableAlias(owner, name),
+      bindingName: name,
+      targetExpression: alias.initializer.getText(sourceFile),
+      file: filePath,
+      line: lineOf(sourceFile, callNode),
+      owner,
+      sourceKind: sourceKindForFile(filePath)
+    });
+  }
+
+  function hasFunctionScopedVarBinding(functionNode, name) {
+    let found = false;
+    const scan = child => {
+      if (found) return;
+      if (child !== functionNode.body && isFunctionLikeNode(child)) return;
+      if (
+        ts.isVariableDeclaration(child) &&
+        ts.isVariableDeclarationList(child.parent) &&
+        (child.parent.flags & ts.NodeFlags.Var) &&
+        collectBindingNames(child.name).has(name)
+      ) {
+        found = true;
+        return;
+      }
+      ts.forEachChild(child, scan);
+    };
+    if (functionNode.body) scan(functionNode.body);
+    return found;
+  }
+
+  function isLocalBindingInLexicalScope(node, name) {
+    let current = node.parent;
+    while (current) {
+      if (ts.isBlock(current)) {
+        for (const statement of current.statements) {
+          if (ts.isFunctionDeclaration(statement) && statement.name && statement.name.text === name) return true;
+          if (ts.isClassDeclaration(statement) && statement.name && statement.name.text === name) return true;
+          if (ts.isVariableStatement(statement)) {
+            for (const declaration of statement.declarationList.declarations) {
+              if (collectBindingNames(declaration.name).has(name)) return true;
+            }
+          }
+        }
+      }
+      if (ts.isForStatement(current) && current.initializer && ts.isVariableDeclarationList(current.initializer)) {
+        for (const declaration of current.initializer.declarations) {
+          if (collectBindingNames(declaration.name).has(name)) return true;
+        }
+      }
+      if (ts.isCatchClause(current) && current.variableDeclaration && collectBindingNames(current.variableDeclaration.name).has(name)) return true;
+      if (isFunctionLikeNode(current)) {
+        if (current.name && ts.isIdentifier(current.name) && current.name.text === name) return true;
+        for (const parameter of current.parameters || []) {
+          if (collectBindingNames(parameter.name).has(name)) return true;
+        }
+        if (hasFunctionScopedVarBinding(current, name)) return true;
+      }
+      current = current.parent;
+    }
+    return false;
+  }
+
   function isShadowedByLocal(node, name) {
     let current = node.parent;
     while (current) {
@@ -354,7 +453,7 @@ function analyzeSources(inputs, runnerInputs = []) {
   }
 
   function isKnownStandardGlobalCall(node, name) {
-    return STANDARD_GLOBAL_CALL_NAMES.has(name) && !isShadowedByLocal(node, name);
+    return STANDARD_GLOBAL_CALL_NAMES.has(name) && !isLocalBindingInLexicalScope(node, name);
   }
 
   function assignmentTargets(node, output = []) {
@@ -578,9 +677,17 @@ function analyzeSources(inputs, runnerInputs = []) {
             if (ts.isCallExpression(child) && ts.isIdentifier(child.expression)) {
               const target = child.expression.text;
               const line = lineOf(fn.sourceFile, child);
-              if (globalNames.has(target)) {
+              const alias = getDynamicCallableAlias(child, target);
+              if (alias) recordDynamicCallableAlias(child, target, alias, nestedName, fn.file, fn.sourceFile);
+              else if (isLocalCallableBinding(child, target)) {
+                // Local function declarations, parameters and function-valued bindings shadow globals.
+              } else if (isLocalBindingInLexicalScope(child, target)) {
+                addUnresolved(target, fn.file, line);
+              } else if (globalNames.has(target)) {
                 callEdges.push({ from: nestedId, to: target, file: fn.file, line, crossFile: globalSymbols.get(target).some(x => x.file !== fn.file) });
-              } else if (!isKnownStandardGlobalCall(child, target) && !isLocalCallableBinding(child, target)) addUnresolved(target, fn.file, line);
+              } else if (!isKnownStandardGlobalCall(child, target)) {
+                addUnresolved(target, fn.file, line);
+              }
             }
             ts.forEachChild(child, nestedVisit);
           };
@@ -592,9 +699,17 @@ function analyzeSources(inputs, runnerInputs = []) {
         const line = lineOf(fn.sourceFile, node);
         if (ts.isIdentifier(node.expression)) {
           const target = node.expression.text;
-          if (globalNames.has(target)) {
+          const alias = getDynamicCallableAlias(node, target);
+          if (alias) recordDynamicCallableAlias(node, target, alias, fn.name, fn.file, fn.sourceFile);
+          else if (isLocalCallableBinding(node, target)) {
+            // Local function declarations, parameters and function-valued bindings shadow globals.
+          } else if (isLocalBindingInLexicalScope(node, target)) {
+            addUnresolved(target, fn.file, line);
+          } else if (globalNames.has(target)) {
             callEdges.push({ from: fnId, to: target, file: fn.file, line, crossFile: globalSymbols.get(target).some(x => x.file !== fn.file) });
-          } else if (!isKnownStandardGlobalCall(node, target) && !isLocalCallableBinding(node, target)) addUnresolved(target, fn.file, line);
+          } else if (!isKnownStandardGlobalCall(node, target)) {
+            addUnresolved(target, fn.file, line);
+          }
         }
 
         const expr = node.expression;
