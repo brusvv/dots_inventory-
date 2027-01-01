@@ -252,3 +252,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at 5c470ecca4600e32d05c792066c03ff92a794286
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `docs/m1-supply-projection-design-rc9-20270101`
+
+- Created at (UTC): `2027-01-01T13:40:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `dc40d7fe32bfc34882b58f00436747c02e97607e`
+- Purpose: Carry forward the Supply SCC function map and projection contract extraction design after M1 private-call classification was merged
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at dc40d7fe32bfc34882b58f00436747c02e97607e
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
