@@ -163,6 +163,9 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
   var variants = variantIndex || di3LoadPackVariantIndex_();
   var rowsToAppend = [];
   var results = [];
+  var stagedByProductAndUnits = Object.create(null);
+  var stagedById = Object.create(null);
+  var stagedRecords = [];
 
   requests.forEach(function (request, index) {
     var productId = String(request && request.product_id || "");
@@ -173,7 +176,7 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
       throw new Error("Позиция " + (index + 1) + ": товар отключён и не может использоваться в новой поставке.");
     }
     var key = di3BuildPackVariantKey_(productId, units);
-    var existing = variants.byProductAndUnits[key];
+    var existing = variants.byProductAndUnits[key] || stagedByProductAndUnits[key];
     if (existing) {
       if (existing.active === false || String(existing.active).toLowerCase() === "false") {
         throw new Error("Позиция " + (index + 1) + ": вариант упаковки " + units + " шт. отключён.");
@@ -192,8 +195,9 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
     var record = {};
     DI3_TABLE_SCHEMAS.PackVariants.forEach(function (header, column) { record[header] = row[column]; });
     record.row_number = null;
-    variants.byProductAndUnits[key] = record;
-    variants.byId[String(record.pack_variant_id)] = record;
+    stagedByProductAndUnits[key] = record;
+    stagedById[String(record.pack_variant_id)] = record;
+    stagedRecords.push({ key: key, id: String(record.pack_variant_id), record: record });
     rowsToAppend.push(row);
     results.push({
       created: true,
@@ -203,6 +207,13 @@ function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, var
     });
   });
 
-  if (rowsToAppend.length) di3AppendTableRows("PackVariants", rowsToAppend);
+  if (rowsToAppend.length) {
+    // Publish snapshot changes only after the single durable append succeeds.
+    di3AppendTableRows("PackVariants", rowsToAppend);
+    stagedRecords.forEach(function (staged) {
+      variants.byProductAndUnits[staged.key] = staged.record;
+      variants.byId[staged.id] = staged.record;
+    });
+  }
   return results;
 }
