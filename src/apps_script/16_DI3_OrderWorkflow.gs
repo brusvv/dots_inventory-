@@ -886,6 +886,15 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
   return { orders: orderUpdates.length, items: itemUpdates.length, snapshots: snapshotsToAppend.length };
 }
 
+/**
+ * Stable application facade for Order Workspace FIFO snapshot refresh.
+ * Workspace callers must not depend on the private workflow implementation.
+ * This facade preserves the existing refresh behavior and argument defaults.
+ */
+function di3RefreshOrderWorkspaceFifoSnapshots() {
+  return di3RefreshAllOrderFifoSnapshots_();
+}
+
 function di3RecoverPendingOrderOperations_() {
   var result = di3RecoverPreparedOperations(["ORDER_CREATE", "ORDER_DISPATCH", "ORDER_RETURN"]);
   if (result && Number(result.recovered || 0) > 0 && typeof di3RefreshOrderRegister === "function") {
