@@ -1,3 +1,33 @@
+> **Post-merge checkpoint — 02.01.2027. This block supersedes older status snapshots below.**
+>
+> **Integration branch:** `docs/rc9-requirements-reconciliation`  
+> **Integrated HEAD:** `b2f20833013e891ed2548339e606119d1b3c583b`
+>
+> | Workstream | Current status | Evidence / boundary |
+> |---|---|---|
+> | M2-A…M2-E | **COMPLETE + INTEGRATED** | PR #61–65 merged. Combined exact-head AST: 0 production SCCs, 0 unresolved direct calls, 0 duplicate globals, 0 parse errors; ten documented private orchestration exceptions. |
+> | M2-C | **COMPLETE + INTEGRATED** | 20 QA modules, 14 Node runner scripts and CI workflow mapping. |
+> | M2-D | **COMPLETE + INTEGRATED** | 52 dynamic-dispatch findings classified: 43 own-property checks, 3 array-push calls, 2 projection-hook registry calls, 1 operation-handler registry call, 3 injected callbacks. |
+> | M3 | **UNBLOCKED BY M2; NOT STARTED IN THIS CHECKPOINT** | Start only as narrowly scoped source moves with explicit module/file manifest, loader, runner and dependency checks. |
+> | UPD-01 | **SOURCE FIX + TESTS + CI INTEGRATED** | Updater retention now reopens and validates backup envelope, Script ID, payload SHA-256, file count and per-file hashes before pruning. This is source/Node/CI acceptance, not live Drive runtime acceptance. |
+> | A-07 / WP-6 | **OWNER-DEPRIORITIZED; OPEN** | F-01–F-05 and source/CI changes integrated. R-7 disposable GAS/Drive runtime acceptance is NOT RUN. |
+> | N-02 | **DEFERRED — owner decision required** | No fault-injection probe without separate authorization. |
+> | D-07 | **CLOSED by owner decision** | Do not reopen absent new evidence. |
+> | WP-3 / WP-4 | **NOT RUN** | C-06 live concurrency and C-04/C-05 fault probes remain separately authorized runtime work. |
+>
+> **Merged PRs:** #58 `fcad597`, #59 `aa8a236`, #60 `2269b13`, #61 `2d2ecfe`, #62 `ca2740a`, #63 `e5c60a4`, #64 `cc28715`, #65 `b2f2083`.
+>
+> **Post-merge exact-HEAD CI at `b2f20833013e891ed2548339e606119d1b3c583b`:**
+> - Apps Script Quality Gates run `53218439932`: PASS.
+> - Package Dots Inventory v4 installation bundle run `53218439844`: PASS.
+> - Branch Provenance run `53218439828`: PASS.
+>
+> The temporary `fix/m2-integrated-validation-20270102` branch is a historical validation snapshot, not an additional PR. Its tree is older/incomplete relative to this integration branch and contains no unique changes that should be applied over the merged source.
+>
+> **Runtime boundary:** No GAS Runtime Acceptance, R-7, WP-3/WP-4, restore, production deployment, production spreadsheet mutation or live Drive mutation was performed by this integration.
+>
+> ---
+>
 > **Актуальный статус на 02.01.2027 — этот блок имеет приоритет над историческими snapshot-таблицами ниже.**
 >
 > | Направление | Статус | Evidence / граница |
