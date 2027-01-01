@@ -55,6 +55,13 @@ function di3BuildPackVariantRow_(productId, unitsPerPack, timestamp, source) {
   ];
 }
 
+/** Assert that the current synchronous execution owns the ScriptLock. */
+function di3AssertPackVariantsLockHeld_() {
+  if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
+    throw new Error("PackVariants caller-held contract requires an active ScriptLock.");
+  }
+}
+
 /** Return an active variant or register a new pack configuration. */
 function di3GetOrCreatePackVariant(productId, unitsPerPack, source) {
   return di3WithLock(function () {
