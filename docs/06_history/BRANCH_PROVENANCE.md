@@ -448,6 +448,6 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
 - Purpose: Exclude already-trashed Drive backups from A-07 retention selection, fail closed when trash state cannot be inspected, and add regression coverage for preserving the newest live FULL backup
 - Responsible owner: brusvv (repository owner)
-- Depends on: `docs/rc9-requirements-reconciliation` at `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
 - Notes: Separate follow-up to PR #58; no merge, deployment, GAS runtime, Drive, spreadsheet, backup or production data operation performed.
