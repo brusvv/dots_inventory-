@@ -1,0 +1,121 @@
+# RC9 execution plan update — 2027-01-01
+
+**Repository:** `brusvv/dots_inventory-`  
+**Integration base:** `docs/rc9-requirements-reconciliation`  
+**Base commit:** `23a2ddbbf887f65049b09aa8f74cc1b145c13bb9`  
+**Purpose:** Consolidate the current implementation state, QA coverage evidence and next work order after PR #42.
+
+## 1. Confirmed integration state
+
+- PR #42 merged at `23a2ddbbf887f65049b09aa8f74cc1b145c13bb9`.
+- PR #42 includes the Supply Document Projection Contract extraction and PR #43's A-07 pruning-boundary tests.
+- PR #43 is closed without merge as superseded by #42.
+- The production source manifest is now 78 modules.
+- The shared projection contract is registered in the production manifest and both explicit Supply/Safety runners.
+- CI on the exact combined PR #42 head passed: source-and-regression-tests and branch provenance.
+- This is Node/CI evidence only; it is not GAS Runtime Acceptance or disposable-sheet User Acceptance.
+
+## 2. QA test-file to runner coverage
+
+Repository inventory at the integration base:
+- 20 files under `tests/apps_script/*.gs`.
+- 14 runner files under `tools/run_*_tests.js`.
+
+The test files are grouped by the runner that invokes their entrypoint:
+
+| Runner | Test suites / files | Loading mode |
+|---|---|---|
+| `run_core_domain_tests.js` | `05_DI3_CoreTests.gs`, `13_DI3_CatalogAndSupplyTests.gs`, `14_DI3_SupplyReceivingTests.gs`, `37_DI3_SupplyFullEditTests.gs` | Recursive loader over production and QA roots; invokes 4 entrypoints |
+| `run_fifo_replay_tests.js` | `09_DI3_StockCoreTests.gs` | Explicit list |
+| `run_order_domain_tests.js` | `18_DI3_OrderTests.gs` | Explicit list |
+| `run_historical_supply_tests.js` | `35_DI3_HistoricalSupplyTests.gs` | Recursive loader; invokes historical suite |
+| `run_warehouse_dashboard_tests.js` | `38_DI3_WarehouseDashboardTests.gs` | Explicit list |
+| `run_supply_workspace_ux_tests.js` | `39_DI3_SupplyWorkspaceUxTests.gs` | Explicit list |
+| `run_catalog_order_ux_tests.js` | `40_DI3_CatalogOrderUxTests.gs` | Explicit list |
+| `run_system_safety_ux_tests.js` | `41_DI3_SystemSafetyUxTests.gs` | Explicit list; includes active C-06 probe |
+| `run_finance_schema_tests.js` | `42_DI3_FinanceSchemaTests.gs` | Explicit list |
+| `run_trigger_lifecycle_tests.js` | `42_DI3_TriggerLifecycleTests.gs` | Explicit list |
+| `run_finance_dashboard_tests.js` | `43_DI3_FinanceDashboardDataTests.gs` | Recursive production loader plus explicit QA file |
+| `run_supply_correction_tests.js` | `49`, `51`, `53`, `55`, `57`, `60` Supply Correction QA files | Recursive loader; invokes 6 entrypoints |
+
+The remaining two runner scripts in the 14-runner inventory are utility / integration runners and do not define additional standalone `di3Run*UnitTests` suites. The above mapping accounts for all 20 QA files through 12 test runners; the complete 14-runner inventory includes all 14 scripts and must be retained in CI review.
+
+### Coverage interpretation
+
+- QA files without a literal path inside a runner are not necessarily orphaned: aggregate runners load the complete QA directory recursively and invoke entrypoints by name.
+- Supply Correction's six suites are all explicitly listed in its runner and loaded from the recursive QA root.
+- Finance Dashboard tests are deliberately loaded separately because the runner loads production modules recursively but adds its QA file explicitly.
+- Runner coverage is source-level evidence. A test file being loaded does not prove that every test case in it is meaningful or that a real GAS runtime path is covered.
+
+## 3. M1 — Architecture and test-harness audit
+
+| Work item | Status | Evidence / next action |
+|---|---|---|
+| Production manifest inventory | PASS | 78 manifest entries match 78 production `.gs` files at the integration base |
+| Duplicate global and parse audit | PASS | AST: 0 duplicate globals, 0 parse errors |
+| Production dependency graph | PASS | AST reports 0 production SCCs; 0 initializer SCCs |
+| Direct unresolved-call inventory | PARTIAL | 14 names classified as JS built-ins, object methods or local callback/closure references; improve analyzer resolution before treating as warnings |
+| Cross-module private calls | PARTIAL | 22 call sites grouped by PackVariants, Setup/Migrations, FIFO, Orders, Historical Supply and Supply Correction; define public contracts where justified |
+| Dynamic dispatch | PARTIAL | 48 sites need registry/handler/opaque-call classification |
+| Mutable global state | PARTIAL | 4 binding writes and 2 object mutations require ownership/lifecycle review |
+| QA file-to-runner mapping | PARTIAL | 20 QA files mapped to aggregate and explicit runners; verify workflow execution matrix and test case counts |
+| Top-level initializer semantics | PARTIAL | 33 conservative findings include Object.freeze/create/keys; refine purity classification |
+| Module ownership map | NOT STARTED | Build module-to-layer/domain ownership table |
+| M1 final report | NOT STARTED | Complete remaining evidence and close findings |
+
+### Important AST interpretation
+
+The 14 unresolved direct-call names are not 14 missing project functions. The inventory includes built-ins such as `String`, `Number`, `Boolean`, `isNaN`, `encodeURIComponent`; object methods such as `assign`; and local callback/closure names such as `callback`, `handler`, `predicate`, `readHistory`, `verifyHistoryId`, `ensureEvent` and `makeId`.
+
+The analyzer should resolve standard globals and local lexical bindings before emitting unresolved-call findings. Do not solve this by adding a broad allowlist.
+
+## 4. Updated work order
+
+### Phase A — close M1 evidence (next)
+
+1. Complete the 14-runner inventory and map each runner to its CI workflow/job.
+2. Confirm all 20 QA files are loaded and their suite entrypoints are invoked; record per-runner expected test counts where available.
+3. Classify all 22 cross-module private call sites by ownership and whether the dependency is intentional.
+4. Classify 48 dynamic dispatch sites into registry dispatch, callback invocation, method dispatch and unresolved/opaque dispatch.
+5. Review the 4 global writes and 2 object mutations, identifying owner, lifecycle and test coverage.
+6. Refine AST handling of JS built-ins and lexical local calls; avoid false positives.
+7. Produce a module ownership map and M1 final report.
+
+**Exit gate:** every QA file maps to an invoked suite; every CI runner has an explicit job; all architectural findings have an owner and disposition; no unresolved P0/P1 remains hidden behind an allowlist.
+
+### Phase B — M2: targeted module boundary cleanup
+
+Only after M1:
+1. PackVariants public domain contract.
+2. Setup/migration orchestration contract.
+3. Supply Correction execution/operation boundaries.
+4. FIFO and Order projection hook ownership.
+
+Do not move modules merely to reduce private-call counts. Preserve behavior and use small slices with tests, AST and exact CI evidence.
+
+### Phase C — remaining release blockers and runtime evidence
+
+| Item | Current state | Next action |
+|---|---|---|
+| A-07 backup retention | Node pruning-boundary tests added in PR #42 | Review semantics and run safe disposable Drive/GAS acceptance; do not mark fully closed from Node CI alone |
+| N-02 | DEFERRED pending explicit owner decision | Keep release gate open until owner disposition |
+| UPD-01 | NOT VERIFIED | Targeted read-only updater audit |
+| WP-3 / concurrency probes | NOT RUN | Do not start without explicit authorization |
+| GAS Runtime Acceptance | NOT RUN | Run only in isolated disposable project/sheet |
+| User Acceptance | NOT RUN | Verify complete workflows in disposable sheet |
+| Release gate | NOT READY | Reconcile all blockers, exact CI, runtime and owner approvals |
+
+## 5. Guardrails
+
+- Do not touch production RC8 or the user's working Google Sheet.
+- No deployment, migration, FIFO rebuild, restore, production data mutation or release action without explicit approval.
+- Keep source implementation, Node tests, CI, GAS Runtime Acceptance and disposable-sheet User Acceptance as separate evidence classes.
+- Do not mark A-07, N-02, UPD-01 or any deferred item PASS without the required evidence or explicit owner decision.
+- Before creating another branch, first merge or close the previous task PR and verify the target branch HEAD.
+- PR #30 and #17 are intentionally outside this work sequence per current owner instruction.
+
+## 6. Current overall verdict
+
+**Conditionally ready for continued engineering; not release-ready.**
+
+The Supply projection extraction is integrated and its CI is green. The production dependency graph is acyclic at the file level, but M1 remains open because ownership contracts, dynamic dispatch, mutable state and QA-to-CI execution evidence still need a complete audit. Runtime and user acceptance remain outstanding.
