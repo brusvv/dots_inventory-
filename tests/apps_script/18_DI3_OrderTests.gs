@@ -506,6 +506,21 @@ function di3RunOrderDomainUnitTests() {
     }
   });
 
+  test("Order Workspace refresh uses the public workflow facade", function () {
+    var original = di3RefreshAllOrderFifoSnapshots_;
+    var calls = 0;
+    try {
+      di3RefreshAllOrderFifoSnapshots_ = function () { calls++; return { orders: 1, items: 2, snapshots: 3 }; };
+      var result = di3RefreshOrderWorkspaceFifoSnapshots();
+      equal(calls, 1);
+      equal(result.orders, 1);
+      equal(result.items, 2);
+      equal(result.snapshots, 3);
+    } finally {
+      di3RefreshAllOrderFifoSnapshots_ = original;
+    }
+  });
+
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Order-domain tests failed: " + JSON.stringify(failures));
   return report;
