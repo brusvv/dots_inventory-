@@ -108,6 +108,59 @@ function di3RunCatalogAndSupplyUnitTests() {
     }
   });
 
+  test("PackVariants caller-held single contract rejects missing ScriptLock and delegates under lock", function () {
+    var originalDepth = DI3_SCRIPT_LOCK_DEPTH_;
+    var originalResolver = di3GetOrCreatePackVariant_;
+    var received = null;
+    var expected = { created: false, pack_variant_id: "PV-LOCK-1" };
+    try {
+      DI3_SCRIPT_LOCK_DEPTH_ = 0;
+      var rejected = false;
+      try { di3GetOrCreatePackVariantUnderLock("P1", 20, "TEST"); }
+      catch (error) { rejected = /active ScriptLock/.test(String(error && error.message || error)); }
+      equal(rejected, true, "caller-held contract must reject calls without ScriptLock");
+
+      DI3_SCRIPT_LOCK_DEPTH_ = 1;
+      di3GetOrCreatePackVariant_ = function (productId, units, source) {
+        received = [productId, units, source];
+        return expected;
+      };
+      equal(di3GetOrCreatePackVariantUnderLock("P1", 20, "TEST_LOCKED"), expected);
+      equal(received, ["P1", 20, "TEST_LOCKED"]);
+    } finally {
+      di3GetOrCreatePackVariant_ = originalResolver;
+      DI3_SCRIPT_LOCK_DEPTH_ = originalDepth;
+    }
+  });
+
+  test("PackVariants caller-held batch contract rejects missing ScriptLock and delegates snapshots", function () {
+    var originalDepth = DI3_SCRIPT_LOCK_DEPTH_;
+    var originalResolver = di3GetOrCreatePackVariants_;
+    var received = null;
+    var products = { P1: { product_id: "P1", active: true } };
+    var variants = { byProductAndUnits: Object.create(null), byId: Object.create(null) };
+    var expected = [{ created: true, pack_variant_id: "PV-BATCH-1" }];
+    try {
+      DI3_SCRIPT_LOCK_DEPTH_ = 0;
+      var rejected = false;
+      try { di3GetOrCreatePackVariantsUnderLock([], "TEST", products, variants); }
+      catch (error) { rejected = /active ScriptLock/.test(String(error && error.message || error)); }
+      equal(rejected, true, "caller-held batch contract must reject calls without ScriptLock");
+
+      DI3_SCRIPT_LOCK_DEPTH_ = 1;
+      di3GetOrCreatePackVariants_ = function (requests, source, productSnapshot, variantSnapshot) {
+        received = [requests, source, productSnapshot, variantSnapshot];
+        return expected;
+      };
+      var requests = [{ product_id: "P1", units_per_pack: 20 }];
+      equal(di3GetOrCreatePackVariantsUnderLock(requests, "TEST_BATCH", products, variants), expected);
+      equal(received, [requests, "TEST_BATCH", products, variants]);
+    } finally {
+      di3GetOrCreatePackVariants_ = originalResolver;
+      DI3_SCRIPT_LOCK_DEPTH_ = originalDepth;
+    }
+  });
+
   test("batch pack variant resolver rejects inactive products and variants", function () {
     var products = {
       P1: { product_id: "P1", active: false },
