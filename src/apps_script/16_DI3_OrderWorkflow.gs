@@ -150,17 +150,167 @@ function di3WriteOrderStatus_(order, newStatus, effectiveAt, operationId, note) 
   return di3GetOrderById(order.order_id);
 }
 
-function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
-  var exists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, orderId).some(function (match) {
-    var row = match.values;
-    return String(row[1]) === "ORDER" && String(row[4]) === String(newStatus);
+function di3OrderStatusHistoryCommentMatches_(newStatus, actualComment, expectedComment) {
+  actualComment = String(actualComment || "");
+  if (actualComment === String(expectedComment || "")) return true;
+  // Accept only comments emitted by the previous recovery implementation;
+  // all other identity fields must still match exactly.
+  var legacyComments = {};
+  legacyComments[DI3_ORDER_STATUS.IN_TRANSIT] = ["Восстановление истории отправки заказа"];
+  legacyComments[DI3_ORDER_STATUS.RETURNED] = ["Восстановление истории возврата заказа"];
+  legacyComments[DI3_ORDER_STATUS.COMPLETED] = ["Историческое завершение продажи"];
+  return (legacyComments[newStatus] || []).indexOf(actualComment) !== -1;
+}
+
+function di3OrderStatusHistoryEventMatches_(row, orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+  if (!row || String(row[1]) !== "ORDER" || String(row[2]) !== String(orderId)) return false;
+  if (String(row[3] || "") !== String(oldStatus || "") || String(row[4]) !== String(newStatus)) return false;
+  if (String(row[7] || "") !== String(operationId || "")) return false;
+  if (!row[5] || !effectiveAt || di3ToMillis(row[5]) !== di3ToMillis(effectiveAt)) return false;
+  return di3OrderStatusHistoryCommentMatches_(newStatus, row[8], comment);
+}
+
+function di3GetOrderStatusHistoryEventMatches_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+  return di3ReadRowsByColumnValue("DocumentStatusHistory", 2, orderId).filter(function (match) {
+    return di3OrderStatusHistoryEventMatches_(
+      match.values, orderId, oldStatus, newStatus, effectiveAt, operationId, comment
+    );
   });
-  if (exists) return false;
-  di3AppendTableRows("DocumentStatusHistory", [[
-    di3MakeUuid(), "ORDER", orderId, oldStatus || "", newStatus,
-    effectiveAt, operationId ? di3GetOperationInitiatorActor(operationId) : di3GetActorEmail(), operationId || "", comment || ""
-  ]]);
+}
+
+function di3VerifyOrderStatusHistoryRecordId_(match) {
+  var historyId = String(match && match.values && match.values[0] || "").trim();
+  if (!historyId) {
+    throw new Error("DocumentStatusHistory: у события заказа отсутствует постоянный history_id.");
+  }
+  var idMatches = di3ReadRowsByColumnValue("DocumentStatusHistory", 0, historyId);
+  if (idMatches.length !== 1 || idMatches[0].row_number !== match.row_number) {
+    throw new Error("DocumentStatusHistory: history_id события заказа пустой или используется более чем одной записью (" + historyId + ").");
+  }
+  return historyId;
+}
+
+/** Public cross-module facade for idempotent order status-history persistence. */
+function di3EnsureOrderStatusHistory(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+  return di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment);
+}
+
+function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+  oldStatus = String(oldStatus || "");
+  newStatus = String(newStatus || "");
+  operationId = String(operationId || "");
+  comment = String(comment || "");
+  if (!orderId || !newStatus || !effectiveAt) {
+    throw new Error("DocumentStatusHistory: недостаточно данных для сохранения события заказа.");
+  }
+
+  var sameStatusMatches = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, orderId).filter(function (match) {
+    var row = match.values || [];
+    return String(row[1] || "") === "ORDER" && String(row[4] || "") === newStatus;
+  });
+  if (sameStatusMatches.length > 1) {
+    throw new Error("DocumentStatusHistory: обнаружены повторные события статуса заказа " + orderId + " → " + newStatus + ".");
+  }
+  if (sameStatusMatches.length === 1) {
+    var existing = sameStatusMatches[0];
+    if (!di3OrderStatusHistoryEventMatches_(existing.values, orderId, oldStatus, newStatus, effectiveAt, operationId, comment)) {
+      throw new Error("DocumentStatusHistory: существующее событие статуса заказа не совпадает с ожидаемым переходом " + orderId + " → " + newStatus + ".");
+    }
+    di3VerifyOrderStatusHistoryRecordId_(existing);
+    return false;
+  }
+
+  var historyId = String(di3MakeUuid() || "").trim();
+  if (!historyId) throw new Error("DocumentStatusHistory: не удалось создать постоянный history_id для заказа " + orderId + ".");
+  if (di3ReadRowsByColumnValue("DocumentStatusHistory", 0, historyId).length) {
+    throw new Error("DocumentStatusHistory: сгенерированный history_id уже используется (" + historyId + ").");
+  }
+  var row = [
+    historyId, "ORDER", orderId, oldStatus, newStatus,
+    effectiveAt, operationId ? di3GetOperationInitiatorActor(operationId) : di3GetActorEmail(), operationId, comment
+  ];
+  var appendError = null;
+  try {
+    di3AppendTableRows("DocumentStatusHistory", [row]);
+  } catch (error) {
+    appendError = error;
+  }
+
+  var savedMatches;
+  try {
+    savedMatches = di3GetOrderStatusHistoryEventMatches_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment);
+  } catch (readError) {
+    if (appendError) {
+      throw new Error("DocumentStatusHistory: результат добавления события заказа неизвестен, а повторное чтение недоступно. Запись не повторять до сверки. Ошибка добавления: " + String(appendError.message || appendError) + "; ошибка чтения: " + String(readError.message || readError));
+    }
+    throw readError;
+  }
+  if (savedMatches.length > 1) {
+    throw new Error("DocumentStatusHistory: после добавления обнаружены дубли событий заказа " + orderId + " → " + newStatus + ".");
+  }
+  if (!savedMatches.length) {
+    if (appendError) throw appendError;
+    throw new Error("DocumentStatusHistory: после добавления не найдено событие заказа " + orderId + " → " + newStatus + ".");
+  }
+
+  var savedHistoryId = di3VerifyOrderStatusHistoryRecordId_(savedMatches[0]);
+  if (savedHistoryId !== historyId) {
+    throw new Error("DocumentStatusHistory: после добавления найдено событие с другим history_id; результат записи требует ручной сверки для заказа " + orderId + ".");
+  }
+  if (appendError) return true;
   return true;
+}
+
+/** Repair a status-history event using the persisted order state and immutable operation payload. */
+function di3EnsureOrderStatusHistoryForCurrentState_(order, newStatus) {
+  if (String(newStatus) === DI3_ORDER_STATUS.NEW) return false;
+  var predecessors = [];
+  Object.keys(DI3_ORDER_ALLOWED_TRANSITIONS).forEach(function (status) {
+    if ((DI3_ORDER_ALLOWED_TRANSITIONS[status] || []).indexOf(newStatus) !== -1) predecessors.push(status);
+  });
+  if (predecessors.length !== 1) {
+    throw new Error("DocumentStatusHistory: не удалось однозначно определить предыдущий статус заказа для " + newStatus + ".");
+  }
+  var oldStatus = predecessors[0];
+  var dateFields = {
+    "В пути": "dispatched_at", "Завершен": "completed_at",
+    "Возвращается": "returning_at", "Возврат": "returned_at", "Отменен": "cancelled_at"
+  };
+  var comments = {
+    "В пути": "Склад списан по FIFO при отправке заказа",
+    "Завершен": "Изменение статуса заказа",
+    "Возвращается": "Изменение статуса заказа",
+    "Возврат": "Товар физически вернулся; восстановлены исходные FIFO-слои",
+    "Отменен": "Изменение статуса заказа"
+  };
+  var dateField = dateFields[newStatus];
+  var effectiveAt = dateField ? order[dateField] : null;
+  if (!effectiveAt) throw new Error("DocumentStatusHistory: у заказа отсутствует дата перехода для статуса " + newStatus + ".");
+  var operationId = "";
+  var operationKey = newStatus === DI3_ORDER_STATUS.IN_TRANSIT ? "ORDER_DISPATCH:" + order.order_id :
+    (newStatus === DI3_ORDER_STATUS.RETURNED ? "ORDER_RETURN:" + order.order_id : "");
+  if (operationKey) {
+    var operation = di3GetOrderOperationByKey_(operationKey);
+    if (operation) {
+      var operationStatus = String(operation.values[5] || "");
+      if (operationStatus === "PREPARED") {
+        throw new Error("DocumentStatusHistory: сначала необходимо продолжить подготовленную операцию " + operationKey + ".");
+      }
+      if (operationStatus !== "COMMITTED") {
+        throw new Error("DocumentStatusHistory: операция " + operationKey + " не находится в подтверждённом состоянии.");
+      }
+      var payload = di3ReadVerifiedOperationPayload(operation);
+      var payloadDate = newStatus === DI3_ORDER_STATUS.IN_TRANSIT ? payload.dispatched_at : payload.returned_at;
+      if (String(payload.order_id || "") !== String(order.order_id) ||
+          !payloadDate || di3ToMillis(payloadDate) !== di3ToMillis(effectiveAt)) {
+        throw new Error("DocumentStatusHistory: immutable payload операции " + operationKey + " не совпадает с сохранённым статусом заказа.");
+      }
+      operationId = String(operation.values[0] || "");
+    }
+  }
+  return di3EnsureOrderStatusHistory_(
+    order.order_id, oldStatus, newStatus, effectiveAt, operationId, comments[newStatus]
+  );
 }
 
 function di3CompleteOrderDispatch_(operationRecord, payloadOverride) {
@@ -194,7 +344,7 @@ function di3ApplyOrderDispatchOperation_(operationRecord, payload) {
       "Склад списан по FIFO при отправке заказа");
   } else {
     di3EnsureOrderStatusHistory_(order.order_id, DI3_ORDER_STATUS.NEW, DI3_ORDER_STATUS.IN_TRANSIT,
-      order.dispatched_at || new Date(payload.dispatched_at), operationId, "Восстановление истории отправки заказа");
+      order.dispatched_at || new Date(payload.dispatched_at), operationId, "Склад списан по FIFO при отправке заказа");
   }
   // FIFO replay already refreshed snapshots for affected products; rebuild only the register projection.
   di3RefreshOrderWorkspaceProjections({ options: { refreshFifoSnapshots: false } });
@@ -438,7 +588,7 @@ function di3ApplyOrderReturnOperation_(operationRecord, payload) {
       "Товар физически вернулся; восстановлены исходные FIFO-слои");
   } else {
     di3EnsureOrderStatusHistory_(order.order_id, DI3_ORDER_STATUS.RETURNING, DI3_ORDER_STATUS.RETURNED,
-      order.returned_at || new Date(payload.returned_at), operationId, "Восстановление истории возврата заказа");
+      order.returned_at || new Date(payload.returned_at), operationId, "Товар физически вернулся; восстановлены исходные FIFO-слои");
   }
   // FIFO replay already refreshed snapshots for affected products; rebuild only the register projection.
   di3RefreshOrderWorkspaceProjections({ options: { refreshFifoSnapshots: false } });
@@ -547,7 +697,7 @@ function di3CreateHistoricalSale(command) {
     // Repair the status history if execution stopped after the order row was
     // updated but before its history row was appended.
     di3EnsureOrderStatusHistory_(order.order_id, DI3_ORDER_STATUS.IN_TRANSIT,
-      DI3_ORDER_STATUS.COMPLETED, completionAt, "", "Историческое завершение продажи");
+      DI3_ORDER_STATUS.COMPLETED, completionAt, "", "Изменение статуса заказа");
     if (completionAlreadyApplied) {
       var recoveryItems = di3GetOrderItems(order.order_id);
       var recoveryProductIds = [];
@@ -621,11 +771,7 @@ function di3AdvanceOrderStatus(orderNumber, nextStatus, effectiveAt) {
           return di3CompleteOrderReturn_(returnOperation, null);
         }
       }
-      var historyDates = {
-        "В пути": order.dispatched_at, "Завершен": order.completed_at,
-        "Возвращается": order.returning_at, "Возврат": order.returned_at, "Отменен": order.cancelled_at
-      };
-      if (historyDates[nextStatus]) di3EnsureOrderStatusHistory_(order.order_id, "", nextStatus, historyDates[nextStatus], "", "Восстановление истории статуса");
+      di3EnsureOrderStatusHistoryForCurrentState_(order, nextStatus);
       return { status: "ALREADY_IN_STATUS", order_number: order.order_number, new_status: nextStatus };
     }
     var allowed = DI3_ORDER_ALLOWED_TRANSITIONS[String(order.status)] || [];
