@@ -304,3 +304,28 @@ Reviewed \`tests/apps_script/13_DI3_CatalogAndSupplyTests.gs\` on integration HE
 
 ### Next test-only package
 Add focused PackVariants tests in the existing catalog/supply test module or a dedicated runner-mapped module. Keep source unchanged unless a test demonstrates a real defect. Do not introduce a new branch until PR #54 is merged or closed, per branch hygiene. PR #54 is currently mergeable and all its head checks pass, but its source history is diverged from the integration branch; do not merge it mechanically without reviewing the resulting merge ancestry.
+
+
+## 12. PackVariants batch atomicity finding (01.01.2027)
+
+A deeper source trace found a concrete in-memory consistency risk in \`di3GetOrCreatePackVariantsUnderLock\`:
+
+- The function processes requests sequentially.
+- For each missing variant, it immediately inserts a generated record into the caller-provided \`variants.byProductAndUnits\` and \`variants.byId\` indexes.
+- The durable \`di3AppendTableRows("PackVariants", rowsToAppend)\` occurs only after the entire request loop.
+- If a later request fails validation (unknown/inactive product, invalid units or inactive existing variant), the function throws before append, but earlier generated records remain in the caller-provided in-memory snapshot.
+
+Therefore the caller snapshot can claim that a variant exists even though no durable PackVariants row was written. If a caller catches the error and reuses that snapshot in the same execution, a subsequent call can return a phantom \`pack_variant_id\`. The current catalog/supply unit suite sets \`DI3_SCRIPT_LOCK_DEPTH_ = 1\` for the whole suite and does not test this failure mode.
+
+### Required disposition
+
+Treat as a source-level P1/P2 candidate pending caller-path and retry-semantics review; do not silently classify as a confirmed production incident. Before changing source:
+1. Add a regression test with a valid new first request and an invalid later request.
+2. Assert append was not called and both caller indexes remain unchanged.
+3. Reuse the same snapshot in a second valid call and prove no phantom variant is returned.
+4. Test that a successful batch still mutates the supplied snapshot as documented and performs one append.
+5. Trace every caller to determine whether snapshots are discarded on exceptions or can be reused.
+
+Preferred remediation, if confirmed by caller trace: stage new records in local copies/deltas, validate the entire batch first, append once, and only then publish new records into caller-provided indexes. Preserve generated IDs, result ordering, single-write batching and retry behavior. Do not mutate snapshots before durable append succeeds.
+
+No production source change is included in this audit.
