@@ -223,3 +223,8 @@ Do not change lock boundaries or migration facades until full mutating call grap
 ### PackVariants review
 
 The existing single/batch split is intentional and should be preserved: StockCore and ProductCatalog call a caller-held-lock single-item helper; SupplyDomain uses a caller-held-lock batch helper with operation-local snapshots and one append. Next step is focused tests and complete caller/retry audit, not a mechanical facade rewrite. Clarified M1 dynamic-dispatch count: only two hook-registry invocation sites; the other 46 findings are property checks/array pushes.
+
+
+### PackVariants batch atomicity - priority raised
+
+Before the broader PackVariants coverage work, validate a newly identified risk: a valid early request mutates caller-provided variant indexes before a later invalid request aborts the batch; durable append happens only after the loop. Required next steps: regression test proving snapshots stay unchanged on failed batch, same-snapshot retry test, and complete caller exception/reuse trace. If confirmed, stage local deltas, validate all, append once, then publish snapshot changes. No source fix is applied yet.
