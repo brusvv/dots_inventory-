@@ -1,7 +1,8 @@
 # Apps Script source inventory — modular feature branch
 
 **Branch:** `feature/apps-script-modular-architecture`  
-**Audited source/test HEAD:** `7445ec51a2d075897f5e935543c4c615d0c40af1`  
+**Historical full index audit HEAD:** `7445ec51a2d075897f5e935543c4c615d0c40af1`  
+**Current tree/manifest reconciliation:** [M1 current-head reconciliation, 2027-01-01](M1_CURRENT_HEAD_SOURCE_TREE_RECONCILIATION_2027-01-01.md) — 77 production / 20 QA / 13 runtime probes; function-level audit remains open.  
 **Source manifest:** `tools/build/source-manifest.json`  
 **Detailed function-level map:** [M1 function-level module inventory](M1_FUNCTION_LEVEL_MODULE_INVENTORY_2026-12-05.md)
 
