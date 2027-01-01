@@ -121,3 +121,63 @@ Do not move modules merely to reduce private-call counts. Preserve behavior and 
 **Conditionally ready for continued engineering; not release-ready.**
 
 The Supply projection extraction is integrated and its CI is green. The production dependency graph is acyclic at the file level, but M1 remains open because ownership contracts, dynamic dispatch, mutable state and QA-to-CI execution evidence still need a complete audit. Runtime and user acceptance remain outstanding.
+
+
+## Superseding execution update — M2 boundary packages completed (01.01.2027)
+
+This section supersedes the earlier M1/M2 status and work-order statements in the historical plan above.
+
+**Current integration HEAD:** \`9f99985487d56279b7e18bfce2e01c5d70703497\`.
+
+### Completed since the earlier plan
+
+| PR | Scope | Status |
+|---|---|---|
+| #48 | M1 final architecture audit | MERGED |
+| #49 | PackVariants lock facade and batch snapshot regression tests | MERGED |
+| #50 | PackVariants caller-held ScriptLock contract | MERGED |
+| #51 | FIFO projection hook registration/dispatch public contract | MERGED |
+| #52 | Order Workspace projection hook registration public contract | MERGED |
+| #53 | Historical Supply caller-held receipt contract | MERGED |
+
+PR #53 final-head checks on \`5a23f686227db41f5d60d115dd2da52b1f4a9518\`: source-and-regression-tests PASS and branch provenance PASS. Merge commit: \`f70f90f72cd0a11ca3652d63260ab5ac880ef2f9\`.
+
+### Next implementation sequence
+
+**M2-A — Repeat AST audit on current HEAD**
+- Rebuild production manifest and compare it with actual production files.
+- Recompute parse errors, duplicate globals, file SCC and initializer SCC.
+- Recompute cross-module private call edges and classify remaining edges by domain ownership.
+- Recompute dynamic dispatch and mutable global writes/mutations.
+- Compare against M1 baseline; report exact deltas, not assumed reductions.
+
+**M2-B — Module ownership map**
+- For every production module, record layer/domain owner, public entrypoints, private implementation functions, allowed callers, lock owner and idempotency/operation owner.
+- Identify modules still outside the intended layer layout; do not move them yet.
+
+**M2-C — QA and CI reconciliation**
+- Confirm 20 QA files are actually loaded and suite entrypoints invoked.
+- Map all 14 runner scripts to workflow jobs; the two standalone Node harnesses remain distinct from the 20 Apps Script QA files.
+- Record expected/actual test counts and failure evidence per suite.
+- Confirm production bundle remains below the 1,500,000-byte project budget.
+
+**M2-D — Analyzer precision**
+- Resolve standard JS globals and lexical local calls before reporting unresolved calls.
+- Classify dynamic dispatch and registry usage with evidence.
+- Avoid broad allowlists that hide missing project references.
+- Add analyzer regression fixtures for each fixed false-positive class.
+
+**M2-E — M2 final audit**
+- Publish exact-HEAD inventory, ownership map, QA/runner matrix, remaining private edges, analyzer debt and CI evidence.
+- M2 closes only when each finding has an owner and disposition.
+- M3 decomposition requires a separate scoped plan after this gate.
+
+### Runtime verification remains a separate workstream
+
+R-0 through R-9 are still NOT RUN. Source/Node CI does not establish Apps Script runtime behavior. Runtime work must use a disposable Apps Script project and disposable spreadsheet, with explicit owner authorization. WP-3 concurrency probes remain unauthorized/not run.
+
+Release blockers remain unchanged: A-07 OPEN; N-02 DEFERRED pending owner decision; UPD-01 NOT VERIFIED; BM-05 proposed deferred pending owner confirmation. RC9 remains not release-ready.
+
+### Guardrails
+
+No production RC8 changes, working-sheet mutations, deployment, migration, FIFO rebuild, restore or release action. Before any new implementation branch, verify the prior PR is merged/closed and re-read the target branch HEAD. PR #30 and #17 remain outside this work sequence.
