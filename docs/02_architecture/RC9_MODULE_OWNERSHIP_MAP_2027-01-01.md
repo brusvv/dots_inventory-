@@ -398,4 +398,4 @@ Menu/trigger callback reconciliation:
 
 ### 11.4. M2-B disposition
 
-**M2-B semantic ownership review: COMPLETE once PR #65 passes exact-head CI.** The five shared private-boundary findings are addressed in PR #65; the remaining ten are documented accepted exceptions with explicit owners and lock/idempotency contracts. Callback/registry ownership is mapped. M2-E still requires the final combined exact-head audit and independent reviewer disposition. M3 remains blocked until M2-E.
+**M2-B semantic ownership review: COMPLETE in PR #65.** Exact-head Apps Script Quality Gates run `53214782103` and Branch Provenance run `53214782072` both PASS. The combined M2 audit also confirms 10 accepted private edges and zero unresolved calls. The five shared private-boundary findings are addressed in PR #65; the remaining ten are documented accepted exceptions with explicit owners and lock/idempotency contracts. Callback/registry ownership is mapped. M2-E still requires the final combined exact-head audit and independent reviewer disposition. M3 remains blocked until M2-E.
