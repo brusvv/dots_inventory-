@@ -55,32 +55,18 @@ function di3BuildPackVariantRow_(productId, unitsPerPack, timestamp, source) {
   ];
 }
 
-/** Assert that the current synchronous execution owns the ScriptLock. */
-function di3AssertPackVariantsLockHeld_() {
-  if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
-    throw new Error("PackVariants caller-held contract requires an active ScriptLock.");
-  }
-}
-
 /** Return an active variant or register a new pack configuration. */
 function di3GetOrCreatePackVariant(productId, unitsPerPack, source) {
   return di3WithLock(function () {
-    return di3GetOrCreatePackVariant_(productId, unitsPerPack, source);
+    return di3GetOrCreatePackVariantUnderLock(productId, unitsPerPack, source);
   });
 }
 
-/**
- * Cross-module contract for callers that already own ScriptLock.
- * This function never acquires or releases the lock; callers must enter through
- * di3WithLock/di3WithLock_ and keep the lock for the complete operation.
- */
+/** Caller-held ScriptLock contract. */
 function di3GetOrCreatePackVariantUnderLock(productId, unitsPerPack, source) {
-  di3AssertPackVariantsLockHeld_();
-  return di3GetOrCreatePackVariant_(productId, unitsPerPack, source);
-}
-
-/** Internal implementation for a caller-held ScriptLock. */
-function di3GetOrCreatePackVariant_(productId, unitsPerPack, source) {
+  if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
+    throw new Error("PackVariants requires an active ScriptLock.");
+  }
   var product = di3LoadProductById(productId);
   if (!product) throw new Error('Не найден товар с product_id ' + productId + '.');
   if (product.active === false || String(product.active).toLowerCase() === "false") {
@@ -167,17 +153,11 @@ function di3ValidateSupplyPackLinesAgainstRepository_(lines) {
 }
 
 
-/**
- * Cross-module batch contract for a caller-held ScriptLock.
- * Uses caller-owned snapshots and performs at most one PackVariants append.
- */
+/** Batch variant resolver for a caller-held ScriptLock. */
 function di3GetOrCreatePackVariantsUnderLock(requests, source, productsById, variantIndex) {
-  di3AssertPackVariantsLockHeld_();
-  return di3GetOrCreatePackVariants_(requests, source, productsById, variantIndex);
-}
-
-/** Batch variant resolver implementation used by supply form materialization. */
-function di3GetOrCreatePackVariants_(requests, source, productsById, variantIndex) {
+  if (typeof DI3_SCRIPT_LOCK_DEPTH_ !== "number" || DI3_SCRIPT_LOCK_DEPTH_ < 1) {
+    throw new Error("PackVariants requires an active ScriptLock.");
+  }
   if (!Array.isArray(requests)) throw new Error("Для пакетного создания фасовок передай массив позиций.");
   var productMap = productsById || di3LoadProductsIndex().byId;
   var variants = variantIndex || di3LoadPackVariantIndex_();
