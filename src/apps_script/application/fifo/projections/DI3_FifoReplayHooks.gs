@@ -9,7 +9,7 @@ function di3RegisterFifoReplayProjectionHook(key, callback) {
   return true;
 }
 
-function di3RunFifoReplayProjectionHooks_(context) {
+function di3RunFifoReplayProjectionHooks(context) {
   context = context || {};
   var keys = Object.keys(DI3_FIFO_REPLAY_PROJECTION_HOOKS_).sort();
   keys.forEach(function (key) {
