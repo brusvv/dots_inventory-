@@ -354,3 +354,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at 1ca2cc9f754c1a23e139bf24b340a09aea4d3d2b
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `refactor/rc9-packvariants-lock-contract-20270101`
+
+- Created at (UTC): `2027-01-01T13:20:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `b353ec648b01ff64b80edd5ebe841d19cfa0cdc0`
+- Purpose: Formalize PackVariants caller-held ScriptLock contracts for single and batch operations and migrate three cross-module callers without changing batching semantics
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at b353ec648b01ff64b80edd5ebe841d19cfa0cdc0
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
