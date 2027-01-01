@@ -239,3 +239,42 @@ This nesting mechanism is synchronous and execution-local. It must not be assume
 Confirmed the core ScriptLock nesting model and the major Setup/MoneyMigration ownership boundaries. This does not yet prove every mutating entrypoint's complete call graph or every handler's operation/idempotency contract. Dynamic dispatch, trigger callback mapping and complete lock coverage remain open.
 
 **M2-B remains PARTIAL.** No source code was changed by this audit.
+
+
+## 10. M2-B PackVariants contract review (01.01.2027)
+
+Reviewed on integration base \`714d76bf667b33789874870b60abd4fdb92dd990\`.
+
+### 10.1. Existing API surface
+
+\`03_DI3_PackVariants.gs\` currently exposes:
+- \`di3BuildPackVariantKey\`: public identity-key facade.
+- \`di3LoadPackVariantIndex\`: public read/index facade.
+- \`di3GetOrCreatePackVariant\`: self-locking single-item facade; acquires/reuses ScriptLock and delegates to the under-lock implementation.
+- \`di3GetOrCreatePackVariantUnderLock\`: caller-held-lock single-item implementation; fails closed unless \`DI3_SCRIPT_LOCK_DEPTH_ >= 1\`.
+- \`di3GetOrCreatePackVariantsUnderLock\`: caller-held-lock batch implementation; uses caller-provided product and variant snapshots when supplied, updates the in-memory variant indexes as it plans, and appends all new rows in one batch write.
+
+### 10.2. Cross-module call sites
+
+- StockCore \`di3CreateProduct\` already owns ScriptLock and calls the single-item under-lock helper after appending the new product.
+- ProductCatalog \`di3SaveProductForm\` already owns ScriptLock and calls the single-item under-lock helper before applying product row updates. This ordering intentionally validates/creates the optional variant before mutating product fields.
+- SupplyDomain \`di3ResolveSupplyFormLines_\` calls the batch under-lock helper when \`createVariants\` is true. Its supply draft save path owns the outer lock and passes operation-local product and variant snapshots.
+- The public self-locking single-item facade is available, but these three canonical write paths intentionally use caller-held-lock methods. Replacing them mechanically with repeated self-locking calls would risk losing batch snapshot reuse and one-write append behavior.
+
+### 10.3. Contract decision
+
+Do not change PackVariants source solely to remove underscore-suffixed cross-module calls. The current split expresses two distinct contracts:
+1. standalone single-item mutation: self-locking facade;
+2. composition inside an existing business transaction: caller-held-lock single or batch methods.
+
+M2 implementation, if pursued, should be documentation/test focused first:
+- test that the public single-item facade acquires/reuses ScriptLock and delegates once;
+- test that under-lock methods reject calls without an active lock;
+- test batch snapshot reuse, duplicate requests within one batch, one append for all new variants, stable result ordering and no mutation of caller snapshots beyond the documented in-memory index update;
+- verify source labels and retry behavior remain unchanged.
+
+No production source change is justified by the current audit evidence. Keep the existing single and batch semantics until these tests and the complete caller inventory are reviewed.
+
+### 10.4. Dynamic-dispatch classification clarification
+
+The M1 report's count of 48 analyzer findings is not 48 dynamic function dispatches. It is explicitly classified as 43 own-property checks, 3 array pushes and 2 projection-hook registry dispatches. The actual executable registry dispatches are the two hook registries. The 46 non-hook findings must not be used as evidence of 46 dynamic invocation sites.
