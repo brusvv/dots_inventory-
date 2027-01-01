@@ -439,3 +439,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: fix/order-status-history-recovery-20270101-stack at 74f5386cd40a01e9e06cb7253e0df82acc7db22b
 - Current PR base HEAD synchronized into this branch: 7bd8655e74f514a146bb02005c8b8d3441ddb011
 - Intended PR target (base): `fix/order-status-history-recovery-20270101-stack`
+
+
+### `refactor/m2b-private-boundaries-20270102`
+
+- Created at (UTC): `2027-01-01T23:11:35Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Close M2-B shared readiness and utility private-boundary findings by adding public facades for FIFO and MoneyCore readiness and routing PeriodGuard through the existing public text-normalization facade; document the remaining accepted orchestration exceptions
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
