@@ -439,3 +439,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Depends on: fix/order-status-history-recovery-20270101-stack at 74f5386cd40a01e9e06cb7253e0df82acc7db22b
 - Current PR base HEAD synchronized into this branch: 7bd8655e74f514a146bb02005c8b8d3441ddb011
 - Intended PR target (base): `fix/order-status-history-recovery-20270101-stack`
+
+
+### `fix/upd01-retention-integrity-gate-20270102`
+
+- Created at (UTC): `2027-01-01T22:55:08Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
+- Purpose: Close UPD-01 by verifying updater source-backup envelope, Script ID, payload SHA-256, file count and per-file hashes before retention pruning; protect corrupt or unreadable files and add regression tests
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
