@@ -11,7 +11,7 @@ The new module affects more than the production source manifest. The exact sourc
 
 - one production source manifest with an explicit 77-module count and ordered module list;
 - two focused Node runners with explicit Supply source lists that must be updated;
-- three broad Node runners using the recursive source loader, which will pick up the new source automatically but still need regression execution;
+- four broad Node runners using the recursive source loader, which will pick up the new source automatically but still need regression execution;
 - a package workflow that derives production module count from the source manifest (no separate hard-coded production count);
 - a separate QA Apps Script test count of 20, which is unrelated to production module count and must not be incremented for a production module.
 
