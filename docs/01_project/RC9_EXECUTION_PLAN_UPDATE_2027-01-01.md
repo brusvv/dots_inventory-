@@ -37,8 +37,10 @@ The test files are grouped by the runner that invokes their entrypoint:
 | `run_trigger_lifecycle_tests.js` | `42_DI3_TriggerLifecycleTests.gs` | Explicit list |
 | `run_finance_dashboard_tests.js` | `43_DI3_FinanceDashboardDataTests.gs` | Recursive production loader plus explicit QA file |
 | `run_supply_correction_tests.js` | `49`, `51`, `53`, `55`, `57`, `60` Supply Correction QA files | Recursive loader; invokes 6 entrypoints |
+| `run_github_deployment_manager_tests.js` | GitHub updater/deployment-manager harness (not one of the 20 QA files) | Dedicated Node VM harness with updater source and fixtures |
+| `run_historical_supply_batch_import_tests.js` | `staging/historical-supply-batch-import/DI3_HistoricalSupplyBatchImportTests.gs` | Explicit staging loader; invokes `di3RunHistoricalSupplyBatchImportTests()` |
 
-The remaining two runner scripts in the 14-runner inventory are utility / integration runners and do not define additional standalone `di3Run*UnitTests` suites. The above mapping accounts for all 20 QA files through 12 test runners; the complete 14-runner inventory includes all 14 scripts and must be retained in CI review.
+The remaining two runner scripts are separate test harnesses outside `tests/apps_script/*.gs`: `run_github_deployment_manager_tests.js` executes the GitHub updater/deployment-manager test cases in its own Node VM harness; `run_historical_supply_batch_import_tests.js` loads the two staging batch-import `.gs` files and invokes `di3RunHistoricalSupplyBatchImportTests()`. They must be tracked as separate CI suites, not counted among the 20 QA files. The 20 QA files are mapped to 12 runners; the full repository inventory is 14 runner scripts.
 
 ### Coverage interpretation
 
