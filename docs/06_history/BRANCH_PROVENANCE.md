@@ -446,8 +446,8 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Created at (UTC): `2027-01-01T21:29:53Z`
 - Base ref: `docs/rc9-requirements-reconciliation`
 - Base commit: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`
-- Purpose: Harden A-07 retention by excluding already-trashed files, failing closed when trash state cannot be inspected, and binding confirmed deletion to the exact fresh candidate set under ScriptLock
+- Purpose: Harden A-07 retention by excluding already-trashed files, binding confirmed deletion to the exact fresh candidate set under ScriptLock, and testing manifest-linked sidecar deletion boundaries
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
-- Notes: Separate follow-up to PR #58; includes F-01 trashed-file handling and F-02 stale-preview protection. No merge, deployment, GAS runtime, Drive, spreadsheet, backup or production data operation performed.
+- Notes: Separate follow-up to PR #58; includes F-01 trashed-file handling, F-02 stale-preview protection, and F-03 sidecar safety regression coverage. No merge, deployment, GAS runtime, Drive, spreadsheet, backup or production data operation performed.
