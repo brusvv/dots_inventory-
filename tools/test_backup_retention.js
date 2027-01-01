@@ -48,7 +48,7 @@ const fallback = select(newestSampled.concat(mixedManifest));
 assert.ok(ids(fallback.retained).includes("mixed"), "support nested verification_level in compatible manifests");
 
 
-function makeRetentionFile(id, level, createdAt, overrides) {
+function makeRetentionFile(id, level, createdAt, overrides, initiallyTrashed) {
   const manifest = Object.assign({
     format_version: 2,
     backup_kind: "DI3_SPREADSHEET_FULL_COPY",
@@ -59,7 +59,7 @@ function makeRetentionFile(id, level, createdAt, overrides) {
     created_at_utc: createdAt,
     verification_level: level
   }, overrides || {});
-  let trashed = false;
+  let trashed = initiallyTrashed === true;
   return {
     file: {
       getId: () => id,
@@ -133,9 +133,33 @@ assert.equal(protectedResult.trashed, 0);
 assert.ok(protectedFiles.slice(1).every((item) => !item.file.isTrashed()),
   "manual, foreign and pending backups must remain untouched");
 
+// A trashed newer FULL must not displace the newest live FULL protection point.
+const liveWindow = Array.from({ length: 10 }, (_, index) =>
+  makeRetentionFile("live-sampled-" + index, "SAMPLED",
+    new Date(Date.UTC(2027, 0, 3, 0, 20 - index)).toISOString()));
+const trashedNewerFull = makeRetentionFile(
+  "trashed-newer-full", "FULL", "2026-12-15T00:00:00.000Z", {}, true);
+const liveOlderFull = makeRetentionFile(
+  "live-older-full", "FULL", "2026-12-01T00:00:00.000Z");
+const trashedFullInventory = liveWindow.concat([trashedNewerFull, liveOlderFull]);
+const trashedFullResult = withPruneEnvironment(trashedFullInventory, () =>
+  context.di3PruneSpreadsheetBackups_({
+    source_spreadsheet_id: "source-1",
+    backup_folder_id: "folder-1"
+  }));
+assert.equal(trashedFullResult.status, "COMPLETED");
+assert.equal(trashedFullResult.eligible, 11, "trashed backups must be excluded from retention eligibility");
+assert.equal(trashedFullResult.trashed_skipped, 1, "trashed backup must be explicitly counted as skipped");
+assert.equal(trashedFullResult.kept, 11);
+assert.equal(trashedFullResult.trashed, 0, "the only live FULL backup must not be trashed");
+assert.equal(trashedFullResult.protected_full_backup_id, "live-older-full",
+  "the newest live FULL, not a trashed FULL, must be the protection point");
+assert.equal(trashedNewerFull.file.isTrashed(), true, "pre-existing trashed FULL remains trashed");
+assert.equal(liveOlderFull.file.isTrashed(), false, "live FULL must survive retention");
+
 console.log(JSON.stringify({
   passed: true,
-  cases: 4,
+  cases: 5,
   regression_retained: ids(regression.retained),
   regression_candidates: ids(regression.candidates)
 }, null, 2));
