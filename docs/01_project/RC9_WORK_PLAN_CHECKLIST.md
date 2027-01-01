@@ -1,3 +1,25 @@
+> **Актуальное дополнение от 02.01.2027 — приоритетнее более ранних статусов ниже.** Проверенная документационная база: `da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308`; отдельные CI доказательства ниже привязаны к exact PR head `2ec3492908f4cd73f53bcf97405cc76bb65642a9`.
+>
+> | Направление | Актуальный статус | Граница |
+> |---|---|---|
+> | M1 | **COMPLETE for planning** | Инвентаризация, AST и классификация выполнены; это не означает отсутствие архитектурного долга. |
+> | M2-A | **COMPLETE** | Повторный AST inventory: 78 production files, 0 parse errors, 0 duplicate globals, 0 production SCCs и 0 initializer cycles. |
+> | M2-B | **PARTIAL** | Ownership inventory и lock/migration source review готовы; semantic disposition оставшихся контрактов ещё требует итоговой фиксации. |
+> | M2-C | **COMPLETE — source wiring + CI** | 20 QA modules ↔ 14 Node runners ↔ CI workflows reconciled; exact CI evidence на PR #59 head. См. `RC9_M2C_QA_RUNNER_RECONCILIATION_2027-01-02.md`. |
+> | M2-D | **PENDING** | Analyzer precision: lexical bindings, built-ins, initializer purity and dispatch classification. |
+> | M2-E | **PENDING** | Final M2 audit and dispositions. |
+> | M3 | **BLOCKED** | Начинать bounded source decomposition только после M2-E. |
+> | A-07 / WP-6 | **DEPRIORITIZED by owner; OPEN** | Source, tests and CI are PASS on PR #59; R-7 disposable GAS/Drive runtime remains NOT RUN. Не блокирует текущую последовательность инженерных задач, но не считается закрытым. |
+> | UPD-01 | **NOT VERIFIED** | Нужен отдельный targeted read-only audit. |
+> | N-02 | **DEFERRED — owner decision required** | Не PASS; fault injection без отдельной авторизации не выполнять. |
+> | D-07 | **CLOSED by owner decision** | Не открывать без новых доказательств. |
+>
+> PR #58, #59 и #60 остаются OPEN и не merged. PR #60 — documentation-only. Никакой новый merge/deployment не подразумевается этим обновлением.
+>
+> **CI evidence для M2-C:** PR #59 exact head `2ec3492908f4cd73f53bcf97405cc76bb65642a9`: Apps Script Quality Gates run `53204673891` PASS; Release Pipeline Checks push run `53204663345` PASS; Branch Provenance run `53204673912` PASS. Quality Gates выполнил 13 Apps Script Node runners и backup-retention suite; Release Pipeline выполнил GitHub Deployment Manager harness (110 tests) и связанные updater suites. Суммарно 788 quality-gate cases (включая 18 retention scenarios) и 132 updater/release tests в release-pipeline run прошли; повторные suite runs не суммируются как уникальные тесты.
+>
+> ---
+>
 > **Актуальное дополнение от 01.01.2027 — имеет приоритет над более старыми статусами ниже.** Проверенный HEAD документационной RC9-ветки: 4bb16d34abbbf38808aaa089d66a2fcfc7fb6371. PR #32 интегрировал WP-1; старые записи о том, что WP-1 ветка отсутствует и CI не запускался, являются историческими.
 
 ## Текущий статус и последовательность исполнения
