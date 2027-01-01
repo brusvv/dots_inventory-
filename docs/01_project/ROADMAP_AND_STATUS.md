@@ -3526,3 +3526,8 @@ A read-only source review is recorded in docs/02_architecture/RC9_MODULE_OWNERSH
 ### M2-B lock/migration review update
 
 The read-only source review confirms the execution-local ScriptLock nesting model and major Setup/MoneyMigration ownership boundaries. Setup orchestrates; SchemaRegistry and MoneyCore retain migration implementation ownership; MoneyMigration remains separately confirmed, backup-gated and destructive; Schema Versioning owns its journal; FIFO rebuild requires caller-held ScriptLock. Full mutation call-graph, operation/idempotency and callback mapping remain open. M2-B is still PARTIAL.
+
+
+### M2-B PackVariants review update
+
+PackVariants already has distinct self-locking single-item and caller-held-lock single/batch contracts. StockCore/ProductCatalog use the single under-lock helper inside locked transactions; SupplyDomain uses the batch helper with operation-local snapshots and one append. Preserve this distinction; no source refactor is justified without focused tests. M1's 48 dispatch findings are 43 own-property checks, 3 array pushes and 2 hook registry dispatches - not 48 function calls.
