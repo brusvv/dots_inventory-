@@ -48,8 +48,8 @@ The public-entrypoint column lists representative non-underscore top-level funct
 | 11_DI3_SupplyDomain.gs | Domain / supply | Supply lifecycle rules, status normalization and financial plan | di3GetSupplyStatusLabel, di3NormalizeSupplyStatus, di3BuildSupplyFinancialPlan | No lock ownership; pure rules/snapshots |
 | 12_DI3_SupplyReceiving.gs | Application / supply receiving | Canonical supply receipt, status transition, history and idempotent application | di3AdvanceSupplyStatus, di3ReceiveSupply, di3ReceiveSupplyUnderLock | Canonical SUPPLY_RECEIVE application service owns operation/idempotency and lock contract |
 | 14_DI3_SupplyFormLifecycle.gs | Presentation / supply form lifecycle | Full-edit UI mode lifecycle | di3EndFullSupplyEditMode, di3CancelFullSupplyEditMode | No transaction ownership |
-| 15_DI3_OrderDomain.gs | Domain / orders and finance | Order calculations, commission and financial plans | di3CalculateOrderCommissionSplit, di3BuildOrderFinancialPlan, di3GetOrderById | No lock ownership; calculation and domain access |
-| 16_DI3_OrderWorkflow.gs | Application / order workflow | Order creation and status transitions | di3CreateHistoricalSale, di3AdvanceOrderStatus, di3GetOrderFinancialSummary | Canonical order mutation service owns lock and operation semantics |
+| 15_DI3_OrderDomain.gs | Domain / orders and finance | Order persistence, idempotent order status-history persistence, calculations, commission and financial plans | di3CalculateOrderCommissionSplit, di3BuildOrderFinancialPlan, di3GetOrderById, di3EnsureOrderStatusHistory | Caller-owned ScriptLock; history persistence is idempotent and verified; no nested lock acquisition |
+| 16_DI3_OrderWorkflow.gs | Application / order workflow | Order status transitions, dispatch/return workflows and recovery; delegates status-history persistence to OrderDomain | di3CreateHistoricalSale, di3AdvanceOrderStatus, di3GetOrderFinancialSummary | Canonical order mutation service owns lock and operation semantics; calls the OrderDomain history facade |
 | 17_DI3_OrderWorkspace.gs | Presentation / order workspace | Order form and workspace UI | di3SetupOrderForm, di3PreviewOrderForm, di3SaveOrderForm | Delegates order workflow |
 | 19_DI3_WarehouseViews.gs | Presentation / warehouse views | Warehouse dashboard, stock journal and filters | di3SetupWarehouseDashboard, di3RefreshWarehouseDashboard, di3SetupStockJournalSheet | Read/projection only; no business transaction ownership |
 | 22_DI3_MenuAndFilterUtils.gs | Presentation / shared UI utilities | Menus, validation and sheet filter presentation helpers | di3BuildMenus, di3SetFilterRangePreservingCriteria | None |
@@ -371,3 +371,11 @@ The combined analyzer classifies 52 findings: 43 own-property checks, 3 array-pu
 ### 11.4. M2-B disposition
 
 **M2-B: COMPLETE** on source + exact-head CI evidence. The ten remaining private edges are explicit bounded orchestration exceptions with owners and contracts.
+
+## Order status-history ownership correction (2027-01-02)
+
+The idempotent status-history persistence contract (`di3EnsureOrderStatusHistory` and its private implementation/identity helpers) is owned by `15_DI3_OrderDomain.gs`. The module already owns order creation persistence and the order status-history event identity contract.
+
+`16_DI3_OrderWorkflow.gs` owns status-transition orchestration and recovery, but calls the public OrderDomain history facade. It must not own a second copy of the persistence helper or create a reverse dependency from OrderDomain back into OrderWorkflow.
+
+The caller retains ScriptLock ownership. The history helper does not acquire a nested lock. Existing append acknowledgement recovery, exact event identity, unique `history_id` checks, operation payload verification and retry semantics must remain unchanged.
