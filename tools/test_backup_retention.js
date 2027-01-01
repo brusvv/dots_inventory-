@@ -223,9 +223,83 @@ assert.ok(menuSource.includes("di3WithLock_"),
 assert.ok(menuSource.includes("expected_preview"),
   "menu must pass the displayed preview as an execution precondition");
 
+// Sidecar deletion requires the manifest-linked ID plus exact name, MIME type and folder.
+function makeSidecar(id, name, mimeType, parentIds) {
+  let trashed = false;
+  return {
+    getId: () => id,
+    getName: () => name,
+    getMimeType: () => mimeType,
+    getParents: () => {
+      let index = 0;
+      return {
+        hasNext: () => index < parentIds.length,
+        next: () => ({ getId: () => parentIds[index++] })
+      };
+    },
+    setTrashed: (value) => { if (value === true) trashed = true; },
+    isTrashed: () => trashed
+  };
+}
+function runSidecarPrune(sidecar, lookupError) {
+  const backups = [
+    makeRetentionFile("sidecar-new", "SAMPLED", "2027-01-07T00:00:00.000Z"),
+    makeRetentionFile("sidecar-old", "SAMPLED", "2027-01-01T00:00:00.000Z",
+      { manifest_file_id: "sidecar-1" })
+  ];
+  const originalDriveApp = context.DriveApp;
+  context.DriveApp = {
+    getFileById: (id) => {
+      if (id !== "sidecar-1") throw new Error("unexpected sidecar id");
+      if (lookupError) throw new Error("sidecar lookup failed");
+      return sidecar;
+    }
+  };
+  try {
+    const result = withPruneEnvironment(backups, () =>
+      context.di3PruneSpreadsheetBackups_({
+        source_spreadsheet_id: "source-1",
+        backup_folder_id: "folder-1"
+      }), 1);
+    return { result, backup: backups[1] };
+  } finally {
+    if (originalDriveApp === undefined) delete context.DriveApp;
+    else context.DriveApp = originalDriveApp;
+  }
+}
+const validSidecar = makeSidecar(
+  "sidecar-1", "DI3_BACKUP_sidecar-old.manifest.json", "application/json", ["folder-1"]);
+const validSidecarRun = runSidecarPrune(validSidecar, false);
+assert.equal(validSidecarRun.result.status, "COMPLETED");
+assert.equal(validSidecarRun.backup.file.isTrashed(), true);
+assert.equal(validSidecar.isTrashed(), true, "only a manifest-linked sidecar in the backup folder is trashed");
+
+const wrongNameSidecar = makeSidecar(
+  "sidecar-1", "unrelated.manifest.json", "application/json", ["folder-1"]);
+const wrongNameRun = runSidecarPrune(wrongNameSidecar, false);
+assert.equal(wrongNameRun.result.status, "COMPLETED_WITH_WARNINGS");
+assert.equal(wrongNameRun.backup.file.isTrashed(), true);
+assert.equal(wrongNameSidecar.isTrashed(), false, "sidecar with a mismatched name must remain untouched");
+
+const wrongMimeSidecar = makeSidecar(
+  "sidecar-1", "DI3_BACKUP_sidecar-old.manifest.json", "text/plain", ["folder-1"]);
+const wrongMimeRun = runSidecarPrune(wrongMimeSidecar, false);
+assert.equal(wrongMimeRun.result.status, "COMPLETED_WITH_WARNINGS");
+assert.equal(wrongMimeSidecar.isTrashed(), false, "sidecar with a mismatched MIME type must remain untouched");
+
+const foreignFolderSidecar = makeSidecar(
+  "sidecar-1", "DI3_BACKUP_sidecar-old.manifest.json", "application/json", ["other-folder"]);
+const foreignFolderRun = runSidecarPrune(foreignFolderSidecar, false);
+assert.equal(foreignFolderRun.result.status, "COMPLETED_WITH_WARNINGS");
+assert.equal(foreignFolderSidecar.isTrashed(), false, "sidecar outside the configured backup folder must remain untouched");
+
+const missingSidecarRun = runSidecarPrune(null, true);
+assert.equal(missingSidecarRun.result.status, "COMPLETED_WITH_WARNINGS");
+assert.match(missingSidecarRun.result.errors.join(" "), /sidecar lookup failed/);
+
 console.log(JSON.stringify({
   passed: true,
-  cases: 10,
+  cases: 15,
   regression_retained: ids(regression.retained),
   regression_candidates: ids(regression.candidates)
 }, null, 2));
