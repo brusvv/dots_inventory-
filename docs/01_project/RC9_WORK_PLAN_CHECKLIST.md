@@ -456,3 +456,10 @@ Confirmed: the outermost di3WithLock_ acquires ScriptLock, flushes before releas
 Confirmed: Setup is an ordered dispatcher; SchemaRegistry owns schema migration implementations; MoneyCore owns money schema/backfill primitives; MoneyMigration is a separate backup-gated and explicitly confirmed workflow; Schema Versioning owns its migration journal; Settings ensure is repository initialization, not schema migration.
 
 M2-B remains PARTIAL. Complete mutating call-graph coverage, operation/idempotency handler mapping, dynamic dispatch and trigger callback ownership remain open. No source code was changed.
+
+
+### M2-B PackVariants contract review
+
+Read-only review confirms the existing PackVariants split is intentional: public self-locking single-item facade plus caller-held-lock single/batch implementations. StockCore and ProductCatalog call the single-item under-lock helper inside their own locked transactions; SupplyDomain uses the batch helper with operation-local snapshots and one append write. Do not mechanically replace batch calls with repeated single-item calls. No source change is justified yet; focused tests for lock preconditions, snapshot reuse, stable ordering, one batch append and retry behavior remain pending.
+
+Clarification: the M1 count of 48 analyzer findings comprises 43 own-property checks, 3 array pushes and 2 projection-hook registry dispatches. It is not 48 dynamic invocation sites.
