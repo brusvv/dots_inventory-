@@ -527,7 +527,7 @@ function di3RunCatalogAndSupplyUnitTests() {
     var context = source.indexOf("di3SetSupplyDraftEditContext_(sheet, supplyNumber, supplyId)");
     var append = source.indexOf("di3AppendNewSupplyDraftParentWithRecovery_");
     var items = source.indexOf("var oldItems = existing ? di3GetSupplyItems_(supplyId) : []");
-    var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
+    var verify = source.indexOf("di3AssertSupplyDocumentProjection(");
     equal(context >= 0 && context < append && append < items && append < verify, true);
     includes(source, "if (parentAppendResult.status === \"RECOVERED\")");
   });
@@ -682,7 +682,7 @@ function di3RunCatalogAndSupplyUnitTests() {
 
   test("ordinary draft save verifies exact parent and item projections before history and UI baseline", function () {
     var source = di3SaveSupplyDraft.toString();
-    var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
+    var verify = source.indexOf("di3AssertSupplyDocumentProjection(");
     var history = source.indexOf("di3EnsureInitialSupplyDraftStatusHistory_(supplyId, supplyRecord.created_at)");
     var baseline = source.indexOf("di3SetSupplyFormStateBaseline_(sheet)");
     includes(source, "di3BuildSupplyDraftItemReconciliationPlan_(");
