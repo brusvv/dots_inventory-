@@ -265,8 +265,27 @@ function analyzeSources(inputs, runnerInputs = []) {
       ts.isMethodDeclaration(node);
   }
 
-  function isFunctionValuedInitializer(node) {
-    return !!node && (ts.isArrowFunction(node) || ts.isFunctionExpression(node));
+  function isPotentialCallableInitializer(node) {
+    if (!node) return false;
+    if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) return true;
+    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) return true;
+    if (ts.isIdentifier(node)) {
+      return globalNames.has(node.text) || STANDARD_GLOBAL_CALL_NAMES.has(node.text);
+    }
+    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node)) {
+      return isPotentialCallableInitializer(node.expression);
+    }
+    if (ts.isBinaryExpression(node) && [
+      ts.SyntaxKind.BarBarToken,
+      ts.SyntaxKind.QuestionQuestionToken,
+      ts.SyntaxKind.AmpersandAmpersandToken
+    ].includes(node.operatorToken.kind)) {
+      return isPotentialCallableInitializer(node.left) || isPotentialCallableInitializer(node.right);
+    }
+    if (ts.isConditionalExpression(node)) {
+      return isPotentialCallableInitializer(node.whenTrue) || isPotentialCallableInitializer(node.whenFalse);
+    }
+    return false;
   }
 
   function hasFunctionScopedVarCallable(functionNode, name) {
@@ -278,7 +297,7 @@ function analyzeSources(inputs, runnerInputs = []) {
         ts.isVariableDeclaration(child) &&
         ts.isIdentifier(child.name) &&
         child.name.text === name &&
-        isFunctionValuedInitializer(child.initializer) &&
+        isPotentialCallableInitializer(child.initializer) &&
         ts.isVariableDeclarationList(child.parent) &&
         (child.parent.flags & ts.NodeFlags.Var)
       ) {
@@ -302,7 +321,7 @@ function analyzeSources(inputs, runnerInputs = []) {
             if (
               ts.isIdentifier(declaration.name) &&
               declaration.name.text === name &&
-              isFunctionValuedInitializer(declaration.initializer)
+              isPotentialCallableInitializer(declaration.initializer)
             ) return true;
           }
         }
