@@ -10,6 +10,10 @@ function di3GetOrderOperationByKey_(key) {
   return di3FindRowByColumnValue("Operations", 1, key);
 }
 
+function di3IsOrderOperationPending_(operation) {
+  return !!operation && ["PREPARED", "RETRYABLE"].indexOf(String(operation.values[5] || "")) !== -1;
+}
+
 function di3CreateOrderOperation_(idempotencyKey, operationType, orderId, payload) {
   return di3RegisterPreparedOperation({
     idempotency_key: idempotencyKey,
@@ -761,13 +765,13 @@ function di3AdvanceOrderStatus(orderNumber, nextStatus, effectiveAt) {
     if (String(order.status) === nextStatus) {
       if (nextStatus === DI3_ORDER_STATUS.IN_TRANSIT) {
         var dispatchOperation = di3GetOrderOperationByKey_("ORDER_DISPATCH:" + order.order_id);
-        if (dispatchOperation && String(dispatchOperation.values[5]) === "PREPARED") {
+        if (di3IsOrderOperationPending_(dispatchOperation)) {
           return di3CompleteOrderDispatch_(dispatchOperation, null);
         }
       }
       if (nextStatus === DI3_ORDER_STATUS.RETURNED) {
         var returnOperation = di3GetOrderOperationByKey_("ORDER_RETURN:" + order.order_id);
-        if (returnOperation && String(returnOperation.values[5]) === "PREPARED") {
+        if (di3IsOrderOperationPending_(returnOperation)) {
           return di3CompleteOrderReturn_(returnOperation, null);
         }
       }
