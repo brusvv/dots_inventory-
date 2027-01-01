@@ -227,22 +227,60 @@ function di3PruneSuccessfulInstallSourceBackups() {
   var scriptId = String(ScriptApp.getScriptId() || "");
   var scanStartedAt = Date.now();
   while (files.hasNext()) {
-    var file = files.next(); report.scanned++;
+    var file = files.next();
+    report.scanned++;
+    var fileId = "";
     try {
+      fileId = String(file.getId() || "");
       var name = String(file.getName() || "");
       if (name.indexOf(config.source_backup_prefix) !== 0) { report.protected++; continue; }
+
       var description = String(file.getDescription() || "");
       if (description.indexOf(prefix) !== 0) { report.protected++; continue; }
       var metadata = JSON.parse(description.slice(prefix.length));
-      if (!metadata || metadata.status !== "VERIFIED" || metadata.purpose !== "INSTALL_SUCCESS" || String(metadata.script_id) !== scriptId) { report.protected++; continue; }
-      var created = Date.parse(metadata.install_verified_at_utc || metadata.created_at_utc || "");
-      if (!Number.isFinite(created)) { report.protected++; continue; }
-      eligible.push({ file: file, created: created, id: String(file.getId()) });
+      if (!metadata || metadata.status !== "VERIFIED" ||
+          metadata.purpose !== "INSTALL_SUCCESS" ||
+          String(metadata.script_id || "") !== scriptId) {
+        report.protected++;
+        continue;
+      }
+
+      // Drive description is only an eligibility hint, never proof that the
+      // stored backup is still usable. Reopen and verify the full envelope,
+      // payload digest and every per-file digest before it can enter retention.
+      var savedText = file.getBlob().getDataAsString("UTF-8");
+      var envelope = JSON.parse(savedText);
+      var verification = di3VerifyAppsScriptSourceBackupEnvelope(envelope);
+      var payload = envelope.payload || {};
+      if (String(payload.script_id || "") !== scriptId ||
+          String(metadata.script_id || "") !== String(payload.script_id || "")) {
+        throw new Error("Source backup retention: Script ID metadata does not match the verified payload.");
+      }
+      if (String(metadata.payload_sha256 || "") !== String(envelope.payload_sha256 || "")) {
+        throw new Error("Source backup retention: payload SHA-256 metadata does not match the verified envelope.");
+      }
+      if (Number(metadata.file_count) !== verification.file_count ||
+          Number(payload.file_count) !== verification.file_count) {
+        throw new Error("Source backup retention: file_count metadata does not match the verified envelope.");
+      }
+      if (!payload.created_at_utc ||
+          String(metadata.created_at_utc || "") !== String(payload.created_at_utc)) {
+        throw new Error("Source backup retention: created_at metadata does not match the verified payload.");
+      }
+
+      var payloadCreated = Date.parse(payload.created_at_utc);
+      var installVerifiedAt = Date.parse(metadata.install_verified_at_utc || metadata.created_at_utc || "");
+      if (!Number.isFinite(payloadCreated) || !Number.isFinite(installVerifiedAt) || installVerifiedAt < payloadCreated) {
+        throw new Error("Source backup retention: install verification timestamp is missing or invalid.");
+      }
+      eligible.push({ file: file, created: installVerifiedAt, id: fileId });
     } catch (error) {
-      report.errors.push({ file_id: String(file.getId()), error: error.message || String(error) });
+      // Any content, digest, metadata or Drive read error protects this file.
+      report.protected++;
+      report.errors.push({ file_id: fileId || "<unknown>", error: error.message || String(error) });
     }
   }
-  retentionTimings.folder_scan_and_metadata_ms = Date.now() - scanStartedAt;
+  retentionTimings.folder_scan_and_integrity_verify_ms = Date.now() - scanStartedAt;
   var sortStartedAt = Date.now();
   eligible.sort(function(a,b){ return b.created-a.created || b.id.localeCompare(a.id); });
   retentionTimings.sort_ms = Date.now() - sortStartedAt;
