@@ -384,3 +384,13 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at 0554528e3cf07eb4cb427944e353a7eea241e985
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `refactor/rc9-historical-supply-receipt-contract-20270101`
+
+- Created at (UTC): `2027-01-01T16:45:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `ca0d7cc7ec261432ccb230e4e742613ae5857dc7`
+- Purpose: Formalize Historical Supply's caller-held SUPPLY_RECEIVE application contract while preserving the canonical idempotent receipt pipeline
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at ca0d7cc7ec261432ccb230e4e742613ae5857dc7
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
