@@ -197,3 +197,10 @@ Next order:
 5. Only after M2-E, propose a bounded M3 module-decomposition scope.
 
 Do not mechanically remove every private suffix. Preserve migration order, ScriptLock ownership, canonical operation/idempotency and recovery semantics. Runtime and release gates remain separate and unchanged.
+
+
+## M2-B ownership proposal published (01.01.2027)
+
+See docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md. It assigns proposed owners to all 78 production files and initial dispositions to all 15 private cross-module call edges.
+
+M2-B remains PARTIAL until semantic review confirms module responsibilities, public contracts, ScriptLock ownership, operation/idempotency ownership and dynamic-dispatch/callback targets. Do not begin broad file moves. After owner review, proceed to M2-C QA/runner/workflow reconciliation, then M2-D analyzer precision and M2-E final audit.
