@@ -204,3 +204,10 @@ Do not mechanically remove every private suffix. Preserve migration order, Scrip
 See docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md. It assigns proposed owners to all 78 production files and initial dispositions to all 15 private cross-module call edges.
 
 M2-B remains PARTIAL until semantic review confirms module responsibilities, public contracts, ScriptLock ownership, operation/idempotency ownership and dynamic-dispatch/callback targets. Do not begin broad file moves. After owner review, proceed to M2-C QA/runner/workflow reconciliation, then M2-D analyzer precision and M2-E final audit.
+
+
+### M2-B source review findings
+
+The ownership map now includes source-level evidence. Setup owns orchestration while SchemaRegistry and MoneyCore retain migration implementation ownership; MoneyMigration is a separate backup-gated workflow. StockCore composes readiness services. Supply Correction private calls can remain internal to the bounded correction operation if ordering and retry safety remain covered.
+
+A confirmed boundary defect is Order Workspace → private Order Workflow FIFO snapshot helper. Design a public application/projection facade before changing code. Preserve the existing snapshot refresh order and avoid duplicate refreshes. M2-B remains PARTIAL pending exhaustive lock/idempotency ownership and dynamic-dispatch/callback mapping.
