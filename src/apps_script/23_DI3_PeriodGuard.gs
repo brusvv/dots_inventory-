@@ -142,6 +142,9 @@ function di3ReopenAccountingPeriod(periodKey, reason) {
       if (String(latestEvent.reopen_reason || "") !== why) {
         throw new Error("Период уже открыт с другой причиной повторного открытия. Новое событие не добавлено; проверь последнюю запись PeriodLocks.");
       }
+      if (!latestEvent.reopened_at || !Number.isFinite(di3ToMillis(latestEvent.reopened_at))) {
+        throw new Error("Последнее событие REOPENED не содержит корректную дату повторного открытия. Автоматическое подтверждение остановлено; проверь PeriodLocks.");
+      }
       return {
         status: "ALREADY_REOPENED",
         period_key: latestEvent.period_key,
