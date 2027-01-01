@@ -621,16 +621,18 @@ function di3RunOrderDomainUnitTests() {
     });
   });
 
-  test("order status recovery rebuilds dispatch identity from the committed immutable payload", function () {
-    var originalGetOperation = di3GetOrderOperationByKey_;
+  test("order status recovery rebuilds dispatch identity from the unique committed immutable payload", function () {
+    var originalReadRows = di3ReadRowsByColumnValues;
     var originalReadPayload = typeof globalThis.di3ReadVerifiedOperationPayload === "function" ? globalThis.di3ReadVerifiedOperationPayload : null;
     var originalEnsure = di3EnsureOrderStatusHistory_;
     var captured = null;
     var at = new Date("2026-01-02T10:00:00.000Z");
     try {
-      di3GetOrderOperationByKey_ = function (key) {
-        equal(key, "ORDER_DISPATCH:ORDER-1");
-        return { values: ["OP-1", "", "ORDER_DISPATCH", "ORDER", "ORDER-1", "COMMITTED"] };
+      di3ReadRowsByColumnValues = function (table, column, keys) {
+        equal(table, "Operations");
+        equal(column, 1);
+        equal(keys[0], "ORDER_DISPATCH:ORDER-1");
+        return [{ row_number: 7, values: ["OP-1", "ORDER_DISPATCH:ORDER-1", "ORDER_DISPATCH", "ORDER", "ORDER-1", "COMMITTED", "hash"] }];
       };
       globalThis.di3ReadVerifiedOperationPayload = function () {
         return { order_id: "ORDER-1", dispatched_at: at.toISOString() };
@@ -648,10 +650,44 @@ function di3RunOrderDomainUnitTests() {
       equal(captured[4], "OP-1");
       equal(captured[5], "Склад списан по FIFO при отправке заказа");
     } finally {
-      di3GetOrderOperationByKey_ = originalGetOperation;
+      di3ReadRowsByColumnValues = originalReadRows;
       if (originalReadPayload) globalThis.di3ReadVerifiedOperationPayload = originalReadPayload;
       else delete globalThis.di3ReadVerifiedOperationPayload;
       di3EnsureOrderStatusHistory_ = originalEnsure;
+    }
+  });
+
+  test("order status recovery fails closed when the dispatch operation is missing", function () {
+    var originalReadRows = di3ReadRowsByColumnValues;
+    try {
+      di3ReadRowsByColumnValues = function () { return []; };
+      throws(function () {
+        di3EnsureOrderStatusHistoryForCurrentState_({
+          order_id: "ORDER-MISSING", status: DI3_ORDER_STATUS.IN_TRANSIT,
+          dispatched_at: new Date("2026-01-02T10:00:00.000Z")
+        }, DI3_ORDER_STATUS.IN_TRANSIT);
+      }, /требуется ровно одна операция/);
+    } finally {
+      di3ReadRowsByColumnValues = originalReadRows;
+    }
+  });
+
+  test("order status recovery fails closed when duplicate dispatch operation keys exist", function () {
+    var originalReadRows = di3ReadRowsByColumnValues;
+    var row = ["OP-1", "ORDER_DISPATCH:ORDER-DUP", "ORDER_DISPATCH", "ORDER", "ORDER-DUP", "COMMITTED", "hash"];
+    try {
+      di3ReadRowsByColumnValues = function () { return [
+        { row_number: 7, values: row.slice() },
+        { row_number: 8, values: row.slice() }
+      ]; };
+      throws(function () {
+        di3EnsureOrderStatusHistoryForCurrentState_({
+          order_id: "ORDER-DUP", status: DI3_ORDER_STATUS.IN_TRANSIT,
+          dispatched_at: new Date("2026-01-02T10:00:00.000Z")
+        }, DI3_ORDER_STATUS.IN_TRANSIT);
+      }, /требуется ровно одна операция/);
+    } finally {
+      di3ReadRowsByColumnValues = originalReadRows;
     }
   });
 
