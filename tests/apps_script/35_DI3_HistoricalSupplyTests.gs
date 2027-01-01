@@ -117,7 +117,7 @@ function di3RunHistoricalSupplyUnitTests() {
     var originalReceive = di3ReceiveSupply_;
     try {
       DI3_SCRIPT_LOCK_DEPTH_ = 0;
-      throws(function () { di3ReceiveSupplyUnderLock({ supply_id: "S1" }, new Date()); }, /requires ScriptLock/);
+      throws(function () { di3ReceiveSupplyUnderLock({ supply_id: "S1" }, new Date()); }, /lock required/);
       DI3_SCRIPT_LOCK_DEPTH_ = 1;
       var expected = { status: "COMMITTED", operation_id: "OP1" };
       di3ReceiveSupply_ = function () { return expected; };
