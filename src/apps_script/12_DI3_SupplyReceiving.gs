@@ -875,19 +875,8 @@ function di3ReceiveSupply_(supply, effectiveAt) {
   return di3ResumeSupplyReceiptOperation_(created.operation_record, null);
 }
 
-function di3ReceiveSupplyUnderLock(supply, effectiveAt) {
-  if (!(DI3_SCRIPT_LOCK_DEPTH_ > 0)) throw new Error("ScriptLock required for supply receipt.");
-  return di3ReceiveSupply_(supply, effectiveAt);
-}
-
-function di3ReceiveSupply(supplyNumber, effectiveAt) {
-  return di3WithLock(function () {
-    di3EnsureStockCoreSchemas();
-    var supply = di3FindSupplyByNumber(String(supplyNumber || "").trim());
-    if (!supply) throw new Error("Поставка не найдена: " + supplyNumber);
-    return di3ReceiveSupplyUnderLock(supply, effectiveAt);
-  });
-}
+function di3ReceiveSupplyUnderLock(supply,effectiveAt){if(!(DI3_SCRIPT_LOCK_DEPTH_>0))throw Error("lock required");return di3ReceiveSupply_(supply,effectiveAt);}
+function di3ReceiveSupply(supplyNumber,effectiveAt){return di3WithLock(function(){di3EnsureStockCoreSchemas();var supply=di3FindSupplyByNumber(String(supplyNumber||"").trim());if(!supply)throw Error("Поставка не найдена: "+supplyNumber);return di3ReceiveSupplyUnderLock(supply,effectiveAt);});}
 
 function di3RecoverPendingSupplyReceipts_() {
   return di3RecoverPreparedOperations(["SUPPLY_RECEIVE"]);
