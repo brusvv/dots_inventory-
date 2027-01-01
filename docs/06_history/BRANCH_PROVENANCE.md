@@ -531,5 +531,5 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Base commit: `4f9c6613a06a032df41452d8fbe6290489474457`
 - Purpose: Add behavior-based regression coverage for cancellation/no-mutation paths and confirmed batch recovery in RC9 WP-5
 - Responsible owner: brusvv (repository owner)
-- Depends on: WP-5 / A-05 critical behavioral test audit
+- Depends on: none
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
