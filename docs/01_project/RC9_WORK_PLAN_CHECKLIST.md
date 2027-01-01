@@ -445,3 +445,14 @@ Confirmed: Setup is an orchestration owner; SchemaRegistry owns schema migration
 A concrete boundary defect is confirmed: Order Workspace directly calls the private Order Workflow helper di3RefreshAllOrderFifoSnapshots_. Remediation design is required, preserving projection ordering and preventing duplicate refreshes.
 
 M2-B remains PARTIAL. Lock ownership and operation/idempotency/recovery ownership have not been exhaustively traced for every state-changing entrypoint; dynamic dispatch/callback ownership is not yet complete.
+
+
+### M2-B lock and migration source review
+
+Read-only review on integration HEAD 714d76bf667b33789874870b60abd4fdb92dd990 is recorded in docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md.
+
+Confirmed: the outermost di3WithLock_ acquires ScriptLock, flushes before release, and nested synchronous services reuse an execution-local lock-depth counter. Setup, MoneyMigration, manual stock mutation and recovery use this contract. The FIFO rebuild facade explicitly requires caller-held ScriptLock. This contract must not be assumed across separate executions or asynchronous work.
+
+Confirmed: Setup is an ordered dispatcher; SchemaRegistry owns schema migration implementations; MoneyCore owns money schema/backfill primitives; MoneyMigration is a separate backup-gated and explicitly confirmed workflow; Schema Versioning owns its migration journal; Settings ensure is repository initialization, not schema migration.
+
+M2-B remains PARTIAL. Complete mutating call-graph coverage, operation/idempotency handler mapping, dynamic dispatch and trigger callback ownership remain open. No source code was changed.
