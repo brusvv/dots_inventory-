@@ -252,3 +252,5 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at 5c470ecca4600e32d05c792066c03ff92a794286
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+- Follow-up artifact (2027-01-01): `docs/02_architecture/SUPPLY_DOCUMENT_PROJECTION_CONTRACT_EXTRACTION_DESIGN_2027-01-01.md` — design-only extraction contract, normalizer semantics, caller migration, regression matrix and runner/load-list acceptance criteria.
