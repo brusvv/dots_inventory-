@@ -176,3 +176,15 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Intended PR target (base): `feature/apps-script-modular-architecture`
 - PR: https://github.com/brusvv/dots_inventory-/pull/29
 - Notes: AppConfig path and DI3_APP_CONFIG object remain stable. Bootstrap adds the uniquely named provider while preserving installed AppConfig files; no live Apps Script project or spreadsheet was changed.
+
+
+### `fix/wp1-finance-dashboard-tests`
+
+- Created at (UTC): `2027-01-01T07:00:00Z`
+- Base ref: `feature/apps-script-modular-architecture`
+- Base commit: `1d17455d6a8517e9b056d49ea9956cb5d9e85151`
+- Purpose: Restore the complete WP-1 Finance Dashboard data-driven regression test, its isolated Node runner, and CI/package inclusion checks after the original task branch became unavailable
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `feature/apps-script-modular-architecture`
+- Notes: Restored from the supplied WP-1 patch. No production Apps Script modules or spreadsheet data were changed. Runtime acceptance is not claimed.
