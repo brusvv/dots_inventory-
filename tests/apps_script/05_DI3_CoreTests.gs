@@ -1587,8 +1587,8 @@ function di3RunCoreFoundationUnitTests() {
     var callbackError = new Error("expected order projection failure");
     try {
       DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_ = Object.create(null);
-      di3RegisterOrderWorkspaceProjectionHook_("Z_LAST", function () { calls.push("Z_LAST"); });
-      di3RegisterOrderWorkspaceProjectionHook_("A_FIRST", function () { calls.push("A_FIRST"); });
+      di3RegisterOrderWorkspaceProjectionHook("Z_LAST", function () { calls.push("Z_LAST"); });
+      di3RegisterOrderWorkspaceProjectionHook("A_FIRST", function () { calls.push("A_FIRST"); });
       var result = di3RefreshOrderWorkspaceProjections_({ operation_id: "OP-HOOK-1" });
       equal(calls.join(","), "A_FIRST,Z_LAST");
       equal(result.executed, 2);
@@ -1596,8 +1596,8 @@ function di3RunCoreFoundationUnitTests() {
 
       DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_ = Object.create(null);
       var laterHookCalled = false;
-      di3RegisterOrderWorkspaceProjectionHook_("A_FAIL", function () { throw callbackError; });
-      di3RegisterOrderWorkspaceProjectionHook_("Z_LATER", function () { laterHookCalled = true; });
+      di3RegisterOrderWorkspaceProjectionHook("A_FAIL", function () { throw callbackError; });
+      di3RegisterOrderWorkspaceProjectionHook("Z_LATER", function () { laterHookCalled = true; });
       var caught = null;
       try { di3RefreshOrderWorkspaceProjections_({ operation_id: "OP-HOOK-FAIL" }); }
       catch (error) { caught = error; }
