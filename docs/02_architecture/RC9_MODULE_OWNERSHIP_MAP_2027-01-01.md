@@ -278,3 +278,29 @@ No production source change is justified by the current audit evidence. Keep the
 ### 10.4. Dynamic-dispatch classification clarification
 
 The M1 report's count of 48 analyzer findings is not 48 dynamic function dispatches. It is explicitly classified as 43 own-property checks, 3 array pushes and 2 projection-hook registry dispatches. The actual executable registry dispatches are the two hook registries. The 46 non-hook findings must not be used as evidence of 46 dynamic invocation sites.
+
+
+## 11. PackVariants regression coverage gap review (01.01.2027)
+
+Reviewed \`tests/apps_script/13_DI3_CatalogAndSupplyTests.gs\` on integration HEAD \`22f2ec6fd34cce9a003126a912c282f1784c617d\`.
+
+### Existing coverage confirmed
+- Batch resolver appends newly created variants in one write.
+- Duplicate requests within the same batch reuse the first generated ID.
+- Public single-item facade enters the lock boundary and delegates exact arguments.
+- Batch resolver uses supplied product and variant snapshots without repository reloads.
+- Inactive products and inactive existing variants are rejected.
+- Multiple variants for the same product are accepted in supply financial planning.
+- Supply-line duplicate product/variant identity is rejected.
+
+### Missing or weakly asserted coverage
+1. Both under-lock mutation entrypoints should be explicitly tested to reject calls when \`DI3_SCRIPT_LOCK_DEPTH_\` is zero. Current test runner sets lock depth to 1 for the whole suite, so this precondition is not directly covered.
+2. Batch result ordering should be asserted for every input position, including interleaved duplicate and pre-existing variant requests.
+3. No-write behavior should be asserted for an all-existing batch and for validation failure before append.
+4. Existing snapshot reuse test proves no reload and one append, but should also assert that a caller-provided snapshot is not replaced and that its documented index additions are the only mutations.
+5. The single-item under-lock helper should be tested for existing active variant reuse, inactive variant rejection and exactly-one append on create.
+6. Retry behavior after an append acknowledgement loss is not directly demonstrated for PackVariants itself. Because the helper's retry contract depends on read-back from persisted repository state, use a fake repository that models both committed and uncommitted append outcomes rather than assuming a failed append means no write.
+7. The public self-locking facade test stubs \`di3WithLock_\` but does not prove nested lock reuse; that guarantee belongs to RuntimeServices/System Safety tests and should be linked rather than duplicated.
+
+### Next test-only package
+Add focused PackVariants tests in the existing catalog/supply test module or a dedicated runner-mapped module. Keep source unchanged unless a test demonstrates a real defect. Do not introduce a new branch until PR #54 is merged or closed, per branch hygiene. PR #54 is currently mergeable and all its head checks pass, but its source history is diverged from the integration branch; do not merge it mechanically without reviewing the resulting merge ancestry.
