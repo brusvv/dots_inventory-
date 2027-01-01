@@ -759,7 +759,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       getOptions: di3GetProductFormOptionIndex_,
       loadVariants: di3LoadPackVariantIndex_,
       label: di3GetProductLabel_,
-      createVariants: di3GetOrCreatePackVariants_
+      createVariants: di3GetOrCreatePackVariantsUnderLock
     };
     var sheetReads = 0, productReads = 0, variantReads = 0, createCalls = 0;
     var values = Array.from({ length: DI3_SUPPLY_FORM.lineCount }, function () { return ["", "", "", ""]; });
@@ -779,7 +779,7 @@ function di3RunCatalogAndSupplyUnitTests() {
         return { byProductAndUnits: Object.create(null), byId: Object.create(null) };
       };
       di3GetProductLabel_ = function () { return "Product 1"; };
-      di3GetOrCreatePackVariants_ = function (lines) {
+      di3GetOrCreatePackVariantsUnderLock = function (lines) {
         createCalls++;
         return lines.map(function () { return { pack_variant_id: "V10" }; });
       };
@@ -799,7 +799,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       di3GetProductFormOptionIndex_ = originals.getOptions;
       di3LoadPackVariantIndex_ = originals.loadVariants;
       di3GetProductLabel_ = originals.label;
-      di3GetOrCreatePackVariants_ = originals.createVariants;
+      di3GetOrCreatePackVariantsUnderLock = originals.createVariants;
     }
   });
 
