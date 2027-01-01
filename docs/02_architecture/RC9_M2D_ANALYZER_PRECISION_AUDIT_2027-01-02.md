@@ -71,7 +71,7 @@ Verified cause:
 
 This is a real production dependency cycle, not an analyzer false positive. It is not part of the analyzer code change in PR #62.
 
-**Remediation PR:** [#63 — resolve status-history ownership cycle](https://github.com/brusvv/dots_inventory-/pull/63). It moves idempotent order status-history persistence to OrderDomain and changes Workflow to call the public Domain facade. PR #63 remains open, but its exact-head Quality Gates and Branch Provenance both PASS; its AST artifact reports 0 production SCCs. The combined exact-head audit after integrating PR #62 and PR #63 is still required for M2-E.
+**Remediation PR:** [#63 — resolve status-history ownership cycle](https://github.com/brusvv/dots_inventory-/pull/63). It moves idempotent order status-history persistence to OrderDomain and changes Workflow to call the public Domain facade. PR #63 is merged. The status-history helper now belongs to OrderDomain and Workflow calls its public facade; the integrated combined AST reports 0 production SCCs.
 
 ## 5. CI evidence
 
@@ -87,7 +87,7 @@ This evidence is tooling/Node/CI evidence only. It is not GAS Runtime Acceptance
 ## 6. Next M2 steps
 
 - M2-D analyzer precision: **COMPLETE** for this scoped work.
-- M2-E final architecture audit: **COMPLETE on combined validation head `586c7676fee3ecea4d371e41bec6b4f0eac91018`**. Integration/merge of PR #61–#65 remains pending.
+- M2-E final architecture audit: **COMPLETE on combined validation head `586c7676fee3ecea4d371e41bec6b4f0eac91018`**. PR #61–#65 are merged; combined M2-E is integrated at target HEAD `b2f20833013e891ed2548339e606119d1b3c583b`.
 - M3 bounded module decomposition: **BLOCKED** until M2-E is complete.
 - WP-3 live concurrency probe and all GAS runtime scenarios remain separate and NOT RUN unless separately authorized.
 
