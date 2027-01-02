@@ -8,12 +8,14 @@
 > | M2-A…M2-E | **COMPLETE + INTEGRATED** | PR #61–65 merged. Combined exact-head AST: 0 production SCCs, 0 unresolved direct calls, 0 duplicate globals, 0 parse errors; ten documented private orchestration exceptions. |
 > | M2-C | **COMPLETE + INTEGRATED** | 20 QA modules, 14 Node runner scripts and CI workflow mapping. |
 > | M2-D | **COMPLETE + INTEGRATED** | 52 dynamic-dispatch findings classified: 43 own-property checks, 3 array-push calls, 2 projection-hook registry calls, 1 operation-handler registry call, 3 injected callbacks. |
-> | M3 | **PARTIAL — first bounded slice implemented in PR candidate** | Extracted order transition confirmation copy into a dedicated presentation module; manifest and three Node runners updated; behavioral confirmation test replaces source-text assertion. Exact-head PR CI PASS (#53283647384 Quality Gates, #53283647321 Branch Provenance); PR #67 remains open pending merge authorization. |
+> | M3 | **UNBLOCKED BY M2; NOT STARTED IN THIS CHECKPOINT** | Start only as narrowly scoped source moves with explicit module/file manifest, loader, runner and dependency checks. |
 > | UPD-01 | **SOURCE FIX + TESTS + CI INTEGRATED** | Updater retention now reopens and validates backup envelope, Script ID, payload SHA-256, file count and per-file hashes before pruning. This is source/Node/CI acceptance, not live Drive runtime acceptance. |
 > | A-07 / WP-6 | **OWNER-DEPRIORITIZED; OPEN** | F-01–F-05 and source/CI changes integrated. R-7 disposable GAS/Drive runtime acceptance is NOT RUN. |
 > | N-02 | **DEFERRED — owner decision required** | No fault-injection probe without separate authorization. |
 > | D-07 | **CLOSED by owner decision** | Do not reopen absent new evidence. |
 > | WP-3 / WP-4 | **NOT RUN** | C-06 live concurrency and C-04/C-05 fault probes remain separately authorized runtime work. |
+>
+> | WP-5 | **PARTIAL — first behavioral slice implemented in PR candidate** | Nine new Node VM tests plus five converted source-text guards exercise recovery confirmation/lock ordering, period reopen cancellation, order/supply form cancellation, order transition cancellation, manual warehouse movement cancellation supply draft replacement cancellation and setup preflight BLOCKED no-write behavior and money migration cancellation without side effects. Structural assertions remain for other UX/confirmation paths; continue behavioral expansion in focused slices. |
 >
 > **Merged PRs:** #58 `fcad597`, #59 `aa8a236`, #60 `2269b13`, #61 `2d2ecfe`, #62 `ca2740a`, #63 `e5c60a4`, #64 `cc28715`, #65 `b2f2083`.
 >
