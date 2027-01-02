@@ -63,7 +63,7 @@ function di3RunCatalogOrderUxUnitTests() {
     var originals = {
       properties: di3DocumentProperties,
       hash: di3GetOrderFormStateHash_,
-      userData: di3HasOrderFormUserData_
+      userData: di3HasOrderFormUserData
     };
     var baseline = "same";
     var hash = "same";
@@ -71,7 +71,7 @@ function di3RunCatalogOrderUxUnitTests() {
     try {
       di3DocumentProperties = function () { return { getProperty: function () { return baseline; } }; };
       di3GetOrderFormStateHash_ = function () { return hash; };
-      di3HasOrderFormUserData_ = function () { return hasData; };
+      di3HasOrderFormUserData = function () { return hasData; };
       equal(di3HasUnsavedOrderFormChanges({}), false);
       hash = "changed";
       equal(di3HasUnsavedOrderFormChanges({}), true);
@@ -82,7 +82,7 @@ function di3RunCatalogOrderUxUnitTests() {
     } finally {
       di3DocumentProperties = originals.properties;
       di3GetOrderFormStateHash_ = originals.hash;
-      di3HasOrderFormUserData_ = originals.userData;
+      di3HasOrderFormUserData = originals.userData;
     }
   });
 
