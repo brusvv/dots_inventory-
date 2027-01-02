@@ -25,7 +25,7 @@ Existing behavioral coverage already includes:
 
 ## 2. Implemented behavioral slice
 
-Nine tests were added to `di3RunSystemSafetyUxUnitTests`:
+Ten tests were added to `di3RunSystemSafetyUxUnitTests`:
 
 | Test | Behavior executed | Invariant asserted |
 |---|---|---|
@@ -38,6 +38,7 @@ Nine tests were added to `di3RunSystemSafetyUxUnitTests`:
 | Manual warehouse movement NO | Calls `di3SubmitWarehouseManagerForm` with a valid in-memory form and NO response | Returns `CANCELLED_BY_USER`; no stock posting, form clearing, date reset, token rotation, refresh or toast occurs. |
 | Supply draft replacement NO | Calls `di3LoadSelectedSupplyDraft` with a dirty form and a pending selector | Returns `CANCELLED_BY_USER`; restores the previous selector and clears pending selector metadata without resolving or loading the target document or replacing form data. |
 | Setup preflight BLOCKED | Calls `setupDotsInventoryV3` with a deterministic BLOCKED dry-run result | Throws before timezone, migration, schema, version or settings setup functions are invoked; only lock wrapper and read-only preflight execute. |
+| Money migration NO | Calls `di3RunMoneyMinorUnitsMigration` with a stub UI returning NO | Returns `CANCELLED_BY_USER`; no lock, preflight, backup, schema migration or FIFO rebuild is invoked. |
 
 All doubles are restored in `finally` blocks so tests do not leak modified globals into subsequent cases.
 
