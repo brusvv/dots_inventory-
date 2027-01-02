@@ -140,11 +140,42 @@ function di3RunSystemSafetyUxUnitTests() {
     equal(DI3_ORDER_ALLOWED_TRANSITIONS["Возвращается"].join("|"), "Возврат");
     equal(DI3_ORDER_ALLOWED_TRANSITIONS["Завершен"].length, 0);
   });
-  test("order domain rejects transitions absent from the state machine", function () {
-    var source = di3AdvanceOrderStatus.toString();
-    includes(source, "DI3_ORDER_ALLOWED_TRANSITIONS");
-    includes(source, "allowed.indexOf(nextStatus) === -1");
-    includes(source, "Недопустимый переход статуса заказа");
+  test("order domain rejects an invalid transition before dispatch, return or status writes", function () {
+    var originals = {
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      findOrder: di3FindOrderByNumber,
+      dispatch: di3DispatchOrder_,
+      returnOrder: di3ReturnOrder_,
+      changeStatus: di3ChangeOrderNonStockStatus_
+    };
+    var events = [];
+    try {
+      di3WithLock = function (callback) { events.push("lock"); return callback(); };
+      di3EnsureCoreFoundationSchemas = function () { events.push("ensure_schemas"); };
+      di3FindOrderByNumber = function (number) {
+        events.push("find:" + number);
+        return { order_number: number, status: "Новый" };
+      };
+      di3DispatchOrder_ = function () { events.push("dispatch"); };
+      di3ReturnOrder_ = function () { events.push("return"); };
+      di3ChangeOrderNonStockStatus_ = function () { events.push("status_write"); };
+
+      var caught = null;
+      try { di3AdvanceOrderStatus("ORD-INVALID", DI3_ORDER_STATUS.COMPLETED, "2027-01-02T10:00:00Z"); }
+      catch (error) { caught = error; }
+      equal(!!caught, true);
+      includes(caught.message, "Недопустимый переход статуса заказа");
+      equal(events.join("|"), "lock|ensure_schemas|find:ORD-INVALID",
+        "invalid transition must be rejected before dispatch, return or status mutation");
+    } finally {
+      di3WithLock = originals.withLock;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      di3FindOrderByNumber = originals.findOrder;
+      di3DispatchOrder_ = originals.dispatch;
+      di3ReturnOrder_ = originals.returnOrder;
+      di3ChangeOrderNonStockStatus_ = originals.changeStatus;
+    }
   });
   test("mutating system menu items visibly indicate confirmation or deliberate action", function () {
     var source = di3BuildMenus_.toString();
