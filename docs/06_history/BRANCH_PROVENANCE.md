@@ -522,3 +522,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Purpose: Document the disposable GAS/Drive runtime acceptance procedure and evidence requirements for A-07 R-7 without accessing production resources
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
+
+
+### `refactor/m3-order-transition-confirmation-view-20270102`
+
+- Created at (UTC): `2027-01-02T09:40:00Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `4f9c6613a06a032df41452d8fbe6290489474457`
+- Purpose: Extract the order transition confirmation text builder into a dedicated presentation module without changing order workflow semantics
+- Responsible owner: brusvv (repository owner)
+- Depends on: M2-A…M2-E integrated baseline
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
