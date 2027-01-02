@@ -1531,6 +1531,73 @@ function di3RunSystemSafetyUxUnitTests() {
     }
   });
 
+  test("supply draft replacement NO restores the previous selector without loading or replacing the form", function () {
+    var originals = {
+      getSheet: di3GetSheetOrThrow,
+      form: DI3_SUPPLY_FORM,
+      getCurrentSupply: di3GetSupplyById,
+      shouldConfirm: di3ShouldConfirmSupplyFormDiscard_,
+      hasChanges: di3HasUnsavedSupplyFormChanges_,
+      confirm: di3ConfirmSupplyFormDiscard_,
+      findSupply: di3FindSupplyByNumber_
+    };
+    var writes = [];
+    var findCalls = 0;
+    var values = {};
+    values.A1 = "";
+    var sheet = {
+      getRange: function (a1) {
+        var current = {
+          fullEditMode: "",
+          pendingSelector: "SUP-NEW",
+          selector: "SUP-OLD",
+          editSupplyId: "supply-old-id",
+          previousSelector: "SUP-OLD"
+        };
+        var key = Object.keys(current).filter(function (name) { return DI3_SUPPLY_FORM[name] === a1; })[0];
+        return {
+          getValue: function () { return key ? current[key] : ""; },
+          setValue: function (value) { writes.push({ kind: "set", range: a1, value: value }); },
+          clearContent: function () { writes.push({ kind: "clear", range: a1 }); }
+        };
+      }
+    };
+    try {
+      DI3_SUPPLY_FORM = Object.assign({}, originals.form, {
+        fullEditMode: "M9",
+        pendingSelector: "N4",
+        selector: "B2",
+        editSupplyId: "M8",
+        previousSelector: "N5"
+      });
+      di3GetSheetOrThrow = function () { return sheet; };
+      di3GetSupplyById = function () { return { supply_number: "SUP-OLD" }; };
+      di3ShouldConfirmSupplyFormDiscard_ = function () { return true; };
+      di3HasUnsavedSupplyFormChanges_ = function () { return true; };
+      di3ConfirmSupplyFormDiscard_ = function () { return false; };
+      di3FindSupplyByNumber_ = function () { findCalls++; return null; };
+
+      var result = di3LoadSelectedSupplyDraft();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.loaded, false);
+      equal(findCalls, 0, "NO must stop before resolving or loading the requested supply");
+      equal(writes.length, 2);
+      equal(writes[0].kind, "set");
+      equal(writes[0].range, "B2");
+      equal(writes[0].value, "SUP-OLD");
+      equal(writes[1].kind, "clear");
+      equal(writes[1].range, "N4:N5");
+    } finally {
+      di3GetSheetOrThrow = originals.getSheet;
+      DI3_SUPPLY_FORM = originals.form;
+      di3GetSupplyById = originals.getCurrentSupply;
+      di3ShouldConfirmSupplyFormDiscard_ = originals.shouldConfirm;
+      di3HasUnsavedSupplyFormChanges_ = originals.hasChanges;
+      di3ConfirmSupplyFormDiscard_ = originals.confirm;
+      di3FindSupplyByNumber_ = originals.findSupply;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("System Safety UX tests failed: " + JSON.stringify(failed));
   return report;
