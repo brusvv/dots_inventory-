@@ -1181,17 +1181,13 @@ function di3RunSystemSafetyUxUnitTests() {
         return "preview";
       };
       di3WithLock = function (callback) {
-        lockCount++;
         events.push("lock");
         return callback();
       };
       di3EnsureStockCoreSchemas = function () { events.push("schema_write"); };
       di3RecoverPreparedOperations = function () { events.push("recover_write"); return { recovered: 0, results: [] }; };
       di3GetSpreadsheet = function () { events.push("get_spreadsheet"); return { getSheetByName: function () { return null; } }; };
-      di3RefreshOrderRegister = function () {
-        refreshIndex = events.length;
-        events.push("refresh_register");
-      };
+      di3RefreshOrderRegister = function () { events.push("refresh_register"); };
 
       var result = di3RecoverAllPendingOperations();
       equal(result.status, "CANCELLED_BY_USER");
@@ -1246,6 +1242,7 @@ function di3RunSystemSafetyUxUnitTests() {
         return "preview";
       };
       di3WithLock = function (callback) {
+        lockCount++;
         events.push("lock");
         return callback();
       };
@@ -1261,7 +1258,10 @@ function di3RunSystemSafetyUxUnitTests() {
         events.push("get_spreadsheet");
         return { getSheetByName: function () { return null; } };
       };
-      di3RefreshOrderRegister = function () { events.push("refresh_register"); };
+      di3RefreshOrderRegister = function () {
+        refreshIndex = events.length;
+        events.push("refresh_register");
+      };
 
       var result = di3RecoverAllPendingOperations();
       equal(result.recovery_report.total, 0);
