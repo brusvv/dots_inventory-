@@ -25,7 +25,7 @@ Existing behavioral coverage already includes:
 
 ## 2. Implemented behavioral slice
 
-Eight tests were added to `di3RunSystemSafetyUxUnitTests`:
+Nine tests were added to `di3RunSystemSafetyUxUnitTests`:
 
 | Test | Behavior executed | Invariant asserted |
 |---|---|---|
@@ -37,6 +37,7 @@ Eight tests were added to `di3RunSystemSafetyUxUnitTests`:
 | Order transition NO | Calls `di3TransitionSelectedOrder_` with a selected order and NO response | Returns `CANCELLED_BY_USER`; the domain transition is not invoked, so stock dispatch/return cannot start. |
 | Manual warehouse movement NO | Calls `di3SubmitWarehouseManagerForm` with a valid in-memory form and NO response | Returns `CANCELLED_BY_USER`; no stock posting, form clearing, date reset, token rotation, refresh or toast occurs. |
 | Supply draft replacement NO | Calls `di3LoadSelectedSupplyDraft` with a dirty form and a pending selector | Returns `CANCELLED_BY_USER`; restores the previous selector and clears pending selector metadata without resolving or loading the target document or replacing form data. |
+| Setup preflight BLOCKED | Calls `setupDotsInventoryV3` with a deterministic BLOCKED dry-run result | Throws before timezone, migration, schema, version or settings setup functions are invoked; only lock wrapper and read-only preflight execute. |
 
 All doubles are restored in `finally` blocks so tests do not leak modified globals into subsequent cases.
 
@@ -65,9 +66,8 @@ These should be converted individually, with deterministic UI/sheet/lock doubles
 
 ## 5. Next WP-5 slices
 
-1. Add behavioral coverage for preflight BLOCKED scenarios and prove no mutation with a fake service boundary.
-2. Convert migration confirmation and backup/restore UX ordering into behavior-based tests where safe.
-3. Convert remaining order/product replacement flows into behavior-based tests where they have distinct state-restoration semantics.
-4. Keep true GAS-only lock contention, Drive operations and runtime workflows in their separately authorized acceptance packages.
+1. Convert migration confirmation and backup/restore UX ordering into behavior-based tests where safe.
+2. Convert remaining order/product replacement flows into behavior-based tests where they have distinct state-restoration semantics.
+3. Keep true GAS-only lock contention, Drive operations and runtime workflows in their separately authorized acceptance packages.
 
 **WP-5 status: PARTIAL.** The five added tests close one bounded confirmation/recovery gap; the remaining structural assertions are tracked above.
