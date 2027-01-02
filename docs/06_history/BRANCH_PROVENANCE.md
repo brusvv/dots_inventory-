@@ -531,5 +531,5 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Base commit: `4f9c6613a06a032df41452d8fbe6290489474457`
 - Purpose: Extract the order transition confirmation text builder into a dedicated presentation module without changing order workflow semantics
 - Responsible owner: brusvv (repository owner)
-- Depends on: M2-A…M2-E integrated baseline
+- Depends on: none
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
