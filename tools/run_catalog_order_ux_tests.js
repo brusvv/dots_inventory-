@@ -16,6 +16,7 @@ const files = [
   "src/apps_script/application/orders/projections/DI3_OrderWorkspaceHooks.gs",
   "src/apps_script/application/orders/register/DI3_OrderRegisterDateTimeInput.gs",
   "src/apps_script/presentation/orders/DI3_OrderTransitionConfirmationView.gs",
+  "src/apps_script/presentation/orders/DI3_OrderFormState.gs",
   "src/apps_script/17_DI3_OrderWorkspace.gs",
   "src/apps_script/22_DI3_MenuAndFilterUtils.gs",
   "tests/apps_script/40_DI3_CatalogOrderUxTests.gs"
