@@ -1598,6 +1598,54 @@ function di3RunSystemSafetyUxUnitTests() {
     }
   });
 
+  test("setup BLOCKED preflight exits before any setup mutation", function () {
+    var originals = {
+      withLock: di3WithLock,
+      dryRun: di3DryRunInstallation,
+      ensureTimeZone: di3EnsureSpreadsheetTimeZone_,
+      migrations: di3RunCoreSchemaMigrations_,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      recordVersion: di3RecordApplicationVersion_,
+      ensureSettings: di3EnsureSettingsRepository_
+    };
+    var events = [];
+    try {
+      di3WithLock = function (callback) {
+        events.push("lock");
+        return callback();
+      };
+      di3DryRunInstallation = function () {
+        events.push("preflight");
+        return {
+          status: "BLOCKED",
+          summary: "blocked test preflight",
+          issues: ["unknown populated tab"]
+        };
+      };
+      di3EnsureSpreadsheetTimeZone_ = function () { events.push("timezone_write"); };
+      di3RunCoreSchemaMigrations_ = function () { events.push("migration_write"); };
+      di3EnsureCoreFoundationSchemas = function () { events.push("schema_write"); };
+      di3RecordApplicationVersion_ = function () { events.push("version_write"); };
+      di3EnsureSettingsRepository_ = function () { events.push("settings_write"); };
+
+      var caught = null;
+      try { setupDotsInventoryV3(); }
+      catch (error) { caught = error; }
+      equal(!!caught, true);
+      includes(caught.message, "blocked test preflight");
+      equal(events.join("|"), "lock|preflight",
+        "BLOCKED preflight must return before timezone, migration, schema, version or settings writes");
+    } finally {
+      di3WithLock = originals.withLock;
+      di3DryRunInstallation = originals.dryRun;
+      di3EnsureSpreadsheetTimeZone_ = originals.ensureTimeZone;
+      di3RunCoreSchemaMigrations_ = originals.migrations;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      di3RecordApplicationVersion_ = originals.recordVersion;
+      di3EnsureSettingsRepository_ = originals.ensureSettings;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("System Safety UX tests failed: " + JSON.stringify(failed));
   return report;
