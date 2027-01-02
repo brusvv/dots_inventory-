@@ -165,8 +165,8 @@ function di3SetupOrderForm() {
   di3CompactSheet(sheet, DI3_ORDER_FORM.firstLine + DI3_ORDER_FORM.lineCount - 1, 7);
   sheet.setHiddenGridlines(true);
   var formValidations = di3RefreshOrderFormValidations();
-  if (!di3DocumentProperties().getProperty("DI3_ORDER_FORM_STATE_BASELINE") && !di3HasOrderFormUserData_(sheet)) {
-    di3SetOrderFormStateBaseline_(sheet);
+  if (!di3DocumentProperties().getProperty("DI3_ORDER_FORM_STATE_BASELINE") && !di3HasOrderFormUserData(sheet)) {
+    di3SetOrderFormStateBaseline(sheet);
   }
   return { status: "READY", sheet: DI3_ORDER_FORM_SHEET, product_options: formValidations.products };
 }
@@ -291,7 +291,7 @@ function di3NewOrderForm(options) {
   sheet.getRange("G4:G11").clearContent();
   di3RotateFormRequestToken("ORDER");
   di3RefreshOrderFormValidations();
-  di3SetOrderFormStateBaseline_(sheet);
+  di3SetOrderFormStateBaseline(sheet);
   return { status: "READY", cleared: true };
 }
 
