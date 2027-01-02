@@ -1393,6 +1393,144 @@ function di3RunSystemSafetyUxUnitTests() {
     }
   });
 
+  test("selected order transition NO does not call domain transition or clear one-shot date", function () {
+    var originals = {
+      getSelected: di3GetSelectedOrderRegisterRow_,
+      findOrder: di3FindOrderByNumber,
+      confirmationText: di3GetOrderTransitionConfirmationText_,
+      advance: di3AdvanceOrderStatus
+    };
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var advanceCalls = 0;
+    var uiEvents = [];
+    var ui = {
+      ButtonSet: { YES_NO: "YES_NO" },
+      Button: { YES: "YES", NO: "NO" },
+      alert: function (title) { uiEvents.push(title); return "NO"; }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      di3GetSelectedOrderRegisterRow_ = function () {
+        return { order_number: "ORD-TEST-1", order_id: "order-id-1", effective_at: "2027-01-02T10:00:00Z" };
+      };
+      di3FindOrderByNumber = function (number) {
+        equal(number, "ORD-TEST-1");
+        return { order_number: number, status: "Оформлен" };
+      };
+      di3GetOrderTransitionConfirmationText_ = function () { return "test confirmation"; };
+      di3AdvanceOrderStatus = function () { advanceCalls++; return { status: "UPDATED" }; };
+
+      var result = di3TransitionSelectedOrder_(DI3_ORDER_STATUS.IN_TRANSIT);
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.order_number, "ORD-TEST-1");
+      equal(advanceCalls, 0, "NO must stop before the stock-affecting order transition");
+      equal(uiEvents.length, 1);
+    } finally {
+      di3GetSelectedOrderRegisterRow_ = originals.getSelected;
+      di3FindOrderByNumber = originals.findOrder;
+      di3GetOrderTransitionConfirmationText_ = originals.confirmationText;
+      di3AdvanceOrderStatus = originals.advance;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+    }
+  });
+
+  test("manual warehouse movement NO does not post stock or clear the form", function () {
+    var originals = {
+      getSpreadsheet: di3GetSpreadsheet,
+      listProducts: di3ListActiveProductsForWarehouse,
+      getCodeMap: di3GetProductPublicCodeMap,
+      optionLabel: di3GetProductOptionLabelWithMap,
+      reasonCode: di3GetWarehouseReasonCode_,
+      buildDateTime: di3BuildEffectiveDateTime,
+      requestToken: di3GetFormRequestToken,
+      buildCommand: di3BuildManualMovementCommand,
+      confirmationText: di3BuildWarehouseManualMovementConfirmationText_,
+      post: di3PostManualStockMovement,
+      rotateToken: di3RotateFormRequestToken,
+      refreshViews: di3RefreshWarehouseViewsAfterCommit
+    };
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var hadUtilities = Object.prototype.hasOwnProperty.call(globalThis, "Utilities");
+    var originalUtilities = globalThis.Utilities;
+    var postCalls = 0;
+    var clearCalls = 0;
+    var setCalls = 0;
+    var tokenRotations = 0;
+    var refreshCalls = 0;
+    var toastCalls = 0;
+    var ui = {
+      ButtonSet: { YES_NO: "YES_NO" },
+      Button: { YES: "YES", NO: "NO" },
+      alert: function () { return "NO"; }
+    };
+    var values = ["Приход", new Date("2027-01-02T10:00:00Z"), "TEST-PRODUCT", "Корректировка", 2, "KNOWN", 12.5, "", "test"];
+    var sheet = {
+      getRange: function (a1) {
+        if (a1 === "B3:B11") return { getValues: function () { return values.map(function (value) { return [value]; }); } };
+        if (a1 === "C4") return { getDisplayValue: function () { return "13:00"; } };
+        return {
+          clearContent: function () { clearCalls++; },
+          setValue: function () { setCalls++; },
+          setNumberFormat: function () { return this; }
+        };
+      }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      globalThis.Utilities = {};
+      di3GetSpreadsheet = function () {
+        return {
+          getSheetByName: function (name) { equal(name, DI3_WAREHOUSE_MANAGER_SHEET); return sheet; },
+          toast: function () { toastCalls++; }
+        };
+      };
+      di3ListActiveProductsForWarehouse = function () { return [{ product_id: "product-1" }]; };
+      di3GetProductPublicCodeMap = function () { return {}; };
+      di3GetProductOptionLabelWithMap = function () { return "TEST-PRODUCT"; };
+      di3GetWarehouseReasonCode_ = function () { return "ADJUSTMENT"; };
+      di3BuildEffectiveDateTime = function () { return new Date("2027-01-02T10:00:00Z"); };
+      di3GetFormRequestToken = function () { return "request-token"; };
+      di3BuildManualMovementCommand = function (command) {
+        return Object.assign({}, command, { quantity: 2, direction: "IN", note: "test" });
+      };
+      di3BuildWarehouseManualMovementConfirmationText_ = function () { return "test confirmation"; };
+      di3PostManualStockMovement = function () { postCalls++; return { status: "COMMITTED", direction: "IN", quantity: 2 }; };
+      di3RotateFormRequestToken = function () { tokenRotations++; };
+      di3RefreshWarehouseViewsAfterCommit = function () { refreshCalls++; };
+
+      var result = di3SubmitWarehouseManagerForm();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.direction, "IN");
+      equal(result.quantity, 2);
+      equal(postCalls, 0, "NO must not append a stock movement");
+      equal(clearCalls, 0, "NO must preserve entered form values");
+      equal(setCalls, 0, "NO must not reset date/time fields");
+      equal(tokenRotations, 0, "NO must preserve the idempotency request token");
+      equal(refreshCalls, 0);
+      equal(toastCalls, 0);
+    } finally {
+      di3GetSpreadsheet = originals.getSpreadsheet;
+      di3ListActiveProductsForWarehouse = originals.listProducts;
+      di3GetProductPublicCodeMap = originals.getCodeMap;
+      di3GetProductOptionLabelWithMap = originals.optionLabel;
+      di3GetWarehouseReasonCode_ = originals.reasonCode;
+      di3BuildEffectiveDateTime = originals.buildDateTime;
+      di3GetFormRequestToken = originals.requestToken;
+      di3BuildManualMovementCommand = originals.buildCommand;
+      di3BuildWarehouseManualMovementConfirmationText_ = originals.confirmationText;
+      di3PostManualStockMovement = originals.post;
+      di3RotateFormRequestToken = originals.rotateToken;
+      di3RefreshWarehouseViewsAfterCommit = originals.refreshViews;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+      if (hadUtilities) globalThis.Utilities = originalUtilities;
+      else delete globalThis.Utilities;
+    }
+  });
+
   var report = { passed: passed, failed: failed.length, failures: failed };
   if (failed.length) throw new Error("System Safety UX tests failed: " + JSON.stringify(failed));
   return report;
