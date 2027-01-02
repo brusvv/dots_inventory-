@@ -25,7 +25,7 @@ Existing behavioral coverage already includes:
 
 ## 2. Implemented behavioral slice
 
-Ten tests were added to `di3RunSystemSafetyUxUnitTests`:
+Nine new behavioral tests were added to `di3RunSystemSafetyUxUnitTests`; one existing source-text-only money-migration guard was also replaced by a behavioral cancellation test:
 
 | Test | Behavior executed | Invariant asserted |
 |---|---|---|
