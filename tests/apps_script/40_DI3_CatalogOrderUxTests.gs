@@ -54,9 +54,9 @@ function di3RunCatalogOrderUxUnitTests() {
     var empty = makeSheet([[""], [0], [false], [0], [""], [""]], [["", "", ""], ["", "", ""]]);
     var rate = makeSheet([[""], [5], [false], [0], [""], [""]], [["", "", ""]]);
     var line = makeSheet([[""], [0], [false], [0], [""], [""]], [["SKU-1", "", ""]]);
-    equal(di3HasOrderFormUserData_(empty), false);
-    equal(di3HasOrderFormUserData_(rate), true);
-    equal(di3HasOrderFormUserData_(line), true);
+    equal(di3HasOrderFormUserData(empty), false);
+    equal(di3HasOrderFormUserData(rate), true);
+    equal(di3HasOrderFormUserData(line), true);
   });
 
   test("order form dirty-state compares saved baseline and falls back to actual data", function () {
@@ -93,7 +93,7 @@ function di3RunCatalogOrderUxUnitTests() {
     try {
       di3DocumentProperties = function () { return { setProperty: function (key, value) { saved = [key, value]; } }; };
       di3GetOrderFormStateHash_ = function () { return "state-hash"; };
-      equal(di3SetOrderFormStateBaseline_({}), "state-hash");
+      equal(di3SetOrderFormStateBaseline({}), "state-hash");
       equal(saved.join("|"), "DI3_ORDER_FORM_STATE_BASELINE|state-hash");
     } finally {
       di3DocumentProperties = originalProperties;
