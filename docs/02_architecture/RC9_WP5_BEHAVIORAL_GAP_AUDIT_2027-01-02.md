@@ -25,7 +25,7 @@ Existing behavioral coverage already includes:
 
 ## 2. Implemented behavioral slice
 
-Five tests were added to `di3RunSystemSafetyUxUnitTests`:
+Seven tests were added to `di3RunSystemSafetyUxUnitTests`:
 
 | Test | Behavior executed | Invariant asserted |
 |---|---|---|
@@ -34,6 +34,8 @@ Five tests were added to `di3RunSystemSafetyUxUnitTests`:
 | Period reopen NO | Calls `di3PromptReopenAccountingPeriod` with reason prompt accepted and second confirmation declined | Returns `CANCELLED_BY_USER`; the domain mutation function is never called. |
 | Order form NO | Calls `di3NewOrderForm` with dirty state and confirmation declined | Returns `CANCELLED_BY_USER`; no form range is accessed or cleared. |
 | Supply form NO | Calls `di3NewSupplyForm` with dirty state and confirmation declined | Returns `CANCELLED_BY_USER`; no clear/set, baseline refresh or date-panel refresh occurs. |
+| Order transition NO | Calls `di3TransitionSelectedOrder_` with a selected order and NO response | Returns `CANCELLED_BY_USER`; the domain transition is not invoked, so stock dispatch/return cannot start. |
+| Manual warehouse movement NO | Calls `di3SubmitWarehouseManagerForm` with a valid in-memory form and NO response | Returns `CANCELLED_BY_USER`; no stock posting, form clearing, date reset, token rotation, refresh or toast occurs. |
 
 All doubles are restored in `finally` blocks so tests do not leak modified globals into subsequent cases.
 
@@ -62,10 +64,9 @@ These should be converted individually, with deterministic UI/sheet/lock doubles
 
 ## 5. Next WP-5 slices
 
-1. Convert order transition confirmation and cancellation into behavioral UI/domain-call tests.
-2. Convert warehouse movement confirmation/cancel into a stubbed append/no-append test.
-3. Convert dirty supply/order/product form replacement tests to verify actual no-write behavior.
-4. Review preflight BLOCKED scenarios and ensure no mutation with a fake service boundary.
-5. Keep true GAS-only lock contention, Drive operations and runtime workflows in their separately authorized acceptance packages.
+1. Convert dirty supply/order/product form replacement tests to verify actual no-write behavior.
+2. Add behavioral coverage for preflight BLOCKED scenarios and prove no mutation with a fake service boundary.
+3. Convert migration confirmation and backup/restore UX ordering into behavior-based tests where safe.
+4. Keep true GAS-only lock contention, Drive operations and runtime workflows in their separately authorized acceptance packages.
 
 **WP-5 status: PARTIAL.** The five added tests close one bounded confirmation/recovery gap; the remaining structural assertions are tracked above.
