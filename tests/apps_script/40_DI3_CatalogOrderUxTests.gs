@@ -18,12 +18,138 @@ function di3RunCatalogOrderUxUnitTests() {
     equal(Object.keys(payload).join(","), "settings,lines");
     equal(payload.lines[0][1], 2);
   });
-  test("new order form confirms before clearing dirty data", function () {
-    var source = di3NewOrderForm.toString();
-    var guard = source.indexOf("di3HasUnsavedOrderFormChanges_");
-    var clear = source.indexOf('sheet.getRange("B3:B8").clearContent()');
-    equal(guard >= 0 && clear > guard, true);
-    includes(source, "CANCELLED_BY_USER");
+  test("order form state hash reads only settings and editable line ranges", function () {
+    var originalHash = di3BuildManualOperationPayloadHash;
+    var received = null;
+    var calls = [];
+    var sheet = {
+      getRange: function () {
+        var args = Array.prototype.slice.call(arguments);
+        calls.push(args);
+        return { getValues: function () {
+          return args[0] === "B3:B8" ? [["enabled"], [5], [false], [0], [""], [""]] : [["Mousepad", 2, 100]];
+        } };
+      }
+    };
+    try {
+      di3BuildManualOperationPayloadHash = function (payload) { received = payload; return "fingerprint"; };
+      equal(di3GetOrderFormStateHash_(sheet), "fingerprint");
+      equal(calls.length, 2);
+      equal(calls[0][0], "B3:B8");
+      equal(calls[1].join(","), [DI3_ORDER_FORM.firstLine, 1, DI3_ORDER_FORM.lineCount, 3].join(","));
+      equal(Object.keys(received).join(","), "settings,lines");
+      equal(received.lines[0][0], "Mousepad");
+    } finally {
+      di3BuildManualOperationPayloadHash = originalHash;
+    }
+  });
+
+  test("order form user-data detection recognizes settings and line values", function () {
+    function makeSheet(settings, lines) {
+      return { getRange: function () {
+        var key = arguments[0];
+        return { getValues: function () { return key === "B3:B8" ? settings : lines; } };
+      } };
+    }
+    var empty = makeSheet([[""], [0], [false], [0], [""], [""]], [["", "", ""], ["", "", ""]]);
+    var rate = makeSheet([[""], [5], [false], [0], [""], [""]], [["", "", ""]]);
+    var line = makeSheet([[""], [0], [false], [0], [""], [""]], [["SKU-1", "", ""]]);
+    equal(di3HasOrderFormUserData_(empty), false);
+    equal(di3HasOrderFormUserData_(rate), true);
+    equal(di3HasOrderFormUserData_(line), true);
+  });
+
+  test("order form dirty-state compares saved baseline and falls back to actual data", function () {
+    var originals = {
+      properties: di3DocumentProperties,
+      hash: di3GetOrderFormStateHash_,
+      userData: di3HasOrderFormUserData_
+    };
+    var baseline = "same";
+    var hash = "same";
+    var hasData = false;
+    try {
+      di3DocumentProperties = function () { return { getProperty: function () { return baseline; } }; };
+      di3GetOrderFormStateHash_ = function () { return hash; };
+      di3HasOrderFormUserData_ = function () { return hasData; };
+      equal(di3HasUnsavedOrderFormChanges({}), false);
+      hash = "changed";
+      equal(di3HasUnsavedOrderFormChanges({}), true);
+      baseline = null;
+      equal(di3HasUnsavedOrderFormChanges({}), false);
+      hasData = true;
+      equal(di3HasUnsavedOrderFormChanges({}), true);
+    } finally {
+      di3DocumentProperties = originals.properties;
+      di3GetOrderFormStateHash_ = originals.hash;
+      di3HasOrderFormUserData_ = originals.userData;
+    }
+  });
+
+  test("setting order form baseline persists and returns the computed fingerprint", function () {
+    var originalProperties = di3DocumentProperties;
+    var originalHash = di3GetOrderFormStateHash_;
+    var saved = null;
+    try {
+      di3DocumentProperties = function () { return { setProperty: function (key, value) { saved = [key, value]; } }; };
+      di3GetOrderFormStateHash_ = function () { return "state-hash"; };
+      equal(di3SetOrderFormStateBaseline_({}), "state-hash");
+      equal(saved.join("|"), "DI3_ORDER_FORM_STATE_BASELINE|state-hash");
+    } finally {
+      di3DocumentProperties = originalProperties;
+      di3GetOrderFormStateHash_ = originalHash;
+    }
+  });
+
+  test("order form discard confirmation returns true only for YES", function () {
+    var had = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var original = globalThis.SpreadsheetApp;
+    var answer = "YES";
+    try {
+      globalThis.SpreadsheetApp = {
+        getUi: function () {
+          return {
+            ButtonSet: { YES_NO: "YES_NO" },
+            Button: { YES: "YES", NO: "NO" },
+            alert: function (title, message, buttons) {
+              equal(title, "Очистить калькулятор заказа?");
+              equal(buttons, "YES_NO");
+              includes(message, "Созданные ранее заказы и складские движения не удаляются");
+              return answer;
+            }
+          };
+        }
+      };
+      equal(di3ConfirmOrderFormDiscard(), true);
+      answer = "NO";
+      equal(di3ConfirmOrderFormDiscard(), false);
+    } finally {
+      if (had) globalThis.SpreadsheetApp = original;
+      else delete globalThis.SpreadsheetApp;
+    }
+  });
+
+  test("declining new order leaves the existing order form untouched", function () {
+    var originals = {
+      getSheet: di3GetSheetOrThrow,
+      dirty: di3HasUnsavedOrderFormChanges,
+      confirm: di3ConfirmOrderFormDiscard
+    };
+    var writes = [];
+    var sheet = { getRange: function () { writes.push(Array.prototype.slice.call(arguments)); return { clearContent: function () { writes.push("clear"); } }; } };
+    try {
+      di3GetSheetOrThrow = function () { return sheet; };
+      di3HasUnsavedOrderFormChanges = function () { return true; };
+      di3ConfirmOrderFormDiscard = function () { return false; };
+      var result = di3NewOrderForm();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.cleared, false);
+      equal(writes.length, 0, "NO must not clear or write any order-form cells");
+    } finally {
+      di3GetSheetOrThrow = originals.getSheet;
+      di3HasUnsavedOrderFormChanges = originals.dirty;
+      di3ConfirmOrderFormDiscard = originals.confirm;
+    }
   });
   test("successful order save bypasses the second discard prompt only after creation", function () {
     var source = di3SaveOrderForm.toString();
