@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 79,
+  "expectedModuleCount": 80,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -163,6 +163,10 @@
     },
     {
       "path": "src/apps_script/presentation/orders/DI3_OrderTransitionConfirmationView.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/presentation/orders/DI3_OrderFormState.gs",
       "role": "application"
     },
     {

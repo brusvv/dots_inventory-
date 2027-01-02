@@ -1,28 +1,28 @@
 > **Post-merge checkpoint — 02.01.2027. This block supersedes older status snapshots below.**
 >
 > **Integration branch:** `docs/rc9-requirements-reconciliation`  
-> **Integrated HEAD:** `b2f20833013e891ed2548339e606119d1b3c583b`
+> **Integrated HEAD:** `97d889500c3e3fc19905adaa811044c7f242189b`
 >
 > | Workstream | Current status | Evidence / boundary |
 > |---|---|---|
 > | M2-A…M2-E | **COMPLETE + INTEGRATED** | PR #61–65 merged. Combined exact-head AST: 0 production SCCs, 0 unresolved direct calls, 0 duplicate globals, 0 parse errors; ten documented private orchestration exceptions. |
 > | M2-C | **COMPLETE + INTEGRATED** | 20 QA modules, 14 Node runner scripts and CI workflow mapping. |
 > | M2-D | **COMPLETE + INTEGRATED** | 52 dynamic-dispatch findings classified: 43 own-property checks, 3 array-push calls, 2 projection-hook registry calls, 1 operation-handler registry call, 3 injected callbacks. |
-> | M3 | **PARTIAL — first bounded slice implemented in PR candidate** | Extracted order transition confirmation copy into a dedicated presentation module; manifest and three Node runners updated; behavioral confirmation test replaces source-text assertion. Exact-head PR CI PASS; PR #67 remains open pending merge. |
+> | M3 | **PARTIAL — two bounded slices implemented; second PR candidate pending CI** | PR #67 extracted transition-confirmation presentation; this slice extracts order-form dirty-state and discard confirmation into `DI3_OrderFormState.gs`, updates manifest and two runners, adds six behavior tests, and exposes four narrow public facades to avoid new cross-module private calls. Final PR HEAD `6cb432f033cfc8d53e1d9be55b53ef3ff5a9286c`: Quality Gates #53297801730 and Branch Provenance #53297805077 PASS; AST 80 modules, 0 parse errors/duplicate globals/unresolved calls/SCCs; private-call edges unchanged at 12. Package workflow #53308805345 PASS after adding docs/** base support. PR #68 remains open pending merge. |
 > | UPD-01 | **SOURCE FIX + TESTS + CI INTEGRATED** | Updater retention now reopens and validates backup envelope, Script ID, payload SHA-256, file count and per-file hashes before pruning. This is source/Node/CI acceptance, not live Drive runtime acceptance. |
 > | A-07 / WP-6 | **OWNER-DEPRIORITIZED; OPEN** | F-01–F-05 and source/CI changes integrated. R-7 disposable GAS/Drive runtime acceptance is NOT RUN. |
 > | N-02 | **DEFERRED — owner decision required** | No fault-injection probe without separate authorization. |
 > | D-07 | **CLOSED by owner decision** | Do not reopen absent new evidence. |
 > | WP-3 / WP-4 | **NOT RUN** | C-06 live concurrency and C-04/C-05 fault probes remain separately authorized runtime work. |
 >
-> | WP-5 | **PARTIAL — first behavioral slice implemented in PR candidate** | Nine new Node VM tests plus five converted source-text guards exercise recovery confirmation/lock ordering, period reopen cancellation, order/supply form cancellation, order transition cancellation, manual warehouse movement cancellation supply draft replacement cancellation and setup preflight BLOCKED no-write behavior and money migration cancellation without side effects. Structural assertions remain for other UX/confirmation paths; continue behavioral expansion in focused slices. |
+> | WP-5 | **PARTIAL — PR #66 integrated** | Nine new Node VM tests plus five converted source-text guards exercise recovery confirmation/lock ordering, period reopen cancellation, order/supply form cancellation, order transition cancellation, manual warehouse movement cancellation, supply draft replacement cancellation, setup preflight BLOCKED no-write behavior and money migration cancellation without side effects. Structural assertions remain for other UX/confirmation paths; continue behavioral expansion in focused slices. |
 >
-> **Merged PRs:** #58 `fcad597`, #59 `aa8a236`, #60 `2269b13`, #61 `2d2ecfe`, #62 `ca2740a`, #63 `e5c60a4`, #64 `cc28715`, #65 `b2f2083`.
+> **Merged PRs:** #58 `fcad597`, #59 `aa8a236`, #60 `2269b13`, #61 `2d2ecfe`, #62 `ca2740a`, #63 `e5c60a4`, #64 `cc28715`, #65 `b2f2083`, #66 `d71c788`, #67 `97d8895`.
 >
-> **Post-merge exact-HEAD CI at `b2f20833013e891ed2548339e606119d1b3c583b`:**
-> - Apps Script Quality Gates run `53218439932`: PASS.
-> - Package Dots Inventory v4 installation bundle run `53218439844`: PASS.
-> - Branch Provenance run `53218439828`: PASS.
+> **Post-merge exact-HEAD CI at `97d889500c3e3fc19905adaa811044c7f242189b`:**
+> - Apps Script Quality Gates run `53294698254`: PASS.
+> - Package Dots Inventory v4 installation bundle run `53294698298`: PASS.
+> - Branch Provenance run `53294698285`: PASS.
 >
 > The temporary `fix/m2-integrated-validation-20270102` branch is a historical validation snapshot, not an additional PR. Its tree is older/incomplete relative to this integration branch and contains no unique changes that should be applied over the merged source.
 >
@@ -39,7 +39,7 @@
 > | M2-C | COMPLETE — PR #61 source/docs + CI PASS | 20 QA modules, 14 Node runners, recursive loaders и CI workflows reconciled. |
 > | M2-D | COMPLETE — PR #62 source/tests + CI PASS | 52 dynamic dispatch findings классифицированы; 0 unresolved direct-call names. |
 > | M2-E | COMPLETE — combined exact-head audit PASS | Validation head `586c7676fee3ecea4d371e41bec6b4f0eac91018`; Quality Gates #53214941945 и Release Pipeline #53214941692 PASS; 0 production SCCs. |
-> | M3 | BLOCKED — integration pending | Начать ограниченные source moves после merge PR #61–65 и post-merge CI. |
+> | M3 | PARTIAL — bounded source migration active | PR #67 merged; next order-form state slice is implemented on a dedicated branch and awaits exact-head CI/review. |
 > | UPD-01 | SOURCE FIX + 5 TESTS + CI PASS in PR #64; OPEN | Integrity verification перед retention pruning внедрена; требует интеграции и post-merge CI. |
 > | A-07 / WP-6 | DEPRIORITIZED by owner; OPEN | F-01–F-05 source/tests/CI PASS; R-7 disposable GAS/Drive runtime NOT RUN. |
 > | N-02 | DEFERRED — owner decision | Не запускать без отдельной авторизации. |

@@ -1440,15 +1440,15 @@ function di3RunSystemSafetyUxUnitTests() {
   test("new order form cancellation leaves all cells untouched", function () {
     var originals = {
       getSheet: di3GetSheetOrThrow,
-      hasChanges: di3HasUnsavedOrderFormChanges_,
-      confirm: di3ConfirmOrderFormDiscard_
+      hasChanges: di3HasUnsavedOrderFormChanges,
+      confirm: di3ConfirmOrderFormDiscard
     };
     var rangeCalls = 0;
     var sheet = { getRange: function () { rangeCalls++; throw new Error("unexpected range mutation/read"); } };
     try {
       di3GetSheetOrThrow = function () { return sheet; };
-      di3HasUnsavedOrderFormChanges_ = function () { return true; };
-      di3ConfirmOrderFormDiscard_ = function () { return false; };
+      di3HasUnsavedOrderFormChanges = function () { return true; };
+      di3ConfirmOrderFormDiscard = function () { return false; };
 
       var result = di3NewOrderForm();
       equal(result.status, "CANCELLED_BY_USER");
@@ -1456,8 +1456,8 @@ function di3RunSystemSafetyUxUnitTests() {
       equal(rangeCalls, 0, "NO must return before accessing or clearing form ranges");
     } finally {
       di3GetSheetOrThrow = originals.getSheet;
-      di3HasUnsavedOrderFormChanges_ = originals.hasChanges;
-      di3ConfirmOrderFormDiscard_ = originals.confirm;
+      di3HasUnsavedOrderFormChanges = originals.hasChanges;
+      di3ConfirmOrderFormDiscard = originals.confirm;
     }
   });
 

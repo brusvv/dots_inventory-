@@ -544,3 +544,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Responsible owner: brusvv (repository owner)
 - Depends on: none
 - Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
+### `refactor/m3-next-bounded-slice-20270102`
+
+- Created at (UTC): `2027-01-02T12:20:51Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `97d889500c3e3fc19905adaa811044c7f242189b`
+- Purpose: Extract order form editable-state fingerprint, dirty-state detection, baseline persistence and discard confirmation into a dedicated presentation module; preserve behavior and avoid cross-module private calls by exposing four narrow public facades; enable package CI for docs integration PRs
+- Responsible owner: brusvv (repository owner)
+- Depends on: docs/rc9-requirements-reconciliation at 97d889500c3e3fc19905adaa811044c7f242189b
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
+
