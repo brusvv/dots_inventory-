@@ -21,8 +21,10 @@ Moved into the new module:
 - `di3HasOrderFormUserData_`
 - `di3SetOrderFormStateBaseline_`
 
-The two functions called by OrderWorkspace are exposed as narrow public facades to avoid new cross-module private calls:
+The four functions called by OrderWorkspace are exposed as narrow public facades to avoid new cross-module private calls:
+- `di3HasOrderFormUserData`
 - `di3HasUnsavedOrderFormChanges`
+- `di3SetOrderFormStateBaseline`
 - `di3ConfirmOrderFormDiscard`
 
 Their decision logic and confirmation copy are preserved; the call sites in `17_DI3_OrderWorkspace.gs` now use the public names. This is a deliberate boundary improvement over a literal private-function move.
@@ -43,7 +45,7 @@ Their decision logic and confirmation copy are preserved; the call sites in `17_
 
 ## Private-call boundary
 
-The two cross-module calls from OrderWorkspace use public facade names (no trailing underscore). The remaining private helpers are internal to the new module. No proposed private-call exception was added.
+All four cross-module calls from OrderWorkspace use public facade names (no trailing underscore). The two remaining private helpers are internal to the new module. No proposed private-call exception was added.
 
 ## Acceptance boundary
 
