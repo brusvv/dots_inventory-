@@ -96,16 +96,42 @@ function di3RunSystemSafetyUxUnitTests() {
     equal(normalize >= 0 && prompt > normalize && post > prompt && clear > post, true);
     includes(source, "CANCELLED_BY_USER");
   });
-  test("manual warehouse confirmation describes inbound and outbound FIFO effects", function () {
-    var source = di3BuildWarehouseManualMovementConfirmationText_.toString();
-    ["StockLedger", "StockLots", "FIFO-партия", "списано со склада", "FIFO-распределения расхода", "Количество:"].forEach(function (fragment) {
-      includes(source, fragment);
-    });
+  test("manual warehouse confirmation renders inbound stock and FIFO effects", function () {
+    var text = di3BuildWarehouseManualMovementConfirmationText_({
+      direction: "IN",
+      product_id: "product-1",
+      reason_code: "PURCHASE",
+      effective_at: "not-a-date",
+      quantity: 3,
+      cost_status: "KNOWN",
+      unit_cost: 12.5
+    }, "Product A", "Покупка", "test note");
+    includes(text, "Движение: Приход");
+    includes(text, "Товар: Product A");
+    includes(text, "Основание: Покупка");
+    includes(text, "Количество: 3 шт.");
+    includes(text, "Себестоимость: KNOWN");
+    includes(text, "Себестоимость за единицу: 12.50 ₽");
+    includes(text, "StockLedger");
+    includes(text, "FIFO-партия");
+    includes(text, "Комментарий: test note");
   });
-  test("manual offline sale confirmation displays unit price and total revenue", function () {
-    var source = di3BuildWarehouseManualMovementConfirmationText_.toString();
-    includes(source, "OFFLINE_SALE");
-    includes(source, "Выручка вне системы");
+
+  test("manual warehouse confirmation renders outbound FIFO and offline sale revenue", function () {
+    var text = di3BuildWarehouseManualMovementConfirmationText_({
+      direction: "OUT",
+      product_id: "product-1",
+      reason_code: "OFFLINE_SALE",
+      effective_at: "not-a-date",
+      quantity: 3,
+      unit_sale_price: 20
+    }, "Product A", "Продажа вне системы", "");
+    includes(text, "Движение: Расход");
+    includes(text, "Количество: 3 шт.");
+    includes(text, "списано со склада");
+    includes(text, "FIFO-распределения расхода");
+    includes(text, "Цена продажи за единицу: 20.00 ₽");
+    includes(text, "Выручка вне системы: 60.00 ₽");
   });
 
   test("order transition domain enforces allowed source-to-target state edges", function () {
