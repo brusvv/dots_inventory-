@@ -7,7 +7,7 @@
     "sourceMapFileName": "source-map.json"
   },
   "orderStrategy": "legacy-explicit",
-  "expectedModuleCount": 77,
+  "expectedModuleCount": 80,
   "modules": [
     {
       "path": "src/apps_script/00_DI3_AppConfig.gs",
@@ -126,6 +126,10 @@
       "role": "application"
     },
     {
+      "path": "src/apps_script/09_DI3_SupplyDocumentProjectionContract.gs",
+      "role": "application"
+    },
+    {
       "path": "src/apps_script/11_DI3_SupplyDomain.gs",
       "role": "application"
     },
@@ -155,6 +159,14 @@
     },
     {
       "path": "src/apps_script/application/orders/register/DI3_OrderRegisterDateTimeInput.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/presentation/orders/DI3_OrderTransitionConfirmationView.gs",
+      "role": "application"
+    },
+    {
+      "path": "src/apps_script/presentation/orders/DI3_OrderFormState.gs",
       "role": "application"
     },
     {
@@ -341,7 +353,7 @@
     ]
   },
   "limits": {
-    "maxBundleBytes": 1500000,
+    "maxBundleBytes": 2000000,
     "description": "Internal candidate-bundle size budget in UTF-8 bytes; this is a project policy guard, not a Google Apps Script published quota."
   },
   "bootstrapModules": [

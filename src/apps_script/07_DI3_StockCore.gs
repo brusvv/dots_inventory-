@@ -14,9 +14,9 @@ function di3EnsureStockCoreSchemas() {
 function di3EnsureStockCoreSchemas_() {
   // Uses additive standalone schemas and performs a one-time bootstrap of the active FIFO state.
   var created = di3EnsureCoreFoundationSchemas();
-  if (typeof di3EnsureMoneyMinorUnitsState_ === "function") di3EnsureMoneyMinorUnitsState_();
+  if (typeof di3EnsureMoneyMinorUnitsState === "function") di3EnsureMoneyMinorUnitsState();
   di3EnsureProductPublicCodes_();
-  if (typeof di3EnsureIncrementalFifoReady_ === "function") di3EnsureIncrementalFifoReady_();
+  if (typeof di3EnsureIncrementalFifoReady === "function") di3EnsureIncrementalFifoReady();
   return created;
 }
 
@@ -130,7 +130,7 @@ function di3CreateProduct(command) {
     di3EnsureProductPublicCodes_();
     var variant = null;
     if (normalizedUnitsPerPack !== "" && normalizedUnitsPerPack != null) {
-      variant = di3GetOrCreatePackVariant_(productId, normalizedUnitsPerPack, "MANUAL_CATALOG");
+      variant = di3GetOrCreatePackVariantUnderLock(productId, normalizedUnitsPerPack, "MANUAL_CATALOG");
     }
     return {
       created: true,

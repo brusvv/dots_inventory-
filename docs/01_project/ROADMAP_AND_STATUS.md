@@ -1,3 +1,64 @@
+# Актуальный порядок работ RC9 — 01.01.2027
+
+> Этот блок является актуальным навигационным checkpoint и supersedes устаревшие статусы в исторических записях ниже. Исполнительные статусы и release gate ведутся в [RC9_WORK_PLAN_CHECKLIST.md](RC9_WORK_PLAN_CHECKLIST.md). Исторические checkpoints не переписываются задним числом.
+
+## Текущее состояние репозитория
+
+- Repository: `brusvv/dots_inventory-`.
+- Документационная интеграционная ветка: `docs/rc9-requirements-reconciliation`.
+- Проверенный HEAD после WP-1 merge: `4bb16d34abbbf38808aaa089d66a2fcfc7fb6371`.
+- PR #32 — WP-1 Finance Dashboard coverage — **MERGED** в документационную RC9-ветку. PR #31 закрыт без merge как superseded.
+- CI на исходном PR #32 HEAD `d487c2570cdc458075e124a5f710506a2d5ac4a1`: Branch Provenance, source-and-regression-tests и release-contract — **PASS**.
+- WP-1 теперь интегрирован в ветку и CI; это не означает завершение Dashboard runtime acceptance или пользовательской приёмки.
+- `dev` / `main`, production RC8 и рабочая Google Sheet не затрагивались.
+
+## Главный порядок работ
+
+| Порядок | Этап | Содержание | Выходной критерий |
+|---:|---|---|---|
+| 0 | Baseline & governance | Зафиксировать HEAD, PR chain, статусы, запреты и owner decisions | Единая база и отсутствие устаревших активных утверждений |
+| 1 | WP-6 / A-07 | Исправить retention, защитить последнюю пригодную FULL-копию, добавить поведенческие тесты | A-07 закрыт тестами; затем R-7 |
+| 2 | M1 architecture audit | Пересчитать фактические production/QA/probe файлы, manifest, AST, функции, динамические вызовы, глобальные обращения, тестовую трассировку | Полная доказательная инвентаризация текущего HEAD |
+| 3 | M2 boundary design | Утвердить ответственность, слои, публичные фасады, lock/write ownership и зависимости для смешанных модулей | Reviewable contracts до любых массовых moves |
+| 4 | M3 bounded source migration | Переносить/делить по одному доменному срезу; синхронно менять manifest, bootstrap, loaders, runners и docs | Каждый slice проходит focused tests и exact manifest checks |
+| 5 | M4 QA/probe organization | Организовать QA-модули и probes, проверить рекурсивную загрузку и отсутствие дублей | Все тесты загружаются ровно один раз; probes вне production bundle |
+| 6 | M5 technical acceptance | Manifest, deterministic build, AST, callbacks, globals, initializer order, dependency direction, bootstrap, full regression, CI | Все checks PASS на одном exact candidate SHA |
+| 7 | R-0 disposable baseline | Отдельный Apps Script project и disposable workbook; установка, preflight, triggers, read-only checks | Runtime baseline доказан без затрагивания production |
+| 8 | Core business runtime | Supply lifecycle → receipt → FIFO → order/shipment → return; SUP-01, F-01/F-02, FIFO history | Инварианты движений, лотов, стоимости и статусов подтверждены |
+| 9 | Recovery & concurrency | C-04/C-05/C-06, F-06/F-19, retry/recovery, lock contention | Однократность операций, отсутствие дублей и согласованный recovery |
+| 10 | Finance & UX | BUYER/SELLER, discounts, periods, Dashboard, A-12a/b, C-15/C-16, R-6/R-9 | Числовая сверка и пользовательская приёмка |
+| 11 | Backup/schema/performance | A-07, BM-01/04/06, SCH-01, R-7; затем R-8 | Restore-as-new, retention и schema/recovery доказаны |
+| 12 | Final release gate | N-02 owner decision, UPD-01 audit, all evidence, exact release CI, PR chain and approvals | Только после закрытия всех обязательных gate — отдельное решение о Preview/Stable |
+
+### Параллельность и ограничения
+
+- WP-6/A-07 можно выполнять независимо от M1/M2, но он остаётся P1 release blocker.
+- M1 и M2 предшествуют любому широкому перемещению или разделению production-файлов.
+- M3 выполняется небольшими проверяемыми slices; нельзя совмещать mechanical moves с изменением FIFO, финансовых, schema или operation semantics.
+- M5 обязателен после последнего source/manifest move и до runtime acceptance.
+- Runtime acceptance проводится только в disposable Apps Script project/workbook после отдельного разрешения на соответствующие write scenarios.
+- N-02 остаётся DEFERRED и не считается PASS; его нельзя запускать без отдельного разрешения владельца.
+- D-07 остаётся CLOSED по решению владельца; не открывать повторно без новых доказательств.
+- SUPPLY_CORRECTION остаётся вне принятой пользовательской функции RC9.
+- Никаких merge в `dev`/`main`, deployment, Preview/Stable, Clean Start, migration, restore или production mutations без отдельного разрешения.
+
+## Модульная архитектура — актуальная постановка
+
+Модульная архитектура **не считается завершённой**. Прежний аудит 05–07.12.2026 зафиксировал значительный source-level decomposition, но неполную layered folder architecture и незавершённое распределение ответственности. Исторические числа 67/68/77 модулей нельзя выдавать за текущий подсчёт на HEAD 4bb16d3.
+
+Обязательные работы:
+- M1: свежая инвентаризация каждого production-файла, QA-модуля и runtime probe; сверка с source manifest и фактическим деревом.
+- M2: ревью смешанных границ SchemaRegistry, RuntimeServices, Supplies, FIFO/Stock, Orders/Returns, Finance/Money, Operations/Recovery, Schema/Backup и Presentation/Entrypoints.
+- M3: физическое распределение по слоям и декомпозиция только там, где есть устойчивый контракт; обновление manifest/load order/bootstrap/runners.
+- M4: QA и runtime probes — отдельные деревья, не включать их в production bundle.
+- M5: доказать детерминированность bundle, отсутствие дублирующих globals и unresolved callbacks, корректный initializer order, отсутствие необъяснённых dependency cycles и layer violations.
+
+Архитектурная цель — не максимальное количество файлов и не нулевой SCC как самоцель. Цель — ясная ответственность, контролируемые публичные контракты и сохранение поведения.
+
+---
+
+> **31.12.2026. Roadmap хранит историю.** Действующие статусы, блокеры и release gate RC9 находятся только в [RC9_WORK_PLAN_CHECKLIST.md](RC9_WORK_PLAN_CHECKLIST.md). Записи ниже, включая «Текущий checkpoint» и открытый D-07/UPD-04, отражают состояние на свои даты.
+
 # Текущий архитектурный checkpoint — 07.12.2026, source/test HEAD 83c62c0
 
 > Этот checkpoint supersedes предыдущий текущий checkpoint ниже. Исторические записи и прежние показатели сохранены.
@@ -997,7 +1058,6 @@ RuntimeServices now has only six cross-module private helper targets: `di3Compac
 **Next bounded candidate:** the four sheet-layout helpers form a coherent group of 85 calls across 12 caller modules. Review their call semantics and static tests before exposing public facades. Keep actor identity and DocumentProperties as separate contracts; do not combine them with sheet-grid operations.
 
 
-
 ## S2e AST update — sheet-layout services (2026-12-05)
 
 **Verified source/test HEAD:** `36292d674addfd858ba9c0e8f6dedcf1023c477d`. Quality Gates, Package Build and Release Pipeline all PASS.
@@ -1995,7 +2055,6 @@ CI evidence on the exact HEAD:
 - AST artifact: `15973463627`; production candidate artifact: `15973463624`.
 
 This is source/CI evidence only. No Apps Script runtime, Google Sheets, Drive, migration, FIFO replay against live data or production deployment was performed.
-
 **Next bounded candidate for audit:** `di3BuildFifoReplayPlan_` (5 cross-module calls; owned by IncrementalFifo). Review event ordering, movement/lot inputs, projection-only behavior, returned plan shape and all callers before exposing a public facade.
 
 ## S6r — FifoReplayCore public deterministic FIFO planner API (2026-12-06)
@@ -2996,7 +3055,6 @@ All three new facades delegate to retained private implementations and have Core
 - FIFO replay resolution appends and verifies `MANUALLY_RESOLVED` and updates the FIFO run before attempting a linked operation requeue outside that FIFO lock. A requeue failure is reported separately and does not undo the already-recorded FIFO resolution.
 
 These are audit findings, not new runtime acceptance evidence. The orchestration, execution, recovery and lock mechanisms were deliberately left unchanged.
-
 ### Latest verified AST and CI
 
 - Production modules: **67**; top-level symbols / unique global names: **1,025**; function declarations: **922**.
@@ -3408,3 +3466,106 @@ CI on exact source/test HEAD:
 - Release Pipeline: [PASS](https://github.com/brusvv/dots_inventory-/actions/runs/47872621900).
 
 These are source-level deterministic callback tests, not Google Sheets service-level UI/range-write acceptance. Disposable-workbook runtime acceptance remains open. No live workbook, Apps Script deployment, schema migration, FIFO rebuild, backup/restore or runtime acceptance was performed. `dev` and `main` remain unchanged.
+
+## RC9 architecture status update — 01.01.2027
+
+**Supersedes earlier M1/M2 status statements in historical sections below.** Integration HEAD at update time: \`25c1aecbbbb42041a2e32c1a9333d440fa97ca0a\`.
+
+### Architecture progress
+
+- M1 final architecture audit is published and merged by PR #48.
+- PackVariants contract tests and lock-boundary refactor are merged by PRs #49 and #50.
+- FIFO projection hook public contract is merged by PR #51.
+- Order Workspace projection hook public contract is merged by PR #52.
+- Historical Supply now uses an explicit caller-held receipt facade over the canonical SupplyReceiving pipeline; PR #53 merged at \`f70f90f72cd0a11ca3652d63260ab5ac880ef2f9\`.
+- PR #53 final-head CI: Source and Regression Tests PASS; Branch Provenance PASS.
+
+These merges close the targeted boundary packages only. They do not prove all private cross-module calls have been eliminated and do not constitute GAS runtime acceptance.
+
+### Next work order
+
+1. Re-run AST architecture inventory on the exact current integration HEAD: manifest, duplicate globals, parse errors, SCCs, cross-module private calls, dynamic dispatch and mutable globals.
+2. Build the production module ownership map: layer/domain, public entrypoints, allowed dependencies, lock and idempotency owner.
+3. Reconcile all 20 Apps Script QA files and 14 runner scripts with invoked suite entrypoints and exact CI jobs.
+4. Refine analyzer precision for built-ins, lexical locals and dispatch classification without broad allowlists.
+5. Publish the M2 final report with remaining debt and evidence.
+6. Only then propose M3 module decomposition as a separate scoped plan.
+
+### Verification order
+
+Repository/branch integrity → static AST checks → API/lock/idempotency boundary checks → full QA runner execution → runner/workflow mapping → production bundle budget and package checks → exact-head CI → disposable GAS Runtime Acceptance → disposable-sheet User Acceptance → release gate.
+
+### Runtime and release status
+
+R-0 through R-9 remain NOT RUN. WP-3 concurrency probes remain NOT RUN and require explicit owner authorization. A-07 remains OPEN pending retention fix and R-7 evidence; N-02 remains DEFERRED pending explicit owner decision; UPD-01 remains NOT VERIFIED; BM-05 remains proposed deferred pending owner confirmation. RC9 is not release-ready.
+
+Production RC8 and the working spreadsheet remain out of scope. No deployment, migration, FIFO rebuild, restore or production data mutation is authorized by this roadmap update.
+
+
+## M2-A repeat AST inventory — completed (01.01.2027)
+
+The repeat AST inventory is documented in docs/02_architecture/RC9_M2A_REPEAT_AST_AUDIT_2027-01-01.md. Source evidence came from Quality Gates artifact apps-script-ast-audit, run 53148792172, for exact source commit 6fa83900f0313af35fa48f5cfe64749465ce18bd.
+
+Key results: 78 production files; 1,096 unique global names; zero duplicate globals and parse errors; 379 file dependency edges; zero production SCCs and initializer cycles; 15 cross-module private call edges targeting 12 helpers; 48 dynamic-dispatch sites; 14 runner scripts and 20 explicit source-file lists.
+
+**M2-A is COMPLETE.** M2-B ownership map is next. M2-C runner/workflow reconciliation, M2-D analyzer precision and M2-E final audit remain pending. The 15 private edges need semantic disposition; they are not automatically defects. This audit does not establish GAS runtime or disposable-sheet acceptance.
+
+
+## M2-B ownership map — proposal published (01.01.2027)
+
+The initial production ownership map is documented in docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md. All 78 production files have a proposed layer/domain owner; all 15 AST-reported private cross-module call edges have an initial owner/disposition.
+
+**M2-B is PARTIAL**, not closed: ScriptLock/operation ownership, setup/migration API policy, dynamic dispatch ownership and semantic source review remain. No module moves are authorized by this proposal. M2-C runner/workflow reconciliation follows once the ownership review is complete.
+
+
+### M2-B semantic review update
+
+A read-only source review is recorded in docs/02_architecture/RC9_MODULE_OWNERSHIP_MAP_2027-01-01.md. Setup/schema/money ownership and the StockCore bootstrap composition have been confirmed. Supply Correction's private calls are same-operation collaborators with ordering/idempotency requirements. One concrete boundary defect remains: Order Workspace calls a private Order Workflow FIFO snapshot helper. M2-B remains PARTIAL pending complete lock/idempotency/callback ownership mapping and final disposition of this boundary.
+
+
+### M2-B lock/migration review update
+
+The read-only source review confirms the execution-local ScriptLock nesting model and major Setup/MoneyMigration ownership boundaries. Setup orchestrates; SchemaRegistry and MoneyCore retain migration implementation ownership; MoneyMigration remains separately confirmed, backup-gated and destructive; Schema Versioning owns its journal; FIFO rebuild requires caller-held ScriptLock. Full mutation call-graph, operation/idempotency and callback mapping remain open. M2-B is still PARTIAL.
+
+
+### M2-B PackVariants review update
+
+PackVariants already has distinct self-locking single-item and caller-held-lock single/batch contracts. StockCore/ProductCatalog use the single under-lock helper inside locked transactions; SupplyDomain uses the batch helper with operation-local snapshots and one append. Preserve this distinction; no source refactor is justified without focused tests. M1's 48 dispatch findings are 43 own-property checks, 3 array pushes and 2 hook registry dispatches - not 48 function calls.
+
+
+### PackVariants test status
+
+Existing tests cover core batch behavior, duplicate reuse, snapshot reuse and inactive entities. Lock-precondition rejection, full result ordering, no-write paths, exact snapshot mutation boundaries, single-item helper behavior and append-acknowledgement recovery need focused tests. No source defect has been established. New branch creation is held until PR #54 is merged or closed.
+
+
+### PackVariants batch atomicity finding
+
+Read-only review identified a possible in-memory consistency defect: the batch resolver mutates caller snapshots before the durable append at the end of the loop. A later validation error can leave phantom variant records in memory despite no append. Status: NEEDS REGRESSION / CALLER TRACE, not a confirmed production incident. Source remediation is held until caller reuse behavior is established.
+
+
+Caller trace refinement: canonical di3SaveSupplyDraft does not reuse the snapshot after a failed materialization call; the invocation aborts and a later retry creates a fresh snapshot. The batch mutation issue remains a P2 robustness/API-contract gap, not a demonstrated production retry defect.
+
+
+# Current integrated checkpoint — 2027-01-02
+
+**Integration branch:** `docs/rc9-requirements-reconciliation`  
+**Exact HEAD:** `b2f20833013e891ed2548339e606119d1b3c583b`
+
+- PR #58–#65 are merged into the RC9 integration branch.
+- M2-A through M2-E are complete and integrated. The combined AST reports zero production SCCs, unresolved direct calls, duplicate globals, parse errors and top-level initializer cycles. Ten narrow cross-module private calls remain as explicitly documented orchestration exceptions.
+- UPD-01 is source/test/CI remediated and integrated. Runtime acceptance for the installer/Drive lifecycle remains separate.
+- A-07 remains owner-deprioritized and open until R-7 evidence is collected in the disposable GAS/Drive environment.
+- M3 is no longer blocked by M2. It may proceed only as bounded, reviewed source-move slices with manifest, bootstrap, load-order, runner and package checks.
+- WP-5 behavioral-test audit is the next source-only work package. WP-3 concurrency and WP-4 fault probes remain not run and require separate authorization.
+- R-0 through R-9 runtime scenarios remain unaccepted until evidence is collected in the disposable environment. The merged R-7 document is a procedure, not execution evidence.
+- N-02 remains deferred pending owner decision; D-07 remains closed.
+
+Post-merge checks on the exact integration HEAD:
+- Apps Script Quality Gates: run `53218439932` PASS.
+- Installation Package: run `53218439844` PASS.
+- Branch Provenance: run `53218439828` PASS.
+
+No deployment, production spreadsheet mutation, live Drive mutation, migration, restore or FIFO rebuild was performed.
+
+---
+

@@ -1,5 +1,7 @@
 /** Unit tests for product/supply domain calculations. No SpreadsheetApp required. */
 function di3RunCatalogAndSupplyUnitTests() {
+  var initialLockDepth = DI3_SCRIPT_LOCK_DEPTH_;
+  DI3_SCRIPT_LOCK_DEPTH_ = 1;
   var passed = 0;
   var failures = [];
   function test(name, fn) {
@@ -41,7 +43,7 @@ function di3RunCatalogAndSupplyUnitTests() {
         P2: { product_id: "P2", active: true }
       };
       var variants = { byProductAndUnits: Object.create(null), byId: Object.create(null) };
-      var result = di3GetOrCreatePackVariants_([
+      var result = di3GetOrCreatePackVariantsUnderLock([
         { product_id: "P1", units_per_pack: 20 },
         { product_id: "P2", units_per_pack: 40 },
         { product_id: "P1", units_per_pack: 20 }
@@ -58,6 +60,402 @@ function di3RunCatalogAndSupplyUnitTests() {
       di3AppendTableRows_ = originalAppend;
     }
   });
+  test("PackVariants single-item under-lock helper rejects calls without ScriptLock", function () {
+    var originalDepth = DI3_SCRIPT_LOCK_DEPTH_;
+    var originalLoadProduct = di3LoadProductById;
+    var called = false;
+    try {
+      DI3_SCRIPT_LOCK_DEPTH_ = 0;
+      di3LoadProductById = function () { called = true; throw new Error("must reject before repository access"); };
+      var rejected = false;
+      try { di3GetOrCreatePackVariantUnderLock("P1", 20, "TEST"); }
+      catch (error) { rejected = /requires ScriptLock/.test(error.message); }
+      equal(rejected, true);
+      equal(called, false);
+    } finally {
+      DI3_SCRIPT_LOCK_DEPTH_ = originalDepth;
+      di3LoadProductById = originalLoadProduct;
+    }
+  });
+
+  test("PackVariants batch under-lock helper rejects calls without ScriptLock", function () {
+    var originalDepth = DI3_SCRIPT_LOCK_DEPTH_;
+    var originalLoadProducts = di3LoadProductsIndex;
+    var called = false;
+    try {
+      DI3_SCRIPT_LOCK_DEPTH_ = 0;
+      di3LoadProductsIndex = function () { called = true; throw new Error("must reject before repository access"); };
+      var rejected = false;
+      try { di3GetOrCreatePackVariantsUnderLock([], "TEST"); }
+      catch (error) { rejected = /active ScriptLock/.test(error.message); }
+      equal(rejected, true);
+      equal(called, false);
+    } finally {
+      DI3_SCRIPT_LOCK_DEPTH_ = originalDepth;
+      di3LoadProductsIndex = originalLoadProducts;
+    }
+  });
+
+  test("batch pack variant resolver preserves full input ordering for existing and duplicate requests", function () {
+    var originalAppend = di3AppendTableRows_;
+    var writes = [];
+    var existingKey = di3BuildPackVariantKey_("P2", 40);
+    var variants = {
+      byProductAndUnits: Object.create(null),
+      byId: Object.create(null)
+    };
+    var existing = { pack_variant_id: "PV-EXISTING", product_id: "P2", units_per_pack: 40, active: true };
+    variants.byProductAndUnits[existingKey] = existing;
+    variants.byId[existing.pack_variant_id] = existing;
+    try {
+      di3AppendTableRows_ = function (sheetName, rows) { writes.push({ sheet: sheetName, rows: rows }); };
+      var result = di3GetOrCreatePackVariantsUnderLock([
+        { product_id: "P1", units_per_pack: 20 },
+        { product_id: "P2", units_per_pack: 40 },
+        { product_id: "P1", units_per_pack: 20 },
+        { product_id: "P3", units_per_pack: 60 }
+      ], "ORDER_TEST", {
+        P1: { product_id: "P1", active: true },
+        P2: { product_id: "P2", active: true },
+        P3: { product_id: "P3", active: true }
+      }, variants);
+      equal(result.length, 4);
+      equal(result.map(function (item) { return item.product_id; }), ["P1", "P2", "P1", "P3"]);
+      equal(result.map(function (item) { return item.created; }), [true, false, false, true]);
+      equal(result[1].pack_variant_id, "PV-EXISTING");
+      equal(result[0].pack_variant_id, result[2].pack_variant_id);
+      equal(writes.length, 1);
+      equal(writes[0].rows.length, 2);
+    } finally {
+      di3AppendTableRows_ = originalAppend;
+    }
+  });
+
+  test("batch pack variant resolver performs no append when all requested variants already exist", function () {
+    var originalAppend = di3AppendTableRows_;
+    var writes = 0;
+    var variants = {
+      byProductAndUnits: Object.create(null),
+      byId: Object.create(null)
+    };
+    var record = { pack_variant_id: "PV-20", product_id: "P1", units_per_pack: 20, active: true };
+    variants.byProductAndUnits[di3BuildPackVariantKey_("P1", 20)] = record;
+    variants.byId[record.pack_variant_id] = record;
+    try {
+      di3AppendTableRows_ = function () { writes++; };
+      var result = di3GetOrCreatePackVariantsUnderLock([
+        { product_id: "P1", units_per_pack: 20 },
+        { product_id: "P1", units_per_pack: 20 }
+      ], "TEST_EXISTING", { P1: { product_id: "P1", active: true } }, variants);
+      equal(result.map(function (item) { return item.created; }), [false, false]);
+      equal(result[0].pack_variant_id, "PV-20");
+      equal(result[1].pack_variant_id, "PV-20");
+      equal(writes, 0);
+    } finally {
+      di3AppendTableRows_ = originalAppend;
+    }
+  });
+
+  test("batch pack variant validation failure does not publish phantom snapshot entries", function () {
+    var originalAppend = di3AppendTableRows_;
+    var originalUuid = di3MakeUuid;
+    var writes = 0;
+    var ids = ["PV-STAGED", "PV-RETRY"];
+    var variants = {
+      byProductAndUnits: Object.create(null),
+      byId: Object.create(null)
+    };
+    var initialKeys = Object.keys(variants.byProductAndUnits);
+    var initialIds = Object.keys(variants.byId);
+    try {
+      di3MakeUuid = function () { return ids.shift(); };
+      di3AppendTableRows_ = function () { writes++; };
+      var failed = false;
+      try {
+        di3GetOrCreatePackVariantsUnderLock([
+          { product_id: "P1", units_per_pack: 20 },
+          { product_id: "MISSING", units_per_pack: 40 }
+        ], "TEST_ATOMICITY", {
+          P1: { product_id: "P1", active: true }
+        }, variants);
+      } catch (error) { failed = /не найден товар/.test(error.message); }
+      equal(failed, true);
+      equal(writes, 0);
+      equal(Object.keys(variants.byProductAndUnits), initialKeys);
+      equal(Object.keys(variants.byId), initialIds);
+
+      var retry = di3GetOrCreatePackVariantsUnderLock([
+        { product_id: "P1", units_per_pack: 20 }
+      ], "TEST_RETRY", {
+        P1: { product_id: "P1", active: true }
+      }, variants);
+      equal(retry.length, 1);
+      equal(retry[0].created, true);
+      equal(retry[0].pack_variant_id, "PV-RETRY");
+      equal(writes, 1);
+    } finally {
+      di3AppendTableRows_ = originalAppend;
+      di3MakeUuid = originalUuid;
+    }
+  });
+
+  test("batch resolver publishes snapshot entries only after the single append succeeds", function () {
+    var originalAppend = di3AppendTableRows_;
+    var originalUuid = di3MakeUuid;
+    var writes = 0;
+    var variants = {
+      byProductAndUnits: Object.create(null),
+      byId: Object.create(null)
+    };
+    var products = {
+      P1: { product_id: "P1", active: true },
+      P2: { product_id: "P2", active: true }
+    };
+    var uuid = 0;
+    try {
+      di3MakeUuid = function () { return "PV-COMMIT-" + (++uuid); };
+      di3AppendTableRows_ = function (sheetName, rows) {
+        writes++;
+        equal(sheetName, "PackVariants");
+        equal(rows.length, 2);
+      };
+      var result = di3GetOrCreatePackVariantsUnderLock([
+        { product_id: "P1", units_per_pack: 20 },
+        { product_id: "P2", units_per_pack: 40 }
+      ], "TEST_COMMIT", products, variants);
+      equal(writes, 1);
+      equal(result.map(function (item) { return item.created; }), [true, true]);
+      equal(Object.keys(variants.byProductAndUnits).length, 2);
+      equal(Object.keys(variants.byId).length, 2);
+      equal(variants.byId[result[0].pack_variant_id], variants.byProductAndUnits[di3BuildPackVariantKey_("P1", 20)]);
+    } finally {
+      di3AppendTableRows_ = originalAppend;
+      di3MakeUuid = originalUuid;
+    }
+  });
+
+  test("single-item under-lock helper reuses active variant without append", function () {
+    var originals = {
+      loadProduct: di3LoadProductById,
+      loadIndex: di3LoadPackVariantIndex_,
+      append: di3AppendTableRows_
+    };
+    var writes = 0;
+    try {
+      di3LoadProductById = function (productId) {
+        equal(productId, "P1");
+        return { product_id: "P1", active: true };
+      };
+      di3LoadPackVariantIndex_ = function () {
+        var record = { pack_variant_id: "PV-REUSE", product_id: "P1", units_per_pack: 20, active: true };
+        return { byProductAndUnits: { [di3BuildPackVariantKey_("P1", 20)]: record }, byId: { "PV-REUSE": record } };
+      };
+      di3AppendTableRows_ = function () { writes++; };
+      var result = di3GetOrCreatePackVariantUnderLock("P1", 20, "TEST_REUSE");
+      equal(result, { created: false, pack_variant_id: "PV-REUSE", product_id: "P1", units_per_pack: 20 });
+      equal(writes, 0);
+    } finally {
+      di3LoadProductById = originals.loadProduct;
+      di3LoadPackVariantIndex_ = originals.loadIndex;
+      di3AppendTableRows_ = originals.append;
+    }
+  });
+
+  test("single-item under-lock helper rejects inactive existing variant without append", function () {
+    var originals = {
+      loadProduct: di3LoadProductById,
+      loadIndex: di3LoadPackVariantIndex_,
+      append: di3AppendTableRows_
+    };
+    var writes = 0;
+    try {
+      di3LoadProductById = function () { return { product_id: "P1", active: true }; };
+      di3LoadPackVariantIndex_ = function () {
+        var record = { pack_variant_id: "PV-INACTIVE", product_id: "P1", units_per_pack: 20, active: false };
+        return { byProductAndUnits: { [di3BuildPackVariantKey_("P1", 20)]: record }, byId: { "PV-INACTIVE": record } };
+      };
+      di3AppendTableRows_ = function () { writes++; };
+      var rejected = false;
+      try { di3GetOrCreatePackVariantUnderLock("P1", 20, "TEST_INACTIVE"); }
+      catch (error) { rejected = /Вариант упаковки 20 шт\. отключён/.test(error.message); }
+      equal(rejected, true);
+      equal(writes, 0);
+    } finally {
+      di3LoadProductById = originals.loadProduct;
+      di3LoadPackVariantIndex_ = originals.loadIndex;
+      di3AppendTableRows_ = originals.append;
+    }
+  });
+
+  test("single-item under-lock helper creates exactly one row with requested source", function () {
+    var originals = {
+      loadProduct: di3LoadProductById,
+      loadIndex: di3LoadPackVariantIndex_,
+      append: di3AppendTableRows_,
+      uuid: di3MakeUuid
+    };
+    var writes = [];
+    try {
+      di3LoadProductById = function () { return { product_id: "P1", active: true }; };
+      di3LoadPackVariantIndex_ = function () {
+        return { byProductAndUnits: Object.create(null), byId: Object.create(null) };
+      };
+      di3MakeUuid = function () { return "PV-CREATE"; };
+      di3AppendTableRows_ = function (sheetName, rows) { writes.push({ sheet: sheetName, rows: rows }); };
+      var result = di3GetOrCreatePackVariantUnderLock("P1", 20, "TEST_SOURCE");
+      equal(result, { created: true, pack_variant_id: "PV-CREATE", product_id: "P1", units_per_pack: 20 });
+      equal(writes.length, 1);
+      equal(writes[0].sheet, "PackVariants");
+      equal(writes[0].rows.length, 1);
+      equal(writes[0].rows[0][6], "TEST_SOURCE");
+    } finally {
+      di3LoadProductById = originals.loadProduct;
+      di3LoadPackVariantIndex_ = originals.loadIndex;
+      di3AppendTableRows_ = originals.append;
+      di3MakeUuid = originals.uuid;
+    }
+  });
+
+  test("batch append acknowledgement loss is reconciled from persisted repository state", function () {
+    var originals = {
+      read: di3ReadTableValues,
+      append: di3AppendTableRows,
+      uuid: di3MakeUuid
+    };
+    var persistedRows = [];
+    var appendCalls = 0;
+    try {
+      di3MakeUuid = function () { return "PV-ACK"; };
+      di3ReadTableValues = function (sheetName) {
+        equal(sheetName, "PackVariants");
+        return persistedRows.map(function (row) { return row.slice(); });
+      };
+      di3AppendTableRows = function (sheetName, rows) {
+        appendCalls++;
+        rows.forEach(function (row) { persistedRows.push(row.slice()); });
+        throw new Error("append acknowledgement lost");
+      };
+      var products = { P1: { product_id: "P1", active: true } };
+      var initialSnapshot = di3LoadPackVariantIndex_();
+      var failed = false;
+      try {
+        di3GetOrCreatePackVariantsUnderLock([{ product_id: "P1", units_per_pack: 20 }], "TEST_ACK", products, initialSnapshot);
+      } catch (error) { failed = /acknowledgement lost/.test(error.message); }
+      equal(failed, true);
+      // The write committed even though its acknowledgement was lost. Retry
+      // must resolve from durable state and must not append a second row.
+      var retrySnapshot = di3LoadPackVariantIndex_();
+      var retry = di3GetOrCreatePackVariantsUnderLock([{ product_id: "P1", units_per_pack: 20 }], "TEST_ACK", products, retrySnapshot);
+      equal(retry[0].created, false);
+      equal(retry[0].pack_variant_id, "PV-ACK");
+      equal(appendCalls, 1);
+      equal(persistedRows.length, 1);
+    } finally {
+      di3ReadTableValues = originals.read;
+      di3AppendTableRows = originals.append;
+      di3MakeUuid = originals.uuid;
+    }
+  });
+
+  test("single-item append acknowledgement loss is reconciled by a repository reload on retry", function () {
+    var originals = {
+      loadProduct: di3LoadProductById,
+      loadIndex: di3LoadPackVariantIndex_,
+      append: di3AppendTableRows,
+      uuid: di3MakeUuid
+    };
+    var persistedRows = [];
+    var appendCalls = 0;
+    try {
+      di3LoadProductById = function () { return { product_id: "P1", active: true }; };
+      di3LoadPackVariantIndex_ = function () {
+        var index = Object.create(null);
+        var byId = Object.create(null);
+        persistedRows.forEach(function (row) {
+          var record = {
+            pack_variant_id: row[0],
+            product_id: row[1],
+            units_per_pack: row[2],
+            active: row[5]
+          };
+          index[di3BuildPackVariantKey_(record.product_id, record.units_per_pack)] = record;
+          byId[record.pack_variant_id] = record;
+        });
+        return { byProductAndUnits: index, byId: byId };
+      };
+      di3AppendTableRows = function (sheetName, rows) {
+        appendCalls++;
+        rows.forEach(function (row) { persistedRows.push(row.slice()); });
+        throw new Error("single append acknowledgement lost");
+      };
+      di3MakeUuid = function () { return "PV-SINGLE-ACK"; };
+      var firstFailed = false;
+      try { di3GetOrCreatePackVariantUnderLock("P1", 30, "SINGLE_ACK"); }
+      catch (error) { firstFailed = /single append acknowledgement lost/.test(error.message); }
+      equal(firstFailed, true);
+      var retry = di3GetOrCreatePackVariantUnderLock("P1", 30, "SINGLE_ACK");
+      equal(retry.created, false);
+      equal(retry.pack_variant_id, "PV-SINGLE-ACK");
+      equal(appendCalls, 1);
+      equal(persistedRows.length, 1);
+    } finally {
+      di3LoadProductById = originals.loadProduct;
+      di3LoadPackVariantIndex_ = originals.loadIndex;
+      di3AppendTableRows = originals.append;
+      di3MakeUuid = originals.uuid;
+    }
+  });
+
+  test("PackVariants public single-item facade owns lock and delegates exact arguments", function () {
+    var originalWithLock = di3WithLock_;
+    var originalResolver = di3GetOrCreatePackVariantUnderLock;
+    var lockCalls = 0;
+    var received = null;
+    var expected = { created: false, pack_variant_id: "PV-1", product_id: "P1", units_per_pack: 20 };
+    try {
+      di3WithLock_ = function (callback) {
+        lockCalls++;
+        return callback();
+      };
+      di3GetOrCreatePackVariantUnderLock = function (productId, unitsPerPack, source) {
+        received = [productId, unitsPerPack, source];
+        return expected;
+      };
+      equal(di3GetOrCreatePackVariant("P1", 20, "TEST"), expected);
+      equal(lockCalls, 1, "public facade must enter the lock boundary exactly once");
+      equal(received, ["P1", 20, "TEST"]);
+    } finally {
+      di3WithLock_ = originalWithLock;
+      di3GetOrCreatePackVariantUnderLock = originalResolver;
+    }
+  });
+
+  test("batch pack variant resolver honors supplied operation snapshots without reloading repositories", function () {
+    var originalLoadProducts = di3LoadProductsIndex;
+    var originalLoadVariants = di3LoadPackVariantIndex_;
+    var originalAppend = di3AppendTableRows_;
+    var writes = [];
+    try {
+      di3LoadProductsIndex = function () { throw new Error("unexpected product snapshot reload"); };
+      di3LoadPackVariantIndex_ = function () { throw new Error("unexpected variant snapshot reload"); };
+      di3AppendTableRows_ = function (sheetName, rows) { writes.push({ sheet: sheetName, rows: rows }); };
+      var products = { P1: { product_id: "P1", active: true } };
+      var variants = { byProductAndUnits: Object.create(null), byId: Object.create(null) };
+      var result = di3GetOrCreatePackVariantsUnderLock([{ product_id: "P1", units_per_pack: 12 }], "TEST_BATCH", products, variants);
+      equal(result.length, 1);
+      equal(result[0].created, true);
+      equal(writes.length, 1);
+      equal(writes[0].sheet, "PackVariants");
+      equal(writes[0].rows.length, 1);
+      equal(writes[0].rows[0][6], "TEST_BATCH");
+      equal(variants.byProductAndUnits[di3BuildPackVariantKey_("P1", 12)].pack_variant_id, result[0].pack_variant_id);
+    } finally {
+      di3LoadProductsIndex = originalLoadProducts;
+      di3LoadPackVariantIndex_ = originalLoadVariants;
+      di3AppendTableRows_ = originalAppend;
+    }
+  });
+
   test("batch pack variant resolver rejects inactive products and variants", function () {
     var products = {
       P1: { product_id: "P1", active: false },
@@ -68,9 +466,9 @@ function di3RunCatalogAndSupplyUnitTests() {
       pack_variant_id: "V2", product_id: "P2", units_per_pack: 40, active: false
     };
     var inactiveProductRejected = false, inactiveVariantRejected = false;
-    try { di3GetOrCreatePackVariants_([{ product_id: "P1", units_per_pack: 20 }], "SUPPLY_DRAFT", products, variants); }
+    try { di3GetOrCreatePackVariantsUnderLock([{ product_id: "P1", units_per_pack: 20 }], "SUPPLY_DRAFT", products, variants); }
     catch (error) { inactiveProductRejected = /товар отключён/.test(error.message); }
-    try { di3GetOrCreatePackVariants_([{ product_id: "P2", units_per_pack: 40 }], "SUPPLY_DRAFT", products, variants); }
+    try { di3GetOrCreatePackVariantsUnderLock([{ product_id: "P2", units_per_pack: 40 }], "SUPPLY_DRAFT", products, variants); }
     catch (error) { inactiveVariantRejected = /вариант упаковки 40 шт. отключён/.test(error.message); }
     equal(inactiveProductRejected, true);
     equal(inactiveVariantRejected, true);
@@ -527,7 +925,7 @@ function di3RunCatalogAndSupplyUnitTests() {
     var context = source.indexOf("di3SetSupplyDraftEditContext_(sheet, supplyNumber, supplyId)");
     var append = source.indexOf("di3AppendNewSupplyDraftParentWithRecovery_");
     var items = source.indexOf("var oldItems = existing ? di3GetSupplyItems_(supplyId) : []");
-    var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
+    var verify = source.indexOf("di3AssertSupplyDocumentProjection(");
     equal(context >= 0 && context < append && append < items && append < verify, true);
     includes(source, "if (parentAppendResult.status === \"RECOVERED\")");
   });
@@ -682,7 +1080,7 @@ function di3RunCatalogAndSupplyUnitTests() {
 
   test("ordinary draft save verifies exact parent and item projections before history and UI baseline", function () {
     var source = di3SaveSupplyDraft.toString();
-    var verify = source.indexOf("di3AssertSupplyFullEditProjection_(");
+    var verify = source.indexOf("di3AssertSupplyDocumentProjection(");
     var history = source.indexOf("di3EnsureInitialSupplyDraftStatusHistory_(supplyId, supplyRecord.created_at)");
     var baseline = source.indexOf("di3SetSupplyFormStateBaseline_(sheet)");
     includes(source, "di3BuildSupplyDraftItemReconciliationPlan_(");
@@ -707,7 +1105,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       getOptions: di3GetProductFormOptionIndex_,
       loadVariants: di3LoadPackVariantIndex_,
       label: di3GetProductLabel_,
-      createVariants: di3GetOrCreatePackVariants_
+      createVariants: di3GetOrCreatePackVariantsUnderLock
     };
     var sheetReads = 0, productReads = 0, variantReads = 0, createCalls = 0;
     var values = Array.from({ length: DI3_SUPPLY_FORM.lineCount }, function () { return ["", "", "", ""]; });
@@ -727,7 +1125,7 @@ function di3RunCatalogAndSupplyUnitTests() {
         return { byProductAndUnits: Object.create(null), byId: Object.create(null) };
       };
       di3GetProductLabel_ = function () { return "Product 1"; };
-      di3GetOrCreatePackVariants_ = function (lines) {
+      di3GetOrCreatePackVariantsUnderLock = function (lines) {
         createCalls++;
         return lines.map(function () { return { pack_variant_id: "V10" }; });
       };
@@ -747,7 +1145,7 @@ function di3RunCatalogAndSupplyUnitTests() {
       di3GetProductFormOptionIndex_ = originals.getOptions;
       di3LoadPackVariantIndex_ = originals.loadVariants;
       di3GetProductLabel_ = originals.label;
-      di3GetOrCreatePackVariants_ = originals.createVariants;
+      di3GetOrCreatePackVariantsUnderLock = originals.createVariants;
     }
   });
 
@@ -762,6 +1160,7 @@ function di3RunCatalogAndSupplyUnitTests() {
     includes(lookup, "DI3_TABLE_SCHEMAS.V3_Supplies");
   });
 
+  DI3_SCRIPT_LOCK_DEPTH_ = initialLockDepth;
   var report = { passed: passed, failed: failures.length, failures: failures };
   if (failures.length) throw new Error("Catalog and supply tests failed: " + JSON.stringify(failures));
   return report;

@@ -311,7 +311,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
     if (isNaN(resumeDate.getTime()) || resumeDate.toISOString() !== preflight.received_at) {
       throw new Error("Дата в неизменяемом payload отличается от даты, показанной при подтверждении. Приёмка остановлена.");
     }
-    var resumed = di3ReceiveSupply_(supply, resumeDate);
+    var resumed = di3ReceiveSupplyUnderLock(supply, resumeDate);
     return di3FinalizeHistoricalSupplyReceipt_(sheet, supplyId, "Внесение старой поставки", resumed);
   }
 
@@ -364,7 +364,7 @@ function di3CommitHistoricalSupplyEntryLocked_(preflight) {
   di3EnsureSupplyStatusHistory(supplyId, DI3_SUPPLY_STATUS.CREATED, DI3_SUPPLY_STATUS.SENT, snapshot.sent_at, "", "Историческая дата отправки");
   di3EnsureSupplyStatusHistory(supplyId, DI3_SUPPLY_STATUS.SENT, DI3_SUPPLY_STATUS.AWAITING, snapshot.awaiting_at, "", "Историческая дата ожидания получения");
 
-  var receiptResult = di3ReceiveSupply_(supply, snapshot.received_at);
+  var receiptResult = di3ReceiveSupplyUnderLock(supply, snapshot.received_at);
   if (["COMMITTED", "ALREADY_RECEIVED"].indexOf(String(receiptResult.status)) === -1) {
     throw new Error("Историческая поставка сохранена, но складская приёмка не завершена. Статус документа: " + di3GetSupplyStatusLabel(di3GetSupplyById(supplyId).status) + ". Не создавай новую поставку; повтори команду после проверки журнала Operations.");
   }

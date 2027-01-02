@@ -39,23 +39,78 @@ function di3RunSystemSafetyUxUnitTests() {
     var source = di3BuildRecoverPendingOperationsConfirmationText_.toString();
     includes(source, "item.handler_available && (item.retry_ready || String(item.status) === \"PREPARED\")");
   });
-  test("money migration requires YES before any lock or migration work", function () {
-    var source = di3RunMoneyMinorUnitsMigration.toString();
-    var prompt = source.indexOf("ui.alert(");
-    var lock = source.indexOf("di3WithLock(");
-    equal(prompt >= 0 && lock > prompt, true);
-    includes(source, "CANCELLED_BY_USER");
-    includes(source, "резервная копия");
-    includes(source, "StockLedger не переписывается");
+  test("money migration NO cancels before lock, backup, schema or FIFO work", function () {
+    var originals = {
+      withLock: di3WithLock,
+      dryRun: di3DryRunInstallation,
+      backup: di3CreateSpreadsheetBackupInternal,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      rebuild: di3RebuildFifoAllocations
+    };
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var events = [];
+    var ui = {
+      ButtonSet: { YES_NO: "YES_NO" },
+      Button: { YES: "YES", NO: "NO" },
+      alert: function () { events.push("confirm"); return "NO"; }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      di3WithLock = function (callback) { events.push("lock"); return callback(); };
+      di3DryRunInstallation = function () { events.push("preflight"); return { status: "READY", issues: [] }; };
+      di3CreateSpreadsheetBackupInternal = function () { events.push("backup"); return { status: "VERIFIED" }; };
+      di3EnsureCoreFoundationSchemas = function () { events.push("schema"); };
+      di3RebuildFifoAllocations = function () { events.push("fifo_rebuild"); };
+
+      var result = di3RunMoneyMinorUnitsMigration();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.migrated, false);
+      equal(events.join("|"), "confirm",
+        "declining migration must stop before lock, preflight, backup, schema or FIFO work");
+    } finally {
+      di3WithLock = originals.withLock;
+      di3DryRunInstallation = originals.dryRun;
+      di3CreateSpreadsheetBackupInternal = originals.backup;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      di3RebuildFifoAllocations = originals.rebuild;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+    }
   });
-  test("period reopen requires an explicit second confirmation after the reason is entered", function () {
-    var source = di3PromptReopenAccountingPeriod.toString();
-    var reason = source.indexOf("ui.prompt(");
-    var confirm = source.indexOf("Подтверди повторное открытие периода");
-    var reopen = source.indexOf("di3ReopenAccountingPeriod(");
-    equal(reason >= 0 && confirm > reason && reopen > confirm, true);
-    includes(source, "PeriodGuard");
-    includes(source, "CANCELLED_BY_USER");
+  test("period reopen reason-prompt cancellation stops before second confirmation and mutation", function () {
+    var originalStatus = di3GetPeriodGuardStatus;
+    var originalReopen = di3ReopenAccountingPeriod;
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var promptCalls = 0;
+    var alertCalls = 0;
+    var reopenCalls = 0;
+    var ui = {
+      ButtonSet: { OK: "OK", OK_CANCEL: "OK_CANCEL", YES_NO: "YES_NO" },
+      Button: { OK: "OK", CANCEL: "CANCEL", YES: "YES", NO: "NO" },
+      prompt: function () {
+        promptCalls++;
+        return { getSelectedButton: function () { return "CANCEL"; }, getResponseText: function () { return ""; } };
+      },
+      alert: function () { alertCalls++; return "YES"; }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      di3GetPeriodGuardStatus = function () { return { locked_through: "2026-10" }; };
+      di3ReopenAccountingPeriod = function () { reopenCalls++; return { status: "REOPENED" }; };
+
+      var result = di3PromptReopenAccountingPeriod();
+      equal(result.status, "CANCELLED");
+      equal(promptCalls, 1);
+      equal(alertCalls, 0, "cancelled reason prompt must not show the second confirmation");
+      equal(reopenCalls, 0, "cancelled reason prompt must not reopen the period");
+    } finally {
+      di3GetPeriodGuardStatus = originalStatus;
+      di3ReopenAccountingPeriod = originalReopen;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+    }
   });
   test("manual warehouse movement confirms before posting the stock operation", function () {
     var source = di3SubmitWarehouseManagerForm.toString();
@@ -66,16 +121,42 @@ function di3RunSystemSafetyUxUnitTests() {
     equal(normalize >= 0 && prompt > normalize && post > prompt && clear > post, true);
     includes(source, "CANCELLED_BY_USER");
   });
-  test("manual warehouse confirmation describes inbound and outbound FIFO effects", function () {
-    var source = di3BuildWarehouseManualMovementConfirmationText_.toString();
-    ["StockLedger", "StockLots", "FIFO-партия", "списано со склада", "FIFO-распределения расхода", "Количество:"].forEach(function (fragment) {
-      includes(source, fragment);
-    });
+  test("manual warehouse confirmation renders inbound stock and FIFO effects", function () {
+    var text = di3BuildWarehouseManualMovementConfirmationText_({
+      direction: "IN",
+      product_id: "product-1",
+      reason_code: "PURCHASE",
+      effective_at: "not-a-date",
+      quantity: 3,
+      cost_status: "KNOWN",
+      unit_cost: 12.5
+    }, "Product A", "Покупка", "test note");
+    includes(text, "Движение: Приход");
+    includes(text, "Товар: Product A");
+    includes(text, "Основание: Покупка");
+    includes(text, "Количество: 3 шт.");
+    includes(text, "Себестоимость: KNOWN");
+    includes(text, "Себестоимость за единицу: 12.50 ₽");
+    includes(text, "StockLedger");
+    includes(text, "FIFO-партия");
+    includes(text, "Комментарий: test note");
   });
-  test("manual offline sale confirmation displays unit price and total revenue", function () {
-    var source = di3BuildWarehouseManualMovementConfirmationText_.toString();
-    includes(source, "OFFLINE_SALE");
-    includes(source, "Выручка вне системы");
+
+  test("manual warehouse confirmation renders outbound FIFO and offline sale revenue", function () {
+    var text = di3BuildWarehouseManualMovementConfirmationText_({
+      direction: "OUT",
+      product_id: "product-1",
+      reason_code: "OFFLINE_SALE",
+      effective_at: "not-a-date",
+      quantity: 3,
+      unit_sale_price: 20
+    }, "Product A", "Продажа вне системы", "");
+    includes(text, "Движение: Расход");
+    includes(text, "Количество: 3 шт.");
+    includes(text, "списано со склада");
+    includes(text, "FIFO-распределения расхода");
+    includes(text, "Цена продажи за единицу: 20.00 ₽");
+    includes(text, "Выручка вне системы: 60.00 ₽");
   });
 
   test("order transition domain enforces allowed source-to-target state edges", function () {
@@ -84,11 +165,42 @@ function di3RunSystemSafetyUxUnitTests() {
     equal(DI3_ORDER_ALLOWED_TRANSITIONS["Возвращается"].join("|"), "Возврат");
     equal(DI3_ORDER_ALLOWED_TRANSITIONS["Завершен"].length, 0);
   });
-  test("order domain rejects transitions absent from the state machine", function () {
-    var source = di3AdvanceOrderStatus.toString();
-    includes(source, "DI3_ORDER_ALLOWED_TRANSITIONS");
-    includes(source, "allowed.indexOf(nextStatus) === -1");
-    includes(source, "Недопустимый переход статуса заказа");
+  test("order domain rejects an invalid transition before dispatch, return or status writes", function () {
+    var originals = {
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      findOrder: di3FindOrderByNumber,
+      dispatch: di3DispatchOrder_,
+      returnOrder: di3ReturnOrder_,
+      changeStatus: di3ChangeOrderNonStockStatus_
+    };
+    var events = [];
+    try {
+      di3WithLock = function (callback) { events.push("lock"); return callback(); };
+      di3EnsureCoreFoundationSchemas = function () { events.push("ensure_schemas"); };
+      di3FindOrderByNumber = function (number) {
+        events.push("find:" + number);
+        return { order_number: number, status: "Новый" };
+      };
+      di3DispatchOrder_ = function () { events.push("dispatch"); };
+      di3ReturnOrder_ = function () { events.push("return"); };
+      di3ChangeOrderNonStockStatus_ = function () { events.push("status_write"); };
+
+      var caught = null;
+      try { di3AdvanceOrderStatus("ORD-INVALID", DI3_ORDER_STATUS.COMPLETED, "2027-01-02T10:00:00Z"); }
+      catch (error) { caught = error; }
+      equal(!!caught, true);
+      includes(caught.message, "Недопустимый переход статуса заказа");
+      equal(events.join("|"), "lock|ensure_schemas|find:ORD-INVALID",
+        "invalid transition must be rejected before dispatch, return or status mutation");
+    } finally {
+      di3WithLock = originals.withLock;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      di3FindOrderByNumber = originals.findOrder;
+      di3DispatchOrder_ = originals.dispatch;
+      di3ReturnOrder_ = originals.returnOrder;
+      di3ChangeOrderNonStockStatus_ = originals.changeStatus;
+    }
   });
   test("mutating system menu items visibly indicate confirmation or deliberate action", function () {
     var source = di3BuildMenus_.toString();
@@ -948,6 +1060,701 @@ function di3RunSystemSafetyUxUnitTests() {
       di3RefreshWarehouseDashboard = originalDashboard;
       di3RefreshSettingsWorkspace = originalSettingsRefresh;
       di3GetSpreadsheet_ = originalSpreadsheet;
+    }
+  });
+
+  test("PeriodGuard reopen retry recognizes a persisted event after lost append acknowledgement", function () {
+    var originals = {
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      normalizeText: globalThis.di3NormalizeText,
+      latestEvent: di3GetLatestPeriodEvent_,
+      latestLocked: di3GetLatestLockedPeriod_,
+      actor: di3GetActorEmail,
+      append: di3AppendTableRows
+    };
+    var events = [{
+      period_key: "2026-10", period_start: new Date("2026-10-01T00:00:00Z"),
+      period_end: new Date("2026-10-31T23:59:59Z"), status: "LOCKED",
+      locked_at: new Date("2026-11-01T00:00:00Z"), locked_by: "actor",
+      reopened_at: "", reopened_by: "", reopen_reason: "", note: "close note"
+    }];
+    var appendCalls = 0;
+    try {
+      di3WithLock = function (callback) { return callback(); };
+      di3EnsureCoreFoundationSchemas = function () {};
+      globalThis.di3NormalizeText = function (value) { return String(value || "").trim(); };
+      di3GetLatestPeriodEvent_ = function (key) {
+        var matches = events.filter(function (event) { return event.period_key === String(key); });
+        return matches.length ? matches[matches.length - 1] : null;
+      };
+      di3GetLatestLockedPeriod_ = function () {
+        var matches = events.filter(function (event) { return event.status === "LOCKED"; });
+        return matches.length ? matches[matches.length - 1] : null;
+      };
+      di3GetActorEmail = function () { return "actor"; };
+      di3AppendTableRows = function (table, batch) {
+        if (table !== "PeriodLocks") throw new Error("Unexpected table " + table);
+        appendCalls++;
+        var row = batch[0];
+        events.push({
+          period_key: row[0], period_start: row[1], period_end: row[2], status: row[3],
+          locked_at: row[4], locked_by: row[5], reopened_at: row[6],
+          reopened_by: row[7], reopen_reason: row[8], note: row[9]
+        });
+        throw new Error("PeriodLocks append acknowledgement lost");
+      };
+
+      var firstError = null;
+      try { di3ReopenAccountingPeriod("2026-10", "Исправление сверки"); }
+      catch (error) { firstError = error; }
+      equal(!!firstError, true);
+      includes(firstError.message, "acknowledgement lost");
+      equal(appendCalls, 1);
+
+      var retry = di3ReopenAccountingPeriod("2026-10", "Исправление сверки");
+      equal(retry.status, "ALREADY_REOPENED");
+      equal(retry.reason, "Исправление сверки");
+      equal(retry.reopened_by, "actor");
+      equal(appendCalls, 1);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      globalThis.di3NormalizeText = originals.normalizeText;
+      di3GetLatestPeriodEvent_ = originals.latestEvent;
+      di3GetLatestLockedPeriod_ = originals.latestLocked;
+      di3GetActorEmail = originals.actor;
+      di3AppendTableRows = originals.append;
+    }
+  });
+
+  test("PeriodGuard refuses to disguise a different reopen reason as an idempotent retry", function () {
+    var originals = {
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      normalizeText: globalThis.di3NormalizeText,
+      latestEvent: di3GetLatestPeriodEvent_,
+      actor: di3GetActorEmail,
+      append: di3AppendTableRows
+    };
+    var appendCalls = 0;
+    try {
+      di3WithLock = function (callback) { return callback(); };
+      di3EnsureCoreFoundationSchemas = function () {};
+      globalThis.di3NormalizeText = function (value) { return String(value || "").trim(); };
+      di3GetLatestPeriodEvent_ = function () {
+        return { period_key: "2026-10", status: "REOPENED", reopen_reason: "Старая причина", reopened_by: "actor" };
+      };
+      di3GetActorEmail = function () { return "actor"; };
+      di3AppendTableRows = function () { appendCalls++; };
+      var error = null;
+      try { di3ReopenAccountingPeriod("2026-10", "Другая причина"); }
+      catch (caught) { error = caught; }
+      equal(!!error, true);
+      includes(error.message, "другой причиной");
+      equal(appendCalls, 0);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      globalThis.di3NormalizeText = originals.normalizeText;
+      di3GetLatestPeriodEvent_ = originals.latestEvent;
+      di3GetActorEmail = originals.actor;
+      di3AppendTableRows = originals.append;
+    }
+  });
+
+  test("PeriodGuard reopen retry succeeds when the first append failed before persistence", function () {
+    var originals = {
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      normalizeText: globalThis.di3NormalizeText,
+      latestEvent: di3GetLatestPeriodEvent_,
+      latestLocked: di3GetLatestLockedPeriod_,
+      actor: di3GetActorEmail,
+      append: di3AppendTableRows
+    };
+    var events = [{
+      period_key: "2026-10", period_start: new Date("2026-10-01T00:00:00Z"),
+      period_end: new Date("2026-10-31T23:59:59Z"), status: "LOCKED",
+      locked_at: new Date("2026-11-01T00:00:00Z"), locked_by: "actor",
+      reopened_at: "", reopened_by: "", reopen_reason: "", note: "close note"
+    }];
+    var appendCalls = 0;
+    try {
+      di3WithLock = function (callback) { return callback(); };
+      di3EnsureCoreFoundationSchemas = function () {};
+      globalThis.di3NormalizeText = function (value) { return String(value || "").trim(); };
+      di3GetLatestPeriodEvent_ = function (key) {
+        var matches = events.filter(function (event) { return event.period_key === String(key); });
+        return matches.length ? matches[matches.length - 1] : null;
+      };
+      di3GetLatestLockedPeriod_ = function () {
+        var matches = events.filter(function (event) { return event.status === "LOCKED"; });
+        return matches.length ? matches[matches.length - 1] : null;
+      };
+      di3GetActorEmail = function () { return "actor"; };
+      di3AppendTableRows = function (table, batch) {
+        if (table !== "PeriodLocks") throw new Error("Unexpected table " + table);
+        appendCalls++;
+        if (appendCalls === 1) throw new Error("append failed before persistence");
+        var row = batch[0];
+        events.push({
+          period_key: row[0], period_start: row[1], period_end: row[2], status: row[3],
+          locked_at: row[4], locked_by: row[5], reopened_at: row[6],
+          reopened_by: row[7], reopen_reason: row[8], note: row[9]
+        });
+      };
+
+      var firstError = null;
+      try { di3ReopenAccountingPeriod("2026-10", "Исправление сверки"); }
+      catch (error) { firstError = error; }
+      equal(!!firstError, true);
+      includes(firstError.message, "append failed before persistence");
+      equal(appendCalls, 1);
+
+      var retry = di3ReopenAccountingPeriod("2026-10", "Исправление сверки");
+      equal(retry.status, "REOPENED");
+      equal(appendCalls, 2);
+      var confirmed = di3ReopenAccountingPeriod("2026-10", "Исправление сверки");
+      equal(confirmed.status, "ALREADY_REOPENED");
+      equal(appendCalls, 2);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      globalThis.di3NormalizeText = originals.normalizeText;
+      di3GetLatestPeriodEvent_ = originals.latestEvent;
+      di3GetLatestLockedPeriod_ = originals.latestLocked;
+      di3GetActorEmail = originals.actor;
+      di3AppendTableRows = originals.append;
+    }
+  });
+
+  test("PeriodGuard does not confirm a malformed REOPENED event without a timestamp", function () {
+    var originals = {
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      normalizeText: globalThis.di3NormalizeText,
+      latestEvent: di3GetLatestPeriodEvent_,
+      actor: di3GetActorEmail,
+      append: di3AppendTableRows
+    };
+    var appendCalls = 0;
+    try {
+      di3WithLock = function (callback) { return callback(); };
+      di3EnsureCoreFoundationSchemas = function () {};
+      globalThis.di3NormalizeText = function (value) { return String(value || "").trim(); };
+      di3GetLatestPeriodEvent_ = function () {
+        return { period_key: "2026-10", status: "REOPENED", reopened_at: "", reopen_reason: "Причина" };
+      };
+      di3GetActorEmail = function () { return "actor"; };
+      di3AppendTableRows = function () { appendCalls++; };
+      var caught = null;
+      try { di3ReopenAccountingPeriod("2026-10", "Причина"); }
+      catch (error) { caught = error; }
+      equal(!!caught, true);
+      includes(caught.message, "не содержит корректную дату повторного открытия");
+      equal(appendCalls, 0);
+    } finally {
+      di3WithLock = originals.withLock;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      globalThis.di3NormalizeText = originals.normalizeText;
+      di3GetLatestPeriodEvent_ = originals.latestEvent;
+      di3GetActorEmail = originals.actor;
+      di3AppendTableRows = originals.append;
+    }
+  });
+
+  test("operation recovery NO is behaviorally read-only and never enters ScriptLock", function () {
+    var originals = {
+      getReport: di3GetOperationRecoveryReport,
+      buildText: di3BuildRecoverPendingOperationsConfirmationText,
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureStockCoreSchemas,
+      recover: di3RecoverPreparedOperations,
+      getSpreadsheet: di3GetSpreadsheet,
+      refreshOrderRegister: di3RefreshOrderRegister
+    };
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var events = [];
+    var ui = {
+      ButtonSet: { YES_NO: "YES_NO" },
+      Button: { YES: "YES", NO: "NO" },
+      alert: function () { events.push("confirm"); return "NO"; }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      di3GetOperationRecoveryReport = function () {
+        events.push("preview");
+        return { total: 1, eligible: 1, unsupported: [], quarantined: [] };
+      };
+      di3BuildRecoverPendingOperationsConfirmationText = function () {
+        events.push("confirmation_text");
+        return "preview";
+      };
+      di3WithLock = function (callback) {
+        events.push("lock");
+        return callback();
+      };
+      di3EnsureStockCoreSchemas = function () { events.push("schema_write"); };
+      di3RecoverPreparedOperations = function () { events.push("recover_write"); return { recovered: 0, results: [] }; };
+      di3GetSpreadsheet = function () { events.push("get_spreadsheet"); return { getSheetByName: function () { return null; } }; };
+      di3RefreshOrderRegister = function () { events.push("refresh_register"); };
+
+      var result = di3RecoverAllPendingOperations();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.recovered, 0);
+      equal(events.join("|"), "preview|confirmation_text|confirm",
+        "declining recovery must stop before lock, schema bootstrap or recovery handlers");
+    } finally {
+      di3GetOperationRecoveryReport = originals.getReport;
+      di3BuildRecoverPendingOperationsConfirmationText = originals.buildText;
+      di3WithLock = originals.withLock;
+      di3EnsureStockCoreSchemas = originals.ensureSchemas;
+      di3RecoverPreparedOperations = originals.recover;
+      di3GetSpreadsheet = originals.getSpreadsheet;
+      di3RefreshOrderRegister = originals.refreshOrderRegister;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+    }
+  });
+
+  test("operation recovery YES enters one lock and dispatches each registered recovery family", function () {
+    var originals = {
+      getReport: di3GetOperationRecoveryReport,
+      buildText: di3BuildRecoverPendingOperationsConfirmationText,
+      withLock: di3WithLock,
+      ensureSchemas: di3EnsureStockCoreSchemas,
+      recover: di3RecoverPreparedOperations,
+      getSpreadsheet: di3GetSpreadsheet,
+      refreshOrderRegister: di3RefreshOrderRegister
+    };
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var events = [];
+    var calls = [];
+    var reportCount = 0;
+    var lockCount = 0;
+    var orderRecoveryIndex = -1;
+    var refreshIndex = -1;
+    var ui = {
+      ButtonSet: { YES_NO: "YES_NO" },
+      Button: { YES: "YES", NO: "NO" },
+      alert: function () { events.push("confirm"); return "YES"; }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      di3GetOperationRecoveryReport = function () {
+        reportCount++;
+        events.push(reportCount === 1 ? "preview" : "final_report");
+        return { unsupported: [], quarantined: [], total: 0 };
+      };
+      di3BuildRecoverPendingOperationsConfirmationText = function () {
+        events.push("confirmation_text");
+        return "preview";
+      };
+      di3WithLock = function (callback) {
+        lockCount++;
+        events.push("lock");
+        return callback();
+      };
+      di3EnsureStockCoreSchemas = function () { events.push("ensure_schemas"); };
+      di3RecoverPreparedOperations = function (types) {
+        var type = types.join(",");
+        calls.push(type);
+        events.push("recover:" + type);
+        if (types.indexOf("ORDER_CREATE") >= 0) orderRecoveryIndex = events.length - 1;
+        return { recovered: types.indexOf("ORDER_CREATE") >= 0 ? 1 : 0, results: [] };
+      };
+      di3GetSpreadsheet = function () {
+        events.push("get_spreadsheet");
+        return { getSheetByName: function () { return null; } };
+      };
+      di3RefreshOrderRegister = function () {
+        refreshIndex = events.length;
+        events.push("refresh_register");
+      };
+
+      var result = di3RecoverAllPendingOperations();
+      equal(result.recovery_report.total, 0);
+      equal(result.orders.recovered, 1);
+      equal(lockCount, 1, "all recovery families must execute inside exactly one ScriptLock wrapper");
+      equal(calls.join("|"), "MANUAL_STOCK_MOVEMENT|SUPPLY_RECEIVE|SUPPLY_CORRECTION|SUPPLY_DOCUMENT_EDIT|ORDER_CREATE,ORDER_DISPATCH,ORDER_RETURN");
+      equal(events[0], "preview");
+      equal(events[1], "confirmation_text");
+      equal(events[2], "confirm");
+      equal(events[3], "lock");
+      equal(events[4], "ensure_schemas");
+      equal(events[events.length - 1], "final_report");
+      equal(refreshIndex > orderRecoveryIndex, true,
+        "order register refresh must occur after the order recovery handler returns");
+    } finally {
+      di3GetOperationRecoveryReport = originals.getReport;
+      di3BuildRecoverPendingOperationsConfirmationText = originals.buildText;
+      di3WithLock = originals.withLock;
+      di3EnsureStockCoreSchemas = originals.ensureSchemas;
+      di3RecoverPreparedOperations = originals.recover;
+      di3GetSpreadsheet = originals.getSpreadsheet;
+      di3RefreshOrderRegister = originals.refreshOrderRegister;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+    }
+  });
+
+  test("PeriodGuard reopen prompt cancellation does not call the domain mutation", function () {
+    var originalStatus = di3GetPeriodGuardStatus;
+    var originalReopen = di3ReopenAccountingPeriod;
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var events = [];
+    var reopenCalls = 0;
+    var ui = {
+      ButtonSet: { OK: "OK", OK_CANCEL: "OK_CANCEL", YES_NO: "YES_NO" },
+      Button: { OK: "OK", YES: "YES", NO: "NO" },
+      prompt: function () {
+        events.push("reason_prompt");
+        return { getSelectedButton: function () { return "OK"; }, getResponseText: function () { return "Причина теста"; } };
+      },
+      alert: function (title) {
+        events.push("alert:" + title);
+        return "NO";
+      }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      di3GetPeriodGuardStatus = function () { events.push("status_read"); return { locked_through: "2026-10" }; };
+      di3ReopenAccountingPeriod = function () { reopenCalls++; events.push("reopen_write"); return { status: "REOPENED" }; };
+
+      var result = di3PromptReopenAccountingPeriod();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(reopenCalls, 0);
+      equal(events.join("|"), "status_read|reason_prompt|alert:Подтверди повторное открытие периода");
+    } finally {
+      di3GetPeriodGuardStatus = originalStatus;
+      di3ReopenAccountingPeriod = originalReopen;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+    }
+  });
+
+  test("new order form cancellation leaves all cells untouched", function () {
+    var originals = {
+      getSheet: di3GetSheetOrThrow,
+      hasChanges: di3HasUnsavedOrderFormChanges,
+      confirm: di3ConfirmOrderFormDiscard
+    };
+    var rangeCalls = 0;
+    var sheet = { getRange: function () { rangeCalls++; throw new Error("unexpected range mutation/read"); } };
+    try {
+      di3GetSheetOrThrow = function () { return sheet; };
+      di3HasUnsavedOrderFormChanges = function () { return true; };
+      di3ConfirmOrderFormDiscard = function () { return false; };
+
+      var result = di3NewOrderForm();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.cleared, false);
+      equal(rangeCalls, 0, "NO must return before accessing or clearing form ranges");
+    } finally {
+      di3GetSheetOrThrow = originals.getSheet;
+      di3HasUnsavedOrderFormChanges = originals.hasChanges;
+      di3ConfirmOrderFormDiscard = originals.confirm;
+    }
+  });
+
+  test("new supply form cancellation preserves existing values and skips baseline refresh", function () {
+    var originals = {
+      getSheet: di3GetSheetOrThrow,
+      shouldConfirm: di3ShouldConfirmSupplyFormDiscard_,
+      hasChanges: di3HasUnsavedSupplyFormChanges_,
+      confirm: di3ConfirmSupplyFormDiscard_,
+      refreshDates: di3RefreshSupplyDatePanel_,
+      setBaseline: di3SetSupplyFormStateBaseline_
+    };
+    var state = { fullEditMode: "", cleared: 0, set: 0, baseline: 0, refreshed: 0 };
+    var sheet = {
+      getRange: function () {
+        return {
+          getValue: function () { return state.fullEditMode; },
+          clearContent: function () { state.cleared++; },
+          setValue: function () { state.set++; }
+        };
+      }
+    };
+    try {
+      di3GetSheetOrThrow = function () { return sheet; };
+      di3ShouldConfirmSupplyFormDiscard_ = function () { return true; };
+      di3HasUnsavedSupplyFormChanges_ = function () { return true; };
+      di3ConfirmSupplyFormDiscard_ = function () { return false; };
+      di3RefreshSupplyDatePanel_ = function () { state.refreshed++; };
+      di3SetSupplyFormStateBaseline_ = function () { state.baseline++; };
+
+      var result = di3NewSupplyForm();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.cleared, false);
+      equal(state.cleared, 0);
+      equal(state.set, 0);
+      equal(state.baseline, 0);
+      equal(state.refreshed, 0);
+    } finally {
+      di3GetSheetOrThrow = originals.getSheet;
+      di3ShouldConfirmSupplyFormDiscard_ = originals.shouldConfirm;
+      di3HasUnsavedSupplyFormChanges_ = originals.hasChanges;
+      di3ConfirmSupplyFormDiscard_ = originals.confirm;
+      di3RefreshSupplyDatePanel_ = originals.refreshDates;
+      di3SetSupplyFormStateBaseline_ = originals.setBaseline;
+    }
+  });
+
+  test("selected order transition NO does not call domain transition or clear one-shot date", function () {
+    var originals = {
+      getSelected: di3GetSelectedOrderRegisterRow_,
+      findOrder: di3FindOrderByNumber,
+      confirmationText: di3GetOrderTransitionConfirmationText_,
+      advance: di3AdvanceOrderStatus
+    };
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var advanceCalls = 0;
+    var uiEvents = [];
+    var ui = {
+      ButtonSet: { YES_NO: "YES_NO" },
+      Button: { YES: "YES", NO: "NO" },
+      alert: function (title) { uiEvents.push(title); return "NO"; }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      di3GetSelectedOrderRegisterRow_ = function () {
+        return { order_number: "ORD-TEST-1", order_id: "order-id-1", effective_at: "2027-01-02T10:00:00Z" };
+      };
+      di3FindOrderByNumber = function (number) {
+        equal(number, "ORD-TEST-1");
+        return { order_number: number, status: "Оформлен" };
+      };
+      di3GetOrderTransitionConfirmationText_ = function () { return "test confirmation"; };
+      di3AdvanceOrderStatus = function () { advanceCalls++; return { status: "UPDATED" }; };
+
+      var result = di3TransitionSelectedOrder_(DI3_ORDER_STATUS.IN_TRANSIT);
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.order_number, "ORD-TEST-1");
+      equal(advanceCalls, 0, "NO must stop before the stock-affecting order transition");
+      equal(uiEvents.length, 1);
+    } finally {
+      di3GetSelectedOrderRegisterRow_ = originals.getSelected;
+      di3FindOrderByNumber = originals.findOrder;
+      di3GetOrderTransitionConfirmationText_ = originals.confirmationText;
+      di3AdvanceOrderStatus = originals.advance;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+    }
+  });
+
+  test("manual warehouse movement NO does not post stock or clear the form", function () {
+    var originals = {
+      getSpreadsheet: di3GetSpreadsheet,
+      listProducts: di3ListActiveProductsForWarehouse,
+      getCodeMap: di3GetProductPublicCodeMap,
+      optionLabel: di3GetProductOptionLabelWithMap,
+      reasonCode: di3GetWarehouseReasonCode_,
+      buildDateTime: di3BuildEffectiveDateTime,
+      requestToken: di3GetFormRequestToken,
+      buildCommand: di3BuildManualMovementCommand,
+      confirmationText: di3BuildWarehouseManualMovementConfirmationText_,
+      post: di3PostManualStockMovement,
+      rotateToken: di3RotateFormRequestToken,
+      refreshViews: di3RefreshWarehouseViewsAfterCommit
+    };
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var hadUtilities = Object.prototype.hasOwnProperty.call(globalThis, "Utilities");
+    var originalUtilities = globalThis.Utilities;
+    var postCalls = 0;
+    var clearCalls = 0;
+    var setCalls = 0;
+    var tokenRotations = 0;
+    var refreshCalls = 0;
+    var toastCalls = 0;
+    var ui = {
+      ButtonSet: { YES_NO: "YES_NO" },
+      Button: { YES: "YES", NO: "NO" },
+      alert: function () { return "NO"; }
+    };
+    var values = ["Приход", new Date("2027-01-02T10:00:00Z"), "TEST-PRODUCT", "Корректировка", 2, "KNOWN", 12.5, "", "test"];
+    var sheet = {
+      getRange: function (a1) {
+        if (a1 === "B3:B11") return { getValues: function () { return values.map(function (value) { return [value]; }); } };
+        if (a1 === "C4") return { getDisplayValue: function () { return "13:00"; } };
+        return {
+          clearContent: function () { clearCalls++; },
+          setValue: function () { setCalls++; },
+          setNumberFormat: function () { return this; }
+        };
+      }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      globalThis.Utilities = {};
+      di3GetSpreadsheet = function () {
+        return {
+          getSheetByName: function (name) { equal(name, DI3_WAREHOUSE_MANAGER_SHEET); return sheet; },
+          toast: function () { toastCalls++; }
+        };
+      };
+      di3ListActiveProductsForWarehouse = function () { return [{ product_id: "product-1" }]; };
+      di3GetProductPublicCodeMap = function () { return {}; };
+      di3GetProductOptionLabelWithMap = function () { return "TEST-PRODUCT"; };
+      di3GetWarehouseReasonCode_ = function () { return "ADJUSTMENT"; };
+      di3BuildEffectiveDateTime = function () { return new Date("2027-01-02T10:00:00Z"); };
+      di3GetFormRequestToken = function () { return "request-token"; };
+      di3BuildManualMovementCommand = function (command) {
+        return Object.assign({}, command, { quantity: 2, direction: "IN", note: "test" });
+      };
+      di3BuildWarehouseManualMovementConfirmationText_ = function () { return "test confirmation"; };
+      di3PostManualStockMovement = function () { postCalls++; return { status: "COMMITTED", direction: "IN", quantity: 2 }; };
+      di3RotateFormRequestToken = function () { tokenRotations++; };
+      di3RefreshWarehouseViewsAfterCommit = function () { refreshCalls++; };
+
+      var result = di3SubmitWarehouseManagerForm();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.direction, "IN");
+      equal(result.quantity, 2);
+      equal(postCalls, 0, "NO must not append a stock movement");
+      equal(clearCalls, 0, "NO must preserve entered form values");
+      equal(setCalls, 0, "NO must not reset date/time fields");
+      equal(tokenRotations, 0, "NO must preserve the idempotency request token");
+      equal(refreshCalls, 0);
+      equal(toastCalls, 0);
+    } finally {
+      di3GetSpreadsheet = originals.getSpreadsheet;
+      di3ListActiveProductsForWarehouse = originals.listProducts;
+      di3GetProductPublicCodeMap = originals.getCodeMap;
+      di3GetProductOptionLabelWithMap = originals.optionLabel;
+      di3GetWarehouseReasonCode_ = originals.reasonCode;
+      di3BuildEffectiveDateTime = originals.buildDateTime;
+      di3GetFormRequestToken = originals.requestToken;
+      di3BuildManualMovementCommand = originals.buildCommand;
+      di3BuildWarehouseManualMovementConfirmationText_ = originals.confirmationText;
+      di3PostManualStockMovement = originals.post;
+      di3RotateFormRequestToken = originals.rotateToken;
+      di3RefreshWarehouseViewsAfterCommit = originals.refreshViews;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+      if (hadUtilities) globalThis.Utilities = originalUtilities;
+      else delete globalThis.Utilities;
+    }
+  });
+
+  test("supply draft replacement NO restores the previous selector without loading or replacing the form", function () {
+    var originals = {
+      getSheet: di3GetSheetOrThrow,
+      form: DI3_SUPPLY_FORM,
+      getCurrentSupply: di3GetSupplyById,
+      shouldConfirm: di3ShouldConfirmSupplyFormDiscard_,
+      hasChanges: di3HasUnsavedSupplyFormChanges_,
+      confirm: di3ConfirmSupplyFormDiscard_,
+      findSupply: di3FindSupplyByNumber_
+    };
+    var writes = [];
+    var findCalls = 0;
+    var values = {};
+    values.A1 = "";
+    var sheet = {
+      getRange: function (a1) {
+        var current = {
+          fullEditMode: "",
+          pendingSelector: "SUP-NEW",
+          selector: "SUP-OLD",
+          editSupplyId: "supply-old-id",
+          previousSelector: "SUP-OLD"
+        };
+        var key = Object.keys(current).filter(function (name) { return DI3_SUPPLY_FORM[name] === a1; })[0];
+        return {
+          getValue: function () { return key ? current[key] : ""; },
+          setValue: function (value) { writes.push({ kind: "set", range: a1, value: value }); },
+          clearContent: function () { writes.push({ kind: "clear", range: a1 }); }
+        };
+      }
+    };
+    try {
+      DI3_SUPPLY_FORM = Object.assign({}, originals.form, {
+        fullEditMode: "M9",
+        pendingSelector: "N4",
+        selector: "B2",
+        editSupplyId: "M8",
+        previousSelector: "N5"
+      });
+      di3GetSheetOrThrow = function () { return sheet; };
+      di3GetSupplyById = function () { return { supply_number: "SUP-OLD" }; };
+      di3ShouldConfirmSupplyFormDiscard_ = function () { return true; };
+      di3HasUnsavedSupplyFormChanges_ = function () { return true; };
+      di3ConfirmSupplyFormDiscard_ = function () { return false; };
+      di3FindSupplyByNumber_ = function () { findCalls++; return null; };
+
+      var result = di3LoadSelectedSupplyDraft();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.loaded, false);
+      equal(findCalls, 0, "NO must stop before resolving or loading the requested supply");
+      equal(writes.length, 2);
+      equal(writes[0].kind, "set");
+      equal(writes[0].range, "B2");
+      equal(writes[0].value, "SUP-OLD");
+      equal(writes[1].kind, "clear");
+      equal(writes[1].range, "N4:N5");
+    } finally {
+      di3GetSheetOrThrow = originals.getSheet;
+      DI3_SUPPLY_FORM = originals.form;
+      di3GetSupplyById = originals.getCurrentSupply;
+      di3ShouldConfirmSupplyFormDiscard_ = originals.shouldConfirm;
+      di3HasUnsavedSupplyFormChanges_ = originals.hasChanges;
+      di3ConfirmSupplyFormDiscard_ = originals.confirm;
+      di3FindSupplyByNumber_ = originals.findSupply;
+    }
+  });
+
+  test("setup BLOCKED preflight exits before any setup mutation", function () {
+    var originals = {
+      withLock: di3WithLock,
+      dryRun: di3DryRunInstallation,
+      ensureTimeZone: di3EnsureSpreadsheetTimeZone_,
+      migrations: di3RunCoreSchemaMigrations_,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      recordVersion: di3RecordApplicationVersion_,
+      ensureSettings: di3EnsureSettingsRepository_
+    };
+    var events = [];
+    try {
+      di3WithLock = function (callback) {
+        events.push("lock");
+        return callback();
+      };
+      di3DryRunInstallation = function () {
+        events.push("preflight");
+        return {
+          status: "BLOCKED",
+          summary: "blocked test preflight",
+          issues: ["unknown populated tab"]
+        };
+      };
+      di3EnsureSpreadsheetTimeZone_ = function () { events.push("timezone_write"); };
+      di3RunCoreSchemaMigrations_ = function () { events.push("migration_write"); };
+      di3EnsureCoreFoundationSchemas = function () { events.push("schema_write"); };
+      di3RecordApplicationVersion_ = function () { events.push("version_write"); };
+      di3EnsureSettingsRepository_ = function () { events.push("settings_write"); };
+
+      var caught = null;
+      try { setupDotsInventoryV3(); }
+      catch (error) { caught = error; }
+      equal(!!caught, true);
+      includes(caught.message, "blocked test preflight");
+      equal(events.join("|"), "lock|preflight",
+        "BLOCKED preflight must return before timezone, migration, schema, version or settings writes");
+    } finally {
+      di3WithLock = originals.withLock;
+      di3DryRunInstallation = originals.dryRun;
+      di3EnsureSpreadsheetTimeZone_ = originals.ensureTimeZone;
+      di3RunCoreSchemaMigrations_ = originals.migrations;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      di3RecordApplicationVersion_ = originals.recordVersion;
+      di3EnsureSettingsRepository_ = originals.ensureSettings;
     }
   });
 

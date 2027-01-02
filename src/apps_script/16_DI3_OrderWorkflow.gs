@@ -10,6 +10,10 @@ function di3GetOrderOperationByKey_(key) {
   return di3FindRowByColumnValue("Operations", 1, key);
 }
 
+function di3IsOrderOperationPending_(operation) {
+  return !!operation && ["PREPARED", "RETRYABLE"].indexOf(String(operation.values[5] || "")) !== -1;
+}
+
 function di3CreateOrderOperation_(idempotencyKey, operationType, orderId, payload) {
   return di3RegisterPreparedOperation({
     idempotency_key: idempotencyKey,
@@ -146,21 +150,73 @@ function di3WriteOrderStatus_(order, newStatus, effectiveAt, operationId, note) 
   }
   // One row write keeps status and its settlement outcome together.
   sheet.getRange(order.row_number, 1, 1, schema.length).setValues([row]);
-  di3EnsureOrderStatusHistory_(order.order_id, oldStatus, newStatus, effectiveAt, operationId, note || "Изменение статуса заказа");
+  di3EnsureOrderStatusHistory(order.order_id, oldStatus, newStatus, effectiveAt, operationId, note || "Изменение статуса заказа");
   return di3GetOrderById(order.order_id);
 }
 
-function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
-  var exists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, orderId).some(function (match) {
-    var row = match.values;
-    return String(row[1]) === "ORDER" && String(row[4]) === String(newStatus);
+/** Repair a status-history event using the persisted order state and immutable operation payload. */
+function di3EnsureOrderStatusHistoryForCurrentState_(order, newStatus) {
+  if (String(newStatus) === DI3_ORDER_STATUS.NEW) return false;
+  var predecessors = [];
+  Object.keys(DI3_ORDER_ALLOWED_TRANSITIONS).forEach(function (status) {
+    if ((DI3_ORDER_ALLOWED_TRANSITIONS[status] || []).indexOf(newStatus) !== -1) predecessors.push(status);
   });
-  if (exists) return false;
-  di3AppendTableRows("DocumentStatusHistory", [[
-    di3MakeUuid(), "ORDER", orderId, oldStatus || "", newStatus,
-    effectiveAt, operationId ? di3GetOperationInitiatorActor(operationId) : di3GetActorEmail(), operationId || "", comment || ""
-  ]]);
-  return true;
+  if (predecessors.length !== 1) {
+    throw new Error("DocumentStatusHistory: не удалось однозначно определить предыдущий статус заказа для " + newStatus + ".");
+  }
+  var oldStatus = predecessors[0];
+  var dateFields = {
+    "В пути": "dispatched_at", "Завершен": "completed_at",
+    "Возвращается": "returning_at", "Возврат": "returned_at", "Отменен": "cancelled_at"
+  };
+  var comments = {
+    "В пути": "Склад списан по FIFO при отправке заказа",
+    "Завершен": "Изменение статуса заказа",
+    "Возвращается": "Изменение статуса заказа",
+    "Возврат": "Товар физически вернулся; восстановлены исходные FIFO-слои",
+    "Отменен": "Изменение статуса заказа"
+  };
+  var dateField = dateFields[newStatus];
+  var effectiveAt = dateField ? order[dateField] : null;
+  if (!effectiveAt) throw new Error("DocumentStatusHistory: у заказа отсутствует дата перехода для статуса " + newStatus + ".");
+  var operationId = "";
+  var operationKey = newStatus === DI3_ORDER_STATUS.IN_TRANSIT ? "ORDER_DISPATCH:" + order.order_id :
+    (newStatus === DI3_ORDER_STATUS.RETURNED ? "ORDER_RETURN:" + order.order_id : "");
+  if (operationKey) {
+    var expectedType = newStatus === DI3_ORDER_STATUS.IN_TRANSIT ? "ORDER_DISPATCH" : "ORDER_RETURN";
+    var operationMatches = di3ReadRowsByColumnValues("Operations", 1, [operationKey]) || [];
+    if (operationMatches.length !== 1) {
+      throw new Error("DocumentStatusHistory: для перехода " + order.order_id + " → " + newStatus +
+        " требуется ровно одна операция " + operationKey + "; найдено: " + operationMatches.length + ".");
+    }
+    var operation = operationMatches[0];
+    var operationValues = operation.values || operation;
+    if (String(operationValues[1] || "") !== operationKey ||
+        String(operationValues[2] || "") !== expectedType ||
+        String(operationValues[3] || "") !== "ORDER" ||
+        String(operationValues[4] || "") !== String(order.order_id) ||
+        !String(operationValues[0] || "")) {
+      throw new Error("DocumentStatusHistory: запись Operations не совпадает с ожидаемым типом и документом для " + operationKey + ".");
+    }
+    var operationStatus = String(operationValues[5] || "");
+    if (operationStatus !== "COMMITTED") {
+      throw new Error("DocumentStatusHistory: операция " + operationKey + " не находится в подтверждённом состоянии (текущий статус: " + operationStatus + ").");
+    }
+    var verifiedOperation = operation.values ? operation : {
+      row_number: operation.row_number,
+      values: operationValues
+    };
+    var payload = di3ReadVerifiedOperationPayload(verifiedOperation);
+    var payloadDate = newStatus === DI3_ORDER_STATUS.IN_TRANSIT ? payload.dispatched_at : payload.returned_at;
+    if (String(payload.order_id || "") !== String(order.order_id) ||
+        !payloadDate || di3ToMillis(payloadDate) !== di3ToMillis(effectiveAt)) {
+      throw new Error("DocumentStatusHistory: immutable payload операции " + operationKey + " не совпадает с сохранённым статусом заказа.");
+    }
+    operationId = String(operationValues[0] || "");
+  }
+  return di3EnsureOrderStatusHistory(
+    order.order_id, oldStatus, newStatus, effectiveAt, operationId, comments[newStatus]
+  );
 }
 
 function di3CompleteOrderDispatch_(operationRecord, payloadOverride) {
@@ -193,8 +249,8 @@ function di3ApplyOrderDispatchOperation_(operationRecord, payload) {
     order = di3WriteOrderStatus_(order, DI3_ORDER_STATUS.IN_TRANSIT, new Date(payload.dispatched_at), operationId,
       "Склад списан по FIFO при отправке заказа");
   } else {
-    di3EnsureOrderStatusHistory_(order.order_id, DI3_ORDER_STATUS.NEW, DI3_ORDER_STATUS.IN_TRANSIT,
-      order.dispatched_at || new Date(payload.dispatched_at), operationId, "Восстановление истории отправки заказа");
+    di3EnsureOrderStatusHistory(order.order_id, DI3_ORDER_STATUS.NEW, DI3_ORDER_STATUS.IN_TRANSIT,
+      order.dispatched_at || new Date(payload.dispatched_at), operationId, "Склад списан по FIFO при отправке заказа");
   }
   // FIFO replay already refreshed snapshots for affected products; rebuild only the register projection.
   di3RefreshOrderWorkspaceProjections({ options: { refreshFifoSnapshots: false } });
@@ -437,8 +493,8 @@ function di3ApplyOrderReturnOperation_(operationRecord, payload) {
     order = di3WriteOrderStatus_(order, DI3_ORDER_STATUS.RETURNED, new Date(payload.returned_at), operationId,
       "Товар физически вернулся; восстановлены исходные FIFO-слои");
   } else {
-    di3EnsureOrderStatusHistory_(order.order_id, DI3_ORDER_STATUS.RETURNING, DI3_ORDER_STATUS.RETURNED,
-      order.returned_at || new Date(payload.returned_at), operationId, "Восстановление истории возврата заказа");
+    di3EnsureOrderStatusHistory(order.order_id, DI3_ORDER_STATUS.RETURNING, DI3_ORDER_STATUS.RETURNED,
+      order.returned_at || new Date(payload.returned_at), operationId, "Товар физически вернулся; восстановлены исходные FIFO-слои");
   }
   // FIFO replay already refreshed snapshots for affected products; rebuild only the register projection.
   di3RefreshOrderWorkspaceProjections({ options: { refreshFifoSnapshots: false } });
@@ -546,8 +602,8 @@ function di3CreateHistoricalSale(command) {
     }
     // Repair the status history if execution stopped after the order row was
     // updated but before its history row was appended.
-    di3EnsureOrderStatusHistory_(order.order_id, DI3_ORDER_STATUS.IN_TRANSIT,
-      DI3_ORDER_STATUS.COMPLETED, completionAt, "", "Историческое завершение продажи");
+    di3EnsureOrderStatusHistory(order.order_id, DI3_ORDER_STATUS.IN_TRANSIT,
+      DI3_ORDER_STATUS.COMPLETED, completionAt, "", "Изменение статуса заказа");
     if (completionAlreadyApplied) {
       var recoveryItems = di3GetOrderItems(order.order_id);
       var recoveryProductIds = [];
@@ -611,21 +667,17 @@ function di3AdvanceOrderStatus(orderNumber, nextStatus, effectiveAt) {
     if (String(order.status) === nextStatus) {
       if (nextStatus === DI3_ORDER_STATUS.IN_TRANSIT) {
         var dispatchOperation = di3GetOrderOperationByKey_("ORDER_DISPATCH:" + order.order_id);
-        if (dispatchOperation && String(dispatchOperation.values[5]) === "PREPARED") {
+        if (di3IsOrderOperationPending_(dispatchOperation)) {
           return di3CompleteOrderDispatch_(dispatchOperation, null);
         }
       }
       if (nextStatus === DI3_ORDER_STATUS.RETURNED) {
         var returnOperation = di3GetOrderOperationByKey_("ORDER_RETURN:" + order.order_id);
-        if (returnOperation && String(returnOperation.values[5]) === "PREPARED") {
+        if (di3IsOrderOperationPending_(returnOperation)) {
           return di3CompleteOrderReturn_(returnOperation, null);
         }
       }
-      var historyDates = {
-        "В пути": order.dispatched_at, "Завершен": order.completed_at,
-        "Возвращается": order.returning_at, "Возврат": order.returned_at, "Отменен": order.cancelled_at
-      };
-      if (historyDates[nextStatus]) di3EnsureOrderStatusHistory_(order.order_id, "", nextStatus, historyDates[nextStatus], "", "Восстановление истории статуса");
+      di3EnsureOrderStatusHistoryForCurrentState_(order, nextStatus);
       return { status: "ALREADY_IN_STATUS", order_number: order.order_number, new_status: nextStatus };
     }
     var allowed = DI3_ORDER_ALLOWED_TRANSITIONS[String(order.status)] || [];
@@ -886,6 +938,10 @@ function di3RefreshAllOrderFifoSnapshots_(reason, fifoRunId, affectedProductIds)
   return { orders: orderUpdates.length, items: itemUpdates.length, snapshots: snapshotsToAppend.length };
 }
 
+function di3RefreshOrderFifoSnapshots() {
+  return di3RefreshAllOrderFifoSnapshots_();
+}
+
 function di3RecoverPendingOrderOperations_() {
   var result = di3RecoverPreparedOperations(["ORDER_CREATE", "ORDER_DISPATCH", "ORDER_RETURN"]);
   if (result && Number(result.recovered || 0) > 0 && typeof di3RefreshOrderRegister === "function") {
@@ -924,12 +980,9 @@ function di3GetOrderFinancialSummary(orderNumber) {
   };
 }
 
-/**
- * The FIFO engine emits a projection event without importing the order layer.
- * Order snapshots are refreshed through this stable post-replay hook.
- */
-if (typeof di3RegisterFifoReplayProjectionHook_ === "function") {
-  di3RegisterFifoReplayProjectionHook_("ORDER_FIFO_SNAPSHOTS", function (context) {
+// Register order snapshots as a post-replay projection hook.
+if (typeof di3RegisterFifoReplayProjectionHook === "function") {
+  di3RegisterFifoReplayProjectionHook("ORDER_FIFO_SNAPSHOTS", function (context) {
     context = context || {};
     return di3RefreshAllOrderFifoSnapshots_(
       context.reason,

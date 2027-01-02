@@ -1533,6 +1533,81 @@ function di3RunCoreFoundationUnitTests() {
     } finally { di3RefreshOrderWorkspaceProjections_ = original; }
   });
 
+  test("FifoReplayHooks dispatches registered callbacks in stable key order with exact context", function () {
+    var originalRegistry = DI3_FIFO_REPLAY_PROJECTION_HOOKS_;
+    var calls = [];
+    var context = { reason: "TEST_REPLAY", run_id: "RUN-1", product_ids: ["P-1"] };
+    try {
+      DI3_FIFO_REPLAY_PROJECTION_HOOKS_ = Object.create(null);
+      di3RegisterFifoReplayProjectionHook("Z_LAST", function (value) { calls.push(["Z_LAST", value]); });
+      di3RegisterFifoReplayProjectionHook("A_FIRST", function (value) { calls.push(["A_FIRST", value]); });
+      var result = di3RunFifoReplayProjectionHooks(context);
+      equal(calls.length, 2);
+      equal(calls[0][0], "A_FIRST");
+      equal(calls[1][0], "Z_LAST");
+      equal(calls[0][1], context);
+      equal(calls[1][1], context);
+      equal(result.executed, 2);
+      equal(result.hook_keys.join(","), "A_FIRST,Z_LAST");
+    } finally {
+      DI3_FIFO_REPLAY_PROJECTION_HOOKS_ = originalRegistry;
+    }
+  });
+
+  test("FifoReplayHooks rejects invalid registrations and propagates callback failure", function () {
+    var originalRegistry = DI3_FIFO_REPLAY_PROJECTION_HOOKS_;
+    var laterHookCalled = false;
+    var callbackError = new Error("expected FIFO projection failure");
+    try {
+      DI3_FIFO_REPLAY_PROJECTION_HOOKS_ = Object.create(null);
+      var emptyKeyRejected = false;
+      var invalidCallbackRejected = false;
+      try { di3RegisterFifoReplayProjectionHook("  ", function () {}); }
+      catch (error) { emptyKeyRejected = /stable key/.test(String(error)); }
+      try { di3RegisterFifoReplayProjectionHook("INVALID", null); }
+      catch (error) { invalidCallbackRejected = /must be a function/.test(String(error)); }
+      truthy(emptyKeyRejected);
+      truthy(invalidCallbackRejected);
+
+      di3RegisterFifoReplayProjectionHook("A_FAIL", function () { throw callbackError; });
+      di3RegisterFifoReplayProjectionHook("Z_LATER", function () { laterHookCalled = true; });
+      var caught = null;
+      try { di3RunFifoReplayProjectionHooks({ run_id: "RUN-FAIL" }); }
+      catch (error) { caught = error; }
+      equal(caught, callbackError);
+      equal(laterHookCalled, false, "dispatch must stop at the first failing hook");
+    } finally {
+      DI3_FIFO_REPLAY_PROJECTION_HOOKS_ = originalRegistry;
+    }
+  });
+
+  test("OrderWorkspaceHooks dispatches in stable key order and propagates callback failure", function () {
+    var originalRegistry = DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_;
+    var calls = [];
+    var callbackError = new Error("expected order projection failure");
+    try {
+      DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_ = Object.create(null);
+      di3RegisterOrderWorkspaceProjectionHook("Z_LAST", function () { calls.push("Z_LAST"); });
+      di3RegisterOrderWorkspaceProjectionHook("A_FIRST", function () { calls.push("A_FIRST"); });
+      var result = di3RefreshOrderWorkspaceProjections({ operation_id: "OP-HOOK-1" });
+      equal(calls.join(","), "A_FIRST,Z_LAST");
+      equal(result.executed, 2);
+      equal(result.hook_keys.join(","), "A_FIRST,Z_LAST");
+
+      DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_ = Object.create(null);
+      var laterHookCalled = false;
+      di3RegisterOrderWorkspaceProjectionHook("A_FAIL", function () { throw callbackError; });
+      di3RegisterOrderWorkspaceProjectionHook("Z_LATER", function () { laterHookCalled = true; });
+      var caught = null;
+      try { di3RefreshOrderWorkspaceProjections({ operation_id: "OP-HOOK-FAIL" }); }
+      catch (error) { caught = error; }
+      equal(caught, callbackError);
+      equal(laterHookCalled, false);
+    } finally {
+      DI3_ORDER_WORKSPACE_PROJECTION_HOOKS_ = originalRegistry;
+    }
+  });
+
   test("DateTimeCore public effective date/time splitter delegates with exact value and label", function () {
     var original = di3SplitEffectiveDateTime_;
     var value = new Date(2026, 11, 6, 14, 35, 0, 0);

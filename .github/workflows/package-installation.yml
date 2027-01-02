@@ -22,6 +22,7 @@ on:
       - dev
       - main
       - "feature/**"
+      - "docs/**"
     paths:
       - "src/apps_script/**"
       - "tests/apps_script/**"
@@ -91,7 +92,7 @@ jobs:
           
           Состав:
           - Apps_Script/ — production-only candidate bundle: DI3_Bundle.gs, bundle-manifest.json и source-map.json. Собран из ${APP_MODULE_COUNT} application-модулей (значение сверено с source-manifest.json и bundle-manifest.json).
-          - QA_Tools/Apps_Script_Tests/ — 19 Apps Script тестовых модулей. НЕ копировать в production Apps Script проект.
+          - QA_Tools/Apps_Script_Tests/ — 20 Apps Script тестовых модулей. НЕ копировать в production Apps Script проект.
           - QA_Tools/ — локальные проверки, AST-аудит, builder и Node regression runners.
           - Runtime_Probes/ — runtime probes и отдельный D-09 Installer_Fixtures/ файл. НЕ копировать в production проект.
           - Project_Docs/ — отобранная документация проекта, индекс и отдельные SHA-256 контрольные суммы. Это справочные материалы, не Apps Script payload.
@@ -124,7 +125,7 @@ jobs:
           APP_GS_COUNT="$(find "$ROOT/Apps_Script" -type f -name "*.gs" | wc -l)"
           QA_TEST_COUNT="$(find "$ROOT/QA_Tools/Apps_Script_Tests" -type f -name "*.gs" | wc -l)"
           [[ "$APP_GS_COUNT" -eq 1 ]]
-          [[ "$QA_TEST_COUNT" -eq 19 ]]
+          [[ "$QA_TEST_COUNT" -eq 20 ]]
           [[ -f "$ROOT/Runtime_Probes/Installer_Fixtures/47_DI3_GitHubInstallLifecycleProbe.gs" ]]
           if find "$ROOT/Apps_Script" -type f \( -name "*Tests.gs" -o -name "*Test.gs" \) | grep -q .; then
             echo "Test modules leaked into Apps_Script production bundle" >&2

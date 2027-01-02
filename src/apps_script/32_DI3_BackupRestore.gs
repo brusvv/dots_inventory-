@@ -551,6 +551,73 @@ function di3ListSpreadsheetBackups_(limit) {
  * The JSON sidecar is trashed only when its ID is explicitly recorded in the
  * verified backup manifest and its name matches the backup's expected sidecar.
  */
+/**
+ * Keep the newest retention window and, independently, the newest FULL-verified
+ * backup. SAMPLED/MIXED copies are valid spreadsheet backups but are not a
+ * substitute for the last backup whose every used cell was fully hashed.
+ *
+ * The extra FULL copy may make the retained set one item larger than keepLast.
+ */
+function di3SelectBackupRetentionSet_(eligible, keepLast) {
+  var limit = Math.max(1, Math.min(100, Math.floor(Number(keepLast) || 10)));
+  var retained = eligible.slice(0, limit);
+  var fullBackup = null;
+  for (var i = 0; i < eligible.length; i++) {
+    var manifest = eligible[i].manifest || {};
+    var verification = manifest.verification || {};
+    var level = String(manifest.verification_level || verification.verification_level || "");
+    if (level === "FULL") {
+      fullBackup = eligible[i];
+      break;
+    }
+  }
+  var fullAlreadyRetained = fullBackup && retained.some(function (item) {
+    return String(item.file.getId()) === String(fullBackup.file.getId());
+  });
+  if (fullBackup && !fullAlreadyRetained) retained.push(fullBackup);
+  var retainedIds = {};
+  retained.forEach(function (item) { retainedIds[String(item.file.getId())] = true; });
+  return {
+    retained: retained,
+    candidates: eligible.filter(function (item) {
+      return !retainedIds[String(item.file.getId())];
+    }),
+    protected_full_backup: fullBackup
+  };
+}
+
+/**
+ * Compare a previously confirmed retention preview with a fresh selection.
+ * Candidate identity and all selection-driving summary fields must match.
+ */
+function di3BackupRetentionPreviewsMatch_(expected, actual) {
+  if (!expected || !actual || expected.status !== "DRY_RUN" || actual.status !== "DRY_RUN") return false;
+  var fields = [
+    "keep_last", "scanned", "eligible", "kept", "protected",
+    "trashed_skipped", "candidate_count", "protected_full_backup_id"
+  ];
+  for (var i = 0; i < fields.length; i++) {
+    if (expected[fields[i]] !== actual[fields[i]]) return false;
+  }
+  var expectedCandidates = expected.candidates || [];
+  var actualCandidates = actual.candidates || [];
+  if (expectedCandidates.length !== actualCandidates.length) return false;
+  for (var j = 0; j < expectedCandidates.length; j++) {
+    var left = expectedCandidates[j];
+    var right = actualCandidates[j];
+    if (!left || !right ||
+        String(left.file_id) !== String(right.file_id) ||
+        String(left.file_name) !== String(right.file_name) ||
+        String(left.created_at_utc) !== String(right.created_at_utc)) return false;
+  }
+  return true;
+}
+
+/**
+ * Prune verified backups while preserving the newest FULL verification point.
+ * The ordinary retention window is keep_last; one older FULL backup may be
+ * retained in addition so sampled verification cannot displace the last FULL.
+ */
 function di3PruneSpreadsheetBackups_(scope, options) {
   options = options || {};
   var dryRun = options.dry_run === true;
@@ -569,8 +636,24 @@ function di3PruneSpreadsheetBackups_(scope, options) {
   var iterator = folder.getFiles();
   var eligible = [];
   var protectedCount = 0;
+  var trashedSkipped = 0;
   while (iterator.hasNext()) {
     var file = iterator.next();
+    var fileIsTrashed;
+    try {
+      if (!file || typeof file.isTrashed !== "function") {
+        throw new Error("Метод File.isTrashed недоступен.");
+      }
+      fileIsTrashed = file.isTrashed();
+    } catch (trashStateError) {
+      throw new Error("Не удалось проверить состояние backup " +
+        (file && typeof file.getId === "function" ? file.getId() : "unknown") +
+        "; очистка остановлена: " + (trashStateError.message || String(trashStateError)));
+    }
+    if (fileIsTrashed) {
+      trashedSkipped++;
+      continue;
+    }
     if (String(file.getName()).indexOf(config.file_prefix) !== 0 ||
         String(file.getMimeType()) !== "application/vnd.google-apps.spreadsheet") continue;
     var manifest = null;
@@ -593,27 +676,43 @@ function di3PruneSpreadsheetBackups_(scope, options) {
     return b.created_at_utc.localeCompare(a.created_at_utc) ||
       String(b.file.getId()).localeCompare(String(a.file.getId()));
   });
+  var retentionSet = di3SelectBackupRetentionSet_(eligible, keepLast);
+  var retained = retentionSet.retained;
+  var candidates = retentionSet.candidates;
   var errors = [];
   var trashed = 0;
-  var candidates = eligible.slice(keepLast);
-  if (dryRun) {
+  var currentPreview = {
+    status: "DRY_RUN",
+    enabled: true,
+    dry_run: true,
+    keep_last: keepLast,
+    scanned: eligible.length + protectedCount + trashedSkipped,
+    eligible: eligible.length,
+    trashed_skipped: trashedSkipped,
+    kept: retained.length,
+    protected_full_backup_id: retentionSet.protected_full_backup ? retentionSet.protected_full_backup.file.getId() : null,
+    candidate_count: candidates.length,
+    candidates: candidates.map(function (item) {
+      return { file_id: item.file.getId(), file_name: item.file.getName(), created_at_utc: item.created_at_utc };
+    }),
+    trashed: 0,
+    protected: protectedCount,
+    errors: []
+  };
+  if (options.expected_preview &&
+      !di3BackupRetentionPreviewsMatch_(options.expected_preview, currentPreview)) {
     return {
-      status: "DRY_RUN",
+      status: "STALE_PREVIEW",
       enabled: true,
-      dry_run: true,
-      keep_last: keepLast,
-      scanned: eligible.length + protectedCount,
-      eligible: eligible.length,
-      kept: Math.min(keepLast, eligible.length),
-      candidate_count: candidates.length,
-      candidates: candidates.map(function (item) {
-        return { file_id: item.file.getId(), file_name: item.file.getName(), created_at_utc: item.created_at_utc };
-      }),
+      write_performed: false,
+      kept: retained.length,
       trashed: 0,
       protected: protectedCount,
-      errors: []
+      errors: [],
+      preview: currentPreview
     };
   }
+  if (dryRun) return currentPreview;
   candidates.forEach(function (item) {
     try {
       item.file.setTrashed(true);
@@ -648,9 +747,11 @@ function di3PruneSpreadsheetBackups_(scope, options) {
     status: errors.length ? "COMPLETED_WITH_WARNINGS" : "COMPLETED",
     enabled: true,
     keep_last: keepLast,
-    scanned: eligible.length + protectedCount,
+    scanned: eligible.length + protectedCount + trashedSkipped,
     eligible: eligible.length,
-    kept: Math.min(keepLast, eligible.length),
+    trashed_skipped: trashedSkipped,
+    kept: retained.length,
+    protected_full_backup_id: retentionSet.protected_full_backup ? retentionSet.protected_full_backup.file.getId() : null,
     trashed: trashed,
     protected: protectedCount,
     errors: errors
@@ -675,7 +776,8 @@ function di3PruneSpreadsheetBackupsFromMenu() {
     ui.alert("Очистка резервных копий",
       "Удалять нечего. Проверенных копий: " + preview.eligible +
       "; будет сохранено: " + preview.kept +
-      "; защищено неизвестных/чужих файлов: " + preview.protected + ".",
+      "; защищено неизвестных/чужих файлов: " + preview.protected +
+      "; уже в корзине пропущено: " + (preview.trashed_skipped || 0) + ".",
       ui.ButtonSet.OK);
     return preview;
   }
@@ -687,7 +789,8 @@ function di3PruneSpreadsheetBackupsFromMenu() {
     "Проверенных копий этой таблицы: " + preview.eligible + "\n" +
     "Останется последних: " + preview.kept + "\n" +
     "Кандидатов в корзину: " + preview.candidate_count + "\n" +
-    "Неизвестных/чужих файлов защищено: " + preview.protected + "\n\n" +
+    "Неизвестных/чужих файлов защищено: " + preview.protected + "\n" +
+    "Уже в корзине, пропущено: " + (preview.trashed_skipped || 0) + "\n\n" +
     "Будут отправлены в корзину только старые VERIFIED-копии и их sidecar, " +
     "если связь sidecar подтверждена манифестом.\n\n" + sample +
     "\n\nПродолжить? Это действие переместит файлы в корзину Google Drive.";
@@ -695,7 +798,18 @@ function di3PruneSpreadsheetBackupsFromMenu() {
   if (answer !== ui.Button.YES) {
     return { status: "CANCELLED", write_performed: false, preview: preview };
   }
-  var result = di3PruneSpreadsheetBackups_(scope);
+  // Re-scan and compare the exact confirmed candidate set while holding
+  // ScriptLock; the same scan's file objects are then used for deletion.
+  var result = di3WithLock_(function () {
+    return di3PruneSpreadsheetBackups_(scope, { expected_preview: preview });
+  });
+  if (result.status === "STALE_PREVIEW") {
+    ui.alert("Очистка отменена",
+      "Состав резервных копий изменился после предварительного просмотра. " +
+      "Ничего не отправлено в корзину. Запусти очистку повторно, чтобы получить актуальный список.",
+      ui.ButtonSet.OK);
+    return result;
+  }
   var summary = "Результат: " + result.status + "\n" +
     "Оставлено: " + result.kept + "\n" +
     "Отправлено в корзину: " + result.trashed + "\n" +

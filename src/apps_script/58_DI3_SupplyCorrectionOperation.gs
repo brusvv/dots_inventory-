@@ -569,8 +569,8 @@ function di3BuildSupplyCorrectionOperationPayload_(supplyId, spec, sourceAudit, 
     source_receipt_operation_id: String(sourceReceipt.values[0]),
     source_receipt_payload_hash: String(sourceReceipt.values[6]),
     source_supply_fingerprint: di3Sha256JsonHex({
-      supply_row: beforeSupplyRow.map(di3SupplyFullEditNormalizeValue_),
-      item_rows: beforeItemRows.map(function (row) { return row.map(di3SupplyFullEditNormalizeValue_); }),
+      supply_row: beforeSupplyRow.map(di3NormalizeSupplyProjectionValue),
+      item_rows: beforeItemRows.map(function (row) { return row.map(di3NormalizeSupplyProjectionValue); }),
       source_map_fingerprint: sourceAudit.source_map.fingerprint
     }),
     source_receipt_fingerprint: String(sourceAudit.source_map.fingerprint),
@@ -657,8 +657,8 @@ function di3EnsureSupplyCorrectionSourceRows_(operationId, payload) {
       var found = byKey[key] || [];
       if (found.length > 1) throw new Error(label + ": повторяется ключ " + key + ".");
       if (!found.length) { append.push(row); return; }
-      if (JSON.stringify(found[0].values.map(di3SupplyFullEditNormalizeValue_)) !==
-          JSON.stringify(row.map(di3SupplyFullEditNormalizeValue_))) {
+      if (JSON.stringify(found[0].values.map(di3NormalizeSupplyProjectionValue)) !==
+          JSON.stringify(row.map(di3NormalizeSupplyProjectionValue))) {
         throw new Error(label + ": существующая строка " + key + " отличается от immutable payload.");
       }
     });
@@ -672,8 +672,8 @@ function di3EnsureSupplyCorrectionSourceRows_(operationId, payload) {
     });
     rows.forEach(function (row) {
       var key = String(row[lookupColumn] || ""), actual = verifiedByKey[key];
-      if (!actual || JSON.stringify(actual.map(di3SupplyFullEditNormalizeValue_)) !==
-          JSON.stringify(row.map(di3SupplyFullEditNormalizeValue_))) {
+      if (!actual || JSON.stringify(actual.map(di3NormalizeSupplyProjectionValue)) !==
+          JSON.stringify(row.map(di3NormalizeSupplyProjectionValue))) {
         throw new Error(label + ": не удалось подтвердить сохранение строки " + key + ".");
       }
     });
@@ -749,8 +749,8 @@ function di3EnsureSupplyCorrectionRelationStage_(relations, operationId, targetE
 }
 
 function di3SupplyCorrectionRowEquals_(left, right) {
-  return JSON.stringify((left || []).map(di3SupplyFullEditNormalizeValue_)) ===
-    JSON.stringify((right || []).map(di3SupplyFullEditNormalizeValue_));
+  return JSON.stringify((left || []).map(di3NormalizeSupplyProjectionValue)) ===
+    JSON.stringify((right || []).map(di3NormalizeSupplyProjectionValue));
 }
 
 /**
@@ -962,8 +962,8 @@ function di3AssertSupplyCorrectionImmutableSource_(operationId, payload) {
     }
   });
   var expectedSupplyFingerprint = di3Sha256JsonHex({
-    supply_row: (payload.before_supply_row || []).map(di3SupplyFullEditNormalizeValue_),
-    item_rows: (payload.before_item_rows || []).map(function (row) { return row.map(di3SupplyFullEditNormalizeValue_); }),
+    supply_row: (payload.before_supply_row || []).map(di3NormalizeSupplyProjectionValue),
+    item_rows: (payload.before_item_rows || []).map(function (row) { return row.map(di3NormalizeSupplyProjectionValue); }),
     source_map_fingerprint: String(payload.source_receipt_fingerprint || "")
   });
   if (expectedSupplyFingerprint !== String(payload.source_supply_fingerprint || "")) {

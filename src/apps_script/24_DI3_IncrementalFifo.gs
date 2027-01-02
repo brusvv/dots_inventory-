@@ -2007,16 +2007,16 @@ function di3RebuildFifoAllocations_(reason, affectedProductIds, options) {
         }
       });
       if (stateRowsToWrite.length) di3UpsertFifoProductStateRows_(stateRowsToWrite);
-      if (runProductIds.length && typeof di3RunFifoReplayProjectionHooks_ === "function") {
-        di3RunFifoReplayProjectionHooks_({
+      if (runProductIds.length && typeof di3RunFifoReplayProjectionHooks === "function") {
+        di3RunFifoReplayProjectionHooks({
           reason: reason || "FIFO_RECALCULATION",
           run_id: run.run_id,
           product_ids: runProductIds
         });
       }
     }
-    if (isFullReplay && typeof di3RunFifoReplayProjectionHooks_ === "function") {
-      di3RunFifoReplayProjectionHooks_({
+    if (isFullReplay && typeof di3RunFifoReplayProjectionHooks === "function") {
+      di3RunFifoReplayProjectionHooks({
         reason: reason || "FIFO_FULL_REBUILD",
         run_id: run.run_id,
         product_ids: productIds
@@ -2458,4 +2458,11 @@ function di3UpdateFifoRunStatus_(rowNumber, status, committedAt, errorText, allo
     error.di3FifoReplayIntegrity = true;
     throw error;
   }
+}
+
+/** Public cross-module facade for preparing incremental FIFO state.
+ * Callers retain ScriptLock ownership; this facade does not acquire a nested lock.
+ */
+function di3EnsureIncrementalFifoReady() {
+  return di3EnsureIncrementalFifoReady_();
 }

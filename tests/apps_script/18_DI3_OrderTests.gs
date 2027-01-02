@@ -491,7 +491,7 @@ function di3RunOrderDomainUnitTests() {
     var received = null;
     try {
       hooks.ORDER_FIFO_SNAPSHOTS = function (context) { received = context; };
-      var result = di3RunFifoReplayProjectionHooks_({
+      var result = di3RunFifoReplayProjectionHooks({
         reason: "TEST_REPLAY",
         run_id: "FIFO-TEST-1",
         product_ids: ["P-1", "P-2"]
@@ -503,6 +503,288 @@ function di3RunOrderDomainUnitTests() {
       equal(received.product_ids.join(","), "P-1,P-2");
     } finally {
       hooks.ORDER_FIFO_SNAPSHOTS = original;
+    }
+  });
+
+  test("Order Workspace refresh uses the public workflow facade", function () {
+    var original = di3RefreshAllOrderFifoSnapshots_;
+    var calls = 0;
+    try {
+      di3RefreshAllOrderFifoSnapshots_ = function () { calls++; return { orders: 1, items: 2, snapshots: 3 }; };
+      var result = di3RefreshOrderFifoSnapshots();
+      equal(calls, 1);
+      equal(result.orders, 1);
+      equal(result.items, 2);
+      equal(result.snapshots, 3);
+    } finally {
+      di3RefreshAllOrderFifoSnapshots_ = original;
+    }
+  });
+
+  function withOrderHistoryStore(callback) {
+    var originals = {
+      read: di3ReadRowsByColumnValue,
+      append: di3AppendTableRows,
+      makeUuid: di3MakeUuid,
+      toMillis: di3ToMillis,
+      actor: di3GetActorEmail
+    };
+    var rows = [];
+    var uuidSequence = 0;
+    var appendBehavior = "PERSIST";
+    di3ReadRowsByColumnValue = function (tableName, columnIndex, value) {
+      if (tableName !== "DocumentStatusHistory") throw new Error("Unexpected table read: " + tableName);
+      return rows.map(function (row, index) {
+        return { values: row, row_number: index + 2 };
+      }).filter(function (match) {
+        return String(match.values[columnIndex] || "") === String(value || "");
+      });
+    };
+    di3AppendTableRows = function (tableName, batch) {
+      if (tableName !== "DocumentStatusHistory") throw new Error("Unexpected table append: " + tableName);
+      if (appendBehavior === "THROW_BEFORE") throw new Error("append failed before persistence");
+      batch.forEach(function (row) { rows.push(row.slice()); });
+      if (appendBehavior === "THROW_AFTER") throw new Error("append acknowledgement lost");
+    };
+    di3MakeUuid = function () { uuidSequence++; return "ORDER-HISTORY-" + uuidSequence; };
+    di3ToMillis = function (value) { return new Date(value).getTime(); };
+    di3GetActorEmail = function () { return "order-history-test@example.com"; };
+    try {
+      callback({
+        rows: rows,
+        setAppendBehavior: function (value) { appendBehavior = value; }
+      });
+    } finally {
+      di3ReadRowsByColumnValue = originals.read;
+      di3AppendTableRows = originals.append;
+      di3MakeUuid = originals.makeUuid;
+      di3ToMillis = originals.toMillis;
+      di3GetActorEmail = originals.actor;
+    }
+  }
+
+  test("order status history verifies the complete identity of an existing event", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.rows.push(["H-1", "ORDER", "ORDER-1", "Новый", "В пути", at, "actor", "OP-1", "Склад списан по FIFO при отправке заказа"]);
+      equal(di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "OP-1",
+        "Склад списан по FIFO при отправке заказа"), false);
+      equal(store.rows.length, 1);
+    });
+  });
+
+  test("order status history fails closed when the same target status has a mismatched event identity", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.rows.push(["H-1", "ORDER", "ORDER-1", "", "В пути", at, "actor", "", "legacy"]);
+      throws(function () {
+        di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "OP-1",
+          "Склад списан по FIFO при отправке заказа");
+      }, /не совпадает с ожидаемым переходом/);
+      equal(store.rows.length, 1);
+    });
+  });
+
+  test("order status history recovers a lost append acknowledgement by exact read-back", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.setAppendBehavior("THROW_AFTER");
+      equal(di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "",
+        "Склад списан по FIFO при отправке заказа"), true);
+      equal(store.rows.length, 1);
+      equal(di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "",
+        "Склад списан по FIFO при отправке заказа"), false);
+      equal(store.rows.length, 1);
+    });
+  });
+
+  test("order status history rejects a duplicated history_id during read-back", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.rows.push(["H-DUP", "ORDER", "ORDER-1", "Новый", "В пути", at, "actor", "", "comment"]);
+      store.rows.push(["H-DUP", "SUPPLY", "SUPPLY-1", "", "Создана", at, "actor", "", "comment"]);
+      throws(function () {
+        di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "", "comment");
+      }, /history_id/);
+      equal(store.rows.length, 2);
+    });
+  });
+
+  test("order status history propagates an append failure when no event was persisted", function () {
+    withOrderHistoryStore(function (store) {
+      store.setAppendBehavior("THROW_BEFORE");
+      throws(function () {
+        di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути",
+          new Date("2026-01-02T10:00:00.000Z"), "", "comment");
+      }, /append failed before persistence/);
+      equal(store.rows.length, 0);
+    });
+  });
+
+  test("order status recovery rebuilds dispatch identity from the unique committed immutable payload", function () {
+    var originalReadRows = di3ReadRowsByColumnValues;
+    var originalReadPayload = typeof globalThis.di3ReadVerifiedOperationPayload === "function" ? globalThis.di3ReadVerifiedOperationPayload : null;
+    var originalEnsure = di3EnsureOrderStatusHistory_;
+    var captured = null;
+    var at = new Date("2026-01-02T10:00:00.000Z");
+    try {
+      di3ReadRowsByColumnValues = function (table, column, keys) {
+        equal(table, "Operations");
+        equal(column, 1);
+        equal(keys[0], "ORDER_DISPATCH:ORDER-1");
+        return [{ row_number: 7, values: ["OP-1", "ORDER_DISPATCH:ORDER-1", "ORDER_DISPATCH", "ORDER", "ORDER-1", "COMMITTED", "hash"] }];
+      };
+      globalThis.di3ReadVerifiedOperationPayload = function () {
+        return { order_id: "ORDER-1", dispatched_at: at.toISOString() };
+      };
+      di3EnsureOrderStatusHistory_ = function (orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+        captured = [orderId, oldStatus, newStatus, effectiveAt, operationId, comment];
+        return true;
+      };
+      di3EnsureOrderStatusHistoryForCurrentState_({
+        order_id: "ORDER-1", status: DI3_ORDER_STATUS.IN_TRANSIT, dispatched_at: at
+      }, DI3_ORDER_STATUS.IN_TRANSIT);
+      equal(captured[0], "ORDER-1");
+      equal(captured[1], DI3_ORDER_STATUS.NEW);
+      equal(captured[2], DI3_ORDER_STATUS.IN_TRANSIT);
+      equal(captured[4], "OP-1");
+      equal(captured[5], "Склад списан по FIFO при отправке заказа");
+    } finally {
+      di3ReadRowsByColumnValues = originalReadRows;
+      if (originalReadPayload) globalThis.di3ReadVerifiedOperationPayload = originalReadPayload;
+      else delete globalThis.di3ReadVerifiedOperationPayload;
+      di3EnsureOrderStatusHistory_ = originalEnsure;
+    }
+  });
+
+  test("order status recovery fails closed when the dispatch operation is missing", function () {
+    var originalReadRows = di3ReadRowsByColumnValues;
+    try {
+      di3ReadRowsByColumnValues = function () { return []; };
+      throws(function () {
+        di3EnsureOrderStatusHistoryForCurrentState_({
+          order_id: "ORDER-MISSING", status: DI3_ORDER_STATUS.IN_TRANSIT,
+          dispatched_at: new Date("2026-01-02T10:00:00.000Z")
+        }, DI3_ORDER_STATUS.IN_TRANSIT);
+      }, /требуется ровно одна операция/);
+    } finally {
+      di3ReadRowsByColumnValues = originalReadRows;
+    }
+  });
+
+  test("order status recovery fails closed when duplicate dispatch operation keys exist", function () {
+    var originalReadRows = di3ReadRowsByColumnValues;
+    var row = ["OP-1", "ORDER_DISPATCH:ORDER-DUP", "ORDER_DISPATCH", "ORDER", "ORDER-DUP", "COMMITTED", "hash"];
+    try {
+      di3ReadRowsByColumnValues = function () { return [
+        { row_number: 7, values: row.slice() },
+        { row_number: 8, values: row.slice() }
+      ]; };
+      throws(function () {
+        di3EnsureOrderStatusHistoryForCurrentState_({
+          order_id: "ORDER-DUP", status: DI3_ORDER_STATUS.IN_TRANSIT,
+          dispatched_at: new Date("2026-01-02T10:00:00.000Z")
+        }, DI3_ORDER_STATUS.IN_TRANSIT);
+      }, /требуется ровно одна операция/);
+    } finally {
+      di3ReadRowsByColumnValues = originalReadRows;
+    }
+  });
+
+  test("order status recovery derives non-stock predecessor without inventing an operation id", function () {
+    var originalEnsure = di3EnsureOrderStatusHistory_;
+    var captured = null;
+    var at = new Date("2026-01-02T10:00:00.000Z");
+    try {
+      di3EnsureOrderStatusHistory_ = function (orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+        captured = [orderId, oldStatus, newStatus, effectiveAt, operationId, comment];
+        return true;
+      };
+      di3EnsureOrderStatusHistoryForCurrentState_({
+        order_id: "ORDER-2", status: DI3_ORDER_STATUS.RETURNING, returning_at: at
+      }, DI3_ORDER_STATUS.RETURNING);
+      equal(captured[1], DI3_ORDER_STATUS.IN_TRANSIT);
+      equal(captured[2], DI3_ORDER_STATUS.RETURNING);
+      equal(captured[4], "");
+      equal(captured[5], "Изменение статуса заказа");
+    } finally {
+      di3EnsureOrderStatusHistory_ = originalEnsure;
+    }
+  });
+
+  test("order status history accepts a known prior recovery comment only with exact transition identity", function () {
+    withOrderHistoryStore(function (store) {
+      var at = new Date("2026-01-02T10:00:00.000Z");
+      store.rows.push(["H-LEGACY", "ORDER", "ORDER-1", "Новый", "В пути", at, "actor", "OP-1", "Восстановление истории отправки заказа"]);
+      equal(di3EnsureOrderStatusHistory_("ORDER-1", "Новый", "В пути", at, "OP-1",
+        "Склад списан по FIFO при отправке заказа"), false);
+      equal(store.rows.length, 1);
+    });
+  });
+
+  test("same-status retry for a new order does not invent a predecessor event", function () {
+    equal(di3EnsureOrderStatusHistoryForCurrentState_({
+      order_id: "ORDER-NEW", status: DI3_ORDER_STATUS.NEW
+    }, DI3_ORDER_STATUS.NEW), false);
+  });
+
+  test("same-status order recovery resumes PREPARED and RETRYABLE stock operations", function () {
+    equal(di3IsOrderOperationPending_({ values: ["OP-1", "", "", "", "", "PREPARED"] }), true);
+    equal(di3IsOrderOperationPending_({ values: ["OP-2", "", "", "", "", "RETRYABLE"] }), true);
+    equal(di3IsOrderOperationPending_({ values: ["OP-3", "", "", "", "", "COMMITTED"] }), false);
+    equal(di3IsOrderOperationPending_({ values: ["OP-4", "", "", "", "", "QUARANTINED"] }), false);
+    equal(di3IsOrderOperationPending_(null), false);
+  });
+
+  test("order status recovery rejects a dispatch operation with mismatched document metadata", function () {
+    var originalReadRows = di3ReadRowsByColumnValues;
+    try {
+      di3ReadRowsByColumnValues = function () {
+        return [{ row_number: 7, values: ["OP-1", "ORDER_DISPATCH:ORDER-1", "ORDER_RETURN", "ORDER", "ORDER-1", "COMMITTED", "hash"] }];
+      };
+      throws(function () {
+        di3EnsureOrderStatusHistoryForCurrentState_({
+          order_id: "ORDER-1", status: DI3_ORDER_STATUS.IN_TRANSIT,
+          dispatched_at: new Date("2026-01-02T10:00:00.000Z")
+        }, DI3_ORDER_STATUS.IN_TRANSIT);
+      }, /не совпадает с ожидаемым типом и документом/);
+    } finally {
+      di3ReadRowsByColumnValues = originalReadRows;
+    }
+  });
+
+  test("order return history recovery requires the unique committed return payload", function () {
+    var originalReadRows = di3ReadRowsByColumnValues;
+    var originalReadPayload = typeof globalThis.di3ReadVerifiedOperationPayload === "function" ? globalThis.di3ReadVerifiedOperationPayload : null;
+    var originalEnsure = di3EnsureOrderStatusHistory_;
+    var captured = null;
+    var at = new Date("2026-01-02T10:00:00.000Z");
+    try {
+      di3ReadRowsByColumnValues = function (table, column, keys) {
+        equal(table, "Operations");
+        equal(column, 1);
+        equal(keys[0], "ORDER_RETURN:ORDER-RETURN-1");
+        return [{ row_number: 9, values: ["OP-RETURN-1", "ORDER_RETURN:ORDER-RETURN-1", "ORDER_RETURN", "ORDER", "ORDER-RETURN-1", "COMMITTED", "hash"] }];
+      };
+      globalThis.di3ReadVerifiedOperationPayload = function () {
+        return { order_id: "ORDER-RETURN-1", returned_at: at.toISOString() };
+      };
+      di3EnsureOrderStatusHistory_ = function (orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+        captured = [orderId, oldStatus, newStatus, effectiveAt, operationId, comment];
+        return true;
+      };
+      di3EnsureOrderStatusHistoryForCurrentState_({
+        order_id: "ORDER-RETURN-1", status: DI3_ORDER_STATUS.RETURNED, returned_at: at
+      }, DI3_ORDER_STATUS.RETURNED);
+      equal(captured[1], DI3_ORDER_STATUS.RETURNING);
+      equal(captured[2], DI3_ORDER_STATUS.RETURNED);
+      equal(captured[4], "OP-RETURN-1");
+      equal(captured[5], "Товар физически вернулся; восстановлены исходные FIFO-слои");
+    } finally {
+      di3ReadRowsByColumnValues = originalReadRows;
+      if (originalReadPayload) globalThis.di3ReadVerifiedOperationPayload = originalReadPayload;
+      else delete globalThis.di3ReadVerifiedOperationPayload;
+      di3EnsureOrderStatusHistory_ = originalEnsure;
     }
   });
 

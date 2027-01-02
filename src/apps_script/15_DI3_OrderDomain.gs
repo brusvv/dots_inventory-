@@ -582,14 +582,9 @@ function di3ApplyOrderCreateOperation_(operationRecord, payload) {
   });
   di3AppendTableRows("V3_OrderItems", missingItems);
 
-  var statusExists = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, payload.order_id).some(function (match) {
-    var row = match.values;
-    return String(row[1]) === "ORDER" && String(row[4]) === DI3_ORDER_STATUS.NEW;
-  });
-  if (!statusExists) di3AppendTableRows("DocumentStatusHistory", [[
-    di3MakeUuid(), "ORDER", payload.order_id, "", DI3_ORDER_STATUS.NEW,
-    new Date(payload.created_at), di3GetOperationInitiatorActor(operationId), operationId, "Создание заказа"
-  ]]);
+  di3EnsureOrderStatusHistory(
+    payload.order_id, "", DI3_ORDER_STATUS.NEW, new Date(payload.created_at), operationId, "Создание заказа"
+  );
   var savedOrder = di3GetOrderById_(payload.order_id);
   var savedItems = di3ReadRowsByColumnValue("V3_OrderItems", 1, payload.order_id).map(function (match) { return match.values; });
   if (!savedOrder || savedItems.length !== payload.item_rows.length) {
@@ -664,3 +659,113 @@ function di3CreateOrder(command) {
 
 /** Backwards-compatible string accessor for existing audit columns. */
 
+function di3OrderStatusHistoryCommentMatches_(newStatus, actualComment, expectedComment) {
+  actualComment = String(actualComment || "");
+  if (actualComment === String(expectedComment || "")) return true;
+  // Accept only comments emitted by the previous recovery implementation;
+  // all other identity fields must still match exactly.
+  var legacyComments = {};
+  legacyComments[DI3_ORDER_STATUS.IN_TRANSIT] = ["Восстановление истории отправки заказа"];
+  legacyComments[DI3_ORDER_STATUS.RETURNED] = ["Восстановление истории возврата заказа"];
+  legacyComments[DI3_ORDER_STATUS.COMPLETED] = ["Историческое завершение продажи"];
+  return (legacyComments[newStatus] || []).indexOf(actualComment) !== -1;
+}
+
+function di3OrderStatusHistoryEventMatches_(row, orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+  if (!row || String(row[1]) !== "ORDER" || String(row[2]) !== String(orderId)) return false;
+  if (String(row[3] || "") !== String(oldStatus || "") || String(row[4]) !== String(newStatus)) return false;
+  if (String(row[7] || "") !== String(operationId || "")) return false;
+  if (!row[5] || !effectiveAt || di3ToMillis(row[5]) !== di3ToMillis(effectiveAt)) return false;
+  return di3OrderStatusHistoryCommentMatches_(newStatus, row[8], comment);
+}
+
+function di3GetOrderStatusHistoryEventMatches_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+  return di3ReadRowsByColumnValue("DocumentStatusHistory", 2, orderId).filter(function (match) {
+    return di3OrderStatusHistoryEventMatches_(
+      match.values, orderId, oldStatus, newStatus, effectiveAt, operationId, comment
+    );
+  });
+}
+
+function di3VerifyOrderStatusHistoryRecordId_(match) {
+  var historyId = String(match && match.values && match.values[0] || "").trim();
+  if (!historyId) {
+    throw new Error("DocumentStatusHistory: у события заказа отсутствует постоянный history_id.");
+  }
+  var idMatches = di3ReadRowsByColumnValue("DocumentStatusHistory", 0, historyId);
+  if (idMatches.length !== 1 || idMatches[0].row_number !== match.row_number) {
+    throw new Error("DocumentStatusHistory: history_id события заказа пустой или используется более чем одной записью (" + historyId + ").");
+  }
+  return historyId;
+}
+
+/** Public cross-module facade for idempotent order status-history persistence. */
+function di3EnsureOrderStatusHistory(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+  return di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment);
+}
+
+function di3EnsureOrderStatusHistory_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment) {
+  oldStatus = String(oldStatus || "");
+  newStatus = String(newStatus || "");
+  operationId = String(operationId || "");
+  comment = String(comment || "");
+  if (!orderId || !newStatus || !effectiveAt) {
+    throw new Error("DocumentStatusHistory: недостаточно данных для сохранения события заказа.");
+  }
+
+  var sameStatusMatches = di3ReadRowsByColumnValue("DocumentStatusHistory", 2, orderId).filter(function (match) {
+    var row = match.values || [];
+    return String(row[1] || "") === "ORDER" && String(row[4] || "") === newStatus;
+  });
+  if (sameStatusMatches.length > 1) {
+    throw new Error("DocumentStatusHistory: обнаружены повторные события статуса заказа " + orderId + " → " + newStatus + ".");
+  }
+  if (sameStatusMatches.length === 1) {
+    var existing = sameStatusMatches[0];
+    if (!di3OrderStatusHistoryEventMatches_(existing.values, orderId, oldStatus, newStatus, effectiveAt, operationId, comment)) {
+      throw new Error("DocumentStatusHistory: существующее событие статуса заказа не совпадает с ожидаемым переходом " + orderId + " → " + newStatus + ".");
+    }
+    di3VerifyOrderStatusHistoryRecordId_(existing);
+    return false;
+  }
+
+  var historyId = String(di3MakeUuid() || "").trim();
+  if (!historyId) throw new Error("DocumentStatusHistory: не удалось создать постоянный history_id для заказа " + orderId + ".");
+  if (di3ReadRowsByColumnValue("DocumentStatusHistory", 0, historyId).length) {
+    throw new Error("DocumentStatusHistory: сгенерированный history_id уже используется (" + historyId + ").");
+  }
+  var row = [
+    historyId, "ORDER", orderId, oldStatus, newStatus,
+    effectiveAt, operationId ? di3GetOperationInitiatorActor(operationId) : di3GetActorEmail(), operationId, comment
+  ];
+  var appendError = null;
+  try {
+    di3AppendTableRows("DocumentStatusHistory", [row]);
+  } catch (error) {
+    appendError = error;
+  }
+
+  var savedMatches;
+  try {
+    savedMatches = di3GetOrderStatusHistoryEventMatches_(orderId, oldStatus, newStatus, effectiveAt, operationId, comment);
+  } catch (readError) {
+    if (appendError) {
+      throw new Error("DocumentStatusHistory: результат добавления события заказа неизвестен, а повторное чтение недоступно. Запись не повторять до сверки. Ошибка добавления: " + String(appendError.message || appendError) + "; ошибка чтения: " + String(readError.message || readError));
+    }
+    throw readError;
+  }
+  if (savedMatches.length > 1) {
+    throw new Error("DocumentStatusHistory: после добавления обнаружены дубли событий заказа " + orderId + " → " + newStatus + ".");
+  }
+  if (!savedMatches.length) {
+    if (appendError) throw appendError;
+    throw new Error("DocumentStatusHistory: после добавления не найдено событие заказа " + orderId + " → " + newStatus + ".");
+  }
+
+  var savedHistoryId = di3VerifyOrderStatusHistoryRecordId_(savedMatches[0]);
+  if (savedHistoryId !== historyId) {
+    throw new Error("DocumentStatusHistory: после добавления найдено событие с другим history_id; результат записи требует ручной сверки для заказа " + orderId + ".");
+  }
+  if (appendError) return true;
+  return true;
+}

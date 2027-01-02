@@ -165,8 +165,8 @@ function di3SetupOrderForm() {
   di3CompactSheet(sheet, DI3_ORDER_FORM.firstLine + DI3_ORDER_FORM.lineCount - 1, 7);
   sheet.setHiddenGridlines(true);
   var formValidations = di3RefreshOrderFormValidations();
-  if (!di3DocumentProperties().getProperty("DI3_ORDER_FORM_STATE_BASELINE") && !di3HasOrderFormUserData_(sheet)) {
-    di3SetOrderFormStateBaseline_(sheet);
+  if (!di3DocumentProperties().getProperty("DI3_ORDER_FORM_STATE_BASELINE") && !di3HasOrderFormUserData(sheet)) {
+    di3SetOrderFormStateBaseline(sheet);
   }
   return { status: "READY", sheet: DI3_ORDER_FORM_SHEET, product_options: formValidations.products };
 }
@@ -276,58 +276,10 @@ function di3PreviewOrderForm() {
   return plan;
 }
 
-function di3BuildOrderFormStatePayload_(fields) {
-  fields = fields || {};
-  return {
-    settings: fields.settings || [], // B3:B8
-    lines: fields.lines || [] // A12:C31
-  };
-}
-
-function di3GetOrderFormStateHash_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
-  return di3BuildManualOperationPayloadHash(di3BuildOrderFormStatePayload_({
-    settings: sheet.getRange("B3:B8").getValues(),
-    lines: sheet.getRange(DI3_ORDER_FORM.firstLine, 1, DI3_ORDER_FORM.lineCount, 3).getValues()
-  }));
-}
-
-function di3HasOrderFormUserData_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
-  var settings = sheet.getRange("B3:B8").getValues().map(function (row) { return row[0]; });
-  var enabled = settings[0] === true || settings[2] === true;
-  var rates = Number(settings[1] || 0) !== 0 || Number(settings[3] || 0) !== 0;
-  var deliveryOrNotes = settings[4] !== "" && settings[4] != null || settings[5] !== "" && settings[5] != null;
-  var lines = sheet.getRange(DI3_ORDER_FORM.firstLine, 1, DI3_ORDER_FORM.lineCount, 3).getValues();
-  return enabled || rates || deliveryOrNotes || lines.some(function (row) {
-    return row.some(function (value) { return value !== "" && value !== null && typeof value !== "undefined"; });
-  });
-}
-
-function di3HasUnsavedOrderFormChanges_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
-  var baseline = di3DocumentProperties().getProperty("DI3_ORDER_FORM_STATE_BASELINE");
-  return baseline ? di3GetOrderFormStateHash_(sheet) !== baseline : di3HasOrderFormUserData_(sheet);
-}
-
-function di3SetOrderFormStateBaseline_(sheet) {
-  sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
-  var hash = di3GetOrderFormStateHash_(sheet);
-  di3DocumentProperties().setProperty("DI3_ORDER_FORM_STATE_BASELINE", hash);
-  return hash;
-}
-
-function di3ConfirmOrderFormDiscard_() {
-  var ui = SpreadsheetApp.getUi();
-  return ui.alert("Очистить калькулятор заказа?",
-    "В форме есть несохранённые изменения. Команда «Новый заказ» очистит параметры заказа и товарные строки. Созданные ранее заказы и складские движения не удаляются. Продолжить?",
-    ui.ButtonSet.YES_NO) === ui.Button.YES;
-}
-
 function di3NewOrderForm(options) {
   options = options || {};
   var sheet = di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
-  if (di3HasUnsavedOrderFormChanges_(sheet) && options.skipUnsavedConfirmation !== true && !di3ConfirmOrderFormDiscard_()) {
+  if (di3HasUnsavedOrderFormChanges(sheet) && options.skipUnsavedConfirmation !== true && !di3ConfirmOrderFormDiscard()) {
     return { status: "CANCELLED_BY_USER", cleared: false };
   }
   sheet.getRange("B3:B8").clearContent();
@@ -339,7 +291,7 @@ function di3NewOrderForm(options) {
   sheet.getRange("G4:G11").clearContent();
   di3RotateFormRequestToken("ORDER");
   di3RefreshOrderFormValidations();
-  di3SetOrderFormStateBaseline_(sheet);
+  di3SetOrderFormStateBaseline(sheet);
   return { status: "READY", cleared: true };
 }
 
@@ -430,7 +382,7 @@ function di3RefreshOrderRegister(preservedDateTimesOverride, options) {
   options = options || {};
   var sheet = di3GetSpreadsheet().getSheetByName(DI3_ORDER_REGISTER_SHEET);
   if (!sheet) return { refreshed: false, reason: "SHEET_MISSING" };
-  if (options.refreshFifoSnapshots !== false) di3RefreshAllOrderFifoSnapshots_();
+  if (options.refreshFifoSnapshots !== false) di3RefreshOrderFifoSnapshots();
   var oldRows = sheet.getLastRow() >= 4 ? sheet.getRange(4, 1, sheet.getLastRow() - 3, 19).getValues() : [];
   var dateTimesById = preservedDateTimesOverride || {};
   oldRows.forEach(function (row) {
@@ -508,27 +460,6 @@ function di3GetSelectedOrderRegisterRow_() {
       "Переход заказа"
     )
   };
-}
-
-function di3GetOrderTransitionConfirmationText_(order, nextStatus, effectiveAt) {
-  order = order || {};
-  var action = "Статус заказа изменится с «" + String(order.status || "неизвестен") + "» на «" + String(nextStatus || "") + "».";
-  var effect = "";
-  if (nextStatus === DI3_ORDER_STATUS.IN_TRANSIT) {
-    effect = "Будут созданы складские движения расхода: позиции заказа спишутся со склада, FIFO-распределения и себестоимость будут пересчитаны.";
-  } else if (nextStatus === DI3_ORDER_STATUS.RETURNED) {
-    effect = "Будет принят фактический возврат: создадутся складские движения прихода и FIFO-партии, после чего пересчитаются FIFO и себестоимость.";
-  } else if (nextStatus === DI3_ORDER_STATUS.COMPLETED) {
-    effect = "Изменится только статус заказа. Складское списание уже произошло при переходе в «В пути» и повторяться не будет.";
-  } else if (nextStatus === DI3_ORDER_STATUS.RETURNING) {
-    effect = "Изменится только статус заказа. Фактическое поступление товара на склад выполняется отдельной командой «Принять возврат».";
-  } else if (nextStatus === DI3_ORDER_STATUS.CANCELLED) {
-    effect = "Заказ будет отменён. Отмена разрешена только до отправки и не создаёт складских движений.";
-  }
-  var when = effectiveAt instanceof Date && !isNaN(effectiveAt.getTime())
-    ? Utilities.formatDate(effectiveAt, di3GetConfiguredTimeZone(), "dd.MM.yyyy HH:mm")
-    : (effectiveAt ? String(effectiveAt) : "текущими датой и временем");
-  return action + "\n\n" + effect + "\n\nДата перехода: " + when + ".\n\nПродолжить?";
 }
 
 function di3FindOrderRegisterRowById_(sheet, orderId) {
@@ -773,8 +704,8 @@ function di3SaveHistoricalSaleForm() {
 }
 
 /** Register the order register projection after the workflow module has committed its operation. */
-if (typeof di3RegisterOrderWorkspaceProjectionHook_ === "function") {
-  di3RegisterOrderWorkspaceProjectionHook_("ORDER_REGISTER", function (context) {
+if (typeof di3RegisterOrderWorkspaceProjectionHook === "function") {
+  di3RegisterOrderWorkspaceProjectionHook("ORDER_REGISTER", function (context) {
     context = context || {};
     return di3RefreshOrderRegister(null, context.options || { refreshFifoSnapshots: false });
   });
