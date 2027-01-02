@@ -43,6 +43,6 @@ The function name, parameters, branch conditions, strings, date formatting, retu
 
 ## Validation
 
-Pending exact-head Apps Script Quality Gates, Release Pipeline checks and Branch Provenance on the PR candidate SHA.
+Exact-head PR CI at `03c2a60488e8951616bdc00df4cd8c2d74680dae`: Apps Script Quality Gates run `53283647384` PASS; Branch Provenance run `53283647321` PASS. Catalog/Order UX: 25 passed, 0 failed; Order Domain: 43 passed, 0 failed.
 
 **M3 status:** first bounded slice implemented; M3 remains PARTIAL until subsequent slices and M5 final technical acceptance.
