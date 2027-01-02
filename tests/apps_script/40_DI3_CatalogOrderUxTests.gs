@@ -124,13 +124,30 @@ function di3RunCatalogOrderUxUnitTests() {
     equal(prompt >= 0 && advance > prompt, true);
     includes(source, "CANCELLED_BY_USER");
   });
-  test("order transition confirmation describes stock effects separately", function () {
-    var source = di3GetOrderTransitionConfirmationText_.toString();
-    includes(source, "DI3_ORDER_STATUS.IN_TRANSIT");
-    includes(source, "DI3_ORDER_STATUS.RETURNED");
-    includes(source, "складские движения расхода");
-    includes(source, "складские движения прихода");
-    includes(source, "Фактическое поступление товара на склад");
+  test("order transition confirmation renders the correct stock effect for each status", function () {
+    var order = { order_number: "ORD-TEST-1", status: "Оформлен" };
+    var date = "2027-01-02T10:00:00Z";
+    var dispatch = di3GetOrderTransitionConfirmationText_(order, DI3_ORDER_STATUS.IN_TRANSIT, date);
+    includes(dispatch, "Статус заказа изменится с «Оформлен»");
+    includes(dispatch, "складские движения расхода");
+    includes(dispatch, "FIFO-распределения");
+    includes(dispatch, date);
+
+    var returned = di3GetOrderTransitionConfirmationText_(order, DI3_ORDER_STATUS.RETURNED, date);
+    includes(returned, "фактический возврат");
+    includes(returned, "складские движения прихода");
+    includes(returned, "FIFO-партии");
+
+    var completed = di3GetOrderTransitionConfirmationText_(order, DI3_ORDER_STATUS.COMPLETED, date);
+    includes(completed, "Складское списание уже произошло");
+    includes(completed, "повторяться не будет");
+
+    var returning = di3GetOrderTransitionConfirmationText_(order, DI3_ORDER_STATUS.RETURNING, date);
+    includes(returning, "отдельной командой «Принять возврат»");
+
+    var cancelled = di3GetOrderTransitionConfirmationText_(order, DI3_ORDER_STATUS.CANCELLED, date);
+    includes(cancelled, "Заказ будет отменён");
+    includes(cancelled, "не создаёт складских движений");
   });
 
   test("historical-sale confirmation uses the same form snapshot as creation", function () {

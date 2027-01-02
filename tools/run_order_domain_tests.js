@@ -25,6 +25,7 @@ const files = [
   "src/apps_script/15_DI3_OrderDomain.gs",
   "src/apps_script/application/orders/projections/DI3_OrderWorkspaceHooks.gs",
   "src/apps_script/16_DI3_OrderWorkflow.gs",
+  "src/apps_script/presentation/orders/DI3_OrderTransitionConfirmationView.gs",
   "tests/apps_script/18_DI3_OrderTests.gs"
 ];
 for (const file of files) {
