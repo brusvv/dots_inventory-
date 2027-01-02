@@ -18,8 +18,8 @@ The module owns presentation-level form state only. It does not own order creati
 Moved into the new module:
 - `di3BuildOrderFormStatePayload_`
 - `di3GetOrderFormStateHash_`
-- `di3HasOrderFormUserData_`
-- `di3SetOrderFormStateBaseline_`
+- `di3HasOrderFormUserData`
+- `di3SetOrderFormStateBaseline`
 
 The four functions called by OrderWorkspace are exposed as narrow public facades to avoid new cross-module private calls:
 - `di3HasOrderFormUserData`
