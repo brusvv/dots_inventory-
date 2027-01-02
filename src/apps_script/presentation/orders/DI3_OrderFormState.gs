@@ -20,7 +20,7 @@ function di3GetOrderFormStateHash_(sheet) {
   }));
 }
 
-function di3HasOrderFormUserData_(sheet) {
+function di3HasOrderFormUserData(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   var settings = sheet.getRange("B3:B8").getValues().map(function (row) { return row[0]; });
   var enabled = settings[0] === true || settings[2] === true;
@@ -35,10 +35,10 @@ function di3HasOrderFormUserData_(sheet) {
 function di3HasUnsavedOrderFormChanges(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   var baseline = di3DocumentProperties().getProperty("DI3_ORDER_FORM_STATE_BASELINE");
-  return baseline ? di3GetOrderFormStateHash_(sheet) !== baseline : di3HasOrderFormUserData_(sheet);
+  return baseline ? di3GetOrderFormStateHash_(sheet) !== baseline : di3HasOrderFormUserData(sheet);
 }
 
-function di3SetOrderFormStateBaseline_(sheet) {
+function di3SetOrderFormStateBaseline(sheet) {
   sheet = sheet || di3GetSheetOrThrow(DI3_ORDER_FORM_SHEET);
   var hash = di3GetOrderFormStateHash_(sheet);
   di3DocumentProperties().setProperty("DI3_ORDER_FORM_STATE_BASELINE", hash);
