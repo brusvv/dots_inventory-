@@ -522,3 +522,14 @@ Branches that existed before this register was adopted are not assigned guessed 
 - Purpose: Document the disposable GAS/Drive runtime acceptance procedure and evidence requirements for A-07 R-7 without accessing production resources
 - Responsible owner: brusvv (repository owner)
 - Depends on: docs/rc9-requirements-reconciliation at da605fb2a4a5dd534997e6d44a9c2e5f4bb2c308
+
+
+### `test/wp5-behavioral-cancellation-20270102`
+
+- Created at (UTC): `2027-01-01T23:53:49Z`
+- Base ref: `docs/rc9-requirements-reconciliation`
+- Base commit: `4f9c6613a06a032df41452d8fbe6290489474457`
+- Purpose: Add behavior-based regression coverage for cancellation/no-mutation paths and confirmed batch recovery in RC9 WP-5
+- Responsible owner: brusvv (repository owner)
+- Depends on: none
+- Intended PR target (base): `docs/rc9-requirements-reconciliation`
