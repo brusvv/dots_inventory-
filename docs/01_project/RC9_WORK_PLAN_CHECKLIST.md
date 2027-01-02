@@ -8,7 +8,7 @@
 > | M2-A…M2-E | **COMPLETE + INTEGRATED** | PR #61–65 merged. Combined exact-head AST: 0 production SCCs, 0 unresolved direct calls, 0 duplicate globals, 0 parse errors; ten documented private orchestration exceptions. |
 > | M2-C | **COMPLETE + INTEGRATED** | 20 QA modules, 14 Node runner scripts and CI workflow mapping. |
 > | M2-D | **COMPLETE + INTEGRATED** | 52 dynamic-dispatch findings classified: 43 own-property checks, 3 array-push calls, 2 projection-hook registry calls, 1 operation-handler registry call, 3 injected callbacks. |
-> | M3 | **UNBLOCKED BY M2; NOT STARTED IN THIS CHECKPOINT** | Start only as narrowly scoped source moves with explicit module/file manifest, loader, runner and dependency checks. |
+> | M3 | **PARTIAL — first bounded slice implemented in PR candidate** | Extracted order transition confirmation copy into a dedicated presentation module; manifest and three Node runners updated; behavioral confirmation test replaces source-text assertion. Awaiting exact-head CI and merge. |
 > | UPD-01 | **SOURCE FIX + TESTS + CI INTEGRATED** | Updater retention now reopens and validates backup envelope, Script ID, payload SHA-256, file count and per-file hashes before pruning. This is source/Node/CI acceptance, not live Drive runtime acceptance. |
 > | A-07 / WP-6 | **OWNER-DEPRIORITIZED; OPEN** | F-01–F-05 and source/CI changes integrated. R-7 disposable GAS/Drive runtime acceptance is NOT RUN. |
 > | N-02 | **DEFERRED — owner decision required** | No fault-injection probe without separate authorization. |
