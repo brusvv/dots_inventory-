@@ -39,14 +39,44 @@ function di3RunSystemSafetyUxUnitTests() {
     var source = di3BuildRecoverPendingOperationsConfirmationText_.toString();
     includes(source, "item.handler_available && (item.retry_ready || String(item.status) === \"PREPARED\")");
   });
-  test("money migration requires YES before any lock or migration work", function () {
-    var source = di3RunMoneyMinorUnitsMigration.toString();
-    var prompt = source.indexOf("ui.alert(");
-    var lock = source.indexOf("di3WithLock(");
-    equal(prompt >= 0 && lock > prompt, true);
-    includes(source, "CANCELLED_BY_USER");
-    includes(source, "резервная копия");
-    includes(source, "StockLedger не переписывается");
+  test("money migration NO cancels before lock, backup, schema or FIFO work", function () {
+    var originals = {
+      withLock: di3WithLock,
+      dryRun: di3DryRunInstallation,
+      backup: di3CreateSpreadsheetBackupInternal,
+      ensureSchemas: di3EnsureCoreFoundationSchemas,
+      rebuild: di3RebuildFifoAllocations
+    };
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var events = [];
+    var ui = {
+      ButtonSet: { YES_NO: "YES_NO" },
+      Button: { YES: "YES", NO: "NO" },
+      alert: function () { events.push("confirm"); return "NO"; }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      di3WithLock = function (callback) { events.push("lock"); return callback(); };
+      di3DryRunInstallation = function () { events.push("preflight"); return { status: "READY", issues: [] }; };
+      di3CreateSpreadsheetBackupInternal = function () { events.push("backup"); return { status: "VERIFIED" }; };
+      di3EnsureCoreFoundationSchemas = function () { events.push("schema"); };
+      di3RebuildFifoAllocations = function () { events.push("fifo_rebuild"); };
+
+      var result = di3RunMoneyMinorUnitsMigration();
+      equal(result.status, "CANCELLED_BY_USER");
+      equal(result.migrated, false);
+      equal(events.join("|"), "confirm",
+        "declining migration must stop before lock, preflight, backup, schema or FIFO work");
+    } finally {
+      di3WithLock = originals.withLock;
+      di3DryRunInstallation = originals.dryRun;
+      di3CreateSpreadsheetBackupInternal = originals.backup;
+      di3EnsureCoreFoundationSchemas = originals.ensureSchemas;
+      di3RebuildFifoAllocations = originals.rebuild;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+    }
   });
   test("period reopen requires an explicit second confirmation after the reason is entered", function () {
     var source = di3PromptReopenAccountingPeriod.toString();
