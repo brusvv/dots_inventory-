@@ -1181,13 +1181,17 @@ function di3RunSystemSafetyUxUnitTests() {
         return "preview";
       };
       di3WithLock = function (callback) {
+        lockCount++;
         events.push("lock");
         return callback();
       };
       di3EnsureStockCoreSchemas = function () { events.push("schema_write"); };
       di3RecoverPreparedOperations = function () { events.push("recover_write"); return { recovered: 0, results: [] }; };
       di3GetSpreadsheet = function () { events.push("get_spreadsheet"); return { getSheetByName: function () { return null; } }; };
-      di3RefreshOrderRegister = function () { events.push("refresh_register"); };
+      di3RefreshOrderRegister = function () {
+        refreshIndex = events.length;
+        events.push("refresh_register");
+      };
 
       var result = di3RecoverAllPendingOperations();
       equal(result.status, "CANCELLED_BY_USER");
@@ -1222,6 +1226,9 @@ function di3RunSystemSafetyUxUnitTests() {
     var events = [];
     var calls = [];
     var reportCount = 0;
+    var lockCount = 0;
+    var orderRecoveryIndex = -1;
+    var refreshIndex = -1;
     var ui = {
       ButtonSet: { YES_NO: "YES_NO" },
       Button: { YES: "YES", NO: "NO" },
@@ -1247,6 +1254,7 @@ function di3RunSystemSafetyUxUnitTests() {
         var type = types.join(",");
         calls.push(type);
         events.push("recover:" + type);
+        if (types.indexOf("ORDER_CREATE") >= 0) orderRecoveryIndex = events.length - 1;
         return { recovered: types.indexOf("ORDER_CREATE") >= 0 ? 1 : 0, results: [] };
       };
       di3GetSpreadsheet = function () {
@@ -1257,6 +1265,8 @@ function di3RunSystemSafetyUxUnitTests() {
 
       var result = di3RecoverAllPendingOperations();
       equal(result.recovery_report.total, 0);
+      equal(result.orders.recovered, 1);
+      equal(lockCount, 1, "all recovery families must execute inside exactly one ScriptLock wrapper");
       equal(calls.join("|"), "MANUAL_STOCK_MOVEMENT|SUPPLY_RECEIVE|SUPPLY_CORRECTION|SUPPLY_DOCUMENT_EDIT|ORDER_CREATE,ORDER_DISPATCH,ORDER_RETURN");
       equal(events[0], "preview");
       equal(events[1], "confirmation_text");
@@ -1264,8 +1274,8 @@ function di3RunSystemSafetyUxUnitTests() {
       equal(events[3], "lock");
       equal(events[4], "ensure_schemas");
       equal(events[events.length - 1], "final_report");
-      equal(events.indexOf("refresh_register") >= 0, true,
-        "an order recovery must refresh the register only after the locked handler pass");
+      equal(refreshIndex > orderRecoveryIndex, true,
+        "order register refresh must occur after the order recovery handler returns");
     } finally {
       di3GetOperationRecoveryReport = originals.getReport;
       di3BuildRecoverPendingOperationsConfirmationText = originals.buildText;
