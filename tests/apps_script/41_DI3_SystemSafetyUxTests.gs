@@ -78,14 +78,39 @@ function di3RunSystemSafetyUxUnitTests() {
       else delete globalThis.SpreadsheetApp;
     }
   });
-  test("period reopen requires an explicit second confirmation after the reason is entered", function () {
-    var source = di3PromptReopenAccountingPeriod.toString();
-    var reason = source.indexOf("ui.prompt(");
-    var confirm = source.indexOf("Подтверди повторное открытие периода");
-    var reopen = source.indexOf("di3ReopenAccountingPeriod(");
-    equal(reason >= 0 && confirm > reason && reopen > confirm, true);
-    includes(source, "PeriodGuard");
-    includes(source, "CANCELLED_BY_USER");
+  test("period reopen reason-prompt cancellation stops before second confirmation and mutation", function () {
+    var originalStatus = di3GetPeriodGuardStatus;
+    var originalReopen = di3ReopenAccountingPeriod;
+    var hadSpreadsheetApp = Object.prototype.hasOwnProperty.call(globalThis, "SpreadsheetApp");
+    var originalSpreadsheetApp = globalThis.SpreadsheetApp;
+    var promptCalls = 0;
+    var alertCalls = 0;
+    var reopenCalls = 0;
+    var ui = {
+      ButtonSet: { OK: "OK", OK_CANCEL: "OK_CANCEL", YES_NO: "YES_NO" },
+      Button: { OK: "OK", CANCEL: "CANCEL", YES: "YES", NO: "NO" },
+      prompt: function () {
+        promptCalls++;
+        return { getSelectedButton: function () { return "CANCEL"; }, getResponseText: function () { return ""; } };
+      },
+      alert: function () { alertCalls++; return "YES"; }
+    };
+    try {
+      globalThis.SpreadsheetApp = { getUi: function () { return ui; } };
+      di3GetPeriodGuardStatus = function () { return { locked_through: "2026-10" }; };
+      di3ReopenAccountingPeriod = function () { reopenCalls++; return { status: "REOPENED" }; };
+
+      var result = di3PromptReopenAccountingPeriod();
+      equal(result.status, "CANCELLED");
+      equal(promptCalls, 1);
+      equal(alertCalls, 0, "cancelled reason prompt must not show the second confirmation");
+      equal(reopenCalls, 0, "cancelled reason prompt must not reopen the period");
+    } finally {
+      di3GetPeriodGuardStatus = originalStatus;
+      di3ReopenAccountingPeriod = originalReopen;
+      if (hadSpreadsheetApp) globalThis.SpreadsheetApp = originalSpreadsheetApp;
+      else delete globalThis.SpreadsheetApp;
+    }
   });
   test("manual warehouse movement confirms before posting the stock operation", function () {
     var source = di3SubmitWarehouseManagerForm.toString();
